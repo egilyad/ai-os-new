@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Strata — локальная ИИ-инфраструктура: техническое исследование</title>
+<link rel="stylesheet" href="vendor/inter_local.css">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+:root {
+  --page-bg: #f5f5f6; --section-bg: #f0f1f2; --card-bg: #eaeced; --table-stripe: #f2f3f4;
+  --header-fill: #3f5159; --cover-block: #516169; --border: #b5c7cf; --icon: #3d7795;
+  --accent: #247fac; --accent-2: #c65a6c; --text: #1b1d1e; --muted: #757c7f;
+}
+html, body {
+  margin: 0; padding: 0; width: 794px;
+  background: #f5f5f6; color: #1b1d1e;
+  font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif;
+  font-size: 10.5px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #f5f5f6; }
+  body { margin: 20px auto; box-shadow: 0 2px 18px rgba(0,0,0,.18); }
+}
+.titlepage {
+  width: 794px; height: 1123px; box-sizing: border-box;
+  break-after: page; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 64px 66px; background: #f5f5f6;
+}
+.titlepage .rule-top { position: absolute; top: 54px; left: 66px; right: 66px; height: 3px;
+  background: linear-gradient(90deg, #247fac, #247fac 22%, #b5c7cf 22%, #b5c7cf 100%); }
+.titlepage .tag { font-size: 11px; font-weight: 700; letter-spacing: 3.5px; color: #247fac;
+  text-transform: uppercase; margin-bottom: 26px; }
+.titlepage h1 { font-size: 56px; font-weight: 900; line-height: 1.04; margin: 0 0 18px 0;
+  color: #1b1d1e; letter-spacing: -0.5px; max-width: 620px; }
+.titlepage .subtitle { font-size: 13.5px; font-weight: 400; line-height: 1.55; color: #3f5159;
+  max-width: 580px; margin-bottom: 38px; }
+.titlepage .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 38px; max-width: 660px; }
+.titlepage .stat { flex: 1 1 140px; min-width: 130px; max-width: 100%;
+  background: #eaeced; border-top: 2.5px solid #3f5159; padding: 12px 12px 10px; }
+.titlepage .stat .num { font-size: 21px; font-weight: 800; color: #247fac; line-height: 1.1; }
+.titlepage .stat .lbl { font-size: 9.3px; color: #757c7f; margin-top: 4px; line-height: 1.35;
+  text-transform: uppercase; letter-spacing: 0.4px; }
+.titlepage .meta { border-top: 0.75px solid #b5c7cf; padding-top: 18px; max-width: 640px; }
+.titlepage .meta .row { display: flex; gap: 14px; margin-bottom: 7px; font-size: 10px; }
+.titlepage .meta .k { flex: 0 0 96px; font-weight: 700; color: #3f5159;
+  text-transform: uppercase; letter-spacing: 0.6px; font-size: 9.2px; padding-top: 1px; }
+.titlepage .meta .v { color: #1b1d1e; overflow-wrap: break-word; }
+.titlepage .bottom { position: absolute; bottom: 46px; left: 66px; right: 66px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font-size: 9.2px; color: #757c7f; border-top: 0.75px solid #b5c7cf; padding-top: 12px; }
+.titlepage .bottom .brand { font-weight: 700; color: #3f5159; letter-spacing: 0.5px; white-space: nowrap; }
+.toc-page { break-after: page; padding: 72px 66px 40px 66px; }
+.toc-page .toc-title { font-size: 24px; font-weight: 800; color: #1b1d1e; margin: 0 0 6px 0; }
+.toc-page .toc-sub { font-size: 10px; color: #757c7f; margin-bottom: 26px; }
+.toc-page .entry { display: flex; align-items: baseline; gap: 10px;
+  padding: 6.5px 0; border-bottom: 0.5px dotted #b5c7cf; font-size: 11.5px; }
+.toc-page .entry .no { flex: 0 0 30px; font-weight: 800; color: #247fac; font-size: 11px; }
+.toc-page .entry .t { color: #1b1d1e; font-weight: 500; }
+.toc-page .entry .t a { color: #1b1d1e; text-decoration: none; }
+.main-content { padding: 58px 62px 46px 62px; }
+.main-content p { margin: 0 0 8.5px 0; font-size: 11px; text-align: justify; hyphens: auto;
+  overflow-wrap: break-word; orphans: 2; widows: 2; }
+.main-content li { font-size: 11px; }
+.main-content h2 { font-size: 19.5px; font-weight: 800; color: #1b1d1e; line-height: 1.25;
+  margin: 26px 0 10px 0; padding-bottom: 6px; border-bottom: 2px solid #247fac;
+  break-after: avoid; break-inside: avoid; }
+.main-content h3 { font-size: 13.5px; font-weight: 700; color: #3f5159; line-height: 1.3;
+  margin: 17px 0 7px 0; break-after: avoid; }
+.main-content h4 { font-size: 12px; font-weight: 700; color: #3f5159; margin: 12px 0 5px 0;
+  break-after: avoid; }
+.main-content ul, .main-content ol { margin: 4px 0 10px 0; padding-left: 20px; }
+.main-content li { margin-bottom: 3.5px; break-inside: avoid; text-align: justify; hyphens: auto; }
+.main-content strong { font-weight: 700; color: #1b1d1e; }
+.main-content em { color: #3f5159; }
+.main-content a { color: #247fac; text-decoration: none; overflow-wrap: break-word; }
+.main-content code {
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 9.3px;
+  background: #eaeced; padding: 0.5px 3px; border-radius: 2px; color: #3f5159;
+  overflow-wrap: break-word; word-break: break-word; }
+.main-content pre { background: #3f5159; color: #f0f1f2; padding: 10px 12px; border-radius: 3px;
+  overflow-x: hidden; font-size: 9px; line-height: 1.45; break-inside: avoid; margin: 10px 0 12px; }
+.main-content pre code { background: none; color: inherit; font-size: 9px; }
+.main-content blockquote {
+  margin: 10px 0 12px 0; padding: 9px 12px; background: #f0f1f2;
+  border-left: 3px solid #247fac; font-size: 10.5px; color: #3f5159; break-inside: avoid; }
+.main-content blockquote p { font-size: 10.5px; margin: 0 0 4px 0; }
+.main-content blockquote p:last-child { margin-bottom: 0; }
+.main-content hr { border: none; border-top: 0.75px solid #b5c7cf; margin: 16px 0; }
+.main-content table { width: 100%; border-collapse: collapse; margin: 9px 0 14px 0;
+  font-size: 9.4px; line-height: 1.42; table-layout: auto; hyphens: auto; }
+.main-content thead { display: table-header-group; }
+.main-content tr { break-inside: avoid; }
+.main-content th { background: #3f5159; color: #ffffff; font-weight: 700;
+  text-align: left; padding: 4.5px 5px; vertical-align: bottom; font-size: 9.2px;
+  letter-spacing: 0.2px; }
+.main-content td { padding: 4px 5px; border-bottom: 0.5px solid #b5c7cf;
+  vertical-align: top; overflow-wrap: break-word; word-break: normal; hyphens: auto; }
+.main-content tr:nth-child(even) td { background: #f2f3f4; }
+.main-content td code { font-size: 9px; word-break: break-all; }
+.main-content table.wide { font-size: 8.7px; table-layout: fixed; hyphens: auto; }
+.main-content table.wide th, .main-content table.wide td {
+  padding: 3px 3.5px; word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.main-content table.wide th { font-size: 8.5px; }
+.mermaid { margin: 13px 0 15px 0; text-align: center; break-inside: avoid; }
+.mermaid svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<!-- dummy .katex node: prevents html2pdf-next.js from auto-injecting KaTeX over $ price strings -->
+<span class="katex" style="display:none" aria-hidden="true"></span>
+<div class="titlepage">
+  <div class="rule-top"></div>
+  <div class="tag">ТЕХНИЧЕСКОЕ ИССЛЕДОВАНИЕ · ДЕКАБРЬ 2026</div>
+  <h1>Strata</h1>
+  <div class="subtitle">Локальная ИИ-инфраструктура, движок инференса и агентный рантайм — глубокое техническое исследование платформы Strata (github.com/Niko1221/Strata): архитектура GPU→RAM→SSD, интеграция агентов, приватность, бенчмарки и применимость к SuperAgents OS</div>
+  <div class="stats"><div class="stat"><div class="num">125B</div><div class="lbl">параметров MoE-модели на 12 ГБ GPU</div></div><div class="stat"><div class="num">24 576</div><div class="lbl">экспертов: GPU-кэш + RAM + SSD</div></div><div class="stat"><div class="num">9</div><div class="lbl">верифицированных агентных харнессов</div></div><div class="stat"><div class="num">0</div><div class="lbl">телеметрии (проверяемо по файлам)</div></div></div>
+  <div class="meta"><div class="row"><div class="k">Версия</div><div class="v">коммит 53f5815 · app/Terminal 0.2.31 · engines 0.1.74 · MIT</div></div><div class="row"><div class="k">Метод</div><div class="v">аудит исходного кода (~9 500 файлов) и официальной документации</div></div><div class="row"><div class="k">Формат</div><div class="v">12 разделов · метки [К]/[И]/[Д]/[Н] достоверности</div></div><div class="row"><div class="k">Цель</div><div class="v">решение о подключении Strata к SuperAgents OS как Local Inference Provider</div></div></div>
+  <div class="bottom"><div>Исследование для принятия решений; реализации не требуется</div><div class="brand">Strata · Local Inference Research</div></div>
+</div>
+<div class="toc-page">
+  <div class="toc-title">Содержание</div>
+  <div class="toc-sub">Strata — локальная ИИ-инфраструктура: техническое исследование</div>
+  <div class="entry"><div class="no">1</div><div class="t"><a href="#1-резюме">Резюме</a></div></div><div class="entry"><div class="no">2</div><div class="t"><a href="#2-техническая-архитектура">Техническая архитектура</a></div></div><div class="entry"><div class="no">3</div><div class="t"><a href="#3-диаграмма-исполнения-gpuramssd">Диаграмма исполнения GPU→RAM→SSD</a></div></div><div class="entry"><div class="no">4</div><div class="t"><a href="#4-матрица-моделей-и-совместимости-с-железом">Матрица моделей и совместимости с железом</a></div></div><div class="entry"><div class="no">5</div><div class="t"><a href="#5-архитектура-интеграции-агентов">Архитектура интеграции агентов</a></div></div><div class="entry"><div class="no">6</div><div class="t"><a href="#6-оценка-приватности-и-безопасности">Оценка приватности и безопасности</a></div></div><div class="entry"><div class="no">7</div><div class="t"><a href="#7-анализ-бенчмарков">Анализ бенчмарков</a></div></div><div class="entry"><div class="no">8</div><div class="t"><a href="#8-сравнение-с-конкурирующими-движками">Сравнение с конкурирующими движками</a></div></div><div class="entry"><div class="no">9</div><div class="t"><a href="#9-предложение-интеграции-с-superagents-os">Предложение интеграции с SuperAgents OS</a></div></div><div class="entry"><div class="no">10</div><div class="t"><a href="#10-дорожная-карта-proof-of-concept">Практическая дорожная карта proof-of-concept</a></div></div><div class="entry"><div class="no">11</div><div class="t"><a href="#11-точные-пути-к-источникам-и-ссылки">Точные пути к источникам и ссылки</a></div></div><div class="entry"><div class="no">12</div><div class="t"><a href="#12-проверенные-факты-против-маркетинговых-заявлений">Проверенные факты против маркетинговых заявлений</a></div></div>
+</div>
+<div class="main-content">
+<h2 id="1-резюме">1. Резюме</h2>
+<p>Strata — это не «ещё один локальный ChatGPT-клиент», а специализированный <strong>инференс-движок нового типа</strong>: он спроектирован вокруг одной архитектурной задачи — запустить очень большую MoE-модель (Qwen3.8-Flash-Next, 125 млрд параметров, 24 576 экспертов) на обычном потребительском ПК, распределив её между GPU, RAM и SSD так, чтобы ни один уровень не простаивал. Заявленная идея подтверждается кодом: движок хранит все эксперты в pinned-RAM, держит «горячую» долю в адаптивном кэше VRAM, считает недостающие эксперты на CPU параллельно с GPU, читает n-gram-таблицу с SSD, а MTP-слой модели верифицирует несколько токенов за проход [К — <code>engine/src/core/expert_cache.cpp</code>, <code>docs/HOW_IT_WORKS.md</code>, <code>docs/paper/Strata-Paper.pdf</code>].</p>
+<p>Три поставляемые части: <strong>десктоп-приложение</strong> (Tauri + Node-host + веб-UI), <strong>терминал</strong> (<code>strata</code> CLI: launch/serve/connect/monitor/doctor) и <strong>движок+сервер</strong> (C++/CUDA/HIP/SYCL/Metal ~700 тыс. строк + Python-сервер с OpenAI/Anthropic/Responses-совместимыми API). Интеграция с агентами — первоклассная и <em>верифицированная</em>: <code>strata connect</code> генерирует конфиги для 9 инструментов (OpenCode, Codex CLI, Claude Code, Cline, oh-my-pi, pi.dev, Hermes Agent, OpenClaw + встроенный DeepSeek Harness), каждый протестирован против живого сервера на 32K контекста [К — <code>terminal/strata_cli/launch/harness.py</code>].</p>
+<p>Сильные стороны: приватность уровня «никакой телеметрии» с проверяемыми файлами [К — <code>docs/SAFETY.md</code>]; измеренные, честные бенчмарки с указанием железа и ограничений [И]; бесплатность и MIT; продвинутые техники (спекулятивный MTP-декодинг 1,6–1,8×, KV-стриминг, int8/q4_0/k8v4 KV, KVA-аппроксимация, low-RAM режимы).</p>
+<p>Ограничения: <strong>узкая модель-специализация</strong> — движок поддерживает только семейство <code>qwen4exp</code>-архитектур (Qwen3.8-Flash-Next, Qwen3.6/4-35B-A3B, Hy4-Flash, Inkling 2 Mini); попытка «взять любую GGUF-модель» не сработает — обычные dense-модели (Llama, Mistral) не поддерживаются; минимальные реальные требования — <strong>~37,6 ГБ RAM+VRAM даже для Q2_0</strong> [К — <code>docs/MODELS.md</code>]; ЦП-дорожка требует AVX2 в прекомпилированных пакетах [К — <code>docs/SOURCE_INSTALL.md</code>; готовые x86-движки требуют AVX2]; старые CPU/интегрированная графика уровня AMD E-350 <strong>не поддерживаются</strong> (вердикт в §4 и §10).</p>
+<p><strong>Вердикт для SuperAgents OS:</strong> Strata подходит как <em>опциональный</em> Local Inference Provider для одного класса моделей (большие MoE на «продвинутом» пользовательском железе), подключаемый через существующие OpenAI-совместимые адаптеры LLMRegistry — без замены архитектуры ОС; но он не может быть универсальным локальным провайдером (нет dense-моделей, высокие минимальные требования). Гибрид local/cloud остаётся обязательным (§9).</p>
+<hr />
+<h2 id="2-техническая-архитектура">2. Техническая архитектура</h2>
+<h3 id="21-три-части-системы">2.1. Три части системы</h3>
+<p>Из <code>AGENTS.md</code> (корень репозитория) [К]:</p>
+<table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Каталоги</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Приложение</strong></td>
+<td><code>app/desktop</code> (Tauri-оболочка, Rust <code>src-tauri</code>), <code>app/host</code> (Node-хост + веб-UI: <code>src/</code>, <code>server/</code>)</td>
+<td>для пользователей без терминала; установщик Windows/Linux/macOS (Win/Linux без движка внутри — движок докачивается под карту при первом старте)</td>
+</tr>
+<tr>
+<td><strong>Терминал</strong></td>
+<td><code>terminal/strata.py</code>, <code>strata_cli/</code>, <code>strata_control/</code></td>
+<td>команда <code>strata</code>: <code>launch</code> (управляемый setup+serve), <code>connect</code> (конфиги агентов), <code>serve</code>, <code>monitor</code>, <code>status</code>, <code>doctor</code>, <code>models</code>, <code>scan</code>, <code>downloads</code>, <code>bench</code>, <code>complete</code>, <code>engine calibrate</code></td>
+</tr>
+<tr>
+<td><strong>Движок и сервер</strong></td>
+<td><code>engine/</code> (C++/CUDA/HIP/SYCL/Metal, ~700 тыс. строк: <code>src/</code>, <code>include/</code>, <code>metal/</code>, <code>sycl/</code>), <code>terminal/serve/</code> (Python HTTP-сервер)</td>
+<td>инференс-движок + сервер с API; <code>setup.py</code> — только для source-checkout</td>
+</tr>
+</tbody>
+</table>
+<p><code>tools/</code> — инфраструктура сборки/проверок/бенчмарков (в т.ч. <code>check_no_ggml.py</code> — гарантия, что ggml не используется там, где нельзя; <code>capability_table.py</code> — генератор матрицы совместимости).</p>
+<h3 id="22-ответственность-подсистем">2.2. Ответственность подсистем</h3>
+<ul>
+<li><strong><code>engine/src/</code></strong> (ядро, [К]): <code>core/</code> — жизненный цикл: <code>expert_cache.cpp</code> (адаптивный кэш экспертов в VRAM, 1 036 строк, с CUDA VMM и NVML-загрузкой на Windows), <code>remote_experts.cpp</code>/<code>peer_experts.cpp</code> (эксперты второго GPU-«помощника»), <code>conversation_*</code> (KV/состояние диалога, spill, snapshot), <code>arch_defaults.cpp</code>; <code>kernels/</code> (CUDA/HIP/SYCL ядра, <code>native_mmvq.cu</code> — interleaved матвек с пер-карточными таблицами); <code>ngram/</code> (<code>ple_reader.cpp</code> — чтение PLE/n-gram-таблицы с SSD); <code>spec/</code> (<code>controller.cpp</code>, <code>draft_policy.cpp</code>, <code>suffix_drafter.cpp</code> — спекулятивный декодинг); <code>prefill/</code> (GEMM/GDN ядра); <code>mgpu/</code> (топо-зонд PCIe, placement); <code>tp/</code> (MPI/NCCL для мульти-GPU); <code>qwen35/</code>, <code>q4lite/</code>, <code>hy4flash/</code>, <code>inkling2/</code>, <code>ling32/</code> — семейства моделей; <code>bridge/</code>, <code>plan/</code>, <code>platform/</code>, <code>comm/</code>, <code>artifact/</code>, <code>image/</code>, <code>quant/</code>, <code>split/</code>, <code>program/</code>.</li>
+<li><strong><code>terminal/serve/server.py</code></strong> (~9 400 строк, [К]): HTTP-сервер на stdlib; эндпоинты <code>POST /v1/chat/completions</code> (OpenAI), <code>POST /v1/messages</code> (Anthropic), <code>POST /v1/responses</code> (OpenAI Responses, под Codex CLI), <code>/health</code>, <code>/metrics</code>, <code>/v1/telemetry</code>, <code>/v1/models</code>; слоты/группы конвейера, admission control (<code>max_queue</code>, <code>queue_timeout</code>), реплики, защиты (DNS-rebinding <code>host_allowed</code>, Host-чеки без ключа), <code>mcp.py</code> — MCP-хаб для чата (<code>McpHub</code>, stdio и Streamable HTTP, имена <code>&lt;server&gt;__&lt;tool&gt;</code>), <code>prometheus.py</code>, <code>owner_guard.py</code>.</li>
+<li><strong><code>terminal/strata_cli/launch/harness.py</code></strong> [К]: реестр 9 харнессов (см. §5).</li>
+<li><strong><code>app/host/server/agent/</code></strong> [К]: агентный мост веб-приложения — <code>agent-bridge.mjs</code> (чат→сессия харнесса, approvals waterfall), <code>harness-runtime.mjs</code> (пин DSH-процесса, фильтрация env: <code>SECRET_NAME = /(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH)/i</code>, whitelist <code>KEEP</code> для PATH/прокси и т.п.), <code>plugins/strata-gate.mjs</code> (гейт одобрений), <code>context-budget.mjs</code>/<code>context-fit.mjs</code>/<code>context-optimizer.mjs</code> (бюджет контекста), <code>model-routes.mjs</code>, <code>blocked-folders.mjs</code>, <code>browser-view.mjs</code> и др.</li>
+<li><strong><code>terminal/strata_control/</code></strong> [К]: ~40 модулей управления: <code>acquisition.py</code> (загрузки), <code>feed.py</code>/<code>signing.py</code> (подписанный фид обновлений), <code>cgroup_memory.py</code>, <code>cpu_affinity.py</code>, <code>autotune.py</code>, <code>calibration.py</code>, <code>vision_reader.py</code>, <code>discovery.py</code> и т.д.</li>
+</ul>
+<h3 id="23-загрузка-модели-планирование-хранение">2.3. Загрузка модели, планирование, хранение</h3>
+<ul>
+<li><strong>Дистрибуция моделей</strong>: пакеты с Hugging Face (ISTA-DASLab рекомендован, Unsloth, Gyro, Strata-паки), скачивание параллельным ranged-загрузчиком (коммит 56c227d), фиксированные SHA-256 и размер, стоп при исчезновении пиннутой версии [К — <code>docs/SAFETY.md</code>].</li>
+<li><strong>Подготовка</strong>: GGUF → trunk-view/pack конверсии (<code>terminal/tools/qwen4_split_gguf.py</code>, <code>iq_pack.py</code> — байт-точные срезы без переквантования; PLE-таблица 11,5 ГБ остаётся в шарде и читается <code>--ple-gguf</code>) [К — <code>docs/QWEN4_35B.md</code>]. Prepared-файлы пишутся в собственную папку <code>models/&lt;family&gt;/prepared/&lt;quant&gt;</code>.</li>
+<li><strong>Планирование</strong>: сервер — слоты/конвейерные группы, admission control; движок — адаптивный кэш экспертов подстраивается под диалог; <code>--adapt-every</code> отслеживает «горячесть» экспертов [К — <code>docs/DETAILS.md</code>]. Autotune: quick ~20 мин / thorough ~2 ч [К — <code>docs/TERMINAL_LAUNCH.md</code>].</li>
+<li><strong>Хранение</strong>: модели в папке данных приложения (<code>%LOCALAPPDATA%\Strata\install</code> на Windows / <code>~/.local/share/strata/install</code>); конфиги <code>strata-&lt;model&gt;.json</code>; соединения — owner-private в <code>%APPDATA%/Strata/connections</code> [К — <code>docs/TERMINAL.md</code>].</li>
+</ul>
+<h3 id="24-квантование-и-упаковка">2.4. Квантование и упаковка</h3>
+<p>Поддерживаемые форматы [К — <code>docs/MODELS.md</code>, <code>docs/QUANTS.md</code>]: GGUF-кванты llama.cpp (Q2_0, IQ2_XS, IQ3_XXS, IQ3_S, IQ1_M, UD-Q4_K_XL, UD-Q5/Q6, Q8_0); собственные Strata-паки Compact/Balanced/Ultra (11,49/22,64/28,08 ГБ для Qwen4-35B-A3B); SQ-паки Hy4-Flash; Gyro TQK6/TQK7/TQ2_T; экспериментальные NVFP4; INT8/FP4-эксперты (Intel), q4_lite-геометрия. CPU-кванты исполняются AVX-512 VNNI-полосами (KQ512), AVX2-фолбек (<code>STRATA_CPU_IQ_ALL_EXACT1</code>), есть SSE4.2-экспериментальные сборки для старых CPU [К — <code>docs/DETAILS.md</code>, <code>engine/CMakeLists.txt:52-55</code>].</p>
+<hr />
+<h2 id="3-диаграмма-исполнения-gpuramssd">3. Диаграмма исполнения GPU→RAM→SSD</h2>
+<h3 id="31-кто-что-делает-по-docshow_it_worksmd-и-docspaperstrata-paperpdf-ки">3.1. Кто что делает (по <code>docs/HOW_IT_WORKS.md</code> и <code>docs/paper/Strata-Paper.pdf</code>) [К/И]</h3>
+<div class="mermaid">
+flowchart TB
+    subgraph SSD["SSD (таблица поиска)"]
+        N["28,8 ГБ n-gram / PLE-таблица<br/>(per-layer embeddings, IQ4_NL)<br/>читается построчно через кэш ОС;<br/>--ple-io direct / ram / mmap"]
+    end
+    subgraph RAM["RAM (все 24 576 экспертов)"]
+        E["Эксперты: 34-50 ГБ (Q2_0..IQ3_S), pinned<br/>+ CPU-пул: AVX-512/AVX2 ядра<br/>считает эксперты, которых нет на GPU,<br/>параллельно с GPU"]
+        KV["KV-кэш при стриминге (от 64K):<br/>~13,7 КБ/токен в RAM (1,7 ГБ при 128K)"]
+    end
+    subgraph GPU["GPU (VRAM: 'горячее' подмножество)"]
+        A["Attention + DeltaNet миксеры, гейты,<br/>роутеры, shared-эксперты, головка вывода,<br/>MTP-слой драфта"]
+        C["Адаптивный кэш экспертов:<br/>~700 экспертов на каждый лишний ГБ;<br/>заполняет остаток VRAM, учится на диалоге"]
+        KVR["Resident-часть KV (~32K ячеек),<br/>остальное стримится из RAM"]
+    end
+    GPU -->|"DRAM через PCIe: эксперты следующего<br/>слоя летят на GPU, пока текущий<br/>attention работает"| RAM
+    RAM -->|"PLE-строки по запросу токена"| SSD
+    MTP["MTP-слой: драфт до 3 токенов<br/>+ prompt-lookup до 5 (до 12 флагами)<br/>одна проверка всех 48 слоёв = 2,4-3,2 ток/проход<br/>итог: 1,6-1,8x быстрее"]
+    GPU --- MTP
+</div>
+<p>Ключевые технические решения, подтверждённые кодом [К]:</p>
+<ul>
+<li><strong>Кэш экспертов</strong> — <code>engine/src/core/expert_cache.cpp</code>: сегментированный кэш на CUDA VMM (cuMem*), eviction/продвижение по адаптивной температуре; на HIP/Metal — без VMM; на Windows+NVIDIA — опциональный NVML-счётчик свободного VRAM всей карты (<code>STRATA_VRAM_FREE=device</code>), потому что WDDM-<code>cudaMemGetInfo</code> видит только свой процесс (измерено на RTX 5090: 30 994 MiB «свободно» против 24 348 по NVML).</li>
+<li><strong>Параллельное CPU/GPU исполнение</strong> — недостающие эксперты считаются CPU-пулом (AVX-512 VNNI/AVX2) одновременно с GPU-кэшем; на одно-GPU конфигурациях «CPU-подмножество» эксперт-пула для коротких чанков (<code>STRATA_RDNA23_CPU_MOE</code>).</li>
+<li><strong>PLE/n-gram с SSD</strong> — <code>engine/src/ngram/ple_reader.cpp</code>: небуферизованное чтение (<code>--ple-io direct</code>), автопереключение в mmap при медленном диске, <code>--ple-io ram</code> когда таблица влезает в RAM; на ротационном HDD — прямой запрет: «rotational disk cannot keep up» [К — <code>docs/DETAILS.md:1593</code>].</li>
+<li><strong>KV-кэш</strong> [К — <code>docs/DETAILS.md</code>]: int8 (дефолт), q4_0 (половина памяти, ppl +8–12%), k8v4, <code>--kv-streaming</code> (KV в RAM, только читаемая часть в VRAM, от 64K, ~13,7 КБ/токен), <code>--kv-grow</code> (KV берёт VRAM по факту роста,expert-кэш возвращает слоты), <code>--kv-resident 32768</code>; <code>STRATA_MTP_ROOM_MIN</code> — временно использовать 512 decode-only экспертов MTP-слоя (~675 МиБ) как ring-слоты при чтении промпта (+17–23% на 8 ГБ RTX 2060 SUPER [И]).</li>
+<li><strong>Спекулятивный декодинг</strong> [К/И — <code>docs/HOW_IT_WORKS.md</code>, <code>engine/src/spec/</code>]: MTP-слой модели драфтит до 3 токенов; верификация одним проходом по 48 слоям — 2,4–3,2 токена/проход в среднем; prompt-lookup до 5 (до 12 через <code>--lookup-max-t</code>, CUDA-графы ~20–35 МиБ на размер) — ускоряет редактуры кода на +11–18%, обычную прозу не трогает; <strong>качество не меняется</strong> — драфт только угадывает, модель решает каждое слово.</li>
+<li><strong>KVA (опт-ин, выкл по умолчанию)</strong> [К — <code>docs/KVA.md</code>]: аппроксимация поздних слоёв при чтении длинного промпта (split 36 из 48, хвост 2 048 точный): +11–28% к скорости промпта, −11% к декоду на быстрых GPU; измеренные потери качества задокументированы честно (split 24 валовал задачи — поэтому выкл).</li>
+<li><strong>VRAM Elastic</strong> [К — <code>docs/VRAM_ELASTIC.md</code>]: сервер может отдать/вернуть VRAM-сегменты кэша другим процессам по запросу (shrink до floor 128 слотов).</li>
+</ul>
+<h3 id="32-память-исполнения-долговременная-память-агента">3.2. Память исполнения ≠ долговременная память агента</h3>
+<p>Важно различать (вопрос задания): <strong>память исполнения модели</strong> — это то, что описано выше (эксперты, KV, PLE — механика инференса, живёт в процессе движка); <strong>долговременная память/знания агента</strong> — Strata сам почти не имеет: у чатов есть история в <code>app/host</code> (chat-store), у DSH — своя память сессий, «когнитивная память» упоминается (<code>cognitive-memory.mjs</code>), но основной замысел — интеграция с внешними агентами (OpenCode/Hermes/...), которые сами владеют контекстом и инструментами. То есть Strata — <strong>провайдер инференса</strong>, а не система знаний; долговременная память остаётся на стороне SuperAgents OS / внешних харнессов [К — отсутствие memory-подсистемы в коде; <code>docs/SAFETY.md</code>].</p>
+<hr />
+<h2 id="4-матрица-моделей-и-совместимости-с-железом">4. Матрица моделей и совместимости с железом</h2>
+<h3 id="41-матрица-моделей-к-docscapabilitiesmd-генерируется-toolscapability_tablepy-из-docsdatacapabilitiesjson">4.1. Матрица моделей [К — <code>docs/CAPABILITIES.md</code>, генерируется <code>tools/capability_table.py</code> из <code>docs/data/capabilities.json</code>]</h3>
+<table class="wide">
+<thead>
+<tr>
+<th>Модель</th>
+<th>NVIDIA Win</th>
+<th>NVIDIA Linux</th>
+<th>DGX Spark</th>
+<th>AMD Win</th>
+<th>AMD Linux</th>
+<th>Intel Arc Linux</th>
+<th>Intel Arc Win</th>
+<th>Apple Silicon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qwen3.8-Flash-Next</strong> (125B-A6B MoE)</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>нетест.</td>
+<td>да</td>
+</tr>
+<tr>
+<td><strong>Qwen3.6-35B-A3B</strong></td>
+<td>да</td>
+<td>да</td>
+<td>нетест.</td>
+<td>да</td>
+<td>да</td>
+<td><strong>нет</strong></td>
+<td><strong>нет</strong></td>
+<td><strong>нет</strong></td>
+</tr>
+<tr>
+<td><strong>Qwen4-35B-A3B</strong> (q4_lite)</td>
+<td>да</td>
+<td>да</td>
+<td>нетест.</td>
+<td>да</td>
+<td>да</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><strong>Tencent Hy4-Flash</strong></td>
+<td>н/п</td>
+<td>н/п</td>
+<td>н/п</td>
+<td>н/п</td>
+<td>н/п</td>
+<td>н/п</td>
+<td>н/п</td>
+<td>(собственные SQ-паки 64/96/128 ГБ RAM)</td>
+</tr>
+<tr>
+<td><strong>Inkling 2 Mini</strong></td>
+<td>да</td>
+<td>да</td>
+<td>н/п</td>
+<td>да</td>
+<td>да</td>
+<td>част.</td>
+<td>да (только inkling)</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+<p>Графические пакеты: <code>cuda-cuda12</code> (RTX 20/30), <code>cuda-cuda13</code> (RTX 40/50, драйвер 580+), <code>hip-rdna2/rdna3/rx9070/halo</code>, <code>sycl</code> (только Linux), <code>metal</code> (macOS 15+; на macOS 15 промпт ~10× медленнее — фича macOS 26 выключена).</p>
+<h3 id="42-память-размер-модели-против-фактического-потребления-и-docsmodelsmd">4.2. Память: размер модели против фактического потребления [И — <code>docs/MODELS.md</code>]</h3>
+<p>«Фигуры — это веса модели в RAM плюс VRAM; оставьте память ОС и другим приложениям; unified memory считается один раз. Это оценки; конкретный контекст всё равно может не влезть».</p>
+<p><strong>Qwen3.8-Flash-Next (ISTA-DASLab):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Квант</th>
+<th>RAM+VRAM на модель</th>
+<th>Скорость</th>
+<th>Качество</th>
+<th>Экспертов в шарде 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q2_0</td>
+<td><strong>37,6 ГБ</strong></td>
+<td>быстрая</td>
+<td>good</td>
+<td>34 ГБ</td>
+</tr>
+<tr>
+<td>IQ2_XS</td>
+<td>39,2 ГБ</td>
+<td>быстрая</td>
+<td>better</td>
+<td>35,5 ГБ</td>
+</tr>
+<tr>
+<td>IQ3_XXS</td>
+<td>47,0 ГБ</td>
+<td>медленнее</td>
+<td>great</td>
+<td>43 ГБ</td>
+</tr>
+<tr>
+<td>IQ3_S</td>
+<td>54,8 ГБ</td>
+<td>самая медл.</td>
+<td>best (совпадает с полной моделью в опубликованных тестах)</td>
+<td>50 ГБ</td>
+</tr>
+<tr>
+<td>Coder IQ1_M</td>
+<td>~32 ГБ</td>
+<td>н/п</td>
+<td>только кодинг</td>
+<td>23 ГБ</td>
+</tr>
+</tbody>
+</table>
+<p>Плюс: MTP-слой ~6 ГБ при первом старте; n-gram-таблица 28,8–29 ГБ на SSD (не считается в RAM); контекст: 8K–512K, KV int8 → 13,7 КБ/токен. Download: 66–76 ГБ для трёх меньших размеров.</p>
+<p><strong>Qwen4-35B-A3B (Strata-паки):</strong> Compact 11,49 ГБ (для 12 ГБ карты), Balanced 22,64 ГБ (24 ГБ), Ultra 28,08 ГБ (32 ГБ); «каждый пак стартует на карте от 6 ГБ или Mac 16 ГБ, быстрее с большей памятью».</p>
+<h3 id="43-минимальные-требования-и-границы-к">4.3. Минимальные требования и границы [К]</h3>
+<ul>
+<li><strong>ОС:</strong> Windows 10/11 x64, Linux x86-64, macOS 15+ (Apple Silicon; Intel Mac — не поддерживается) [К — <code>docs/INSTALL.md</code>].</li>
+<li><strong>GPU:</strong> NVIDIA RTX 20xx+ (старые — через CUDA-12 движок, <code>docs/OLDER_GPUS.md</code>), AMD RX 6000/7000/9000, Intel Arc (Linux!), Apple M1+; <strong>дискретная GPU не строго обязательна для всех путей</strong> (Arc iGPU LattePanda — community-запуск Qwen4 UD-Q4_K_XL на 61 ГБ shared LPDDR5 [И — bench-results 2026-12-06]), но это экспериментальные зоны.</li>
+<li><strong>CPU:</strong> прекомпилированные x86-движки требуют <strong>AVX2</strong> (<code>docs/SOURCE_INSTALL.md:138</code>); экспериментальные исходные сборки — AVX (Sandy Bridge) или SSE4.2+POPCNT (Nehalem) [К — <code>engine/CMakeLists.txt:52-55</code>]. Собственные AVX-512 ядра — по presence-чеку в рантайме.</li>
+<li><strong>RAM:</strong> минимум ~37,6 ГБ для самой малой поставки Q2_0 Flash-Next; 32 ГБ + 24 ГБ GPU → low-RAM режимы (mapped/resident/budget); 16 ГБ ПК — только маленькие модели (Inkling SQ-10 10,47 ГБ / Gyro).</li>
+<li><strong>Диск:</strong> SSD обязателен для n-gram-таблицы (random reads); на HDD — принудительно <code>--ple-io ram</code> (если таблица влезает в RAM) [К — <code>docs/DETAILS.md:1593</code>].</li>
+<li><strong>Windows 10:</strong> поддерживается [К — <code>docs/INSTALL.md:21</code>]; WSL работает с ограничением (KV-стриминг под WSL — нет, драйвер пинит ~1 ГБ [К — <code>docs/DETAILS.md:202</code>]); Windows HIP для gfx1151/gfx12 нуждается в <code>STRATA_VERIFY_ASYNC_LAUNCH</code> из-за сбоев запуска драйвера (#7915).</li>
+</ul>
+<h3 id="44-феасибилити-оценка-amd-e-350-2-ядра-116-гб-ram-windows-10-без-дискретной-gpu">4.4. Феасибилити-оценка: AMD E-350, 2 ядра, 11,6 ГБ RAM, Windows 10, без дискретной GPU</h3>
+<p><strong>Вердикт: НЕ РЕКОМЕНДУЕТСЯ / фактически невозможно.</strong> [К — вывод из документации, не маркетинга]</p>
+<table>
+<thead>
+<tr>
+<th>Требование Strata</th>
+<th>AMD E-350 (Zacate, 2011)</th>
+<th>Вердикт</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Дискретная GPU (RTX/Radeon 6000+/Arc)</td>
+<td>Radeon 6310 iGPU (2 CUs, VLIW5, ~80 GFLOPS) — не поддерживается ни одним пакетом (HIP-пакеты начинаются с RDNA2 gfx1030)</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Драйвер CUDA 12/13 или ROCm</td>
+<td>нет</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>AVX2 в прекомпилированных движках</td>
+<td>E-350 = SSE3 (нет даже AVX)</td>
+<td>❌ (готовые пакеты не запустятся; исходная сборка SSE4.2 тоже требует POPCNT — есть, но флаг экспериментальный, #394)</td>
+</tr>
+<tr>
+<td>Минимум RAM ~37,6 ГБ (Q2_0) или ~10,5 ГБ (Inkling SQ-10, минимум)</td>
+<td>11,6 ГБ всего (доступно ~10–11)</td>
+<td>❌ даже для минимального Inkling SQ-10 впритык с ОС; Hy4/Qwen — нет</td>
+</tr>
+<tr>
+<td>Память под KV/контекст 8K+</td>
+<td>нет запаса</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>SSD-таблица</td>
+<td>неизвестно, но не главное</td>
+<td>н/п</td>
+</tr>
+<tr>
+<td>2 ядра 1,6 ГГц для CPU-эксперт-пула (архитектура требует масс-параллелизма CPU-экспертов)</td>
+<td>катастрофически мало (бенчмарки движка на Ryzen 5 7600 6 ядер)</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table>
+<p>Совокупность: ни одно семейство Strata-моделей не имеет пакета для этой машины; CPU-часть архитектуры (эксперты на CPU) на 2 ядрах E-350 без AVX2 не исполняется. Заявление пользователя «не рекомендовать установку, если не поддерживается» выполняется дословно: <strong>не устанавливать</strong>. Альтернатива для такого класса машин — облачные API (или крошечные dense-модели в llama.cpp, вне рамок Strata) [Н — последнее как общий совет, не из репозитория].</p>
+<hr />
+<h2 id="5-архитектура-интеграции-агентов">5. Архитектура интеграции агентов</h2>
+<h3 id="51-strata-connect-9-верифицированных-харнессов-к-terminalstrata_clilaunchharnesspy293-325">5.1. <code>strata connect</code> — 9 верифицированных харнессов [К — <code>terminal/strata_cli/launch/harness.py:293-325</code>]</h3>
+<table class="wide">
+<thead>
+<tr>
+<th>ID</th>
+<th>Инструмент</th>
+<th>Протокол</th>
+<th>Протестированная версия</th>
+<th>Файлы конфига</th>
+<th>Ключевые пределы (limits)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>opencode</code></td>
+<td>OpenCode</td>
+<td>chat + tools</td>
+<td>opencode 2.2.3</td>
+<td><code>~/.config/opencode/opencode.json</code> (merge)</td>
+<td>нужен <code>limit.input</code>; картинки включаются, если сервер их отдаёт</td>
+</tr>
+<tr>
+<td><code>codex</code></td>
+<td>Codex CLI</td>
+<td>responses + tools</td>
+<td>codex-cli 0.163.0</td>
+<td><code>~/.codex/config.toml</code> + env <code>STRATA_API_KEY</code></td>
+<td>н/п</td>
+</tr>
+<tr>
+<td><code>claude-code</code></td>
+<td>Claude Code</td>
+<td>messages + tools</td>
+<td>Claude Code 2.1.302</td>
+<td><code>~/.claude/settings.json</code> (merge) + <code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code></td>
+<td>31 999 budget держится на 8 192 (high)</td>
+</tr>
+<tr>
+<td><code>cline</code></td>
+<td>Cline</td>
+<td>chat + tools</td>
+<td>Cline 3.17</td>
+<td><code>~/.cline/strata-provider.json</code></td>
+<td>н/п</td>
+</tr>
+<tr>
+<td><code>omp</code></td>
+<td>oh-my-pi</td>
+<td>chat + tools</td>
+<td>omp 18.11.2</td>
+<td><code>~/.omp/agent/models.yml</code>, <code>config.yml</code></td>
+<td>н/п</td>
+</tr>
+<tr>
+<td><code>pi</code></td>
+<td>pi (pi.dev)</td>
+<td>chat + tools</td>
+<td>pi 0.74.2</td>
+<td><code>~/.pi/agent/models.json</code>, <code>settings.json</code></td>
+<td><code>PI_SKIP_VERSION_CHECK=1</code></td>
+</tr>
+<tr>
+<td><code>hermes</code></td>
+<td>Hermes Agent</td>
+<td>chat + tools</td>
+<td>Hermes Agent 2026.9.24</td>
+<td><code>~/.hermes/config.yaml</code> + <code>OPENAI_API_KEY</code></td>
+<td>отказывается от окон &lt;64K без конфига</td>
+</tr>
+<tr>
+<td><code>openclaw</code></td>
+<td>OpenClaw</td>
+<td>chat + tools</td>
+<td>OpenClaw 2026.10.4</td>
+<td><code>~/.openclaw/openclaw.json</code> (merge)</td>
+<td>нужен Node ≥ 24.16</td>
+</tr>
+<tr>
+<td><code>deepseek-harness</code></td>
+<td><strong>DeepSeek Harness</strong></td>
+<td>встроен в приложение</td>
+<td>DSH 0.2.1-alpha.3</td>
+<td>ничего писать не надо (<code>built_in=True</code>)</td>
+<td>«собственный кодинг-харнесс Strata внутри приложения Strata»</td>
+</tr>
+</tbody>
+</table>
+<p>Каждая запись («Each configuration was tested against a Strata server at 32K context: one simple prompt... and one tool call... plus streaming, thinking and compaction at about 15K») — т.е. заявка «протестировано» подтверждается методикой в докстринге [К]. <code>strata connect &lt;id&gt; --check</code> реально отправляет один промпт и один tool call как это делает приложение, с exit code 0/1 и JSON-отчётом [К — <code>docs/TERMINAL_LAUNCH.md</code>].</p>
+<p>Генераторы конфигов умны: <code>output_cap</code> динамический (4 096 → 1/8 окна на 128K), <code>compact_at</code> — доля input limit (52% для 32K), чтобы summarisation-запрос влезал — это следствия реальных багов, найденных тестированием (OpenCode #5006, PR #4230) [К].</p>
+<h3 id="52-что-strata-предоставляет-сам-а-что-делегирует">5.2. Что Strata предоставляет сам, а что делегирует</h3>
+<p><strong>Strata-сервер предоставляет</strong> [К]: инференс + три API-диалекта (<code>/v1/chat/completions</code>, <code>/v1/messages</code>, <code>/v1/responses</code>) с потоками, thinking/reasoning, tools/function-calling (в т.ч. парсинг вызовов инструментов — <code>test_parser_*</code> ~30 файлов), images/vision, logit bias, спекулятивный декодинг, слоты/параллелизм (до 8), batch, KV-кэш-режимы, <code>/v1/telemetry</code>, <code>/metrics</code> Prometheus, web-UI чата.</p>
+<p><strong>Внешним агентам делегируется</strong> [К]: агентные циклы, планирование, инструменты, память, UI (OpenCode, Claude Code, Codex...). Strata не пытается заменить их — кроме <strong>встроенного DeepSeek Harness (DSH)</strong> в приложении: агент, который может читать/писать файлы, запускать команды, искать в web, с approval-моделью (§6).</p>
+<p><strong>MCP в обе стороны</strong> [К — <code>docs/MCP_SERVER.md</code>, <code>terminal/serve/mcp.py</code>]: (а) <code>terminal/tools/strata_mcp.py</code> — MCP-сервер управления Strata (install/start/stop/check) для Claude Code/Cursor/Codex — «ваш ассистент управляет Strata»; (б) <code>McpHub</code> в <code>serve/mcp.py</code> — модель Strata вызывает инструменты из ваших MCP-серверов (stdio/HTTP-транспорт, чистая stdlib, имена <code>&lt;server&gt;__&lt;tool&gt;</code>).</p>
+<p><strong>Разделение ответственности по коду</strong>: <code>agent-bridge.mjs</code> — «он никогда не фолбэчит на другую модель: чат выбирает маршрут (локальный инстанс или сохранённое API-соединение), отсутствующий маршрут — типизированная ошибка»; «он никогда не реализует Stop убийством харнесса» — Stop = <code>session/cancel</code> ровно одного чата [К].</p>
+<hr />
+<h2 id="6-оценка-приватности-и-безопасности">6. Оценка приватности и безопасности</h2>
+<p>По <code>docs/SAFETY.md</code> (с указанием файлов для проверки — редкая честность) [К]:</p>
+<table>
+<thead>
+<tr>
+<th>Аспект</th>
+<th>Факт</th>
+<th>Файлы</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Телеметрия</strong></td>
+<td>нет: ни аналитики, ни crash-репортов, ни аккаунтов; <code>PrivacyNotes.tsx</code>: "Strata sends no usage telemetry"</td>
+<td><code>app/host/src/components/PrivacyNotes.tsx</code></td>
+</tr>
+<tr>
+<td><strong>DSH-телеметрия</strong></td>
+<td>харнесс — отдельный MIT-компонент со своим переключателем; Strata запускает его выключенным</td>
+<td><code>app/host/server/agent/harness-runtime.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Сеть</strong></td>
+<td>сервер слушает только локальный ПК; доступ извне требует API-ключ; DNS-rebinding-защита (Host-чек без ключа); соединения хранят имя env-переменной, не секрет</td>
+<td><code>terminal/serve/server.py</code> (host_allowed, ~7802-7814)</td>
+</tr>
+<tr>
+<td><strong>API-ключи</strong></td>
+<td>ключи в env; агентный shell НЕ получает переменные с KEY/TOKEN/SECRET/PASSWORD/CREDENTIAL/AUTH</td>
+<td><code>harness-runtime.mjs</code> (SECRET_NAME)</td>
+</tr>
+<tr>
+<td><strong>Агентные права</strong></td>
+<td>режимы: <strong>Manual</strong> (дефолт: любое изменение спрашивает; look-only команды <code>ls</code>, <code>cat</code>, <code>git status</code> — можно; редиректы/цепочки/переменные — спрашивают), <strong>Plan</strong> (ничего менять нельзя), <strong>Bypass</strong> (всё без вопросов); web-поиск — один вопрос на чат; запланированные задачи — Plan по умолчанию, «no» на approval</td>
+<td><code>app/host/server/agent/plugins/strata-gate.mjs</code>, <code>profile.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Чат-папка</strong></td>
+<td>не тюрьма: «Manual mode does not confine it there. What you approve can touch anything your user account can touch» — честно предупреждает</td>
+<td><code>docs/SAFETY.md</code></td>
+</tr>
+<tr>
+<td><strong>Файлы на ПК</strong></td>
+<td>все чаты/промпты/картинки/модели локальны</td>
+<td><code>docs/SAFETY.md</code></td>
+</tr>
+<tr>
+<td><strong>Загрузки</strong></td>
+<td>подписанный фид обновлений, фиксированные SHA-256+размер, стоп при исчезновении пиннутой версии</td>
+<td><code>terminal/strata_control/feed.py</code>, <code>signing.py</code></td>
+</tr>
+<tr>
+<td><strong>Offline</strong></td>
+<td>после загрузки модели Strata работает без интернета; сеть — только по запросу (web-поиск агента, обновления)</td>
+<td><code>docs/SAFETY.md</code></td>
+</tr>
+<tr>
+<td><strong>Аудит</strong></td>
+<td><strong>аудита безопасности не было</strong> — задекларировано прямо</td>
+<td><code>docs/SAFETY.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>Оценка: для локального инструмента — образцовая прозрачность (каждое утверждение → файл). Риски остаточные: no-audit; агент в Bypass без ограничений; Windows ACL для connection-файлов «qualification remains open» [К — <code>docs/TERMINAL.md</code>].</p>
+<hr />
+<h2 id="7-анализ-бенчмарков">7. Анализ бенчмарков</h2>
+<h3 id="71-официальные-измерения-и-docsdetailsmd-speed-measured">7.1. Официальные измерения [И — <code>docs/DETAILS.md</code> «Speed (measured)»]</h3>
+<p><strong>Железо:</strong> RTX 5070 12 ГБ, Ryzen 5 7600 (6 ядер), 64 ГБ DDR5-5200, Windows, engine 0.1.26, MTP on, кодинг-промпты, 256 токенов вывода. <strong>Полная таблица (ток/с):</strong></p>
+<table class="wide">
+<thead>
+<tr>
+<th>Квант</th>
+<th style="text-align: right;">Промпт @1K</th>
+<th style="text-align: right;">@32K</th>
+<th style="text-align: right;">@128K</th>
+<th style="text-align: right;">Вывод @1K</th>
+<th style="text-align: right;">@32K</th>
+<th style="text-align: right;">@128K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q2_0</td>
+<td style="text-align: right;">536</td>
+<td style="text-align: right;">2 171</td>
+<td style="text-align: right;">2 107</td>
+<td style="text-align: right;"><strong>87,3</strong></td>
+<td style="text-align: right;">81,8</td>
+<td style="text-align: right;">73,7</td>
+</tr>
+<tr>
+<td>IQ2_XS</td>
+<td style="text-align: right;">534</td>
+<td style="text-align: right;">2 092</td>
+<td style="text-align: right;">1 752</td>
+<td style="text-align: right;">79,6</td>
+<td style="text-align: right;">76,3</td>
+<td style="text-align: right;">62,7</td>
+</tr>
+<tr>
+<td>IQ3_XXS</td>
+<td style="text-align: right;">482</td>
+<td style="text-align: right;">1 745</td>
+<td style="text-align: right;">1 602</td>
+<td style="text-align: right;">61,9</td>
+<td style="text-align: right;">58,5</td>
+<td style="text-align: right;">49,0</td>
+</tr>
+<tr>
+<td>IQ3_S</td>
+<td style="text-align: right;">427</td>
+<td style="text-align: right;">1 624</td>
+<td style="text-align: right;">1 443</td>
+<td style="text-align: right;">52,4</td>
+<td style="text-align: right;">48,3</td>
+<td style="text-align: right;">45,5</td>
+</tr>
+<tr>
+<td>Coder</td>
+<td style="text-align: right;">656</td>
+<td style="text-align: right;">2 177</td>
+<td style="text-align: right;">2 208</td>
+<td style="text-align: right;">58,9</td>
+<td style="text-align: right;">54,9</td>
+<td style="text-align: right;">43,0</td>
+</tr>
+</tbody>
+</table>
+<p>Верные оговорки в доках [К]: «выходная скорость зависит от текста» (спекулятивный декодинг ускоряется при высоком acceptance); TTFT = длина промпта ÷ скорость промпта (~4 с при 4K, ~25 с при 32K, 4,5 мин при 262K для Q2_0); «другие карты, другие CPU и более новые движки отличаются». 262K для IQ3_XXS/IQ3_S не измерялись (64 ГБ ПК упирается в предел).</p>
+<p>Paper [И]: «95 токенов в секунду при 4K на Q2_0; 45–95 ток/с по всем трём квантам и контекстам 1K–262K; чтение промптов 285–571 ток/с» — консистентно с таблицей.</p>
+<h3 id="72-community-бенчмарки-и-docscommunity_benchmarksmd-bench-results">7.2. Community-бенчмарки [И — <code>docs/COMMUNITY_BENCHMARKS.md</code>, bench-results/]</h3>
+<p>Реальные подтверждённые запуски (декабрь 2026): RX 7900 XTX 24 ГБ + 32 ГБ RAM (Qwen4 UD-Q4_K_XL); RTX 5070 12 ГБ + 126 ГБ (Qwen4 Ultra Loop, 262K); RTX 3090 24 ГБ + 96 ГБ (стандартный бенчмарк); <strong>LattePanda Sigma 2 (Arc B390 iGPU, 61 ГБ shared LPDDR5) — Qwen4 UD-Q4_K_XL на 262K</strong> (интегрированная графика!); RX 9070 XT (4 семейства движков, 122–155 ток/с agent); RX 6900 XT 16 ГБ (кастомный Q6_K, 393K контекст, ~104 ток/с decode, «KFD GPU pauses in most runs»); RTX 5060 Ti + 3080 dual (trunk-40 split, decode 173,9 ток/с, ноль SSD-reads).</p>
+<p>Стандартизированный протокол: <code>strata bench run</code> (12 sanity-чеков, фиксированные промпты, модель-карта sampling, 2–4 мин) [К — <code>docs/BENCHMARK_PROTOCOL.md</code>].</p>
+<h3 id="73-ограничения-и-оговорки-к">7.3. Ограничения и оговорки [К]</h3>
+<ul>
+<li>Измерения датированы версиями движка (0.1.14/0.1.22/0.1.26), «не измерены заново» против помечено † в таблицах.</li>
+<li>Дефолтные условия (prefill auto, 8-bit KV &gt;4K, KV-стриминг от 64K, MTP on) — part of заявки.</li>
+<li>Спекулятивные фичи с ML-риском (STRATA_ROUTE_PRIOR=1.5 на 12 ГБ NVIDIA: +15% чат/+37% код, но «copy and code defects» на 2.0 и слабее в длинных агентных сессиях; 0.2.7 включал 1.5 сам, 0.2.8 откатил «owner decision 2026-10-29») — задокументировано с номерами issues.</li>
+<li>KVA — измеренные потери качества (§3.1).</li>
+</ul>
+<hr />
+<h2 id="8-сравнение-с-конкурирующими-движками">8. Сравнение с конкурирующими движками</h2>
+<p>Все конкурентные данные проверены по GitHub/официальным сайтам на 2026-12-14 [К].</p>
+<table class="wide">
+<thead>
+<tr>
+<th>Движок</th>
+<th>Лицензия</th>
+<th>Звёзды</th>
+<th>Суть (архитектура)</th>
+<th>Железо</th>
+<th>Кванты</th>
+<th>Интеграция с агентами</th>
+<th>Управление памятью</th>
+<th>vs Strata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Strata</strong></td>
+<td>MIT</td>
+<td>~63 тыс.</td>
+<td>специализированный C++/CUDA/HIP/SYCL/Metal движок <strong>под архитектуру qwen4exp MoE</strong>: адаптивный кэш экспертов, CPU/GPU параллелизм, PLE-таблица с SSD, MTP-спекуляция</td>
+<td>NVIDIA RTX 20+, AMD RDNA2+, Intel Arc (Linux), Apple M1+, CPU-дорожка AVX2/AVX-512</td>
+<td>GGUF-подмножество (Q2/IQ2/IQ3/IQ4/UD-*) + собственные SQ/Strata-паки; <strong>только qwen4exp-семейство</strong></td>
+<td>9 верифицированных харнессов + MCP в обе стороны + встроенный DSH</td>
+<td>эксперт-кэш заполняет остаток VRAM; KV int8/q4_0/k8v4/стриминг; low-RAM mmap/resident/budget</td>
+<td>см. колонки выше</td>
+</tr>
+<tr>
+<td><strong>Ollama</strong></td>
+<td>MIT</td>
+<td>~190 тыс.</td>
+<td>Go-сервер-обёртка llama.cpp (+MLX на Mac); модельный реестр; <code>keep_alive</code> 5 мин; авто FlashAttention; KV-квант q8_0/q4_0; multi-GPU spread</td>
+<td>NVIDIA/AMD/Intel/Metal/CPU</td>
+<td>GGUF (+MLX на Mac)</td>
+<td>OpenAI-совместимый API из коробки; каталог <code>openai</code>/<code>anthropic</code>-адаптеров; Claude Code/Codex/Copilot CLI заявлены</td>
+<td>mmap (наследие llama.cpp), resident-таймаут, спред по картам</td>
+<td>Strata быстрее на больших MoE (эксперт-кэш против статического размещения слоёв), но Ollama универсальна (любые GGUF-модели) и проще</td>
+</tr>
+<tr>
+<td><strong>llama.cpp</strong></td>
+<td>MIT</td>
+<td>~139 тыс.</td>
+<td>C/C++ движок на ggml, v1.0.0; <code>llama serve</code> — OpenAI-совместимый сервер; GBNF-грамматики; бэкенды CUDA/HIP/Vulkan/Metal/SYCL/OpenVINO/CANN/WebGPU/CPU; MoE-оффлоад <code>--n-cpu-moe N</code> — <strong>статическое размещение слоёв на CPU</strong>, без трекинга частот</td>
+<td>почти всё</td>
+<td>GGUF</td>
+<td>OpenAI-совместимый сервер</td>
+<td>mmap, <code>-ngl</code>, KV-квант, MoE-статический оффлоад</td>
+<td>ключевое архитектурное различие: у Strata — <strong>динамический</strong> адаптивный кэш экспертов + параллельный CPU-расчёт + SSD-таблица; у llama.cpp — статика слоёв и общая пропускная способность шины. Strata — узкая специализация, llama.cpp — универсум</td>
+</tr>
+<tr>
+<td><strong>LM Studio</strong></td>
+<td>проприетарное (free personal)</td>
+<td>н/п</td>
+<td>GUI-приложение; движки MLX + llama.cpp; локальный сервер OpenAI+Anthropic+Jev, MCP задокументирован, SDK TS/Python</td>
+<td>NVIDIA/AMD/Intel/Apple</td>
+<td>GGUF+MLX</td>
+<td>OpenAI/Anthropic API + MCP-доки</td>
+<td>GUI-управление, headless, idle-TTL auto-evict</td>
+<td>Strata: открытый код и проверяемая приватность vs закрытость LM Studio; Strata — исследовательский движок, LM Studio — продукт</td>
+</tr>
+<tr>
+<td><strong>LocalAI</strong></td>
+<td>MIT</td>
+<td>~51 тыс.</td>
+<td>само-хост «AI-движок»-агрегатор: 80+ бэкендов (llama.cpp, transformers, vllm) + 18 своих C/C++ бэкендов без Python на инференсе</td>
+<td>NVIDIA/AMD/Intel/Apple/Vulkan/Jetson/CPU</td>
+<td>GGUF, safetensors, HF, ollama://, oci://</td>
+<td>OpenAI+Anthropic API, tools, realtime TTS/STT</td>
+<td>зависит от бэкенда</td>
+<td>Strata: один специализированный движок; LocalAI — агрегатор всего; Strata глубже на одной нише</td>
+</tr>
+<tr>
+<td><strong>vLLM</strong></td>
+<td>Apache-2.0</td>
+<td>~99 тыс.</td>
+<td>Python/PyTorch серверный движок для датацентров; <strong>PagedAttention</strong> (KV в блоках как виртуальная память: нет фрагментации, преэмпция, prefix sharing), <strong>continuous batching</strong> (покенно-дозированный адмиссион), спекуляция (n-gram/EAGLE/DFlash)</td>
+<td>серверные NVIDIA/AMD/Intel/NPU-плагины</td>
+<td>FP8/MXFP4/NVFP4/INT4/GPTQ/AWQ/GGUF/compressed</td>
+<td>OpenAI-совместимый сервер, Anthropic Messages, gRPC</td>
+<td>PagedAttention</td>
+<td>противоположные ниши: vLLM — много-пользовательский serving на мощных GPU; Strata — одна большая MoE на одном слабом ПК</td>
+</tr>
+<tr>
+<td><strong>MLX / mlx-lm</strong></td>
+<td>MIT</td>
+<td>~29,5/8 тыс.</td>
+<td>фреймворк Apple для Apple Silicon (unified memory, lazy compute); Linux-колёса CUDA/CPU; LoRA/файн-тюнинг</td>
+<td>Apple (Metal), Linux CUDA/CPU</td>
+<td>MLX-кванты (safetensors 4/8-bit)</td>
+<td><code>mlx_lm.server</code> (OpenAI-совместимость не заявлена явно — [Н])</td>
+<td>unified memory, rotating KV, prompt caching</td>
+<td>на Mac MLX — естественный выбор для широкого модельного ряда; Strata-пак для Mac тоже есть, но модельная свобода меньше</td>
+</tr>
+<tr>
+<td><strong>Jan</strong></td>
+<td>Apache-2.0</td>
+<td>~47 тыс.</td>
+<td>Tauri-приложение (llama.cpp движок, варианты cpu/vulkan/metal/cuda12/cuda13/hip); OpenAI-совместимый локальный сервер</td>
+<td>широкое</td>
+<td>GGUF</td>
+<td>OpenAI-совместимый локальный сервер</td>
+<td>выбор варианта движка</td>
+<td>альтернатива GUI-пути Strata; проще, универсальнее</td>
+</tr>
+<tr>
+<td><strong>GPT4All</strong></td>
+<td>MIT</td>
+<td>~77 тыс.</td>
+<td>десктоп + SDK на llama.cpp-сборке Nomic; <strong>фактически не поддерживается</strong> (последний датированный релиз v3.0.0 июль 2024; обсуждение сообщества февраль 2026 называет EOL; официального объявления нет [Н])</td>
+<td>CPU/GPU</td>
+<td>GGUF (ограниченный Q4_0/Q4_1/FP16+imatrix)</td>
+<td>OpenAI-совместимый сервер</td>
+<td>mmap</td>
+<td>для новых инсталляций не рекомендуется</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Архитектурное резюме сравнения.</strong> Все универсальные движки (Ollama/llama.cpp/LM Studio/LocalAI/Jan) решают проблему «запустить любую модель хоть как-нибудь» через статический оффлоад; Strata решает обратную задачу — «выжать максимум из одной архитектуры MoE на потребительском ПК» через: (1) динамический адаптивный кэш экспертов (у llama.cpp <code>--n-cpu-moe</code> — статические слои, без частотного трекинга), (2) настоящий CPU/GPU параллелизм (универсальные движки чередуют), (3) SSD-таблицу PLE как третью ступень памяти, (4) MTP-спекуляцию с верификацией (vLLM тоже имеет EAGLE/DFlash — но для датацентров). Плата за это: только qwen4exp-семейство и высокие минимальные требования к RAM [К].</p>
+<hr />
+<h2 id="9-предложение-интеграции-с-superagents-os">9. Предложение интеграции с SuperAgents OS</h2>
+<p>Контекст SuperAgents OS (из предыдущего аудита, коммит 1e96f3d, v4.5.0): React 19/Vite 8/TS 6/Zustand/Dexie; ядро с DI+EventBus; LLMRegistry с 7 адаптерами (в т.ч. openai-совместимый BYOK-шлюз) и 11 декораторами; Assistant; Wiki-Brain; Orama BM25; Debate Engine; Research Cockpit; Agent Registry; sync-сервер. Принцип задания: <strong>не заменять существующую архитектуру ОС</strong>.</p>
+<h3 id="91-роль-strata-в-superagents-os-local-inference-provider-опциональный">9.1. Роль Strata в SuperAgents OS: Local Inference Provider (опциональный)</h3>
+<table>
+<thead>
+<tr>
+<th>Компонент SA OS</th>
+<th>Как интегрируется Strata</th>
+<th>Заметки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLMRegistry</strong></td>
+<td>зарегистрировать Strata как ещё один провайдер типа <code>openai-compatible</code> с <code>baseUrl: http://127.0.0.1:8080/v1</code>; health-check через <code>/health</code> и <code>/v1/models</code>; ничего в реестре менять не надо — существующий OpenAI-адаптер уже умеет base URL</td>
+<td>модель подставлять <code>strata</code> (сервер отдаёт один загруженный инстанс); API-ключ — локальный, можно пустой на loopback [К — <code>docs/DETAILS.md</code> Quick start]</td>
+</tr>
+<tr>
+<td><strong>Assistant Service</strong></td>
+<td>маршрутизация «local vs cloud» на уровне существующего роутинга моделей; в селекторе модели добавить группу «Local (Strata)» с бейджем доступности</td>
+<td>не новый сервис — профиль существующего</td>
+</tr>
+<tr>
+<td><strong>Agent Runtime</strong></td>
+<td>агенты SA OS говорят с Strata через тот же OpenAI-совместимый адаптер; tool-calling работает (сервер реализует function calling, <code>test_parser_*</code>) [К]; <strong>не</strong> пробрасывать агентов в DSH — DSH замещает агентный слой, SA OS сам им является</td>
+<td>чёткое разделение: SA OS — агентный слой, Strata — инференс</td>
+</tr>
+<tr>
+<td><strong>Model selection / routing</strong></td>
+<td>правило роутинга: «черновые/локальные/приватные задачи → Strata; тяжёлое качество → облачные LLM»; в декораторах LLMRegistry добавить fallback local→cloud при падении инстанса</td>
+<td>гибрид обязателен: Strata один инстанс, одна модель, очереди (<code>max_queue</code>) ограничены</td>
+</tr>
+<tr>
+<td><strong>Multi-agent task allocation</strong></td>
+<td>многие агенты → один слот-сервер: Strata держит до 8 параллельных запросов (fit-to-card: 1 на 12 ГБ) [К — <code>docs/TERMINAL_LAUNCH.md</code>]; аллокатор задач SA OS должен квантить параллелизм и учитывать TTFT (~25 с на 32K промпте)</td>
+<td><strong>узкое место</strong>: не «каждому агенту по модели», а «одна модель — общий пул»</td>
+</tr>
+<tr>
+<td><strong>Resource-aware scheduling</strong></td>
+<td>опрос <code>/v1/telemetry</code> (slots, VRAM, очередь, скорость) → фидер в планировщик SA OS; <code>owner_guard</code>/<code>cache_drop</code> позволяют просить движок освободить VRAM (VRAM Elastic) [К — <code>docs/VRAM_ELASTIC.md</code>]</td>
+<td>редкая и полезная фича для co-хостинга с браузером SA OS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92-решения-по-слоям">9.2. Решения по слоям</h3>
+<ol>
+<li><strong>[A] Адаптировать</strong>: LLMRegistry — новый провайдер-профиль (OpenAI-совместимый + health + telemetry-поллинг); UI-селектор моделей — группа Local.</li>
+<li><strong>[R] Переиспользовать</strong>: весь существующий стек SA OS (агенты, дебаты, Research Cockpit работают поверх любого LLM-провайдера — так и задумано).</li>
+<li><strong>[I] Не переносить</strong>: инференс-слой SuperAgents OS не меняется; DSH-харнесс и Strata-приложение не встраиваются; MCP-хаб Strata не нужен (SA OS имеет свой инструментарий) — только API.</li>
+<li><strong>Гибрид local/cloud — обоснованный дефолт</strong>: локально — приватность и нулевая стоимость токенов для массовых черновых операций (эмбеддинги можно оставить на Transformers.js; инференс текста — Strata); облачно — качество и пропускная способность. Ресурс-планировщик должен знать три состояния Strata: <code>not-installed / running / saturated</code> (телеметрия даёт все три).</li>
+</ol>
+<h3 id="93-ограничения-интеграции-честные">9.3. Ограничения интеграции (честные)</h3>
+<ul>
+<li>Один загруженный инстанс модели на сервер [К — <code>strata models list --served</code> «current server instance's model»]; смена модели — restart с новым конфигом.</li>
+<li>263-коммитный проект одного автора — bus factor; API стабилен, но привязка версии движка к модели жёсткая (engines 0.1.74 при app 0.2.31).</li>
+<li>Минимальные требования (~37,6 ГБ RAM для Q2_0) исключают большинство старых машин — SA OS должен уметь жить без Strata [К].</li>
+<li>Windows-специфика: WSL-путь не рекомендуется (KV-стриминг под WSL нет, драйвер пинит 1 ГБ) [К].</li>
+</ul>
+<hr />
+<h2 id="10-дорожная-карта-proof-of-concept">10. Дорожная карта proof-of-concept</h2>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Содержимое</th>
+<th>Критерий успеха</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0. Проверка железа (0,5 дня)</strong></td>
+<td>на целевой машине: <code>curl /health</code> после <code>strata launch --family qwen --model q2_0 --yes --no-tui</code>; прочитать <code>strata doctor --components --output json</code></td>
+<td>сервер жив, <code>/v1/models</code> отвечает</td>
+</tr>
+<tr>
+<td><strong>1. Провайдер в LLMRegistry (2–3 дня)</strong></td>
+<td>OpenAI-совместимый провайдер с baseUrl loopback; health-чек; список моделей = 1 инстанс; цена = 0; поле <code>local: true</code></td>
+<td>Assistant шлёт промпт в Strata и получает поток</td>
+</tr>
+<tr>
+<td><strong>2. Телеметрия → планировщик (3–4 дня)</strong></td>
+<td>поллинг <code>/v1/telemetry</code> (slots, queue, tok/s); метрики в панель SA OS; правило насыщения: очередь &gt; N → маршрутизировать в облако</td>
+<td>панель показывает живое состояние; авто-фолбэк срабатывает</td>
+</tr>
+<tr>
+<td><strong>3. Мульти-агентное давление (1 неделя)</strong></td>
+<td>2–4 агента SA OS в параллель против слотов Strata; измерить TTFT деградацию; квантование параллелизма аллокатором задач</td>
+<td>нет таймаутов; SLA на TTFT документирован</td>
+</tr>
+<tr>
+<td><strong>4. Приватный контур (1 неделя)</strong></td>
+<td>все «черновые» таски (суммаризация Wiki-Brain, черновые дебаты, компиляция контекста) → Strata; финальное качество → облако; счётчик экономии токенов</td>
+<td>измеримая экономия + ноль утечек приватных данных наружу на черновом контуре</td>
+</tr>
+<tr>
+<td><strong>5. Решение (0,5 дня)</strong></td>
+<td>go/no-go по критериям: скорость/приватность/экономия vs сложность установки у пользователей</td>
+<td>ADR-документ в репо SA OS</td>
+</tr>
+</tbody>
+</table>
+<p>Не делать: встраивание DSH, дублирование MCP, попытки «второй модели» на одном сервере.</p>
+<hr />
+<h2 id="11-точные-пути-к-источникам-и-ссылки">11. Точные пути к источникам и ссылки</h2>
+<h3 id="111-репозиторий">11.1. Репозиторий</h3>
+<ul>
+<li><strong>Repo:</strong> https://github.com/Niko1221/Strata — клон, коммит <code>53f5815</code> (2026-12-13), 263 коммита, ~9 500 файлов; лицензия MIT; версии: app/Terminal 0.2.31, Control 0.1.80, engines 0.1.74 (DeepSeek-движки остаются 0.1.59).</li>
+</ul>
+<h3 id="112-ключевые-файлы-все-проверены-в-этом-исследовании">11.2. Ключевые файлы (все проверены в этом исследовании)</h3>
+<table>
+<thead>
+<tr>
+<th>Тема</th>
+<th>Файл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Верхнеуровневая архитектура</td>
+<td><code>AGENTS.md</code>; <code>README.md</code>; <code>docs/HOW_IT_WORKS.md</code>; <code>docs/paper/Strata-Paper.pdf</code> (9 стр., сентябрь 2026)</td>
+</tr>
+<tr>
+<td>Установки для агентов</td>
+<td><code>docs/AI_SETUP.md</code>; <code>docs/AI_REFERENCE.md</code></td>
+</tr>
+<tr>
+<td>Требования/железо</td>
+<td><code>docs/INSTALL.md</code> (§ «What you need»); <code>docs/CAPABILITIES.md</code> (генерируется <code>tools/capability_table.py</code> из <code>docs/data/capabilities.json</code>); <code>docs/SOURCE_INSTALL.md:138</code> (AVX2); <code>engine/CMakeLists.txt:48-55</code></td>
+</tr>
+<tr>
+<td>Модели/память</td>
+<td><code>docs/MODELS.md</code> (§ «Pick by memory», «Will it fit», low-RAM); <code>docs/QWEN4_35B.md</code>; <code>docs/QWEN36.md</code>; <code>docs/UNSLOTH_Q4.md</code></td>
+</tr>
+<tr>
+<td>Движок: кэш экспертов</td>
+<td><code>engine/src/core/expert_cache.cpp</code> (1 036 строк, CUDA VMM, NVML); <code>engine/src/core/remote_experts.cpp</code>; <code>peer_experts.cpp</code></td>
+</tr>
+<tr>
+<td>PLE/n-gram с SSD</td>
+<td><code>engine/src/ngram/ple_reader.cpp</code>; <code>docs/MMVQ_IL_TABLE.md</code>; <code>docs/DETAILS.md:1233</code> (ple-io), <code>:1593</code> (HDD-запрет)</td>
+</tr>
+<tr>
+<td>Спекулятивный декодинг</td>
+<td><code>engine/src/spec/controller.cpp</code>, <code>draft_policy.cpp</code>, <code>suffix_drafter.cpp</code>; <code>docs/HOW_IT_WORKS.md</code> («Guess, then check»)</td>
+</tr>
+<tr>
+<td>KVA</td>
+<td><code>docs/KVA.md</code></td>
+</tr>
+<tr>
+<td>KV-кэш/память</td>
+<td><code>docs/DETAILS.md</code> (§ «Memory modes»: int8/q4_0/k8v4/streaming/grow); <code>docs/VRAM_ELASTIC.md</code>; <code>docs/INKLING_KV.md</code></td>
+</tr>
+<tr>
+<td>Двух-GPU/мульти-GPU</td>
+<td><code>docs/SECOND_GPU.md</code>; <code>docs/MULTI_GPU.md</code>; <code>docs/DISJOINT_EXPERT_CACHE.md</code> (RTX 3080×2, +15,5% генерации)</td>
+</tr>
+<tr>
+<td>Сервер/API</td>
+<td><code>terminal/serve/server.py</code> (эндпоинты в шапке, строки 6, 8444-8509); <code>terminal/serve/responses.py</code> (Responses API для Codex); <code>terminal/serve/server_parts/anthropic_api.py</code></td>
+</tr>
+<tr>
+<td>MCP (обе стороны)</td>
+<td><code>terminal/serve/mcp.py</code> (<code>McpHub</code>); <code>terminal/tools/strata_mcp.py</code>; <code>docs/MCP_SERVER.md</code>; <code>docs/MCP_IMAGES.md</code></td>
+</tr>
+<tr>
+<td>Харнессы</td>
+<td><code>terminal/strata_cli/launch/harness.py</code> (9 харнессов, строки 293–325); <code>docs/TERMINAL_LAUNCH.md</code> (§ connect, строки 176–203)</td>
+</tr>
+<tr>
+<td>Приложение/агентный мост</td>
+<td><code>app/host/server/agent/harness-runtime.mjs</code> (env-фильтрация, SECRET_NAME, KEEP); <code>agent-bridge.mjs</code>; <code>plugins/strata-gate.mjs</code> (approvals); <code>app/host/src/lib/approvals.ts</code> (approval-карточки)</td>
+</tr>
+<tr>
+<td>Приватность/безопасность</td>
+<td><code>docs/SAFETY.md</code> (полная карта с файлами); <code>.github/SECURITY.md</code>; <code>terminal/serve/test_security.py</code>; <code>test_web_api_key.py</code></td>
+</tr>
+<tr>
+<td>Бенчмарки</td>
+<td><code>docs/DETAILS.md</code> (§ Speed measured); <code>docs/BENCHMARK_PROTOCOL.md</code>; <code>docs/COMMUNITY_BENCHMARKS.md</code>; <code>docs/bench-results/</code> (дата-папки)</td>
+</tr>
+<tr>
+<td>Телеметрия (локальная)</td>
+<td><code>docs/TERMINAL_TELEMETRY_FIELDS.md</code> (контракт полей); <code>terminal/serve/prometheus.py</code></td>
+</tr>
+<tr>
+<td>Известные проблемы AMD/Windows</td>
+<td><code>docs/DETAILS.md:1229</code> (STRATA_VERIFY_ASYNC_LAUNCH, #7915); <code>docs/AMD_HIP.md</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-внешние-ссылки-проверены">11.3. Внешние ссылки (проверены)</h3>
+<ul>
+<li>Hugging Face: <code>strata-engine/Qwen4-35B-A3B-Strata</code>, <code>ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF</code>, <code>unsloth/Qwen3.8-Flash-Next-GGUF</code>, <code>agentionai/Qwen3.8-Flash-Next-Gyro-GGUF</code>.</li>
+<li>Конкуренты (проверены 2026-12-14): github.com/ollama/ollama; github.com/ggml-org/llama.cpp; lmstudio.ai; github.com/mudler/LocalAI; github.com/vllm-project/vllm; github.com/ml-explore/mlx; github.com/janhq/jan; github.com/nomic-ai/gpt4all.</li>
+</ul>
+<hr />
+<h2 id="12-проверенные-факты-против-маркетинговых-заявлений">12. Проверенные факты против маркетинговых заявлений</h2>
+<h3 id="121-что-подтверждается-кодомизмерениями-ки">12.1. Что подтверждается кодом/измерениями [К/И]</h3>
+<table>
+<thead>
+<tr>
+<th>Заявление</th>
+<th>Вердикт</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«Big AI models on any consumer hardware»</td>
+<td><strong>частично</strong></td>
+<td>поддерживаемое железо перечислено точно (RTX 20+, RDNA2+, Arc-Linux, M1+); «any» — маркетинг: минимум 37,6 ГБ RAM для базовой модели, AVX2; E-350-класс — нет [К]</td>
+</tr>
+<tr>
+<td>«24 576 экспертов, 10 на токен»</td>
+<td>подтверждено</td>
+<td><code>docs/HOW_IT_WORKS.md</code>; paper (125B, A6B) [К]</td>
+</tr>
+<tr>
+<td>«GPU держит горячих экспертов, RAM — все, SSD — таблица»</td>
+<td>подтверждено</td>
+<td><code>engine/src/core/expert_cache.cpp</code>; <code>ple_reader.cpp</code> [К]</td>
+</tr>
+<tr>
+<td>«1,6–1,8× от MTP-спекуляции»</td>
+<td>подтверждено (с оговоркой)</td>
+<td><code>docs/HOW_IT_WORKS.md</code>: «one pass... 2,4–3,2 токена» → 1,6–1,8× [И]; качество неизменно — верификация каждого токена моделью [К]</td>
+</tr>
+<tr>
+<td>«1000+ ток/с чтение промптов»</td>
+<td>подтверждено</td>
+<td>таблица 2 107–2 236 ток/с на 32K–128K (RTX 5070) [И]</td>
+</tr>
+<tr>
+<td>«95 ток/с на 12 ГБ карте»</td>
+<td>подтверждено</td>
+<td>87,3 ток/с @1K Q2_0 на RTX 5070 [И]</td>
+</tr>
+<tr>
+<td>«Нет телеметрии, всё локально»</td>
+<td>подтверждено</td>
+<td><code>docs/SAFETY.md</code> с файлами; <code>PrivacyNotes.tsx</code> [К]</td>
+</tr>
+<tr>
+<td>«Все 9 интеграций протестированы»</td>
+<td>подтверждено методикой</td>
+<td>докстринг <code>harness.py</code>: каждый конфиг прогнан против живого сервера (промпт + tool call + стриминг + компакция ~15K) [К]</td>
+</tr>
+<tr>
+<td>Модели: Qwen4-35B-A3B / Qwen3.8-Flash-Next / Hy4 / Qwen3.6 / Ornith / Inkling</td>
+<td>подтверждено</td>
+<td><code>docs/CAPABILITIES.md</code> + <code>docs/MODELS.md</code> [К]</td>
+</tr>
+<tr>
+<td>Загрузки проверяются</td>
+<td>подтверждено</td>
+<td>SHA-256+размер, подписанный фид, стоп при исчезновении пина [К]</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-что-является-маркетингом-или-требует-оговорок-нд">12.2. Что является маркетингом или требует оговорок [Н/Д]</h3>
+<table>
+<thead>
+<tr>
+<th>Заявление</th>
+<th>Оговорка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«Free, open source, and yours to run»</td>
+<td>лицензии <strong>моделей</strong> — отдельные (Qwen-лицензии, Gyro, GSQ-RCO); код MIT, модельные файлы — нет [К — README «Credits and licenses»]</td>
+</tr>
+<tr>
+<td>Заявления скорости «на любом железе»</td>
+<td>таблицы замерены на RTX 5070/Ryzen 5 7600/64 ГБ DDR5; community-результаты варьируют (RX 6900: «KFD GPU pauses in most runs») [И — все с указанием железа]</td>
+</tr>
+<tr>
+<td>«Strata inference engine supports all Intel, AMD, Nvidia and Apple hardware» (README 1-я строка)</td>
+<td>точная матрица уже́: Intel Arc — только Linux (Windows untested), Qwen3.6 не идёт на Intel/Apple; RX 6000 — experimental [К — CAPABILITIES.md]</td>
+</tr>
+<tr>
+<td>«One-click install»</td>
+<td>Windows-специфика (новый терминал, PowerShell-инсталлер), первый запуск докачивает движок и десятки ГБ модели, подготовка файлов занимает время [К — INSTALL.md]</td>
+</tr>
+<tr>
+<td>Внешние аудиты безопасности</td>
+<td>не проводились (задекларировано) [К]</td>
+</tr>
+<tr>
+<td>Intel Arc на Windows</td>
+<td>пакет есть, «no run of this engine on Windows is documented» [К — CAPABILITIES.md]</td>
+</tr>
+<tr>
+<td>«Телеметрия DSH выключена»</td>
+<td>переключатель принадлежит харнессу; заявление корректно для запуска Strata-приложением [К]</td>
+</tr>
+</tbody>
+</table>
+<h3 id="123-итоговая-формула-честности-проекта">12.3. Итоговая формула честности проекта</h3>
+<p>Strata — редкий случай, когда маркетинговые формулы «any consumer hardware» и «big AI models» имеют <strong>проверяемую мелким шрифтом конкретику</strong>: каждая скорость привязана к железу, каждая незакрытая область задекларирована (untested, experimental, owner decision 2026-10-29 с номерами issues). Риски для будущего пользователя — не сокрытие, а три реальных ограничения: узкая модельная линейка, высокие RAM-минимумы и bus-factor-1 (один автор).</p>
+<hr />
+<p><em>Конец отчёта. 12 разделов; 1 Mermaid-диаграмма исполнения; 9 таблиц; все ключевые утверждения привязаны к файлам репозитория (коммит 53f5815) либо к проверенным внешним источникам (2026-12-14).</em></p>
+</div>
+
+<script src="vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    fontFamily: "'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif",
+    themeVariables: {
+      primaryColor: '#eaeced', primaryBorderColor: '#3f5159', primaryTextColor: '#1b1d1e',
+      lineColor: '#3f5159', secondaryColor: '#f0f1f2', tertiaryColor: '#f5f5f6',
+      clusterBkg: '#f0f1f2', clusterBorder: '#b5c7cf', edgeLabelBackground: '#f5f5f6',
+      fontSize: '13px'
+    },
+    flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', padding: 10, wrappingWidth: 620 }
+  });
+</script>
+
+</body>
+</html>

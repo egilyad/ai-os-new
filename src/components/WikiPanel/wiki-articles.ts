@@ -29,6 +29,7 @@ import { TESTING_ARTICLES } from './wiki-testing';
 import { SKILL_EVALUATOR_ARTICLE } from './wiki-skillevaluator';
 import { BACKUP_GUIDE_ARTICLE } from './wiki-backup-guide';
 import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
+import { RESEARCH_ARTICLES } from './wiki-research-imports';
 
 export type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 
@@ -46,6 +47,9 @@ export const WIKI_SECTIONS: WikiSection[] = [
     { id: 'notes', title: 'Заметки' },
     { id: 'dev-status', title: 'Состояние разработки' },
     { id: 'dev', title: 'Разработчикам' },
+    { id: 'research', title: 'Исследования и технологии' },
+    { id: 'research-audits', title: 'Аудиты проекта' },
+    { id: 'research-plans', title: 'Планы и спецификации исследований' },
 ];
 
 const FRESHNESS_LABEL: Record<WikiFreshness, string> = {
@@ -5027,6 +5031,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     ...TESTING_ARTICLES,
     SKILL_EVALUATOR_ARTICLE,
     BACKUP_GUIDE_ARTICLE,
+    ...RESEARCH_ARTICLES,
 ];
 
 export function getAllArticles(): WikiArticle[] {

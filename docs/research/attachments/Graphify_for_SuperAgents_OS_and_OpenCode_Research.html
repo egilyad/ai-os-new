@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Graphify для SuperAgents OS и OpenCode — технический отчёт</title>
+<style>
+@page { size: A4; margin: 16mm 14mm; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body { font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1a202c; }
+h1 { font-size: 17pt; color: #0f172a; border-bottom: 3px solid #2563eb; padding-bottom: 6px; margin: 0 0 10px; line-height: 1.25; }
+h2 { font-size: 13pt; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+h3 { font-size: 11pt; color: #1e40af; margin: 12px 0 6px; break-after: avoid; }
+p { margin: 6px 0; text-align: left; }
+strong { color: #0f172a; }
+code { font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 3px; border-radius: 3px; }
+pre { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 8px 10px; overflow-x: auto; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8pt; line-height: 1.35; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 8.6pt; break-inside: auto; }
+th { background: #eff6ff; color: #1e3a8a; border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; }
+td { border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: top; }
+tr { break-inside: avoid; }
+blockquote { border-left: 4px solid #94a3b8; margin: 8px 0; padding: 2px 12px; color: #475569; }
+hr { border: none; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+ul, ol { margin: 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.mermaid { text-align: center; margin: 10px 0; break-inside: avoid; }
+</style></head><body>
+<h1>Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode</h1>
+<p><strong>Технический исследовательский отчёт</strong> · 2026-12-11 · русский · формат: md + pdf
+<strong>Метод верификации:</strong> все системы исследованы по исходному коду (shallow-клоны от 2026-12-11): Graphify-Labs/graphify v0.9.129, egilyad/ai-os-new v4.5.0 (SuperAgents OS), sst/opencode v2.5.1 (commit 8847d617). Каждый ключевой факт снабжён ссылкой <code>файл:строка</code>. Реализованное отделено от заявленного; числа из чужих бенчмарков помечены как самооценка автора инструмента.</p>
+<p><strong>Маркировка:</strong> <code>[ФАКТ]</code> — проверено по коду; <code>[САМООЦЕНКА]</code> — цифры из BENCHMARKS.md самого Graphify (не воспроизведено нами); <code>[ТЕОРИЯ]</code> — расчётное ожидание, требующее проверки; <code>[ПРЕДЛОЖЕНИЕ]</code> — проектная рекомендация.</p>
+<hr />
+<h2>1. Executive Summary</h2>
+<p><strong>Ультимативный вопрос ТЗ:</strong> может ли Graphify стать универсальным структурным слоем памяти для нескольких ИИ-агентов и проектов, где SuperAgents OS — когнитивная ОС, координирующая источники знаний? <strong>Ответ: да, с оговорками.</strong> Graphify — зрелый (v0.9.129, 270 релизов, 720 тест-файлов, Apache-2.0) офлайн-first генератор графа кода: tree-sitter AST по ~40 языкам без единого LLM-вызова (<code>--code-only</code>, $0), стабильные path-derived ID, инкрементальные обновления по manifest+кеши, и три готовых интерфейса потребления — CLI, MCP-сервер (13 инструментов) и обычный <code>graph.json</code>. Он дополняет, а не дублирует обе экосистемы: в OpenCode <strong>нет никакого нативного структурного анализа кода</strong> (только ripgrep; LSP-конфиг — пустышка без потребителя в ядре [ФАКТ]), а в SuperAgents OS графы оперируют задачами/решениями/вики, но <strong>не имеют символального уровня</strong> (функции/классы/вызовы). Дублирование — всего ~20% (дерево файлов), остальные ~80% информации для OS новы.</p>
+<p><strong>Ключевые находки:</strong>
+1. <strong>Идентификация систем (исправление ТЗ):</strong> настоящий репозиторий SuperAgents OS — <code>github.com/egilyad/ai-os-new</code> (v4.5.0); URL из ТЗ <code>donikgilyad-a11y/ai-os-new-main</code> <strong>не существует</strong> (git ls-remote: MISSING), а ближайший реальный <code>donikgilyadov-a11y/ai-os-new-main</code> — другое приложение (gridpost v0.2.2, Electron, без kernel/wiki-brain). OpenCode: upstream <code>sst/opencode</code> v2.5.1, org «Anomaly» (repository-поле указывает на <code>anomalyco/opencode</code>); десктоп бандлит собственный CLI — версия установленного приложения может отличаться от checkout [ФАКТ].
+2. <strong>Graphify уже имеет первоклассную интеграцию с OpenCode</strong>: команда <code>graphify opencode install</code> пишет секцию в AGENTS.md, плагин <code>.opencode/plugins/graphify.js</code> (хук <code>tool.execute.before</code>) и скилл <code>SKILL.md</code> (install.py:1866-1932, 216-219) — сценарий A почти «из коробки».
+3. <strong>Минимальная практическая точка интеграции для SuperAgents OS</strong> — новый спутниковый Dexie-DB <code>aios-code-graph</code> (повторяя узаконенный паттерн <code>aios-wiki-brain</code>/<code>aios-project-graph</code>) + in-process MCP-сервер по образцу существующего <code>WikiBrainMcpServer</code> (wiki-brain-mcp-server.ts:27-101) + 4-й источник в Graph Studio. Оценка: ~500-700 строк суммарно, без PostgreSQL/Neo4j/Redis, без изменения основной схемы Dexie.
+4. <strong>Главные риски:</strong> Graphify — file-based single-writer артефакт (один билдер, читатели read-only); ID нестабильны при переименовании файлов (path-derived, ids.py:64-228); монолитные модули в активном рефакторинге (extract.py 15 593 строки) и частые бампы cache-схемы; самобенчмарки не воспроизведены третьей стороной. Требуется пиннинг версии (<code>uvx --from graphifyy==0.9.129</code>).
+5. <strong>Мега-граф возможен без слияния систем</strong>: пятиуровневая модель (Code/Project/Topic/Agent/System) поддерживается так: уровень A — нативно Graphify; B и D — нативно SuperAgents OS (16 видов/18 отношений + проекция событий); C — OS Topic Graph + семантические doc-узлы Graphify; E — связующий уровень на базе ProjectGraphProjection + <code>graphify global</code> (cross-repo spine). Ничего не нужно объединять в одну БД.</p>
+<hr />
+<h2>2. Верифицированная архитектура Graphify (PART 1)</h2>
+<p><strong>Репозиторий:</strong> <code>github.com/Graphify-Labs/graphify</code>, версия <strong>0.9.129</strong> (pyproject.toml, релиз 2026-12-09), Python 3.11.5–3.14, PyPI-пакет <strong><code>graphifyy</code></strong> (pyproject.toml:6), лицензия <strong>Apache-2.0</strong> (LICENSE; LICENSE-MIT сохранён только для вкладов до релицензирования — NOTICE). Дистрибутивы: CLI <code>graphify</code> и <code>graphify-mcp</code> (pyproject.toml:147-149).</p>
+<h3>2.1 Что именно генерирует Graphify</h3>
+<p>Пайплайн (ARCHITECTURE.md:8): <code>detect() → extract() → build() → cluster() → analyze → report.generate() → export.to_*()</code>. <strong>Команды сборки <code>graphify build</code> не существует</strong> — полный прогон это <code>graphify extract &lt;path&gt;</code> (cli.py:4618), AST-инкрементальный — <code>graphify update &lt;path&gt;</code> («no LLM needed», <strong>main</strong>.py:917).</p>
+<p><strong>Артефакты</strong> в <code>graphify-out/</code> (переназначается env <code>GRAPHIFY_OUT</code>, paths.py:30-53; каталог в .gitignore:16):
+- <code>graph.json</code> — сам граф (node-link JSON, export.py:386 <code>to_json</code>);
+- <code>manifest.json</code> — per-file <code>{mtime, ast_hash, semantic_hash}</code> — база инкрементальности (detect.py:37);
+- <code>cache/ast/v{ver}-s{schema}-g{grammar}/{sha256-контента}.json</code> и <code>cache/semantic/[p{prompt-fp}/]</code> (cache.py:1434-1472);
+- <code>GRAPH_REPORT.md</code> (cli.py:3644), <code>graph.html</code> (cli.py:3678), <code>GRAPH_TREE.html</code>, <code>.graphify_labels.json</code> (cli.py:3427), <code>.graphify_analysis.json</code> (cli.py:3653), <code>cost.json</code> — токен-леджер прогона (cli.py:1055-1084), <code>transcripts/</code> (transcribe.py:16), экспорты wiki/obsidian.</p>
+<p>Защита целостности: <code>to_json</code> <strong>отказывается перезаписывать существующий граф меньшим</strong> (silent-shrink guard, export.py:397-498); запись атомарна (export.py:658).</p>
+<h3>2.2 Извлечение: AST, LLM или гибрид?</h3>
+<p><strong>Ядро — tree-sitter AST, LLM опционален.</strong> Диспетчер <code>_DISPATCH</code> (extract.py:12419-12538) мапит ~110 расширений на экстракторы ~40 языков: Python, JS/JSX/TS/TSX, Go, Rust, Java, C/C++/CUDA, Ruby, C#, Kotlin, Scala, PHP, Swift, Lua, Zig, Elixir, Erlang, Julia, Fortran, Vue, Svelte, Astro, Dart, OCaml, Verilog, SQL, Markdown/MDX, Bash, YAML/HCL и др. Извлечение двухпроходное: per-file AST → корпусное разрешение символов (extract.py:13136-13139; resolution.py 282KB, symbol_resolution.py 48K строк).</p>
+<p><strong>Комментарии-обоснования:</strong> <code># NOTE: / # WHY: / # HACK: / # TODO: / # FIXME:</code> (extract.py:1992) и докстринги (extract.py:2095-2188) становятся узлами <code>rationale</code>, связанными <code>rationale_for</code> с файлом/символом (extract.py:2118-2149). <strong>ADR/RFC-механизмы нет</strong> — это обычный Markdown-экстрактор (extractors/markdown.py:461-560); формулировка README — опережение [ФАКТ].</p>
+<p><strong>Где LLM:</strong> только (а) семантика docs/PDF/изображений/видео (cli.py:5557+; PDF — pypdf, detect.py:600; видео — faster-whisper, transcribe.py), (б) опциональные имена сообществ — по умолчанию детерминированные имена по хабам (<code>label_communities_by_hub</code>, cluster.py:458-482 — это и есть «LLM-free Leiden labels»). Флаг <code>--code-only</code> = ноль LLM-вызовов, ноль ключей (cli.py:5015-5031). Бэкенды (llm.py:143-264): claude, kimi, <strong>ollama</strong> (по умолчанию <code>qwen2.5-coder:7b</code> @ localhost:11434), gemini, openai-совместимые (OPENAI_BASE_URL — llama.cpp/vLLM/LM Studio), deepseek, azure, bedrock, claude-cli; кастомные — <code>~/.graphify/providers.json</code> (llm.py:267-270). <strong>Полностью офлайн</strong> для кода.</p>
+<h3>2.3 Модель графа: узлы, рёбра, форматы</h3>
+<ul>
+<li><strong>Узел</strong> (validate.py:4-7; engine.py:10027-10041): обязательные <code>{id, label, file_type, source_file}</code>; <code>file_type ∈ {code, document, paper, image, rationale, concept}</code>; у кодовых — <code>source_location "L&lt;строка&gt;"</code>, опционально <code>type</code> (function/class/method/…), <code>metadata {namespace, scope_chain}</code>.</li>
+<li><strong>Ребро</strong> (engine.py:10042-10056): <code>{source, target, relation, confidence, source_file}</code> + <code>source_location, weight, context, metadata</code>; <code>confidence ∈ {EXTRACTED, INFERRED, AMBIGUOUS}</code> (validate.py:5) — честная маркировка выводных рёбер.</li>
+<li><strong>23 типа отношений</strong> (канонический список affected.py:12-35): <code>calls, indirect_call, imports, imports_from, dynamic_import, re_exports, inherits, extends, implements, uses, mixes_in, embeds, defines, contains, references, requires_env, rationale_for, field, method, cites, decorator, return_type</code> — заявленные README calls/imports/inherits/mixes_in подтверждены.</li>
+<li><strong>ID</strong> — path-derived (не хэш): <code>normalize_id</code> (casefold→NFKC-фикспойнт, ids.py:64-114), <code>make_id</code> (:221-228), путь файла сохраняется в стеме (:231-254); коллизии — 12-hex соль через <code>DeclIdRegistry</code> (:124-218). <strong>Стабильны между пересборками, пока не меняются пути/имена.</strong></li>
+<li><strong>graph.json</strong>: node-link JSON с ключами <code>nodes, links, hyperedges, directed:false</code> (⚠️ ловушка: реальное направление — порядок <code>source→target</code>; ARCHITECTURE.md:412-418), <code>graph {schema_version: 1, graphify_version}</code>, <code>built_at_commit</code>. При записи узлы получают <code>community, community_name, norm_label</code> (export.py:509-514), рёбра — <code>confidence_score</code> (export.py:544-547). Формат версионирован, миграций пока нет (schema_version=1, export.py:202).</li>
+<li><strong>Масштаб [САМООЦЕНКА]:</strong> ERPNext — 22 620 узлов / 48 710 рёбер / 3 758 файлов (BENCHMARKS.md:171-174); в коде упоминаются графы 367 МБ и 100k узлов (export.py:655-657, serve.py:2071-2072).</li>
+</ul>
+<h3>2.4 Инкрементальные обновления</h3>
+<ul>
+<li><code>detect_incremental</code> (detect.py:3450): быстрый путь по <code>{size, mtime_ns}</code>, медленный — по хэшу контента; manifest различает <code>ast_hash</code>/<code>semantic_hash</code> (detect.py:37); защита от stat-гонок по модели git (cache.py:247-327).</li>
+<li><code>graphify update</code> переизвлекает <strong>только изменённые файлы</strong>; <code>graphify watch</code> — дебаунс 3.0 с (watch.py:4638), переизвлечение по manifest (watch.py:3418-3447), полная пересборка только при смене lockfile/tsconfig (watch.py:3438-3440). Watch — единственное место с блокировкой (watch.py:1079) → <strong>модель единственного писателя</strong>.</li>
+<li>Кеши: AST — имена по версии+схеме+грамматике; частые бампы схемы кеша (66 на 0.9.129, cache.py:44; 62→66 за декабрь 2026) → апгрейды переизвлекают корпус [ФАКТ-риск]. Семантический кеш намеренно без версионирования ради экономии LLM (cache.py:1436-1444).</li>
+<li><code>graphify affected "&lt;узел&gt;"</code> — обратный обход зоны поражения (affected.py:383) по 23 отношениям с указанием мест вызовов.</li>
+<li>Git-хуки: <code>graphify hook install</code> ставит post-commit/checkout/merge/rewrite пересборки (hooks.py:7-14); PreToolUse-хуки для Claude Code (hooks/hooks.json:3-24).</li>
+</ul>
+<h3>2.5 Поверхность запросов: CLI, MCP, навыки</h3>
+<p><strong>CLI</strong> (cli.py:2222-2444): <code>graphify query "q" [--seed X --context C --budget N (2000) --depth 1-6 (2) --no-tests --exclude RE --graph P]</code>; проекты задают дефолты через <code>.graphifyrc</code>; коды выхода 0/3(неоднозначно)/4(нет совпадений). Скоринг — триграмм-префильт + IDF, <strong>без векторов</strong> (serve.py:928-995); санкционированный хук для внешнего ранкера — инъекция <code>--seed</code>-узлов (serve.py:2029-2035). Точечные: <code>path A B</code> (cli.py:2765), <code>explain X</code> (:2959), <code>section</code> (:3087), <code>affected</code> (:2446), <code>def/callers/callees/chain/importers/tests/outline</code> (<strong>main</strong>.py:951-960), <code>god-nodes</code>, <code>cycles</code>, <code>diagnose multigraph</code>.</p>
+<p><strong>MCP-сервер</strong>: <code>graphify-mcp [graph_path] --transport stdio|http --port --api-key --stateless</code> (serve.py:4351-4409), <strong>13 инструментов</strong> (serve.py:3393-3595): <code>query_graph, affected, get_node, get_section, get_neighbors, get_community, god_nodes, graph_stats, shortest_path, import_cycles, list_prs, get_pr_impact, triage_prs</code>; каждый принимает <code>project_path</code> → <strong>один сервер обслуживает много графов</strong> (serve.py:3596-3612).</p>
+<p><strong>Навыки и плагины в репо:</strong> <code>skills/graphify/SKILL.md</code> + references; per-host тела <code>skill-{opencode,codex,claude}.md</code> как package-data (pyproject.toml:182-189; skill-opencode.md ~51KB). Инсталлятор: <code>graphify opencode install</code> → секция AGENTS.md + <code>.opencode/plugins/graphify.js</code> + <code>.opencode/skills/graphify/SKILL.md</code> (install.py:1866-1932, 216-219, 763-767). Claude/Codex-плагин-манифесты (<code>mcpServers.graphify</code> через <code>uvx --from graphifyy[sql,mcp]==0.9.129 graphify-mcp</code>), <code>gemini-extension.json</code>.</p>
+<p><strong>Cross-repo:</strong> <code>graphify global add/remove/list/path</code>, <code>merge-graphs g1 g2</code> → <code>~/.graphify/global-graph.json</code> — готовый хребет для мега-графа. <strong>Экспорты:</strong> html|wiki|obsidian|svg|graphml|neo4j|falkordb (Cypher).</p>
+<h3>2.6 Затраты [САМООЦЕНКА Graphify]</h3>
+<p>Сборка кода: <strong>$0 LLM</strong> (--code-only, BENCHMARKS.md:23, 180-186). LOCOMO-ингест ~$1.40 против mem0 $3.48 / supermemory $15.67 (BENCHMARKS.md:101-109). QA по ERPNext: ~140K токенов/запрос против ~20× при контекстной набивке (BENCHMARKS.md:146-150). Леджер прогона — <code>graphify-out/cost.json</code>. Хранилище vs размер репо — не опубликовано; единственная точка — ERPNext (выше). Числа не воспроизводились нами и остаются самооценкой.</p>
+<h3>2.7 Зрелость и негативные находки</h3>
+<p>720 тест-файлов; <code>test_architecture_doc.py</code> импортирует каждый символ из ARCHITECTURE.md (документация не дрейфует); 5 CI-workflows; 270 релизов; Windows поддержан (paths.py:95). <strong>Негатив:</strong> (1) монолиты в рефакторинге — cli.py 6 651 строка, extract.py 15 593, serve.py 4 421, watch.py 4 894 (extractors/MIGRATION.md признаёт незавершённость); (2) cache-churn такс при апгрейдах; (3) <code>directed:false</code> — повторяющаяся ловушка для внешних потребителей; (4) нет ADR-механики, нет векторов/BM25 в ядре (триграммы+IDF); (5) single-writer: конкурентная запись нескольких агентов не поддерживается API — только атомарная запись+shrink-guard; (6) INFERRED-precision — однодневный аудит 12 рёбер (BENCHMARKS.md:152-165); (7) LSP-функций нет, статические типы ≠ рантайм-истина (ARCHITECTURE.md:118-120, 440-441 честно об ограничениях резолюции: указатели C, template-heavy C++).</p>
+<hr />
+<h2>3. Анализ архитектуры SuperAgents OS (PART 2)</h2>
+<p><strong>Верифицированный репозиторий:</strong> локальный checkout <code>repo-superagents</code> → <code>github.com/egilyad/ai-os-new</code>, package.json «4.5.0», 4 492 файла. Все концепции ТЗ подтверждены по коду: React-стек, <code>src/kernel</code> → <code>src/kernel/services</code> → <code>src/components/*Panel</code>, EventBus, Dexie (DEXIE_VERSION_DEFS до v45, schema-versions.ts:19), DI-фазы регистрации (143 phase-файла), AssistantPanel.tsx + assistant-service.ts, WikiBrainPanel, Research Cockpit/дебаты, Project/Topic Graph, OpenCode-мост (<code>scripts/opencode/*.mjs</code>, <code>.opencode/command/*.md</code>, <code>opencode.jsonc</code>).</p>
+<h3>3.1 Критическое различение: «граф как данные» vs «граф как рантайм»</h3>
+<ul>
+<li><strong>graph.json ОС — НЕ рантайм-граф.</strong> <code>docs/graph.json</code> — статический артефакт документации репо (генератор scripts/gen-docs-graph.mjs:1-80; 1 677 узлов / 3 040 рёбер; типы article/audit/code/panel/test; конверт <code>{version, generatedBy, stats, nodes, edges}</code>). Ни одна панель не читает его на рантайме [ФАКТ].</li>
+<li><strong>Graph Studio</strong> — read-only vis-network вьюер (VisGraph.tsx, vis-network ^10.1.2) с тремя источниками <code>project | wiki | navigation</code> (GraphStudioPanel.tsx:99, 168-174), конфиг в localStorage. Не редактирует граф.</li>
+<li><strong>GraphService (Pregel)</strong> — рантайм воркфлоу (супер-шаги Promise.all, HITL-пауза; graph-service.ts:342-385), артефакты в основной Dexie (<code>graphs, graphRuns, graphCheckpoints, graphDecisions</code>). <strong>Код-граф Graphify — «граф как данные»</strong>, Pregel-рантайм не конкурент, а возможный потребитель.</li>
+<li><strong>Project Graph</strong> — данные: отдельная Dexie-БД <code>aios-project-graph</code> (project-graph-dexie.ts:13-20): <code>nodes: 'id, projectId, kind, refType, refId, createdAt'</code>, <code>edges: 'id, projectId, from, to, relation, validFrom, validTo, createdAt, [from+to]'</code>. <strong>16 видов узлов</strong> (project-types.ts:138-154), <strong>18 отношений</strong> (:177-195) — та же таксономия переиспользована в wiki knowledgeRelations. Дедуп upsert по projectId+kind+refType+refId (project-graph-service.ts:38-70). Event-driven проекция ProjectGraphProjection подписана на PROJECT_CREATED/TASK_CREATED/WIKI_PAGE_WRITTEN(:249)/<code>workspace:file:written</code>(:276).</li>
+<li><strong>Wiki-Brain</strong> — отдельная Dexie-БД <code>aios-wiki-brain</code> v3 (wiki-brain-dexie.ts:29, 48-58): sources/pages/links/issues/wikiEmbeddings/knowledgeUnits/knowledgeRelations; 8 типов страниц; ингест ручной (brain-ingest.tsx:66-101), LLM-анализ (wiki-ingest.service.ts:50-143, sha256-дедуп). Поиск: BM25 (k1=1.2, b=0.75, bm25-service.ts:25) <strong>или</strong> косинус — без фьюжна и реранка (wiki-query.service.ts:20-63). <strong>Orama в wiki-brain НЕТ</strong> — только в memory.worker.ts:5-7. Эмбеддинги — OpenAI-совместимый EmbeddingClient, персистятся в wikiEmbeddings. Графовые операции: <code>neighbors</code> (кап 50), <code>traverse</code> (BFS ≤4, ≤50 узлов), Louvain-сообщества, similarity (Jaccard + Adamic-Adar).</li>
+<li><strong>Topic Graph</strong> — третья отдельная БД <code>aios-topic-graph</code> (9 таблиц, 9 типов отношений, claims с confidence/status) — <strong>не связана</strong> с wiki/project (topic-graph-dexie.ts:15-17).</li>
+</ul>
+<h3>3.2 Может ли Graphify дополнить, а не дублировать?</h3>
+<p><strong>Дублирует (~20%):</strong> файловое дерево (ensureFilePathTree уже строит project→dir→file по <code>workspace:file:written</code>, file-tree-projection.ts:21-68) — фильтровать при импорте; конверт <code>{version, stats, nodes, edges}</code> docs/graph.json — только конвенция.
+<strong>Добавляет (~80%):</strong> символальные узлы AST (функции/классы с file:line) — в ОС их нет вовсе; типизированные кодовые рёбра (calls/imports/inherits) — отношение <code>depends_on</code> существует в таксономии, но никогда не наполняется из реального кода; запросы зоны поражения; honest-<code>confidence</code> рёбер мапится в <code>strength 0..1</code> (project-types.ts:207) как «AST-verified = 1.0».
+<strong>Маппинг 8 сущностей ТЗ:</strong> (1) исходная архитектура → узлы <code>code</code>+рёбра calls/imports/contains; (2) зависимости сервисов → imports на уровне файлов/модулей; (3) панель↔сервис → graph-рёбра по импортам компонента; (4) способности агентов → уровень D (не Graphify, см. §6); (5) EventBus → как код (calls/publish/subscribe по строкам); (6) документация↔код → rationale-узлы + <code>cites</code>/<code>references</code> + «documents»-отношение ОС; (7) вики/исследования → связка wiki-page ↔ code-node через ProjectGraph (<code>connected_to</code>/<code>evidence_for</code>); (8) история реализации → <code>built_at_commit</code> + git-хуки Graphify, PR-инструменты MCP.</p>
+<hr />
+<h2>4. Анализ архитектуры OpenCode (PART 3)</h2>
+<p><strong>Идентификация:</strong> checkout <code>/home/z/my-project/repo-graphify-alts/opencode</code> = <code>github.com/sst/opencode</code> (repository-поле → <code>anomalyco/opencode</code>, org «Anomaly»), ветка dev, <strong>commit 8847d617</strong> (2026-12-11), <strong>версия 2.5.1</strong> (packages/core/package.json:2). <strong>Установленный десктоп бандлит собственный CLI</strong> (OPENCODE_CHANNEL/VERSION; беты читаются <code>0.0.0-beta-&lt;run&gt;</code>) и может отличаться от checkout [ФАКТ — как и требовало ТЗ, не отождествляем].</p>
+<p><strong>Структура:</strong> Bun-монорепо; ядро <code>packages/core</code> (agent.ts, session.ts, skill.ts, tool.ts, permission.ts, config.ts, mcp/); TUI — TS <code>packages/tui</code> и Rust <code>packages/cli-rs</code> («does not ship yet»); CLI <code>packages/cli</code> (npm <code>@opencode/cli</code>); десктоп — <strong>Electron</strong> (electron-vite), спавнит бандленный CLI <code>serve --service</code>, рендер — Solid-приложение.</p>
+<ul>
+<li><strong>Агенты:</strong> <code>Agent.Info {id, name, model?, system?, instructions, mode primary|subagent|all, permissions}</code> (schema/agent.ts:23-44); кастомные — <code>.opencode/agent/*.md</code> (gray-matter, config/plugin/agent.ts:21-27); встроенные <code>build/general/explore/plan</code> + скрытые compaction/title/summary. Сабагент-инструмент называется <strong><code>subagent</code></strong> (tool/plugin/subagent.ts:17), глубина вложенности по умолчанию 1.</li>
+<li><strong>Провайдеры:</strong> каталог models.dev-формата с зеркала <code>models.opencode.ai</code> + бандленный снапшот (models-dev.ts:851); ollama-плагин (provider/ollama.ts:38-47, 127.0.0.1:11434); fallback-цепочка (model-resolver.ts:687-698).</li>
+<li><strong>Сессии:</strong> SQLite через drizzle в <code>~/.local/share/opencode</code> (session/store.ts:1-16), миграция с v1-JSON.</li>
+<li><strong>Инструменты/права:</strong> read/edit/write/patch/glob/grep/<strong>shell</strong>/subagent/skill/question/webfetch/websearch/artifact_<em>/session_</em>/machine_*/opencode_read_mcp_resource — инструмента с именем bash/list/tasks нет. Права: <code>Rule{action, resource, effect: allow|deny|ask}</code>, last-match-wins (permission/policy.ts:75-106), неизвестное → ask (:133-134), автономные прогоны (schedules) — deny вместо ask (:67-71).</li>
+<li><strong>Скиллы:</strong> SKILL.md Anthropic-совместимый (name/description/metadata autoinvoke/disable-model-invocation; config/plugin/skill-file.ts:11-16); каталоги <code>.opencode/skills</code>, <code>.agents</code>, <code>.claude</code>, <code>~/.config/opencode/skills</code>; описания всех скиллов автойнъятся в системный промпт <code>&lt;available_skills&gt;</code> (skill/instructions.ts:18-34), тело грузится по требованию инструментом <code>skill</code> — <strong>это и есть модель «переиспользуемый ресурс без постоянной загрузки»</strong>; ≤10 файлов скилла перечисляются агенту.</li>
+<li><strong>MCP:</strong> <code>mcp.servers.&lt;name&gt; {type: local, command[]} | {type: remote, url, headers, pool}</code>; официальный <code>@modelcontextprotocol/client</code>; инструменты неймспейсируются <code>&lt;server&gt;_&lt;tool&gt;</code> (tool/mcp.ts:28-30); таймауты 30с startup/catalog.</li>
+<li><strong>Плагины/хуки:</strong> <code>.opencode/plugin/</code> или npm; хуки tool <code>execute.before/after</code>, session <code>fork/prompt/context/compaction/experimental.idle</code> (plugin/effect/session.ts:209-225); команды <code>.opencode/command/*.md</code> с <code>$ARGUMENTS</code> и inline <code>!</code>cmd``.</li>
+<li><strong>Понимание репо сегодня:</strong> AGENTS.md (глобальный + проектный, CLAUDE.md как fallback, instruction-discovery.ts:43,127-129) + ripgrep-адаптер (ripgrep.ts:14-21). <strong>Нативного структурного анализа НЕТ:</strong> tree-sitter — только подсветка в TUI; LSP-схема — плейсхолдер без потребителя в ядре [ФАКТ]. <strong>Это ровно та дыра, которую закрывает Graphify.</strong></li>
+</ul>
+<p><strong>Как Graphify улучшает понимание больших репо:</strong> (1) MCP-сервер даёт каждому агенту (build/plan/explore/кастомным) инструменты <code>graphify_query_graph/affected/shortest_path/...</code> без какой-либо настройки на уровне агента — инструменты реестровые, не агентские; (2) скилл graphify учит «спрашивать граф до grep»; (3) инкрементальные обновления держат граф актуальным между сессиями. Установленный десктоп получает всё то же — расширения конфигурируются на уровне сервера.</p>
+<hr />
+<h2>5. Сравнительная архитектурная диаграмма и общая архитектура знаний (PART 4)</h2>
+<h3>5.1 Три системы и потоки данных</h3>
+<div class="mermaid">flowchart LR
+    SRC[&quot;Исходный репозиторий (OpenCode / SuperAgents OS / любые проекты)&quot;] --&gt; GF[&quot;Graphify: graphify extract / update / watch — tree-sitter AST, --code-only, $0 LLM&quot;]
+    GF --&gt; ART[&quot;graphify-out/graph.json + manifest.json + cache/&quot;]
+    ART --&gt; MCP[&quot;graphify-mcp (stdio или http): 13 инструментов query_graph, affected, get_neighbors, shortest_path, get_pr_impact&quot;]
+    ART --&gt; CLI[&quot;CLI: query / path / explain / affected / god-nodes&quot;]
+    MCP --&gt; OC[&quot;OpenCode: любой агент (build, plan, explore, кастомные) — инструменты реестровые, ноль настройки на агента&quot;]
+    CLI --&gt; OC
+    ART --&gt; IMP[&quot;Импортёр SuperAgents OS: graph.json → aios-code-graph (новая спутниковая Dexie-БД)&quot;]
+    IMP --&gt; OSG[&quot;Project Graph / Wiki-Brain / Graph Studio (4-й источник codegraph)&quot;]
+    OSG --&gt; ASSIST[&quot;AssistantPanel + assistant-service: контекстный слой B «структурный»&quot;]
+    OC -. &quot;OpenCode-мост: scripts/opencode, .opencode/command&quot; .-&gt; OSG
+</div>
+<h3>5.2 Пятиуровневая модель мега-графа (A–E)</h3>
+<div class="mermaid">flowchart TB
+    E[&quot;E. System Graph — связующий уровень (ProjectGraphProjection ОС + graphify global merge-graphs)&quot;]
+    A[&quot;A. Code Graph — СИМВОЛЫ, ФАЙЛЫ, ЗАВИСИМОСТИ — нативно Graphify (23 типа рёбер)&quot;]
+    B[&quot;B. Project Graph — ЗАДАЧИ, РЕШЕНИЯ, ЭТАПЫ, ДОКУМЕНТАЦИЯ — нативно SuperAgents OS (16 видов, 18 отношений)&quot;]
+    C[&quot;C. Topic Graph — КОНЦЕПЦИИ, ИССЛЕДОВАНИЯ — ОС Topic Graph + семантические doc-узлы Graphify&quot;]
+    D[&quot;D. Agent Graph — АГЕНТЫ, СКИЛЛЫ, ИНСТРУМЕНТЫ — ОС (агенты как узлы) + mcp_ingest Graphify (.mcp.json → узлы, requires_env)&quot;]
+    E --&gt; A
+    E --&gt; B
+    E --&gt; C
+    E --&gt; D
+</div>
+<p><strong>Какие слои Graphify реально поддерживает:</strong> <strong>A — полностью</strong> (ядро продукта); <strong>B — частично</strong> (rationale-узлы, PR-инструменты <code>list_prs/get_pr_impact/triage_prs</code>, <code>built_at_commit</code>; задачи/этапы — нет, это территория ОС); <strong>C — частично</strong> (семантические узлы docs/papers через LLM-бэкенд; полноценный research-граф — Topic Graph ОС); <strong>D — минимально</strong> (<code>mcp_ingest.py:1-52</code> разбирает <code>.mcp.json</code>: серверы/команды/env-имена в граф, значения не читает; агентов/скиллов — нет); <strong>E — не поддерживает</strong>, это надстройка: у ОС есть паттерн (ProjectGraphProjection), у Graphify — хребет (<code>graphify global</code>, <code>merge-graphs</code>). <strong>Вывод: мега-граф строится поверх двух систем без слияния репозиториев и без общей БД</strong> — через стабильные ID (path-derived на уровне A, <code>projectId+kind+refType+refId</code> на уровне B) и таблицу соответствия (mapping) в System Graph.</p>
+<h2>6. Модель данных графа (примеры интерфейсов)</h2>
+<p><strong>Импортёр Graphify → SuperAgents OS (TypeScript, целевые контракты):</strong></p>
+<pre><code class="language-typescript">// Спутниковая Dexie-БД aios-code-graph (паттерн aios-wiki-brain, БЕЗ правки основной схемы)
+export interface CodeGraphNode {
+  id: string;            // = graphify node.id (path-derived, стабилен между пересборками)
+  projectId: string;     // маппинг на ProjectGraph.projectId
+  kind: 'symbol' | 'file' | 'community' | 'doc' | 'rationale';
+  label: string; filePath: string; sourceLocation?: string; // &quot;L&lt;line&gt;&quot;
+  fileType: 'code' | 'document' | 'paper' | 'image' | 'rationale' | 'concept';
+  symbolType?: string;   // function/class/method/module/...
+  community?: string; communityName?: string;
+  metadata?: Record&lt;string, unknown&gt;;
+  graphifyVersion: string; builtAtCommit?: string;
+}
+export interface CodeGraphEdge {
+  id: string; from: string; to: string;
+  relation: string;      // 23 типа: calls/imports/inherits/contains/...
+  confidence: 'EXTRACTED' | 'INFERRED' | 'AMBIGUOUS';
+  sourceFile: string; sourceLocation?: string; weight?: number;
+}
+// Схема: nodes 'id, projectId, kind, filePath, *imports, createdAt'
+//        edges 'id, projectId, from, to, relation, createdAt, [from+to], [to+from]'
+// Импорт: bulkPut в одной транзакции; clearProject(projectId) перед resync;
+// фильтр: НЕ импортировать файловые каталоги (дублирует ensureFilePathTree ОС).
+</code></pre>
+<p><strong>Мост в существующие таблицы ОС (Project Graph):</strong> символ-узел → <code>{kind: 'codebase', refType: 'graphify-symbol', refId: node.id, payload: {...}}</code> с рёбрами <code>depends_on</code> (из imports/calls) и <code>connected_to</code>; <code>confidence EXTRACTED → strength 1.0</code>, <code>INFERRED → 0.6</code> (strength 0..1, project-types.ts:207).</p>
+<p><strong>OpenCode (настройка, без кода):</strong></p>
+<pre><code class="language-jsonc">// opencode.json — доступ всем агентам сразу, инструменты реестровые
+{ &quot;mcp&quot;: { &quot;servers&quot;: { &quot;graphify&quot;: {
+    &quot;type&quot;: &quot;local&quot;,
+    &quot;command&quot;: [&quot;uvx&quot;, &quot;--from&quot;, &quot;graphifyy[sql,mcp]==0.9.129&quot;, &quot;graphify-mcp&quot;, &quot;--transport&quot;, &quot;stdio&quot;] } } },
+  &quot;permissions&quot;: [{ &quot;action&quot;: &quot;graphify_*&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;allow&quot; }] }
+</code></pre>
+<p><strong>Событийные контракты ОС:</strong> <code>codegraph:imported {projectId, nodeCount, edgeCount, graphifyVersion}</code> → ProjectGraphProjection слушает и создает/обновляет <code>codebase</code>-узлы; <code>codegraph:stale {projectId}</code> при падении <code>graphify watch</code>.</p>
+<h2>7. Возможности интеграции и минимальная точка (PART 5)</h2>
+<table>
+<thead>
+<tr>
+<th>Поверхность ОС</th>
+<th>file:line</th>
+<th>Интеграция</th>
+<th>Размер</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MCPService.registerLocalServer</strong></td>
+<td>mcp-service.ts:499-507; образец phase72-memory-mcp.ts:23-37; шаблон wiki-brain-mcp-server.ts:27-101 (уже экспортирует wiki.graph_query)</td>
+<td>in-process сервер <code>code.search/code.neighbors/code.paths</code> над aios-code-graph; ассистент получает инструменты через существующий t-mcp (:669-681) с гейтом <code>tool:mcp</code></td>
+<td>~150-200 строк</td>
+</tr>
+<tr>
+<td><strong>Спутниковая Dexie-БД</strong></td>
+<td>паттерн wiki-brain-dexie.ts:14-17, project-graph-dexie.ts:3-8</td>
+<td><code>aios-code-graph</code> — не трогает DEXIE_VERSION_DEFS основной БД; bulkPut + clearProject-resync; 50k узлов ≈ 10-20 МБ (квоты IndexedDB достаточны)</td>
+<td>~100-150</td>
+</tr>
+<tr>
+<td><strong>AssistantActionRegistry</strong></td>
+<td>assistant-action-registry.ts:40-63 (группа research)</td>
+<td>действие <code>code.graph</code> — первый графовый источник контекста ассистента (сегодня только wiki+panels)</td>
+<td>~80-120</td>
+</tr>
+<tr>
+<td><strong>GraphStudioPanel source</strong></td>
+<td>GraphStudioPanel.tsx:99, 134-174</td>
+<td>4-й источник <code>'codegraph'</code> в существующий vis-network-вьюер</td>
+<td>~40-80</td>
+</tr>
+<tr>
+<td><strong>code-runner-sidecar</strong></td>
+<td>server/code-runner-sidecar.mjs:15-101, allowlist :35</td>
+<td>запуск <code>graphify extract</code> из приложения = запись <code>python</code> в ALLOWED (сегодня только node); альтернатива — OpenCode-агент запускает сборку</td>
+<td>~10-30</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wiki-Brain:</strong> без дублирования — BM25/эмбеддинги ОС остаются для концептуального поиска, Graphify для структурного; санкционированный хук Graphify — инъекция seed-узлов (<code>--seed</code>, serve.py:2029-2035): BM25 ОС может скармливать семена в <code>graphify query</code> [ПРЕДЛОЖЕНИЕ]. <strong>Orama</strong> — только в memory.worker, не трогаем. <strong>LLMRegistry</strong> не нужен Graphify (code-only). <strong>EventBus</strong> — только уведомления <code>codegraph:*</code>; истина в Dexie. <strong>Замена работающей инфраструктуры не требуется</strong> — вся интеграция аддитивная и обратимая.</p>
+<p><strong>Минимальная практическая точка:</strong> OpenCode-сцена A вообще без кода ОС (ниже). Для ОС — тройка <code>aios-code-graph</code> + MCP-сервер + GraphStudio-источник: суммарно ~500-700 строк, ноль внешних зависимостей, ноль миграций.</p>
+<h2>8. Сравнение open-source альтернатив (PART 7)</h2>
+<table>
+<thead>
+<tr>
+<th>Проект</th>
+<th>Что делает</th>
+<th>Хранилище</th>
+<th>Отношение к Graphify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Graphify</strong> v0.9.129</td>
+<td>AST-граф ~40 языков + docs/PDF/video, 23 рёбра, инкрементальность, CLI+MCP+скиллы, Leiden</td>
+<td>graph.json (файл), экспорты neo4j/graphml</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>CodeGraphContext (CGC)</strong></td>
+<td>граф files/symbols/calls/imports/inheritance, CLI+MCP+HTTP-gateway+вьюер</td>
+<td>SQLite</td>
+<td>Конкурент-двойник; у Graphify шире языки/артефакты, у CGC — SQL-запросы</td>
+</tr>
+<tr>
+<td><strong>GitNexus</strong> (abhigyanpatwari)</td>
+<td>код+история+execution flows через MCP; пишет AGENTS.md/CLAUDE.md</td>
+<td>(в репо)</td>
+<td>Дополняет историей git; Graphify сильнее в AST-типизации</td>
+</tr>
+<tr>
+<td><strong>GBrain</strong> (garrytan)</td>
+<td>общая процитированная память агентов поверх Markdown; MCP/CLI; локально PGLite</td>
+<td>PGLite</td>
+<td>Ортогонален: память решений, не структура кода; хорошо стыкуется с Wiki-Brain ОС</td>
+</tr>
+<tr>
+<td><strong>MegaMemory</strong> (0xK3vin)</td>
+<td>MCP-сервер памяти концептов/архитектуры/решений между сессиями</td>
+<td>per-project SQLite <code>.megamemory/knowledge.db</code></td>
+<td>Ортогонален (концептуальная память)</td>
+</tr>
+<tr>
+<td><strong>aider repo-map</strong></td>
+<td>tree-sitter map репо в промпт (не персистентный граф)</td>
+<td>— в промпт</td>
+<td>Идея та же; Graphify — персистентная версия с запросами</td>
+</tr>
+<tr>
+<td><strong>Memgraph / GraphRAG (MS) / LightRAG</strong></td>
+<td>графовые СУБД / RAG-над-графом</td>
+<td>СУБД / векторные</td>
+<td>НЕ рекомендованы: замена инфраструктуры (сторонний сервер/Neo4j) без нужды; паттерны уже усвоены ОС</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Дополнение, а не конкуренция:</strong> CGC/GitNexus — альтернативы той же ниши (выбрать одну); GBrain/MegaMemory — ниша Wiki-Brain; Memgraph/GraphRAG — инфраструктурная замена, отвергнута (ТЗ: не заменять работающее). <strong>Переиспользуемое прямо сейчас:</strong> MCP-сервер Graphify, инсталлятор opencode, git-хуки, <code>merge-graphs</code>.</p>
+<h2>9. Дизайн бенчмарков (PART 6)</h2>
+<p><strong>Измеренное (рекордированное) — у нас сегодня НЕТ собственных прогонов; всё ниже — план, а единственные опубликованные числа — самооценка Graphify ($0 сборка, ~140K токенов/запрос на ERPNext, LOCOMO $1.40; BENCHMARKS.md).</strong> Протокол (воспроизводимый):
+1. <strong>База:</strong> 2 репозитория — SuperAgents OS (4.5k файлов) и opencode (16.6k файлов); каждая задача ×2 режима (без графа: AGENTS.md+ripgrep; с графом: MCP Graphify) ×3 повтора, фиксированная модель/сeed.
+2. <strong>Задачи</strong> (8): «где валидируются права в tool-executor?», «какой сервис пишет eventLog?», «что сломается при смене сигнатуры X?» (affected), «найди циклические импорты», «объясни архитектуру модуля Y» (explain), «путь данных от AssistantPanel до Dexie» (path).
+3. <strong>Метрики:</strong> токены на ответ (из usage API/TraceService ОС), латентность p50/p95 запроса, precision/recall по эталонным file:line (размеченных вручную заранее), число ложных архитектурных утверждений (LLM-судья по чек-листу), латентность инкрементального обновления после правки 1/10/100 файлов, оверхед хранилища (граф vs размер репо), дрейф точности после 5 серий правок (граф не обновлён vs обновлён).
+4. <strong>Ожидания [ТЕОРИЯ]:</strong> снижение токенов на структурные вопросы в разы (по аналогии с самооценкой ×20 Graphify), recall affected выше grep; проверять, не принимать.</p>
+<h2>10. Роадмап (PART 8) — три сценария</h2>
+<p><strong>A. Минимальный эксперимент (Graphify ↔ OpenCode, локальный репозиторий)</strong> — сложность: <strong>низкая</strong>, 0-2 дня.
+Шаги: (1) <code>uvx --from graphifyy==0.9.129 graphify extract &lt;repo&gt; --code-only</code>; (2) <code>graphify opencode install</code> (AGENTS.md-секция + плагин + скилл); (3) MCP-вписывание в opencode.json (см. §6); (4) правило permissions allow; (5) <code>graphify hook install</code> для авто-обновлений; (6) smoke-тест: <code>graphify query "permissions"</code> + вопрос агенту. Затрагиваемые файлы: <code>opencode.json</code>, <code>.opencode/plugins/graphify.js</code>, <code>.opencode/skills/graphify/SKILL.md</code>, <code>AGENTS.md</code>, <code>.git/hooks/*</code>. Новых сервисов нет. Безопасность: graphify — только чтение кода; MCP-инструменты read-only; python в allowlist не нужен (uvx-сандбокс). Риски: пиннинг версии (частые релизы), таймаут MCP-startup 30с при больших графах. Тесты: 3 вопроса×3 повтора, сравнить токены с/без.</p>
+<p><strong>B. Средняя интеграция (Graphify → SuperAgents OS + Wiki-Brain)</strong> — сложность: <strong>средняя</strong>, 1-2 недели.
+Шаги: (1) спутниковая Dexie-БД <code>aios-code-graph</code> (schema выше); (2) импортёр graph.json → bulkPut с фильтром файловых каталогов (~250 строк; образец — project-opencodeinfo-seed.ts:107-215); (3) локальный MCP-сервер по шаблону WikiBrainMcpServer (инструменты code.search/neighbors/paths; ~180 строк + phase-файл ~35); (4) действие ассистента <code>code.graph</code> (~100); (5) 4-й источник GraphStudio (~60); (6) запуск сборки через OpenCode-агента (команда уже есть в <code>.opencode/command/</code>) или code-runner-sidecar c добавлением python; (7) событие <code>codegraph:imported</code> → ProjectGraphProjection создаёт <code>codebase</code>-узлы с provenance. Затрагиваемое: новый каталог <code>src/kernel/services/code-graph/</code>, один phase-файл регистрации, GraphStudioPanel.tsx, assistant-actions.ts. Безопасность: импорт read-only; гейт <code>tool:mcp</code>; provenance в payload (graphifyVersion/builtAtCommit). Совместимость: ID path-derived — при переименованиях файлов менять семантику узлов (resync всего проекта); не поднимать основную DEXIE_VERSION. Тесты: идемпотентность импорта ×2, дедуп refId, юнит-маппинг 23 рёбер→18 отношений ОС, e2e «вопрос ассистенту → код-граф».</p>
+<p><strong>C. Продвинутая архитектура (мега-граф A–E, много-проектность)</strong> — сложность: <strong>высокая</strong>, 3+ месяца, по триггерам.
+Шаги: (1) System Graph — таблица соответствий graphify-id ↔ projectId/refId (уровень E); (2) <code>graphify global</code> + merge-graphs как хребет cross-repo; (3) мост C: семантические doc-узлы → Topic Graph (claims с confidence); (4) мост D: <code>mcp_ingest</code> → Agent Graph ОС; (5) ассистентский ретривер с фьюжном: BM25/wiki (концепты) → seeds → graphify query (структура) [ПРЕДЛОЖЕНИЕ — требует A/B]; (6) монитор дрейфа: <code>graphify watch</code> + <code>built_at_commit</code> vs фактический HEAD; (7) бенчмарки §9 в CI-режиме. Данные: mapping-таблица, provenance-узлы. Безопасность: merge-graphs только read; санкционирование новых источников через CapabilityTrustService. Риски: рассинхронизация пяти слоёв, взрывной рост графа (квоты IndexedDB), семантика INFERRED-рёбер. Тесты: концы-в-концы через все слои, ретеншн-политики, нагрузка 100k узлов.</p>
+<h2>11. Технические риски и ограничения</h2>
+<ol>
+<li><strong>Single-writer graph.json</strong>: несколько агентов могут читать одновременно, но пишет один процесс; для ОС — единственный билдер (sidecar/OpenCode-агент), консьюмеры read-only [ФАКТ].</li>
+<li><strong>ID нестабильны при переименовании путей</strong> (path-derived, ids.py:64-228) → resync проекта вместо точечных патчей; менять перед рефакторингами.</li>
+<li><strong>Монолит в рефакторинге</strong> + cache-schema churn (66-я версия кеша) → пиннинг <code>graphifyy==0.9.129</code> во всех манифестах.</li>
+<li><strong>directed:false-ловушка</strong> в graph.json — парсить только порядок source→target (ARCHITECTURE.md:412-418).</li>
+<li><strong>INFERRED-рёбра</strong> — статические типы, не рантайм; хранить confidence и не продавать как истину; динамический JS ограничен (ARCHITECTURE.md:440-441).</li>
+<li><strong>Самобенчмарки</strong> Graphify не воспроизведены третьей стороной — наш §9 обязательный первый шаг.</li>
+<li><strong>Десктоп OpenCode ≠ upstream-checkout</strong> — перед интеграцией снять <code>opencode --version</code> с установленного приложения.</li>
+<li><strong>Квоты IndexedDB</strong> в ОС не мониторятся (navigator.storage.estimate нигде не вызывается) — добавить оценку перед импортом больших графов.</li>
+<li><strong>LLM-зависимые фичи</strong> (docs-семантика, имена сообществ) деградируют без ключей — для ОС стартуем с --code-only.</li>
+<li><strong>Несовпадение таксономий</strong> 23 рёбер Graphify → 18 отношений ОС — маппинг-таблица с явным fallback <code>connected_to</code>.</li>
+</ol>
+<h2>12. Рекомендованные следующие эксперименты</h2>
+<ol>
+<li><strong>E1 (день):</strong> сценарий A на checkout opencode: 8 задач §9 ×2 режима; фиксируем токены/латентность/precision. Решение о B — по данным.</li>
+<li><strong>E2 (день):</strong> <code>graphify extract repo-superagents --code-only</code> + <code>graphify affected</code> на реальном рефакторинге: сверить зону поражения с фактической компиляцией/тестами.</li>
+<li><strong>E3 (2 дня):</strong> прототип импортёра в <code>aios-code-graph</code> + GraphStudio-источник (без MCP) — визуальная оценка графа 4.5k файлов в браузере, замер IndexedDB-квоты.</li>
+<li><strong>E4 (после E1-E3):</strong> in-process MCP-сервер + A/B ретривера ассистента (wiki-only vs wiki+code-graph).</li>
+<li><strong>E5 (опционально):</strong> cross-repo <code>graphify global add</code> обоих репо + merge-graphs — жизнеспособность уровня E.</li>
+</ol>
+<h2>13. Источники и точные ссылки</h2>
+<p><strong>Проверенные репозитории (клоны от 2026-12-11):</strong>
+- Graphify: <code>https://github.com/Graphify-Labs/graphify</code> — v0.9.129, Apache-2.0, PyPI <code>graphifyy</code>. Ключевые файлы: <code>graphify/cli.py:4618</code> (extract), <code>graphify/__main__.py:808,917</code> (CLI/update), <code>graphify/export.py:386-638</code> (to_json, shrink-guard :397), <code>graphify/extract.py:12419-12538</code> (_DISPATCH), <code>graphify/extract.py:1992-2188</code> (rationale), <code>graphify/ids.py:64-254</code> (ID), <code>graphify/detect.py:37,3450</code> (manifest/инкрементальность), <code>graphify/cache.py:1434-1472</code> (кеши), <code>graphify/watch.py:3418-3447,4638</code> (watch), <code>graphify/affected.py:12-35,383</code> (relations/blast-radius), <code>graphify/serve.py:3393-3612,4351</code> (MCP, 13 инструментов), <code>graphify/llm.py:143-270</code> (бэкенды, ollama), <code>graphify/install.py:186-219,763-767,1866-1932</code> (opencode install), <code>graphify/mcp_ingest.py:1-52</code>, <code>BENCHMARKS.md</code>, <code>ARCHITECTURE.md:8,412-418</code>.
+- SuperAgents OS: <code>https://github.com/egilyad/ai-os-new</code> — v4.5.0. Файлы: <code>src/kernel/services/dexie/schema-versions.ts:19</code> (v45), <code>src/kernel/services/project-graph/project-graph-dexie.ts:13-20</code>, <code>src/kernel/types/project-types.ts:138-211</code> (16/18), <code>src/kernel/services/project-graph/project-graph-projection.ts:14-317</code>, <code>src/kernel/services/wiki-brain/wiki-brain-dexie.ts:29,48-58</code>, <code>wiki-query.service.ts:20-104</code>, <code>wiki-graph.service.ts:15-120</code>, <code>bm25-service.ts:25</code>, <code>wiki-brain-mcp-server.ts:27-101</code>, <code>src/kernel/services/mcp-service.ts:97-550,499-507</code>, <code>src/components/GraphStudioPanel/GraphStudioPanel.tsx:99,168-174</code>, <code>src/components/Assistant/AssistantPanel.tsx</code>, <code>src/kernel/services/tool-executor.ts:669-681</code> (t-mcp), <code>server/code-runner-sidecar.mjs:15-101</code>, <code>src/kernel/services/project-opencodeinfo-seed.ts:107-215</code>, <code>scripts/gen-docs-graph.mjs:1-80</code> (docs/graph.json). <strong>Negative finding:</strong> URL из ТЗ <code>donikgilyad-a11y/ai-os-new-main</code> не существует (git ls-remote MISSING); <code>donikgilyadov-a11y/ai-os-new-main</code> существует, но это gridpost v0.2.2 — иное приложение.
+- OpenCode: <code>https://github.com/sst/opencode</code> — v2.5.1, commit 8847d617 (2026-12-11), repository-поле <code>anomalyco/opencode</code>. Файлы: <code>packages/schema/src/agent.ts:23-60</code>, <code>packages/core/src/config/plugin/agent.ts:21-27</code>, <code>packages/core/src/tool/plugin/subagent.ts:17,96</code>, <code>packages/core/src/plugin/provider/ollama.ts:38-47</code>, <code>packages/core/src/session/store.ts:1-16</code>, <code>packages/schema/src/permission.ts:56-67</code>, <code>packages/core/src/permission/policy.ts:75-134</code>, <code>packages/core/src/config/plugin/skill-file.ts:11-16</code>, <code>packages/core/src/skill/instructions.ts:18-34</code>, <code>packages/core/src/mcp/client.ts:4-34</code>, <code>packages/core/src/tool/mcp.ts:28-30</code>, <code>packages/core/src/ripgrep.ts:14-21</code>, <code>packages/core/src/config/discovery.ts:100-130</code>, <code>packages/desktop/src/main/service/service-options.ts:26-31</code>, <code>packages/cli-rs/README.md:1-5</code> («does not ship yet»). <strong>Negative finding:</strong> нативного код-графа/LSP нет — tree-sitter только в TUI-подсветке, LSP-конфиг без потребителя в ядре.
+- Альтернативы: <code>https://github.com/codegraphcontext/codegraphcontext</code> (CGC), <code>https://github.com/abhigyanpatwari/GitNexus</code>, <code>https://github.com/garrytan/gbrain</code>, <code>https://github.com/0xK3vin/MegaMemory</code> (все склонированы и идентифицированы по README/LICENSE); aider repo-map, Memgraph, GraphRAG/LightRAG — по веб-источникам.</p>
+<p><strong>Разграничение фактов:</strong> всё с <code>файл:строка</code> — [ФАКТ] (код прочитан в этой сессии); $0/140K-токены/LOCOMO — [САМООЦЕНКА] из BENCHMARKS.md Graphify; ожидания по снижению токенов — [ТЕОРИЯ]; архитектура §5-7 и роадмап — [ПРЕДЛОЖЕНИЕ]. Источник численных данных о звёздах отсутствует: GitHub API был в rate-limit (HTTP 403), проверка существования — git ls-remote. Исходный код не модифицировался (соблюдено правило ТЗ).</p>
+<script src="assets/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true } });</script>
+</body></html>

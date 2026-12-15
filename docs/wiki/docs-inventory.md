@@ -11,7 +11,7 @@
 > Автосгенерировано `scripts/gen-docs-inventory.mjs` из отслеживаемых git-файлов `docs/**/*.md`.
 > Машиночитаемая версия — `docs/inventory.json`. Не редактировать вручную.
 
-Это Этап 1 программы документации: полный учёт существующих Markdown-файлов. Всего: **636** документов (только отслеживаемые git): `docs/**` плюс корневые `*.md`, `.superagents/**` и `src/kernel/DEPENDENCY_MAP.md`.
+Это Этап 1 программы документации: полный учёт существующих Markdown-файлов. Всего: **819** документов (только отслеживаемые git): `docs/**` плюс корневые `*.md`, `.superagents/**` и `src/kernel/DEPENDENCY_MAP.md`.
 Две генерируемые страницы-самоотчёта (`docs-health`, `docs-inventory`) исключены, чтобы числа не зависели от самих отчётов.
 
 ## По категориям
@@ -20,16 +20,16 @@
 | --- | --- |
 | audits | 25 |
 | repo | 40 |
-| top | 192 |
-| wiki | 379 |
+| top | 284 |
+| wiki | 470 |
 
 ## По языку
 
 | Язык | Документов |
 | --- | --- |
-| en | 65 |
-| mixed | 192 |
-| ru | 379 |
+| en | 89 |
+| mixed | 259 |
+| ru | 471 |
 
 _Основной язык подробной документации — русский (`ru`)._
 
@@ -37,23 +37,29 @@ _Основной язык подробной документации — ру�
 
 Не найдено.
 
-## Совпадающие заголовки (15)
+## Совпадающие заголовки (105)
 
+- ««ai second brain» мэтта вулфа: архитектура и переносимые идеи для superagents os»: `docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md`, `docs/wiki/research-matt-wolfe-second-brain-superagents-os.md`
+- «00 — overview: herdr (технологическая карточка-обзор)»: `docs/research/sources/00_OVERVIEW.md`, `docs/wiki/research-00-overview.md`
+- «01 — source audit: herdr (herdr-core + herdr-app)»: `docs/research/sources/01_SOURCE_AUDIT.md`, `docs/wiki/research-01-source-audit.md`
 - «01 — system architecture»: `.superagents/skills/superagents-architecture/Chapters/01-system-architecture.md`, `docs/01-system-architecture.md`
-- «superagents os — project structure»: `.superagents/skills/superagents-architecture/Chapters/superagents-os-project-structure.md`, `docs/STRUCTURE.md`
-- «карта готовности панелей — superagents os (`egilyad/ai-os-new`)»: `docs/arhive-research/новое/Карта-готовности-панелей-SuperAgents-OS.md`, `docs/audits/waves/map-01-requirements.md`
-- «карта доступности возможностей — capability accessibility map»: `docs/arhive-research/новое/Карта-доступности-возможностей-SuperAgents-OS.md`, `docs/audits/waves/map-08-capability-accessibility.md`
-- «карта использования ресурсов — resource consumption map»: `docs/arhive-research/новое/Карта-использования-ресурсов-SuperAgents-OS.md`, `docs/audits/waves/map-10-resource-consumption.md`
-- «карта мёртвого и заброшенного функционала — dead & abandoned functionality map»: `docs/arhive-research/новое/Карта-мёртвого-и-заброшенного-функционала-SuperAgents-OS.md`, `docs/audits/waves/map-05-dead-abandoned.md`
-- «карта наблюдаемости и диагностики — observability & diagnostics map»: `docs/arhive-research/новое/Карта-наблюдаемости-и-диагностики-SuperAgents-OS.md`, `docs/audits/waves/map-04-observability-diagnostics.md`
-- «карта потенциала — opportunity map»: `docs/arhive-research/новое/Карта-потенциала-SuperAgents-OS.md`, `docs/audits/waves/map-07-opportunity.md`
-- «карта технического состояния — technical health map»: `docs/arhive-research/новое/Карта-технического-состояния-SuperAgents-OS.md`, `docs/audits/waves/map-03-technical-health.md`
-- «карта функционального дублирования — duplication map»: `docs/arhive-research/новое/Карта-функционального-дублирования-SuperAgents-OS.md`, `docs/audits/waves/map-09-duplication.md`
-- «карта функциональной ценности — feature value map»: `docs/arhive-research/новое/Карта-функциональной-ценности-SuperAgents-OS.md`, `docs/audits/waves/map-02-feature-value.md`
-- «карта функциональных пробелов — capability gap map»: `docs/arhive-research/новое/Карта-функциональных-пробелов-SuperAgents-OS.md`, `docs/audits/waves/map-06-capability-gap.md`
-- «каталог тестов»: `docs/wiki/dev-tests-catalog.md`, `docs/wiki/testing-catalog.md`
-- «панель: исследовательский движок»: `docs/wiki/panel-research-engine.md`, `docs/wiki/panel-research.md`
-- «разработчикам: обзор и слои»: `.superagents/skills/superagents-architecture/Chapters/разработчикам-обзор-и-слои.md`, `docs/wiki/dev-overview.md`
+- «02 — capabilities map: herdr-core (реальные возможности)»: `docs/research/sources/02_CAPABILITIES.md`, `docs/wiki/research-02-capabilities.md`
+- «03 — superagents os audit (ai-os-new v4.5.0, commit 1e96f3d, 2026-11-25)»: `docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md`, `docs/wiki/research-03-superagents-os-audit.md`
+- «04 — capability mapping: herdr ↔ superagents os»: `docs/research/sources/04_CAPABILITY_MAPPING.md`, `docs/wiki/research-04-capability-mapping.md`
+- «05 — integration analysis: варианты a–e»: `docs/research/sources/05_INTEGRATION_ANALYSIS.md`, `docs/wiki/research-05-integration-analysis.md`
+- «06 — target architecture (предлагаемая)»: `docs/research/sources/06_TARGET_ARCHITECTURE.md`, `docs/wiki/research-06-target-architecture.md`
+- «07 — spec: интеграция superagents os ↔ herdr-core»: `docs/research/sources/07_SPEC.md`, `docs/wiki/research-07-spec.md`
+- «08 — implementation roadmap (этапы независимы, каждый проверяем)»: `docs/research/sources/08_IMPLEMENTATION_ROADMAP.md`, `docs/wiki/research-08-implementation-roadmap.md`
+- «09 — file change plan (предполагаемые изменения superagents os)»: `docs/research/sources/09_FILE_CHANGE_PLAN.md`, `docs/wiki/research-09-file-change-plan.md`
+- «10 — test plan»: `docs/research/sources/10_TEST_PLAN.md`, `docs/wiki/research-10-test-plan.md`
+- «100x engineer skill: формальная верификация, мультиагентный контроль качества и интеграция с opencode и superagents os»: `docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md`, `docs/wiki/research-100x-engineer-skill-research-for-opencode-and-superagents-os.md`
+- «11 — acceptance criteria»: `docs/research/sources/11_ACCEPTANCE_CRITERIA.md`, `docs/wiki/research-11-acceptance-criteria.md`
+- «12 — risks, limitations, open questions»: `docs/research/sources/12_RISKS_AND_LIMITATIONS.md`, `docs/wiki/research-12-risks-and-limitations.md`
+- «13 — implementation handoff (пакет для coding agent)»: `docs/research/sources/13_IMPLEMENTATION_HANDOFF.md`, `docs/wiki/research-13-implementation-handoff.md`
+- «agentdesktop как инфраструктурный чертёж для superagents os»: `docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md`, `docs/wiki/research-agentdesktop-superagents-os.md`
+- «agentteams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с superagents os»: `docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md`, `docs/wiki/research-agentteams-collaborative-multiagent-os-research-for-superagents-os.md`
+- «ai co-founder: master build prompt»: `docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md`, `docs/wiki/research-ai-cofounder-master-prompt-v2-ru.md`
+- … +85 заголовков
 
 ## Код-сущности (существующие авто-каталоги)
 

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>100x Engineer Skill — технический отчёт для OpenCode и SuperAgents OS</title>
+<style>
+@page { size: A4; margin: 16mm 14mm; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body { font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1a202c; }
+h1 { font-size: 16pt; color: #0f172a; border-bottom: 3px solid #2563eb; padding-bottom: 6px; margin: 0 0 10px; line-height: 1.25; }
+h2 { font-size: 13pt; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+h3 { font-size: 11pt; color: #1e40af; margin: 12px 0 6px; break-after: avoid; }
+p { margin: 6px 0; text-align: left; }
+strong { color: #0f172a; }
+code { font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 3px; border-radius: 3px; }
+pre { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 8px 10px; overflow-x: auto; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8pt; line-height: 1.35; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 8.4pt; break-inside: auto; }
+th { background: #eff6ff; color: #1e3a8a; border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; }
+td { border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: top; }
+tr { break-inside: avoid; }
+blockquote { border-left: 4px solid #94a3b8; margin: 8px 0; padding: 2px 12px; color: #475569; }
+hr { border: none; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+ul, ol { margin: 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.mermaid { text-align: center; margin: 10px 0; break-inside: avoid; }
+</style></head><body>
+<h1>100x Engineer Skill: формальная верификация, мультиагентный контроль качества и интеграция с OpenCode и SuperAgents OS</h1>
+<p><strong>Технический исследовательский отчёт</strong> · 2026-12-12 · русский · формат: md (+pdf)
+<strong>Объект:</strong> github.com/DeadInternetStudios/100x-engineer-skill, клон HEAD <code>15bfc95</code> (2026-12-12), v0.1.8, MIT. Все ключевые факты проверены по исходному коду с точными ссылками <code>файл:строка</code>; реализованное отделено от заявленного. Ни один проект не модифицировался (чистое исследование, как требовало ТЗ).</p>
+<p><strong>Маркировка:</strong> <code>[ФАКТ]</code> — проверено по коду; <code>[ОГОВОРКА]</code> — честно признано самим проектом в docs/коде; <code>[ТЕОРИЯ]</code> — расчётное ожидание; <code>[ПРЕДЛОЖЕНИЕ]</code> — проектная рекомендация.</p>
+<hr />
+<h2>1. Executive Summary</h2>
+<p><strong>Главный вывод:</strong> 100x Engineer Skill — это не «ещё один набор промптов», а редкий пример дисциплинированной инженерии вокруг ИИ-агентов: <strong>~2 600 строк детерминированного кода верификации</strong> (model checker + мутационное тестирование + хеш-детекция устаревания), не требующих ни одного LLM-вызова, плюс 13 SKILL.md-скиллов, которые учат агента <em>когда и как</em> этим кодом пользоваться. При этом README-слоган «formally verified» завышает планку <code>[ОГОВОРКА]</code>: это pragmatic property-checking harness с настоящим explicit-state model checker внутри, но не TLA+/Spin-класс.</p>
+<p><strong>Ответы на критические вопросы ТЗ:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Может ли 100x стать переиспользуемой QC-подсистемой SuperAgents OS?</td>
+<td><strong>Да, частями.</strong> Не CLI (Node-only, OS — браузер), а протоколы: property-checker (726 строк, zero deps), ledger+stale-детекция (lib/verify.mjs), trust-фенсы, run/sync-гейт. Судья-инфраструктура у OS уже своя (debate engine) — дублировать не надо.</td>
+</tr>
+<tr>
+<td>Работает ли движок верификации независимо от скиллов?</td>
+<td><strong>Да, полностью.</strong> <code>100x verify</code> никогда не вызывает модель; скиллы — только prose-инструкции «когда запускать». Человек может прогнать весь цикл verify/add/run/mutate/sync/finish без ИИ <code>[ФАКТ]</code>.</td>
+</tr>
+<tr>
+<td>Могут ли независимые агенты делить один verification ledger?</td>
+<td><strong>Да, через git</strong> — устаревание детектируется по хешу содержимого, поэтому два агента на разных checkout сходятся через git. Но: нет concurrency control (файл переписывается целиком), нет криптографической цепочки, «машина детектит устаревший код, но не лгущего коллегу» <code>[ФАКТ]</code>.</td>
+</tr>
+<tr>
+<td>Можно ли представить verification evidence в Project Graph?</td>
+<td><strong>Да, без изменения схемы.</strong> Отношения <code>evidence_for</code>/<code>evidence_against</code> уже есть в таксономии OS (project-types.ts:150-203); вердикт ложится в <code>payload</code> узла.</td>
+</tr>
+<tr>
+<td>Может ли second-model review стать обобщённой «когнитивной линзой»?</td>
+<td><strong>Да.</strong> Протокол judge (brief → findings.md с severity → triage с evidence) — это не Cursor-специфика; линзы (code → UI/UX → ship) обобщаются до набора линз, а в OS он маппится на debate judge-topology 1:1.</td>
+</tr>
+<tr>
+<td>Могут ли скиллы жить в shared library, не прикрепляясь к каждому агенту?</td>
+<td><strong>Да — это и есть дизайн 100x.</strong> Shared <code>~/.agents/skills</code> читают 23 приложения <code>[ФАКТ]</code>; OpenCode инъектит только описания, тела грузит по требованию.</td>
+</tr>
+<tr>
+<td>Какова минимальная полезная интеграция в OpenCode Desktop?</td>
+<td>Установка скиллов через штатный <code>100x install</code> + <strong>валидация judge-команды <code>opencode run</code></strong> — 100x признаёт, что строка написана «по памяти доков» и никогда не тестировалась <code>[ОГОВОРКА]</code> (apps.md:128-134).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Три самых переносимых механизма</strong> (детально в §3): (1) property-checker — BFS-обход канонических JSON-состояний, conformance-guard'ы с отслеживанием off-model состояний (<code>!</code>), Tarjan SCC liveness под strong fairness; (2) run/sync-разделение в ledger — «зелёный прогон не доказывает, что модель всё ещё описывает код»: <code>sync</code> требует зелёного прогона + ran_hash == текущему хешу + заметку ≥12 символов (lib/verify.mjs:198-223); (3) мутационная валидация проверок — «проверка считается живой, только если она хотя бы раз падала» (red-файлы с digest).</p>
+<p><strong>Зрелость:</strong> 96 тест-файлов (~1 300 кейсов, тесты:код ≈ 2:1), 5 CI-workflows (включая fuzz + attested release), самоверификация репозитория собственным движком (verify/red ~110 файлов), но: v0.1.8-beta, npm не опубликован, Windows спроектирован, но не тестируется в CI <code>[ОГОВОРКА]</code>.</p>
+<hr />
+<h2>2. Архитектура репозитория (PART 1)</h2>
+<p><strong>Идентификация [ФАКТ]:</strong> <code>github.com/DeadInternetStudios/100x-engineer-skill</code>, HEAD <code>15bfc95</code> (merge PR #85), package.json v0.1.8, MIT (LICENSE; © 2026 Dead Internet Studios), <code>"type": "module"</code>, <code>engines.node &gt;= 22</code>, <strong>ноль runtime-зависимостей</strong> (devDeps: только eslint; Playwright и @cursor/sdk — pinned-загрузки по требованию, lib/pins.mjs: точные версии + SHA-512 integrity + <code>npm --ignore-scripts</code>). Происхождение: NOTICE.md честно фиксирует заимствования из <strong>pstack</strong> (cursor/plugins, pinned commit bf0c7cd, © Lauren Tan): decisions-лог, unattended-скелет, рабочие правила router'а — и перечисляет, что НЕ взято (swarm, arena, per-role subagent models).</p>
+<p><strong>Структура (815 файлов, ~20 077 строк .mjs в lib+scripts+verify+bin):</strong>
+- <code>skills/100x*</code> — 13 скиллов (§6); <code>skills/100x/assets/</code> — переносимые в целевые проекты артефакты, включая <strong>property-checker.mjs (726 строк)</strong> и money/economy-симуляторы; <code>skills/100x/references/</code> — 29 справочных файлов (<code>100x ref &lt;name&gt;</code>).
+- <code>bin/100x.mjs</code> (9 строк) → <code>lib/cli.mjs</code> → 31 команда в <code>lib/commands/</code> (init, log, clock, run, shots, verify×11, review-call/run/verify, solo, triage, night, watchdog, morning, registry, install, config, doctor, validate, eval…).
+- <code>lib/</code> — ядро: verify.mjs (ledger), mutate.mjs (мутации), review.mjs (судья), seal.mjs (HMAC), trust.mjs (фенсы), decisions.mjs, config.mjs, install.mjs (485 строк), apps.mjs (76 приложений).
+- <code>verify/</code> — <strong>собственный ledger репозитория</strong> (dogfooding): ledger.tsv, history.tsv, red/ ~110 файлов, mutation/, lifecycle.mjs (411 строк — второй model checker, верифицирует сам <code>100x install</code> по 13 свойствам).
+- <code>evals/</code> (PROTOCOL.md, briefs.json 20 брифов), <code>fuzz/</code> (7 fuzz-таргетов, ClusterFuzzLite), <code>standalone/prove-it/</code> (zero-dependency скилл claim-дисциплины), <code>test/</code> (96 файлов).
+- Мультихарнесс-манифесты: <code>.claude-plugin/marketplace.json</code>, <code>.codex-plugin/</code>, <code>.cursor-plugin/</code>, <code>.grok-plugin/</code>, <code>.plugin/</code> (agent-plugins.org schema 1.0.0) — все без hooks/commands/MCP: «skills + test templates only» (plugins/100x/README.md:49).</p>
+<p><strong>Состояние:</strong> проект-локально <code>.100x/</code> (project.md, decisions.tsv, STATE.md, run.json, clock.json, review/, verify/ — в .git/info/exclude по умолчанию), глобально <code>~/.100x/</code> (X100_HOME), скиллы <code>~/.agents/skills</code> (X100_SKILLS_DIR). Совместимость = (1) загрузка SKILL.md-папки + (2) возможность запускать shell-команды: «приложение, не умеющее запускать команды, не сможет запускать 100x» (docs/harnesses.md:16).</p>
+<p><strong>Матрица переиспользуемости [ФАКТ]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Где</th>
+<th>Независимость</th>
+<th>OpenCode</th>
+<th>SuperAgents OS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Скиллы (13 SKILL.md + 29 references)</td>
+<td>skills/100x/SKILL.md:1-146</td>
+<td>Харнес-независимы, привязаны к CLI на PATH</td>
+<td>Напрямую (apps.mjs:24 — opencode row 5 из 76)</td>
+<td>Только как prompt-текст; контракт «запусти shell» требует сервис исполнения</td>
+</tr>
+<tr>
+<td>Протокол судьи</td>
+<td>lib/review.mjs:449-499</td>
+<td>Файлы+Markdown, <code>via: harness\|command\|none</code></td>
+<td>Шаблон <code>opencode run</code> готов, но не тестирован</td>
+<td>Маппится на debate judge-topology</td>
+</tr>
+<tr>
+<td>verify (ledger+stale)</td>
+<td>lib/verify.mjs (311)</td>
+<td>Чистые fs+crypto</td>
+<td>Как есть</td>
+<td>Тривиальный порт → IndexedDB/Web Crypto</td>
+</tr>
+<tr>
+<td>Мутации</td>
+<td>lib/mutate.mjs (715)</td>
+<td>Node (spawnSync, temp-копии); JS/TS авто, др. через --edits</td>
+<td>Как есть</td>
+<td>Переписать: браузер без fs/spawn; идея переносима</td>
+</tr>
+<tr>
+<td>property-checker</td>
+<td>skills/100x/assets/property-checker.mjs</td>
+<td>Один файл, zero deps, нужны только console/process/JSON/structuredClone</td>
+<td>Как есть</td>
+<td>Хороший порт-кандидат в TS</td>
+</tr>
+<tr>
+<td>decisions-ledger</td>
+<td>lib/decisions.mjs (77)</td>
+<td>append-only TSV, 6 колонок</td>
+<td>Как есть</td>
+<td>Dexie-таблица + добавить хеш-цепочку (её нет!)</td>
+</tr>
+<tr>
+<td>HMAC-seal</td>
+<td>lib/seal.mjs (67)</td>
+<td>node:crypto → Web Crypto</td>
+<td>Как есть</td>
+<td>Drop-in через Web Crypto</td>
+</tr>
+<tr>
+<td>Trust-фенсы</td>
+<td>lib/trust.mjs (22)</td>
+<td>Чистая crypto-логика строк</td>
+<td>Как есть</td>
+<td>Прямой порт; в браузерной OS, читающей веб, ценнее</td>
+</tr>
+<tr>
+<td>Bake-off-протокол</td>
+<td>lib/eval/tally.mjs (389, pure)</td>
+<td>Правила подсчёта чистые; раннеры — Cursor SDK/ollama</td>
+<td>Переиспользуем для A/B любых скиллов</td>
+<td>Логика sign-test+controls+withhold переносима</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Что НЕ переиспользуется независимо:</strong> 31 CLI-команда целиком (Node 22 + git + опц. Playwright), night/watchdog (требуют процессов), morning-server (HTTP), helper (Cursor SDK).</p>
+<hr />
+<h2>3. Технический анализ формальной верификации (PART 2)</h2>
+<h3>3.1 Что это на самом деле</h3>
+<p>Движок — это <strong>четыре независимых механизма</strong> [ФАКТ]:</p>
+<ol>
+<li><strong>Explicit-state model checker</strong> — <code>skills/100x/assets/property-checker.mjs</code> (726 строк; движок = строки 148–726, ~580): BFS-обход пространства состояний с дедупликацией по каноническому JSON (<code>canon()</code> — рекурсивно отсортированные ключи, :187-195), инварианты на каждом состоянии (:327-332), guard-conformance для pre-условий (:344-347, 382-416), постусловия-clauses (:376), проверка чистоты apply (:369-373), deadlock-детекция (:419), <strong>Tarjan SCC + liveness под strong fairness</strong> (:571-672: замкнутые SCC, где все состояния избегают <code>to</code> → seed; обратный BFS помечает «doomed»-состояния; witness-трасса контрпримера, включая шаги, которые код делает вопреки модели — метка <code>!</code>).</li>
+<li><strong>Мутационное тестирование</strong> — <code>lib/mutate.mjs</code> (715 строк): собственный JS/TS-токенайзер (:114-155, корректно пропускает строки/комментарии/regex/шаблоны), 9 типов правок «дефектов, которые делает человек руками» (:244-321: сравнения, логика, арифметика, off-by-one, condition-форсинг, <strong>operand</strong> — выпадение операнда из <code>&amp;&amp;</code>-цепочки, <strong>throw</strong>-удаление, word-свопы), seeded Fisher-Yates/mulberry32 (≤300 мутантов, детерминированно), sandbox через <code>git ls-files</code>-копии с symlink node_modules, таймаут = 3× чистый прогон + 5с ∈ [10, 600]с, kill-критерий = exit≠0 ∨ timeout ∨ <code>FAIL</code>-строка ∨ <strong>BOUNDED-вывод для строки, заявившей exhaustive</strong> (lib/verify.mjs:181-187).</li>
+<li><strong>TSV-ledger с hash-устареванием</strong> — <code>lib/verify.mjs</code> (311 строк): формула <code>covers_hash = first16hex(sha256(Σ sorted files: relpath + "\0" + bytes + "\0"))</code> (:68-75); повторный хеш ≠ сохранённый → строка stale (:121-131). Ключевая идея — <strong>run/sync-разделение</strong>: <code>run</code> пишет <code>ran_hash</code> (хеш на момент прогона), но НЕ двигает <code>covers_hash</code>; <code>sync</code> двигает только если (a) последний прогон holds, (b) заметка ≥12 символов, (c) <code>ran_hash == текущему хешу</code> (:212-223) — «зелёный прогон не доказывает, что модель всё ещё <em>описывает</em> новый код, только что старое описание ещё выполняется» (комментарий :196-197). Это machine-checked review gate.</li>
+<li><strong>AI-инструкция</strong> — prose ~700 строк (references/properties.md 87, must-not-break.md 65, kinds.md 98, SKILL.md, docs/verification.md 194): учит агента писать модель и вести ledger.</li>
+</ol>
+<p><strong>Статус <code>holds</code></strong> требует зелёного + актуального + <strong>хотя бы одного красного прогона</strong> (red-файл — сохранённый падающий прогон на подсаженном дефекте, «анти-тест-который-не-может-упасть») [ФАКТ].</p>
+<h3>3.2 Что проверяется математически, а что остаётся суждением ИИ</h3>
+<table>
+<thead>
+<tr>
+<th>Категория</th>
+<th>Механизм</th>
+<th>Где</th>
+<th>Машина или ИИ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Модель состояний</td>
+<td>JS-объект-литерал, JSON-канонические состояния</td>
+<td>property-checker.mjs:79-146, 218-231</td>
+<td>Машина валидирует форму; <strong>ИИ пишет модель</strong></td>
+</tr>
+<tr>
+<td>Pre/guard</td>
+<td>conformance к реальному коду: pre=true → код обязан принять; pre=false → обязан отказаться в стиле <code>refuses</code></td>
+<td>:344-347, 382-416</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Post</td>
+<td>clause-список на каждый изменённый байт</td>
+<td>:203-211, 376</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Инварианты</td>
+<td>на каждом посещённом состоянии</td>
+<td>:327-332</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Liveness</td>
+<td>«из любого from-состояния достигается to» под strong fairness; Tarjan SCC + обратный BFS</td>
+<td>:571-672</td>
+<td>Машина (только при exhaustive)</td>
+</tr>
+<tr>
+<td>Deadlock</td>
+<td>нет действий ∧ не terminal</td>
+<td>:419</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Exhaustive/bounded/sampled</td>
+<td>MAX_STATES=200000, MAX_DEPTH, MAX_OFF_MODEL=2000; BOUNDED называется причину</td>
+<td>:48-49, 156-173, 264-266, 713-714</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Sampled (pinned)</td>
+<td>пул из 8 значений + скрейпинг литералов из spec-функций</td>
+<td>:468-567</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Мутационная валидация проверок</td>
+<td>9 дефектов, kill-критерии, red-файл с digest</td>
+<td>lib/mutate.mjs:244-321, 518-614</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Покрытие (rule)</td>
+<td>NO RULE / gaps / covering по git-diff</td>
+<td>lib/verify.mjs:250-279</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td>Stale-детекция</td>
+<td>повторный sha256 vs covers_hash</td>
+<td>lib/verify.mjs:68-75, 126</td>
+<td>Машина</td>
+</tr>
+<tr>
+<td><strong>Авторство спецификации</strong></td>
+<td>ИИ пишет pre/post/invariants/params по prose-инструкции</td>
+<td>properties.md:17-63</td>
+<td><strong>ИИ — единственная точка отказа</strong></td>
+</tr>
+<tr>
+<td>Заметки sync/amend/waive</td>
+<td>свободный текст ≥12 символов, машина проверяет только длину</td>
+<td>verify.mjs:161-165, 213-214, 226-227</td>
+<td><strong>ИИ</strong></td>
+</tr>
+<tr>
+<td>Triage выживших мутантов</td>
+<td>эквивалентный мутант vs дыра</td>
+<td>mutate.mjs:639</td>
+<td><strong>ИИ</strong></td>
+</tr>
+<tr>
+<td>Red-файл, набранный руками</td>
+<td>принимается как red-proof с равным статусом</td>
+<td>verify.mjs:113-115</td>
+<td><strong>ИИ/человек</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Вердикт по «формальности»:</strong> это подлинный explicit-state model checker семейства TLC, но на три уровня ниже академических инструментов: свойства фиксированных форм (нет temporal-логики, вложенных модальностей, refinement-доказательств, symmetry/partial-order reduction), пространство — конечные JSON-состояния ~10⁵, связь с кодом — <strong>conformance-тестирование исполнением</strong>, а не семантическое отношение код↔спека. Сам проект говорит точнее всего: «You cannot formally verify an arbitrary program as a whole» (verification.md:7), «a pass is a proof for this model and these bounds», «when events can happen in a bad order across several actors, a model checker such as TLA+ fits better» (:194). Ledger при этом language-agnostic: строка может быть командой TLA+/Alloy/Dafny/pytest — properties.md:35-36 прямо называют эти альтернативы.</p>
+<p><strong>Сильнейшие 3 механизма для извлечения:</strong> (1) property-checker (single-file, MIT, zero deps); (2) run/sync-гейт с hash-stale — обобщается на любой чекер, потому что ledger хранит только команду; (3) мутационная валидация + BOUNDED-vs-exhaustive кросс-чек (редкий пример машины, проверяющей самоотчёт). <strong>Слабейшие 3 звена:</strong> авторство спеки («A model that states the wrong promise passes it» — verification.md:142), свободные тексты-обоснования и рукописные red-файлы (ничто не отличает усердие от фабрикации — код признаёт: verify.mjs:77-78 «it is not a signature»), триаж без механического оракула.</p>
+<p><strong>Независимость от скиллов — подтверждена:</strong> весь цикл <code>100x verify add/run/mutate/sync/status/finish</code> — чистый CLI; LLM нужен только как <em>автор</em> спек и <em>читатель</em> выживших мутантов. <code>standalone/prove-it</code> (114 строк, zero code) — обратное: чистая claim-дисциплина без машинерии.</p>
+<hr />
+<h2>4. Отчёт о совместимости с OpenCode (PART 3)</h2>
+<p><strong>Позиция 100x:</strong> opencode — <strong>first-class харнес, строка 5 из 76</strong> в lib/apps.mjs:24: папка скиллов <code>~/.config/opencode/skills</code>, читает shared <code>~/.agents/skills</code>, call form <code>@100x</code> из официальных доков opencode.ai/docs/skills/ [ФАКТ]. Дополнительно: apps.md:58 документирует формат id моделей <code>provider/model</code> (пример <code>opencode-go/kimi-k3.1-pro</code>), скилл 100x-setup использует <code>opencode models</code> как источник списка моделей и предлагает план «OpenCode Go», docs/harnesses.md:117 включает opencode в официальный список.</p>
+<p><strong>Установка на Windows [ФАКТ + ОГОВОРКА]:</strong> <code>scripts/install.sh</code> (21 строка) = проверка Node≥22 + <code>exec node bin/100x.mjs install</code> — на Windows эквивалент <code>node bin\100x.mjs install</code>. Код Windows-совместим реализационно: proc.mjs (cmd.exe <code>/d /s /c</code>, windowsVerbatimArguments, поиск sh.exe Git-for-Windows, X100_SH), junctions при отказе симлинков (lib/links.mjs:24), PATHEXT-проверки в doctor (lib/doctor.mjs:99-110). Но: «Windows, bunx и yarn dlx не запускались» (docs/install.md:99) — спроектировано, не CI-протестировано. Установка pinned-релиза: tarball + печатный SHA-256 + <code>gh attestation verify</code> (build provenance); <strong>на npm не опубликован</strong> (docs/install.md:55) [ФАКТ].</p>
+<p><strong>Требуемая структура:</strong> каждая скилл-папка = <code>SKILL.md</code> (frontmatter name/description/license/compatibility/metadata.version) + опц. resources; frontmatter намеренно минимален — <code>allowed-tools</code>, <code>model</code>, <code>hooks</code> отвергнуты как непереносимые (docs/harnesses.md:26-40). OpenCode (v2.5.1, Anthropic-совместимый формат SKILL.md) грузит <code>.opencode/skills</code>, <code>~/.config/opencode/skills</code>, <code>~/.agents/skills</code> — <strong>все 13 скиллов грузятся без адаптеров</strong>; ни один не требует OpenCode-специфичных ключей.</p>
+<p><strong>Как экспонируются CLI-команды:</strong> никакой регистрации — агент вызывает <code>100x &lt;command&gt;</code> через свой shell-инструмент и <em>читает stdout</em>. Судья-делегация — три пути <code>via</code> (lib/review.mjs:449-499): <code>command</code> (шаблон review.command, detached, env-контракт X100_MODEL/PROVIDER/TASK/BRIEF/FINDINGS/ROOT/EXIT_FILE), <code>harness</code> (delegateTask-JSON для сабагент-инструмента хоста), <code>none</code> (агент выбирает сильнейшую иную модель сам). Self-review детектится (sameModel, lib/models.mjs:4-14).</p>
+<p><strong>Конфигурация судьи в OpenCode:</strong> <code>100x config role review --model &lt;provider/model&gt;</code>; шаблон judge-команды для opencode: <code>opencode run ${X100_MODEL:+-m "$X100_MODEL"} "$X100_TASK"</code> (apps.md:128-134) — <strong>написан «по памяти доков», авторы честно просят проверить <code>opencode run --help</code> перед использованием, полный review через эту команду никто не прогонял</strong> [ОГОВОРКА]. Это главный предмет валидации в эксперименте ниже.</p>
+<p><strong>Ограничения Desktop:</strong> десктоп бандлит собственный CLI (версия может отличаться от upstream checkout — снимайте <code>opencode --version</code> с установленного); judge через <code>via: command</code> требует запуска <code>opencode run</code> из-под внешнего процесса — в Desktop-сессии это отдельный процесс, не агент сессии (приемлемо: 100x сам стартует судью detached и поллит findings-файл).</p>
+<h3>Воспроизводимый неразрушающий эксперимент (сценарий A, ~1 день)</h3>
+<ol>
+<li><strong>Изоляция:</strong> <code>git worktree add ../oc-100x-test main</code> — эксперимент не касается основного checkout; все артефакты 100x живут в <code>.100x/</code> внутри worktree (плюс <code>--uninstall</code> ограничен записями MANIFEST).</li>
+<li><strong>Установка:</strong> <code>git clone https://github.com/DeadInternetStudios/100x-engineer-skill &amp;&amp; cd 100x-engineer-skill &amp;&amp; git checkout 15bfc95 &amp;&amp; node bin/100x.mjs install --also opencode</code> → симлинки в <code>~/.agents/skills</code> + <code>~/.config/opencode/skills</code>, лаунчер <code>~/.local/bin/100x</code>. Проверка: <code>100x doctor</code>.</li>
+<li><strong>Кофигурация:</strong> <code>100x config role builder --model &lt;id&gt;</code> и <code>100x config role review --model &lt;иной-вендор-провайдер/model&gt;</code> — судья обязан отличаться от билдера (sameModel-детект).</li>
+<li><strong>Валидация судьи (критический шаг):</strong> в worktree-проекте <code>100x init</code> → <code>100x config set review.command 'opencode run ${X100_MODEL:+-m "$X100_MODEL"} "$X100_TASK"' --global</code> → <code>100x review-call</code> на маленькой задаче → убедиться, что <code>.100x/review/findings.md</code> появился с заголовками <code>## F&lt;n&gt; [blocker|major|minor|nit]</code>. Если <code>opencode run</code> не подходит — переключить на <code>via: harness</code> (сабагент-инструмент) и сравнить.</li>
+<li><strong>Прогон A/B:</strong> одна и та же короткая задача дважды — с <code>100x</code>-роутером и без него (новая сессия, тот же промпт). Замерить токены/время/итог (§10).</li>
+<li><strong>Верификация без агента:</strong> скопировать <code>skills/100x/assets/property-checker.mjs</code> в проект, написать модель на маленькую чистую функцию, <code>100x verify add|run</code> — убедиться, что детерминированная часть работает в вашей среде Node 22.</li>
+<li><strong>Откат:</strong> <code>100x install --uninstall</code> + удалить worktree. Ничего в OpenCode/проекте не изменено.</li>
+</ol>
+<p><strong>Требуются ли адаптеры/правки:</strong> нет — ни в OpenCode, ни в 100x. Единственная зона риска — judge-команда (шаг 4) и то, что <code>100x install</code> не имеет роута в <code>.opencode/skills</code> проектного уровня (ставит в <code>~/.agents/skills</code>; <code>--project-apps</code> умеет <code>.claude/skills</code>-стиль — при желании скопировать в <code>.opencode/skills</code> руками).</p>
+<hr />
+<h2>5. Анализ интеграции SuperAgents OS (PART 4)</h2>
+<p>Архитектура OS подтверждена по коду (React+Vite+TS, Kernel→Services→Panels, Zustand-сторы, Dexie v45, EventBus ~280 событий, DI-фазы, assistant-service с бюджетом 12 000 символов, Wiki-Brain, debate engine, Project/Topic Graph). Ключевые для QC поверхности [ФАКТ]:</p>
+<ul>
+<li><strong>Debate engine</strong> — настоящий кандидат на «независимого судью»: judge/red-blue topologies (debate-types.ts:13), роли judge/devilAdvocate/… (:60-70), валидируемый zod-вердикт DebateVerdict{conclusionType, stanceResult, keyArguments, confidence 0..1} (:248-260), per-role модели через DEBATE_MODEL_PRIORITY-каскад (debate-llm-caller.ts:215-407), краш-рекавери, verdict-события. <strong>Дублирует judge-часть 100x — строить вторую не нужно</strong> <code>[ПРЕДЛОЖЕНИЕ: reuse]</code>.</li>
+<li><strong>AGEMS task state machine</strong> — статусы включают IN_REVIEW/IN_TESTING/<strong>VERIFIED</strong>/AWAITING_APPROVAL с guard-таблицей и task:status:changed-событием (task-state-machine.ts:3-25, agems-task-service.ts:66-96) — готовый quality-gate.</li>
+<li><strong>Три существующих gate:</strong> VerifyGateService.runGatedChange (изменение→проверка→откат, verify-gate-service.ts:36-100), ArtifactVerifierService (детерминированные чеки → LLM-судья, verdict pass/revise/reject + revert по деградации критических осей; <strong>результаты не персистятся</strong> — negative finding), debate-side pre-publish critic.</li>
+<li><strong>4 ledger-поверхности:</strong> auditLogs (append-only, без цепочки), EventLog (SHA-256 checksum + prevSequence — единственный hash-chained, но prune 1000 строк и <em>решения исключены из записи</em> event-recorder.ts:227-230), graphDecisions, traces (PII-redacted, caps 200; CognitiveStep уже имеет type <code>'verification'</code> — schema-types.ts:296!).</li>
+<li><strong>ProjectGraphProjection-паттерн</strong> — готовый рецепт для VerificationProjection; отношения <code>evidence_for</code>/<code>evidence_against</code>/<code>supports</code>/<code>contradicts</code> уже в таксономии (project-types.ts:150-203).</li>
+<li><strong>code-runner-sidecar</strong> — node-only allowlist (server/code-runner-sidecar.mjs:35), cwd-конфайнмент в <code>.code-runner/</code> (:75-80), bounded 20s/60s — место, где Node-часть 100x может легально исполняться; SandboxService — Web Worker + 5s для JS в браузере.</li>
+<li><strong>CapabilityTrustService</strong> — лестница declared→discovered→verified с evidence-строками (capability-trust-service.ts:22-190) — <strong>уже есть evidence-ledger для способностей</strong>; успешный AssistantAction авто-промоутит capability в verified (assistant-action-registry.ts:122-137).</li>
+<li><strong>Assistant context:</strong> блок <code>[TRUST LEDGER]</code> (assistant-service.ts:293-300) — образец для <code>[VERIFICATION STATUS]</code>-блока; action-группы research/navigation/work/coordination.</li>
+</ul>
+<h3>Оценка предложенных компонентов ТЗ (A–G)</h3>
+<table>
+<thead>
+<tr>
+<th>Компонент ТЗ</th>
+<th>Вердикт</th>
+<th>Обоснование</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Verification Service</td>
+<td><strong>Строить (порт)</strong></td>
+<td>В OS нет детерминированного верификатора свойств. Порт property-checker.mjs (только console/process/JSON/structuredClone) + lib/verify.mjs-логика на Dexie/Web Crypto. ~600–900 строк.</td>
+</tr>
+<tr>
+<td>B. Agent Review Service</td>
+<td><strong>НЕ строить</strong></td>
+<td>Debate engine + judge topology + per-role модели уже покрывают second-model review; недостаёт только моста задача→дебат (project-debate-integration.ts частично существует). Дублирование.</td>
+</tr>
+<tr>
+<td>C. Evidence Ledger</td>
+<td><strong>Строить минимально</strong></td>
+<td>EventLog уже hash-chained, но prune-1000 и решения исключены. Добавить dedicated Dexie-таблицу verdicts (append-only, covers_hash-поля из модели 100x) — не заменяя EventLog.</td>
+</tr>
+<tr>
+<td>D. Formal Specification Generator</td>
+<td><strong>Строить (инструкция+валидация)</strong></td>
+<td>Это AI-роли: скилл-инструкция (порт properties.md) + машинная валидация формы модели (строки 218-231) + meta-чеки values/pinned. Без человека/ИИ-автора не работает — и не может.</td>
+</tr>
+<tr>
+<td>E. Verification Dashboard</td>
+<td><strong>Строить дёшево</strong></td>
+<td>VerificationProjection (~120-180 строк по образцу project-graph-projection.ts) + узлы в Graph Studio (источник уже имеет 3, добавление 4-го показано в прошлых исследованиях).</td>
+</tr>
+<tr>
+<td>F. Cross-Agent Quality Gate</td>
+<td><strong>Строить из готового</strong></td>
+<td>AGEMS VERIFIED-переход + capability-trust verify() + правило: вердикт без covers_hash не переводит задачу в VERIFIED. ~60-100 строк моста.</td>
+</tr>
+<tr>
+<td>G. Project Graph integration</td>
+<td><strong>Строить из готового</strong></td>
+<td>evidence_for/evidence_against уже в таксономии; вердикты = payload узлов с confidence. Дублирования нет.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Что 100x добавляет нового к OS</strong> (после вычета дубликатов): (1) детерминированную верификацию вне LLM (в OS сегодня только lambda-verify в runGatedChange и in-browser sandbox-JS); (2) hash-chained immutable verdict-записи, привязанные к байтам кода; (3) дисциплину red-proof («проверка жива, только если падала»); (4) run/sync-гейт. <strong>Чего НЕ надо переносить:</strong> judge-LLM (есть debate), gated-change (есть VerifyGate), generic decisions-log (есть auditLogs+graphDecisions), 31 CLI-команду.</p>
+<h2>6. Архитектура библиотеки скиллов (PART 6)</h2>
+<p><strong>13 скиллов [ФАКТ]:</strong> роутер <strong>100x</strong> (позвоночник: 9-стадийный пайплайн Stage 0–8, режимы-таблица) + режимы исполнения <strong>mockup</strong> (код за ~15 минут, UNREVIEWED by design), <strong>overnight</strong> (несколько брифов параллельно, watchdog, дети само-заворачиваются на 80% времени), <strong>judge</strong> (раунды ревью), <strong>grind</strong> (judge-циклы до «Ready to ship: yes», кап 15), <strong>solo</strong> (без сабмоделей, self-challenges), <strong>wrapup</strong> (дедлайн-режим, верификация на чистом checkout через <code>git worktree --detach</code>); режимы взаимодействия <strong>continue</strong> (resume из STATE.md), <strong>status</strong>, <strong>report</strong> (morning-gallery), <strong>adhd</strong> (малые ходы), <strong>setup</strong> (один вопрос → роли моделей), <strong>bakeoff</strong> (метаскилл A/B-теста самого 100x), плюс <strong>prove-it</strong> (standalone claim-дисциплина). 29 references-файлов вызываются по <code>100x ref &lt;name&gt;</code> — <strong>скилл-тело мало, знания лежат в файлах, грузятся по требованию</strong>: ровно та модель «библиотека отдельно от агентов», о которой спрашивает ТЗ.</p>
+<p><strong>Ответ на ключевой вопрос ТЗ:</strong> да, shared library скиллов может оставаться отдельной от агентов — 100x так и устроен [ФАКТ]:
+- <strong>Дискавери:</strong> installer ставит симлинки в <code>~/.agents/skills</code> (shared, читают 23 приложения, включая opencode) и/или <code>--also &lt;app&gt;</code>/<code>--project</code>/<code>--project-apps</code> в собственные папки приложений; uninstall ограничен MANIFEST+hash — берёт назад только то, что ставил, оставляет отредактированные симлинки.
+- <strong>Загрузка по требованию:</strong> OpenCode инъектит в системный промпт только <code>name</code>+<code>description</code> из frontmatter, тело SKILL.md грузится инструментом <code>skill</code> при вызове; у 100x second level — <code>100x ref</code>, читающий 29 справочников только когда стадия пайплайна их требует.
+- <strong>Активация:</strong> триггер = текстовые фразы в user-сообщении («grind it», «while I sleep») или <code>/команда</code>; агент-специфичной активации нет — любой агент видит все 13.
+- <strong>Версионирование:</strong> <code>metadata.version</code> в frontmatter (0.1.8) проштампован скриптом scripts/stamp-skills.mjs из package.json; <code>100x validate</code> падает на дрейфе — скиллы не могут разъехаться с CLI.
+- <strong>Зависимости скиллов:</strong> только текстовые («follow the 100x-judge skill» в grind; router ссылается на mode-скиллы); нет формального графа зависимостей.
+- <strong>CLI vs SKILL.md:</strong> чёткое разделение — SKILL.md = «когда/зачем» (ИИ-инструкция), CLI = «как точно» (детерминированный код); ни одна стадия не оставлена на интерпретацию, если её можно выполнить командой.
+- <strong>Изоляция безопасности:</strong> скиллы не содержат исполняемого кода (skill-lint запрещает curl|sh-паттерны, zero-width/bidi-символы); shell-команды (<code>review.command</code>) — только в глобальном конфиге, «shell-команда в проектном файле выполнилась бы у любого, кто откроет проект» (lib/config.mjs:184-190); pinned deps с SHA-512 и <code>--ignore-scripts</code>.</p>
+<p><strong>Сравнение с нативной системой скиллов OpenCode v2.5.1:</strong> форматы совпадают (Anthropic-совместимый SKILL.md), каталоги пересекаются (<code>~/.config/opencode/skills</code> + <code>~/.agents/skills</code>), различия: (1) у 100x есть CLI-аккомпанемент, у OpenCode-скиллов нет конвенции «сопровождающего инструмента»; (2) у 100x версии проштампованы и lint'ятся, у OpenCode — нет механизма сверка версия-скилла↔инструмент; (3) у 100x единый shared-каталог на 23 приложения — фактически стандарт <code>~/.agents/skills</code>; (4) OpenCode умеет <code>metadata.autoinvoke</code>, у 100x frontmatter минимален намеренно. Вывод: <strong>конвенция 100x переносима в OS без изменений</strong> — OS имеет три несведённые скилл-модели (hardcoded-каталог 5 скиллов в skill-spec.ts:150-235, Dexie-таблица skills, markdown-папки <code>.opencode/skills</code>/<code>.superagents/skills</code>); паттерн 100x (frontmatter+stamp+validate) — кандидат на унификацию <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<h2>7. Мультиагентный workflow (PART 5)</h2>
+<p><strong>Реализовано ли сегодня 8 ролей ТЗ?</strong> Частично [ФАКТ]:</p>
+<div class="mermaid">flowchart TB
+    subgraph S[&quot;100x сегодня (один агент + делегации)&quot;]
+        P[&quot;Planner / Architect = роутер 100x&lt;br/&gt;Stage 0-1: brief → risky-slice, model-факты в run.json&quot;]
+        B[&quot;Builder = тот же агент&lt;br/&gt;Stage 2-4: build/depth/polish ×3&quot;]
+        V[&quot;Verification = детерминированный CLI&lt;br/&gt;100x verify run/mutate + property-checker (без LLM)&quot;]
+        J[&quot;Independent Judge = второй процесс&lt;br/&gt;review-call: via command/harness/none&lt;br/&gt;findings.md → triage с evidence&quot;]
+        I[&quot;Integration = Stage 5 must-not-break&lt;br/&gt;(один прогон по всем склейкам)&quot;]
+        E[&quot;Evidence Manager = файлы&lt;br/&gt;decisions.tsv + verify/ledger.tsv + red/ + seal&quot;]
+        F[&quot;Final = 100x finish (гейты: полиш, судья,&lt;br/&gt;ledger holds, hero, asks закрыты)&quot;]
+        P --&gt; B --&gt; V
+        B --&gt; J
+        J --&gt; B
+        V --&gt; I --&gt; F
+        B --&gt; E
+        V --&gt; E
+        J --&gt; E
+    end
+</div>
+<ul>
+<li><strong>Planner/Architect</strong> — не отдельные агенты: Stage 0–1 ведёт сам агент по инструкции роутера; архитектура = model-факты в run.json (title/pitch/moment/runCmd), не отдельная роль.</li>
+<li><strong>Builder</strong> — основной агент; <strong>небольшой блок</strong> — да: явная дисциплина «risky-slice first», маленькие ходы.</li>
+<li><strong>Verification Agent</strong> — им является <strong>CLI, а не агент</strong>: <code>100x verify</code>/<code>mutate</code> не вызывают LLM.</li>
+<li><strong>Independent Judge</strong> — единственная настоящая «вторая роль»: отдельный процесс/сабагент, обязательно иная модель (sameModel-детект), отдельный brief, findings с severity, triage с evidence. В <code>via: harness</code> роль исполняет сабагент-инструмент хоста (в OpenCode — инструмент <code>subagent</code> с mode: subagent-агентом; глубина вложенности 1 — судья-агент не сможет плодить своих сабагентов, что и нужно).</li>
+<li><strong>Integration Agent</strong> — не отдельный: Stage 5 «must-not-break» — единый прогон по склейкам одним агентом.</li>
+<li><strong>Evidence Manager</strong> — не агент: файлы .100x/ + verify/ (decisions.tsv, ledger.tsv, history.tsv, red/) и HMAC-seal.</li>
+<li><strong>Final Agent</strong> — не агент: <code>100x finish</code> — детерминированные гейты (см. §2/§3).</li>
+</ul>
+<p><strong>Single- vs multi-agent:</strong> 100x — single-builder + external-judge. Мультиагентность <em>осознанно минимальна</em>: NOTICE.md перечисляет НЕ взятое из pstack — «delegated implementation, swarm and arena panels, per-role subagent models». Режимы overnight (<code>--parallel N</code>) — несколько <em>процессов одного агента</em> над разными брифами, не коллектив над одной задачей.</p>
+<p><strong>Разные модели на роли через провайдеры OpenCode — да, работоспособно</strong> [ФАКТ]: 100x конфигурируется ролями (<code>config role builder|review|fallback|quick|overnight --model &lt;id&gt;</code>), id в формате opencode <code>provider/model</code>, judge-путь <code>via: command</code> = <code>opencode run -m &lt;model&gt;</code>, <code>via: harness</code> = делегация в нативный сабагент. Требования: отличная от билдера модель судьи, доступность обеих в провайдерах сессии. В OS аналогичная структура уже есть: DEBATE_MODEL_PRIORITY-каскад per-role (debate-llm-caller.ts:215-407) — 8 ролей ТЗ маппятся на OS-роли debate/judge/evaluator + AGEMS-стадии research→design→development→<strong>qa</strong>→done (multi-agent-project-service.ts:25-50, qa-agent в DEFAULT_STAGE_AGENTS).</p>
+<h2>8. Модель данных верификации</h2>
+<p>Переносимая схема verdict-записи (объединяет ledger 100x с Dexie-контрактами OS) <code>[ПРЕДЛОЖЕНИЕ на основе ФАКТ-схем]</code>:</p>
+<pre><code class="language-ts">interface VerificationRecord {        // 100x: verify/ledger.tsv → OS: Dexie append-only
+  id: string;                          // '^[a-z0-9][a-z0-9-]*$' (verify.mjs:16,135)
+  kind: 'state'|'transition'|'precondition'|'postcondition'|'invariant'
+       |'liveness'|'waived';          // verify.mjs:12
+  property: string;                    // ≥12 симв. — сама проверяемая претензия
+  covers: string[];                    // пути файлов
+  coversHash: string;                  // first16hex(sha256(Σ sorted: path+NUL+bytes+NUL)) (:68-75)
+  ranHash: string;                     // хеш на момент прогона; sync требует ranHash==текущему (:219)
+  command: string;                     // любая команда чекера (TLA+/pytest/node) — language-agnostic
+  level: 'exhaustive'|'bounded'|'sampled';   // кросс-чек: BOUNDED-вывод для exhaustive = FAIL (:184)
+  red: { path: string; digest: string; by: 'tool'|'hand' };  // красный пруф + sha256-дайджест тела
+  status: 'holds'|'broken'|'stale'|'unchecked';
+  checkedAt: string; commit: string;
+  evidence: string[];                   // для CapabilityTrustService.verify()
+}
+interface JudgeRecord {               // 100x findings/triage → OS DebateVerdict/debateVerdicts
+  findings: { id: string; severity: 'blocker'|'major'|'minor'|'nit';
+              claim: string; triage: 'accept'|'reject'|'defer'; evidence: string }[];
+  judgeModel: string; selfReview: boolean;   // sameModel-детект (models.mjs:4-14)
+  verdict?: { conclusionType: string; confidence: number; reasoning: string };
+}
+</code></pre>
+<p>Хранение в OS: append-only Dexie-таблица (EventLog-паттерн: checksum+prevSequence — event-recorder.ts:110-137), projection в Project Graph: узел <code>kind:'artifact'</code> + рёбра <code>evidence_for</code>/<code>evidence_against</code> на задачи/артефакты; trace-шаг <code>type:'verification'</code> (enum уже существует — schema-types.ts:296).</p>
+<h2>9. Сравнительная таблица технологий (PART 7)</h2>
+<table>
+<thead>
+<tr>
+<th>Система</th>
+<th>Класс</th>
+<th>Персистентность</th>
+<th>Судья</th>
+<th>Формальность</th>
+<th>Отношение к 100x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>100x</strong></td>
+<td>скилл-дисциплина + детерминированный QC</td>
+<td>TSV+git, HMAC-seal</td>
+<td>второй процесс, иная модель</td>
+<td>explicit-state MC + мутации + hash-ledger</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>OpenCode native</strong> (v2.5.1)</td>
+<td>агент-платформа: скиллы/сабагенты/MCP</td>
+<td>SQLite-сессии</td>
+<td>сабагент <code>subagent</code></td>
+<td>нет формальной верификации</td>
+<td>Хост для 100x; его ripgrep+AGENTS.md — уровень «понимания», не «доказательства»</td>
+</tr>
+<tr>
+<td><strong>Claude Code subagents</strong></td>
+<td>делегация контекстов</td>
+<td>сессии Claude</td>
+<td>нет выделенного судьи</td>
+<td>нет</td>
+<td>Источник конвенции SKILL.md; 100x добавляет именно gate'ы и evidence</td>
+</tr>
+<tr>
+<td><strong>Codex skills</strong></td>
+<td>SKILL.md-конвенция</td>
+<td>—</td>
+<td>нет</td>
+<td>нет</td>
+<td>Та же конвенция; 100x даёт кросс-харнес-версию с CLI-гейтами</td>
+</tr>
+<tr>
+<td><strong>SuperAgents OS debate engine</strong></td>
+<td>мультиагентный LLM-арбитр</td>
+<td>debateVerdicts (Dexie), zod</td>
+<td>judge/red-blue топологии, per-role модели</td>
+<td>нет (LLM-вердикты)</td>
+<td><strong>Комплементарен</strong>: debate = судья-инфраструктура, 100x = детерминированная проверка + ledger; merge в §10B</td>
+</tr>
+<tr>
+<td><strong>Agent-eval фреймворки</strong> (бake-off, SWE-bench)</td>
+<td>бенчмарк-агенты</td>
+<td>внешние</td>
+<td>внешний скорер</td>
+<td>нет</td>
+<td>100x bakeoff (blind A/B, sign-test, controls, withhold-дисциплина) — готовый протокол для A/B скиллов</td>
+</tr>
+<tr>
+<td><strong>Property-based testing</strong> (fast-check, Hypothesis)</td>
+<td>random-проверки свойств</td>
+<td>в тесте</td>
+<td>нет</td>
+<td>sampled, не exhaustive</td>
+<td>Пересекается с sampled-уровнем 100x; 100x добавляет exhaustive-режим и ledger</td>
+</tr>
+<tr>
+<td><strong>Мутационные фреймворки</strong> (Stryker)</td>
+<td>валидация тестов</td>
+<td>отчёты</td>
+<td>нет</td>
+<td>—</td>
+<td>lib/mutate.mjs — мини-Stryker (только JS/TS, 9 дефектов); Stryker мощнее, но не интегрирован в agent-workflow</td>
+</tr>
+<tr>
+<td><strong>Model checking</strong> (TLA+/TLC, Spin, Alloy)</td>
+<td>настоящая формальная верификация</td>
+<td>модели</td>
+<td>нет</td>
+<td>exhaustive, temporal-логика</td>
+<td>Лидируют по выразительности; ledger 100x <strong>уже способен записывать их прогоны</strong> как строки (properties.md:35-36) — комплемент, не замена</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reuse / adapt / build:</strong> <strong>Reuse:</strong> конвенция SKILL.md+~/.agents/skills, протокол judge-findings/triage, ledger-схема, bakeoff-протокол. <strong>Adapt:</strong> property-checker (порт в TS для OS), run/sync-гейт (события OS), мутационная дисциплина (JS-токенайзер → другие языки). <strong>Build independently:</strong> в OS — VerificationProjection, verdict-Dexie-таблица, мост задача→debate; в OpenCode — валидация <code>opencode run</code>-судьи.</p>
+<h2>10. План бенчмарков (PART 8)</h2>
+<p><strong>Статус честно: измеренных нами результатов нет — все числа ниже protocol, не результаты.</strong> Единственные опубликованные данные 100x — self-bakeoff, и тот сам себя демотировал: прогон 2026-11-21 после обнаружения утечки меток (5 страниц с <code>unreviewed/mockup</code>) понижен с «ahead» (12–2, p=0.013) до «not shown» (7–2 из 9, p=0.18) [ФАКТ — эталон дисциплины]. README-слот под заголовок бенчмарка — пустой HTML-комментарий [ФАКТ].</p>
+<p><strong>Дизайн (5 рук, по ТЗ):</strong> R0 baseline OpenCode (AGENTS.md+инструменты); R1 OpenCode+100x-скиллы; R2 OpenCode+second-model review (судья без 100x-пайплайна); R3 OpenCode+только верификационный движок (verify/property-checker без скиллов); R4 100x полностью (скиллы+судья+верификация). <strong>Задачи:</strong> 12 реальных задач из 3 классов: (a) 6 «plant-bug» — в заранее сломанный код с известным дефектом; (b) 3 «greenfield-фича» с известными инвариантами; (c) 3 «refactor» с поведенческим сохранением. Модели фиксированы; порядок рандомизирован; judge ≠ builder. <strong>Метрики:</strong> баги найдены/пропущены (по эталонным дефектам), покрытие тестами (c8), verification coverage (доля изменённых строк с ledger-строкой — gaps() из verify.mjs:275-279), частота регрессий (после merge), токены (usage API), время, стоимость, <strong>false confidence</strong> = доля заявлений «готово/работает», не подтверждённых гейтами (finish-отказы как proxy), качество деливерабла (слепая оценка судьёй по рубрике). <strong>Гипотезы [ТЕОРИЯ]:</strong> R4&gt;R3&gt;R2&gt;R0 по багам; R4 дороже по токенам/времени на задачу; false confidence в R4 минимальна. Отдельный тест дрейфа: правка 1/10/100 файлов → доля строк ledger, ставших stale (метрика run/sync-гейта). A/A-контроль — обязательный (bakeoff-дисциплина: 6 решающих пар, sign-test p&lt;0.05, withhold при любых недостающих пруфах).</p>
+<h2>11. Роадмап (PART 9) — три сценария</h2>
+<p><strong>A. Установка и тест 100x в OpenCode Desktop, без SuperAgents OS</strong> — сложность: <strong>низкая</strong>, 1–2 дня. Шаги: эксперимент §4 (worktree → install --also opencode → config roles → валидация judge-команды → A/B на 2-3 задачах → uninstall). Файлы: только <code>~/.agents/skills</code>, <code>~/.config/opencode/skills</code>, <code>~/.local/bin/100x</code>, <code>opencode.json</code> (при желании permissions для judge-процесса). Компоненты: Node 22, git. Риски: непроверенная <code>opencode run</code>-строка судьи (главный риск — переключить на via:harness); Windows — спроектирован, не CI-протестирован; версии judge-модели в провайдерах. Тестирование: doctor → 3 smoke-задачи. <strong>Обратимость: полная</strong> (uninstall ограничен MANIFEST). Зависимости: ни одной правки хостов.</p>
+<p><strong>B. Извлечение переиспользуемых верификационных возможностей в SuperAgents OS</strong> — сложность: <strong>средняя</strong>, 2–3 недели. Шаги: (1) порт property-checker.mjs → <code>src/kernel/services/verification/property-checker.ts</code> (замена process/console → DI-интерфейсы; ядро 580 строк); (2) верификационный ledger: Dexie-таблица verificationRecords (append-only, checksum+prevSequence по EventLog-паттерну) + computeCoversHash (Web Crypto sha256; файлы → из workspace-сервиса); (3) VerificationProjection (~120–180 строк по образцу project-graph-projection.ts:20-301): события <code>workspace:file:written</code>, <code>task:status:changed</code>, <code>task:work-product:added</code>, <code>debate:verdict:generated</code> → upsert узлов <code>evidence_for</code>; регистрация по образцу phase66-projects.ts:46-51; (4) мост качества: verdict JSON → <code>agemsTaskService.updateStatus(id,'VERIFIED','100x-verifier')</code> (illegal transition = бесплатный guard) + <code>capabilityTrustService.verify(...)</code>; (5) блок <code>[VERIFICATION STATUS]</code> в buildContext рядом с TRUST LEDGER (:293-300). Затрагиваемые файлы: новые services/verification/, один phase-файл, assistant-service.ts (+15 строк), GraphStudio/UniversalGraph (источник). Риски: квоты IndexedDB (10k-вершины с payload), race двух агентов над одним ledger (нужна optimistic-версия как в debate-persistence-manager.ts:155-170), перенос hash-формулы без ошибок (тест-паритет с TSV). Тестирование: юнит-паритет TS-порта против оригинала (95-мутантный эталон из strength-теста), e2e «правка кода → stale → re-run → VERIFIED». <strong>Обратимость: высокая</strong> (проекция выключаема, узлы удаляются по refType). Зависимости: Web Crypto, Dexie, EventBus; внешний CLI не нужен.</p>
+<p><strong>C. Нативная мультиагентная верификационно-evidence-инфраструктура</strong> — сложность: <strong>высокая</strong>, 2–3 месяца, по триггерам результатов A/B. Шаги: (1) роли = нативные сущности: VerificationAgent (порт движка как tool:exec-способность), Judge = debate judge-topology (НЕ новая подсистема), EvidenceManager = ledger-сервис с hash-цепочкой; (2) скилл-унификация OS: единый загрузчик SKILL.md (~/.agents/skills-паттерн 100x) вместо трёх разрозненных моделей скиллов; (3) качество как шлюз: ни одна задача не переходит в VERIFIED без covers_hash-актуального вердикта; judge ≠ builder (sameModel-детект); (4) cross-agent ledger: git-синхронизация TSV для CLI-агентов + Dexie для OS-агентов с общей схемой записи; (5) red-proof дисциплина: каждая проверка能力 должна иметь сохранённый красный прогон. Риски: сложность, двойные источники истины (TSV vs Dexie — решить конверсией на границе), производительность model checker в браузере (Web Worker + лимиты MAX_STATES), правила «verification events в EventLog» (сейчас cognitive/decision исключены — event-recorder.ts:227-230). Тестирование: сквозной прогон 8-ролей §7 на 12 задачах §10, нагрузка 100k записей ledger. <strong>Обратимость: средняя</strong> (сущности в DI, но данные накапливаются). Зависимости: A/B-результаты, debate engine, EventBus, Web Crypto.</p>
+<h2>12. Анализ безопасности</h2>
+<p><strong>Модель угроз 100x [ФАКТ, SECURITY.md:54-70]:</strong> три атакующих — (1) пишущий текст (проект, PR, веб-страница, ответ модели) без права исполнения кода; (2) подменяющий пакет; (3) владелец/агент, ошибающийся. Вне модели: атакующий, уже исполняющий код владельца. <strong>100x — не песочница</strong>: judge/ledger-команды исполняются с правами владельца. Реализованные меры: quoted-text-фенсы с self-hash-маркерами (80 бит sha256 — цитата не может закрыть свой блок; lib/trust.mjs:11-22), глобальный-only конфиг для shell-команд (lib/config.mjs:184-190), аргументные массивы вместо shell-строк, канонические пути без записи через симлинки-листья, uninstall по MANIFEST+hash, watchdog-гейты (≤7 дней, один одновременно), credential- non-чтение, pins с SHA-512+--ignore-scripts, skill-lint (запрет zero-width/bidi, curl|sh), вход-фильтрация вывода чекера, HMAC-seal (осознанно: «останавливает выдуманные из удобства цифры; не останавливает того, кто читает код и подписывает файл намеренно» — seal.mjs:3-4).</p>
+<p><strong>Для OpenCode-интеграции:</strong> (1) судья — отдельный процесс с env-контрактом, имена моделей никогда не shell-quote'ся — проброс инъекций через имя модели закрыт; (2) findings судьи — это <em>текст из внешнего полупространства</em>: агент обязан триажить с evidence, фенсы не дают findings закрыть свой блок — но решения accept/reject остаются за ИИ (слабое звено); (3) риск: <code>review.command</code> глобален — при установке на shared-машине это привилегированная настройка; (4) бинарник 100x на PATH — точка supply-chain: ставить pinned-релиз с attestation-проверкой, не head.</p>
+<p><strong>Для OS-порта:</strong> (1) Web Crypto HMAC вместо node:crypto — эквивалентен; (2) verify-команды через code-runner-sidecar наследуют его конфайнмент (cwd <code>.code-runner/</code>, node-only, bounded 20s) — верификатор <strong>не должен</strong> получить более широкие права, чем sandbox; (3) capability-trust-лестница — готовый гейт для «verified»-способностей; (4) главное ограничение обоих миров: <strong>машинная часть не детектит лгущего агента</strong> — красные пруфы принимаются by hand, заметки свободны. Гарантии социальные, машина лишь делает ложь <em>дорогой и заметной</em>.</p>
+<h2>13. Ограничения и непроверенные заявления</h2>
+<ol>
+<li><strong>README «formally verified, production-ready code» — завышение</strong>; docs сами себя понижают: «a pass is a proof for this model and these bounds» [ОГОВОРКА].</li>
+<li><strong>Судья-команда для opencode и AGY не тестировалась авторами</strong> («from memory of its docs», apps.md:128-134) — требует валидации до доверия.</li>
+<li><strong>Windows/bunx/yarn dlx не запускались</strong> (docs/install.md:99); npm-публикации нет (docs/install.md:55).</li>
+<li><strong>decisions.tsv без цепочки хешей</strong> — tamper-evidence только у tool-измеренных артефактов (seal), рукописные red-файлы неотличимы от настоящих (verify.mjs:113-115).</li>
+<li><strong>Wrong-but-consistent spec проходит</strong> (verification.md:142) — фундаментальная зависимость от авторства ИИ; values:/pinned: смягчают конкретные исторические формы, но выборочно и конечно.</li>
+<li><strong>Дрейф счётчиков харнесов</strong> (73 в заголовке docs/harnesses.md:5, 75 в README, 76 строк в apps.mjs); ~60 строк — из сторонней таблицы, не протестированы.</li>
+<li><strong>Собственные бенчмарки 100x не показывают превосходства после коррекции</strong> (7–2 из 9, p=0.18 «not shown») — нет оснований ожидать чуда; «предварительный» статус v0.1.8 и сжатая история коммитов не позволяют судить о зрелости процесса.</li>
+<li><strong>Property-checker ограничен</strong> конечными JSON-состояниями ~10⁵, фиксированные формы свойств, liveness только при exhaustive; мутации авто — только JS/TS.</li>
+<li><strong>Zero-dependencies — для package.json</strong>: Playwright и @cursor/sdk подгружаются pinned в рантайме (ограничение офлайн-истории).</li>
+<li><strong>Concurrency: ledger переписывается целиком без блокировок</strong> — параллельные агенты нуждаются в внешней сериализации (git).</li>
+<li>Для OS: ArtifactVerifier-результаты не персистятся; 5-скилловый hardcoded каталог оторван от Dexie skills; verification-события сегодня исключены из hash-chained EventLog — при интеграции расширить фильтр осознанно.</li>
+</ol>
+<h2>14. Точные ссылки на источники</h2>
+<p><strong>Исследованные checkout'ы (клонированы 2026-12-12):</strong>
+- <strong>100x:</strong> <code>github.com/DeadInternetStudios/100x-engineer-skill</code> — HEAD <code>15bfc95</code> (PR #85 merge), v0.1.8, MIT, Node ≥22. Ключевые файлы: <code>package.json</code> (v0.1.8, bin, engines); <code>skills/100x/assets/property-checker.mjs:48-49,79-146,148-726</code> (модель/BFS/liveness: SCC :571-610, check :616-671, off-model <code>!</code> :382-416); <code>lib/verify.mjs:12-15,68-75,121-131,181-187,198-223</code> (ledger, hash, run/sync); <code>lib/mutate.mjs:114-155,244-321,518-614</code> (токенайзер, 9 дефектов, kill-критерии); <code>lib/review.mjs:449-499</code>, <code>lib/models.mjs:4-14</code> (судья, sameModel); <code>lib/trust.mjs:11-22</code> (фенсы); <code>lib/seal.mjs:3-4,11-66</code> (HMAC); <code>lib/decisions.mjs:3-37</code>; <code>lib/config.mjs:184-190</code> (глобальный-only shell); <code>lib/apps.mjs:24</code> (opencode row 5); <code>lib/install.mjs</code>, <code>lib/install-record.mjs</code> (MANIFEST); <code>lib/pins.mjs</code>; <code>lib/clock.mjs</code>; <code>lib/watchdog.mjs:13-16</code>; <code>lib/engine-drift.mjs:14-31</code>; <code>skills/100x/SKILL.md:1-146</code>; <code>skills/100x-judge/SKILL.md</code>; <code>skills/100x-grind/SKILL.md</code>; <code>skills/100x-setup/SKILL.md</code>; <code>skills/100x/references/properties.md:17-63</code>, <code>apps.md:13,58,128-134</code>, <code>decisions.md</code>, <code>unattended.md</code>, <code>principles.md</code>; <code>standalone/prove-it/SKILL.md</code>; <code>docs/verification.md:7,135-142,180-194</code>; <code>docs/harnesses.md:5,16,26-40,117</code>; <code>docs/install.md:32-45,55,99</code>; <code>docs/pipeline.md:24-45</code>; <code>docs/judge-agy.md:8-20</code>; <code>SECURITY.md:54-70</code>; <code>evals/PROTOCOL.md:87-93</code>; <code>NOTICE.md</code> (pstack origin); <code>test/property-checker-strength.test.mjs:1026-1039</code> (95/95), <code>test/verify.test.mjs</code>, <code>test/mutate.test.mjs</code>, <code>test/ledger-laws.test.mjs</code>; <code>verify/ledger.tsv</code>, <code>verify/red/</code> (~110 файлов), <code>verify/lifecycle.mjs</code>; <code>fuzz/</code> (7 таргетов), <code>.clusterfuzzlite/</code>; <code>.claude-plugin/marketplace.json</code>, <code>.plugin/plugin.json</code> (agent-plugins.org 1.0.0); <code>scripts/trust.mjs:8-38</code>, <code>scripts/stamp-skills.mjs:2-19</code>, <code>scripts/skill-lint.mjs</code>.
+- <strong>SuperAgents OS:</strong> <code>github.com/egilyad/ai-os-new</code> v4.5.0 — <code>src/kernel/services/debate-runtime/debate-engine.ts:50-192</code>, <code>debate-state-machine.ts:10-71</code>, <code>debate-pipeline-builder.ts:492-598</code>, <code>debate-llm-caller.ts:215-407</code>, <code>debate-conclusion-engine.ts:590-607</code>; <code>src/kernel/contracts/debate-types.ts:13,60-70,169-180,248-260</code>; <code>src/kernel/services/dexie/schema-versions.ts:99-100,2804,2817-2820,2918-2920</code>; <code>src/kernel/types/agems-task.ts:7-17</code>; <code>src/kernel/services/task-state-machine.ts:3-25</code>; <code>agems-task-service.ts:66-96</code>; <code>verify-gate-service.ts:36-100</code>; <code>artifact-verifier/artifact-verifier-service.ts:72-224</code>; <code>capability-trust/capability-trust-service.ts:22-190</code>; <code>event-sourcing/event-recorder.ts:110-137,227-230</code>; <code>src/kernel/types/schema-types.ts:293-307,308-323,555-620</code>; <code>assistant/assistant-service.ts:160-324,293-300,333-367</code>; <code>assistant/assistant-action-registry.ts:20-145</code>; <code>skills/skill-spec.ts:43-70,150-235</code>; <code>skill-service.ts:77-212</code>; <code>agent-service.ts:28-37,585-594,662-701,916-919</code>; <code>sub-agent-service.ts:8,47-114</code>; <code>multi-agent-project-service.ts:25-50</code>; <code>src/kernel/types/multi-agent-types.ts:6,25,41-46</code>; <code>project-graph/project-graph-projection.ts:20-301</code>; <code>src/kernel/types/project-types.ts:150-203</code>; <code>project-graph-service.ts:38-79</code>; <code>src/kernel/types/trust-types.ts:60,91-115</code>; <code>trust/unified-provenance-bridge.ts:33-147</code>; <code>sandbox-service.ts:114-231</code>; <code>server/code-runner-sidecar.mjs:21-101</code>, <code>server/code-runner-policy.mjs:36-79</code>; <code>src/kernel/contracts/agent-permissions.ts:128-182</code>; <code>src/kernel/types/agems-approval.ts:1-49</code>; <code>graph/graph-service.ts:158-162,342</code>; <code>tool-pipeline/tool-approval-service.ts:33-131</code>; <code>workers/memory.worker.ts:14-180</code>; <code>trace-service.ts:45-150</code>; <code>src/kernel/services/project-workspace-service.ts:111</code>; <code>src/kernel/events/registry-groups/event-registry-group-8-deploy-bundle-phase-57-g4.ts:92-124</code>; <code>event-registry-group-1-session-binding.ts:835-838,1172-1201</code>; <code>src/kernel/service-registration/phase66-projects.ts:46-51</code>; <code>ExportImportPanel.tsx:23-30,50-260</code>; <code>TimeMachine</code>, <code>agems-audit-service.ts:7-18</code>, <code>agent-journal-service.ts:15,36</code>, <code>run-provenance-link-service.ts:7-78</code>; <code>src/kernel/types/agems-approval.ts</code>; <code>.opencode/command/{check,ci,pr}.md</code>.
+- <strong>OpenCode:</strong> <code>github.com/sst/opencode</code> v2.5.1, commit <code>8847d617</code> (2026-12-11) — структура скиллов/агентов/сабагентов из предыдущего исследования этой же серии: <code>packages/core/src/skill/instructions.ts:18-34</code> (описания → промпт, тела по требованию), <code>config/plugin/skill-file.ts:11-16</code>, <code>tool/plugin/subagent.ts:17</code>, <code>schema/src/agent.ts:23-60</code>, <code>permission/policy.ts:75-134</code>, <code>mcp/client.ts</code>, <code>packages/desktop</code> (Electron, бандлит CLI).</p>
+<p><strong>Разграничение:</strong> все <code>файл:строка</code> — [ФАКТ] (код прочитан в этой сессии); понижение собственного бенчмарка 100x, «not a sandbox», «from memory of its docs», отсутствие npm — [ОГОВОРКА] (признания проекта); ожидания бенчмарков §10 — [ТЕОРИЯ]; компоненты A–G §5, схема §8, сценарии §11 — [ПРЕДЛОЖЕНИЕ]. Внешние бенчмарки SWE-bench/Memgraph и пр. — по веб-источникам без верификации кода. Ни одна строка кода 100x, OpenCode или SuperAgents OS не изменена.</p>
+<script src="assets/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true } });</script>
+</body></html>

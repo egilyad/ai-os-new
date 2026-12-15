@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>AgentTeams — коллаборативная мультиагентная среда и интеграция с SuperAgents OS</title>
+<style>
+@page { size: A4; margin: 16mm 14mm; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body { font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1a202c; }
+h1 { font-size: 16pt; color: #0f172a; border-bottom: 3px solid #2563eb; padding-bottom: 6px; margin: 0 0 10px; line-height: 1.25; }
+h2 { font-size: 13pt; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+h3 { font-size: 11pt; color: #1e40af; margin: 12px 0 6px; break-after: avoid; }
+p { margin: 6px 0; text-align: left; }
+strong { color: #0f172a; }
+code { font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 3px; border-radius: 3px; }
+pre { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 8px 10px; overflow-x: auto; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8pt; line-height: 1.35; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 8.4pt; break-inside: auto; }
+th { background: #eff6ff; color: #1e3a8a; border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; }
+td { border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: top; }
+tr { break-inside: avoid; }
+blockquote { border-left: 4px solid #94a3b8; margin: 8px 0; padding: 2px 12px; color: #475569; }
+hr { border: none; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+ul, ol { margin: 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.mermaid { text-align: center; margin: 10px 0; break-inside: avoid; }
+</style></head><body>
+<h1>AgentTeams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с SuperAgents OS</h1>
+<p><strong>Технический исследовательский отчёт</strong> · 2026-12-12 · русский · форматы: md + pdf
+<strong>Объект:</strong> github.com/agentscope-ai/AgentTeams, клон HEAD <code>e5b4cc0</code> (2026-12-11), тег <strong>v1.2.9</strong> (2026-11-30), лицензия <strong>Apache-2.0</strong> (LICENSE:1-3). 1 784 файла, 29 МБ. Все ключевые факты проверены по исходному коду (пути <code>файл:строка</code> от корня репо); реализованное отделено от заявленного. Хarness-рантаймы (OpenClaw/QwenPaw/Hermes/DeepSeek/OpenHuman) — пустые git-сабмодули в этом клоне: их сторона видна через <code>shared/lib/</code>, <code>plugins/</code>, <code>manager/agent/</code> и тесты.</p>
+<p><strong>Маркировка:</strong> <code>[ФАКТ]</code> — проверено по коду; <code>[ОГОВОРКА]</code> — честно признано самим проектом; <code>[НЕ ВЕРИФ.КОНКУР]</code> — по общим знаниям без свежей проверки кода конкурентов (строка Archestra — <code>[ФАКТ-прошл.сессия]</code>, код проверялся в предыдущем исследовании); <code>[ПРЕДЛОЖЕНИЕ]</code> — рекомендация.</p>
+<hr />
+<h2>1. Executive Summary</h2>
+<ol>
+<li><strong>AgentTeams — это control plane для нескольких agent-runtime'ов, а не ещё один агентный фреймворк</strong>: Go-контроллер в стиле Kubernetes (CRD Worker/Team/Human/Manager/Loop/ModelAccessTable) + LLM-«Менеджер» в контейнере + Matrix-фабрика комнат + MinIO как система записи + шлюз Higress. Сама логика агентов не реализуется — платформа оркестрирует подключаемые Harness-контейнеры: OpenClaw, QwenPaw (дefолт), Hermes, DeepSeek Harness (эксперим.), OpenHuman, Codex, Claude Code, Qoder, OpenCode (эксперим.) <code>[ФАКТ]</code>.</li>
+<li><strong>Ключевой паттерн — «детерминированный control plane + вероятностный планировщик»</strong>: все переходы состояний, права, идентичности и хранение enforced Go-кодом; а вот РЕШЕНИЯ (кого нанять, как разбить задачу, как собрать результат) принимает LLM-Менеджер через промпты+скиллы+CLI <code>agt</code>. Иерархия Manager → Team Leader → Worker реальна, динамична (команды создаются в рантайме) и структурно enforced канал-политиками <code>[ФАКТ]</code>.</li>
+<li><strong>Лучший в исследованном нами классе — протокол жизненного цикла задачи</strong>: единая таблица переходов <code>contracts/task-transitions.json</code> с зеркалами в Go и Python; <strong>worker-lane</strong> (исполнитель может довести задачу только до <code>submitted</code>); <strong>reviewer ≠ submitter</strong> с отклонением само-аппрува; <strong>content-addressed сабмиссии</strong> (sha256-артефакты, CAS/ETag-коммиты); <code>revision</code> — терминальный, доработка через lineage-замену; overlay <code>open→blocked→frozen</code> (поглощающее) для решений человека; чекпоинты с инвариантом «нельзя забывать» <code>[ФАКТ]</code>.</li>
+<li><strong>Matrix — не «просто транспорт»</strong>: это слой видимости/аудита/HITL (комнаты, @mention, read-receipts с доказательством коммита в рантайме-нативном чекпоинте, изоляция «Менеджер не пишет в комнату команды»), но <strong>система записи — MinIO</strong> (meta.json задач с If-Match, coordination outbox) <code>[ФАКТ]</code>.</li>
+<li><strong>Zero-credential-модель зрелая</strong>: реальные ключи LLM/API живут только в шлюзе Higress; воркеры получают consumer-токены; MinIO — per-worker IAM-политики с Deny на контроллерные объекты; скиллы проходят fail-closed сканирование при назначении (в K8s-режиме сканер не реализован и <strong>fail-closed запрещает</strong> — честно) <code>[ФАКТ]</code>.</li>
+<li><strong>«One-click AI dev squad» (v1.2.9) — это Manager-скилл-процедура</strong>, а не отдельный код: роли implementation/testing/acceptance — обычные Worker CR, «независимость приёмки» обеспечивается не промптом, а протоколом (reviewer≠submitter + worker-lane) <code>[ФАКТ]</code>.</li>
+<li><strong>Найдены расхождения docs↔code</strong>: «80 000+ скиллов skills.sh» — только обёртка поиска, установка менеджер-опосредована; Dashboard v1.4.4 — отдельный репозиторий, в-tree не верифицируется; changelog в-repo обрывается на v1.2.2; chart-дефолт <code>codex</code> при «primary» openclaw в доке архитектуры <code>[ФАКТ]</code>.</li>
+<li><strong>Для SuperAgents OS переносимы 5 механизмов</strong> без внешней инфраструктуры: (1) единая таблица переходов + один write-вход; (2) role-lane + независимая верификация; (3) content-addressed артефакты + CAS-записи; (4) attention-записи с эскалацией до frozen; (5) чекпоинт-журнал с verify-before-continue. Все ложатся на Dexie + EventBus <code>[ПРЕДЛОЖЕНИЕ]</code>.</li>
+<li><strong>Matrix-подобный слой можно получить без Matrix</strong>: для OS достаточно «комнат» как проекций EventBus (события с TTL-восстановлением, read-receipts как события подтверждения) — фабрика AgentTeams доказывает, что транспорт заменяем, пока durable-состояние отделено <code>[ПРЕДЛОЖЕНИЕ]</code>.</li>
+<li><strong>Рекомендация — сценарий B</strong>: переносить протокольные паттерны (машина состояний, lanes, attention) внутрь OS; сценарий A (AgentTeams как внешний runtime-менеджмент) имеет смысл только как живой референс на одной машине; C — преждевременен <code>[ПРЕДЛОЖЕНИЕ]</code>.</li>
+</ol>
+<hr />
+<h2>2. Что такое AgentTeams на самом деле</h2>
+<p><strong>По коду</strong> <code>[ФАКТ]</code>: self-hosted платформа коллаборативной мультиагентной работы, выросшая из проекта HiClaw (анонс 2026-02-27, переименование завершено в v1.2.0-beta.1; CoPaw→QwenPaw в v1.2.1). Три равноправных слоя:</p>
+<ul>
+<li><strong>Декларативный control plane</strong>: Go-контроллер (controller-runtime) с CRD <code>Worker</code> (types.go:197: модель, runtime, image, skills, mcpServers, state Running/Sleeping/Stopped, DeployMode Local/Remote/Edge), <code>Team</code> (:519: githubRepository, workerMembers с ролями team_leader|worker, ровно один лидер enforced), <code>Human</code> (:746: PermissionLevel 1/2/3, ModelAccess-гранты fail-closed, WorkspaceFileAccess), <code>Manager</code> (:944), <code>Loop</code> (:1061: cron|interval|event), <code>ModelAccessTable</code> (:913). REST-API на :8090 + CLI <code>agt</code>.</li>
+<li><strong>LLM-агенты в контейнерах</strong>: Manager (QwenPaw-рантайм; «мозг» = SOUL.md/AGENTS.md + 18 скиллов + heartbeat-чеклист, выполняемый cron'ом), Team Leader (обычный Worker с ролью и leader-скиллами: DAG-планирование, accept/reject), Workers (harness-контейнеры). Все привилегированные операции — только через <code>agt</code> к API контроллера.</li>
+<li><strong>Инфраструктурная фабрика</strong>: Tuwunel (Matrix-хоум-сервер) + Element Web; Higress AI-gateway (реальные ключи, consumer-токены, авторизация AI-роутов); MinIO (система записи: задачи, артефакты, coordination outbox, аудит, skills); embedded-режим — всё в ОДНОМ контейнере (Dockerfile.embedded: Higress all-in-one base + Tuwunel + MinIO + Element + controller + kube-apiserver/kine, supervisord-порядок запуска).</li>
+</ul>
+<p><strong>Чем НЕ является</strong>: не фреймворк агентов (нет своего цикла LLM); не SaaS (только self-hosted); не координатор произвольных внешних агентов (интеграция — через свои harness-образы, хотя внешние сущности типа «existing Tuwunel» поддерживаются); «Remote/Sandbox»-бэкенды — заготовка, не выставлена (changelog v1.2.0-beta.1.md:48-49) <code>[ФАКТ]</code>.</p>
+<p><strong>Ответ на центральный вопрос ТЗ (runtime vs платформа управления рантаймами)</strong>: AgentTeams — платформа управления несколькими рантаймами: контроллер владеет идентичностью (Matrix-юзер, креды, IAM-политики, комнаты), а рантайм — сменная деталь (<code>agt update worker --runtime hermes</code> — in-place переключение с переносом состояния, internal/controller/worker_runtime_handoff.go) <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>3. Архитектурная схема</h2>
+<div class="mermaid">flowchart TB
+    subgraph HUM[&quot;Люди&quot;]
+        ADM[&quot;Admin (Matrix SSO, L1)&quot;]
+        USR[&quot;Human CR (L2 команда / L3)&quot;]
+    end
+    subgraph CP[&quot;Control Plane (Go-контроллер, REST :8090, CRD)&quot;]
+        RC[&quot;Reconciler'ы: Worker/Team/Human/Manager/Loop,&lt;br/&gt;spec-hash пересоздание, hot-apply, auto-sleep&quot;]
+        TS[&quot;Task-машина: create→plan→begin→submit→review→complete,&lt;br/&gt;worker-lane, CAS/ETag, чекпоинты, recovery&quot;]
+        GW[&quot;Higress-клиент: consumer+AI-роуты;&lt;br/&gt;реальные ключи LLM&quot;]
+        MX[&quot;Matrix-клиент: юзеры, комнаты, упоминания&quot;]
+        OSS[&quot;MinIO-клиент: бакеты, per-worker IAM, outbox&quot;]
+    end
+    subgraph AG[&quot;Агентские контейнеры (pluggable Harness)&quot;]
+        MGR[&quot;Manager (QwenPaw):&lt;br/&gt;AGENTS.md+18 skills+heartbeat,&lt;br/&gt;детектирует простаивающих воркеров&quot;]
+        LDR[&quot;Team Leader (Worker role):&lt;br/&gt;DAG plan, delegate, accept/reject&quot;]
+        W1[&quot;Worker (OpenClaw)&quot;]
+        W2[&quot;Worker (QwenPaw/Codex/Hermes/...)&quot;]
+        TH[&quot;TeamHarness MCP-плагин&lt;br/&gt;(taskflow/message/filesync)&quot;]
+    end
+    subgraph INF[&quot;Инфраструктура&quot;]
+        HIG[&quot;Higress Gateway&lt;br/&gt;(ключи провайдеров)&quot;]
+        TUW[&quot;Tuwunel Matrix&lt;br/&gt;+ Element Web&quot;]
+        MIN[&quot;MinIO / S3&lt;br/&gt;shared/, teams/, agents/, control/, audit/&quot;]
+        EXT[&quot;LLM-провайдеры, GitHub MCP, Nacos-скиллы&quot;]
+    end
+    ADM --&gt;|chat/@mention| TUW
+    USR --&gt; TUW
+    TUW &lt;--&gt;|комнаты, receipts, steer| MGR &amp; LDR &amp; W1 &amp; W2
+    MGR --&gt;|&quot;agt CLI (единственный путь)&quot;| TS
+    LDR --&gt; TH --&gt; TS
+    W1 &amp; W2 --&gt;|Bearer consumer-key| HIG
+    HIG --&gt; EXT
+    CP --&gt; MX --&gt; TUW
+    CP --&gt; GW --&gt; HIG
+    CP --&gt; OSS --&gt; MIN
+    TS --&gt; MIN
+    W1 &amp; W2 --&gt;|mc mirror (per-worker IAM)| MIN
+</div>
+<p><strong>Обязательное vs опциональное</strong> <code>[ФАКТ]</code>: обязательны контроллер, Manager (если ManagerEnabled), gateway, Matrix-сервер, storage; опциональны Team/Team Leader (задачи можно вести и вне команд), Dashboard (отдельный образ, порт 13000, в helm — только через <code>unifiedEntry.dashboardURL</code>), Loop-планировщик, авто-sleep, E2EE, external S3/OSS, «existing Tuwunel» (добавлено коммитом 835cb42 ПОСЛЕ тега v1.2.9).</p>
+<p><strong>Поток задачи</strong> <code>[ФАКТ]</code>: человек в комнате → Manager создаёт главную задачу (<code>shared/tasks/{id}/</code> meta.json+spec.md в MinIO, регистрация в state.json) → делегирует лидеру команды (<code>--delegated-to-team</code>) → лидер строит DAG (<code>dependsOn</code>), узлы авто-диспетчеризуются в per-execution комнаты → воркер <code>begin_task</code> → <code>submit_task</code> (sha256-артефакты, submissionId=hash(исполнение)) → лидер <code>review_task</code> accept/reject (нельзя самому себе) → <code>complete_task</code> требует ВСЕ узлы completed + verified final report, статус пишет только сервер → результат возвращается исходному запросителю по <code>reply_route</code>.</p>
+<hr />
+<h2>4. Manager–Worker–Team Leader (Часть 4 ТЗ)</h2>
+<p><strong>Manager</strong> <code>[ФАКТ]</code> — LLM-агент в контейнере (QwenPaw дефолт; сам — CRD <code>Manager</code>, контроллер его создаёт и шлёт Welcome-онбординг в admin DM, manager_reconcile_welcome.go). Приём запросов: Matrix-комнаты и admin DM (wake-up только полный @mention; <code>NO_REPLY</code>-сентинел для молчания; правила секционирования истории — manager/agent/AGENTS.md:128-176). Разбиение сложных задач и выбор исполнителей — скилл-процедура <code>task-management</code> + <code>references/worker-selection.md:5-47</code>: (1) матчинг команды по имени/описанию → делегировать лидеру; (2) свободный воркер (find-worker.sh ранжирует по доступности/роли/скиллам); (3) импорт шаблона из Nacos/<code>agentteams-find-worker</code> или создать нового (<code>Option B</code>); (4) сам-исполнение только по явному приказу. Создание новых воркеров — да, через <code>agt create worker</code>. Мониторинг — HEARTBEAT.md-чеклист по cron: чтение state.json, ensure-ready контейнера, @mention-прогресс; командные задачи — пингуется ТОЛЬКО лидер («Never bypass the Leader»); простой воркеров → авто-остановка. Консолидация: обязан выкачать каталог задачи из MinIO, проверить, обновить meta.json, удалить из state.json, записать память, уведомить админа (AGENTS.md:68). Отказы: 30-минутное терпение к воркеру, эскалация админу, флаг failed.</p>
+<p><strong>Worker</strong> <code>[ФАКТ]</code>: capability = CR-спек (модель + subagentModel, runtime из 9 вариантов (types.go:251), образ, Skills/RemoteSkills, McpServers с approvals, env, ресурсы, IdleTimeout, OSS-тома). Своя модель у каждого — да (<code>model</code>, <code>modelProvider</code>, плюс ModelAccessTable fail-closed на уровне Human-грантов). Разные рантаймы — да, в одной команде могут сосуществовать. Независимые скиллы/MCP — да (<code>spec.skills</code>/<code>spec.mcpServers</code>). Изоляция окружения — контейнер/под на воркера; <strong>НО</strong> документировано честно: <code>worker-isolation.sh:34-36</code> — «это защита дефолтного пути, НЕ security-граница уровня ОС»; seccomp=unconfined для Codex-bwrap (docker.go:1198-1213) <code>[ОГОВОРКА]</code>. Замена без потери данных — да: durable-состояние (workspace <code>agents/&lt;name&gt;/</code>, задачи, runtime.yaml) в MinIO; смена рантайма — handoff-протокол с сохранением applied-hash; сон/пробуждение вместо удаления.</p>
+<p><strong>Team Leader</strong> <code>[ФАКТ]</code>: обычный Worker-контейнер с ролью (плагин teamharness: prompts/agent/leader.md; leader-скиллы: team-coordination, task-delegation, project-management с dag-execution.md). Координация: план работ, делегирование готовых узлов, ревью сабмиссий (<code>accept</code>/<code>reject</code> по submission-ID с бизнес-доказательством), завершение главной задачи по <code>main_task_ready</code>. <strong>Лидер НЕ реализует работу сам, НЕ поллит, НЕ создаёт/не удаляет участников</strong> (leader.md:6-8). Разделённый контекст: MinIO-пути <code>shared/tasks/{id}/</code> и <code>teams/{team}/shared/...</code>; гонки сериализуются <code>.processing</code>-маркерами (15-мин экспирация, task-coordination/SKILL.md:36-96). Конфликты/незавершённость: attention-записи → эскалация <code>decision_status</code>: простой 2 → <code>blocked</code>, 3 → <code>frozen</code> (поглощающее, выход только через approval доверенного человека) — transitions.py:355-463. Динамический состав — да: <code>agt create team --workers ...</code>, add/remove через <code>workerMembers</code>, team-реконсилер чистит stale-членов (team_controller.go:833-854).</p>
+<p><strong>Вердикт по иерархии</strong>: иерархическое делегирование <strong>и динамический состав реальны и enforced</strong> — team-воркеры могут писать только лидеру и админу (не менеджеру, teamChannelPolicy team_controller.go:933); leader-only скиллы; терминальный <code>revision</code>. Структуры создаются в рантайме LLM-решениями через декларативный API; протокол — детерминированный <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>5. Жизненный цикл задач и машина состояний</h2>
+<p><strong>Три синхронные проекции одной машины</strong> <code>[ФАКТ]</code>:
+1. <strong>Контракт</strong> (золотая таблица): <code>plugins/teamharness/contracts/task-transitions.json:1-47</code> — состояния <code>planned, prepared, assigned, in_progress, submitted, completed, revision, blocked, cancelled</code>; терминальные — <code>completed, revision, blocked, cancelled</code>.
+2. <strong>Python write-side</strong> (внутри агентов, TeamHarness MCP): <code>mcp/common/constants.py:20-32</code> + валидация <code>mcp/lifecycle/transitions.py:197-248</code> — табличная проверка, повторный вход в то же состояние = легальный no-op, терминальные неизменяемы, <code>IllegalTransitionError</code> + <code>SIG-MISMATCH</code>; жёстче на уровне действий (:251-285): ack требует from∈{assigned,in_progress}, submit — in_progress, accept — submitted. История с монотонным seq, кэп 50 записей (:288-338). Единый write-вход <code>_transition_task</code> (server.py) — пинится тестом.
+3. <strong>Go read/write-side</strong> (контроллер): <code>internal/server/task_meta_commit.go:707-750</code> — идентичная таблица (parity-тестируется), + <strong><code>workerStatusLane</code> :754-770</strong>: воркер может только →<code>in_progress</code> и →<code>submitted</code>; всё остальное (complete/revise/block/cancel/reopen) — зона решающей власти.</p>
+<p><strong>Ответ на вопрос ТЗ «предотвращение ложного завершения»</strong> <code>[ФАКТ]</code> — платформа структурно различает 4 уровня:
+- «агент сгенерировал ответ» = НЕ состояние задачи вообще (чат-сообщение ≠ статус);
+- «работа выполнена» = <code>submit_task</code>: канонический результат + иммутабельные артефакты, каждый content-addressed по sha256 и проверяется при сабмите; submissionId = sha256(team,task,generation,processID,instanceID,digest); blob — <code>PutObjectIfNoneMatchStrict</code>; meta.json — CAS <code>PutObjectIfMatchStrict</code> (task_submit.go:100-222);
+- «независимо проверено» = <code>review_task</code>: <strong>reviewer ≠ submitter</strong> (<code>self_review_forbidden</code>, review.py:432; Go-отклонение self-approval rejectSelfApproval task_meta_commit.go:1025; close approval — только trusted-human роль :1037-1092); допустимы только SUCCESS/SUCCESS_WITH_NOTES;
+- «принято ответственным лицом» = leader <code>accept</code> (требуется бизнес-обоснование) + серверный <code>complete_task</code> со verified final report; требуется все DAG-узлы completed с совпадающими исполнителями; <strong>«task completion is server-owned»</strong> (validateTaskCompletionCommit task_complete.go:305-317); плюс гейт <code>completionRequiresVerification</code> — блокирует завершение при незакрытой operation в состоянии <code>unknown</code> (coordination_retry.go:17-32).</p>
+<p><strong>Rework вместо reopen</strong>: <code>revision</code> терминален; отклонённая сабмиссия порождает replacement-исполнение с <code>rework_id</code>/<code>rework_of</code> lineage, предыдущие попытки сохраняются (task_rework.go:29-207). Отмена — из любого не-терминального состояния с причиной, результаты сохраняются.</p>
+<p><strong>Overlay решений человека</strong>: <code>decision_status ∈ {open, blocked, frozen, paused, spec_conflict}</code>; frozen поглощающее; классы r1..r6 (приёмка, отмена, делегирование, loop-ревью, жизненный цикл проекта, attention-эскалация) <code>[ФАКТ]</code>.</p>
+<p><strong>Зависимости/DAG</strong>: лидер подаёт <code>plan</code> с узлами <code>dependsOn</code>; контроллер нормализует, хранит task_plan, plan_type=dag, dispatch automatic (task_plan.go:85-260); готовые узлы авто-диспетчеризуются с per-execution комнатами; прямой planned-SUCCESS передаёт готовым downstream-воркерам (task_submit.go:202-207). Loops: plan_loop/record_loop_iteration, бюджет по тиру simple=3/standard=5/full=10, зеркало в Loop CRD с pause/resume <code>[ФАКТ]</code>.</p>
+<p><strong>Чекпоинты и восстановление после падения воркера</strong> <code>[ФАКТ]</code>: <code>checkpoint_task</code> пишет версию, completed_steps, remaining_steps, operation(id/state started→unknown→verified+evidence), digest-ы артефактов; валидатор (execution_checkpoint.go:21-101) требует: версия возрастает, completed-шаги и artifact-refs не забываются, незавершённая operation должна быть <code>verified</code> перед продолжением. Восстановление: воркер перерегистрируется → recovery-эндпоинты (task_recovery.go:86-375) перечисляют его задачи (сверхceded пропускаются), проверяют владение через <code>AGENTTEAMS_PROCESS_ID</code>+instance-identity, гейтят re-entry валидацией чекпоинта; completed-задача допускает только delivery-recovery. Общая библиотека shared/lib/task_recovery.py:32-171 + phase_recovery.py (RPC-ретраи без повторного входа в модель). Coordination outbox — bounded replays (2s backoff): «потерянный ответ не должен рестартовать более новый attempt» (coordination_retry.go:34-78). Гвард идентичности (HEAD e5b4cc0): при пересоздании MatrixUserID доставка durable-хэндоффов останавливается и surfaced, вместо автопереигрывания на новый аккаунт (coordination_transport.go:193-346).</p>
+<p><strong>Персистентность</strong>: НЕ в CRD-статусах — meta.json задач в объектном хранилище (<code>shared/tasks/{id}/meta.json</code>, <code>teams/{team}/shared/tasks/...</code>) с If-Match; события-зеркало <code>/events</code>; CRD-статусы несут только контейнерно-комнатные факты <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>6. Автономные команды разработки (v1.2.9)</h2>
+<p><code>[ФАКТ]</code> «One-click AI development squad» — Manager-скилл-процедура (plugins/teamharness/skills/manager/resource-management/SKILL.md:116-127), а не отдельный артефакт: резолвить отправителя Matrix в Human CR → назначить Team Admin; спросить <code>owner/repository</code> (валидация в CRD, types.go:532-535, resource_handler.go:801-1006); провести через secure-input UI для fine-grained GitHub-токена (никогда в чате); привязать GitHub-MCP к воркерам; <code>agt create team --leader-name ... --workers ...</code> с ролями implementation/testing/acceptance. <strong>Независимость приёмки — структурная</strong>: reviewer≠submitter + worker-lane, не промпт; лидер держит QA отдельно от имплементации и документацию параллельно QA при возможности (leader.md:31-33).</p>
+<p><strong>GitHub-интеграция</strong>: GitHub MCP через Higress (AGENTTEAMS_GITHUB_TOKEN); повторный Issues/PR-патруль — prompt-driven напоминания лидеру «каждый цикл проверяй bound GitHub MCP», read-only инструменты, чекпоинт последней успешной проверки (assistant_coordination.go:162-168).</p>
+<p><strong>Coding CLI</strong> <code>[ФАКТ]</code>: два уровня. (1) Воркеры-рантаймы: Codex/OpenCode/Qoder/Claude Code — полноценные Worker-образы (types.go:251; тесты codex_test.go, claudecode_test.go, qoder_test.go; opencode — экспериментальный values.yaml:338). (2) Делегирование CLI: скилл <code>coding-cli-management</code> запускает claude/gemini/qwen/<strong>opencode</strong> headless в workspace воркера (<code>opencode run --auto --dir</code>), с governance-флагами (--model, --allowed-tools, --approval-mode plan|yolo, --max-session-turns, --max-wall-time) и <code>.processing</code>-маркерами.</p>
+<p><strong>Полный цикл Research→Spec→Implementation→Testing→Review→Acceptance→Documentation</strong>: нет захардкоженного enum'а стадий — стадии = DAG-узлы, авторство лидера; Research/Spec — скилл-этапы плана (спеки привязываются к исходным сообщениям, inputId/relatedInputIds); Implementation/Testing — DAG-узлы на разных воркерах; Review = review_task; Acceptance = серверный complete с verified report; Documentation — узел параллельно QA. Требует внешнего: реального GitHub-токена, выбранной модели, живого LLM <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>7. Коммуникация: Matrix</h2>
+<p><strong>Роли Matrix</strong> <code>[ФАКТ]</code>: каждый воркер/менеджер — Matrix-юзер (AppService-регистрация с exclusive namespace <code>@.*:&lt;domain&gt;</code>; комментарий-предупреждение: as_token имперсонирует ВСЕХ локальных юзеров → AppService отключается при «existing» homeserver, appservice.go:14-28). Комнаты: personal <code>Worker: &lt;name&gt;</code> (power-levels: manager/admin/authority=100, worker=0; authority=лидер для командных), Team Room (менеджер НЕ приглашён — граница делегирования), Leader DM room, per-execution task-комнаты (roomflow).</p>
+<p><strong>Доставка и надёжность</strong> <code>[ФАКТ]</code>: read-receipts — кастомный event <code>com.agentteams.session_receipt</code> {received,read,completed} с SQLite-outbox у воркера; «read» публикуется ТОЛЬКО после нативного committed-input доказательства (scan_inputs по рантаймам: OpenClaw sqlite/jsonl, Hermes state.db, Codex bridge…): «упавший нативный чекпоинт не создаёт read» (agentteams_receipts.py:295). История: bounded backfill (≤50 строк/гэп, 2-мин дедлайн, Degraded-бюджеты), неподдерживаемые/зашифрованные события — карантин digest-only (worker_matrix_quarantine.go:15-39). Sync-токен персистится (sync.py:11-28) — long-poll после рестарта. Приложенные файлы — negotiation <code>group_steer_media</code> + E2EE-медиа.</p>
+<p><strong>Transport или часть архитектуры?</strong> Оба, но роль специфична: Matrix — транспорт уведомлений + поверхность видимости/аудита/HITL (комнаты = место человеческого вмешательства и наблюдения); <strong>истина — в MinIO</strong> (задачи CAS, coordination outbox, receipts-outbox) <code>[ФАКТ]</code>. Задание задачи идёт ЧЕРЕЗ Matrix (taskflow резолвит assignee→MXID, idempotent-retry по eventId; повторное делегирование другому = новая транзакция, taskflow.py:455-520), но durable-восстановление не зависит от доставки.</p>
+<p><strong>Сравнение с альтернативами</strong> <code>[ПРЕДЛОЖЕНИЕ на основе ФАКТ]</code>: vs внутренний EventBus — комнаты дают естественную многоканальность, human-facing UI из коробки (Element), федерацию и постоянную историю, но требуют homeserver и добавляют сетевой слой; vs прямые вызовы — асинхронность и выживание рестартов; vs общая задача-таблица — слабее для строгих состояний (AgentTeams и держит состояния в storage); vs очереди — нет retry-семантики из коробки, пришлось строить outbox поверх. <strong>Можно ли без полного Matrix в локальной AI OS?</strong> Да: воспроизвести концепцию «комнаты» как тонкую проекцию поверх EventBus (события <code>room.message</code>, <code>room.receipt</code> с outbox-гарантиями), оставив durable-истину в Dexie — архитектура AgentTeams это прямо допускает (контракт core не зависит от matrix-nio, core.py:7-9).</p>
+<hr />
+<h2>8. Skills, MCP и инструменты</h2>
+<p><code>[ФАКТ]</code> <strong>Формат</strong>: SKILL.md с YAML-frontmatter (экосистема skills.sh/OpenClaw); имя = имя каталога. <strong>Назначение</strong>: <code>Worker.spec.skills</code> (built-in), <code>spec.remoteSkills</code> (Nacos <code>nacos://host:port/{ns}</code>, authType nacos|sts-agentteams|none, types.go:141-150); <code>Manager.spec.skills</code> («on-demand skills to enable»). <strong>Доставка</strong>: Manager→Worker push c валидацией, <code>mc mirror --overwrite --remove</code> exact-copy + верификация SKILL.md после зеркалирования (push-worker-skills.sh:37-63); remote — фетч из Nacos в OSS <code>agents/&lt;worker&gt;/skills/&lt;name&gt;/</code> (deployer.go:1496-1523); командный слой побеждает при конфликте имён (deployer.go:1029-1044). <strong>Hot-reload</strong>: без пересоздания контейнера, если рантайм репортит SkillHotReload (lifecycle_handler.go:416-422); QwenPaw ≥2.2.1 — enable/preload через собственный API воркера «без рестарта» (worker_skills.go:11-33).</p>
+<p><strong>Двухэтапный скан контента</strong> <code>[ФАКТ]</code>: скан ① при загрузке (best-effort), скан ② при материализации на воркере (обязателен, <strong>fail-closed</strong>); выполняется прогоном qwenpaw SkillScanner в контейнере; в K8s-режиме сканер не реализован и <strong>запрещает назначение</strong> (skillscan.go:1-38) — командные скиллы фактически docker-only сегодня. <code>[ОГОВОРКА]</code></p>
+<p><strong>Постоянно или динамически?</strong> Декларативно-постоянно, доставляется динамически: spec — desired-state (реконвейрится каждый цикл), материализация — по требованию с гейтом; самообслуживания воркера НЕТ (установка опосредована Manager/Controller); discovery — обёртка <code>agentteams-find-skill.sh</code> (skills.sh | nacos), «80 000+» — маркетинговая цифра, в коде не верифицируется <code>[ФАКТ]</code>.</p>
+<p><strong>MCP</strong> <code>[ФАКТ]</code>: декларативно <code>MCPServer{Name,URL,Transport http|sse}</code> + <code>MCPApprovals{Tools,Mode}</code> на Worker/Manager/Team; трансляция в mcporter-servers.json; Bearer consumer-key инжектится ТОЛЬКО если URL-host совпадает с доверенным gateway-хостом (<code>IsTrustedMCPHost</code>, fail-closed, mcporter.go:14-70). Каталог: read-only <code>GET /api/v1/mcp-servers</code> (merge OSS-реестра <code>mcp-servers/&lt;name&gt;.json</code> + per-worker спеков; только identity/availability, «никогда URL-креды»; внешние URL «листуются и флагаются, никогда не применяются автоматически», mcp_handler.go:41-103). Комментарий CRD честен: «контроллер НЕ выполняет gateway-авторизацию для MCP-серверов — ответственность оператора шлюза» (types.go:115-119) <code>[ОГОВОРКА]</code>.</p>
+<p><strong>Вердикт для модели общего реестра</strong> <code>[ПРЕДЛОЖЕНИЕ]</code>: кодовая база реализует три разрозненных механизма: (1) OSS-реестры по типам артефактов, (2) CR-назначение как единственная «проводка», (3) внешний каталог через обёртку+Nacos+STS (<code>ai-registry</code>, скоупы <code>agentSpec/*|skill/*</code> — ближе всего к enterprise-реестру). Единого каталога возможностей (как в Archestra) НЕТ — поискового/discovery-слоя для инструментов в рантайме задачи нет; но двухгейтный скан и exact-copy-доставка — переносимые паттерны.</p>
+<hr />
+<h2>9. Безопасность и управление</h2>
+<p><code>[ФАКТ]</code> <strong>Границы доверия</strong> (реализованные): Human (Matrix-SSO-токен → L1/L2/L3 через whoami, matrix_authenticator.go:17-40; TokenReview для SA-токенов) → Controller API (authorizer: L2-записи только своей команды, anti-probing 404) → Manager (свой consumer-ключ, storage <code>agents/*</code>+<code>manager/*</code>) → Team Leader (room power 100, coordination receipts) → Worker (скоупированный consumer-ключ, per-name MinIO IAM-политика, Deny на контроллерные объекты) → инструменты (mcporter-инжект только для gateway-хостов) → шлюз (реальные ключи). Плюс: MinIO IAM <strong>Deny</strong> на <code>agents/*/runtime/{runtime.yaml,state.json,matrix/*}</code> и task meta.json — воркер не может переписать собственную конфигурацию и статусы задач (minio_admin.go:191-314). Ревокация — consumer-модель шлюза без ротации upstream-ключей (provisioner.go:520-539). Аудит: структурная строка лога всегда + append-only дневной JSONL в storage с ETag-OCC, query-API со скоупом команды (audit.go:1-63).</p>
+<p><strong>Credы</strong>: реальные ключи только в chart-Secret (runtime-env.yaml) → шлюз; воркеры получают GatewayKey/MatrixPassword/MinIOPassword; cloud-режим — контроллер без длинноживущих ключей, credential-provider-сайдкар единственный держатель OIDC/AK-идентичности, минтит STS по требованию (credprovider/types.go:1-14).</p>
+<p><strong>Слабости</strong> (честно) <code>[ФАКТ]</code>/<code>[ОГОВОРКА]</code>: (1) изоляция воркера — «ограничивает радиус поражения, НЕ делает сторонние скиллы безопасными» (README:66) и «НЕ security-граница уровня ОС» (worker-isolation.sh:34-36); seccomp ослаблен для Codex; privileged неявных путей нет, но gVisor/Kata нет; (2) AppService namespace-риск имперсонации при shared-homeserver — документирован, режим отключается; (3) контроллер не делает MCP-авторизацию на шлюзе; (4) сканер скиллов в K8s не реализован (fail-closed); (5) helm-гейт AppService vs «Zero Configuration IM» — existing-режим ТРЕБУЕТ registrationToken/adminPassword (values.yaml:39-40) — маркетинг-упрощение. Реализованное vs рекомендованное: enforced — gateway key-auth+allowedConsumers, MinIO IAM, authorizer-матрица, Deny-стейтменты, fail-closed-скан; рекомендованное (деплой-практика) — приватная сеть, TLS на публичном origin, ограничительный AppService-regex.</p>
+<hr />
+<h2>10. Персистентное состояние, хранение и восстановление</h2>
+<p><code>[ФАКТ]</code> <strong>Разделение рантайма и идентичности</strong> — центральный дизайн: воркер-контейнер одноразов (spec-hash-рекреация, worker_controller.go:906), а идентичность и данные живут снаружи: Matrix-аккаунт (пересоздаваемый, с гвардом идентичности при дрифте), MinIO-профиль (<code>agents/&lt;name&gt;/</code> workspace, скиллы, runtime.yaml от контроллера), задачи/артефакты в shared-дереве, креды в env-файлах <code>/data/worker-creds</code> или K8s-Secrets. In-place смена рантайма с переносом состояния (worker_runtime_handoff.go); сон/пробуждение сохраняет applied-hash. <strong>Правило «не калечить при сбоях»</strong>: транзиентная ошибка чтения OSS → инъекция конфигурации фейлится, а НЕ перезаписывает AGENTS.md/openclaw.json частичным документом («не читаемый существующий файл никогда не заменяется coordination-only документом», deployer.go, коммит 2b2aeb3).</p>
+<p><strong>Бакеты/префиксы</strong> <code>[ФАКТ]</code>: единый бакет <code>agentteams-storage</code>: <code>shared/{knowledge,tasks}/</code>, <code>teams/&lt;t&gt;/{skills,shared}/</code>, <code>agents/&lt;name&gt;/</code>, <code>agents/global/skills/</code>, <code>humans/&lt;user&gt;/{files,.trash}</code>, <code>control/coordination/{pending,completed}/</code>, <code>audit/&lt;date&gt;.jsonl</code>, <code>mcp-servers/</code>, <code>agentteams-config/</code>. Sync: mc-mirror с исключениями кредов и контроллерных конфигов (worker-file-sync.sh:20-58), manifest-порог 128; cloud — STS-обновление через контроллер (1ч, лениво).</p>
+<p><strong>Восстановление/версионирование</strong>: чекпоинты задач (§5), outbox с bounded replay, task-room архив (list/inspect/archive/restore/delete), migration-скрипты (migrate-task-hierarchy.py: legacy project JSON → главная задача+подзадачи), upgrade-флоу с kine-cold-backup и rollback (agentteams-upgrade.sh).</p>
+<p><strong>Ответ для SuperAgents OS</strong>: да — разделение «runtime-среда ↔ персистентная идентичность» напрямую переносимо на OS: Dexie-профиль агента (identity+skills+config) отделён от конкретного исполнителя (модель/провайдер/OpenCode-сессия), замена рантайма = handoff-протокол с гвардом «не перезаписывать при ошибках чтения» <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<h2>11. Observability и человеческий контроль</h2>
+<p><code>[ФАКТ]</code> <strong>Dashboard — отдельный репозиторий</strong> (agentteams-group/agentteams-dashboard, ghcr-образ, порт 13000, в K8s — через <code>unifiedEntry.dashboardURL</code> / <code>/dashboard</code>); в-tree только пины версий: Makefile DASHBOARD_VERSION v1.4.1, тесты инсталлера — v1.4.3, README-News — v1.4.4 (парная к v1.2.9) — три разных цифры в репо, сами фичи Dashboard тут не верифицируются <code>[ОГОВОРКА]</code>. Возможности Dashboard (по docs/usage/dashboard.md:15-68): ассистент-диалоги с превью thinking/инструментов, команды, доска задач с pause/resume, attention-inbox (решения), asset-центр (модели/MCP/скиллы/файлы), Skill-ZIP→«дистрибуция на воркера», история проектов, чекпоинты/чаты воркеров, approvals-UI, Tracing-UI (Langfuse/AgentLoop, редакция секретов), voice-input.</p>
+<p><strong>Контроллерные API наблюдения</strong> <code>[ФАКТ]</code>: <code>/api/v1/traces</code>+<code>{traceId}</code> (OTLP→внешний Langfuse/AgentLoop, shared/lib/telemetry/at_telemetry.py, adapters per-runtime, opentelemetry 1.45.2); <code>/api/v1/observability/{config,test,apply}</code>; <code>/api/v1/projects/{id}/history|workflow</code>; attention-inbox <code>/api/v1/projects|teams/{id}/attention</code> (attention_team.go:25,103,138); task-room archive; worker-checkpoints proxy; approvals GET/PUT; coding-runs; <code>agt monitoring</code>+<code>agt logs</code> (логи контейнеров ≤1 MiB, GET-only); Prometheus: <code>agentteams_reconcile_{duration,total,errors_total}</code>, <code>cr_count</code>, http/upstream-метрики (metrics.go:148-258) + ServiceMonitor.</p>
+<p><strong>Реконструкция «почему получилось/не получилось»</strong> — да, послойно <code>[ФАКТ]</code>: история переходов задачи (seq, actor role:account) + чекпоинты + архив комнат + bounded Matrix-backfill + <code>scripts/export-debug-log.py</code> (сообщения+сессии с авто-редакцией PII). Честная оговорка доков: «отсутствие трейса — не доказательство отсутствия работы» (dashboard.md:68).</p>
+<p><strong>Человеческие вмешательства</strong>: представлены как (1) attention-записи (approval/decision/escalation) с решением, TTL-эскалацией и поглощающим frozen; (2) обычный чат/@mention в комнатах (Steer/Stop — v1.2.9: статусы <code>com.agentteams.execution</code> running/stopping/stopped/completed/failed, нативные пути на 6 харнессах, direct-conversation-control.md:33-58); (3) approvals-API воркеров. Аудит-метаданные: персистятся в JSONL + история задач; «аудируемые человеческие вмешательства» (заявка v1.2.3) — это attention/audit-события <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>12. Аудит исходного кода (Часть 12 ТЗ)</h2>
+<p><code>[ФАКТ]</code> <strong>Структура</strong>: корень = <code>agentteams-controller/</code> (Go: api/v1beta1/types.go — CRD-типы; cmd/{controller,agt}; internal/{controller,server,service,backend,matrix,oss,gateway,audit,skillscan,auth,metrics,executor,credprovider,accessresolver,agentconfig,config,initializer}; 378 <em>_test.go, envtest-интеграция), <code>manager/</code> (образ+<code>agent/</code> промпты/скиллы: AGENTS.md, SOUL.md, HEARTBEAT.md, 18 skills; <code>src/agentteams_manager/</code> Python-инструменты message/taskflow/projectflow/filesync), <code>plugins/</code> (teamharness — канонический Task-протокол: mcp/server.py, lifecycle/, contracts/task-transitions.json; agentteams-matrix — runtime-нейтральное ядро; schemas/plugin.schema.json), <code>shared/lib/</code> (~45 Python/shell-файлов, инжектятся во все образы: Matrix-мосты, task_recovery, receipts, telemetry), <code>helm/agentteams/</code> (чарт 1.1.1, единственный сабчарт higress 2.2.5, CRDs), <code>install/</code> (тесты инсталлера — сам инсталлер в отдельном website-репо), <code>tests/</code> (42 номерных e2e-сценария + ~28 check-</em>.sh/ps1 + Python-сьюты), <code>examples/</code>, <code>docs/</code> (+zh-cn), <code>changelog/</code> (v1.0.1–v1.2.2), <code>blog/</code>, <code>spike/</code> (time-boxed эксперимент QwenPaw middleware-инъекции), <code>migrate/</code>, <code>hack/</code>.</p>
+<p><strong>Ключевые реализации с file:line</strong> (сокращённо; полный список в §19): CRD — api/v1beta1/types.go:197 (Worker), :519 (Team), :746 (Human), :944 (Manager), :1061 (Loop), :913 (ModelAccessTable). Worker-реконсилер — internal/controller/worker_controller.go:117 (Reconcile), :906 (spec-hash). Team — team_controller.go:73, :303, :933 (teamChannelPolicy — менеджер исключён из командных комнат), :833 (stale-cleanup). Задачи — internal/server/task_meta_commit.go:707-770 (таблица переходов+worker-lane), task_submit.go:100-222 (sha256/CAS), task_review.go:46-290 (reviewer≠submitter), task_complete.go:59-317 (server-owned completion), task_rework.go:29-207, execution_checkpoint.go:21-101, task_recovery.go:86-375, coordination_transport.go:193-346 (identity-drift), coordination_retry.go:17-78. Matrix — internal/matrix/client.go (TuwunelClient), appservice.go:14-56, provisioner.go:329-1051 (юзеры/комнаты/power-levels). Skills — internal/service/deployer.go:923-1023 (PushOnDemandSkills), worker_skills.go:11-33 (hot), skillscan.go (fail-closed, K8s не реализован). MCP — internal/agentconfig/mcporter.go:14-70 (trusted-host Bearer), server/mcp_handler.go:41-103 (каталог). Storage — internal/oss/minio.go, minio_admin.go:191-314 (IAM+Deny). Gateway — internal/gateway/higress.go:42-830 (consumers/AI-роуты/провайдеры). Auth — internal/auth/matrix_authenticator.go:17-40, authorizer.go. Аудит — internal/audit/audit.go:1-63. CLI — cmd/agt/ (~60 команд: task create|plan|begin|submit|review|rework|complete|cancel, project pause|resume|replan, worker wake|sleep|wait-ready, tracing, monitoring, logs, llm-preflight, prompt, skill publish, gateway, rotate). Manager-«мозг» — manager/agent/AGENTS.md:68,128-176; HEARTBEAT.md:1-192; skills/task-management/references/{worker-selection.md:5-47, finite-tasks.md:17-70}. TeamHarness — plugins/teamharness/mcp/lifecycle/transitions.py:197-248, review.py:352-433, mcp/common/constants.py:20-56, contracts/task-transitions.json:1-47.</p>
+<p><strong>Тесты</strong> <code>[ФАКТ]</code>: 378 Go-файлов (unit + envtest-интеграция: worker/team/manager/leader-election), 42 e2e-сценария через живой Matrix-API (CI-матрица 7 джоб: QwenPaw дефолт + ci:harness-* метки), 20 pytest-файлов matrix-channel (steering/receipts/E2EE/recovery), oracle-сертификация task-протокола (business_oracle.py), ~28 контрактов инсталлера (+PS1). Честно: e2e зависят от живого LLM с acknowledgement-PASS (задокументированная флакистория, tests/README.md:118-127); DeepSeek/Codex-тесты — на детерминированных fixtures, не живых моделях; нагрузочных тестов нет; K8s-покрытие тоньше embedded.</p>
+<p><strong>Deployment</strong> <code>[ФАКТ]</code>: два режима. (1) Embedded (дефолт инсталлера): ОДИН контейнер контроллера (Higress 2.2.5 all-in-one + Tuwunel 2.0.0 + MinIO + Element Web + kube-apiserver/kine + agt; supervisord-приоритеты minio 50→tuwunel 100→higress 200-600→element 650→mirror 700→controller 750; JVM -Xmx256m, GATEWAY_CONCURRENCY=2) + контейнер Manager + контейнеры Worker'ов + опц. Dashboard. (2) Helm/K8s: higress-сабчарт, Tuwunel/MinIO StatefulSet+PVC, controller Deployment; провайдер-матрица matrix tuwunel(managed|existing — existing добавлен ПОСЛЕ тега v1.2.9, коммит 835cb42), gateway higress|ai-gateway, storage minio|oss|s3; external S3-endpoints в embedded — коммит 196cffe. Sandbox/Remote — заготовка, не выставлена.</p>
+<hr />
+<h2>13. Версии и история разработки</h2>
+<p><code>[ФАКТ]</code> <strong>Линия</strong>: v1.2.9 (2026-11-30) — актуальный стабильный релиз; HEAD e5b4cc0 (2026-12-11) — пост-релизные фиксы (#1818 durable handoffs, #1848 existing Tuwunel, #1850 worker-config preservation). <strong>История переименований</strong>: HiClaw (анонс 2026-02-27, «OpenClaw, evolved») → AgentTeams (v1.2.0-beta.1, жёсткое отсечение в v1.2.0); CoPaw (v1.0.4, ~1/5 памяти OpenClaw) → QwenPaw (v1.2.1, copaw — compat-алиас). <strong>Вехи</strong>: v1.0.9 — декларативные CRD + Nacos-маркетплейс; v1.1.0 — K8s-native control plane + Hermes + CLI (hiclaw) + сжатие образа на 1.7 ГБ; v1.1.1 — декларативный MCP (breaking); v1.1.2 — reconcile-метрики + graceful shutdown; v1.2.0-beta.1 — платформа плагинов + TeamHarness + AppService/SSO + preflight + OpenHuman preview; v1.2.0 — финальные контракты Team/Worker; v1.2.2 — доставка скиллов Manager→Worker; v1.2.3 — project-API + история + чекпоинты QwenPaw + Windows AppService-фикс; v1.2.4 — task-state history + экспериментальный DeepSeek Harness; v1.2.6 — pause/resume + attention-inbox; v1.2.7 — one-command startup, Manager переиспользует образы харнессов; v1.2.8 — runtime-диагностика, архив комнат, recovery на шести харнессах; v1.2.9 — dev-squad, native Steer, unified approvals, read-receipts, unified AGENTS.md, proactive reminders.</p>
+<p><strong>Стабильно vs экспериментально vs deprecated</strong> <code>[ФАКТ]</code>: стабильно — QwenPaw (дефолт), контроллер, TeamHarness task/v1-протокол, чекпоинты, tracing, Loop; chart-дефолт worker-рантайма — codex (values.yaml:341), но local-инсталлер — qwenpaw (легко спутать); поддерживаемые — OpenClaw (legacy, «не рекомендуется», последний совместимый v1.2.8), Hermes, OpenHuman, Claude Code; экспериментальные — DeepSeek Harness, <strong>OpenCode</strong> («set an explicitly built candidate», values.yaml:338-339), Qoder (только runtime-константа); deprecated — CoPaw (upgrade-gate hook в helm), Remote/Sandbox-бэкенды (не выставлены).</p>
+<p><strong>Расхождения релиз-нотов ↔ кода</strong> <code>[ФАКТ]</code>: changelog/ обрывается на v1.2.2 (v1.2.3–v1.2.9 — только GitHub-ссылки); Dashboard-версии расходятся (v1.4.1 Makefile / v1.4.3 тесты / v1.4.4 README-News); «80 000+ скиллов» и «reduces memory usage» — не верифицируются в этом репо (носятся harness-пинами #1849); в-repo нет ни install.sh, ни Dashboard-кода, ни harness-тел — всё в 8+ сателлитных репо agentteams-group.</p>
+<hr />
+<h2>14. Сравнение с другими платформами</h2>
+<p>⚠️ Строка AgentTeams и строка Archestra — по проверенному коду (Archestra — <code>[ФАКТ-прошл.сессия]</code>); остальные — <code>[НЕ ВЕРИФ.КОНКУР]]</code> без вскрытия их кода в этой сессии. Каждый проект занимает СВОЙ слой — они решают разные задачи.</p>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>AgentTeams <code>[ФАКТ]</code></th>
+<th>Archestra <code>[ФАКТ-прошл.сессия]</code></th>
+<th>Mastra</th>
+<th>CrewAI</th>
+<th>LangGraph</th>
+<th>MS Agent Framework</th>
+<th>OpenAI Agents SDK</th>
+<th>Pydantic AI</th>
+<th>OpenCode</th>
+<th>Hermes/OpenClaw</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Слой</td>
+<td><strong>control plane над рантаймами</strong></td>
+<td>secure-платформа (proxy+MCP+runtime+RAG)</td>
+<td>TS-фреймворк</td>
+<td>python-фреймворк</td>
+<td>граф-движок</td>
+<td>enterprise-фреймворк</td>
+<td>client-SDK</td>
+<td>typed-фреймворк</td>
+<td>coding-CLI/агент</td>
+<td>agent-рантаймы</td>
+</tr>
+<tr>
+<td>1. Жизненный цикл агентов</td>
+<td>CRD-декларативный (создание→сон→handoff→рекреация)</td>
+<td>БД-строки+триггеры, durable-runs</td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>своя</td>
+<td>своя</td>
+</tr>
+<tr>
+<td>2. Иерархическое делегирование</td>
+<td><strong>Manager→Leader→Worker, enforced</strong></td>
+<td>LLM-делегирование depth-5, без иерархии ролей</td>
+<td>workflow</td>
+<td>crew-роли</td>
+<td>граф</td>
+<td>workflows</td>
+<td>handoffs</td>
+<td>ограничено</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>3. Динамические команды</td>
+<td><strong>да, в рантайме через CRD+LLM</strong></td>
+<td>нет команд</td>
+<td>нет</td>
+<td>частично</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>4. Машина состояний задач</td>
+<td><strong>9 состояний, контракт+2 зеркала, worker-lane</strong></td>
+<td>нет задачи-машины (runs)</td>
+<td>нет</td>
+<td>базовая</td>
+<td><strong>checkpoints</strong></td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>5. Persistent execution</td>
+<td>MinIO CAS + outbox</td>
+<td>Postgres+reconciler</td>
+<td>workflows</td>
+<td>нет</td>
+<td><strong>checkpointer</strong></td>
+<td>Durable</td>
+<td>нет</td>
+<td>нет</td>
+<td>сессии</td>
+<td>сессии</td>
+</tr>
+<tr>
+<td>6. Чекпоинты/recovery</td>
+<td><strong>versioned, verify-before-continue</strong></td>
+<td>runs+transcript-продолжение</td>
+<td>нет</td>
+<td>нет</td>
+<td><strong>сильнейшие</strong></td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>7. HITL</td>
+<td>attention-записи, frozen, Steer/Stop, approvals</td>
+<td>ask_user+OpenAPPA-approval</td>
+<td>interrupts</td>
+<td>human_input</td>
+<td>interrupts</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>approval-режимы</td>
+<td>ограничено</td>
+</tr>
+<tr>
+<td>8. Skills</td>
+<td>SKILL.md, 2-гейтный скан, Nacos+STS, hot-reload</td>
+<td>SKILL.md+digest+marketplace</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>встроенные</td>
+<td>встроенные</td>
+</tr>
+<tr>
+<td>9. MCP</td>
+<td>декларативный CRD+gateway-инжект</td>
+<td><strong>полный шлюз+реестр</strong></td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+</tr>
+<tr>
+<td>10. Независимость рантайма</td>
+<td><strong>ядро архитектуры (9 рантаймов, handoff)</strong></td>
+<td>частично (CLI-образы в подах)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>сам рантайм</td>
+<td>сами рантаймы</td>
+</tr>
+<tr>
+<td>11. Коммуникации</td>
+<td><strong>Matrix-комнаты + receipts</strong></td>
+<td>SSE-чат+A2A</td>
+<td>in-proc</td>
+<td>in-proc</td>
+<td>in-proc</td>
+<td>in-proc</td>
+<td>in-proc</td>
+<td>in-proc</td>
+<td>CLI/терминал</td>
+<td>CLI/терминал</td>
+</tr>
+<tr>
+<td>12. Безопасность</td>
+<td>consumer-токены, IAM-Deny, честные оговорки</td>
+<td><strong>RBAC+OpenAPPA enterprise-grade</strong></td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>частично</td>
+<td>нет</td>
+<td>нет</td>
+<td>ограниченная</td>
+<td>ограниченная</td>
+</tr>
+<tr>
+<td>13. Observability</td>
+<td>OTLP→Langfuse, Prometheus, аудит-JSONL</td>
+<td><strong>OTel+waterfall+metering</strong></td>
+<td>базовая</td>
+<td>базовая</td>
+<td><strong>LangSmith</strong></td>
+<td>OTel</td>
+<td>трейсы</td>
+<td>Logfire</td>
+<td>логи</td>
+<td>логи</td>
+</tr>
+<tr>
+<td>14. Сложность развёртывания</td>
+<td>средняя+ (1 контейнер embedded)</td>
+<td>средняя (Postgres обязателен)</td>
+<td>низкая</td>
+<td>низкая</td>
+<td>низкая</td>
+<td>средняя</td>
+<td>низкая</td>
+<td>низкая</td>
+<td>низкая</td>
+<td>низкая</td>
+</tr>
+<tr>
+<td>15. Расширяемость</td>
+<td>плагины+harness-контракты</td>
+<td>форк (нет SDK)</td>
+<td><strong>код</strong></td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>код</td>
+<td>конфиг</td>
+<td>конфиг</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Уникальный слой AgentTeams</strong>: единственный в выборке, кто управляет НЕ СВОИМИ агентами, а чужими рантаймами как ресурсами, с полной задачной протокольной надстройкой. Archestra сильнее в MCP/глобальном governance/observability; AgentTeams — в задаче-протоколе, иерархии и runtime-независимости; LangGraph — в шаг-чекпоинтах графа; OpenCode/Hermes/OpenClaw — сами являются теми рантаймами, которыми AgentTeams управляет <code>[ПРЕДЛОЖЕНИЕ-синтез]</code>.</p>
+<hr />
+<h2>15. Возможности интеграции для SuperAgents OS</h2>
+<p>Все рекомендации — в существующем стеке (Kernel→Services→Panels, EventBus, Dexie, DI, Zustand); <strong>ни одна не требует Matrix/MinIO/K8s/серверов</strong> — переносятся механики, не инфраструктура <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<p><strong>A. Agent Teams</strong> — да: Team как Dexie-сущность {id, name, members[role], leaderId, channelPolicy, lifecycle}. Механизм AgentTeams: Team CR + teamChannelPolicy + leader-скиллы (team_controller.go:933). В OS: TeamService поверх agent-management; EventBus-канал-политика «воркер команды пишет только лидеру и владельцу». Проверка: команда из 3 агентов решает задачу с изолированной дискуссией. Приоритет: <strong>высокий</strong>.</p>
+<p><strong>B. Manager и Team Leader</strong> — да, эволюция Assistant Service: ассистент уже координирует — добавить иерархию Manager(ассистент)→Leader(агент-координатор)→Workers. Механизм: manager/agent/worker-selection.md:5-47 (порядок: команда→свободный→создать→себя) + leader-протокол (не реализует сам, не поллит). В OS: делегирование через существующий sub-agent-механизм + leader-роль в Agent Management; разные Manager = разные проекты (Project-scoped ассистент-конфигурации). Проверка: ассистент выбирает между «передать лидеру команды» и «нанять агента» по явному дереву решений. Приоритет: <strong>высокий</strong>.</p>
+<p><strong>C. Машина состояний задач</strong> — самый ценный перенос <code>[ПРЕДЛОЖЕНИЕ]</code>. Проекция для OS:</p>
+<div class="mermaid">stateDiagram-v2
+    [*] --&gt; planned: create (Manager/человек)
+    planned --&gt; prepared: подготовка (аттачменты, спека)
+    prepared --&gt; assigned: делегирование (leader/agent)
+    assigned --&gt; in_progress: begin (исполнитель)
+    in_progress --&gt; submitted: submit (sha256-артефакты)
+    assigned --&gt; in_progress: ack
+    submitted --&gt; completed: accept (reviewer≠submitter)
+    submitted --&gt; revision: reject (rework-lineage)
+    prepared --&gt; blocked: attention-стойл 2
+    blocked --&gt; frozen: стойл 3 (поглощающее)
+    frozen --&gt; in_progress: unfreeze (человеческий approval)
+    planned --&gt; cancelled: cancel (причина)
+    completed --&gt; [*]
+    revision --&gt; [*]
+    cancelled --&gt; [*]
+</div>
+<p>Механизм: contracts/task-transitions.json + transitions.py:197-285 + worker-lane (task_meta_commit.go:754-770). В OS: TaskStateMachineService — единая таблица переходов как константа + ОДИН write-вход с EventBus-событиями <code>task.transition</code>; история (seq, actor) в Dexie; role-lane: агент-исполнитель не может записать ничего кроме in_progress/submitted. Изменения: расширить существующую задачную модель OS; verifier-агент отделён. Проверка: IllegalTransitionError на прыжке planned→submitted; acceptance требует reviewer≠submitter. Приоритет: <strong>высокий</strong>.</p>
+<p><strong>D. Независимая верификация</strong> — да: (1) worker-lane гарантирует «сгенерированное ≠ завершённое»; (2) reviewer≠submitter через agent-id; (3) accept с обязательным evidence-полем; (4) Testing/Review агенты OS получают роль verifier с собственным инструментарием (t-search/t-code контекстно ограничены). Механизм: review.py:432 + rejectSelfApproval (task_meta_commit.go:1025). Проверка: попытка самоприёмки отклонена; задача без верификации не переходит в completed. Приоритет: <strong>высокий</strong>.</p>
+<p><strong>E. Общий Skills Registry</strong> — гибрид выводов обоих исследований: реестр Archestra (search_tools/run_tool, digest, progressive loading) + дистрибуция AgentTeams (exact-copy-доставка, 2-гейтный скан, hot-reload). Механизм AgentTeams: deployer.go:923-1023 + skillscan fail-closed. В OS: назначение скилла = запись гранта, материализация по требованию, скан содержимого при активации. Приоритет: <strong>средний</strong> (основа уже спроектирована в отчёте по Archestra).</p>
+<p><strong>F. Персистентная идентичность агента</strong> — да: профиль агента (identity/skills/config/память) в Dexie; исполнитель (модель/провайдер/OpenCode-сессия) — сменный; handoff с гвардом «не перезаписывать при ошибках чтения» и identity-drift-гвардом для очередей доставки. Механизм: worker_runtime_handoff.go + deployer 2b2aeb3 + coordination_transport.go:193-346. Проверка: смена модели агента не теряет историю/навыки. Приоритет: <strong>средний</strong>.</p>
+<p><strong>G. Human-in-the-loop</strong> — attention-записи как first-class сущности: {taskId, kind: approval|decision|escalation, requestedBy, status, ttl-счётчик}; стойл-эскалация open→blocked→frozen; unfreeze только человеком; pause/resume как API над машиной задач; Steer-лента в Assistant Panel. Проверка: невостребованная attention через N тиков блокирует задачу. Приоритет: <strong>высокий</strong>.</p>
+<p><strong>H. Графовая интеграция</strong> — модель: узлы <code>Team, Agent, Task, Decision, Artifact, Skill, Run</code>; рёбра: <code>member_of(Team,Agent,role)</code>, <code>delegated(Manager→Task)</code>, <code>assigned(Task,Agent)</code>, <code>depends_on(Task,Task)</code>, <code>verified_by(Task,Agent≠executor)</code>, <code>produced(Task,Artifact)</code>, <code>raised(Task,Decision)</code>, <code>used(Agent,Skill)</code>. Это даёт Project Graph: команды→задачи→артефакты→решения; Topic Graph: темы спек→узлы DAG. Механизм-основа: DAG task_plan + rework-lineage + attention-история. Проверка: клик по задаче в графе показывает линию делегирования, верификатора и все rework-поколения. Приоритет: <strong>средний</strong>.</p>
+<p><strong>Чего НЕ переносить</strong>: embedded-моноконтейнер, MinIO, Tuwunel, Higress, Nacos, CRD/K8s — все решаемые в OS проблемы уже покрыты Dexie/EventBus/Web Crypto; перенос был бы дублированием <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<hr />
+<h2>16. Пять практических архитектурных экспериментов</h2>
+<ol>
+<li><strong>E1: Протокол задач в OS</strong> (цель: строгий жизненный цикл; гипотеза: таблица переходов + единый write-вход снижают «самообман» агентов; компоненты: TaskStateMachineService, EventBus, Dexie-миграция; интерфейс: <code>transition(taskId, action, actor, evidence)</code>; события: <code>task.transition.valid/illegal</code>; данные: tasks, task_history{seq,actor,from,to}; тесты: нелегальные переходы→ошибка, самоприёмка→отказ, история монотонна; успех: 20 кейсов зелёные; сложность: <strong>низкая</strong>, 2-3 дня; риски: конфликт с существующими статусами — решение: legacy-статусы маппятся в 9 состояний).</li>
+<li><strong>E2: Независимая верификация</strong> (гипотеза: reviewer≠submitter + evidence-поле повышают качество принятых результатов; компоненты: verifier-роль в Agent Management; поток: задача→submit→verifier-агент с изолированным контекстом→accept/reject с причиной→reject порождает rework-задачу с lineage; тест: имплементатор не может сам принять; успех: A/B на 10 задачах — доля принятых с дефектами ниже; сложность: <strong>низкая-средняя</strong>, 3-4 дня; риски: стоимость двойного LLM-прогона — решение: верификация только для задач выше порога сложности).</li>
+<li><strong>E3: Attention-inbox с эскалацией</strong> (гипотеза: TTL-эскалация open→blocked→frozen исключает вечные зависания; компоненты: AttentionService, UI-лента в Assistant Panel; данные: attention{taskId,kind,requestedBy,stallCount,status}; события: тик-сканер EventBus; тест: 2 невостребованных тика→blocked, 3→frozen, unfreeze только человеком; успех: ни одной зависшей задачи &gt;2 циклов; сложность: <strong>низкая</strong>, 2 дня; риски: шум — решение: пороговые и настраиваемые TTL).</li>
+<li><strong>E4: Content-addressed артефакты + чекпоинты</strong> (гипотеза: sha256-артефакты + versioned-чекпоинты дают восстановление после сбоя вкладки/сессии; компоненты: ArtifactStore (Dexie+BLOB, digest-ключи), checkpoint-запись в run-журнал; инварианты: версия растёт, completed-шаги не забываются, незавершённая операция требует verify; тест: kill-вкладки mid-задача→resume с последнего чекпоинта; успех: ни одного потерянного шага; сложность: <strong>средняя</strong>, 4-5 дней; риски: размер BLOB — решение: digest-дедупликация).</li>
+<li><strong>E5: Комнаты-проекции EventBus</strong> (гипотеза: «комнаты» как тонкий слой над EventBus дают human-facing наблюдаемость без Matrix; компоненты: RoomService {members, топология leader-only}, read-receipt-события по образцу agentteams_receipts (receipt только после committed-доказательства); тест: воркер команды не видит менеджерский канал; receipt не публикуется без коммита; успех: дебаты 3 агентов наблюдаемы и восстанавливаемы из лога; сложность: <strong>средняя</strong>, 3-4 дня; риски: дублирование EventBus-логики — решение: комнаты = только маршрутизация+история, не транспорт).
+<strong>Требуют внешних контейнеров</strong>: только сравнительный live-стенд AgentTeams (docker embedded, 4 ГБ RAM) для проверки гипотез E1/E2 на реальной платформе — опционально, не блокирует эксперименты.</li>
+</ol>
+<hr />
+<h2>17. Развёртывание и требования к оборудованию</h2>
+<p><code>[ФАКТ]</code> <strong>Официальные требования</strong> (только как записано): 2 CPU + 4 ГБ RAM минимум, 4 ядра + 8 ГБ рекомендуется (README.md:70-72); диск 10 ГБ минимум (docs/usage/deployment/local.md:46-53); K8s-оценка «не менее 4 ядер, 8 GiB, 20 GiB» (kubernetes.md:45); Windows: Win10 1903+/Win11, <strong>WSL2 обязателен</strong>, Docker Desktop 4.20+, PowerShell 7+ рекомендован, «Windows в VM не поддерживается» (windows.md:48-52); per-worker память: «OpenClaw ~500 МБ, QwenPaw ~150 МБ» (windows.md:62 — док-заявка, в-repo не enforced <code>[ОГОВОРКА]</code>). <strong>Практические оценки из конфигов</strong> (не выдумываю, читаю): embedded JVM -Xmx256m, GATEWAY_CONCURRENCY=2, supervisord-порядок; helm requests: tuwunel 100m/256Mi, minio 250m/512Mi, controller 100m/256Mi, manager 500m/1Gi, worker 100m/256Mi. <strong>Вывод для «скромного Windows-ПК»</strong>: заявленный минимум 2×4 ГБ формально допускает оценку, но с Manager+2 воркерами реалистичнее 4×8 ГБ; WSL2 обязателен, VM-в-VM — нет; для спокойной оценки лучше удалённая машина с 8 ГБ. Инсталлер — в отдельном website-репо (в-repo только контракт-тесты). Сеть: наружу — только Higress-шлюз; LLM-провайдер обязательный (preflight-джоб <code>agt llm-preflight</code> в helm валидирует ключ ДО деплоя). Локально vs удалённо: embedded-режим локален (kine-SQLite вместо etcd); K8s-режим — тот же чарт на внешний кластер.</p>
+<hr />
+<h2>18. Итоговая рекомендация</h2>
+<p><strong>Стратегия A — AgentTeams как внешний слой управления рантаймами</strong> <code>[ПРЕДЛОЖЕНИЕ]</code>: преимущества — готовый контроль-плейн с задачным протоколом и HITL из коробки, Apache-2.0, embedded-один-контейнер; недостатки — Matrix+MinIO+Higress как обязательная внешняя инфраструктура (плоское дублирование с EventBus/Dexie OS), LLM-Manager требует живого провайдера и токенов, K8s-режим с дырами (скилл-скан fail-closed нереализован); зависимости — Docker/WSL2, LLM-API; сложность интеграции — средняя (REST/agt), но модель данных чужая; владение данными — в MinIO платформы, вне OS; риски дублирования — <strong>высокие</strong> (свои команды+задачи против их CRD). Оценка: имеет смысл ТОЛЬКО как живой референс/песочница на одной машине.</p>
+<p><strong>Стратегия B — заимствовать паттерны внутрь OS</strong>: преимущества — протокол (машина состояний, lanes, attention, чекпоинты, content-addressing) переносим без серверов и лицензионной нагрузки, каждая идея автономно тестируема (E1–E5), сохраняется независимость и браузерная природа OS; недостатки — это ре-имплементация механик, не реюз кода (Go/Python против TS); зависимости — ноль внешних; сложность — средняя, инкрементальная; данные — полностью в Dexie OS; security — улучшается (worker-lane, verify-before-continue); дублирования — нет; поддерживаемость — высокая (каждый паттерн ~100-300 строк TS). </p>
+<p><strong>Стратегия C — гибрид</strong>: OS как когнитивно-знаков слой, AgentTeams как внешний исполнитель команд — потребует A2A-подобного моста, двойной модели задач и синхронизации двух систем записи; сложность высокая, выигрыш неочевиден до завершения B-ядра.</p>
+<p><strong>Рекомендация: B</strong> <code>[ПРЕДЛОЖЕНИЕ]</code>. Обоснование: уникальная ценность AgentTeams — не инфраструктура (она заменима EventBus/Dexie/Web Crypto), а <strong>протокол ответственности</strong>: разделение «исполнил/проверил/принял», терминальный revision с lineage, поглощающий frozen, чекпоинт-инварианты и identity-гварды. Это чистая механика, ложащаяся на TS без внешних зависимостей. Порядок: E1 (машина состояний) → E2 (верификация) → E3 (attention) → E4 (артефакты/чекпоинты) → E5 (комнаты) → затем TeamService (A) и графовая модель (H); live-стенд AgentTeams — опционально, для калибровки UX-решений (Dashboard-концепции доски задач и attention-inbox).</p>
+<hr />
+<h2>19. Таблица ссылок на исходный код</h2>
+<p><code>[ФАКТ]</code> Пути от корня <code>AgentTeams/</code>. <strong>CRD/Контроллер</strong>: api/v1beta1/types.go:197 (Worker), :251 (runtime-enum), :333-370 (тома), :456-498 (статус), :519-600 (Team), :630-647 (admin/assistantRecipient), :746-908 (Human, ModelAccess), :913 (ModelAccessTable), :944-1021 (Manager), :1061 (Loop); internal/controller/worker_controller.go:117,202,657,906; worker_hot_apply.go; team_controller.go:73,303,833,933,1175; human_controller.go; manager_controller.go; manager_reconcile_welcome.go; member_reconcile.go; auto_sleep_controller.go:16-95; worker_runtime_handoff.go; app/app.go:643-740. <strong>Задачи</strong>: internal/server/task_meta_commit.go:707-770,777-843,1025-1092; task_create.go:27-234; task_plan.go:85-260; task_begin_cmd.go; task_submit.go:100-222; task_review.go:46-290; task_complete.go:59-317; task_rework.go:29-207; task_recovery.go:86-375; execution_checkpoint.go:21-101; coordination_outbox.go:19-20; coordination_retry.go:17-78; coordination_transport.go:193-346; coordination_phase.go:39-45; loop_handler.go:30-231; http.go (≈214 роутов, :109-125,181,371-376,607-612); attention_team.go:25,103,138; mcp_handler.go:41-103; observability_config.go:31-289. <strong>TeamHarness</strong>: plugins/teamharness/contracts/task-transitions.json:1-47; mcp/common/constants.py:20-56; mcp/lifecycle/transitions.py:197-248,251-285,288-338,341-497; mcp/lifecycle/review.py:352-433; mcp/server.py; mcp/lifecycle/taskflow.py:455-520; mcp/room/rooms.py; plugin.yaml; prompts/agent/leader.md:1-70; skills/manager/resource-management/SKILL.md:116-127. <strong>Manager-агент</strong>: manager/agent/AGENTS.md:34-109,128-176; SOUL.md; HEARTBEAT.md:1-192; skills/task-management/SKILL.md + references/worker-selection.md:5-47,finite-tasks.md:17-70; skills/task-coordination/SKILL.md:36-96; skills/coding-cli-management/SKILL.md:1-132; skills/{team,worker,human,project,mcp-server,git-delegation,model-switch,channel,observability,file-sync}-management; team-leader-agent/SOUL.md.tmpl; src/agentteams_manager/agentteams_manager/tools/{message,taskflow,projectflow,filesync}.py; README.md:12-18,90. <strong>Matrix</strong>: internal/matrix/client.go:366-1392; appservice.go:14-103; internal/service/provisioner.go:329-548,865-1051; worker_matrix_state.go; worker_matrix_backfill.go:12-15; worker_matrix_quarantine.go:15-39; plugins/agentteams-matrix/core/{core.py:7-9,sync.py:11-28,media.py:158-162}; contract.yaml:7-9; shared/lib/agentteams_receipts.py:16-295; shared/lib/group_matrix.py:60-226; shared/lib/qwenpaw_task_assignment.py:14-51. <strong>Skills/MCP/Gateway/Storage</strong>: internal/service/deployer.go:923-1023,1029-1044,1496-1555; internal/server/worker_skills.go:11-33; internal/skillscan/skillscan.go:1-38; internal/agentconfig/mcporter.go:14-70; internal/gateway/higress.go:42-830; aigateway.go:14-53; internal/oss/minio.go; minio_admin.go:191-314; internal/initializer/initializer.go:189-205; internal/executor/nacos_ai_service.go:72; nacos_credential.go:27,175; internal/credprovider/types.go:1-14; internal/accessresolver/resolver.go:340-366. <strong>Auth/Audit/Metrics</strong>: internal/auth/matrix_authenticator.go:17-40; authenticator.go:123; authorizer.go:232; internal/audit/audit.go:1-63; internal/metrics/metrics.go:148-258; shared/lib/telemetry/at_telemetry.py; at_runtime_adapters.py. <strong>CLI/Deploy</strong>: cmd/agt/ (main.go:33-53; task_<em>.go; project_cmd.go; worker_cmd.go:32-252; tracing_query.go:18-155; monitoring.go:23-99; llm_preflight.go:79; rotate_cmd.go); cmd/controller/main.go:19-75; Dockerfile.embedded; supervisord.embedded.conf:11-126; internal/backend/{registry.go:27-37,interface.go:36-46,docker.go:1138-1213,sandbox.go}; helm/agentteams/{Chart.yaml:25-27,values.yaml:34-141,213-219,232-248,296-362,templates/{secrets/runtime-env.yaml,controller/{rbac.yaml:3-85,deployment.yaml:61-62,servicemonitor.yaml},preflight/llm-job.yaml,matrix/,storage/,element-web/,hook/legacy-copaw-upgrade-gate.yaml}}; install/{README.md:10-258,agentteams-upgrade.sh,agentteams-dashboard-tests.sh:101}; Makefile:87,915-944; .gitmodules:1-15; .github/workflows/{test-controller.yml:117-132,publish-harnesses.yml:59-157}. <strong>Тесты</strong>: tests/ (42 test-NN-</em>.sh, README.md:11-77,118-127, runtime_recovery_e2e.py, test_task_recovery*.py, task-protocol/{business_oracle.py,protocol_verdict.py}); agentteams-controller/test/integration/controller/; manager/tests/; plugins/tests/agentteams-matrix-channel/ (20 файлов); shared/tests/; spike/{test_t0_spike.py,spike-report.md}. <strong>Docs</strong>: docs/design/{architecture.md,k8s-native-orchestration.md,harness-integration-guide.md:10-45,direct-conversation-control.md:33-58,teamharness/project-task-runtime-design.md:31-70,team-skills.md,task-tracing-analysis.md:13,audit-events-api.md,human-file-area.md,matrix-history-recovery.md:5-17,storage-external-s3-backend.md}; docs/usage/{dashboard.md:5-68,deployment/{local.md:13-53,222,350,kubernetes.md:45-120,windows.md:48-71},runtime-diagnosis.md,runtime-logging.md,project-workflow-api.md}; changelog/v1.0.1→v1.2.2; blog/agentteams-announcement.md:1-25; README.md:25-66,70-84,98-108,194,303-308,383-390,436.</p>
+<hr />
+<h2>20. Первоисточники</h2>
+<p><code>[ФАКТ]</code> <strong>Исследованный checkout</strong>: github.com/agentscope-ai/AgentTeams, HEAD <code>e5b4cc0</code> (2026-12-11), тег v1.2.9 (2026-11-30), Apache-2.0; клон в /home/z/my-project/repo-agentteams/AgentTeams (клон неглубокий: 50 коммитов, история до-v1.2.9 восстановлена по changelog/ + README News + blog/). <strong>В-repo</strong>: README.{md,zh-CN,ja-JP}.md; LICENSE; Makefile; AGENTS.md (28 КБ, гайд контрибьютора — отличать от per-agent workspace AGENTS.md); changelog/v1.0.1–v1.2.2; blog/ (анонс HiClaw 2026-02-27, релизные посты); docs/ (usage, design, development, zh-cn); vex — отсутствует; NOTICE — отсутствует. <strong>Внешние, упомянутые кодом/доками</strong> (в этой сессии не вскрывались): сателлитные репо agentteams-group (agentteams-dashboard, harness-{openclaw,qwenpaw,hermes,deepseek,openhuman,codex,claudecode}, agentteams-group.github.io — инсталлер); skills.sh; openappa — неприменимо; Nacos (ai-registry, sts-agentteams); Higress 2.2.5; Tuwunel 2.0.0; MinIO 20260216; Element Web 20260216; Langfuse/AgentLoop (трейсинг); Matrix-протокол; opentelemetry-sdk 1.45.2; aliyun AgentLoop. <strong>Конкурентные строки §14</strong> — Archestra по проверенному коду прошлой сессии (отчёт Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md), остальные <code>[НЕ ВЕРИФ.КОНКУР]</code>. Бенчмарков и цифр производительности в отчёте нет — в проверенных источниках их нет; все цифры — либо официальные док-заявки (помечены), либо конфиг-значения с file:line.</p>
+<p><strong>Разграничение честности</strong>: <code>[ФАКТ]</code> — код этой сессии; <code>[ОГОВОРКА]</code> — признания самого проекта; <code>[НЕ ВЕРИФ.КОНКУР]</code> — без проверки кода; <code>[ПРЕДЛОЖЕНИЕ]</code> — авторские рекомендации. Хarness-сабмодули (OpenClaw/QwenPaw/Hermes/DeepSeek/OpenHuman) в клоне пусты — все утверждения об их внутренностях даны только по зеркалам shared/lib/, plugins/, manager/agent/ и тестам. Ни один байт AgentTeams не модифицировался; отчёт и выводы не зависят от невскрытых сателлитных репозиториев.</p>
+<script src="assets/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true } });</script>
+</body></html>

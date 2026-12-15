@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SuperAgents OS как SaaS-продукт — технико-коммерческое исследование</title>
+<link rel="stylesheet" href="vendor/inter_local.css">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+:root {
+  --page-bg: #f5f5f6; --section-bg: #f0f1f2; --card-bg: #eaeced; --table-stripe: #f2f3f4;
+  --header-fill: #3f5159; --cover-block: #516169; --border: #b5c7cf; --icon: #3d7795;
+  --accent: #247fac; --accent-2: #c65a6c; --text: #1b1d1e; --muted: #757c7f;
+}
+html, body {
+  margin: 0; padding: 0; width: 794px;
+  background: #f5f5f6; color: #1b1d1e;
+  font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif;
+  font-size: 10.5px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #f5f5f6; }
+  body { margin: 20px auto; box-shadow: 0 2px 18px rgba(0,0,0,.18); }
+}
+/* ---------------- Title page (validated standalone via cover_validate.js) ---------------- */
+.titlepage {
+  width: 794px; height: 1123px; box-sizing: border-box;
+  break-after: page; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 64px 66px; background: #f5f5f6;
+}
+.titlepage .rule-top { position: absolute; top: 54px; left: 66px; right: 66px; height: 3px;
+  background: linear-gradient(90deg, #247fac, #247fac 22%, #b5c7cf 22%, #b5c7cf 100%); }
+.titlepage .tag { font-size: 11px; font-weight: 700; letter-spacing: 3.5px; color: #247fac;
+  text-transform: uppercase; margin-bottom: 26px; }
+.titlepage h1 { font-size: 47px; font-weight: 900; line-height: 1.06; margin: 0 0 18px 0;
+  color: #1b1d1e; letter-spacing: -0.5px; max-width: 640px; }
+.titlepage .subtitle { font-size: 14.5px; font-weight: 400; line-height: 1.55; color: #3f5159;
+  max-width: 560px; margin-bottom: 40px; }
+.titlepage .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 40px; max-width: 640px; }
+.titlepage .stat { flex: 1 1 140px; min-width: 130px; max-width: 100%;
+  background: #eaeced; border-top: 2.5px solid #3f5159; padding: 12px 12px 10px; }
+.titlepage .stat .num { font-size: 21px; font-weight: 800; color: #247fac; line-height: 1.1; }
+.titlepage .stat .lbl { font-size: 9.3px; color: #757c7f; margin-top: 4px; line-height: 1.35;
+  text-transform: uppercase; letter-spacing: 0.4px; }
+.titlepage .meta { border-top: 0.75px solid #b5c7cf; padding-top: 18px; max-width: 620px; }
+.titlepage .meta .row { display: flex; gap: 14px; margin-bottom: 7px; font-size: 10px; }
+.titlepage .meta .k { flex: 0 0 96px; font-weight: 700; color: #3f5159;
+  text-transform: uppercase; letter-spacing: 0.6px; font-size: 9.2px; padding-top: 1px; }
+.titlepage .meta .v { color: #1b1d1e; overflow-wrap: break-word; }
+.titlepage .bottom { position: absolute; bottom: 46px; left: 66px; right: 66px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font-size: 9.2px; color: #757c7f; border-top: 0.75px solid #b5c7cf; padding-top: 12px; }
+.titlepage .bottom .brand { font-weight: 700; color: #3f5159; letter-spacing: 0.5px; white-space: nowrap; }
+/* ---------------- TOC ---------------- */
+.toc-page { break-after: page; padding: 72px 66px 40px 66px; }
+.toc-page .toc-title { font-size: 24px; font-weight: 800; color: #1b1d1e; margin: 0 0 6px 0; }
+.toc-page .toc-sub { font-size: 10px; color: #757c7f; margin-bottom: 26px; }
+.toc-page .entry { display: flex; align-items: baseline; gap: 10px;
+  padding: 6.5px 0; border-bottom: 0.5px dotted #b5c7cf; font-size: 11.5px; }
+.toc-page .entry .no { flex: 0 0 30px; font-weight: 800; color: #247fac; font-size: 11px; }
+.toc-page .entry .t { color: #1b1d1e; font-weight: 500; }
+.toc-page .entry .t a { color: #1b1d1e; text-decoration: none; }
+.toc-page .entry.app { margin-top: 14px; }
+/* ---------------- Body ---------------- */
+.main-content { padding: 58px 62px 46px 62px; }
+.main-content p { margin: 0 0 8.5px 0; font-size: 11px; text-align: justify; hyphens: auto;
+  overflow-wrap: break-word; orphans: 2; widows: 2; }
+.main-content li { font-size: 11px; }
+.main-content h2 { font-size: 19.5px; font-weight: 800; color: #1b1d1e; line-height: 1.25;
+  margin: 26px 0 10px 0; padding-bottom: 6px; border-bottom: 2px solid #247fac;
+  break-after: avoid; break-inside: avoid; }
+.main-content h3 { font-size: 13.5px; font-weight: 700; color: #3f5159; line-height: 1.3;
+  margin: 17px 0 7px 0; break-after: avoid; }
+.main-content h4 { font-size: 12px; font-weight: 700; color: #3f5159; margin: 12px 0 5px 0;
+  break-after: avoid; }
+.main-content ul, .main-content ol { margin: 4px 0 10px 0; padding-left: 20px; }
+.main-content li { margin-bottom: 3.5px; break-inside: avoid; text-align: justify; hyphens: auto; }
+.main-content strong { font-weight: 700; color: #1b1d1e; }
+.main-content em { color: #3f5159; }
+.main-content a { color: #247fac; text-decoration: none; overflow-wrap: break-word; }
+.main-content code {
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 9.3px;
+  background: #eaeced; padding: 0.5px 3px; border-radius: 2px; color: #3f5159;
+  overflow-wrap: break-word; word-break: break-word; }
+.main-content blockquote {
+  margin: 10px 0 12px 0; padding: 9px 12px; background: #f0f1f2;
+  border-left: 3px solid #247fac; font-size: 10.5px; color: #3f5159; break-inside: avoid; }
+.main-content blockquote p { font-size: 10.5px; margin: 0 0 4px 0; }
+.main-content blockquote p:last-child { margin-bottom: 0; }
+.main-content hr { border: none; border-top: 0.75px solid #b5c7cf; margin: 16px 0; }
+.main-content table { width: 100%; border-collapse: collapse; margin: 9px 0 14px 0;
+  font-size: 9.4px; line-height: 1.42; table-layout: auto; }
+.main-content thead { display: table-header-group; }
+.main-content tr { break-inside: avoid; }
+.main-content th { background: #3f5159; color: #ffffff; font-weight: 700;
+  text-align: left; padding: 4.5px 5px; vertical-align: bottom; font-size: 9.2px;
+  letter-spacing: 0.2px; }
+.main-content td { padding: 4px 5px; border-bottom: 0.5px solid #b5c7cf;
+  vertical-align: top; overflow-wrap: break-word; word-break: normal; }
+.main-content tr:nth-child(even) td { background: #f2f3f4; }
+.main-content td code { font-size: 9px; word-break: break-all; }
+.main-content table.wide { font-size: 8.9px; table-layout: fixed; hyphens: auto; }
+.main-content table.wide th, .main-content table.wide td {
+  padding: 3px 3.5px; word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.main-content table.wide th { font-size: 8.7px; }
+.mermaid { margin: 13px 0 15px 0; text-align: center; break-inside: avoid; }
+.mermaid svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<!-- dummy .katex node: prevents html2pdf-next.js from auto-injecting KaTeX over $ price strings -->
+<span class="katex" style="display:none" aria-hidden="true"></span>
+<div class="titlepage">
+  <div class="rule-top"></div>
+  <div class="tag">АНАЛИТИЧЕСКИЙ ОТЧЁТ · ДЕКАБРЬ 2026</div>
+  <h1>SuperAgents OS как SaaS-продукт</h1>
+  <div class="subtitle">Технико-коммерческая осуществимость превращения local-first мультиагентной «ИИ-ОС» в коммерческий сервис</div>
+  <div class="stats"><div class="stat"><div class="num">201 тыс.</div><div class="lbl">строк TypeScript проанализировано</div></div><div class="stat"><div class="num">849</div><div class="lbl">сервисов ядра размечено</div></div><div class="stat"><div class="num">33 / 75</div><div class="lbl">стратегий / техник дебатов</div></div><div class="stat"><div class="num">40+</div><div class="lbl">процитированных источников</div></div></div>
+  <div class="meta"><div class="row"><div class="k">Предмет</div><div class="v">egilyad/ai-os-new · v4.5.0 · коммит 1e96f3d · MIT</div></div><div class="row"><div class="k">Репозиторий</div><div class="v">github.com/egilyad/ai-os-new</div></div><div class="row"><div class="k">Метод</div><div class="v">Аудит исходного кода · исследование рынка · моделирование юнит-экономики</div></div><div class="row"><div class="k">Документ</div><div class="v">5 диаграмм архитектуры · 18 сравнительных таблиц · выводы с тегами уверенности</div></div></div>
+  <div class="bottom"><div>Независимое аналитическое исследование — проработка осуществимости, а не решение о коммерциализации</div><div class="brand">SuperAgents OS · Feasibility Research</div></div>
+</div>
+<div class="toc-page">
+  <div class="toc-title">Содержание</div>
+  <div class="toc-sub">SuperAgents OS как SaaS-продукт — технико-коммерческое исследование</div>
+  <div class="entry"><div class="no">1</div><div class="t"><a href="#1-резюме-для-руководства">Резюме для руководства</a></div></div><div class="entry"><div class="no">2</div><div class="t"><a href="#2-текущая-архитектура-продукта">Текущая архитектура продукта</a></div></div><div class="entry"><div class="no">3</div><div class="t"><a href="#3-рынок-и-конкурентное-окружение">Рынок и конкурентное окружение</a></div></div><div class="entry"><div class="no">4</div><div class="t"><a href="#4-сравнение-saas-бизнес-моделей">Сравнение SaaS-бизнес-моделей</a></div></div><div class="entry"><div class="no">5</div><div class="t"><a href="#5-технические-требования-к-трансформации">Технические требования к трансформации</a></div></div><div class="entry"><div class="no">6</div><div class="t"><a href="#6-упаковка-продукта-и-ценообразование">Упаковка продукта и ценообразование</a></div></div><div class="entry"><div class="no">7</div><div class="t"><a href="#7-юнит-экономика-и-финансовые-сценарии">Юнит-экономика и финансовые сценарии</a></div></div><div class="entry"><div class="no">8</div><div class="t"><a href="#8-соответствие-рынку-product-market-fit">Соответствие рынку (Product-Market Fit)</a></div></div><div class="entry"><div class="no">9</div><div class="t"><a href="#9-риски-и-сценарии-провала">Риски и сценарии провала</a></div></div><div class="entry"><div class="no">10</div><div class="t"><a href="#10-альтернативные-стратегии-монетизации">Альтернативные стратегии монетизации</a></div></div><div class="entry"><div class="no">11</div><div class="t"><a href="#11-рекомендуемая-коммерческая-архитектура">Рекомендуемая коммерческая архитектура</a></div></div><div class="entry"><div class="no">12</div><div class="t"><a href="#12-дорожная-карта-внедрения-если-бы-было-принято-решение-о-коммерциализации">Дорожная карта внедрения (если бы было принято решение о коммерциализации)</a></div></div><div class="entry"><div class="no">13</div><div class="t"><a href="#13-итоговый-вердикт">Итоговый вердикт</a></div></div><div class="entry"><div class="no">14</div><div class="t"><a href="#14-прямые-ответы-на-итоговые-вопросы">Прямые ответы на итоговые вопросы</a></div></div><div class="entry app"><div class="no">A</div><div class="t"><a href="#приложение-a-индекс-доказательств-первичные-источники-в-репозитории">Приложение A — Индекс доказательств</a></div></div><div class="entry app"><div class="no">B</div><div class="t"><a href="#приложение-b-внешние-источники">Приложение B — Внешние источники</a></div></div>
+</div>
+<div class="main-content">
+<h2 id="1-резюме-для-руководства">1. Резюме для руководства</h2>
+<p>SuperAgents OS — необычный артефакт: <strong>одномэнный проект на ~200 тыс. строк TypeScript, «ИИ-операционная система»</strong>, работающий почти целиком во вкладке браузера — ядро с DI-контейнером, типизированная шина событий, 300+ сервисных контрактов, движок многораундовых дебатов, гибридная семантическая память, wiki на основе графа знаний, BYOK-шлюз к полтора десяткам LLM-провайдеров и сотни UI-панелей — всё в IndexedDB. Инженерная дисциплина реальна: 756 тестовых файлов (~81 тыс. строк тестов), хардненный Docker/nginx-деплой, двуязычный интерфейс (EN/RU), SSRF-защита, песочница на AST-интерпретаторе, гейты согласования (approval-гейты) и внутренний процесс аудита готовности (<code>docs/UNIFIED_PLAN.md</code>).</p>
+<p>Коммерческий вопрос распадается на три разных ответа.</p>
+<p><strong>Технически может ли это стать SaaS? Да — с двумя разными уровнями усилий.</strong> «Тонкое облако» (аккаунты + платная облачная синхронизация + командные функции поверх существующего self-hosted стека) достижимо за ~2–4 месяца работы одного человека, потому что сервер синхронизации на несколько «компаний» (<code>server/sync-server.mjs</code>, <code>server/company-store.mjs</code>) и система экспорта/импорта уже существуют. «Настоящее облако» (выполнение агентов на сервере, мультитенантные данные, хостинг LLM-доступа) требует переноса ядра из браузера (Dexie/IndexedDB, Web Workers, <code>import.meta.env</code>, localStorage-допущения) — выполнимо, поскольку ядро сознательно построено без UI за слоем контрактов, но это проект на несколько кварталов. <strong>[В]</strong></p>
+<p><strong>Коммерчески реалистичен ли широкий SaaS? Нет — в текущем виде.</strong> Пять жёстких препятствий: (1) нулевая рыночная тяга (1 звезда, 0 форков на момент исследования) означает отсутствие дистрибуции; (2) продукт — «ОС на 800 панелей» без единого клинча-сценария «за что платят»; (3) исполнение во вкладке браузера архитектурно противоречит ожиданиям всегда работающих облачных агентов; (4) лицензия MIT позволяет любому конкуренту с лучшей дистрибуцией бесплатно переупаковать всю систему; (5) отток (churn) в AI-подписках для prosumer-аудитории (8–15 %/мес по отрасли) сталкивается со стоимостью привлечения, нужной для масштаба. <strong>[В — для фактов, С — для вывода]</strong></p>
+<p><strong>Есть ли внутри жизнеспособный бизнес? Вероятно, небольшой.</strong> Сильнейшие кандидаты: (a) <strong>платное self-hosted-облако «Team Sync»</strong> — аккаунты, синхронизация между устройствами, плановые пробуждения и командные approvals поверх существующего sync-сервера, продаваемые в модели BYOK (ключи LLM — пользовательские) по ~$10–20/мес за человека и ~$25/место для команд; (b) <strong>отжатый продукт «Decision Arena»</strong> — движок дебатов (33 стратегии, 75 техник, рейтинг достоверности источников) для аналитиков и стратегических команд. Модель BYOK даёт расчётную валовую маржу 93–96 % против 10–42 %, если токены оплачивает вендор; при 1 000 BYOK-клиентов расчётный EBITDA-подобный профицит ~$20 тыс./мес при альтернативной стоимости времени основателя ~$5 тыс./мес — это бизнес «для жизни», а не венчурного масштаба. Самый сильный аргумент <strong>против</strong> коммерциализации: единственный мейнтейнер против нагрузки поддержки 15+ внешних LLM API и 200-тысячной кодовой базы — при одновременных продажах, поддержке и маркетинге.</p>
+<p><strong>Итог:</strong> SaaS <em>возможен</em>, но <strong>не</strong> лучшая первая стратегия монетизации. Самый дешёвый валидируемый путь — платный слой синхронизации/бэкапов/команды поверх существующего self-hosted-продукта, монетизирующий (сегодня несуществующую) аудиторию, которую сначала нужно вырастить узким продуктовым клином.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Вопрос</th>
+<th>Краткий ответ</th>
+<th>Уверенность</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Технически способен стать SaaS?</td>
+<td>Да — «тонкое облако» за месяцы, «настоящее» — за кварталы</td>
+<td>В</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Коммерчески реалистичен широкий SaaS?</td>
+<td>Нет — нет клина, дистрибуции, MIT-форкаемость, математика churn</td>
+<td>В/С</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Сильнейшая бизнес-модель?</td>
+<td>Платная self-hosted-редакция + BYOK-облако синхронизации (гибрид)</td>
+<td>С</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Минимальный жизнеспособный продукт?</td>
+<td>«Team Sync Cloud»: аккаунты + синхронизация + пробуждения + approvals</td>
+<td>В</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Усилие до первого платящего?</td>
+<td>≈2–4 мес. разработки + 1–3 мес. GTM (в одиночку)</td>
+<td>С</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SaaS — лучшая стратегия?</td>
+<td>Нет — sponsorware/self-hosted/консалтинг монетизируют быстрее</td>
+<td>С</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Сильнейший аргумент против?</td>
+<td>Один мейнтейнер, 200 тыс. строк, 15 LLM API, нулевая аудитория</td>
+<td>В</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-текущая-архитектура-продукта">2. Текущая архитектура продукта</h2>
+<h3 id="21-что-это-за-проект">2.1. Что это за проект</h3>
+<p>SuperAgents OS (v4.5.0, MIT) описывает себя как «браузерную систему когнитивной оркестрации — local-first, приватная, мультиагентная среда исполнения» (<code>README_EN.md</code>). Всё — маршрутизация, память, исполнение инструментов, оркестрация агентов — работает на клиенте в браузере через Web Workers и IndexedDB, на API-ключах пользователя (BYOK). История git содержит 2 126 коммитов (видимое окно 16.09.2026 → 25.11.2026; CHANGELOG фиксирует релизы как минимум с 27.05.2026), из которых 2 124 сделаны одним автором («evgeny»). На момент исследования у репозитория <strong>1 звезда и 0 форков</strong> — серьёзный инженерный артефакт без сообщества.</p>
+<h3 id="22-технологический-стек-проверено-в-packagejson">2.2. Технологический стек (проверено в <code>package.json</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Слой</th>
+<th>Технология</th>
+<th>Версия</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Язык</td>
+<td>TypeScript</td>
+<td>~6.0</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>React + react-router-dom</td>
+<td>19.2 / 7.15</td>
+</tr>
+<tr>
+<td>Сборка</td>
+<td>Vite (+ typecheck-гейт <code>tsc -b</code>)</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>Состояние</td>
+<td>Zustand (39 сторов) + типизированная EventBus</td>
+<td>4.5</td>
+</tr>
+<tr>
+<td>Персистентность</td>
+<td>Dexie (IndexedDB), версионируемая схема + migration guard</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td>Редакторы</td>
+<td>TipTap 3, Monaco 0.52</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Графы/флоу</td>
+<td>@xyflow/react (Builder), vis-network, собственный SVG</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Поиск</td>
+<td>Orama (BM25, в Web Worker) + Transformers.js-эмбеддинги (<code>all-MiniLM-L6-v2</code>, 384-dim)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Валидация</td>
+<td>Zod 4 (валидация полезной нагрузки событий через <code>onSafe&lt;K&gt;()</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Тесты</td>
+<td>Vitest + RTL (756 тестовых файлов), Playwright e2e (24 спеки), стабильный набор <code>test:stable</code> из 91 пути</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Сервер (опц.)</td>
+<td>Node 22 + <code>ws</code> — HTTP + WebSocket sync-сервер без фреймворков</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Развёртывание</td>
+<td>Docker (nginx-unprivileged, read-only rootfs, <code>cap_drop: ALL</code>, TLS-профиль)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Объём кода: <strong>201 334 строки TS/TSX</strong>, из них ~81 496 строк — тесты (40 %). Слой сервисов: 236 нетестовых сервисных файлов только в корне <code>src/kernel/services/</code>, плюс ~100 подкаталогов; собственные живые счётчики проекта (<code>AGENTS.md</code>, «запустить <code>node scripts/opencode/stats.mjs</code>») дают <strong>330 контрактов, 849 сервисов, 581 событие в реестре, 846 UI-панелей</strong>; 272 панели статически подключены к навигации (<code>README_EN.md</code>, таблицы генерируются из кода).</p>
+<h3 id="23-ядро-di-eventbus-reducer-жизненный-цикл">2.3. Ядро: DI, EventBus, reducer, жизненный цикл</h3>
+<p>Архитектура — дисциплинированный трёхслойный дизайн (<code>.superagents/ARCHITECTURE.md</code>):</p>
+<div class="mermaid">
+flowchart TB
+    UI["СЛОЙ UI — React-компоненты + 39 Zustand-сторов<br/>147 каталогов компонентов · ~272 подключённые панели (всего 846)"]
+    SVC["СЛОЙ СЕРВИСОВ — 849 сервисов в ~100 доменных подкаталогах<br/>debate-runtime · memory · wiki-brain · orchestrator · research<br/>key-management · rivals · ops · assistant"]
+    KER["СЛОЙ ЯДРА — без UI-импортов (dependency-cruiser enforced)<br/>SystemKernel (reducer) · Container (DI + граф зависимостей)<br/>EventBus (типизированная, Zod) · Bootstrap (пофазная) · LifecycleManager (LIFO)"]
+    INFRA["СЛОЙ ИНФРАСТРУКТУРЫ<br/>LLM-адаптеры (7) + 11 декораторов (retry · circuit breaker · cost manager...)<br/>Web Workers (memory · sandbox · plugin) · Dexie/IndexedDB · опциональный Node sync-сервер"]
+    UI -->|"события / вызовы сервисов"| SVC
+    SVC -->|"DI-инъекция"| KER
+    KER --> INFRA
+</div>
+<p>Проверенные детали, важные для SaaS-осуществимости:</p>
+<ul>
+<li><strong>Ядро по правилу не зависит от UI</strong> (<code>.superagents/ARCHITECTURE.md</code>: «no UI imports, no React/DOM»; принудительно — правила dependency-cruiser <code>.dependency-cruiser.cjs</code> и CI-гейт <code>madge</code> на циклические зависимости). Это важнейший факт для любого будущего серверного порта: бизнес-ядро <em>спроектировано</em> отделимым.</li>
+<li><strong><code>src/kernel/container.ts</code></strong> (265 строк): полноценный DI-контейнер — singleton/transient-фабрики, <code>override()</code> для подмены в тестах, запись рёбер зависимостей, TTL отказа фабрик (5 с), чтобы одна ошибка на старте не отравляла приложение.</li>
+<li><strong><code>src/kernel/kernel.ts</code></strong> (651 строка): <code>SystemKernel</code> на reducer-паттерне — все мутации через <code>reduce()</code>, кэширование замороженного состояния, <code>TransactionContext</code> с отложенной персистентностью/эмиссией, адаптивный <code>weight-optimizer</code> (EMA, α = 0.15), непрерывно перевзвешивающий маршрутизацию провайдеров в пяти SLA-режимах (<code>LOW_LATENCY</code>, <code>HIGH_QUALITY</code>, <code>BALANCED</code>, <code>ECONOMY</code>, <code>FREE_FIRST</code>).</li>
+<li><strong><code>src/kernel/event-bus.ts</code></strong>: типизированная EventBus с Zod-валидацией подписок и dead-letter-обработкой (<code>event-bus-deadletter.test.ts</code>).</li>
+<li><strong><code>src/kernel/bootstrap.ts</code></strong> (566 строк): пофазная загрузка (System → Kernel → Database → Topology → Services) с классификацией сервисов критичные/опциональные.</li>
+</ul>
+<h3 id="24-мультиагентная-инфраструктура">2.4. Мультиагентная инфраструктура</h3>
+<ul>
+<li><strong>Агенты и роли:</strong> полный CRUD-реестр агентов с персонами, промптами, температурой, выбором моделей, массовыми операциями, ревизиями конфигурации, версионированием, журналами, мониторингом здоровья, маркетплейсом и реестром ролей, который README описывает как «610+ ролей, 37 консилиумов» (<code>RolesPanel</code>). Шестнадцать готовых агентов ядра в <code>src/kernel/agents/</code> (Architect, Research, Risk, Patent, SRE, Hermes, …).</li>
+<li><strong>Ассистент:</strong> <code>src/kernel/services/assistant/assistant-service.ts</code> — по-настоящему интересный дизайн: ассистент — «обузданная рамка, а не личность»: промпт из четырёх слоёв знаний (документальный wiki, структурный из кода, эпизодическая память, операционное состояние), реестр действий, сервис диагностики и permission-гейт, где «чтение бесплатно, записи и исполнение спрашивают разрешения у человека».</li>
+<li><strong>Движок дебатов (флагман):</strong> 33 встроенные стратегии (round-robin, сократический метод, суд присяжных, дельфи, red teaming, premortem, MCDA…), 75 техник качества (P0/P1/P2 — steelman, shadow opponent, belief mining, adversarial source, executable evidence, Bayesian judges…), ансамбль из 25 агентов, графы аргументов, структурные метрики (глубина, ветвление, доля сирот), композиты качества (глубина/оригинальность/полезность), гейты повторов, тирингованная достоверность источников, живой веб-поиск с цитированием, replay с чекпойнтами. Всё — в генерируемых из кода таблицах <code>README_EN.md</code>.</li>
+<li><strong>Подсистема Rivals:</strong> девятнадцать поколений (<code>rivals2</code>…<code>rivals20</code>) симулированных «компаний» ИИ-работников — IDE, code-exec, поиск, писатель с гардрайлами, онтология, очередь работ — с Elo-рейтингом. Это экспериментальный симуляционный слой, не продуктовая фича.</li>
+<li><strong>Оркестрация:</strong> сервисы orchestrator/mission-run, autonomy runner с планированием пробуждений, conversation director, очередь запусков, blackboard, event sourcing с чекпойнтами (<code>event-sourcing/checkpoint-store</code>), форум/комнаты/групповой чат.</li>
+</ul>
+<h3 id="25-системы-знаний-и-памяти">2.5. Системы знаний и памяти</h3>
+<ul>
+<li><strong>Wiki-Brain</strong> (<code>src/kernel/services/wiki-brain/</code>, 24 файла): единицы знаний в Dexie с чанкером, извлечением триплетов (рёбра графа знаний), <strong>детекцией сообществ Лувена</strong> (<code>wiki-louvain.ts</code>), детектором противоречий, сервисом затухания, линтом/QC, инжестией из исследований, MCP-сервером и контекст-провайдером для ассистента.</li>
+<li><strong>Память</strong> (<code>src/kernel/services/memory/</code>, 28 файлов): архитектура в явном стиле когнитивной науки — эпизодическая, семантическая, процедурная, эмоциональная, социальная, пространственная и рабочая память, плюс «движок сна» (консолидация), планировщик чистки с гейтом качества, трекинг доступа, суммаризатор и визуализация «дворца памяти». Гибридный поиск: Orama BM25 в Web Worker + 384-мерные эмбеддинги Transformers.js с косинусной близостью и авто-режимом выбора под запрос.</li>
+<li><strong>Исследования</strong> (<code>src/kernel/services/research-adapters/source-adapters.ts</code>): реальные адаптеры источников — Wikipedia, arXiv, PubMed, PubMed Central, Semantic Scholar, OpenAlex (README заявляет 23+ API-источника), с тирингованным скорингом достоверности и правилом «никогда не выдумывать URL» в дебатах.</li>
+</ul>
+<h3 id="26-исполнение-инструменты-и-интеграции">2.6. Исполнение, инструменты и интеграции</h3>
+<ul>
+<li><strong>Пайплайн инструментов:</strong> permission-middleware + approval-сервис (HITL), tool-loop с детектором циклов и «ремонтом», tool-guard mentor, контроль экспозиции, импорт OpenAPI-инструментов, VLM-инструменты, code-runner-сайдкар и AST-песочница (интерпретатор meriyah в Web Worker — без <code>unsafe-eval</code> CSP, отключена по умолчанию в продакшене через <code>VITE_SANDBOX_ENABLED</code>).</li>
+<li><strong>Browser/computer use:</strong> sайдкар на Playwright (<code>server/browser-sidecar.mjs</code>) с привязкой к loopback, bearer-токеном и allowlist-доменами, плюс Anthropic computer-use — оба за явными kill-переключателями, по умолчанию <strong>выключены</strong> (<code>ADAPTERS_ALLOW_BROWSER_USE=0</code>).</li>
+<li><strong>Интеграции:</strong> n8n-сервис, Telegram-сервис, нотификационные вебхуки, A2A-клиент + федерация (экспериментально), MCP-панели, плагинная система host/loader/registry/marketplace с изоляцией в воркере, реестр манифестов skill-маркета.</li>
+<li><strong>Говернанс и наблюдаемость:</strong> veto gate (пользовательские фильтры вывода с защитой от ReDoS), говернанс (fail-closed), аудит-сервис, коллектор метрик, трейсинг с DecisionGraph, каузальный таймлайн, cost/budget-аналитика — целый навигационный раздел «Budget AI» с бюджетными алертами и учётом расходов компаний.</li>
+</ul>
+<h3 id="27-серверный-компонент-что-реально-существует">2.7. Серверный компонент — что реально существует</h3>
+<p>Это решающе важно для SaaS-осуществимости, поэтому — с точностью. <code>server/sync-server.mjs</code> (≈59 КБ) плюс <code>server/company-store.mjs</code> (≈45 КБ) реализуют:</p>
+<ul>
+<li>HTTP + WebSocket сервер (<code>ws</code>) без фреймворков; <strong>обязательный</strong> общий секрет (<code>SYNC_SECRET</code> или <code>SYNC_SECRET_FILE</code> для Docker-secrets), allowlist источников, per-IP рейт-лимиты (по умолчанию 30 запросов/мин) с явным контролем доверия <code>X-Forwarded-For</code>.</li>
+<li><strong>Многокомпанийную модель</strong>: компании, участники, per-company бюджеты, события расходов, issues, runs, approvals, журнал активности, агенты, плановые пробуждения — с персистентностью в <strong>JSON-файлы</strong>, атомарными записями через rename, ограничениями на объём записей и экспортом/импортом по компаниям.</li>
+<li>Аутентификацию компаний через хэшированные per-company секреты синхронизации (<code>verifyCompanySyncSecret</code>, <code>ws-auth-company.test.ts</code>, timing-safe сравнения) — то есть рабочий <em>паттерн</em> разделения тенантов существует, но идентичность — это bearer-секрет, а не аккаунты, и хранилище — плоские файлы, а не БД.</li>
+</ul>
+<p>В собственном плане проекта (<code>docs/UNIFIED_PLAN.md</code>, обновлён 17.11.2026) «серверный режим исполнения», «песочница плагинов» и «федерация» явно отнесены к <strong>P3: не начато</strong>.</p>
+<h3 id="28-состояние-безопасности">2.8. Состояние безопасности</h3>
+<p>Сильно для локального инструмента, недостаточно для мультитенантного SaaS: AES-GCM WebCrypto-хранилище ключей с fail-closed блокировкой (<code>src/kernel/security.ts</code>, <code>key-vault.ts</code>) — но API-ключи <strong>в открытом виде в IndexedDB по умолчанию</strong>, и README честно предупреждает («считайте это инструментом одного пользователя на одной машине… не используйте на общих машинах»). Docker-слой захарднен (unprivileged nginx, read-only rootfs, no-new-privileges, сброс capabilities, SSRF-защищённый fetch-прокси с fail-closed). Есть PII-редакция, оценка безопасности промптов, write-гарды сессий и межвкладочная блокировка. Нет системы аутентификации пользователей, нет per-tenant шифрования, нет compliance-истории для аудитов.</p>
+<h3 id="29-статус-реализации-реализовано-частично-запланировано">2.9. Статус реализации: реализовано / частично / запланировано</h3>
+<table>
+<thead>
+<tr>
+<th>Возможность</th>
+<th>Статус</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ядро, DI, EventBus, bootstrap, транзакции</td>
+<td><strong>Реализовано</strong></td>
+<td><code>src/kernel/{container,kernel,event-bus,bootstrap,runtime}.ts</code></td>
+</tr>
+<tr>
+<td>BYOK-шлюз к провайдерам (15+ имён, 11 декораторов, UCB1-маршрутизация)</td>
+<td><strong>Реализовано</strong></td>
+<td><code>src/llm/**</code>, <code>weight-optimizer.ts</code>, таблица провайдеров в <code>README_EN.md</code></td>
+</tr>
+<tr>
+<td>Чат со стримингом, split-view, режимы broadcast/race</td>
+<td><strong>Реализовано</strong></td>
+<td><code>ChatPanel</code>, <code>chat-executor</code></td>
+</tr>
+<tr>
+<td>Реестр агентов, 610+ ролей, журналы, здоровье, версии</td>
+<td><strong>Реализовано</strong></td>
+<td><code>RolesPanel</code>, <code>agent-*-service.ts</code></td>
+</tr>
+<tr>
+<td>Движок дебатов (33 стратегии, 75 техник, метрики, replay)</td>
+<td><strong>Реализовано</strong></td>
+<td><code>debate-runtime/**</code>, генерируемые таблицы стратегий</td>
+</tr>
+<tr>
+<td>Память (7 хранилищ, гибридный поиск, «движок сна»)</td>
+<td><strong>Реализовано</strong></td>
+<td><code>src/kernel/services/memory/</code></td>
+</tr>
+<tr>
+<td>Wiki-Brain (триплеты, Лувен, противоречия, затухание)</td>
+<td><strong>Реализовано</strong></td>
+<td><code>src/kernel/services/wiki-brain/</code></td>
+</tr>
+<tr>
+<td>Адаптеры исследований (Wikipedia/arXiv/PubMed/S2/OpenAlex…)</td>
+<td><strong>Реализовано</strong></td>
+<td><code>source-adapters.ts</code></td>
+</tr>
+<tr>
+<td>Визуальный Builder</td>
+<td><strong>Частично</strong> (нет drag-and-drop палитры и undo/redo)</td>
+<td>таблица фич в README</td>
+</tr>
+<tr>
+<td>Approval инструментов / permission-middleware / veto gate</td>
+<td><strong>Реализовано</strong></td>
+<td><code>tool-pipeline/</code>, <code>veto-gate-service.ts</code></td>
+</tr>
+<tr>
+<td>Код-песочница в браузере</td>
+<td><strong>Частично</strong> (AST-интерпретатор; исполнение по умолчанию выключено в проде)</td>
+<td><code>sandbox.worker.ts</code>, <code>.env.example</code></td>
+</tr>
+<tr>
+<td>Browser-use / computer-use</td>
+<td><strong>Частично</strong> (сайдкар есть, kill-переключатели выключены)</td>
+<td><code>browser-sidecar.mjs</code>, env-флаги</td>
+</tr>
+<tr>
+<td>Командный sync-сервер (компании, runs, approvals, wakeups)</td>
+<td><strong>Частично</strong> (JSON-хранилище, секрет-токены, один узел)</td>
+<td><code>server/sync-server.mjs</code></td>
+</tr>
+<tr>
+<td>Маркетплейс плагинов, skill-маркет</td>
+<td><strong>Частично</strong> (реестры/манифесты; «будущий мост материализует манифесты» — шапка <code>skill-market-service.ts</code>)</td>
+<td><code>plugins/</code>, <code>ops/</code></td>
+</tr>
+<tr>
+<td>Симуляция Rivals (rivals2–20), дворец памяти</td>
+<td><strong>Экспериментально</strong> (помечено «research-grade, not production surface» в <code>MemoryPalacePanel.tsx</code>)</td>
+<td><code>rivals*/</code></td>
+</tr>
+<tr>
+<td>Серверное исполнение агентов</td>
+<td><strong>Запланировано, не начато</strong></td>
+<td><code>docs/UNIFIED_PLAN.md</code>, P3</td>
+</tr>
+<tr>
+<td>Федерация (A2A), песочница плагинов</td>
+<td><strong>Запланировано / экспериментально</strong></td>
+<td><code>docs/UNIFIED_PLAN.md</code>, <code>interop/</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="210-честный-архитектурный-итог">2.10. Честный архитектурный итог</h3>
+<p>Кодовая база читается как систематическое исследование сильного инженера на тему «чем могла бы быть ИИ-ОС», построенное с редкой строгостью (тесты, аудиты, сессионная документация, генерируемая документация, обязанная совпадать с кодом). Её коммерческие слабости — зеркальное отражение инженерных амбиций: <strong>широта вместо клина</strong>, <strong>состояние в браузере</strong>, <strong>файлы вместо тенантности</strong> и <strong>один мейнтейнер</strong>. Ничего найденного в коде не противоречит маркетинговым заявлениям — но почти всё найденное указывает не на «готовность к SaaS», а на «выдающийся self-hosted инструмент для пауэр-юзеров».</p>
+<hr />
+<h2 id="3-рынок-и-конкурентное-окружение">3. Рынок и конкурентное окружение</h2>
+<h3 id="31-карта-категорий-и-место-superagents-os">3.1. Карта категорий и место SuperAgents OS</h3>
+<p>SuperAgents OS одновременно находится в пяти категориях. Это одновременно заявка на уникальность и центральная коммерческая проблема: в каждой отдельной категории есть финансируемые конкуренты с дистрибуцией, а у комбинации нет собственного доказанного рынка.</p>
+<div class="mermaid">
+flowchart LR
+    SA["SuperAgents OS<br/>local-first · BYOK ·<br/>self-hosted · EN/RU"]
+    SA --> A1["Платформы агентов / оркестрация<br/>LangChain · CrewAI · n8n · Dify · Sim"]
+    SA --> A2["ИИ-воркспейсы / «ИИ-ОС»<br/>Genspark · Manus · Flowith · Abacus"]
+    SA --> A3["Продукты deep research<br/>ChatGPT/Gemini DR · Perplexity · Elicit"]
+    SA --> A4["Память / знания<br/>Mem0 · Letta · Zep · Notion · Obsidian"]
+    SA --> A5["Операция агентов / observability<br/>LangSmith · AgentOps · Helicone"]
+</div>
+<h3 id="32-верифицированная-таблица-конкурентов-цены-проверены-в-декабре-2026">3.2. Верифицированная таблица конкурентов (цены проверены в декабре 2026)</h3>
+<table>
+<thead>
+<tr>
+<th>Продукт</th>
+<th>Что это</th>
+<th>Ценообразование (проверено)</th>
+<th>Развёртывание</th>
+<th>Примечание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.genspark.ai">Genspark</a></td>
+<td>«Всё-в-одном ИИ-воркспейс» (Super Agent)</td>
+<td>Бесплатный тариф; платные ~$20–$200</td>
+<td>Облако</td>
+<td><strong>Ближайший стратегический аналог.</strong> Оценка ~$2,6 млрд, заявленный ARR $200+ млн через ~11 месяцев после пивота (<a href="https://aimagazine.com/news/genspark-how-the-ai-workspace-hit-at-us-2-6bn">источник</a>)</td>
+</tr>
+<tr>
+<td><a href="https://manus.im/pricing">Manus</a></td>
+<td>Автономный агентный воркспейс</td>
+<td>Free 300 кредитов/день; Pro $20 (4k кредитов) → $200</td>
+<td>Облако</td>
+<td>Кредитная тарификация (<a href="https://www.cloudzero.com/blog/manus-ai-pricing">разбор</a>)</td>
+</tr>
+<tr>
+<td><a href="https://flowith.io/pricing">Flowith</a></td>
+<td>Агентный канвас</td>
+<td>Free; Pro $19.90; Ultimate $49.90</td>
+<td>Облако</td>
+<td><a href="https://www.eesel.ai/blog/flowith-pricing">Источник</a></td>
+</tr>
+<tr>
+<td><a href="https://abacus.ai/pricing">Abacus ChatLLM</a></td>
+<td>Мульти-модельный ассистент</td>
+<td>$10–20/польз./мес (кредиты)</td>
+<td>Облако</td>
+<td><a href="https://abacus.ai/help/chatllm-ai-super-assistant/faqs/billing">FAQ</a></td>
+</tr>
+<tr>
+<td><a href="https://langchain.com">LangChain / LangSmith</a></td>
+<td>OSS-фреймворк + платная observability</td>
+<td>LangSmith Plus <strong>$39/место/мес</strong> + $0.005/трейс</td>
+<td>OSS + облако</td>
+<td>Фреймворк MIT; монетизация через ops-слой (<a href="https://rewindex.com/company/langchain-langsmith/pricing">источник</a>)</td>
+</tr>
+<tr>
+<td><a href="https://crewai.com/pricing">CrewAI</a></td>
+<td>OSS-фреймворк мультиагентов</td>
+<td>Облако Basic free (50 запусков/мес); Enterprise custom (VPC); средний тариф убран</td>
+<td>OSS + облако</td>
+<td>Листинг Enterprise в AWS Marketplace за $99/мес</td>
+</tr>
+<tr>
+<td><a href="https://n8n.io/pricing">n8n</a></td>
+<td>Fair-code автоматизация + ИИ</td>
+<td>Self-host бесплатно; облако €24–800/мес; платная self-hosted Business-лицензия</td>
+<td>OSS + облако</td>
+<td>Устойчивая гибридная модель open/commercial</td>
+</tr>
+<tr>
+<td><a href="https://dify.ai/pricing">Dify</a></td>
+<td>Платформа LLM-приложений</td>
+<td>Облако free / $59 / $159; self-host free</td>
+<td>OSS (не-OSI) + облако</td>
+<td>Open-core с лицензионным трением</td>
+</tr>
+<tr>
+<td><a href="https://www.microsoft.com/en-us/copilot/pricing/copilot-studio">Copilot Studio</a></td>
+<td>Корпоративный сборщик агентов</td>
+<td><strong>$200 за пачку 25 000 кредитов/мес</strong> (≈$0.01/кредит PAYG)</td>
+<td>Облако (M365)</td>
+<td>Корпоративный класс, <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing">документация биллинга</a></td>
+</tr>
+<tr>
+<td><a href="https://relevanceai.com/docs/get-started/pricing">Relevance AI</a></td>
+<td>Платформа «армий агентов»</td>
+<td>Free; Pro $19–29; Team $234–349; <strong>поддерживается BYOK</strong></td>
+<td>Облако</td>
+<td>Разделение Actions + vendor credits (<a href="https://relevanceai.com/docs/admin/subscriptions/new-pricing">новые тарифы</a>)</td>
+</tr>
+<tr>
+<td><a href="https://dust.tt/home/pricing">Dust</a></td>
+<td>Корпоративные ассистенты</td>
+<td>Pro <strong>$24–30/место/мес</strong>; Max $120–150</td>
+<td>Облако (EU)</td>
+<td>Сильный референс командных агентов</td>
+</tr>
+<tr>
+<td><a href="https://chatgpt.com/pricing">Deep Research в ChatGPT</a></td>
+<td>Исследовательский агент</td>
+<td>В подписке: Go $8 / Plus $20 / Pro $100–500</td>
+<td>Облако</td>
+<td>Задаёт «почти бесплатное» ожидание от research</td>
+</tr>
+<tr>
+<td><a href="https://gemini.google/subscriptions">Gemini Deep Research</a></td>
+<td>Исследовательский агент</td>
+<td>В подписке: Plus $4.99 / Pro $19.99 / Ultra $99.99</td>
+<td>Облако</td>
+<td>Самый дешёвый DR в подписке</td>
+</tr>
+<tr>
+<td><a href="https://www.perplexity.ai/hub/pricing">Perplexity Pro</a></td>
+<td>Ответный движок + DR</td>
+<td>$20/мес; квота DR урезана 50→20/мес (февраль 2026)</td>
+<td>Облако</td>
+<td>Показывает маржинальное давление bundled-DR (<a href="https://www.activepieces.com/blog/perplexity-ai-pricing-2026-all-plans-compared">источник</a>)</td>
+</tr>
+<tr>
+<td><a href="https://elicit.com/pricing">Elicit</a></td>
+<td>Воркспейс литературных исследований</td>
+<td>Free; Pro <strong>$49/польз./мес</strong> (годовая); Scale $169–229</td>
+<td>Облако</td>
+<td>Доказывает премиальные цены в research-вертикалях</td>
+</tr>
+<tr>
+<td><a href="https://mem0.ai">Mem0</a></td>
+<td>Инфраструктура памяти</td>
+<td>OSS; облако free 1k извлечений (<strong>10k с BYOK</strong>); $19 → $249</td>
+<td>OSS + облако</td>
+<td>Подняли $24 млн; память как инфраструктура</td>
+</tr>
+<tr>
+<td><a href="https://letta.ai">Letta (MemGPT)</a></td>
+<td>OSS памяти агентов</td>
+<td>OSS + хостинг ~$20–200</td>
+<td>OSS + облако</td>
+<td><a href="https://plur.ai/blog/mem0-vs-letta-vs-zep">Сравнение</a></td>
+</tr>
+<tr>
+<td><a href="https://www.notion.com/pricing">Notion AI</a></td>
+<td>Командные знания + ИИ</td>
+<td>ИИ встроен в Plus $10/место и Business $20/место</td>
+<td>Облако</td>
+<td>Отдельную ИИ-надстройку закрыли — победил бандлинг</td>
+</tr>
+<tr>
+<td><a href="https://obsidian.md">Obsidian</a></td>
+<td>Local-first PKM</td>
+<td>Личное использование бесплатно; платные sync/publish</td>
+<td>Локальное приложение</td>
+<td>Доказательство, что local-first может содержать компанию (сервисы, не лицензии)</td>
+</tr>
+<tr>
+<td><a href="https://get.mem.ai/blog/mem-is-shutting-down">Mem.ai</a></td>
+<td>ИИ-first приложение знаний</td>
+<td>—</td>
+<td>Облако</td>
+<td><strong>Закрывается 15.01.2027</strong> — поучительная история для «ИИ-памяти как продукта»</td>
+</tr>
+<tr>
+<td><a href="https://rewind.ai/what-happened-to-rewind">Rewind/Limitless</a></td>
+<td>Приложение личной памяти</td>
+<td>—</td>
+<td>Десктоп → пендант</td>
+<td>Куплен Meta; приложение закрыто в декабре 2025</td>
+</tr>
+<tr>
+<td><a href="https://flowiseai.com/sunset">Flowise</a></td>
+<td>Визуальный сборщик агентов</td>
+<td>—</td>
+<td>OSS</td>
+<td>Куплен Workday; OSS архивирован/EOL 2026 — визуальные билдеры консолидировались</td>
+</tr>
+<tr>
+<td><a href="https://www.gumloop.com/pricing">Gumloop</a></td>
+<td>Агентная автоматизация</td>
+<td>Pro $37/мес; free-план убран; <strong>комиссия 16 % на BYOK</strong></td>
+<td>Облако</td>
+<td>BYOK всё равно монетизируется платформенной комиссией</td>
+</tr>
+<tr>
+<td><a href="https://www.wayfound.ai/pricing">Wayfound</a></td>
+<td>Управление агентами</td>
+<td>Сессии $0.10 → $0.05 по тарифам; <strong>$0 с BYOK (Enterprise)</strong></td>
+<td>Облако</td>
+<td>BYOK как корпоративный анлок</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-что-конкуренты-делают-лучше-хуже">3.3. Что конкуренты делают лучше / хуже</h3>
+<p><strong>Что финансируемые конкуренты делают лучше:</strong> дистрибуция и бренд (Genspark, Manus, ChatGPT); постоянная работа в облаке (агенты продолжают трудиться, когда пользователь закрыл браузер); командное администрирование, SSO, RBAC, аудит (Dust, Copilot Studio, Notion); корпоративный комплаенс; отточенный UX под одну задачу (Elicit для литературы, Consensus для статей); гравитация экосистемы (400+ интеграций n8n, MCP везде).</p>
+<p><strong>Что SuperAgents OS делает лучше (проверено в коде, редко или нигде больше):</strong>
+1. <strong>Структурированный движок многоленточных <em>дебатов</em></strong> — 33 стратегии, 75 техник качества, графы аргументов, тирингованная достоверность источников, гейты повторов, replay с чекпойнтами. Ни один мейнстримный SaaS не предлагает состязательное обсуждение как первоклассный workflow; ближайшие аналоги — исследовательские статьи (литература по multi-agent debate) и академические прототипы вроде STORM. Это самый защищаемый функциональный дифференциатор. <strong>[В]</strong>
+2. <strong>Радикальный BYOK + local-first</strong> — ключи и все данные остаются в IndexedDB; вендор не видит полезную нагрузку. Wayfound ($0 за сессии с BYOK), Relevance (BYOK) и Gumloop (16 % комиссии на BYOK) подтверждают спрос на эту модель, но никто из них не делает <em>весь воркспейс</em> local-first. <strong>[В]</strong>
+3. <strong>Единый мультипровайдерный шлюз</strong> с UCB1-бандитной маршрутизацией в пяти SLA-режимах и 11 декораторами (circuit breaker, priority queue, semantic router, cost manager…) — capability, которую большинство end-user продуктов полностью прячут. <strong>[В]</strong>
+4. <strong>Self-host в одну Docker-команду</strong> с захардненными дефолтами (unprivileged nginx, read-only rootfs). <strong>[В]</strong></p>
+<p><strong>Что уже коммодитизировано (нет дифференциации):</strong> мультипровайдерный чат; RAG по документам; визуальные билдеры workflow (категория в видимом упадке — Flowise EOL, хостинг Langflow закрыт, OpenAI Agent Builder закрыт в ноябре 2026); поддержка MCP-клиента; базовая память/RAG; «маркетплейсы агентов». <strong>[В]</strong></p>
+<h3 id="34-оценка-защищённости">3.4. Оценка защищённости</h3>
+<table>
+<thead>
+<tr>
+<th>Актив</th>
+<th>Защищённость</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Движок дебатов/делиберации</td>
+<td><strong>Средняя</strong></td>
+<td>Функционально редок; воспроизводим финансируемым конкурентом за 2–3 квартала сфокусированной работы, но ни один инкамбент сейчас не делает этого для конечных пользователей</td>
+</tr>
+<tr>
+<td>Local-first + BYOK-архитектура</td>
+<td><strong>Средняя</strong></td>
+<td>Архитектурная философия, не ров; Obsidian доказывает жизнеспособность модели коммерчески, но код копируется по MIT</td>
+</tr>
+<tr>
+<td>Граф знаний Wiki-Brain + 7-хранилищная память</td>
+<td><strong>Низкая–средняя</strong></td>
+<td>Впечатляющая широта; Mem0/Letta/Zep профессионализируют память-как-инфраструктуру; удержание — нерешённая проблема (Mem.ai умер)</td>
+</tr>
+<tr>
+<td>200 тыс. строк широты</td>
+<td><strong>Низкая</strong></td>
+<td>Широта — обязательство по поддержке, а не ров; конкуренты продают более узкие, но лучше поддерживаемые инструменты</td>
+</tr>
+<tr>
+<td>Лицензия MIT</td>
+<td><strong>Негативно</strong> для SaaS</td>
+<td>Любой вендор (включая лучше финансируемого) может легально переупаковать и продать всю систему; open-core потребовал бы релицензирования или CLA, что текущая лицензия делает невозможным для существующего кода</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Контекст размера рынка:</strong> аналитические прогнозы дают платформам ИИ-агентов $7,6 млрд (2025) с ростом к $50–180 млрд к 2030–2033 (Grand View Research, MarketsandMarkets — цифры спорные, но направление большое), при этом Gartner ожидает, что <strong>&gt;40 % agentic-AI-проектов будут отменены к концу 2027</strong> — большой, но коварный рынок, где ниши prosumer/self-host менее подвержены риску, чем корпоративные agentic-внедрения. Обе цитаты — в таблице выше.</p>
+<hr />
+<h2 id="4-сравнение-saas-бизнес-моделей">4. Сравнение SaaS-бизнес-моделей</h2>
+<p>Оценены девять кандидатов. Шкала: ●●● сильно, ●●○ умеренно, ●○○ слабо. «Время до выручки» — из расчёта одного инженера на полную ставку (профиль текущего мейнтейнера).</p>
+<table class="wide">
+<thead>
+<tr>
+<th>№</th>
+<th>Модель</th>
+<th>Целевой клиент и его боль</th>
+<th>Готовность платить</th>
+<th>Конкурентное преимущество</th>
+<th>Тех-работы</th>
+<th>Операционные расходы</th>
+<th>Потенциал выручки</th>
+<th>Главный риск</th>
+<th>Вердикт</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Персональная ИИ-ОС — индивидуальная подписка</strong></td>
+<td>Prosumer-пауэр-юзеры, желающие единый приватный локальный воркспейс</td>
+<td>Низкая–средняя ($8–20/мес; потолок $20 задан ChatGPT/Claude/Manus)</td>
+<td>Приватность + движок дебатов</td>
+<td>Только «тонкое облако»: аккаунты, синхронизация, биллинг (~2–3 мес.)</td>
+<td>Низкие (BYOK)</td>
+<td>Реалистично $5–40 тыс. ARR</td>
+<td>Churn 5–10 %/мес у консюмеров; усталость от фич; UX на 800 панелей подавляет людей</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Мультиагентный воркспейс — командная подписка</strong></td>
+<td>Малые команды (3–15), ведущие общих агентов/дебаты с approvals</td>
+<td>Средняя ($20–30/место; Dust $24, Claude Team $25 — якоря)</td>
+<td>Говернанс/approval-флоу уже есть серверно</td>
+<td>Аутентификация + изоляция воркспейсов + биллинг (~3–5 мес.)</td>
+<td>Низкие–средние (BYOK)</td>
+<td>$50–300 тыс. ARR правдоподобно при 1–2 % достижимых команд</td>
+<td>Командам нужны надёжность и SLA поддержки, которые соло-мейнтейнер дать не может</td>
+<td>●●●</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Платформа ИИ-исследований</strong></td>
+<td>Аналитики/исследователи, производящие цитированные синтез-отчёты</td>
+<td>Средняя–высокая (Elicit $49/польз. доказывает вертикальные цены)</td>
+<td>Движок дебатов + 23 источника + тиринг достоверности</td>
+<td>Хостинг research-запусков = серверные агенты (2–3 квартала!) + метрики</td>
+<td><strong>Высокие</strong>, если токены оплачивает вендор; средние с BYOK</td>
+<td>$100 тыс.–1 млн ARR при попадании в нишу аналитиков</td>
+<td>COGS: одна глубокая дебат-сессия сжигает 5–15 млн токенов; Perplexity урезала квоты именно поэтому</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Платформа разработки агентов</strong></td>
+<td>Разработчики, собирающие/настраивающие агентные системы</td>
+<td>Средняя (девы платят за инструменты: LangSmith $39/место)</td>
+<td>330 контрактов, DI-ядро, трейсинг, эвалюации уже есть</td>
+<td>Продуктизация dev-UX из 846 панелей (2+ квартала)</td>
+<td>Средние</td>
+<td>$50–200 тыс. ARR ниша</td>
+<td>Конкуренция с гравитацией LangChain/OpenAI SDK; девы предпочитают код-фёрст (визуальные билдеры умирают)</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>SaaS управления знаниями</strong></td>
+<td>Знания организации + память, переживающая текучку</td>
+<td>Средняя ($10–20/место; якорь Notion)</td>
+<td>Граф Wiki-Brain + 7-хранилищная память + local-first</td>
+<td>Настоящий мультитенантный слой данных (кварталы)</td>
+<td>Средние</td>
+<td>$50–150 тыс. ARR</td>
+<td>Кладбищенская категория: Mem.ai закрывается, Rewind поглощён; удержание не решено</td>
+<td>●○○</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Коммерческая self-hosted-редакция</strong></td>
+<td>Организации с ограничениями приватности (оборонка, медицина, финансы, агентства)</td>
+<td><strong>Высокая</strong> (контракты поддержки $5–50 тыс./год)</td>
+<td>Хардненный Docker, local-first, per-company sync-сервер существует</td>
+<td>Упаковка, лицензирование, документация, поддержка (1–2 квартала)</td>
+<td>Низкие (инфраструктура клиента)</td>
+<td>$50–300 тыс. ARR на горстке организаций</td>
+<td>Ноль корпоративных референсов сегодня; циклу продаж нужна компания, а не человек</td>
+<td>●●●</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Гибрид SaaS + десктоп</strong></td>
+<td>Пользователи, которым нужен локальный функционал + облачное удобство</td>
+<td>Средняя</td>
+<td>Локальные вычисления переносят LLM-стоимость на BYOK пользователя</td>
+<td>Оболочка Electron/Tauri + сервис синхронизации (2–3 квартала)</td>
+<td>Средние</td>
+<td>$30–150 тыс. ARR</td>
+<td>Поддержка десктопа на разных ОС; ниша</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Open-core (бесплатное ядро, платный продвинутый)</strong></td>
+<td>Те же пользователи, что в 1–2</td>
+<td>Средняя</td>
+<td>Сегодня нет ничего — MIT блокирует классический open-core (нет CLA, всё уже бесплатно)</td>
+<td>Релицензирование новых модулей (например, командный сервер как «Enterprise Edition»)</td>
+<td>Низкие</td>
+<td>$20–100 тыс. ARR</td>
+<td>Сообщество — 1 звезда; open-core требует сначала сообщества; существующий MIT-код бесплатен навсегда</td>
+<td>●○○</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>API / инфраструктурная модель</strong></td>
+<td>Девы, которым нужны API дебатов/памяти/графа</td>
+<td>Средняя (usage-тарифы вроде Wayfound $0.10/сессия)</td>
+<td>Debate-as-a-service действительно ново</td>
+<td>Headless-ядро + API-шлюз + метрики (2–3 квартала)</td>
+<td>Средние–высокие</td>
+<td>$20–100 тыс. ARR</td>
+<td>Публичный API с SLA на соло-разработчике; спрос неясен до появления клиентов</td>
+<td>●○○</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-как-читать-сравнение">4.1. Как читать сравнение</h3>
+<ol>
+<li><strong>Модели 2 (командный воркспейс) и 6 (self-hosted-редакция) — единственные с согласованной экономикой</strong> — обе монетизируют <em>надёжность софта</em>, а не <em>прогон токенов</em>, обе работают на BYOK (93–96 % расчётной валовой маржи против 10–42 % hosted — раздел 7) и обе эксплуатируют уже существующие активы (per-company sync-сервер, approval-флоу, Docker-упаковка). <strong>[С]</strong></li>
+<li><strong>Модель 3 (research-платформа) имеет самый высокий потолок и худшую структуру затрат.</strong> Одна дебат-сессия 25 агентов с живым веб-поиском на 10 раундов — это нагрузка в 5–15 млн токенов; по ценам GPT-класса это $15–75 COGS за сессию — ровно поэтому Perplexity урезала квоты Deep Research, а OpenAI прячет его за тарифами $200+/мес. Без BYOK или агрессивной маршрутизации моделей (которая, к чести системы, уже есть: UCB1 + cost-optimizer + режим FREE_FIRST) эта модель теряет деньги на каждом тяжёлом пользователе. <strong>[В — механизм, С — числа]</strong></li>
+<li><strong>Модель 8 (open-core) структурно недоступна</strong> в классической форме: репозиторий MIT без CLA, значит «открытое ядро» уже на 100 % открыто. Единственный вариант — <em>будущие</em> модули под другой лицензией, что фрагментирует кодовую базу и провоцирует недовольство сообщества. <strong>[В]</strong></li>
+<li><strong>Каждой модели не хватает одних и тех же примитивов</strong> (идентичность, тенантность, биллинг, метрики — раздел 5). Выбор модели меняет лишь <em>сколько</em> ядра придётся переносить на сервер: от «почти ничего» (модель 6) до «всё» (модели 3, 9).</li>
+</ol>
+<hr />
+<h2 id="5-технические-требования-к-трансформации">5. Технические требования к трансформации</h2>
+<h3 id="51-фундаментальный-архитектурный-вопрос">5.1. Фундаментальный архитектурный вопрос</h3>
+<p>Браузерная среда исполнения и SaaS подчиняются противоположной физике. Сегодня в SuperAgents OS:</p>
+<ul>
+<li><strong>Состояние живёт в IndexedDB пользователя</strong> (Dexie, версионируемая схема в <code>src/kernel/services/dexie/schema-versions.ts</code>). Серверной копии нет, кроме опционального JSON-хранилища синхронизации.</li>
+<li><strong>Агенты живут во вкладке.</strong> Закройте браузер — и идущий дебат или mission-run остановится. У sync-сервера есть heartbeat-цикл и очередь пробуждений — но он планирует <em>будущие</em> пробуждения клиента и не исполняет агентов сам (<code>server/heartbeat-loop.mjs</code>, wakeups в <code>company-store.mjs</code>).</li>
+<li><strong>Идентичность — это общий секрет</strong> (<code>SYNC_SECRET</code>) или per-company секрет синхронизации — не аккаунты, сессии, SSO или per-user RBAC.</li>
+<li><strong>Биллинга и метрик на сервере не существует</strong> (клиентский учёт затрат в декораторе <code>cost-manager</code> и панелях бюджета есть, но он рекомендательный, а не тарифицируемая телеметрия).</li>
+</ul>
+<p>Поэтому трансформация — это <strong>два уровня</strong>, а не один:</p>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Что это</th>
+<th>Усилие (соло-сеньор)</th>
+<th>Что открывает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Тонкое облако</strong></td>
+<td>Браузерный рантайм остаётся как есть. Добавляются: аккаунты, настоящая БД за существующим sync-сервером, биллинг и изоляция per-company поверх существующих JSON-паттернов</td>
+<td><strong>~2–4 месяца</strong></td>
+<td>Модели 1, 2, 6, 8 (синхронизация, команды, self-hosted-редакции)</td>
+</tr>
+<tr>
+<td><strong>B. Headless-ядро</strong></td>
+<td>Перенос ядра (сервисы, EventBus, оркестраторы) в Node, чтобы агенты исполнялись на сервере</td>
+<td><strong>минимум 2–3 квартала</strong></td>
+<td>Модели 3, 7, 9 (хостинг research, API, настоящий SaaS)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-уровень-a-подробно-инкрементально-и-в-основном-уже-подготовлено">5.2. Уровень A подробно — инкрементально, и в основном уже подготовлено</h3>
+<div class="mermaid">
+flowchart TB
+    subgraph CLIENT["Браузер (без изменений)"]
+        UI["React UI + ядро + Dexie<br/>(все данные локально, ключи BYOK)"]
+    end
+    subgraph CLOUD["Тонкое облако (новое, маленькое)"]
+        AUTH["Аккаунты / сессии<br/>(email+пароль или OIDC; magic-link как MVP)"]
+        API["API-шлюз поверх существующего sync-server<br/>(HTTP + WS уже есть)"]
+        DB[("SQLite → позже PostgreSQL<br/>companies · members · runs ·<br/>approvals · wakeups · billing_events")]
+        BILL["Биллинг: Stripe/Paddle<br/>+ вебхуки → энтитлменты"]
+        OBJ[("Объектное хранилище<br/>бандлы экспорта/импорта компаний,<br/>ночные шифрованные бэкапы")]
+        SCHED["Планировщик: очередь пробуждений<br/>(heartbeat-loop.mjs уже существует)"]
+    end
+    subgraph EXT["Внешнее"]
+        LLM["LLM-провайдеры<br/>(ключи пользователя — BYOK, напрямую из браузера<br/>через существующие CORS-прокси)"]
+        PAY["Платёжный провайдер"]
+    end
+    UI -->|"HTTPS/WSS аутентификация + синхронизация"| AUTH
+    AUTH --> API
+    API --> DB
+    API --> OBJ
+    API --> SCHED
+    BILL <-->|"проверка энтитлментов"| API
+    PAY --> BILL
+    UI -->|"BYOK-вызовы, по возможности не через вендора"| LLM
+</div>
+<p>Что уровень A должен построить, файл к файлу, поверх уже существующего:</p>
+<table>
+<thead>
+<tr>
+<th>Требование</th>
+<th>Есть сегодня</th>
+<th>Разрыв</th>
+<th>Сложность</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Аутентификация пользователей</strong></td>
+<td>Per-company bearer-секрет, timing-safe сравнение в <code>ws-auth.mjs</code></td>
+<td>Настоящий IdP: сессии, сброс пароля, подтверждение email, позже SAML/OIDC для команд. Самописная аутентификация — обязательство; управляемый IdP или проверенная библиотека (сессии в стиле Lucia, или Auth0/Clerk на бесплатных ранних тарифах $0–55/мес)</td>
+<td>Средняя</td>
+</tr>
+<tr>
+<td><strong>Мультитенантность и изоляция воркспейсов</strong></td>
+<td>Модель компаний с участниками, экспорт/импорт (<code>company-store.mjs</code>); per-company скоупинг WS (<code>ws-auth-company.test.ts</code>)</td>
+<td>Перенос JSON-файлов → SQL с внешним ключом <code>company_id</code> в каждой таблице; тесты на уровне строк; per-tenant бэкап/восстановление</td>
+<td>Средняя — <strong>модель данных уже company-ориентированная, так что это миграция, а не редизайн</strong></td>
+</tr>
+<tr>
+<td><strong>База данных</strong></td>
+<td>JSON-файлы, атомарные записи, лимиты, очередь записи</td>
+<td>SQLite (один VPS, ноль ops, бэкапы Litestream) — правильный первый шаг; PostgreSQL только когда потребуют конкурентные писатели/HA (~10 тыс. тенантов+). Это осознанное решение «не дефолтить в Postgres/K8s»</td>
+<td>Низкая–средняя</td>
+</tr>
+<tr>
+<td><strong>Биллинг и подписки</strong></td>
+<td><em>Отслеживание</em> бюджетов компаний (клиентское, рекомендательное)</td>
+<td>Stripe (2,9 % + $0.30) или Paddle MoR (~5 %, сам ведёт EU VAT — важно для RU/EN-продукта, продающего в ЕС); флаги энтитлментов, проверяемые middleware sync-сервера; dunning, инвойсы</td>
+<td>Средняя</td>
+</tr>
+<tr>
+<td><strong>Метрики использования</strong></td>
+<td>Клиентский декоратор <code>cost-manager</code>, коллектор метрик, история запусков</td>
+<td>Серверные метрики: объём синхронизации, плановые пробуждения, командные места, <em>хостируемые</em> LLM-токены, если когда-нибудь будут. Таблица тарифицируемых событий + агрегация</td>
+<td>Средняя</td>
+</tr>
+<tr>
+<td><strong>Фоновые задачи</strong></td>
+<td><code>heartbeat-loop.mjs</code>, очередь пробуждений, autocycle guard</td>
+<td>Раннер задач (тот же Node-процесс; очередь-библиотека только на масштабе) — пробуждения уже дедуплицируются и истекают</td>
+<td>Низкая</td>
+</tr>
+<tr>
+<td><strong>Защита для мультитенантности</strong></td>
+<td>SSRF-гарды, рейт-лимиты, allowlist источников, fail-closed fetch-прокси</td>
+<td>Шифрование в покое per-tenant (KMS или SQLCipher), удержание аудит-логов, GDPR export/delete, логирование в духе SOC2; модель угроз меняется с «данные пользователя» на «хранитель N тенантов» — при любом проксировании LLM-вызовов ключи должны переехать в серверный vault</td>
+<td>Высокая</td>
+</tr>
+<tr>
+<td><strong>Бэкапы/DR</strong></td>
+<td>Экспорт/импорт per-company уже есть (хорошо!)</td>
+<td>Автоматические снапшоты + протестированное восстановление + заявленные RPO/RTO</td>
+<td>Низкая–средняя</td>
+</tr>
+<tr>
+<td><strong>Инструменты поддержки</strong></td>
+<td>Admin-сервис, аудит-сервис, просмотр трейсов</td>
+<td>Импersonация (с согласия), дашборд здоровья тенантов</td>
+<td>Средняя</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Замечание об экономике LLM:</strong> уровень A может сохранить путь BYOK-вызовов <em>напрямую из браузера к провайдеру</em> через собственный CORS-проксей пользователя — тогда серверы вендора никогда не касаются ни ключей пользователя, ни контента, что одновременно аргумент приватности и щит для COGS. <strong>[В]</strong></p>
+<h3 id="53-уровень-b-сколько-на-самом-деле-стоит-настоящий-облачный-порт">5.3. Уровень B — сколько на самом деле стоит «настоящий» облачный порт</h3>
+<p>Ядро проектировалось именно под такое разделение (контракты + DI + правило «без React», принудительное dependency-cruiser) — это второй по важности коммерческий актив кодовой базы после движка дебатов. Но порт всё равно проект:</p>
+<ol>
+<li><strong>Абстракция хранения:</strong> Dexie работает только с IndexedDB. DAL (<code>src/kernel/dal/*-repository.ts</code>, ~30 репозиториев) — чистый шов; реализуйте репозитории поверх SQL, но каждый сервис, трогающий <code>localStorage</code>/<code>sessionStorage</code> (<code>secret-storage.ts</code>, темы, фичефлаги), потребует серверного эквивалента.</li>
+<li><strong>Web Workers → worker_threads/child processes:</strong> <code>memory.worker.ts</code> (BM25 + эмбеддинги), <code>sandbox.worker.ts</code>, <code>plugin.worker.ts</code>. Эмбеддинги через Transformers.js заточены под браузер; серверный инференс — ONNX Node или embedding API.</li>
+<li><strong>Браузерные API:</strong> <code>import.meta.env</code> (Vite) повсюду, гарды <code>window</code>, обработчики <code>beforeunload</code> в reducer ядра — механически, но повсеместно.</li>
+<li><strong>История с песочницей меняется:</strong> AST-интерпретатор — <em>браузерная</em> мера безопасности. Серверному исполнению кода нужна изоляция уровня ОС (контейнеры/gVisor) — принципиально другие инвестиции в безопасность.</li>
+<li><strong>Конкурентность и состояние:</strong> reducer-ядро предполагает стейт-машину одного пользователя. Мультитенантное исполнение требует инстансов ядра на сессию (DI-контейнер поддерживает transient-регистрацию — <code>registerTransient</code> в <code>container.ts</code> — что помогает) плюс ресурсные квоты на тенанта.</li>
+</ol>
+<p><strong>Честный вердикт по исходному вопросу — «инкрементально или большая реструктуризация»:</strong> уровень A действительно инкрементален (sync-сервер, модель компаний, Docker и экспорт/импорт существуют). Уровень B — <strong>большая реструктуризация</strong> — осуществимая благодаря слою контрактов, но это разница между «обернуть существующее» и «переплатформить рантайм». Любой, кто говорит про SaaS-готовность «за пару недель», посмотрел только на UI. <strong>[В]</strong></p>
+<h3 id="54-облако-против-локального-исполнения-таблица-решений">5.4. Облако против локального исполнения — таблица решений</h3>
+<table>
+<thead>
+<tr>
+<th>Возможность</th>
+<th>Браузер (сегодня)</th>
+<th>Тонкое облако (уровень A)</th>
+<th>Headless (уровень B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Владение/переносимость данных</td>
+<td><strong>Лучше всего</strong> (всё локально, экспорт есть)</td>
+<td>Хорошо (синк + экспорт)</td>
+<td>Хорошо (но у вендора)</td>
+</tr>
+<tr>
+<td>Агенты работают 24/7</td>
+<td>Нет (вкладка закрыта = остановка)</td>
+<td>Нет (пробуждения поднимают клиент)</td>
+<td><strong>Да</strong></td>
+</tr>
+<tr>
+<td>LLM-стоимость оплачивает</td>
+<td>Пользователь (BYOK)</td>
+<td>Пользователь (BYOK)</td>
+<td>Вендор или пользователь</td>
+</tr>
+<tr>
+<td>Инфра-затраты вендора на клиента</td>
+<td>~$0</td>
+<td>~$0.10–0.50/мес</td>
+<td>$1–20+/мес в зависимости от использования</td>
+</tr>
+<tr>
+<td>История доверия/комплаенса</td>
+<td>Отличная</td>
+<td>Хорошая</td>
+<td>Требует работы в духе SOC2</td>
+</tr>
+<tr>
+<td>Остающееся усилие сборки</td>
+<td>0</td>
+<td>2–4 месяца</td>
+<td>2–3 квартала</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-упаковка-продукта-и-ценообразование">6. Упаковка продукта и ценообразование</h2>
+<h3 id="61-структура-редакций">6.1. Структура редакций</h3>
+<p>Ширина в 846 панелей — обязательство для упаковки: ни один покупатель не хочет видеть «ОС», когда ему нужно выполнить одну работу. Рекомендуемая структура сужает поверхность на редакцию и оставляет локальное ядро бесплатным (это согласуется с MIT-лицензией, которая и так делает платность <em>кода</em> невозможной — продаваемы только сервисы, облако и поддержка).</p>
+<table>
+<thead>
+<tr>
+<th>Редакция</th>
+<th>Цена</th>
+<th>Для кого</th>
+<th>Что входит (из существующего кода)</th>
+<th>Что не входит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Community (self-hosted)</strong></td>
+<td>Бесплатно, MIT, навсегда</td>
+<td>Разработчики, энтузиасты, self-hostеры</td>
+<td>Всё, что есть сегодня: полный UI, BYOK-шлюз, дебаты, память, wiki, исследования, Docker</td>
+<td>Без sync-сервиса, аккаунтов и поддержки</td>
+</tr>
+<tr>
+<td><strong>Personal Cloud</strong></td>
+<td><strong>$12–15/мес</strong> (якорь: потолок $20, заданный ChatGPT/Claude/Manus Pro; Gumloop $37 показывает, что за автоматизацию платят больше)</td>
+<td>Пауэр-юзеры, желающие воркспейс на всех устройствах</td>
+<td>Кросс-девайсная синхронизация сессий/wiki/памяти/ролей; шифрованный облачный бэкап (экспорт/импорт уже существует); плановые пробуждения; email-уведомления</td>
+<td>Командные функции; хостируемые LLM</td>
+</tr>
+<tr>
+<td><strong>Team Cloud</strong></td>
+<td><strong>$25/место/мес</strong> (якоря Dust $24–30, Claude Team $25, Notion Business $20)</td>
+<td>Команды 3–15 человек для исследований/решений</td>
+<td>Общий wiki-brain и библиотека ролей; командные дебат-сессии; очередь approvals (серверные approvals уже существуют); RBAC участников (модель members существует); центральные бюджетные алерты</td>
+<td>SSO; аудит-экспорты; хостируемое исполнение</td>
+</tr>
+<tr>
+<td><strong>Enterprise / Self-Hosted</strong></td>
+<td>От <strong>$5–10 тыс./год</strong> лицензия + поддержка</td>
+<td>Организации с ограничениями приватности (агентства, консалтинг, регулируемые отрасли)</td>
+<td>Docker-стек + sync-сервер на их инфраструктуре; коммерческая лицензия на <em>будущие</em> закрытые модули (телеметрия, LDAP/SSO-адаптер, админ-консоль); SLA поддержки; внедрение</td>
+<td>Любой хостинг у вендора</td>
+</tr>
+<tr>
+<td><strong>«Decision Arena» (возможный будущий клин)</strong></td>
+<td>$49–99/польз./мес (цена Elicit $49 валидирует research-вертикали)</td>
+<td>Аналитики, стратегические консультанты</td>
+<td>Только движок дебатов + адаптеры исследований + синтез + отчёты — сфокусированный продукт на 10 панелей, отжатый из ОС</td>
+<td>Всё остальное</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-что-должно-остаться-бесплатным-и-почему">6.2. Что должно остаться бесплатным (и почему)</h3>
+<ul>
+<li>Локальный рантайм, все BYOK-провайдеры, ядро движка дебатов, Docker-деплой. MIT делает вопрос юридически решённым; коммерчески бесплатное локальное использование — это <em>воронка привлечения</em> для облачной синхронизации (модель Obsidian: приложение бесплатно, синхронизация платна и содержит компанию) и база доверия для контрактов enterprise-поддержки.</li>
+<li>Осознанно <strong>не</strong> прячется за paywall: доброжелательность сообщества — единственный маркетинговый канал при бюджете $0. В момент деградации бесплатного тарифа проект начинает конкурировать с финансируемыми альтернативами на их условиях.</li>
+</ul>
+<h3 id="63-модульная-структура-против-монолитной-подписки">6.3. Модульная структура против монолитной подписки</h3>
+<p>Модульная структура (надстройка синхронизации, надстройка дебатов, надстройка исследований) соответствует архитектуре (сервисы уже отделимы), но фрагментирует биллинг и поддержку для соло-оператора. Рекомендация: <strong>всего два SKU</strong> (Personal Cloud, Team Cloud) + enterprise-контракты, пока выручка не оправдывает накладные расходы продукт-менеджмента. «ОС как одна подписка» продаётся хуже, чем «ваши агенты/wiki везде + командные approvals», потому что первое требует понимания 846 панелей, а второе — одного предложения. <strong>[С]</strong></p>
+<hr />
+<h2 id="7-юнит-экономика-и-финансовые-сценарии">7. Юнит-экономика и финансовые сценарии</h2>
+<blockquote>
+<p><strong>Все цифры этого раздела — выход явной модели допущений (<code>scripts/unit_economics.py</code>), а не прогнозы.</strong> Это арифметика мысленного эксперимента, призванная показать <em>структурную</em> экономику (какие статьи затрат доминируют на каком масштабе), а не обещания выручки. Любое сходство с гарантированным доходом прямо опровергается.</p>
+</blockquote>
+<h3 id="71-допущения-все-заявлены-все-корректируемы">7.1. Допущения (все заявлены, все корректируемы)</h3>
+<table>
+<thead>
+<tr>
+<th>Допущение</th>
+<th>Значение</th>
+<th>Обоснование</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Цены</td>
+<td>Personal $15/мес; Team $25/место/мес × в среднем 3 места</td>
+<td>Якоря раздела 6 (потолок $20 у ChatGPT; Dust/Claude Team $25)</td>
+</tr>
+<tr>
+<td>Микс клиентов</td>
+<td>100 клиентов: 90 % физлиц / 10 % команд · 1 000: 80/20 · 10 000: 70/30</td>
+<td>Микс prosumer→команды смещается медленно без enterprise-продаж</td>
+</tr>
+<tr>
+<td>Платёжная обработка</td>
+<td>Stripe 2,9 % + $0.30/транзакция</td>
+<td>Опубликованный стандартный тариф для международных карт</td>
+</tr>
+<tr>
+<td>LLM COGS при BYOK</td>
+<td>$0.05/польз./мес (только управляющий трафик)</td>
+<td>LLM-вызовы идут напрямую из браузера на ключах пользователя</td>
+</tr>
+<tr>
+<td>Хостируемые LLM COGS</td>
+<td>$6 лёгкий / $35 тяжёлый пользователь; 60/40 среди физлиц</td>
+<td>Смоделировано: дебат 25 агентов на 10 раундов — нагрузка 5–15 млн токенов</td>
+</tr>
+<tr>
+<td>Инфраструктура</td>
+<td>$46/мес (100) · $246/мес (1 тыс.) · $1 241/мес (10 тыс.)</td>
+<td>Тонкое облако: VPS + SQLite + объектное хранилище + бэкапы + мониторинг + email</td>
+</tr>
+<tr>
+<td>Поддержка</td>
+<td>15 ч/мес (100) · 60 ч + подмощник (1 тыс.) · 120 ч + ~1.5 FTE (10 тыс.), ставка $35/ч</td>
+<td>Включая время основателя — соло-реальность</td>
+</tr>
+<tr>
+<td>Сопровождение</td>
+<td>40–100 ч/мес фиксов API-churn по 15+ LLM-провайдерам</td>
+<td>Собственный CHANGELOG репозитория — постоянная лента поломок провайдеров</td>
+</tr>
+<tr>
+<td>Отток (churn)</td>
+<td>11 %/мес физлица (отраслевой диапазон 5–10 % консюмер, медиана SaaS 5.6 %), 3 %/мес команды</td>
+<td>Бенчмарки ChartMogul; консюмерский ИИ — на агрессивном конце</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-смоделированные-сценарии-вычислено-не-прикинуто">7.2. Смоделированные сценарии (вычислено, не прикинуто)</h3>
+<p><strong>Матрица сценариев — месячные суммы в $:</strong></p>
+<table class="wide">
+<thead>
+<tr>
+<th>Клиентов</th>
+<th>Режим</th>
+<th>MRR</th>
+<th>ARR</th>
+<th>ARPU</th>
+<th>LLM COGS</th>
+<th>Инфра</th>
+<th>Комиссии</th>
+<th>Поддержка</th>
+<th>Сопровождение</th>
+<th><strong>Валовая маржа</strong></th>
+<th>EBITDA-подобно*</th>
+<th>LTV/клиент</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>BYOK</td>
+<td>2 100</td>
+<td>25 200</td>
+<td>21</td>
+<td>6</td>
+<td>46</td>
+<td>91</td>
+<td>525</td>
+<td>1 400</td>
+<td><strong>93.2 %</strong></td>
+<td><strong>+32</strong></td>
+<td>206</td>
+</tr>
+<tr>
+<td>100</td>
+<td>Хостируемые</td>
+<td>2 100</td>
+<td>25 200</td>
+<td>21</td>
+<td>1 764</td>
+<td>46</td>
+<td>91</td>
+<td>525</td>
+<td>1 400</td>
+<td><strong>9.5 %</strong></td>
+<td><strong>−1 726</strong></td>
+<td>206</td>
+</tr>
+<tr>
+<td>1 000</td>
+<td>BYOK</td>
+<td>27 000</td>
+<td>324 000</td>
+<td>27</td>
+<td>70</td>
+<td>246</td>
+<td>1 083</td>
+<td>3 600</td>
+<td>2 100</td>
+<td><strong>94.8 %</strong></td>
+<td><strong>+19 901</strong></td>
+<td>287</td>
+</tr>
+<tr>
+<td>1 000</td>
+<td>Хостируемые</td>
+<td>27 000</td>
+<td>324 000</td>
+<td>27</td>
+<td>17 680</td>
+<td>246</td>
+<td>1 083</td>
+<td>3 600</td>
+<td>2 100</td>
+<td><strong>29.6 %</strong></td>
+<td><strong>+2 291</strong></td>
+<td>287</td>
+</tr>
+<tr>
+<td>10 000</td>
+<td>BYOK</td>
+<td>330 000</td>
+<td>3 960 000</td>
+<td>33</td>
+<td>800</td>
+<td>1 241</td>
+<td>12 570</td>
+<td>12 200</td>
+<td>3 500</td>
+<td><strong>95.6 %</strong></td>
+<td><strong>+299 689</strong></td>
+<td>384</td>
+</tr>
+<tr>
+<td>10 000</td>
+<td>Хостируемые</td>
+<td>330 000</td>
+<td>3 960 000</td>
+<td>33</td>
+<td>177 200</td>
+<td>1 241</td>
+<td>12 570</td>
+<td>12 200</td>
+<td>3 500</td>
+<td><strong>42.1 %</strong></td>
+<td><strong>+123 289</strong></td>
+<td>384</td>
+</tr>
+</tbody>
+</table>
+<p>* «EBITDA-подобно» = MRR − COGS − поддержка − сопровождение, то есть до любой зарплаты основателя. В показатель включено время самого основателя по ставке $35/ч, поэтому цифра намеренно пессимистична по деньгам и честна по трудозатратам.</p>
+<h3 id="73-что-числа-говорят-на-самом-деле">7.3. Что числа говорят на самом деле</h3>
+<ol>
+<li><strong>BYOK — не оптимизация, а сама бизнес-модель.</strong> Разрыв валовой маржи между BYOK (93–96 %) и оплатой LLM вендором (9–42 %) — важнейший коммерческий факт этого отчёта. При 100 клиентах хостируемая модель <em>уже убыточна до появления маркетинга</em>. Это совпадает с рынком: Gumloop берёт 16 % <em>комиссии</em> на BYOK, Wayfound продаёт BYOK-сессии за $0 для enterprise, Perplexity урезала квоты Deep Research, ICONIQ бенчмаркает маржу ИИ-продуктов на 45–53 % — все воюют с inference-COGS. <strong>[В]</strong></li>
+<li><strong>100 клиентов — это хобби, а не бизнес.</strong> +$32/мес после учёта времени основателя. Даже при нулевой оценке 55 ч/мес времени основателя это ~$1 050/мес кэша до налогов за продукт, обслуживающий 100 человек, — ниже прожиточного минимума в большинстве целевых рынков. <strong>[В]</strong></li>
+<li><strong>1 000 BYOK-клиентов (~$324 тыс. ARR) — правдоподобный бизнес «для жизни» одного основателя:</strong> профицит ~$20 тыс./мес покрывает скромную зарплату плюс подрядчика поддержки на часть ставки. На команду этого не хватает. <strong>[С]</strong></li>
+<li><strong>10 000 клиентов не случатся органически</strong> — достижение требует платного привлечения, и математика оттока враждебна: при 11 %/мес LTV клиента-физлица ~$200–290, значит устойчивый CAC (LTV ≥ 3× CAC) — <strong>&lt;$70–95</strong> — что отсекает большинство платных каналов для продукта за $15 и требует контент/комьюнити-роста. <strong>[В — арифметика, С — следствие]</strong></li>
+<li><strong>Хостируемый тариф, если когда-нибудь появится, должен стоить как Elicit ($49) или тарифицироваться как Wayfound ($0.10/сессия), а не бандлиться как ChatGPT ($20)</strong> — иначе каждый тяжёлый дебат-пользователь — дыра в марже. Существующий клиентский cost-manager и режим маршрутизации FREE_FIRST показывают, что автор уже понимает это на инженерном уровне.</li>
+</ol>
+<h3 id="74-локальные-модели-и-инфраструктура-пользователя">7.4. Локальные модели и инфраструктура пользователя</h3>
+<p>Локальные эмбеддинги уже реализованы (Transformers.js в Web Worker). Расширение BYOK до «принеси свой Ollama/LM Studio endpoint» — скромный адаптер (OpenAI-совместимый адаптер уже существует) и понравится privacy-нише; это не меняет экономику вендора (по-прежнему $0 COGS), но и не расширяет рынок за пределы self-hostеров, способных запускать локальные модели. <strong>[С]</strong></p>
+<h3 id="75-чего-нет-в-модели">7.5. Чего <em>нет</em> в модели</h3>
+<p>Расходы на маркетинг/CAC, НДС/налоги с продаж (Paddle MoR добавляет ~2–3 п.п. комиссии, но убирает работу с налогами), потери на возвратах/чарджбэках (обычно 0.5–2 % в prosumer-SaaS), стоимость неоплаченного времени основателя сверх 55 ч/мес и любого второго сотрудника. Добавление реалистичного бюджета платного привлечения переводит сценарий 1 000 клиентов из профицита примерно в безубыток — поэтому GTM-рекомендация раздела 12 — рост через сообщество и контент, а не платный. <strong>[С]</strong></p>
+<hr />
+<h2 id="8-соответствие-рынку-product-market-fit">8. Соответствие рынку (Product-Market Fit)</h2>
+<p>Пять сильнейших кандидатов-сегментов, ранжированных по боли + готовности платить + совпадению с существующим.</p>
+<h3 id="сегмент-1-консультанты-по-исследованиям-и-анализу-бутики-стратегии-сильнейший">Сегмент 1 — Консультанты по исследованиям и анализу / бутики стратегии <em>(сильнейший)</em></h3>
+<ul>
+<li><strong>Проблема, за которую платят:</strong> производить решенческие документы и due-diligence, выдерживающие враждебную проверку; стресс-тестировать позиции («устрою красную команду моей записке»).</li>
+<li><strong>Совпадающие возможности SuperAgents OS:</strong> движок дебатов со стратегиями red teaming/premortem/суд присяжных, тирингованная достоверность источников и правила цитирования, движок синтеза, адаптеры исследований (arXiv/PubMed/S2/OpenAlex), экспорт, контроль бюджета.</li>
+<li><strong>Чего им не хватает:</strong> шаблоны отчётов фирменного качества (Word/PDF с брендингом), воркспейсы на клиента, командная правка, менеджер ссылок (уровня Zotero) и гарантии надёжности.</li>
+<li><strong>Сложность привлечения:</strong> средняя — доступны через нишевый контент (decision science, комьюнити консультантов); Elicit ($49/польз.) и Consensus доказывают готовность платить в смежных нишах.</li>
+<li><strong>Альтернативы сегодня:</strong> ChatGPT/Claude + ручные процессы, Elicit, команды аналитиков, иногда выделенные red-team-сервисы.</li>
+<li><strong>Вердикт:</strong> движок дебатов — реальный клин: «состязательная проверка вашего стратегического документа» — предложение, которое покупатель понимает. <strong>[С]</strong></li>
+</ul>
+<h3 id="сегмент-2-организации-с-ограничениями-приватности-агентства-юрсектор-около-медицина-поставщики-опк">Сегмент 2 — Организации с ограничениями приватности (агентства, юрсектор, около-медицина, поставщики ОПК)</h3>
+<ul>
+<li><strong>Проблема:</strong> не могут отправлять данные в американские облака; нужен self-hosted ИИ с говернансом.</li>
+<li><strong>Совпадение:</strong> полностью локальное исполнение, BYOK, self-host Docker, очереди approvals, veto gate, аудит, PII-редакция, двуязычность EN/RU.</li>
+<li><strong>Чего не хватает:</strong> корпоративной идентичности (SSO/LDAP), комплаенс-артефактов (трек SOC2/DPA/ISO), референсов, жизнеспособности вендора (компания за лицензией).</li>
+<li><strong>Привлечение:</strong> медленные, строятся на отношениях, но <em>самая высокая</em> готовность платить (контракты поддержки $5–50 тыс./год).</li>
+<li><strong>Альтернативы:</strong> self-hosted Dify/n8n, внутренние разработки, либо ничего.</li>
+<li><strong>Вердикт:</strong> реально, но упирается в институционализацию основателем компании и процесса поддержки. <strong>[С]</strong></li>
+</ul>
+<h3 id="сегмент-3-prosumer-пауэр-юзеры-ии-agent-heads">Сегмент 3 — Prosumer-пауэр-юзеры ИИ («agent heads»)</h3>
+<ul>
+<li><strong>Проблема:</strong> жонглируют пятью чат-продуктами, хотят один приватный кабинет на своих ключах.</li>
+<li><strong>Совпадение:</strong> мультипровайдерный шлюз с режимами маршрутизации, дашборды затрат, память, всё локально.</li>
+<li><strong>Чего не хватает:</strong> ничего технически — но аудитория мала, устойчива к ценам (культура разработчиков) и печально известна оттоком; на каждую компоненту есть бесплатные OSS-альтернативы.</li>
+<li><strong>Альтернативы:</strong> BYOK-фронты в духе TypingMind, LibreChat, open-source стеки.</li>
+<li><strong>Вердикт:</strong> приличная воронка ранних адоптеров, слабый фундамент выручки. <strong>[С]</strong></li>
+</ul>
+<h3 id="сегмент-4-академические-исследовательские-группы">Сегмент 4 — Академические исследовательские группы</h3>
+<ul>
+<li><strong>Проблема:</strong> скрининг литературы и триангуляция утверждений по корпусам.</li>
+<li><strong>Совпадение:</strong> адаптеры PubMed/arXiv/Semantic Scholar, гибридная память, дебаты для проверки гипотез, экспорт.</li>
+<li><strong>Чего не хватает:</strong> интеграции с менеджерами цитирования, методологии систематических обзоров (PRISMA-скрининг, дедупликация), загрузки PDF-корпусов в масштабе, совместимости с институциональными закупками.</li>
+<li><strong>Альтернативы:</strong> Elicit, Rayyan, Covidence (инкамбент систематических обзоров), Zotero+плагины.</li>
+<li><strong>Вердикт:</strong> правдоподобная ниша; цены Covidence/Elicit ($49–200/место) показывают, что бюджет есть, но до вертикали 2+ квартала работы. <strong>[С]</strong></li>
+</ul>
+<h3 id="сегмент-5-инженеры-автоматизацииdevops-с-запросом-на-self-hosted-кабинет-агентов">Сегмент 5 — Инженеры автоматизации/DevOps с запросом на self-hosted кабинет агентов</h3>
+<ul>
+<li><strong>Проблема:</strong> self-hosted агентные инструменты без SaaS-лок-ина; свобода в духе n8n, но с агентами.</li>
+<li><strong>Совпадение:</strong> Docker, вебхук-триггеры, планировщик, n8n/Telegram-интеграции, MCP, плагины, очередь запусков.</li>
+<li><strong>Чего не хватает:</strong> каталог интеграций тонок (один n8n-сервис против 400+ нод n8n); шаблоны сообщества; история надёжности.</li>
+<li><strong>Альтернативы:</strong> n8n self-host (бесплатно), Sim, Dify self-host — у всех сообщества больше.</li>
+<li><strong>Вердикт:</strong> конкуренция здесь бесплатна и укоренена; самый слабый сегмент несмотря на хорошее совпадение фич. <strong>[С]</strong></li>
+</ul>
+<h3 id="81-слишком-ли-широк-проект-да">8.1. Слишком ли широк проект? Да.</h3>
+<p>Честный ответ этого исследования: SuperAgents OS — это 8–10 полупродуктов. Более узкий начальный продукт — <strong>движок дебатов/решений как «Decision Arena»</strong> (сегменты 1+4) или <strong>self-hosted командная синхронизация</strong> (сегмент 2) — был бы коммерчески жизнеспособнее самой ОС именно потому, что каждый объясняется одним предложением и поставляется одним workflow. ОС остаётся R&amp;D-лабораторией, из которой вырезаются клинья. <strong>[С]</strong></p>
+<hr />
+<h2 id="9-риски-и-сценарии-провала">9. Риски и сценарии провала</h2>
+<p><em>Написано с позиции скептичного инвестора. Защита проекта не предпринимается.</em></p>
+<h3 id="91-почему-superagents-os-может-никогда-не-стать-жизнеспособным-saas-семь-твёрдых-причин">9.1. Почему SuperAgents OS может никогда не стать жизнеспособным SaaS — семь твёрдых причин</h3>
+<ol>
+<li><strong>Дистрибуция нулевая и даром не приходит.</strong> 1 звезда, 0 форков, нет сообщества, контент-машины, нет сетевых эффектов в продукте. У каждой позиции таблицы конкурентов из раздела 3 есть бренд, финансирование или база в 100 тыс.+ пользователей. SaaS — сначала бизнес дистрибуции и лишь потом бизнес технологий. Собственная история проекта — 2 124 коммита за ~3 месяца от одного человека — показывает сравнительное преимущество основателя: <em>строить</em>, что противоположно тому, чего требует ранний SaaS (продавать, поддерживать, маркетировать). <strong>[В]</strong></li>
+<li><strong>Лицензия MIT раздаёт магазин.</strong> Классическая защита недоступна: нет CLA — нет будущего релицензирования существующего кода; любой конкурент (или хостинг-компания) может взять все 200 тыс. строк, набрендировать и продать — <em>включая сам гипотетический SaaS</em>. Защищёнными останутся только будущие закрытые модули, хостируемый сервис и товарный знак. Open-core-проекты, которые монетизируются (n8n, Dify, LangChain), контролируют лицензии и имеют сообщества; у этого проекта нет ни того, ни другого. <strong>[В]</strong></li>
+<li><strong>Форма «ОС» непродаваема.</strong> 846 панелей, 610+ ролей, 33 стратегии, 7 систем памяти — для покупателя это когнитивная перегрузка, а не ценность. Покупатели приобретают решения поименованных болей. У продукта нет пути от «здравствуйте» до «первой единицы ценности» короче вечера исследования. Онбординг существует (панель Ассистента с гидом), но поверхность всё равно пугает средний чек покупателя. <strong>[В]</strong></li>
+<li><strong>Исполнение в браузере структурно расходится с ожиданиями всегда работающего SaaS.</strong> Агенты останавливаются при закрытии вкладок; «сервер» — это Node-процесс на JSON-файлах; нет per-user аутентификации. Лечится уровнем B (раздел 5.3) — кварталами работы, за которые финансируемые конкуренты релизят еженедельно. <strong>[В]</strong></li>
+<li><strong>Гравитация сопровождения.</strong> 15+ внешних LLM API, каждый ломается ежемесячно (собственный CHANGELOG репозитория — лента фиксов «модель Groq выведена из эксплуатации → 404», «стриминг таймаутит → переходим на sendMessage»). Умножьте на Zod-схемы, 581 тип событий и 756 тестовых файлов — цена <em>просто оставаться живым</em> высока до всякой SaaS-работы. Соло-мейнтейнер, совмещающий SaaS-поддержку + сопровождение + маркетинг + продажи — известный паттерн провала. <strong>[В]</strong></li>
+<li><strong>Экономика категорий враждебна автономным версиям каждой его фичи.</strong> Память-как-продукт умирает (Mem.ai закрывается 15.01.2027; Rewind поглощён Meta); визуальные билдеры консолидировались и умерли (Flowise EOL, хостинг Langflow закрыт, OpenAI закрыла Agent Builder); bundled deep research включён в подписки за $20 (ChatGPT, Gemini) и режется по квотам, когда стоит слишком дорого (Perplexity). SuperAgents OS — автономная версия нескольких продуктов, автономные версии которых проваливаются, сваренная в один. <strong>[В]</strong></li>
+<li><strong>Gartner ожидает отмены &gt;40 % agentic-AI-проектов к концу 2027.</strong> Корпоративные покупатели уже устают от агентов; окно для безымянного вендора, продающего «агентов» корпорациям, закрывается, даже пока ниша prosumer/self-host выживает. <strong>[С]</strong></li>
+</ol>
+<h3 id="92-какие-фичи-слишком-сложны-для-монетизации">9.2. Какие фичи слишком сложны для монетизации</h3>
+<table>
+<thead>
+<tr>
+<th>Фича</th>
+<th>Почему сопротивляется монетизации</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Симуляция Rivals (rivals2–20)</td>
+<td>Внутренне итерируемое R&amp;D без пользовательской истории; 19 поколений экспериментальных сервисов — это техдолг в одежде фичи</td>
+</tr>
+<tr>
+<td>Дворец памяти, когнитивная 7-хранилищная архитектура</td>
+<td>Научно интересно; пользователь не может внятно сказать, за что он готов платить за «пространственную память» против «оно помнит мои вещи»</td>
+</tr>
+<tr>
+<td>610+ пресетов ролей</td>
+<td>Контент, не продукт; у каждого чат-приложения есть библиотека персон</td>
+</tr>
+<tr>
+<td>Визуальный Builder</td>
+<td>Категория в видимом упадке (прецедент Flowise/Langflow); канвас React Flow ≠ бизнес-ценность</td>
+</tr>
+<tr>
+<td>Elo-рейтинги, 75 техник дебатов как <em>настройки</em></td>
+<td>Пауэр-юзеры полюбят 5 из них; остальные 70 — поверхность поддержки</td>
+</tr>
+<tr>
+<td>Внутренности графа Wiki-Brain (Лувен, триплеты)</td>
+<td>Монетизируем <em>результат</em> (заземлённые ответы, детекция противоречий); сам граф — деталь реализации</td>
+</tr>
+</tbody>
+</table>
+<h3 id="93-могут-ли-укоренившиеся-конкуренты-воспроизвести-преимущества-в-основном-да-на-горизонте-1824-месяцев">9.3. Могут ли укоренившиеся конкуренты воспроизвести преимущества? В основном да, на горизонте 18–24 месяцев.</h3>
+<ul>
+<li>Мультипровайдерный BYOK-шлюз: коммодитизирован; продукты типа LiteLLM/Helicone уже существуют как OSS.</li>
+<li>Память/RAG: профессионализируется финансируемыми инфраструктурными компаниями (Mem0, Letta, Zep).</li>
+<li>Local-first приватность: Obsidian доказал философию; Electron-приложения копируют её регулярно.</li>
+<li><strong>Движок дебатов — единственное, чего инкамбенты не выпустили</strong> — но защищённость не выше скорости исполнения: ничего патентуемого нет (мультиагентные дебаты — опубликованная исследовательская парадигма), код копируем по MIT. Если «состязательную делиберацию» начнут требовать, OpenAI/Google/Anthropic выпустят «режим дебатов» за один релизный цикл. <strong>[В]</strong></li>
+</ul>
+<h3 id="94-могут-ли-операционные-расходы-превысить-выручку-да-в-конкретных-вероятных-сценариях">9.4. Могут ли операционные расходы превысить выручку? Да — в конкретных вероятных сценариях.</h3>
+<ul>
+<li>Хостируемый LLM-тариф по prosumer-ценам: валовая маржа 9–30 % (раздел 7.2) при оттоке 11 %/мес = структурная убыточность. Это не спекуляция, а задокументированная причина урезания квот Perplexity и перехода всех вендоров на кредитную тарификацию.</li>
+<li>Корпоративные контракты поддержки до появления процессов поддержки: один требовательный клиент за $10 тыс./год может съесть 100+ часов/мес — выручка с отрицательной маржой.</li>
+<li>Масштаб, обогнавший соло-мейнтейнера: любой инцидент в эпоху 10 тыс. клиентов (баг потери данных в миграции Dexie, поломка 429-fallback у провайдера) сжигает доверие, которое безымянный вендор не может позволить себе терять. История «hotbug»-батчей самой кодовой базы показывает, что паттерн уже на границе пропускной способности одного человека.</li>
+</ul>
+<h3 id="95-архитектурно-специфичные-коммерческие-риски">9.5. Архитектурно-специфичные коммерческие риски</h3>
+<ul>
+<li><strong>Риск хранителя:</strong> переход от «ваши ключи в вашем браузере» к любому хостируемому тарифу делает вендора хранителем API-ключей и контента пользователей — обязательство, к которому текущий дефолт «открытый IndexedDB» не готов.</li>
+<li><strong>Риск миграций Dexie/IndexedDB:</strong> изменения схемы на клиентских устройствах имеют длинный хвост отказов (в репозитории есть <code>migration-guard.ts</code> именно потому, что миграции кусались); коммерческий запуск умножает краевые случаи на браузерные причуды каждого пользователя.</li>
+<li><strong>Одно-регионный одноузловой sync-сервер:</strong> нормально до ~1 тыс. тенантов; коммерческий запуск с обещанием «память ваших агентов везде» требует хотя бы протестированных путей восстановления (сегодня: JSON-файлы + атомарные переименования).</li>
+</ul>
+<h3 id="96-сценарий-провала-который-убивает-проект-прямо">9.6. Сценарий провала, который убивает проект (прямо)</h3>
+<p>Наиболее вероятный провал не технический: основатель проводит 2027-й, строя SaaS-инфраструктуру уровней A/B для аудитории в десятки человек, наблюдает, как отток съедает первых 100 клиентов (11 %/мес — полная замена базы каждые 9 месяцев), и возвращается к строительству фич — с SaaS в роли неоплачиваемого налога на импульс проекта. Контр-сценарий (разделы 10–12) — монетизация <em>без</em> этого аванса: sponsorware и платная поддержка, пока продуктовый клин не завоюет право на облако.</p>
+<hr />
+<h2 id="10-альтернативные-стратегии-монетизации">10. Альтернативные стратегии монетизации</h2>
+<p>Ранжировано по <strong>осуществимость × выручка ÷ усилие</strong>, с использованием только существующих активов.</p>
+<table>
+<thead>
+<tr>
+<th>Ранг</th>
+<th>Стратегия</th>
+<th>Усилие</th>
+<th>Потенциал выручки</th>
+<th>Почему работает (или нет)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>GitHub Sponsors / OpenCollective + sponsorware</strong> («sync-сервер и приоритетные фиксы появляются при достижении фондовых майлстоунов»)</td>
+<td>Дни — страница + дисциплина</td>
+<td>$200–2 000/мес реалистично для проекта с 1 звездой, растущего в нишу</td>
+<td>Нулевой риск; конвертирует существующую dev-аудиторию; задаёт сигнал спроса для всего остального. Прецеденты — бесчисленные доходы OSS-мейнтейнеров. Требует публикации <em>роадмапов</em>, привязанных к финансированию — репозиторий и так живёт на роадмап-доках</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Платная self-hosted поддержка и онбординг-пакеты</strong> (внедрение за клиентом: «мы поднимаем SuperAgents OS для вашей команды, $1.5–5 тыс.»)</td>
+<td>Недели — лендинг + 3 кейса</td>
+<td>$1–10 тыс. за внедрение; по несколько в квартал в одиночку</td>
+<td>Прямо монетизирует уникальное знание системы на 200 тыс. строк; строит корпоративные референсы, открывающие модель 6 позже</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Managed hosting («мы запускаем ваш инстанс»)</strong> — по VPS на клиента, $49–149/мес</td>
+<td>1–2 месяца (автоматизация деплоя вокруг существующего Docker)</td>
+<td>Самый маржинальный сервисный тариф на старте; 20 хостируемых инстансов = $1–3 тыс./мес</td>
+<td>Мультитенантность не нужна — контейнеры на клиента <em>существующего</em> стека; операционная нагрузка ограничена числом клиентов</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Платная десктоп-редакция</strong> (оболочка Tauri/Electron существующего UI: офлайн-приложение + встроенные сайдкары + лицензионный ключ; $49–79 разово или $8–12/мес)</td>
+<td>1–2 месяца (упаковка, автообновление, валидация лицензий)</td>
+<td>Ниша, но реальная: BYOK-фронты в духе TypingMind продают разовые лицензии; десктоп снимает возражение «это просто сайт» у приватностных покупателей</td>
+<td>Нагрузка поддержки уровня ОС (подпись, нотаризация, QA на 3 платформах); мобильные недостижимы</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Коммерческое лицензирование будущих модулей</strong> (Enterprise админ-консоль сервера, LDAP/SSO-адаптер, пакет телеметрии — закрытые надстройки, единственно совместимая с MIT open-core игра)</td>
+<td>1–2 квартала</td>
+<td>Контракты $5–50 тыс./год</td>
+<td>Юридически чисто (новый код, новая лицензия); зависит от материализации спроса сегмента 2</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Вертикальный продукт «Decision Arena»</strong> (отжатый движок дебатов для консультантов, $49–99/место)</td>
+<td>1–2 квартала фокуса</td>
+<td>Самая высокопотенциальная продуктовая ставка; $100 тыс. ARR правдоподобно при настоящей нише</td>
+<td>Требует от основателя <em>вычесть</em> 90 % системы — культурно самый трудный шаг; конкурирует с бесплатным (полная ОС)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>White-label внедрения по отраслям</strong> (консалтинг ребрендирует воркспейс для своих клиентов)</td>
+<td>Месяцы + юридика на сделку</td>
+<td>Волнообразно, от сделок; $10–50 тыс./сделка</td>
+<td>MIT уже это позволяет — продаются удобство и поддержка; спрос не доказан</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Платные пакеты агентов/скиллов и маркетплейс плагинов</strong> (инфраструктура skill-маркета существует: <code>skill-market-service.ts</code>)</td>
+<td>1 квартал + сообщество</td>
+<td>Около нуля без сообщества покупателей; курица и яйцо</td>
+<td>Экономика маркетплейсов требует тысяч пользователей; пока 1 звезда</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Research-as-a-service («загрузите вопрос — получите цитированный отчёт»)</strong></td>
+<td>2–3 квартала (уровень B)</td>
+<td>Интересная юнит-экономика с тарификацией по Usage (Elicit за $49 доказывает цену)</td>
+<td>Самые высокие COGS и инфра-риск (раздел 4, модель 3); требует BYOK или метрического биллинга против обвала маржи</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Образование/контент</strong> (курсы по инженерии мультиагентных систем; документация репозитория уже готовая программа)</td>
+<td>Недели на курс</td>
+<td>$500–5 000/мес</td>
+<td>Жизнеспособный личный доход; монетизирует не <em>продукт</em>, но финансирует его</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Итоговый ранг:</strong> стратегии 1–3 (фандинг, сервисы, managed hosting) монетизируют в один квартал без архитектурных изменений; стратегии 4–6 строят устойчивую продуктовую или лицензионную выручку, если ниша материализуется; 7–10 — ситуативны. Примечательно, что топ-3 избегают ловушки SaaS-трансформации — подтверждая вердикт раздела 13.</p>
+<hr />
+<h2 id="11-рекомендуемая-коммерческая-архитектура">11. Рекомендуемая коммерческая архитектура</h2>
+<h3 id="111-принцип-монетизируйте-плоскость-синхронизации-а-не-плоскость-исполнения-сначала">11.1. Принцип: монетизируйте плоскость синхронизации, а не плоскость исполнения — сначала</h3>
+<p>Самая дешёвая жизнеспособная коммерческая архитектура — <strong>гибрид local-first + тонкое облако</strong>: браузер остаётся плоскостью исполнения (BYOK, нулевые inference-COGS, приватность как фича), а небольшая хостинговая управляющая плоскость добавляет аккаунты, синхронизацию, планирование и биллинг. Это уровень A из раздела 5.2, а не headless-порт.</p>
+<div class="mermaid">
+flowchart TB
+    subgraph LOCAL["Сторона клиента (без изменений, MIT, навсегда бесплатно)"]
+        B1["Браузерная ОС<br/>ядро + агенты + дебаты"]
+        B2["Ключи пользователя (BYOK)<br/>→ напрямую к провайдерам"]
+        B3["Локальный Dexie-сторе"]
+        B4["Self-hostеры: полный Docker-стек<br/>(существующий)"]
+    end
+    subgraph CLOUD["Облако вендора (платный продукт)"]
+        C1["Edge: nginx + WAF<br/>(существующие захардненные конфиги)"]
+        C2["Сервис аутентификации<br/>(управляемый IdP на старте)"]
+        C3["Sync API (существующий sync-server, расширенный)<br/>SQLite WAL → PostgreSQL на масштабе"]
+        C4[("Шифрованные бэкапы компаний<br/>объектное хранилище + ротация")]
+        C5["Планировщик: очередь пробуждений<br/>(heartbeat-loop существует)"]
+        C6["Биллинг: Paddle MoR (EU VAT) / Stripe<br/>энтитлмент-middleware")]
+        C7["Телеметрия и метрики<br/>(таблица тарифицируемых событий)"]
+    end
+    B1 <-->|"HTTPS/WSS: сессии, wiki,<br/>роли, approvals, пробуждения"| C1
+    C1 --> C2 --> C3
+    C3 --> C4
+    C3 --> C5
+    C3 --> C7
+    C6 <--> C3
+    B2 -.->|"LLM-трафик минует вендора"| B1
+    B4 -.->|"тот же API, своя инфраструктура"| C3
+</div>
+<h3 id="112-технологические-решения-каждое-против-простыхсложных-альтернатив">11.2. Технологические решения, каждое против простых/сложных альтернатив</h3>
+<table>
+<thead>
+<tr>
+<th>Решение</th>
+<th>Выбор</th>
+<th>Почему не альтернатива</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>База данных</td>
+<td><strong>SQLite (WAL) на одном VPS</strong>, Litestream в объектное хранилище для бэкапов</td>
+<td>Postgres добавляет ops-зависимость без выгоды ниже ~1 тыс. тенантов; JSON-файлы (сегодня) не тянут конкурентных писателей. Миграция на Postgres только когда реально понадобится второй sync-узел — слой репозиториев делает это локализованной заменой</td>
+</tr>
+<tr>
+<td>Аутентификация</td>
+<td>Управляемый IdP (бесплатные тарифы Clerk/Auth0) или проверенная библиотека сессий — <strong>никогда самописная</strong></td>
+<td>Ошибки аутентификации экзистенциальны для продукта-хранителя; существующие per-company секреты остаются токенами устройств</td>
+</tr>
+<tr>
+<td>Платежи</td>
+<td>Сначала Paddle MoR (ведёт VAT/налоги — критично для соло-продавца в EU/RU-сегменте), Stripe позже при доминировании США</td>
+<td>MoR стоит ~2 п.п. дороже, но полностью убирает работу по налоговому комплаенсу</td>
+</tr>
+<tr>
+<td>Исполнение</td>
+<td><strong>Без серверных агентов в v1</strong></td>
+<td>Уровень B — кварталы; пробуждения + реконнекты клиента покрывают 80 % сценариев при $0 COGS</td>
+</tr>
+<tr>
+<td>Топология</td>
+<td>1 VPS + объектное хранилище + управляемый DNS; без Kubernetes, без микросервисов, без Redis (sync-сервер stateful в процессе — и на этом масштабе это нормально)</td>
+<td>Каждый добавленный компонент — обязательство соло-мейнтейнера; режим отказа этого бизнеса — голод внимания, а не нагрузка</td>
+</tr>
+<tr>
+<td>Изоляция</td>
+<td>Скоупинг per-company в БД (схема уже company-образная) + ключи шифрования на тенанта для бэкапов</td>
+<td>Полноценный row-level-security инжиниринг преждевременен ниже 100 тенантов</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Только BYOK в v1–v2; опциональные тарифицируемые «managed runs» только после того, как данные использования докажут цену</td>
+<td>Раздел 7: hosted LLM COGS обваливают маржу при prosumer-ценах</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-что-эта-архитектура-сознательно-сохраняет">11.3. Что эта архитектура сознательно сохраняет</h3>
+<ul>
+<li>Обещание local-first приватности (вендор видит <em>метаданные</em>, не диалоги — LLM-вызовы минуют облако).</li>
+<li>MIT-редакцию сообщества как воронку (доказанная модель Obsidian).</li>
+<li>Опцию уровня B позже <em>без переделки</em> — потому что sync API и модель данных company-скоупны с первого дня.</li>
+</ul>
+<hr />
+<h2 id="12-дорожная-карта-внедрения-если-бы-было-принято-решение-о-коммерциализации">12. Дорожная карта внедрения (если бы было принято решение о коммерциализации)</h2>
+<p>Последовательность построена так, что каждая фаза либо приносит выручку, либо дёшево опровергает гипотезу. Темп одного основателя (единственный реалистичный сценарий); календарные оценки включают GTM-работу, а не только код.</p>
+<div class="mermaid">
+flowchart LR
+    P0["Фаза 0 — Валидация<br/>Месяцы 0–2 · инфраструктура $0<br/>GitHub Sponsors + страница sponsorware,<br/>3 discovery-интервью в неделю с<br/>консультантами и self-hostерами,<br/>лендинг «Decision Arena»<br/>для замера спроса"] --> P1["Фаза 1 — MVP тонкого облака<br/>Месяцы 2–5 · инфраструктура ~$50/мес<br/>аутентификация + SQLite sync-сервер +<br/>Paddle + тариф Personal Cloud ($15)<br/>+ бета Team (design-партнёры)"]
+    P1 --> P2["Фаза 2 — GA команд<br/>Месяцы 5–9<br/>RBAC + approvals + общий wiki<br/>тариф Team $25/место · managed hosting<br/>для 10–20 клиентов ($99–149/мес)"]
+    P2 --> P3["Фаза 3 — Выбор клина<br/>Месяцы 9–15<br/>либо вертикаль «Decision Arena»<br/>(цены в духе Elicit), ЛИБО<br/>self-hosted Enterprise-лицензии —<br/>по когортным данным фазы 2"]
+    P3 --> P4["Фаза 4 — Опциональный уровень B<br/>Месяцы 15+ · только если потребуют данные<br/>порт headless-ядра,<br/>серверные агенты,<br/>тарифицируемые managed runs"]
+</div>
+<table>
+<thead>
+<tr>
+<th>Фаза</th>
+<th>Критерии выхода (гейты «убить/продолжить»)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>≥30 discovery-разговоров; ≥$300/мес sponsorware <strong>или</strong> ≥200 подписчиков лендинга → продолжаем; иначе — стоп, проект остаётся портфолио</td>
+</tr>
+<tr>
+<td>1</td>
+<td>25 платящих пользователей Personal Cloud и удержание ≥60 % на 60-й день; &lt;5 инцидентов потери данных в бете</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10 командных воркспейсов; нагрузка поддержки ≤15 ч/нед; отток команд &lt;3 %/мес</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Один клин с ≥$5 тыс. MRR и повторяемым механизмом привлечения</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Только если спрос на хостируемые запуски превысит спрос BYOK в платящей когорте</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Время до первого платящего клиента:</strong> первый <em>платный</em> продукт (managed hosting или майлстоуны sponsorware) может существовать через <strong>4–6 недель</strong>; первый <em>подписной</em> клиент после MVP тонкого облака — <strong>~3–5 месяцев</strong> от старта, при ~50 % времени основателя на GTM. <strong>[С]</strong></p>
+<hr />
+<h2 id="13-итоговый-вердикт">13. Итоговый вердикт</h2>
+<p>SuperAgents OS — инженерное достижение с кризисом коммерческой идентичности. Кодовая база доказывает: дисциплинированный соло-разработчик может построить local-first, BYOK, мультиагентную когнитивную рабочую среду необычной широты — с движком дебатов, функционально опережающим каждый мейнстримный продукт, исследованный в этом отчёте. Ничто в отчёте не ставит под сомнение <em>техническую</em> возможность SaaS-ификации: ядро на контрактах и DI, существующий мультикомпанийный sync-сервер, Docker-упаковка, экспорт/импорт и двуязычный EN/RU UI означают, что тонкий коммерческий слой — инкрементальный проект на 2–4 месяца, и даже headless-порт осуществим (хотя и долог), потому что ядро сознательно построено без UI.</p>
+<p>Коммерческая реальность жёстче. Нет аудитории, нет дистрибуции, нет клина, нет лицензионного рва; экономика хостируемых LLM, утопившая маржу всей отрасли (и закрывшая независимость Mem.ai, Flowise и OpenAI Agent Builder в 2025–2026), действует в полную силу; а фактор автобуса соло-мейнтейнера делает каждое корпоративное обещание хрупким. Модель юнит-экономики говорит: BYOK-тонкое-облако способно содержать lifestyle-бизнес с ARR ~$300 тыс. при 1 000 клиентов — но достижение 1 000 клиентов и есть <em>вся</em> проблема, и при оттоке 11 %/мес оно требует непрерывного привлечения, механизма для которого у проекта нет.</p>
+<p><strong>Итого:</strong> SaaS-ификация <em>возможна</em>, но преждевременна. Рациональная последовательность: финансировать работу через sponsorware и сервисы (месяцы, нулевой риск), продавать managed hosting и self-hosted поддержку для валидации готовности платить — и только потом, с доказанным сегментом, строить тонкое облако. Самый сильный продукт, спрятанный внутри этой ОС, — <strong>движущий дебаты «Decision Arena»</strong> для исследовательских и стратегических команд; самый сильный немедленно продаваемый сервис — <strong>self-hosted командная синхронизация</strong>. Полная «ИИ-ОС как SaaS» должна остаться тем, чем является сегодня: великолепной R&amp;D-платформой, которую любит ниша, а не бизнес-планом.</p>
+<table>
+<thead>
+<tr>
+<th>Вывод</th>
+<th>Уверенность</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Тонкое облако технически инкрементально (2–4 месяца соло)</td>
+<td><strong>В</strong></td>
+</tr>
+<tr>
+<td>Headless/настоящее облако — реструктуризация на кварталы</td>
+<td><strong>В</strong></td>
+</tr>
+<tr>
+<td>BYOK обязателен для жизнеспособной маржи (93–96 % против 9–42 %)</td>
+<td><strong>В</strong></td>
+</tr>
+<tr>
+<td>Широкий «ИИ-ОС» SaaS не выйдет на венчурный масштаб; потолок $200–400 тыс. ARR при соло-операции</td>
+<td><strong>С</strong></td>
+</tr>
+<tr>
+<td>Движок дебатов — самая защищаемая фича и лучший кандидат в клин</td>
+<td><strong>С</strong></td>
+</tr>
+<tr>
+<td>Монетизация без SaaS (sponsorware, managed hosting, поддержка) — лучшая первая стратегия</td>
+<td><strong>С</strong></td>
+</tr>
+<tr>
+<td>Проект слишком широк для собственного коммерческого блага</td>
+<td><strong>В</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="14-прямые-ответы-на-итоговые-вопросы">14. Прямые ответы на итоговые вопросы</h2>
+<p><strong>1. Технически способен ли SuperAgents OS стать SaaS?</strong>
+Да, на двух уровнях: тонкое облако (аккаунты/синхронизация/биллинг вокруг существующего стека) за ~2–4 месяца соло-работы и настоящее облако (серверные агенты, хостируемое исполнение) как порт ядра на 2–3 квартала. UI-free контрактная архитектура ядра делает оба сценария реально возможными; браузерное состояние, JSON-тенантность и отсутствие какой-либо пользовательской аутентификации делают оба сценария большим, чем «изменение конфигурации». <em>Уверенность: высокая.</em></p>
+<p><strong>2. Коммерчески реалистичен ли он?</strong>
+Как широкий SaaS «ИИ-ОС» — нет. Нулевая дистрибуция, форкаемость по MIT, отсутствие клина, арифметика оттока против CAC и кладбище категорий (приложения памяти, визуальные билдеры, автономные research-инструменты) — сильные аргументы против. Как узкий продукт (командная синхронизация или дебат-вертикаль), содержащий бизнес одного основателя на ~$200–400 тыс. ARR — правдоподобно да, при дисциплинированной фокусировке на нишу. <em>Уверенность: высокая по препятствиям, средняя по скромно-позитивному сценарию.</em></p>
+<p><strong>3. Какая самая сильная потенциальная бизнес-модель?</strong>
+Self-hosted ядро + платный тонкий облачный sync/team-тариф, только BYOK, $15 физлицо / $25 место в команде, с managed hosting ($99–149/мес) как ранний высокомаржинальный сервис. Монетизирует существующее, держит валовую маржу выше 90 %, сохраняет позиционирование приватности. <em>Уверенность: средняя.</em></p>
+<p><strong>4. Каков минимальный жизнеспособный коммерческий продукт?</strong>
+«Team Sync Cloud»: аккаунты, кросс-девайсная синхронизация wiki/памяти/ролей, плановые пробуждения и существующая серверная очередь approvals — потому что сервер, модель компаний и экспорт/импорт уже существуют; не хватает только аутентификации, БД и биллинга. <em>Уверенность: высокая.</em></p>
+<p><strong>5. Оценка усилия до первого платящего клиента?</strong>
+4–6 недель до выручки от sponsorware/managed-hosting; 3–5 месяцев до первого self-serve подписчика (включая сборку MVP тонкого облака). <em>Уверенность: средняя.</em></p>
+<p><strong>6. Является ли SaaS действительно лучшей стратегией монетизации этого проекта?</strong>
+Нет. Sponsorware + платная поддержка + managed hosting монетизируют за недели без архитектурного риска и финансируют вопрос «нужно ли облако вообще». SaaS-ификация первым инвертирует риск: месяцы инфраструктуры для аудитории, которой ещё нет. <em>Уверенность: средняя.</em></p>
+<p><strong>7. Каков сильнейший аргумент ПРОТИВ коммерциализации?</strong>
+Один мейнтейнер уже работает на пределе пропускной способности системы на 200 тыс. строк, отслеживающей 15+ быстро меняющихся LLM API; каждый путь коммерциализации добавляет продажи, поддержку, маркетинг, дежурства и комплаенс всё тому же одному человеку, а отток (11 %/мес у prosumer) гарантирует, что беговая дорожка не замедлится. Коммерциализация рискует не просто провалом — она рискует <em>самим проектом</em>, конвертируя дефицитное время строительства в неоцениваемый операционный труд. <em>Уверенность: высокая.</em></p>
+<hr />
+<h2 id="приложение-a-индекс-доказательств-первичные-источники-в-репозитории">Приложение A — Индекс доказательств (первичные источники в репозитории)</h2>
+<table>
+<thead>
+<tr>
+<th>Утверждение</th>
+<th>Файл(ы)-источник</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DI-контейнер, transient/override, граф зависимостей</td>
+<td><code>src/kernel/container.ts</code> (265 строк)</td>
+</tr>
+<tr>
+<td>Reducer-ядро, адаптивные веса, SLA-режимы, транзакции</td>
+<td><code>src/kernel/kernel.ts</code>, <code>weight-optimizer.ts</code>, <code>src/kernel/services/transaction.ts</code></td>
+</tr>
+<tr>
+<td>Типизированная EventBus + Zod-валидация + dead letters</td>
+<td><code>src/kernel/event-bus.ts</code>, <code>events/event-bus-deadletter.test.ts</code></td>
+</tr>
+<tr>
+<td>Правило слоёв (без UI-импортов в ядре)</td>
+<td><code>.superagents/ARCHITECTURE.md</code>, <code>.dependency-cruiser.cjs</code>, CI-гейт <code>madge</code> в <code>package.json</code></td>
+</tr>
+<tr>
+<td>Счётчики сервисов/контрактов/панелей (330 / 849 / 581 / 846)</td>
+<td>корневой <code>AGENTS.md</code> (живые счётчики через <code>scripts/opencode/stats.mjs</code>)</td>
+</tr>
+<tr>
+<td>Стратегии дебатов (33) и техники (75), сгенерированные из кода</td>
+<td>генерируемые таблицы <code>README_EN.md</code>, <code>src/kernel/services/debate-runtime/</code></td>
+</tr>
+<tr>
+<td>Архитектура памяти (7 хранилищ, «движок сна», гибридный поиск)</td>
+<td><code>src/kernel/services/memory/</code> (28 файлов), <code>memory.worker.ts</code></td>
+</tr>
+<tr>
+<td>Wiki-Brain (триплеты, Лувен, противоречия, затухание, MCP)</td>
+<td><code>src/kernel/services/wiki-brain/</code> (24 файла)</td>
+</tr>
+<tr>
+<td>Адаптеры исследований (Wikipedia, arXiv, PubMed, PMC, Semantic Scholar, OpenAlex)</td>
+<td><code>src/kernel/services/research-adapters/source-adapters.ts</code></td>
+</tr>
+<tr>
+<td>LLM-декораторы (retry, circuit breaker, rate limit, priority queue, cost manager, semantic router…)</td>
+<td><code>src/llm/decorators/</code>, <code>src/llm/**</code> (7 адаптеров, 25 имён провайдеров)</td>
+</tr>
+<tr>
+<td>Хранение ключей BYOK (открытый текст по умолчанию, AES-GCM vault опционально)</td>
+<td><code>src/kernel/utils/secret-storage.ts</code>, <code>key-vault.ts</code>, предупреждение безопасности в README_EN</td>
+</tr>
+<tr>
+<td>Песочница (AST-интерпретатор, без unsafe-eval, выключена в проде по умолчанию)</td>
+<td><code>src/kernel/workers/sandbox.worker.ts</code>, <code>.env.example</code> <code>VITE_SANDBOX_ENABLED</code></td>
+</tr>
+<tr>
+<td>Kill-переключатели browser-use, привязка loopback, allowlist доменов</td>
+<td><code>server/browser-sidecar.mjs</code>, <code>.env.example</code> <code>ADAPTERS_ALLOW_*</code></td>
+</tr>
+<tr>
+<td>Sync-сервер (HTTP+WS, компании, участники, runs, approvals, wakeups, бюджеты, экспорт)</td>
+<td><code>server/sync-server.mjs</code> (~59 КБ), <code>server/company-store.mjs</code> (~45 КБ)</td>
+</tr>
+<tr>
+<td>JSON-персистентность, атомарные записи, лимиты записей</td>
+<td>шапка <code>server/company-store.mjs</code></td>
+</tr>
+<tr>
+<td>«Серверное исполнение / федерация / песочница плагинов — не начато»</td>
+<td><code>docs/UNIFIED_PLAN.md</code> (P3, обновлено 17.11.2026)</td>
+</tr>
+<tr>
+<td>Ассистент: 4 слоя знаний + permission-гейт</td>
+<td><code>src/kernel/services/assistant/assistant-service.ts</code></td>
+</tr>
+<tr>
+<td>Veto gate (шаблоны вывода, защита от ReDoS)</td>
+<td><code>src/kernel/services/veto-gate-service.ts</code></td>
+</tr>
+<tr>
+<td>Харднинг Docker (unprivileged, read-only, сброс capabilities, TLS)</td>
+<td><code>Dockerfile</code>, <code>docker-compose.yml</code></td>
+</tr>
+<tr>
+<td>i18n EN/RU (8 714 строк переводов)</td>
+<td><code>src/i18n/translations/</code></td>
+</tr>
+<tr>
+<td>Тестовый корпус (756 файлов, ~81 тыс. строк)</td>
+<td><code>find src -name "*.test.*"</code>; <code>test:stable</code> в <code>package.json</code></td>
+</tr>
+<tr>
+<td>Авторство соло (2 124/2 126 коммитов) + тяга репозитория (1 звезда)</td>
+<td><code>git shortlog -sn</code>; страница GitHub-репозитория, декабрь 2026</td>
+</tr>
+<tr>
+<td>Лицензия MIT («© 2026 Antigravity»)</td>
+<td><code>LICENSE</code>, блок About на GitHub</td>
+</tr>
+</tbody>
+</table>
+<h2 id="приложение-b-внешние-источники">Приложение B — Внешние источники</h2>
+<p>Цены и статусы конкурентов (все проверены в декабре 2026): LangSmith (https://langchain.com, https://rewindex.com/company/langchain-langsmith/pricing) · CrewAI (https://crewai.com/pricing) · Copilot Studio (https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing) · тарифы Claude (https://support.claude.com/en/articles/11049741) · Dust (https://dust.tt/home/pricing) · Relevance AI (https://relevanceai.com/docs/get-started/pricing) · Gumloop (https://www.gumloop.com/pricing; https://www.jetadmin.io/blog/gumloop-pricing) · n8n (https://n8n.io/pricing) · Zapier (https://zapier.com/pricing) · Sim (https://www.sim.ai) · Manus (https://manus.im/pricing; https://www.cloudzero.com/blog/manus-ai-pricing) · Genspark (https://aimagazine.com/news/genspark-how-the-ai-workspace-hit-at-us-2-6bn) · Flowith (https://flowith.io/pricing) · Abacus (https://abacus.ai/pricing) · тарифы ChatGPT (https://chatgpt.com/pricing) · Gemini (https://gemini.google/subscriptions) · Perplexity (https://www.perplexity.ai/hub/pricing; https://www.activepieces.com/blog/perplexity-ai-pricing-2026-all-plans-compared) · Elicit (https://elicit.com/pricing) · Consensus (https://consensus.app/pricing) · GPT Researcher (https://gptr.dev) · Mem0 (https://mem0.ai; https://mem0.ai/series-a) · Letta (https://letta.ai) · Zep (https://www.getzep.com/pricing) · закрытие Mem.ai (https://get.mem.ai/blog/mem-is-shutting-down) · Rewind/Limitless (https://rewind.ai/what-happened-to-rewind) · Notion (https://www.notion.com/pricing; https://felloai.com/notion-ai-pricing) · Slite (https://slite.com/pricing) · Dify (https://dify.ai/pricing) · закат Flowise (https://flowiseai.com/sunset) · Wayfound (https://www.wayfound.ai/pricing; https://agenticindex.io/vendors/wayfound) · Confluence/Rovo (https://www.atlassian.com/licensing/rovo).</p>
+<p>Рыночные данные: оценка рынка ИИ-агентов (https://www.grandviewresearch.com/industry-analysis/ai-agents-market-report; https://www.marketsandmarkets.com/Market-Reports/ai-agents-market-15761548.html) · прогноз Gartner об отмене agentic-AI-проектов (https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027) · бенчмарки валовой маржи ИИ от ICONIQ (https://www.1752.vc/learn/ai-gross-margins-and-inference-costs) · бенчмарки оттока ChartMogul (https://chartmogul.com/benchmarks).</p>
+<p><em>Цены и статусы продуктов — наблюдения на момент проверки; рынок ИИ-инструментов перепечатывается ежеквартально. Там, где отчёт опирается на один вторичный источник (например, сторонние страницы цен), это отмечено в списке источников, а не в каждой ячейке.</em></p>
+<hr />
+<p><em>Конец аналитического отчёта. Итого: 14 разделов, 5 Mermaid-диаграмм (архитектура/рынок/роадмап), 18 сравнительных таблиц, 40+ процитированных источников и явный тег уверенности у каждого крупного вывода.</em></p>
+</div>
+
+<script src="vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    fontFamily: "'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif",
+    themeVariables: {
+      primaryColor: '#eaeced',
+      primaryBorderColor: '#3f5159',
+      primaryTextColor: '#1b1d1e',
+      lineColor: '#3f5159',
+      secondaryColor: '#f0f1f2',
+      tertiaryColor: '#f5f5f6',
+      clusterBkg: '#f0f1f2',
+      clusterBorder: '#b5c7cf',
+      edgeLabelBackground: '#f5f5f6',
+      fontSize: '13px'
+    },
+    flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', padding: 10, wrappingWidth: 620 }
+  });
+</script>
+
+</body>
+</html>

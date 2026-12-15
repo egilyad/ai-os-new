@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SuperAgents OS as a SaaS Product — Technical &amp; Commercial Feasibility Research Brief</title>
+<link rel="stylesheet" href="vendor/inter_local.css">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+:root {
+  --page-bg: #f5f5f6; --section-bg: #f0f1f2; --card-bg: #eaeced; --table-stripe: #f2f3f4;
+  --header-fill: #3f5159; --cover-block: #516169; --border: #b5c7cf; --icon: #3d7795;
+  --accent: #247fac; --accent-2: #c65a6c; --text: #1b1d1e; --muted: #757c7f;
+}
+html, body {
+  margin: 0; padding: 0; width: 794px;
+  background: #f5f5f6; color: #1b1d1e;
+  font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif;
+  font-size: 10.5px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #f5f5f6; }
+  body { margin: 20px auto; box-shadow: 0 2px 18px rgba(0,0,0,.18); }
+}
+/* ---------------- Title page (validated standalone via cover_validate.js) ---------------- */
+.titlepage {
+  width: 794px; height: 1123px; box-sizing: border-box;
+  break-after: page; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 64px 66px; background: #f5f5f6;
+}
+.titlepage .rule-top { position: absolute; top: 54px; left: 66px; right: 66px; height: 3px;
+  background: linear-gradient(90deg, #247fac, #247fac 22%, #b5c7cf 22%, #b5c7cf 100%); }
+.titlepage .tag { font-size: 11px; font-weight: 700; letter-spacing: 3.5px; color: #247fac;
+  text-transform: uppercase; margin-bottom: 26px; }
+.titlepage h1 { font-size: 47px; font-weight: 900; line-height: 1.06; margin: 0 0 18px 0;
+  color: #1b1d1e; letter-spacing: -0.5px; max-width: 640px; }
+.titlepage .subtitle { font-size: 14.5px; font-weight: 400; line-height: 1.55; color: #3f5159;
+  max-width: 560px; margin-bottom: 40px; }
+.titlepage .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 40px; max-width: 640px; }
+.titlepage .stat { flex: 1 1 140px; min-width: 130px; max-width: 100%;
+  background: #eaeced; border-top: 2.5px solid #3f5159; padding: 12px 12px 10px; }
+.titlepage .stat .num { font-size: 21px; font-weight: 800; color: #247fac; line-height: 1.1; }
+.titlepage .stat .lbl { font-size: 9.3px; color: #757c7f; margin-top: 4px; line-height: 1.35;
+  text-transform: uppercase; letter-spacing: 0.4px; }
+.titlepage .meta { border-top: 0.75px solid #b5c7cf; padding-top: 18px; max-width: 620px; }
+.titlepage .meta .row { display: flex; gap: 14px; margin-bottom: 7px; font-size: 10px; }
+.titlepage .meta .k { flex: 0 0 96px; font-weight: 700; color: #3f5159;
+  text-transform: uppercase; letter-spacing: 0.6px; font-size: 9.2px; padding-top: 1px; }
+.titlepage .meta .v { color: #1b1d1e; overflow-wrap: break-word; }
+.titlepage .bottom { position: absolute; bottom: 46px; left: 66px; right: 66px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font-size: 9.2px; color: #757c7f; border-top: 0.75px solid #b5c7cf; padding-top: 12px; }
+.titlepage .bottom .brand { font-weight: 700; color: #3f5159; letter-spacing: 0.5px; white-space: nowrap; }
+/* ---------------- TOC ---------------- */
+.toc-page { break-after: page; padding: 72px 66px 40px 66px; }
+.toc-page .toc-title { font-size: 24px; font-weight: 800; color: #1b1d1e; margin: 0 0 6px 0; }
+.toc-page .toc-sub { font-size: 10px; color: #757c7f; margin-bottom: 26px; }
+.toc-page .entry { display: flex; align-items: baseline; gap: 10px;
+  padding: 6.5px 0; border-bottom: 0.5px dotted #b5c7cf; font-size: 11.5px; }
+.toc-page .entry .no { flex: 0 0 30px; font-weight: 800; color: #247fac; font-size: 11px; }
+.toc-page .entry .t { color: #1b1d1e; font-weight: 500; }
+.toc-page .entry .t a { color: #1b1d1e; text-decoration: none; }
+.toc-page .entry.app { margin-top: 14px; }
+/* ---------------- Body ---------------- */
+.main-content { padding: 58px 62px 46px 62px; }
+.main-content p { margin: 0 0 8.5px 0; font-size: 11px; text-align: justify; hyphens: auto;
+  overflow-wrap: break-word; orphans: 2; widows: 2; }
+.main-content li { font-size: 11px; }
+.main-content h2 { font-size: 19.5px; font-weight: 800; color: #1b1d1e; line-height: 1.25;
+  margin: 26px 0 10px 0; padding-bottom: 6px; border-bottom: 2px solid #247fac;
+  break-after: avoid; break-inside: avoid; }
+.main-content h3 { font-size: 13.5px; font-weight: 700; color: #3f5159; line-height: 1.3;
+  margin: 17px 0 7px 0; break-after: avoid; }
+.main-content h4 { font-size: 12px; font-weight: 700; color: #3f5159; margin: 12px 0 5px 0;
+  break-after: avoid; }
+.main-content ul, .main-content ol { margin: 4px 0 10px 0; padding-left: 20px; }
+.main-content li { margin-bottom: 3.5px; break-inside: avoid; text-align: justify; hyphens: auto; }
+.main-content strong { font-weight: 700; color: #1b1d1e; }
+.main-content em { color: #3f5159; }
+.main-content a { color: #247fac; text-decoration: none; overflow-wrap: break-word; }
+.main-content code {
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 9.3px;
+  background: #eaeced; padding: 0.5px 3px; border-radius: 2px; color: #3f5159;
+  overflow-wrap: break-word; word-break: break-word; }
+.main-content blockquote {
+  margin: 10px 0 12px 0; padding: 9px 12px; background: #f0f1f2;
+  border-left: 3px solid #247fac; font-size: 10.5px; color: #3f5159; break-inside: avoid; }
+.main-content blockquote p { font-size: 10.5px; margin: 0 0 4px 0; }
+.main-content blockquote p:last-child { margin-bottom: 0; }
+.main-content hr { border: none; border-top: 0.75px solid #b5c7cf; margin: 16px 0; }
+.main-content table { width: 100%; border-collapse: collapse; margin: 9px 0 14px 0;
+  font-size: 9.4px; line-height: 1.42; table-layout: auto; }
+.main-content thead { display: table-header-group; }
+.main-content tr { break-inside: avoid; }
+.main-content th { background: #3f5159; color: #ffffff; font-weight: 700;
+  text-align: left; padding: 4.5px 5px; vertical-align: bottom; font-size: 9.2px;
+  letter-spacing: 0.2px; }
+.main-content td { padding: 4px 5px; border-bottom: 0.5px solid #b5c7cf;
+  vertical-align: top; overflow-wrap: break-word; word-break: normal; }
+.main-content tr:nth-child(even) td { background: #f2f3f4; }
+.main-content td code { font-size: 9px; word-break: break-all; }
+.main-content table.wide { font-size: 8.9px; table-layout: fixed; hyphens: auto; }
+.main-content table.wide th, .main-content table.wide td {
+  padding: 3px 3.5px; word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.main-content table.wide th { font-size: 8.7px; }
+.mermaid { margin: 13px 0 15px 0; text-align: center; break-inside: avoid; }
+.mermaid svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<!-- dummy .katex node: prevents html2pdf-next.js from auto-injecting KaTeX over $ price strings -->
+<span class="katex" style="display:none" aria-hidden="true"></span>
+<div class="titlepage">
+  <div class="rule-top"></div>
+  <div class="tag">RESEARCH BRIEF · DECEMBER 2026</div>
+  <h1>SuperAgents OS as a SaaS Product</h1>
+  <div class="subtitle">Technical &amp; Commercial Feasibility of Transforming a Local-First Multi-Agent “AI OS” into a Commercial Service</div>
+  <div class="stats"><div class="stat"><div class="num">201 K</div><div class="lbl">lines of TypeScript analyzed</div></div><div class="stat"><div class="num">849</div><div class="lbl">kernel services mapped</div></div><div class="stat"><div class="num">33 / 75</div><div class="lbl">debate strategies / techniques</div></div><div class="stat"><div class="num">40+</div><div class="lbl">cited sources</div></div></div>
+  <div class="meta"><div class="row"><div class="k">Subject</div><div class="v">egilyad/ai-os-new · v4.5.0 · commit 1e96f3d · MIT</div></div><div class="row"><div class="k">Repository</div><div class="v">github.com/egilyad/ai-os-new</div></div><div class="row"><div class="k">Method</div><div class="v">Source-code audit · market research · unit-economics modeling</div></div><div class="row"><div class="k">Document</div><div class="v">5 architecture diagrams · 18 comparison tables · confidence-tagged conclusions</div></div></div>
+  <div class="bottom"><div>Independent research brief — an exploratory feasibility study, not a decision to commercialize</div><div class="brand">SuperAgents OS · Feasibility Research</div></div>
+</div>
+<div class="toc-page">
+  <div class="toc-title">Contents</div>
+  <div class="toc-sub">SuperAgents OS as a SaaS Product — Technical &amp; Commercial Feasibility Research Brief</div>
+  <div class="entry"><div class="no">1</div><div class="t"><a href="#1-executive-summary">Executive Summary</a></div></div><div class="entry"><div class="no">2</div><div class="t"><a href="#2-current-product-architecture">Current Product Architecture</a></div></div><div class="entry"><div class="no">3</div><div class="t"><a href="#3-market-and-competitor-landscape">Market and Competitor Landscape</a></div></div><div class="entry"><div class="no">4</div><div class="t"><a href="#4-saas-business-model-comparison">SaaS Business Model Comparison</a></div></div><div class="entry"><div class="no">5</div><div class="t"><a href="#5-technical-transformation-requirements">Technical Transformation Requirements</a></div></div><div class="entry"><div class="no">6</div><div class="t"><a href="#6-product-packaging-and-pricing">Product Packaging and Pricing</a></div></div><div class="entry"><div class="no">7</div><div class="t"><a href="#7-unit-economics-and-financial-scenarios">Unit Economics and Financial Scenarios</a></div></div><div class="entry"><div class="no">8</div><div class="t"><a href="#8-product-market-fit">Product-Market Fit</a></div></div><div class="entry"><div class="no">9</div><div class="t"><a href="#9-risks-and-failure-scenarios">Risks and Failure Scenarios</a></div></div><div class="entry"><div class="no">10</div><div class="t"><a href="#10-alternative-monetization-strategies">Alternative Monetization Strategies</a></div></div><div class="entry"><div class="no">11</div><div class="t"><a href="#11-recommended-commercial-architecture">Recommended Commercial Architecture</a></div></div><div class="entry"><div class="no">12</div><div class="t"><a href="#12-implementation-roadmap-if-commercialization-were-ever-chosen">Implementation Roadmap (if commercialization were chosen)</a></div></div><div class="entry"><div class="no">13</div><div class="t"><a href="#13-final-verdict">Final Verdict</a></div></div><div class="entry"><div class="no">14</div><div class="t"><a href="#14-direct-answers-to-the-final-questions">Direct Answers to the Final Questions</a></div></div><div class="entry app"><div class="no">A</div><div class="t"><a href="#appendix-a-evidence-index-primary-sources-within-the-repository">Appendix A — Evidence Index</a></div></div><div class="entry app"><div class="no">B</div><div class="t"><a href="#appendix-b-external-sources-used">Appendix B — External sources used</a></div></div>
+</div>
+<div class="main-content">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>SuperAgents OS is a genuinely unusual artifact: a <strong>single-developer, ~200 K-line TypeScript "AI operating system"</strong> that runs almost entirely in the browser tab — kernel, dependency-injection container, typed event bus, 300+ service contracts, multi-agent debate engine, hybrid semantic memory, knowledge-graph wiki, multi-provider BYOK LLM gateway, and hundreds of UI panels, all persisted to IndexedDB. The engineering discipline is real: 756 test files (~81 K lines of tests), a hardened Docker/nginx deployment, bilingual UI (EN/RU), SSRF guards, an AST-based code sandbox, approval gates, and an internal readiness-audit process (<code>docs/UNIFIED_PLAN.md</code>).</p>
+<p>The commercial question breaks into three separate answers.</p>
+<p><strong>Technically, can it become SaaS? Yes — with two different levels of effort.</strong> A "thin-cloud" variant (accounts + paid cloud sync + team features around the existing self-hosted stack) is achievable in roughly 2–4 months of focused solo work, because a multi-company sync server (<code>server/sync-server.mjs</code>, <code>server/company-store.mjs</code>) and an export/import system already exist. A "true cloud" variant (agents executing server-side, multi-tenant data, hosted LLM access) requires porting the kernel out of the browser (Dexie/IndexedDB, Web Workers, <code>import.meta.env</code>, localStorage assumptions) — feasible because the kernel is deliberately UI-free behind contracts, but it is a multi-quarter project. <strong>[H]</strong></p>
+<p><strong>Commercially, is a broad SaaS realistic? No — not as currently shaped.</strong> Five hard obstacles: (1) zero market traction (1 star, 0 forks at research time) means no distribution engine; (2) the product is an 800-panel "everything OS" with no single job-to-be-done wedge; (3) browser-tab execution is architecturally at odds with always-on cloud agents; (4) the MIT license lets any better-distributed competitor repackage the entire system for free; (5) prosumer AI subscription churn (8–15 %/month industry range) collides with the acquisition cost needed to reach scale. <strong>[H for the facts, M for the conclusion]</strong></p>
+<p><strong>Is there a viable business inside it? Probably a small one.</strong> The strongest candidates are (a) a <strong>paid self-hosted "Team Sync Cloud"</strong> — accounts, cross-device sync, scheduled wakeups, and team approvals layered on the existing sync server, sold BYOK (users' own LLM keys) at ~$10–20/month individual and ~$25/seat team; and (b) a <strong>distilled "Decision Arena" product</strong> — the debate engine (33 strategies, 75 techniques, source-credibility scoring) aimed at analysts and strategy teams. The BYOK model produces 93–96 % modeled gross margins versus 10–42 % when the vendor pays for LLM tokens; at 1 000 BYOK customers the modeled EBITDA-like surplus is ~$20 K/month against a founder opportunity-cost of ~$5 K/month — a life-style business, not a venture-scale one. The single strongest argument <strong>against</strong> commercialization is the bus-factor-one maintainer confronting the maintenance load of 15+ external LLM APIs and a 200 K-line codebase while simultaneously doing sales, support and marketing.</p>
+<p><strong>Bottom line:</strong> SaaS is <em>possible</em> but is <strong>not</strong> the best first monetization strategy. The cheapest validated path is a paid sync/backup/team layer over the existing self-hosted product, monetizing the (currently non-existent) audience that a focused niche wedge would need to build first.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Short answer</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Technically capable of SaaS?</td>
+<td>Yes — thin-cloud in months, true-cloud in quarters</td>
+<td>H</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Commercially realistic as broad SaaS?</td>
+<td>No — no wedge, no distribution, MIT forkability, churn math</td>
+<td>H/M</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Strongest business model?</td>
+<td>Paid self-hosted edition + BYOK sync cloud (hybrid)</td>
+<td>M</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Smallest viable product?</td>
+<td>"Team Sync Cloud": accounts + sync + scheduled wakeups + approvals</td>
+<td>H</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Effort to first paying customer?</td>
+<td>≈2–4 months engineering + 1–3 months GTM (solo)</td>
+<td>M</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Is SaaS the best strategy?</td>
+<td>No — sponsorware/self-hosted/consulting monetize faster</td>
+<td>M</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Strongest argument against?</td>
+<td>One maintainer, 200 K LOC, 15 LLM APIs, zero audience</td>
+<td>H</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-current-product-architecture">2. Current Product Architecture</h2>
+<h3 id="21-what-the-project-is">2.1 What the project is</h3>
+<p>SuperAgents OS (v4.5.0, MIT) describes itself as a "browser-based cognitive orchestration system — local-first, privacy-preserving, multi-agent runtime environment" (<code>README_EN.md</code>). Everything — routing, memory, tool execution, agent orchestration — runs client-side in the browser via Web Workers and IndexedDB, with users' own LLM API keys (BYOK). The git history contains 2 126 commits (visible window 2026-09-16 → 2026-11-25; the CHANGELOG records releases back to at least 2026-05-27), of which 2 124 are by a single author ("evgeny"). At research time the repository shows <strong>1 star and 0 forks</strong> — a serious engineering artifact with essentially no community.</p>
+<h3 id="22-technology-stack-verified-in-packagejson">2.2 Technology stack (verified in <code>package.json</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>TypeScript</td>
+<td>~6.0</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>React + react-router-dom</td>
+<td>19.2 / 7.15</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>Vite (+ <code>tsc -b</code> typecheck gate)</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Zustand (39 stores) + typed EventBus</td>
+<td>4.5</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td>Dexie (IndexedDB), versioned schema + migration guard</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td>Editors</td>
+<td>TipTap 3, Monaco 0.52</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Graphs/flow</td>
+<td>@xyflow/react (Builder), vis-network, custom SVG</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Orama (BM25, in Web Worker) + Transformers.js embeddings (<code>all-MiniLM-L6-v2</code>, 384-dim)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Zod 4 (event payload validation via <code>onSafe&lt;K&gt;()</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Vitest + RTL (756 test files), Playwright e2e (24 specs), <code>test:stable</code> suite of 91 paths</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Server (optional)</td>
+<td>Node 22 + <code>ws</code> — HTTP + WebSocket sync server, no framework</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td>Docker (nginx-unprivileged, read-only rootfs, <code>cap_drop: ALL</code>, TLS profile)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Code volume: <strong>201 334 lines of TS/TSX</strong>, of which ~81 496 lines are tests (40 %). Service layer: 236 non-test service source files in <code>src/kernel/services/</code> root alone, plus ~100 subdirectories; the project's own live counters (<code>AGENTS.md</code>, "run <code>node scripts/opencode/stats.mjs</code>") report <strong>330 contracts, 849 services, 581 event-registry entries, 846 UI panels</strong>; 272 panels are statically wired into navigation (<code>README_EN.md</code>, generated from code).</p>
+<h3 id="23-the-kernel-di-eventbus-reducer-lifecycle">2.3 The kernel: DI, EventBus, reducer, lifecycle</h3>
+<p>The architecture is a disciplined three-layer design (<code>.superagents/ARCHITECTURE.md</code>):</p>
+<div class="mermaid">
+flowchart TB
+    UI["UI LAYER — React components + 39 Zustand stores<br/>147 component dirs · ~272 wired nav panels (846 total)"]
+    SVC["SERVICE LAYER — 849 services in ~100 domain subdirs<br/>debate-runtime · memory · wiki-brain · orchestrator · research<br/>key-management · rivals · ops · assistant"]
+    KER["KERNEL LAYER — no UI imports (enforced by dependency-cruiser)<br/>SystemKernel (reducer pattern) · Container (DI + dep graph)<br/>EventBus (typed, Zod-validated) · Bootstrap (phase-based) · LifecycleManager (LIFO)"]
+    INFRA["INFRASTRUCTURE LAYER<br/>LLM adapters (7) + 11 decorators (retry · circuit breaker · cost manager...)<br/>Web Workers (memory · sandbox · plugin) · Dexie/IndexedDB · optional Node sync-server"]
+    UI -->|"events / service calls"| SVC
+    SVC -->|"DI injection"| KER
+    KER --> INFRA
+</div>
+<p>Verified specifics that matter for SaaS feasibility:</p>
+<ul>
+<li><strong>The kernel is UI-free by rule</strong> (<code>.superagents/ARCHITECTURE.md</code>: "no UI imports, no React/DOM"; enforced by dependency-cruiser rules <code>.dependency-cruiser.cjs</code> and a <code>madge</code> circular-dependency CI gate). This is the single most important fact for any future server-side port: the business core was <em>designed</em> to be separable.</li>
+<li><strong><code>src/kernel/container.ts</code></strong> (265 lines): a real DI container — singleton/transient factories, <code>override()</code> for test substitution, dependency-edge recording, factory-failure TTL (5 s) so one boot-time failure doesn't poison the app.</li>
+<li><strong><code>src/kernel/kernel.ts</code></strong> (651 lines): reducer-pattern <code>SystemKernel</code> — all mutations through <code>reduce()</code>, frozen-state caching, <code>TransactionContext</code> with deferred persistence/emission, an adaptive <code>weight-optimizer</code> (EMA, α = 0.15) that continuously re-weights provider routing across five SLA modes (<code>LOW_LATENCY</code>, <code>HIGH_QUALITY</code>, <code>BALANCED</code>, <code>ECONOMY</code>, <code>FREE_FIRST</code>).</li>
+<li><strong><code>src/kernel/event-bus.ts</code></strong>: typed EventBus with Zod-validated subscriptions and dead-letter handling (<code>event-bus-deadletter.test.ts</code>).</li>
+<li><strong><code>src/kernel/bootstrap.ts</code></strong> (566 lines): phase-based boot (System → Kernel → Database → Topology → Services) with critical/optional service classification.</li>
+</ul>
+<h3 id="24-multi-agent-infrastructure">2.4 Multi-agent infrastructure</h3>
+<ul>
+<li><strong>Agents &amp; roles:</strong> full CRUD agent registry with personas, prompts, temperature, model selection, bulk operations, config revisions, versioning, journals, health monitoring, marketplace, and a role registry the README describes as "610+ roles, 37 consortia" (<code>RolesPanel</code>). Sixteen pre-built kernel agents live in <code>src/kernel/agents/</code> (Architect, Research, Risk, Patent, SRE, Hermes, …).</li>
+<li><strong>Assistant:</strong> <code>src/kernel/services/assistant/assistant-service.ts</code> — a genuinely interesting design: the assistant is a "harness, not a personality" with a four-layer prompt (documentary wiki knowledge, structural code knowledge, episodic memory, operational state), an action registry, a diagnosis service, and a permission gate where "reads are free, writes and executions ask the human first."</li>
+<li><strong>Debate engine (the flagship):</strong> 33 built-in strategies (round-robin, Socratic, jury trial, Delphi, red-teaming, premortem, MCDA…), 75 quality techniques (P0/P1/P2 — steelman, shadow opponent, belief mining, adversarial source verification, executable evidence, Bayesian judges…), a 25-agent workforce, argument graphs, structural metrics (depth, branching, orphan rate), quality composites (depth/originality/usefulness), repetition gates, source-credibility tiers, live web research with citation plumbing, replay with checkpoints. All listed with generated-from-code tables in <code>README_EN.md</code>.</li>
+<li><strong>Rivals subsystem:</strong> nineteen generations (<code>rivals2</code>…<code>rivals20</code>) of simulated AI-worker companies — IDE, code-exec, search, writer-with-guardrails, ontology, work-queue services — with an Elo rating service. This is an experimental simulation layer, not a productized feature.</li>
+<li><strong>Orchestration:</strong> orchestrator/mission-run services, autonomy runner with wakeup scheduling, conversation director, run queue, blackboard, event-sourcing with checkpoints (<code>event-sourcing/checkpoint-store</code>), forum/rooms/group chat.</li>
+</ul>
+<h3 id="25-knowledge-memory-systems">2.5 Knowledge &amp; memory systems</h3>
+<ul>
+<li><strong>Wiki-Brain</strong> (<code>src/kernel/services/wiki-brain/</code>, 24 files): Dexie-backed knowledge units with chunker, triplet extraction (knowledge-graph edges), <strong>Louvain community detection</strong> (<code>wiki-louvain.ts</code>), contradiction detector, decay service, lint/QC, ingest from research, MCP server exposure, and a context provider that feeds the assistant.</li>
+<li><strong>Memory</strong> (<code>src/kernel/services/memory/</code>, 28 files): an explicitly cognitive-science architecture — episodic, semantic, procedural, emotional, social, spatial, and working memory stores, plus a sleep engine (consolidation), prune scheduler with quality gate, access tracking, summarizer, and a memory palace visualization. Hybrid retrieval: Orama BM25 in a Web Worker + Transformers.js 384-dim embeddings with cosine similarity and an auto mode that picks per query.</li>
+<li><strong>Research</strong> (<code>src/kernel/services/research-adapters/source-adapters.ts</code>): real source adapters for Wikipedia, arXiv, PubMed, PubMed Central, Semantic Scholar, OpenAlex (README claims 23+ API sources), with tiered source-credibility scoring and a "never-invent-URLs rule" enforced in debate grounding.</li>
+</ul>
+<h3 id="26-execution-tools-and-integrations">2.6 Execution, tools, and integrations</h3>
+<ul>
+<li><strong>Tool pipeline:</strong> permission middleware + approval (HITL) service, tool-loop with loop detection and repair, tool-guard mentor, exposure control, OpenAPI tool import, VLM tools, a code-runner sidecar, and an AST-based sandbox (meriyah interpreter in a Web Worker — explicitly no <code>unsafe-eval</code> CSP, disabled by default in production via <code>VITE_SANDBOX_ENABLED</code>).</li>
+<li><strong>Browser/computer use:</strong> a Playwright-based browser sidecar (<code>server/browser-sidecar.mjs</code>) bound to loopback with bearer-token auth and per-domain allowlists, plus Anthropic computer-use — both behind explicit kill-switches defaulting to <strong>off</strong> (<code>ADAPTERS_ALLOW_BROWSER_USE=0</code>).</li>
+<li><strong>Integrations:</strong> n8n service, Telegram service, notification webhooks, A2A client + federation (experimental), MCP panels, plugin host/loader/registry/marketplace with worker isolation, and a skill-market manifest registry.</li>
+<li><strong>Governance &amp; observability:</strong> veto gate (user-defined output filters with ReDoS protection), governance (fail-closed), audit service, metrics collector, trace service with DecisionGraph, causal timeline, cost/budget analytics — a full "Budget AI" nav section with budget alerts and company cost tracking.</li>
+</ul>
+<h3 id="27-the-server-component-what-actually-exists">2.7 The server component — what actually exists</h3>
+<p>This is decisive for SaaS feasibility, so it deserves precision. <code>server/sync-server.mjs</code> (≈59 KB) plus <code>server/company-store.mjs</code> (≈45 KB) implement:</p>
+<ul>
+<li>HTTP + WebSocket server (<code>ws</code>), no framework; <strong>required</strong> shared secret (<code>SYNC_SECRET</code>, or <code>SYNC_SECRET_FILE</code> for Docker-secret mounts), origin allowlists, per-IP rate limiting (30 req/min default) with explicit X-Forwarded-For trust controls.</li>
+<li><strong>A multi-company model</strong>: companies, members, per-company budget, cost events, issues, runs, approvals, activity log, agents, scheduled wakeups — persisted to <strong>JSON files</strong> with atomic rename writes, capped record counts, and export/import per company.</li>
+<li>Per-company authentication via hashed per-company sync secrets (<code>verifyCompanySyncSecret</code>, <code>ws-auth-company.test.ts</code>, timing-safe compares) — i.e., there is a working <em>pattern</em> for tenant separation, but identity is a bearer secret, not user accounts, and the store is flat files, not a database.</li>
+</ul>
+<p>In the product's own planning doc (<code>docs/UNIFIED_PLAN.md</code>, updated 2026-11-17), "server-side execution mode", "plugin sandbox", and "federation" are explicitly listed under <strong>P3: not started</strong>.</p>
+<h3 id="28-security-posture">2.8 Security posture</h3>
+<p>Strong for a local tool, insufficient for a multi-tenant SaaS: AES-GCM WebCrypto key vault with fail-closed locking (<code>src/kernel/security.ts</code>, <code>key-vault.ts</code>) — but API keys are <strong>plaintext in IndexedDB by default</strong> and the README carries an honest warning ("treat this as a single-user, single-machine tool… do not use on shared machines"). The Docker layer is hardened (unprivileged nginx, read-only rootfs, no-new-privileges, dropped capabilities, SSRF-guarded fetch proxy that fails closed). PII redaction, prompt-security evaluation, session write guards, and cross-tab locking exist as kernel utilities. There is no user authentication system, no per-tenant encryption, no audit-compliance story.</p>
+<h3 id="29-implementation-status-implemented-partial-planned">2.9 Implementation status: implemented / partial / planned</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel, DI, EventBus, bootstrap, transactions</td>
+<td><strong>Implemented</strong></td>
+<td><code>src/kernel/{container,kernel,event-bus,bootstrap,runtime}.ts</code></td>
+</tr>
+<tr>
+<td>Multi-provider BYOK gateway (15+ provider names, 11 decorators, UCB1 routing)</td>
+<td><strong>Implemented</strong></td>
+<td><code>src/llm/**</code>, <code>weight-optimizer.ts</code>, provider table in <code>README_EN.md</code></td>
+</tr>
+<tr>
+<td>Chat with streaming, split-view, broadcast/race modes</td>
+<td><strong>Implemented</strong></td>
+<td><code>ChatPanel</code>, <code>chat-executor</code></td>
+</tr>
+<tr>
+<td>Agent registry, 610+ roles, journals, health, versions</td>
+<td><strong>Implemented</strong></td>
+<td><code>RolesPanel</code>, <code>agent-*-service.ts</code></td>
+</tr>
+<tr>
+<td>Debate engine (33 strategies, 75 techniques, metrics, replay)</td>
+<td><strong>Implemented</strong></td>
+<td><code>debate-runtime/**</code>, generated strategy tables</td>
+</tr>
+<tr>
+<td>Memory (7 stores, hybrid search, sleep engine)</td>
+<td><strong>Implemented</strong></td>
+<td><code>src/kernel/services/memory/</code></td>
+</tr>
+<tr>
+<td>Wiki-Brain (triplets, Louvain, contradiction, decay)</td>
+<td><strong>Implemented</strong></td>
+<td><code>src/kernel/services/wiki-brain/</code></td>
+</tr>
+<tr>
+<td>Research adapters (Wikipedia/arXiv/PubMed/S2/OpenAlex…)</td>
+<td><strong>Implemented</strong></td>
+<td><code>source-adapters.ts</code></td>
+</tr>
+<tr>
+<td>Visual workflow Builder</td>
+<td><strong>Partial</strong> (drag-and-drop palette, undo/redo missing)</td>
+<td>README feature table</td>
+</tr>
+<tr>
+<td>Tool approval / permission middleware / veto gate</td>
+<td><strong>Implemented</strong></td>
+<td><code>tool-pipeline/</code>, <code>veto-gate-service.ts</code></td>
+</tr>
+<tr>
+<td>Code sandbox in-browser</td>
+<td><strong>Partial</strong> (AST interpreter; execution disabled by default in prod)</td>
+<td><code>sandbox.worker.ts</code>, <code>.env.example</code></td>
+</tr>
+<tr>
+<td>Browser-use / computer-use</td>
+<td><strong>Partial</strong> (sidecar exists, kill-switched off by default)</td>
+<td><code>browser-sidecar.mjs</code>, env switches</td>
+</tr>
+<tr>
+<td>Team sync server (companies, runs, approvals, wakeups)</td>
+<td><strong>Partial</strong> (JSON-file store, secret-token auth, single node)</td>
+<td><code>server/sync-server.mjs</code></td>
+</tr>
+<tr>
+<td>Plugin marketplace, skill market</td>
+<td><strong>Partial</strong> (registry/manifests; "a future bridge can materialize installed manifests" — <code>skill-market-service.ts</code> header)</td>
+<td><code>plugins/</code>, <code>ops/</code></td>
+</tr>
+<tr>
+<td>Rivals simulation (rivals2–20), memory palace</td>
+<td><strong>Experimental</strong> (marked "research-grade, not production surface" in <code>MemoryPalacePanel.tsx</code>)</td>
+<td><code>rivals*/</code></td>
+</tr>
+<tr>
+<td>Server-side agent execution</td>
+<td><strong>Planned, not started</strong></td>
+<td><code>docs/UNIFIED_PLAN.md</code> P3</td>
+</tr>
+<tr>
+<td>Federation (A2A), plugin sandbox</td>
+<td><strong>Planned / experimental</strong></td>
+<td><code>docs/UNIFIED_PLAN.md</code>, <code>interop/</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="210-honest-architectural-summary">2.10 Honest architectural summary</h3>
+<p>The codebase reads like a very strong engineer's systematic exploration of "what an AI OS could be," built with unusual rigor (tests, audits, session docs, generated documentation that must match code). Its commercial weaknesses are the mirror image of its engineering ambitions: <strong>breadth over wedge</strong>, <strong>browser-resident state</strong>, <strong>flat-file tenancy</strong>, and <strong>one maintainer</strong>. Nothing found in the code contradicts the marketing claims — but nearly everything found points away from "SaaS-ready" and toward "exceptional self-hosted power-user tool."</p>
+<hr />
+<h2 id="3-market-and-competitor-landscape">3. Market and Competitor Landscape</h2>
+<h3 id="31-category-map-and-where-superagents-os-sits">3.1 Category map and where SuperAgents OS sits</h3>
+<p>SuperAgents OS straddles five categories at once. That is simultaneously its claim to uniqueness and its core commercial problem: in every individual category there are funded, distributed competitors, while the combination has no proven market of its own.</p>
+<div class="mermaid">
+flowchart LR
+    SA["SuperAgents OS<br/>local-first · BYOK ·<br/>self-hosted · EN/RU"]
+    SA --> A1["Agent platforms &amp; orchestration<br/>LangChain · CrewAI · n8n · Dify · Sim"]
+    SA --> A2["AI workspaces / 'AI OS'<br/>Genspark · Manus · Flowith · Abacus"]
+    SA --> A3["Deep-research products<br/>ChatGPT/Gemini DR · Perplexity · Elicit"]
+    SA --> A4["Memory / knowledge<br/>Mem0 · Letta · Zep · Notion · Obsidian"]
+    SA --> A5["Agent ops / observability<br/>LangSmith · AgentOps · Helicone"]
+</div>
+<h3 id="32-verified-competitor-table-prices-checked-december-2026">3.2 Verified competitor table (prices checked December 2026)</h3>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>What it is</th>
+<th>Pricing (verified)</th>
+<th>Deployment</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.genspark.ai">Genspark</a></td>
+<td>"All-in-one AI workspace" (Super Agent)</td>
+<td>Free tier; paid tiers ~$20–$200</td>
+<td>Cloud</td>
+<td><strong>Closest strategic analog.</strong> ~$2.6 B valuation, reported $200 M+ ARR ~11 months after pivot (<a href="https://aimagazine.com/news/genspark-how-the-ai-workspace-hit-at-us-2-6bn">source</a>)</td>
+</tr>
+<tr>
+<td><a href="https://manus.im/pricing">Manus</a></td>
+<td>Autonomous agent workspace</td>
+<td>Free 300 credits/day; Pro $20 (4k credits) → $200</td>
+<td>Cloud</td>
+<td>Credit-metered (<a href="https://www.cloudzero.com/blog/manus-ai-pricing">pricing analysis</a>)</td>
+</tr>
+<tr>
+<td><a href="https://flowith.io/pricing">Flowith</a></td>
+<td>Agent canvas</td>
+<td>Free; Pro $19.90; Ultimate $49.90</td>
+<td>Cloud</td>
+<td><a href="https://www.eesel.ai/blog/flowith-pricing">Source</a></td>
+</tr>
+<tr>
+<td><a href="https://abacus.ai/pricing">Abacus ChatLLM</a></td>
+<td>Multi-model assistant</td>
+<td>$10–20/user/mo (credit-metered)</td>
+<td>Cloud</td>
+<td><a href="https://abacus.ai/help/chatllm-ai-super-assistant/faqs/billing">FAQ</a></td>
+</tr>
+<tr>
+<td><a href="https://langchain.com">LangChain / LangSmith</a></td>
+<td>OSS agent framework + paid observability</td>
+<td>LangSmith Plus <strong>$39/seat/mo</strong> + $0.005/trace</td>
+<td>OSS + cloud</td>
+<td>Framework MIT; monetization via ops layer (<a href="https://rewindex.com/company/langchain-langsmith/pricing">source</a>)</td>
+</tr>
+<tr>
+<td><a href="https://crewai.com/pricing">CrewAI</a></td>
+<td>OSS multi-agent framework</td>
+<td>Cloud Basic free (50 runs/mo); Enterprise custom (VPC); mid tier removed</td>
+<td>OSS + cloud</td>
+<td>AWS Marketplace enterprise listing $99/mo</td>
+</tr>
+<tr>
+<td><a href="https://n8n.io/pricing">n8n</a></td>
+<td>Fair-code workflow automation + AI</td>
+<td>Self-host free; Cloud €24–800/mo; paid self-host Business license</td>
+<td>OSS + cloud</td>
+<td>Sustainable hybrid open/commercial model</td>
+</tr>
+<tr>
+<td><a href="https://dify.ai/pricing">Dify</a></td>
+<td>LLM app platform</td>
+<td>Cloud free / $59 / $159; self-host free</td>
+<td>OSS (non-OSI) + cloud</td>
+<td>Open-core with license friction</td>
+</tr>
+<tr>
+<td><a href="https://www.microsoft.com/en-us/copilot/pricing/copilot-studio">Copilot Studio</a></td>
+<td>Enterprise agent builder</td>
+<td><strong>$200 per 25k credits/mo</strong> (≈$0.01/credit PAYG)</td>
+<td>Cloud (M365)</td>
+<td>Enterprise-grade, <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing">billing doc</a></td>
+</tr>
+<tr>
+<td><a href="https://relevanceai.com/docs/get-started/pricing">Relevance AI</a></td>
+<td>Agent workforce platform</td>
+<td>Free; Pro $19–29; Team $234–349; <strong>BYOK supported</strong></td>
+<td>Cloud</td>
+<td>Actions + vendor credits split (<a href="https://relevanceai.com/docs/admin/subscriptions/new-pricing">new pricing</a>)</td>
+</tr>
+<tr>
+<td><a href="https://dust.tt/home/pricing">Dust</a></td>
+<td>Company assistants</td>
+<td>Pro <strong>$24–30/seat/mo</strong>; Max $120–150</td>
+<td>Cloud (EU)</td>
+<td>Strong team-agent reference design</td>
+</tr>
+<tr>
+<td><a href="https://chatgpt.com/pricing">ChatGPT Deep Research</a></td>
+<td>Research agent</td>
+<td>Bundled: Go $8 / Plus $20 / Pro $100–500</td>
+<td>Cloud</td>
+<td>Sets the "free-ish" expectation for research</td>
+</tr>
+<tr>
+<td><a href="https://gemini.google/subscriptions">Gemini Deep Research</a></td>
+<td>Research agent</td>
+<td>Bundled: Plus $4.99 / Pro $19.99 / Ultra $99.99</td>
+<td>Cloud</td>
+<td>Cheapest bundled DR</td>
+</tr>
+<tr>
+<td><a href="https://www.perplexity.ai/hub/pricing">Perplexity Pro</a></td>
+<td>Answer engine + DR</td>
+<td>$20/mo; DR quota cut 50→20/mo (Feb 2026)</td>
+<td>Cloud</td>
+<td>Shows bundled-DR margin pressure (<a href="https://www.activepieces.com/blog/perplexity-ai-pricing-2026-all-plans-compared">source</a>)</td>
+</tr>
+<tr>
+<td><a href="https://elicit.com/pricing">Elicit</a></td>
+<td>Literature-research workspace</td>
+<td>Free; Pro <strong>$49/user/mo</strong> (annual); Scale $169–229</td>
+<td>Cloud</td>
+<td>Proves research verticals pay premium</td>
+</tr>
+<tr>
+<td><a href="https://mem0.ai">Mem0</a></td>
+<td>Memory infrastructure</td>
+<td>OSS; cloud free 1k retrievals (<strong>10k with BYOK</strong>); $19 → $249</td>
+<td>OSS + cloud</td>
+<td>$24 M raised; memory-as-infrastructure</td>
+</tr>
+<tr>
+<td><a href="https://letta.ai">Letta (MemGPT)</a></td>
+<td>Agent memory OSS</td>
+<td>OSS + hosted ~$20–200</td>
+<td>OSS + cloud</td>
+<td><a href="https://plur.ai/blog/mem0-vs-letta-vs-zep">Comparison</a></td>
+</tr>
+<tr>
+<td><a href="https://www.notion.com/pricing">Notion AI</a></td>
+<td>Team KM + AI</td>
+<td>AI bundled into Plus $10/seat and Business $20/seat</td>
+<td>Cloud</td>
+<td>Standalone AI add-on discontinued — bundling won</td>
+</tr>
+<tr>
+<td><a href="https://obsidian.md">Obsidian</a></td>
+<td>Local-first PKM</td>
+<td>Free personal; paid sync/publish</td>
+<td>Local app</td>
+<td>Proof local-first can sustain a company (services, not licenses)</td>
+</tr>
+<tr>
+<td><a href="https://get.mem.ai/blog/mem-is-shutting-down">Mem.ai</a></td>
+<td>AI-first knowledge app</td>
+<td>—</td>
+<td>Cloud</td>
+<td><strong>Shutting down Jan 15, 2027</strong> — cautionary tale for "AI memory as product"</td>
+</tr>
+<tr>
+<td><a href="https://rewind.ai/what-happened-to-rewind">Rewind/Limitless</a></td>
+<td>Personal memory app</td>
+<td>—</td>
+<td>Desktop → pendant</td>
+<td>Acquired by Meta; app shut Dec 2025</td>
+</tr>
+<tr>
+<td><a href="https://flowiseai.com/sunset">Flowise</a></td>
+<td>Visual agent builder</td>
+<td>—</td>
+<td>OSS</td>
+<td>Acquired by Workday; OSS archived/EOL 2026 — visual builders consolidated</td>
+</tr>
+<tr>
+<td><a href="https://www.gumloop.com/pricing">Gumloop</a></td>
+<td>Agent automation</td>
+<td>Pro $37/mo; free plan removed; <strong>16% fee on BYOK usage</strong></td>
+<td>Cloud</td>
+<td>BYOK still monetized via platform fee</td>
+</tr>
+<tr>
+<td><a href="https://www.wayfound.ai/pricing">Wayfound</a></td>
+<td>Agent management</td>
+<td>Sessions $0.10 → $0.05 by tier; <strong>$0 with BYOK (Enterprise)</strong></td>
+<td>Cloud</td>
+<td>BYOK as enterprise unlock</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-what-competitors-do-better-worse">3.3 What competitors do better / worse</h3>
+<p><strong>What funded competitors do better:</strong> distribution and brand (Genspark, Manus, ChatGPT); always-on cloud execution (agents keep running when the user closes the browser); team administration, SSO, RBAC, audit (Dust, Copilot Studio, Notion); enterprise compliance; polished single-purpose UX (Elicit for literature, Consensus for papers); ecosystem gravity (n8n's 400+ integrations, MCP support everywhere).</p>
+<p><strong>What SuperAgents OS does better (verified in code, rare or absent elsewhere):</strong>
+1. <strong>A structured multi-agent <em>debate</em> engine</strong> — 33 strategies, 75 quality techniques, argument graphs, source-credibility tiers, repetition gates, replay with checkpoints. No mainstream SaaS product offers adversarial deliberation as a first-class workflow; the closest analogues are research papers (multi-agent debate literature) and STORM-like academic prototypes. This is the most defensible functional differentiator. <strong>[H]</strong>
+2. <strong>Radical BYOK + local-first privacy</strong> — keys and all data stay in IndexedDB; the vendor never sees payloads. Wayfound ($0 sessions with BYOK), Relevance (BYOK), and Gumloop (16% BYOK fee) validate demand for this model, but none of them make the <em>entire workspace</em> local-first. <strong>[H]</strong>
+3. <strong>A unified multi-provider gateway</strong> with UCB1 bandit routing across five SLA modes, 11 decorators (circuit breaker, priority queue, semantic router, cost manager…) — a capability most end-user products hide entirely. <strong>[H]</strong>
+4. <strong>Self-hostable in one Docker command</strong> with hardened defaults (unprivileged nginx, read-only rootfs). <strong>[H]</strong></p>
+<p><strong>What is already commoditized (no differentiation):</strong> multi-provider chat; RAG over documents; visual workflow builders (a category in visible decline — Flowise EOL, Langflow hosted shut down, OpenAI Agent Builder closed Nov 2026); MCP client support; basic memory/RAG; "agent marketplaces." <strong>[H]</strong></p>
+<h3 id="34-defensibility-assessment">3.4 Defensibility assessment</h3>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Defensibility</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debate/deliberation engine</td>
+<td><strong>Medium</strong></td>
+<td>Functionally rare; reproducible by a funded competitor in 2–3 quarters of focused work, but no incumbent is currently doing it for end users</td>
+</tr>
+<tr>
+<td>Local-first + BYOK architecture</td>
+<td><strong>Medium</strong></td>
+<td>Architectural philosophy, not a moat; Obsidian proves the model survives commercially, but code is MIT-copyable</td>
+</tr>
+<tr>
+<td>Wiki-Brain knowledge graph + 7-store memory</td>
+<td><strong>Low–Medium</strong></td>
+<td>Impressive breadth; Mem0/Letta/Zep are professionalizing memory-as-infra; retention is the unsolved problem (Mem.ai died)</td>
+</tr>
+<tr>
+<td>200 K-LOC breadth</td>
+<td><strong>Low</strong></td>
+<td>Breadth is a maintenance liability, not a moat; competitors sell narrower but better-supported tools</td>
+</tr>
+<tr>
+<td>MIT license</td>
+<td><strong>Negative</strong> for SaaS</td>
+<td>Any vendor (including a better-capitalized one) can legally rebrand and sell the whole system; an open-core strategy would require relicensing or a CLA, which the current license makes impossible for future code only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Market size context:</strong> analyst forecasts put AI-agent platforms at $7.6 B (2025) growing toward $50–180 B by 2030–2033 (Grand View Research, MarketsandMarkets — figures contested but directionally large), while Gartner expects <strong>&gt;40 % of agentic AI projects to be canceled by end-2027</strong> — a large-but-treacherous market where prosumer/self-hosted niches are less exposed than enterprise agentic deployments. Both citations in the table above.</p>
+<hr />
+<h2 id="4-saas-business-model-comparison">4. SaaS Business Model Comparison</h2>
+<p>Nine candidate models were assessed. Ratings: ●●● strong, ●●○ moderate, ●○○ weak. "Time to revenue" assumes one full-time senior engineer (the current maintainer profile).</p>
+<table class="wide">
+<thead>
+<tr>
+<th>#</th>
+<th>Model</th>
+<th>Target customer &amp; problem</th>
+<th>Willingness to pay</th>
+<th>Comp. advantage</th>
+<th>Tech work</th>
+<th>Ops cost</th>
+<th>Revenue potential</th>
+<th>Main risk</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Personal AI OS — individual subscription</strong></td>
+<td>Prosumer power users wanting one private local workspace</td>
+<td>Low–medium ($8–20/mo; $20 is the ceiling set by ChatGPT/Claude/Manus)</td>
+<td>Privacy + debate engine</td>
+<td>Thin-cloud only: accounts, sync, billing (~2–3 mo)</td>
+<td>Low (BYOK)</td>
+<td>$5–40 K ARR realistic at best</td>
+<td>5–10 %/mo consumer churn; feature fatigue; 800-panel UX overwhelms individuals</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Multi-Agent Workspace — team subscription</strong></td>
+<td>Small teams (3–15) running shared agents/debates with approvals</td>
+<td>Medium ($20–30/seat; Dust $24, Claude Team $25 are the anchors)</td>
+<td>Governance/approval flows exist server-side</td>
+<td>Auth + workspace isolation + billing (~3–5 mo)</td>
+<td>Low–medium (BYOK)</td>
+<td>$50–300 K ARR plausible at 1–2% of reachable teams</td>
+<td>Teams need reliability &amp; support SLAs a solo maintainer can't give</td>
+<td>●●●</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>AI Research Platform</strong></td>
+<td>Analysts/researchers producing cited synthesis reports</td>
+<td>Medium–high (Elicit $49/user proves vertical pricing)</td>
+<td>Debate engine + 23 source adapters + credibility tiers</td>
+<td>Hosted research runs = server-side agents (2–3 quarters!) + metering</td>
+<td><strong>High</strong> if vendor pays LLM; medium with BYOK</td>
+<td>$100 K–1 M ARR if it lands an analyst niche</td>
+<td>COGS: a single deep debate session can burn 5–15 M tokens; Perplexity cut quotas for exactly this reason</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Agent Development Platform</strong></td>
+<td>Devs building/configuring agent systems</td>
+<td>Medium (devs pay for tools: LangSmith $39/seat)</td>
+<td>330 contracts, DI kernel, tracing, evals already exist</td>
+<td>Productization of a dev UX out of 846 panels (2+ quarters)</td>
+<td>Medium</td>
+<td>$50–200 K ARR niche</td>
+<td>Competing with LangChain/OpenAI SDK gravity; devs prefer code-first (visual builders are dying)</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Knowledge Management SaaS</strong></td>
+<td>Org knowledge + memory that survives churn</td>
+<td>Medium ($10–20/seat; Notion anchors)</td>
+<td>Wiki-Brain graph + 7-store memory + local-first</td>
+<td>Real multi-tenant data layer (quarters)</td>
+<td>Medium</td>
+<td>$50–150 K ARR</td>
+<td>The graveyard category: Mem.ai shutting down, Rewind absorbed; retention unsolved</td>
+<td>●○○</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Self-hosted commercial edition</strong></td>
+<td>Privacy/compliance-constrained orgs (defense, healthcare, finance, agencies)</td>
+<td><strong>High</strong> (support contracts $5–50 K/yr)</td>
+<td>Docker-hardened, local-first, per-company sync server exists</td>
+<td>Packaging, licensing server, docs, support tooling (1–2 quarters)</td>
+<td>Low (customer infra)</td>
+<td>$50–300 K ARR across a handful of orgs</td>
+<td>Zero enterprise references today; sales cycle needs a company, not a person</td>
+<td>●●●</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Hybrid SaaS + desktop</strong></td>
+<td>Users who want local power + cloud convenience</td>
+<td>Medium</td>
+<td>Local compute offloads LLM cost to user BYOK</td>
+<td>Electron/Tauri shell + sync service (2–3 quarters)</td>
+<td>Medium</td>
+<td>$30–150 K ARR</td>
+<td>Desktop maintenance across OSes; niche</td>
+<td>●●○</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Open-core (free core, paid advanced)</strong></td>
+<td>Same users as 1–2</td>
+<td>Medium</td>
+<td>None today — MIT blocks classic open-core (no CLA, everything already free)</td>
+<td>Re-license new modules (e.g., team server as "Enterprise Edition")</td>
+<td>Low</td>
+<td>$20–100 K ARR</td>
+<td>Community is 1 star; open-core needs community first; existing MIT code stays free forever</td>
+<td>●○○</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>API/infrastructure model</strong></td>
+<td>Devs wanting debate/memory/graph APIs</td>
+<td>Medium (usage pricing like Wayfound $0.10/session)</td>
+<td>Debate-as-a-service is genuinely novel</td>
+<td>Headless kernel + API gateway + metering (2–3 quarters)</td>
+<td>Medium–high</td>
+<td>$20–100 K ARR</td>
+<td>Solo dev maintaining a public API with SLAs; unclear demand before any customers</td>
+<td>●○○</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-reading-of-the-comparison">4.1 Reading of the comparison</h3>
+<ol>
+<li><strong>Model 2 (team workspace) and Model 6 (self-hosted edition) are the only two with aligned economics</strong> — both monetize <em>the software's reliability</em> rather than <em>token throughput</em>, both work BYOK (93–96 % modeled gross margin vs 10–42 % hosted — Section 7), and both exploit assets that already exist (per-company sync server, approval flows, Docker packaging). <strong>[M]</strong></li>
+<li><strong>Model 3 (research platform) has the highest ceiling and the worst cost structure.</strong> A single 25-agent debate with live web research across 10 rounds is a five-to-fifteen-million-token workload at current model sizes; at GPT-class pricing that is $15–75 of COGS per session — which is exactly why Perplexity cut Deep Research quotas and OpenAI gates it behind $200/mo tiers. Without BYOK or aggressive model routing (which, to its credit, the system already has: UCB1 + cost-optimizer + FREE_FIRST SLA mode), this model loses money on every heavy user. <strong>[H for the mechanism, M for the numbers]</strong></li>
+<li><strong>Model 8 (open-core) is structurally unavailable</strong> in its classic form: the repository is MIT with no contributor license agreement, so the "open core" is already 100 % open. The only open-core variant possible is <em>future</em> modules under a different license — which fragments the codebase and invites community backlash. <strong>[H]</strong></li>
+<li><strong>Every model requires the same missing primitives</strong> (identity, tenancy, billing, metering — Section 5). The choice of model changes <em>how much</em> of the kernel must move server-side, from "almost none" (Model 6) to "all of it" (Models 3, 9).</li>
+</ol>
+<hr />
+<h2 id="5-technical-transformation-requirements">5. Technical Transformation Requirements</h2>
+<h3 id="51-the-fundamental-architectural-question">5.1 The fundamental architectural question</h3>
+<p>A browser-resident runtime and a SaaS have opposing physics. Today, in SuperAgents OS:</p>
+<ul>
+<li><strong>State lives in the user's IndexedDB</strong> (Dexie, versioned schema in <code>src/kernel/services/dexie/schema-versions.ts</code>). There is no server-side copy except the optional JSON-file sync store.</li>
+<li><strong>Agents live in the tab.</strong> Close the browser and an in-flight debate or mission run stops. The sync server has a heartbeat loop and wakeup queue — but it schedules <em>future</em> client wakeups, it does not execute agents itself (<code>server/heartbeat-loop.mjs</code>, <code>company-store.mjs</code> wakeups).</li>
+<li><strong>Identity is a shared secret</strong> (<code>SYNC_SECRET</code>) or per-company sync secret — not accounts, sessions, SSO, or per-user RBAC.</li>
+<li><strong>Billing/metering do not exist</strong> server-side (client-side cost tracking exists in <code>cost-manager</code> decorator and Budget panels, but it is advisory, not billable telemetry).</li>
+</ul>
+<p>Therefore there are <strong>two transformation tiers</strong>, not one:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>What it is</th>
+<th>Effort (solo senior dev)</th>
+<th>What it unlocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Thin cloud</strong></td>
+<td>Keep the browser runtime as-is. Add: accounts, a real DB behind the existing sync server, billing, and per-company isolation of the existing JSON store patterns</td>
+<td><strong>~2–4 months</strong></td>
+<td>Models 1, 2, 6, 8 (sync, teams, self-hosted editions)</td>
+</tr>
+<tr>
+<td><strong>B. Headless kernel</strong></td>
+<td>Port the kernel (services, EventBus, orchestrators) to Node so agents execute server-side</td>
+<td><strong>2–3 quarters minimum</strong></td>
+<td>Models 3, 7, 9 (hosted research, API, true SaaS)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-tier-a-in-detail-incremental-and-mostly-already-scaffolded">5.2 Tier A in detail — incremental, and mostly already scaffolded</h3>
+<div class="mermaid">
+flowchart TB
+    subgraph CLIENT["Browser (unchanged)"]
+        UI["React UI + kernel + Dexie<br/>(all local data, BYOK keys)"]
+    end
+    subgraph CLOUD["Thin cloud (new, small)"]
+        AUTH["Accounts / sessions<br/>(email+password or OIDC; Magic-link MVP)"]
+        API["API gateway on existing sync-server<br/>(HTTP + WS already present)"]
+        DB[("SQLite → PostgreSQL later<br/>companies · members · runs ·<br/>approvals · wakeups · billing_events")]
+        BILL["Billing: Stripe/Paddle<br/>+ webhook → entitlements"]
+        OBJ[("Object storage<br/>company export/import bundles<br/>nightly encrypted backups")]
+        SCHED["Scheduler: wakeup queue<br/>(heartbeat-loop.mjs already exists)"]
+    end
+    subgraph EXT["External"]
+        LLM["LLM providers<br/>(user keys — BYOK, direct from browser<br/>via existing CORS proxies)"]
+        PAY["Payment provider"]
+    end
+    UI -->|"HTTPS/WSS auth + sync"| AUTH
+    AUTH --> API
+    API --> DB
+    API --> OBJ
+    API --> SCHED
+    BILL <-->|"entitlement check"| API
+    PAY --> BILL
+    UI -->|"BYOK calls, never through vendor where possible"| LLM
+</div>
+<p>What Tier A must build, file by file, against what already exists:</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Exists today</th>
+<th>Gap</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>User authentication</strong></td>
+<td>Per-company bearer secret, <code>ws-auth.mjs</code> timing-safe compare</td>
+<td>Real IdP: sessions, password reset, email verification, (later) SAML/OIDC for teams. Roll-your-own is a liability; use a managed IdP or a proven library (e.g., Lucia-style sessions, or Auth0/Clerk at $0–55/mo early tiers)</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Multi-tenancy &amp; workspace isolation</strong></td>
+<td>Company model with members, export/import (<code>company-store.mjs</code>); per-company WS scoping (<code>ws-auth-company.test.ts</code>)</td>
+<td>Move JSON files → SQL with <code>company_id</code> foreign keys on every table; row-level tests; per-tenant backup/restore</td>
+<td>Medium — <strong>the data model is already company-scoped, which makes this a migration, not a redesign</strong></td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>JSON files, atomic writes, caps, write queue</td>
+<td>SQLite (single-VPS, zero-ops, Litestream backups) is the right first step; PostgreSQL only when concurrent writers/HA demand it (~10 K tenants+). This is a deliberate "no default Postgres/K8s" decision</td>
+<td>Low–medium</td>
+</tr>
+<tr>
+<td><strong>Billing &amp; subscriptions</strong></td>
+<td>Company budget <em>tracking</em> (client-side, advisory)</td>
+<td>Stripe (2.9 % + $0.30) or Paddle MoR (~5 %, handles EU VAT — relevant for a RU/EN product selling into EU); entitlement flags checked at sync-server middleware; dunning, invoices</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Usage metering</strong></td>
+<td>Client-side <code>cost-manager</code> decorator, metrics collector, run history</td>
+<td>Server-side metering of: sync volume, scheduled wakeups, team seats, <em>hosted</em> LLM tokens if ever offered. Billable events table + aggregation job</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Background jobs</strong></td>
+<td><code>heartbeat-loop.mjs</code>, wakeup queue, autocycle guard</td>
+<td>Job runner (the same Node process; a queue lib only at scale) — wakeups already de-duplicate and expire</td>
+<td>Low</td>
+</tr>
+<tr>
+<td><strong>Security hardening for multi-tenant</strong></td>
+<td>SSRF guards, rate limiting, origin allowlists, fail-closed fetch proxy</td>
+<td>Per-tenant encryption at rest (KMS or SQLCipher), audit log retention, GDPR export/delete, SOC2-track logging; threat model shifts from "user's own data" to "custodian of N tenants' API keys" — keys must move to a server-side vault if the product ever proxies LLM calls</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>Backups/DR</strong></td>
+<td>Per-company export/import exists (good!)</td>
+<td>Automated snapshots + tested restore + RPO/RTO statements</td>
+<td>Low–medium</td>
+</tr>
+<tr>
+<td><strong>Support tooling</strong></td>
+<td>Admin service, audit service, trace viewer</td>
+<td>Impersonation (with consent), tenant health dashboard</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LLM economics note:</strong> Tier A can keep the BYOK call path <em>direct from browser to provider</em> through the user's own deployed CORS proxy — the vendor's servers then never touch user API keys or content, which is both a privacy selling point and a COGS shield. <strong>[H]</strong></p>
+<h3 id="53-tier-b-what-a-true-cloud-port-really-costs">5.3 Tier B — what a true cloud port really costs</h3>
+<p>The kernel was designed for exactly this separation (contracts + DI + no-React rule enforced by dependency-cruiser), which is the codebase's second-most-important commercial asset after the debate engine. But the port is still a project:</p>
+<ol>
+<li><strong>Storage abstraction:</strong> Dexie is IndexedDB-only. The DAL (<code>src/kernel/dal/*-repository.ts</code>, ~30 repositories) is a clean seam — implement repositories over SQL, but every service that touches <code>localStorage</code>/<code>sessionStorage</code> (<code>secret-storage.ts</code>, theme, feature flags) needs a server equivalent.</li>
+<li><strong>Web Workers → worker_threads/child processes:</strong> <code>memory.worker.ts</code> (BM25 + embeddings), <code>sandbox.worker.ts</code>, <code>plugin.worker.ts</code>. Embeddings via Transformers.js is browser-tuned; server inference would use ONNX Node or an embedding API.</li>
+<li><strong>Browser APIs:</strong> <code>import.meta.env</code> (Vite) everywhere, <code>window</code> guards, <code>beforeunload</code> handlers in the kernel reducer — mechanical but pervasive.</li>
+<li><strong>Sandboxing story changes:</strong> the AST-interpreter sandbox is a <em>browser</em> safety feature. Server-side code execution needs OS-level isolation (containers/gVisor) — a materially different security investment.</li>
+<li><strong>Concurrency &amp; state:</strong> the reducer kernel assumes a single user's state machine. Multi-tenant execution needs per-session kernel instances (the DI container supports transient registration — <code>container.ts</code> <code>registerTransient</code> — which helps) plus resource quotas per tenant.</li>
+</ol>
+<p><strong>Honest verdict on the original question — "incremental or major restructuring":</strong> Tier A is genuinely incremental (the sync server, company model, Docker, and export/import all exist). Tier B is a <strong>major restructuring</strong> — feasible because of the contracts layer, but it is the difference between "wrap what exists" and "re-platform the runtime." Anyone claiming SaaS-readiness in "a few weeks" has only looked at the UI. <strong>[H]</strong></p>
+<h3 id="54-cloud-vs-local-execution-the-decision-table">5.4 Cloud vs local execution — the decision table</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Browser (today)</th>
+<th>Thin cloud (Tier A)</th>
+<th>Headless (Tier B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data ownership/portability</td>
+<td><strong>Best</strong> (all local, export exists)</td>
+<td>Good (sync + export)</td>
+<td>Good (but vendor-hosted)</td>
+</tr>
+<tr>
+<td>Agents run 24/7</td>
+<td>No (tab closed = stopped)</td>
+<td>No (wakeups reopen client)</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>LLM cost paid by</td>
+<td>User (BYOK)</td>
+<td>User (BYOK)</td>
+<td>Vendor or user</td>
+</tr>
+<tr>
+<td>Vendor infra cost/customer</td>
+<td>~$0</td>
+<td>~$0.10–0.50/mo</td>
+<td>$1–20+/mo depending on usage</td>
+</tr>
+<tr>
+<td>Trust/compliance story</td>
+<td>Excellent</td>
+<td>Good</td>
+<td>Requires SOC2-track work</td>
+</tr>
+<tr>
+<td>Build effort remaining</td>
+<td>0</td>
+<td>2–4 months</td>
+<td>2–3 quarters</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-product-packaging-and-pricing">6. Product Packaging and Pricing</h2>
+<h3 id="61-edition-structure">6.1 Edition structure</h3>
+<p>The 846-panel breadth is a packaging liability: no buyer wants to be shown an "OS" when they need one job done. The recommended structure narrows the surface per edition and keeps the local core free (consistent with the MIT license, which makes charging for <em>the code</em> impossible anyway — only services, cloud, and support are sellable).</p>
+<table>
+<thead>
+<tr>
+<th>Edition</th>
+<th>Price</th>
+<th>Who it is for</th>
+<th>What's included (from existing code)</th>
+<th>What stays out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Community (self-hosted)</strong></td>
+<td>Free, MIT, forever</td>
+<td>Developers, tinkerers, self-hosters</td>
+<td>Everything that exists today: full UI, BYOK gateway, debates, memory, wiki, research, Docker</td>
+<td>No sync service, no accounts, no support</td>
+</tr>
+<tr>
+<td><strong>Personal Cloud</strong></td>
+<td><strong>$12–15/mo</strong> (anchor: $20 ceiling set by ChatGPT/Claude/Manus Pro; Gumloop $37 shows automation users pay more)</td>
+<td>Power users wanting their workspace on every device</td>
+<td>Cross-device sync of sessions/wiki/memory/roles; encrypted cloud backup (export/import already exists); scheduled wakeups; email notifications</td>
+<td>Team features; hosted LLM</td>
+</tr>
+<tr>
+<td><strong>Team Cloud</strong></td>
+<td><strong>$25/seat/mo</strong> (anchored to Dust $24–30, Claude Team $25, Notion Business $20)</td>
+<td>3–15-person teams doing research/decisions</td>
+<td>Shared wiki-brain &amp; role library; team debate sessions; approval queue (server approvals already exist); member RBAC (members model exists); central budget alerts</td>
+<td>SSO; audit exports; hosted execution</td>
+</tr>
+<tr>
+<td><strong>Enterprise / Self-Hosted</strong></td>
+<td>From <strong>$5–10 K/yr</strong> license + support</td>
+<td>Privacy-constrained orgs (agencies, consultancies, regulated firms)</td>
+<td>The Docker stack + sync server deployed on their infra; commercial license for the <em>future</em> closed modules (telemetry, LDAP/SSO adapter, admin console); support SLA; onboarding</td>
+<td>Vendor-hosted anything</td>
+</tr>
+<tr>
+<td><strong>"Decision Arena" (possible future wedge product)</strong></td>
+<td>$49–99/user/mo (Elicit's $49 validates research verticals)</td>
+<td>Analysts, strategy consultants</td>
+<td>Debate engine + research adapters + synthesis + reports <strong>only</strong> — a focused 10-panel product distilled from the OS</td>
+<td>Everything else</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-what-must-stay-free-and-why">6.2 What must stay free (and why)</h3>
+<ul>
+<li>The local runtime, all BYOK providers, the debate engine core, Docker deployment. The MIT license makes this moot legally; commercially, free local usage is the <em>acquisition funnel</em> for cloud sync (Obsidian's model: the app is free, sync costs money and funds the company) and the credibility base for enterprise support contracts.</li>
+<li>Deliberately <strong>not</strong> paywalled: community goodwill is the only marketing channel available at $0 budget. The moment the free tier degrades, the project competes with funded alternatives on their terms.</li>
+</ul>
+<h3 id="63-modular-vs-monolithic-subscription">6.3 Modular vs monolithic subscription</h3>
+<p>A modular structure (sync add-on, debate add-on, research add-on) fits the architecture (services are already separable) but fragments billing and support for a solo operator. Recommendation: <strong>two SKUs only</strong> (Personal Cloud, Team Cloud) + enterprise contracts, until revenue justifies product management overhead. The "OS as one subscription" is a harder sell than "your agents/wiki everywhere + team approvals," because the former requires the buyer to understand 846 panels and the latter requires them to understand one sentence. <strong>[M]</strong></p>
+<hr />
+<h2 id="7-unit-economics-and-financial-scenarios">7. Unit Economics and Financial Scenarios</h2>
+<blockquote>
+<p><strong>All figures in this section are outputs of an explicit assumption model (<code>scripts/unit_economics.py</code>), not forecasts.</strong> They are thought-experiment arithmetic designed to show <em>structural</em> economics (which cost lines dominate at which scale), not revenue promises. Any resemblance to guaranteed income is expressly disclaimed.</p>
+</blockquote>
+<h3 id="71-assumptions-all-stated-all-adjustable">7.1 Assumptions (all stated, all adjustable)</h3>
+<table>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pricing</td>
+<td>Personal $15/mo; Team $25/seat/mo × 3 seats avg</td>
+<td>Section 6 anchors (ChatGPT $20 ceiling; Dust/Claude Team $25)</td>
+</tr>
+<tr>
+<td>Customer mix</td>
+<td>100 customers: 90 % individual / 10 % team · 1 000: 80/20 · 10 000: 70/30</td>
+<td>Prosumer→team mix shifts slowly without enterprise sales</td>
+</tr>
+<tr>
+<td>Payment processing</td>
+<td>Stripe 2.9 % + $0.30/txn</td>
+<td>Published standard international-card pricing</td>
+</tr>
+<tr>
+<td>BYOK LLM COGS</td>
+<td>$0.05/user/mo (control-plane traffic only)</td>
+<td>LLM calls go direct from browser with user keys</td>
+</tr>
+<tr>
+<td>Hosted LLM COGS</td>
+<td>$6 light / $35 heavy user; 60/40 split among individuals</td>
+<td>Modeled: a 10-round, 25-agent debate is a 5–15 M-token workload</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>$46/mo (100) · $246/mo (1 k) · $1 241/mo (10 k)</td>
+<td>Thin cloud: VPS + SQLite + object storage + backups + monitoring + email</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>15 h/mo (100) · 60 h + PT helper (1 k) · 120 h + ~1.5 FTE (10 k), costed at $35/h</td>
+<td>Includes founder time — solo reality</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>40–100 h/mo of API-churn fixes across 15+ LLM providers</td>
+<td>The repo's own CHANGELOG shows constant provider breakage fixes</td>
+</tr>
+<tr>
+<td>Churn</td>
+<td>11 %/mo individual (industry range 5–10 % consumer, 5.6 % median SaaS), 3 %/mo team</td>
+<td>ChartMogul benchmarks; consumer AI at the aggressive end</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-modeled-scenarios-computed-not-hand-waved">7.2 Modeled scenarios (computed, not hand-waved)</h3>
+<p><strong>Scenario matrix — monthly figures in USD:</strong></p>
+<table class="wide">
+<thead>
+<tr>
+<th>Customers</th>
+<th>Mode</th>
+<th>MRR</th>
+<th>ARR</th>
+<th>ARPU</th>
+<th>LLM COGS</th>
+<th>Infra</th>
+<th>Fees</th>
+<th>Support</th>
+<th>Maint</th>
+<th><strong>Gross margin</strong></th>
+<th>EBITDA-like*</th>
+<th>LTV/customer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>BYOK</td>
+<td>2 100</td>
+<td>25 200</td>
+<td>21</td>
+<td>6</td>
+<td>46</td>
+<td>91</td>
+<td>525</td>
+<td>1 400</td>
+<td><strong>93.2 %</strong></td>
+<td><strong>+32</strong></td>
+<td>206</td>
+</tr>
+<tr>
+<td>100</td>
+<td>Hosted</td>
+<td>2 100</td>
+<td>25 200</td>
+<td>21</td>
+<td>1 764</td>
+<td>46</td>
+<td>91</td>
+<td>525</td>
+<td>1 400</td>
+<td><strong>9.5 %</strong></td>
+<td><strong>−1 726</strong></td>
+<td>206</td>
+</tr>
+<tr>
+<td>1 000</td>
+<td>BYOK</td>
+<td>27 000</td>
+<td>324 000</td>
+<td>27</td>
+<td>70</td>
+<td>246</td>
+<td>1 083</td>
+<td>3 600</td>
+<td>2 100</td>
+<td><strong>94.8 %</strong></td>
+<td><strong>+19 901</strong></td>
+<td>287</td>
+</tr>
+<tr>
+<td>1 000</td>
+<td>Hosted</td>
+<td>27 000</td>
+<td>324 000</td>
+<td>27</td>
+<td>17 680</td>
+<td>246</td>
+<td>1 083</td>
+<td>3 600</td>
+<td>2 100</td>
+<td><strong>29.6 %</strong></td>
+<td><strong>+2 291</strong></td>
+<td>287</td>
+</tr>
+<tr>
+<td>10 000</td>
+<td>BYOK</td>
+<td>330 000</td>
+<td>3 960 000</td>
+<td>33</td>
+<td>800</td>
+<td>1 241</td>
+<td>12 570</td>
+<td>12 200</td>
+<td>3 500</td>
+<td><strong>95.6 %</strong></td>
+<td><strong>+299 689</strong></td>
+<td>384</td>
+</tr>
+<tr>
+<td>10 000</td>
+<td>Hosted</td>
+<td>330 000</td>
+<td>3 960 000</td>
+<td>33</td>
+<td>177 200</td>
+<td>1 241</td>
+<td>12 570</td>
+<td>12 200</td>
+<td>3 500</td>
+<td><strong>42.1 %</strong></td>
+<td><strong>+123 289</strong></td>
+<td>384</td>
+</tr>
+</tbody>
+</table>
+<p>* "EBITDA-like" = MRR − COGS − support − maintenance, i.e., before any founder salary. It includes the founder's own time costed at $35/h, so it is deliberately pessimistic on cash and honest on effort.</p>
+<h3 id="73-what-the-numbers-actually-say">7.3 What the numbers actually say</h3>
+<ol>
+<li><strong>BYOK is not an optimization — it is the business model.</strong> The gross-margin spread between BYOK (93–96 %) and vendor-paid LLM (9–42 %) is the single most important commercial fact in this report. At 100 customers the hosted model is <em>already losing money before marketing exists</em>. This matches the market: Gumloop charges a 16 % <em>fee</em> on BYOK usage, Wayfound prices BYOK sessions at $0 for enterprises, Perplexity cut Deep Research quotas, ICONIQ benchmarks AI-product margins at 45–53 % — everyone is fighting inference COGS. <strong>[H]</strong></li>
+<li><strong>100 customers is a hobby, not a business.</strong> +$32/month after founder time. Even at a friendly $0 valuation of the founder's 55 h/month, that's ~$1 050/month of cash before tax for a product supporting 100 humans — below minimum wage in most of the target markets. <strong>[H]</strong></li>
+<li><strong>1 000 BYOK customers (~$324 K ARR) is a plausible solo-founder lifestyle business</strong>: ~$20 K/month surplus covers a modest salary plus a part-time support contractor. It does not fund a team. <strong>[M]</strong></li>
+<li><strong>10 000 customers will not happen organically</strong> — reaching it requires paid acquisition, and the churn math is hostile: at 11 % monthly churn an individual customer's LTV is ~$200–290, so a sustainable CAC (LTV ≥ 3× CAC) is <strong>&lt;$70–95</strong> — which rules out most paid channels for a $15 product and demands content/community-led growth. <strong>[H on the arithmetic, M on the implication]</strong></li>
+<li><strong>The hosted tier, if ever offered, must be priced like Elicit ($49) or metered like Wayfound ($0.10/session), not bundled like ChatGPT ($20)</strong> — otherwise every heavy debate user is a margin hole. The existing client-side cost manager and FREE_FIRST routing mode show the author already understands this at the engineering level.</li>
+</ol>
+<h3 id="74-local-models-and-user-provided-infrastructure">7.4 Local models and user-provided infrastructure</h3>
+<p>Running embeddings locally is already implemented (Transformers.js in a Web Worker). Extending BYOK to "bring your own Ollama/LM Studio endpoint" would be a modest adapter (OpenAI-compatible adapter already exists) and would appeal to the privacy niche; it does not change vendor economics (still $0 COGS) but also does not broaden the market beyond self-hosters who can run local models. <strong>[M]</strong></p>
+<h3 id="75-what-is-not-in-the-model">7.5 What is <em>not</em> in the model</h3>
+<p>Marketing/CAC spend, VAT/sales tax (Paddle MoR adds ~2–3 points of fee but removes tax-handling work), refund/chargeback losses (typically 0.5–2 % in prosumer SaaS), the cost of the founder's unpaid time above 55 h/month, and any second employee. Adding a realistic paid-acquisition budget flips the 1 000-customer scenario from surplus to roughly break-even; this is why the GTM recommendation in Section 12 is community/content-led, not paid. <strong>[M]</strong></p>
+<hr />
+<h2 id="8-product-market-fit">8. Product-Market Fit</h2>
+<p>Five strongest candidate segments, ranked by evidence of pain + willingness to pay + fit with what exists today.</p>
+<h3 id="segment-1-research-analysis-consultants-boutique-strategy-firms-strongest">Segment 1 — Research &amp; analysis consultants / boutique strategy firms <em>(strongest)</em></h3>
+<ul>
+<li><strong>Problem they pay for:</strong> producing decision documents and due-diligence reports that survive hostile review; stress-testing positions ("red team my memo").</li>
+<li><strong>SuperAgents OS capabilities that map:</strong> debate engine with red-teaming/premortem/jury strategies, source-credibility tiers and citation rules, synthesis engine, research adapters (arXiv/PubMed/S2/OpenAlex), export, budget control.</li>
+<li><strong>Missing for them:</strong> report-grade output templates (Word/PDF branding), multi-client workspaces, team editing, references manager (Zotero-grade), and reliability guarantees.</li>
+<li><strong>Acquisition difficulty:</strong> medium — reachable via niche content (decision-science, consulting communities); Elicit ($49/user) and Consensus prove willingness to pay in adjacent niches.</li>
+<li><strong>Alternatives they use today:</strong> ChatGPT/Claude + manual workflows, Elicit, analyst teams, sometimes dedicated red-team services.</li>
+<li><strong>Verdict:</strong> the debate engine is a real wedge here — "adversarial review of your strategy document" is a sentence buyers understand. <strong>[M]</strong></li>
+</ul>
+<h3 id="segment-2-privacy-constrained-organizations-agencies-legal-healthcare-adjacent-defense-suppliers">Segment 2 — Privacy-constrained organizations (agencies, legal, healthcare-adjacent, defense suppliers)</h3>
+<ul>
+<li><strong>Problem:</strong> they cannot ship data to US clouds; need self-hosted AI with governance.</li>
+<li><strong>Capabilities mapped:</strong> fully local execution, BYOK, Docker self-host, approval queues, veto gate, audit service, PII redaction, EN/RU bilingual.</li>
+<li><strong>Missing:</strong> enterprise identity (SSO/LDAP), compliance artifacts (SOC2/DPA/ISO track), references, vendor viability (a company behind the license).</li>
+<li><strong>Acquisition:</strong> slow, relationship-driven, but the <em>highest</em> willingness to pay (support contracts $5–50 K/yr).</li>
+<li><strong>Alternatives:</strong> self-hosted Dify/n8n, internal builds, or doing nothing.</li>
+<li><strong>Verdict:</strong> real but gated on the maintainer institutionalizing a company and support process. <strong>[M]</strong></li>
+</ul>
+<h3 id="segment-3-ai-power-user-prosumers-agent-heads">Segment 3 — AI-power-user prosumers ("agent heads")</h3>
+<ul>
+<li><strong>Problem:</strong> they juggle 5 chat products, want one private cockpit with their own keys.</li>
+<li><strong>Capabilities mapped:</strong> multi-provider gateway with routing modes, cost dashboards, memory, everything local.</li>
+<li><strong>Missing:</strong> nothing technical — but this audience is small, price-resistant (developer culture), and notoriously churning; they also have free OSS alternatives for each component.</li>
+<li><strong>Alternatives:</strong> TypingMind-style BYOK front-ends, LibreChat, open-source stacks.</li>
+<li><strong>Verdict:</strong> decent early-adopter funnel, weak revenue foundation. <strong>[M]</strong></li>
+</ul>
+<h3 id="segment-4-academic-research-groups">Segment 4 — Academic research groups</h3>
+<ul>
+<li><strong>Problem:</strong> literature screening and claim triangulation across corpora.</li>
+<li><strong>Capabilities mapped:</strong> PubMed/arXiv/Semantic Scholar adapters, hybrid memory, debate modes for hypothesis testing, export.</li>
+<li><strong>Missing:</strong> citation manager integration, systematic-review methodology tooling (PRISMA-style screening, dedup), PDF corpus ingestion at scale, institutional procurement compatibility.</li>
+<li><strong>Alternatives:</strong> Elicit, Rayyan, Covidence (the incumbent in systematic reviews), Zotero+plugins.</li>
+<li><strong>Verdict:</strong> plausible niche; Covidence/Elicit pricing ($49–200/seat) shows budget exists, but the product is 2+ quarters of vertical work away. <strong>[M]</strong></li>
+</ul>
+<h3 id="segment-5-automationdevops-engineers-wanting-a-self-hosted-agent-cockpit">Segment 5 — Automation/DevOps engineers wanting a self-hosted agent cockpit</h3>
+<ul>
+<li><strong>Problem:</strong> self-host agent tooling without SaaS lock-in; n8n-style freedom with agents.</li>
+<li><strong>Capabilities mapped:</strong> Docker, webhook triggers, scheduler, n8n/Telegram integrations, MCP, plugin system, run queue.</li>
+<li><strong>Missing:</strong> the integrations catalog is thin (one n8n service vs n8n's 400+ nodes); community templates; reliability track record.</li>
+<li><strong>Alternatives:</strong> n8n self-host (free), Sim, Dify self-host — all with larger communities.</li>
+<li><strong>Verdict:</strong> the competition here is free and established; weakest segment despite good feature overlap. <strong>[M]</strong></li>
+</ul>
+<h3 id="81-is-the-project-too-broad-yes">8.1 Is the project too broad? Yes.</h3>
+<p>The honest answer from this research: SuperAgents OS is 8–10 half-products. A narrower initial product — <strong>the debate/decision engine as "Decision Arena"</strong> (Segments 1+4), or <strong>self-hosted team sync</strong> (Segment 2) — would be more commercially viable than the OS itself, precisely because each can be explained in one sentence and delivered with one workflow. The OS remains the R&amp;D lab from which wedges are cut. <strong>[M]</strong></p>
+<hr />
+<h2 id="9-risks-and-failure-scenarios">9. Risks and Failure Scenarios</h2>
+<p><em>Written from the seat of a skeptical investor. No defense of the project is attempted.</em></p>
+<h3 id="91-why-superagents-os-may-never-become-a-viable-saas-the-seven-hard-reasons">9.1 Why SuperAgents OS may never become a viable SaaS — the seven hard reasons</h3>
+<ol>
+<li><strong>Distribution is zero and doesn't come free.</strong> 1 star, 0 forks, no community, no content engine, no network effects in the product. Every competitor table entry in Section 3 has brand, funding, or a 100 K+ user base. SaaS is a distribution business before it is a technology business. The product's own history — 2 124 commits in ~3 months by one person — shows the founder's comparative advantage is <em>building</em>, which is the opposite of what early SaaS demands (selling, supporting, marketing). <strong>[H]</strong></li>
+<li><strong>The MIT license gives away the store.</strong> Classic defenses are unavailable: no CLA means no future relicensing of existing code; any competitor (or a hosting company) can take the entire 200 K-line system, brand it, and sell it — <em>including the would-be SaaS itself</em>. The only protected assets would be future closed modules, the hosted service, and the trademark. Open-core projects that monetize (n8n, Dify, LangChain) all control their licenses and have communities; this project has neither. <strong>[H]</strong></li>
+<li><strong>The "OS" shape is unbuyable.</strong> 846 panels, 610+ roles, 33 strategies, 7 memory systems — for a buyer this is cognitive overload, not value. Buyers purchase solutions to named pains. The product has no on-ramp from "hello" to "first unit of value" that takes less than an evening of exploration. Onboarding exists (an Assistant panel with a guide), but the surface area still intimidates the median buyer. <strong>[H]</strong></li>
+<li><strong>Browser-resident execution is a structural mismatch with always-on SaaS expectations.</strong> Agents stop when tabs close; the "server" is a JSON-file Node process; there is no per-user auth. Fixing this is Tier B (Section 5.3) — quarters of work — during which funded competitors ship weekly. <strong>[H]</strong></li>
+<li><strong>Maintenance gravity.</strong> 15+ external LLM APIs, each breaking monthly (the repo's own CHANGELOG is a stream of "Groq model decommissioned → 404s," "streaming timeout → switch to sendMessage" fixes). Multiplied by Zod schemas, 581 event types, and 756 test files, the cost of <em>staying alive</em> is high before any SaaS work starts. A solo maintainer doing SaaS support + maintenance + marketing + sales is a known failure pattern. <strong>[H]</strong></li>
+<li><strong>Category economics are hostile to the standalone version of each of its features.</strong> Memory-as-product is dying (Mem.ai shuts down Jan 2027; Rewind absorbed by Meta); visual builders consolidated and died (Flowise EOL, Langflow hosted shut, OpenAI Agent Builder closed); bundled deep research is included in $20 subscriptions (ChatGPT, Gemini) and quota-cut when it costs too much (Perplexity). SuperAgents OS is a standalone version of several products whose standalone versions are failing, welded together. <strong>[H]</strong></li>
+<li><strong>Gartner expects &gt;40 % of agentic-AI projects to be canceled by end-2027.</strong> Enterprise buyers are already experiencing agentic fatigue; the window for a no-name vendor selling "agents" to enterprises is closing even as the prosumer/self-host niche survives. <strong>[M]</strong></li>
+</ol>
+<h3 id="92-which-features-are-too-complex-to-monetize">9.2 Which features are too complex to monetize</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Why it resists monetization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The rivals simulation (rivals2–20)</td>
+<td>Internally iterated R&amp;D with no user-facing story; 19 generations of experimental services is technical debt wearing a feature's clothes</td>
+</tr>
+<tr>
+<td>Memory palace, cognitive 7-store architecture</td>
+<td>Scientifically interesting; users cannot articulate what they'd pay for "spatial memory" vs "it remembers my stuff"</td>
+</tr>
+<tr>
+<td>610+ role presets</td>
+<td>Content, not product; every chat app has persona libraries</td>
+</tr>
+<tr>
+<td>The visual Builder</td>
+<td>The category is in visible decline (Flowise/Langflow precedent); React Flow canvas ≠ business value</td>
+</tr>
+<tr>
+<td>Elo ratings, 75 debate techniques as <em>settings</em></td>
+<td>Power users will love 5 of them; the other 70 are support surface</td>
+</tr>
+<tr>
+<td>Wiki-Brain graph internals (Louvain, triplets)</td>
+<td>The <em>output</em> (grounded answers, contradiction detection) is monetizable; the graph itself is implementation detail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="93-could-established-competitors-reproduce-the-advantages-mostly-yes-on-1824-month-horizons">9.3 Could established competitors reproduce the advantages? Mostly yes, on 18–24-month horizons.</h3>
+<ul>
+<li>A multi-provider BYOK gateway: commoditized; LiteLLM/Helicone-type products already exist as OSS.</li>
+<li>Memory/RAG: being professionalized by funded infra companies (Mem0, Letta, Zep).</li>
+<li>Local-first privacy: Obsidian proved the philosophy; Electron apps copy it routinely.</li>
+<li><strong>The debate engine is the one thing incumbents haven't shipped</strong> — but there is no defensibility beyond execution speed; nothing in it is patentable (multi-agent debate is a published research paradigm), and the MIT code is copyable. If "adversarial deliberation" becomes a demanded feature, OpenAI/Google/Anthropic can ship a "Debate Mode" in a release cycle. <strong>[H]</strong></li>
+</ul>
+<h3 id="94-could-operational-costs-exceed-revenue-yes-in-specific-likely-ways">9.4 Could operational costs exceed revenue? Yes — in specific, likely ways.</h3>
+<ul>
+<li>If the hosted-LLM tier ships at prosumer prices: gross margins of 9–30 % (Section 7.2) with 11 %/mo churn = structurally unprofitable. This is not speculation; it is the documented reason Perplexity cut quotas and why every vendor is moving to metered credits.</li>
+<li>If enterprise support contracts land before support processes exist: one demanding $10 K/yr customer can consume 100+ hours/month — negative-margin revenue.</li>
+<li>If scale outruns the solo maintainer: any incident during a 10 K-customer era (a data-loss bug in a Dexie migration, an LLM provider breaking the 429-fallback loop) burns trust that a no-name vendor cannot afford to lose. The codebase's own history of "hotbug" batch fixes shows the pattern is already at the edge of one person's bandwidth.</li>
+</ul>
+<h3 id="95-architecture-specific-commercial-risks">9.5 Architecture-specific commercial risks</h3>
+<ul>
+<li><strong>Custodian risk:</strong> moving from "your keys in your browser" to any hosted tier makes the vendor a custodian of API keys and user content — a liability the current plaintext-IndexedDB default is not prepared for.</li>
+<li><strong>Dexie/IndexedDB migration risk:</strong> schema changes on client devices have a long failure tail (the repo contains a <code>migration-guard.ts</code> precisely because migrations bit them); a commercial launch multiplies edge cases by each user's browser quirks.</li>
+<li><strong>Single-region, single-node sync server:</strong> fine to 1 K tenants; a commercial launch promising "your agents' memory everywhere" needs at least tested restore paths (currently: JSON files + atomic renames).</li>
+</ul>
+<h3 id="96-the-failure-scenario-that-kills-the-project-stated-plainly">9.6 The failure scenario that kills the project (stated plainly)</h3>
+<p>The most likely failure is not technical: it is that the founder spends 2027 building Tier-A/B SaaS infrastructure for an audience of dozens, watches churn eat the first 100 customers (11 %/mo means replacing the entire base every 9 months), and returns to building features — with the SaaS as an unpaid tax on the project's momentum. The counter-scenario (Section 10–12) is monetization <em>without</em> that upfront: sponsorware and paid support while a wedge product earns the right to a cloud.</p>
+<hr />
+<h2 id="10-alternative-monetization-strategies">10. Alternative Monetization Strategies</h2>
+<p>Ranked by <strong>feasibility × revenue ÷ effort</strong>, using existing assets only.</p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Strategy</th>
+<th>Effort</th>
+<th>Revenue potential</th>
+<th>Why it works (or doesn't)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>GitHub Sponsors / OpenCollective + sponsorware</strong> ("sync server &amp; priority fixes land when funding milestones hit")</td>
+<td>Days — a page + discipline</td>
+<td>$200–2 000/mo realistic for a 1-star project growing into a niche</td>
+<td>Zero risk; converts the existing dev-audience; sets the demand signal for everything else. Precedent: countless OSS maintainer incomes. Requires publishing <em>roadmaps</em> tied to funding — the repo already runs on roadmap docs</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Paid self-hosted support &amp; onboarding packages</strong> (per-deployment consulting: "we stand up SuperAgents OS for your team, $1.5–5 K")</td>
+<td>Weeks — a landing page + 3 case studies</td>
+<td>$1–10 K per engagement; a few per quarter solo</td>
+<td>Directly monetizes unique knowledge of a 200 K-LOC system; builds the enterprise references that unlock Model 6 later</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Managed hosting ("we run your instance")</strong> — one VPS per customer, $49–149/mo</td>
+<td>1–2 months (deployment automation around existing Docker)</td>
+<td>Highest-margin service tier early on; 20 hosted instances = $1–3 K/mo</td>
+<td>No multi-tenancy needed — per-customer containers of the <em>existing</em> stack; Heroku-style ops burden capped by customer count</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Paid desktop edition</strong> (Tauri/Electron wrapper of the existing UI: offline app + bundled sidecars + license key; $49–79 one-time or $8–12/mo)</td>
+<td>1–2 months (packaging, auto-update, license validation)</td>
+<td>Niche but real: TypingMind-style BYOK front-ends sell one-time licenses; desktop removes the "it is just a website" objection for privacy buyers</td>
+<td>OS-level support burden (signing, notarization, 3-platform QA); mobile is unreachable</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Commercial licensing of future modules</strong> (Enterprise server admin console, LDAP/SSO adapter, telemetry pack — closed-source additions, the only open-core-compatible play given MIT)</td>
+<td>1–2 quarters</td>
+<td>$5–50 K/yr contracts</td>
+<td>Legally clean (new code, new license); depends on Segment-2 demand materializing</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>"Decision Arena" vertical product</strong> (distilled debate engine for consultants, $49–99/seat)</td>
+<td>1–2 quarters of focus</td>
+<td>The highest-ceiling product bet; $100 K ARR plausible with a real niche</td>
+<td>Requires the founder to <em>subtract</em> 90 % of the system — culturally the hardest step; competes with free (the full OS)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Industry white-label deployments</strong> (consultancies rebranding the workspace for their clients)</td>
+<td>Months + legal per deal</td>
+<td>Lumpy, deal-driven; $10–50 K/deal</td>
+<td>MIT already permits it — selling convenience and support; demand unproven</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Paid agent/skill packs and plugins marketplace</strong> (skill-market infrastructure exists: <code>skill-market-service.ts</code>)</td>
+<td>1 quarter + community</td>
+<td>Near-zero without a community to sell to; chicken-and-egg</td>
+<td>Marketplace economics need thousands of users; currently 1 star</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Hosted research-as-a-service</strong> ("upload question, get cited report")</td>
+<td>2–3 quarters (Tier B)</td>
+<td>Interesting unit economics with metered pricing (Elicit at $49 proves the price point)</td>
+<td>Highest COGS &amp; infra risk (Section 4, Model 3); needs BYOK or metered billing to avoid margin collapse</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Education/content</strong> (courses on multi-agent engineering patterns; the repo's docs are already a curriculum)</td>
+<td>Weeks per course</td>
+<td>$500–5 K/mo</td>
+<td>Viable personal-revenue stream; doesn't monetize the <em>product</em> but funds it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Net ranking:</strong> strategies 1–3 (funding, services, managed hosting) monetize within one quarter without architectural change; strategies 4–6 build durable product or licensing revenue if the niche materializes; 7–10 are situational. Notably, the top three all avoid the SaaS transformation trap — reinforcing the Section-13 verdict.</p>
+<hr />
+<h2 id="11-recommended-commercial-architecture">11. Recommended Commercial Architecture</h2>
+<h3 id="111-principle-monetize-the-sync-plane-not-the-execution-plane-at-first">11.1 Principle: monetize the sync plane, not the execution plane — at first</h3>
+<p>The cheapest viable commercial architecture is a <strong>hybrid local-first + thin-cloud</strong> design that keeps the browser as the execution plane (BYOK, zero inference COGS, privacy as a feature) and adds a small hosted control plane (accounts, sync, scheduling, billing). This is Tier A from Section 5.2, not the headless port.</p>
+<div class="mermaid">
+flowchart TB
+    subgraph LOCAL["Customer side (unchanged, MIT, free forever)"]
+        B1["Browser OS<br/>kernel + agents + debates"]
+        B2["User's LLM keys (BYOK)<br/>→ direct to providers"]
+        B3["Dexie local store"]
+        B4["Self-hosters: full Docker stack<br/>(existing)"]
+    end
+    subgraph CLOUD["Vendor cloud (the paid product)"]
+        C1["Edge: nginx + WAF<br/>(existing hardened configs)"]
+        C2["Auth service<br/>(managed IdP early)"]
+        C3["Sync API (existing sync-server, extended)<br/>SQLite WAL → PostgreSQL at scale"]
+        C4[("Encrypted company backups<br/>object storage + rotation")]
+        C5["Scheduler: wakeup queue<br/>(heartbeat-loop exists)"]
+        C6["Billing: Paddle MoR (EU VAT) / Stripe<br/>entitlements middleware"]
+        C7["Telemetry & metering<br/>(billable events table)"]
+    end
+    B1 <-->|"HTTPS/WSS: sessions, wiki,<br/>roles, approvals, wakeups"| C1
+    C1 --> C2 --> C3
+    C3 --> C4
+    C3 --> C5
+    C3 --> C7
+    C6 <--> C3
+    B2 -.->|"LLM traffic bypasses vendor"| B1
+    B4 -.->|"same API, own infra"| C3
+</div>
+<h3 id="112-technology-choices-each-justified-against-simplercomplex-alternatives">11.2 Technology choices, each justified against simpler/complex alternatives</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Choice</th>
+<th>Why not the alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database</td>
+<td><strong>SQLite (WAL) on a single VPS</strong>, Litestream to object storage for backup</td>
+<td>Postgres adds an ops/service dependency for zero benefit below ~1 K tenants; JSON files (today) cannot handle concurrent writers. Migrate to Postgres only when a second sync node is genuinely needed — the repository layer makes this a contained change</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>Managed IdP (Clerk/Auth0 free tiers) or proven session library — <strong>never hand-rolled</strong></td>
+<td>Auth bugs are existential for a custody product; the existing per-company secrets remain as device-scoped tokens</td>
+</tr>
+<tr>
+<td>Payments</td>
+<td>Paddle MoR first (handles VAT/sales tax — critical for an EU/RU-speaking solo seller), Stripe later if US-dominate</td>
+<td>MoR costs ~2 points more but removes tax-compliance work entirely</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td><strong>No server-side agents in v1</strong></td>
+<td>Tier B is quarters away; wakeups + client reconnects cover 80 % of use cases at 0 COGS</td>
+</tr>
+<tr>
+<td>Infra topology</td>
+<td>1 VPS + object storage + managed DNS; no Kubernetes, no microservices, no Redis (the sync server is stateful in-process and that's fine at this scale)</td>
+<td>Every added component is a solo-maintainer liability; the failure mode of this business is attention starvation, not load</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Per-company scoping in the DB (schema already company-shaped) + per-tenant encryption keys for backups</td>
+<td>Full row-level-security engineering is premature below 100 tenants</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>BYOK only in v1–v2; optional metered "managed runs" only after usage data proves the price point</td>
+<td>Section 7: hosted LLM COGS collapse margins at prosumer prices</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-what-this-architecture-deliberately-preserves">11.3 What this architecture deliberately preserves</h3>
+<ul>
+<li>The local-first privacy promise (vendor sees <em>metadata</em>, not conversations — LLM calls bypass the cloud).</li>
+<li>The MIT community edition as the funnel (Obsidian's proven model).</li>
+<li>The option to do Tier B later <em>without rework</em> — because the sync API and data model are company-scoped from day one.</li>
+</ul>
+<hr />
+<h2 id="12-implementation-roadmap-if-commercialization-were-ever-chosen">12. Implementation Roadmap (if commercialization were ever chosen)</h2>
+<p>Sequenced so that every phase either earns revenue or kills the thesis cheaply. Solo-founder pace assumed (the only realistic scenario); calendar estimates include GTM work, not just code.</p>
+<div class="mermaid">
+flowchart LR
+    P0["Phase 0 — Validation<br/>Months 0–2 · $0 infra<br/>GitHub Sponsors + sponsorware page,<br/>3 discovery interviews/week with<br/>consultants & self-hosters,<br/>publish 'Decision Arena' landing page<br/>to measure demand"] --> P1["Phase 1 — Thin cloud MVP<br/>Months 2–5 · ~$50/mo infra<br/>auth + SQLite sync server +<br/>Paddle + Personal Cloud tier ($15)<br/>+ Team beta (design partners)"]
+    P1 --> P2["Phase 2 — Team GA<br/>Months 5–9<br/>RBAC + approvals + shared wiki<br/>Team tier $25/seat · managed hosting<br/>for 10–20 customers ($99–149/mo)"]
+    P2 --> P3["Phase 3 — Decide the wedge<br/>Months 9–15<br/>either 'Decision Arena' vertical<br/>(Elicit-style pricing) OR<br/>self-hosted Enterprise licenses —<br/>based on Phase 2 cohort data"]
+    P3 --> P4["Phase 4 — Optional Tier B<br/>Months 15+ · only if data demands<br/>headless kernel port,<br/>server-side agents,<br/>metered hosted runs"]
+</div>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Exit criteria (kill/continue gates)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>≥30 discovery conversations; ≥$300/mo sponsorware <strong>or</strong> ≥200 landing-page signups → continue; else stop and keep it a portfolio project</td>
+</tr>
+<tr>
+<td>1</td>
+<td>25 paying Personal Cloud users and NPS-style retention ≥60 % at day 60; &lt;5 data-loss incidents in beta</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10 Team workspaces; support load ≤15 h/wk; churn &lt;3 %/mo team</td>
+</tr>
+<tr>
+<td>3</td>
+<td>One wedge with ≥$5 K MRR and a repeatable acquisition motion</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Only if hosted-run demand exceeds BYOK demand in the paying cohort</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Time to first paying customer:</strong> the first <em>payable</em> product (managed hosting or sponsorware milestones) can exist within <strong>4–6 weeks</strong>; the first <em>subscription</em> customer after the Thin-cloud MVP: <strong>~3–5 months</strong> from a standing start, assuming ~50 % of founder time on GTM. <strong>[M]</strong></p>
+<hr />
+<h2 id="13-final-verdict">13. Final Verdict</h2>
+<p>SuperAgents OS is an engineering achievement with a commercial identity crisis. The codebase demonstrates that a disciplined solo developer can build a local-first, BYOK, multi-agent cognitive workspace of unusual breadth — with a debate engine that is functionally ahead of every mainstream product examined in this research. Nothing in this report doubts the <em>technical</em> possibility of SaaS-ification: the contracts-and-DI kernel, the existing multi-company sync server, Docker packaging, export/import, and the EN/RU bilingual UI mean a thin-cloud commercial layer is a 2–4-month incremental project, and even a headless port is feasible (if long) because the kernel was deliberately built UI-free.</p>
+<p>The commercial reality is harsher. There is no audience, no distribution, no wedge, and no license-based moat; the hosted-LLM economics that sunk margins across the industry (and shut down Mem.ai, Flowise's independence, and OpenAI's Agent Builder in 2025–2026) apply with full force; and the solo-maintainer bus factor makes every enterprise promise fragile. The unit-economics model says BYOK thin-cloud can sustain a $300 K ARR lifestyle business at 1 000 customers — but reaching 1 000 customers is the <em>entire</em> problem, and at 11 % monthly churn it requires continuous acquisition the project currently has no mechanism for.</p>
+<p><strong>Therefore:</strong> SaaS-ification is <em>possible</em> but premature. The rational sequence is: fund the work via sponsorware and services (months, zero risk), sell managed hosting and self-hosted support to validate willingness to pay, and only then — with proof of a segment — build the thin cloud. The strongest single product hiding inside this OS is the <strong>debate-driven "Decision Arena"</strong> for research and strategy teams; the strongest immediately-sellable service is <strong>self-hosted team sync</strong>. The full "AI OS as a SaaS" should remain what it is today: a magnificent R&amp;D platform that a niche loves, not a business plan.</p>
+<table>
+<thead>
+<tr>
+<th>Conclusion</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thin-cloud SaaS is technically incremental (2–4 months solo)</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>Headless/true-cloud is a multi-quarter restructuring</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>BYOK is mandatory for viable margins (93–96 % vs 9–42 %)</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>Broad "AI OS" SaaS will not reach venture scale; $200–400 K ARR ceiling under solo operation</td>
+<td><strong>M</strong></td>
+</tr>
+<tr>
+<td>Debate engine is the most defensible feature and the best wedge candidate</td>
+<td><strong>M</strong></td>
+</tr>
+<tr>
+<td>Monetization without SaaS (sponsorware, managed hosting, support) is the best first strategy</td>
+<td><strong>M</strong></td>
+</tr>
+<tr>
+<td>The project is too broad for its own commercial good</td>
+<td><strong>H</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="14-direct-answers-to-the-final-questions">14. Direct Answers to the Final Questions</h2>
+<p><strong>1. Is SuperAgents OS technically capable of becoming SaaS?</strong>
+Yes, at two tiers: a thin-cloud (accounts/sync/billing around the existing stack) in ~2–4 months of solo work, and a true cloud (server-side agents, hosted execution) as a 2–3-quarter kernel port. The kernel's UI-free contract architecture makes both genuinely possible; the browser-resident state, JSON-file tenancy, and absence of any user-auth system make both more than "a config change." <em>Confidence: high.</em></p>
+<p><strong>2. Is it commercially realistic?</strong>
+As a broad "AI OS" SaaS — no. Zero distribution, MIT forkability, no wedge, churn-vs-CAC arithmetic, and a category graveyard (memory apps, visual builders, standalone research tools) argue strongly against. As a narrowly-scoped product (team sync, or the debate vertical) sustaining a solo-founder business at ~$200–400 K ARR — plausibly yes, with disciplined niche focus. <em>Confidence: high on the obstacles, medium on the modest-upside scenario.</em></p>
+<p><strong>3. What is the strongest potential business model?</strong>
+Self-hosted core + paid thin-cloud sync/team tier, BYOK-only, priced $15 individual / $25 seat team, with managed hosting ($99–149/mo) as the early high-margin service. It monetizes what already exists, keeps gross margin above 90 %, and preserves the privacy positioning. <em>Confidence: medium.</em></p>
+<p><strong>4. What is the smallest viable commercial product?</strong>
+"Team Sync Cloud": accounts, cross-device sync of wiki/memory/roles, scheduled wakeups, and the existing server-side approval queue — because the server, company model, and export/import already exist; only auth, DB, and billing are missing. <em>Confidence: high.</em></p>
+<p><strong>5. Estimated effort to a first paying customer?</strong>
+4–6 weeks for sponsorware/managed-hosting revenue; 3–5 months for the first self-serve subscription customer (including the Thin-cloud MVP build). <em>Confidence: medium.</em></p>
+<p><strong>6. Is SaaS actually the best monetization strategy for this project?</strong>
+No. Sponsorware + paid support + managed hosting monetize in weeks without architectural risk and fund the question of whether a cloud is even needed. SaaS-ification first inverts the risk: months of infrastructure for an audience that does not yet exist. <em>Confidence: medium.</em></p>
+<p><strong>7. What is the strongest argument AGAINST commercialization?</strong>
+One maintainer already operates at the bandwidth ceiling of a 200 K-LOC system tracking 15+ fast-moving LLM APIs; every commercialization path adds sales, support, marketing, on-call, and compliance to that same single person, while churn (11 %/mo prosumer) guarantees the treadmill never slows. Commercialization doesn't just risk failure — it risks <em>the project</em>, by converting scarce building time into unpriced operational labor. <em>Confidence: high.</em></p>
+<hr />
+<h2 id="appendix-a-evidence-index-primary-sources-within-the-repository">Appendix A — Evidence Index (primary sources within the repository)</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Source file(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DI container, transient/override, dependency tracking</td>
+<td><code>src/kernel/container.ts</code> (265 lines)</td>
+</tr>
+<tr>
+<td>Reducer kernel, adaptive weights, SLA modes, transactions</td>
+<td><code>src/kernel/kernel.ts</code>, <code>weight-optimizer.ts</code>, <code>src/kernel/services/transaction.ts</code></td>
+</tr>
+<tr>
+<td>Typed EventBus + Zod validation + dead letters</td>
+<td><code>src/kernel/event-bus.ts</code>, <code>events/event-bus-deadletter.test.ts</code></td>
+</tr>
+<tr>
+<td>Layering rule (no UI imports in kernel)</td>
+<td><code>.superagents/ARCHITECTURE.md</code>, <code>.dependency-cruiser.cjs</code>, <code>madge</code> CI gate in <code>package.json</code></td>
+</tr>
+<tr>
+<td>Service/contract/panel counts (330 / 849 / 581 / 846)</td>
+<td>root <code>AGENTS.md</code> (live counters via <code>scripts/opencode/stats.mjs</code>)</td>
+</tr>
+<tr>
+<td>Debate strategies (33) and techniques (75) generated from code</td>
+<td><code>README_EN.md</code> generated tables, <code>src/kernel/services/debate-runtime/</code></td>
+</tr>
+<tr>
+<td>Memory architecture (7 stores, sleep engine, hybrid search)</td>
+<td><code>src/kernel/services/memory/</code> (28 files), <code>memory.worker.ts</code></td>
+</tr>
+<tr>
+<td>Wiki-Brain (triplets, Louvain, contradiction, decay, MCP)</td>
+<td><code>src/kernel/services/wiki-brain/</code> (24 files)</td>
+</tr>
+<tr>
+<td>Research adapters (Wikipedia, arXiv, PubMed, PMC, Semantic Scholar, OpenAlex)</td>
+<td><code>src/kernel/services/research-adapters/source-adapters.ts</code></td>
+</tr>
+<tr>
+<td>LLM decorators (retry, circuit breaker, rate limit, priority queue, cost manager, semantic router…)</td>
+<td><code>src/llm/decorators/</code>, <code>src/llm/**</code> (7 adapters, 25 provider names)</td>
+</tr>
+<tr>
+<td>BYOK key storage (plaintext default, AES-GCM vault option)</td>
+<td><code>src/kernel/utils/secret-storage.ts</code>, <code>key-vault.ts</code>, README_EN security note</td>
+</tr>
+<tr>
+<td>Sandbox (AST interpreter, no unsafe-eval, default-off in prod)</td>
+<td><code>src/kernel/workers/sandbox.worker.ts</code>, <code>.env.example</code> <code>VITE_SANDBOX_ENABLED</code></td>
+</tr>
+<tr>
+<td>Browser-use kill-switches, loopback binding, domain allowlists</td>
+<td><code>server/browser-sidecar.mjs</code>, <code>.env.example</code> <code>ADAPTERS_ALLOW_*</code></td>
+</tr>
+<tr>
+<td>Sync server (HTTP+WS, companies, members, runs, approvals, wakeups, budgets, export)</td>
+<td><code>server/sync-server.mjs</code> (~59 KB), <code>server/company-store.mjs</code> (~45 KB)</td>
+</tr>
+<tr>
+<td>JSON-file persistence, atomic writes, record caps</td>
+<td><code>server/company-store.mjs</code> header</td>
+</tr>
+<tr>
+<td>"Server-side execution / federation / plugin sandbox — not started"</td>
+<td><code>docs/UNIFIED_PLAN.md</code> (P3, updated 2026-11-17)</td>
+</tr>
+<tr>
+<td>Assistant 4-layer knowledge + permission gate</td>
+<td><code>src/kernel/services/assistant/assistant-service.ts</code></td>
+</tr>
+<tr>
+<td>Veto gate (output templates, ReDoS guard)</td>
+<td><code>src/kernel/services/veto-gate-service.ts</code></td>
+</tr>
+<tr>
+<td>Docker hardening (unprivileged, read-only, caps dropped, TLS)</td>
+<td><code>Dockerfile</code>, <code>docker-compose.yml</code></td>
+</tr>
+<tr>
+<td>i18n EN/RU (8 714 translation lines)</td>
+<td><code>src/i18n/translations/</code></td>
+</tr>
+<tr>
+<td>Test corpus (756 files, ~81 K lines)</td>
+<td><code>find src -name "*.test.*"</code>; <code>package.json</code> <code>test:stable</code></td>
+</tr>
+<tr>
+<td>Solo authorship (2 124/2 126 commits) + repo traction (1 star)</td>
+<td><code>git shortlog -sn</code>; GitHub repository page, Dec 2026</td>
+</tr>
+<tr>
+<td>License MIT ("© 2026 Antigravity")</td>
+<td><code>LICENSE</code>, GitHub About</td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-b-external-sources-used">Appendix B — External sources used</h2>
+<p>Competitor pricing and status (all checked December 2026): LangSmith (https://langchain.com, https://rewindex.com/company/langchain-langsmith/pricing) · CrewAI (https://crewai.com/pricing) · Copilot Studio (https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing) · Claude plans (https://support.claude.com/en/articles/11049741) · Dust (https://dust.tt/home/pricing) · Relevance AI (https://relevanceai.com/docs/get-started/pricing) · Gumloop (https://www.gumloop.com/pricing; https://www.jetadmin.io/blog/gumloop-pricing) · n8n (https://n8n.io/pricing) · Zapier (https://zapier.com/pricing) · Sim (https://www.sim.ai) · Manus (https://manus.im/pricing; https://www.cloudzero.com/blog/manus-ai-pricing) · Genspark (https://aimagazine.com/news/genspark-how-the-ai-workspace-hit-at-us-2-6bn) · Flowith (https://flowith.io/pricing) · Abacus (https://abacus.ai/pricing) · ChatGPT tiers (https://chatgpt.com/pricing) · Gemini (https://gemini.google/subscriptions) · Perplexity (https://www.perplexity.ai/hub/pricing; https://www.activepieces.com/blog/perplexity-ai-pricing-2026-all-plans-compared) · Elicit (https://elicit.com/pricing) · Consensus (https://consensus.app/pricing) · GPT Researcher (https://gptr.dev) · Mem0 (https://mem0.ai; https://mem0.ai/series-a) · Letta (https://letta.ai) · Zep (https://www.getzep.com/pricing) · Mem.ai shutdown (https://get.mem.ai/blog/mem-is-shutting-down) · Rewind/Limitless (https://rewind.ai/what-happened-to-rewind) · Notion (https://www.notion.com/pricing; https://felloai.com/notion-ai-pricing) · Slite (https://slite.com/pricing) · Dify (https://dify.ai/pricing) · Flowise sunset (https://flowiseai.com/sunset) · Wayfound (https://www.wayfound.ai/pricing; https://agenticindex.io/vendors/wayfound) · Confluence/Rovo (https://www.atlassian.com/licensing/rovo).</p>
+<p>Market data: AI-agent market sizing (https://www.grandviewresearch.com/industry-analysis/ai-agents-market-report; https://www.marketsandmarkets.com/Market-Reports/ai-agents-market-15761548.html) · Gartner agentic-AI cancellation forecast (https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027) · ICONIQ AI gross-margin benchmarks (https://www.1752.vc/learn/ai-gross-margins-and-inference-costs) · ChartMogul churn benchmarks (https://chartmogul.com/benchmarks).</p>
+<p><em>Prices and product statuses are point-in-time observations; the AI-tools market reprices quarterly. Where this report relies on a single secondary source (e.g., third-party pricing pages), it is marked in the linked source list rather than in every cell.</em></p>
+<hr />
+<p><em>End of the research brief. Total: 14 sections, 5 Mermaid architecture/market/roadmap diagrams, 18 comparison tables, 40+ cited sources, and an explicit confidence tag on every major conclusion.</em></p>
+</div>
+
+<script src="vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    fontFamily: "'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif",
+    themeVariables: {
+      primaryColor: '#eaeced',
+      primaryBorderColor: '#3f5159',
+      primaryTextColor: '#1b1d1e',
+      lineColor: '#3f5159',
+      secondaryColor: '#f0f1f2',
+      tertiaryColor: '#f5f5f6',
+      clusterBkg: '#f0f1f2',
+      clusterBorder: '#b5c7cf',
+      edgeLabelBackground: '#f5f5f6',
+      fontSize: '13px'
+    },
+    flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', padding: 10, wrappingWidth: 620 }
+  });
+</script>
+
+</body>
+</html>

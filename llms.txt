@@ -1,0 +1,22 @@
+# SuperAgents OS - LLM Documentation Index
+
+Prefer the Markdown source files in this repository. They are public and remain available independently of the developer's computer.
+
+## Project wiki
+- Wiki entry point: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/README.md
+- Complete wiki catalog: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/docs-index.md
+- Machine-readable wiki manifest: https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/manifest.json
+
+## Research library
+- Research index and source links: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/research-library-index.md
+- Complete research archive: https://github.com/egilyad/ai-os-new/blob/main/docs/research/README.md
+- Original Markdown sources: https://github.com/egilyad/ai-os-new/tree/main/docs/research/sources
+- PDF, DOCX, HTML, and image attachments: https://github.com/egilyad/ai-os-new/tree/main/docs/research/attachments
+
+## Wiki sections
+- General research and technology reports: https://github.com/egilyad/ai-os-new/tree/main/docs/wiki
+- Project audits and readiness reports: browse articles with the research-audit prefix in the wiki index.
+- Plans and specifications: browse articles with the research-plan or roadmap prefix in the wiki index.
+
+Raw Markdown can be retrieved by replacing `github.com/.../blob/main/` with `raw.githubusercontent.com/.../main/`.
+- Interactive GitHub Pages wiki: https://egilyad.github.io/ai-os-new/wiki/

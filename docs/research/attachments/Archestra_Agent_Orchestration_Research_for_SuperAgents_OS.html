@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Archestra — оркестрация агентов, governance и интеграция с SuperAgents OS</title>
+<style>
+@page { size: A4; margin: 16mm 14mm; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body { font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1a202c; }
+h1 { font-size: 16pt; color: #0f172a; border-bottom: 3px solid #2563eb; padding-bottom: 6px; margin: 0 0 10px; line-height: 1.25; }
+h2 { font-size: 13pt; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+h3 { font-size: 11pt; color: #1e40af; margin: 12px 0 6px; break-after: avoid; }
+p { margin: 6px 0; text-align: left; }
+strong { color: #0f172a; }
+code { font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 3px; border-radius: 3px; }
+pre { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 8px 10px; overflow-x: auto; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8pt; line-height: 1.35; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 8.4pt; break-inside: auto; }
+th { background: #eff6ff; color: #1e3a8a; border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; }
+td { border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: top; }
+tr { break-inside: avoid; }
+blockquote { border-left: 4px solid #94a3b8; margin: 8px 0; padding: 2px 12px; color: #475569; }
+hr { border: none; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+ul, ol { margin: 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.mermaid { text-align: center; margin: 10px 0; break-inside: avoid; }
+</style></head><body>
+<h1>Archestra: оркестрация агентов, governance, runtime-инфраструктура и возможности интеграции для SuperAgents OS</h1>
+<p><strong>Технический исследовательский отчёт</strong> · 2026-12-12 · русский · формат: md (+pdf)
+<strong>Объект:</strong> github.com/archestra-ai/archestra, клон HEAD <code>d3cc4ff</code> (2026-12-12 08:11 UTC), версия <strong>1.5.0-rc.51</strong>. 12 310 файлов, 503 МБ (клон), dual-license <strong>AGPL-3.0 / Enterprise</strong> (LICENSE.md). Все ключевые факты проверены по исходному коду (пути <code>файл:строка</code> относительны к корню репо); реализованное отделено от заявленного. Ни один проект не модифицировался.</p>
+<p><strong>Маркировка:</strong> <code>[ФАКТ]</code> — проверено по коду этой сессии; <code>[ОГОВОРКА]</code> — честно признано самим проектом в docs/коде; <code>[НЕ ВЕРИФ.КОНКУР]</code> — по общим знаниям о конкурентных фреймворках без свежей проверки кода; <code>[ПРЕДЛОЖЕНИЕ]</code> — рекомендация.</p>
+<hr />
+<h2>1. Executive Summary</h2>
+<ol>
+<li><strong>Archestra — production-grade «Secure AI Platform», а не исследовательский прототип</strong>: монолит Fastify (~142 route-группы) + PostgreSQL (Drizzle, 248 схем, 682 миграции) + опциональный Kubernetes; 2 147 бэкенд-тестов, 940 фронтенд, 58 Playwright-e2e; 403 релиза в CHANGELOG, RC каждые несколько дней (rc.49→rc.51 за 4 дня) <code>[ФАКТ]</code>.</li>
+<li><strong>Это одновременно четыре системы</strong>: LLM-шлюз (26 провайдеров, virtual API keys, metering), MCP-шлюз/реестр/«оркестратор», среда исполнения агентов (триггеры: chat, A2A, cron, email, Slack/Teams/Telegram/Jira, webhooks), RAG-платформа. Managed-агенты исполняются <strong>в подах K8s, где работает сторонний CLI</strong> — образы <code>agent-claude-code</code>, <code>agent-codex</code>, <strong><code>agent-opencode</code></strong>, <code>agent-grok</code>, <code>agent-kimi</code>, <code>agent-copilot</code> (docker_images/agent/README.md) <code>[ФАКТ]</code>.</li>
+<li><strong>Ответ на ключевой вопрос (Часть 2):</strong> это полноценная мультиагентная среда исполнения — агенты имеют идентичность, RBAC, бюджеты, песочницы, durable-прогоны, — но <strong>оркестрация = LLM-делегирование внутри управляемого control plane</strong>, а не workflow-движок: нет DAG/пайплайнов, нет общей памяти агентов, межагентный контекст = строка <code>message</code> + файлы; жёсткие границы (глубина делегирования 5, 500 шагов на прогон, repeat-ceiling) <code>[ФАКТ]</code>.</li>
+<li><strong>Главная находка для SuperAgents OS — progressive tool loading</strong>: контракт «агент видит 2 метa-инструмента» (<code>search_tools</code> + <code>run_tool</code>, режим <code>tool_exposure_mode: search_and_run_only</code>), компактные сигнатуры (enum ≤20 значений, вложенность ≤2 уровней, эллипсис), LLM-сгенерированный поисковый словарь <code>tool_search_texts</code>, ключённый по <code>definition_hash</code>. Это прямое решение задачи «тысячи инструментов без раздувания контекста» <code>[ФАКТ]</code>.</li>
+<li><strong>Динамическое подключение подтверждено кодом</strong>: Auto-режим (<code>agents.access_all_tools</code>) исполняет любой доступный пользователю инструмент <strong>per-call, ничего не записывая в агента</strong> (dynamic-tools.ts:30-41); параллельно существуют Custom (<code>agent_tools</code>), denylist (<code>agent_excluded_tools</code>), per-conversation (<code>conversation_enabled_tools</code>). Навыки зеркалят те же режимы (<code>access_all_skills</code> + <code>list_skills</code>/<code>load_skill</code>) <code>[ФАКТ]</code>.</li>
+<li><strong>Безопасность — enterprise-grade местами по-настоящему</strong>: детерминированный движок guardrails OpenAPPA с метками trust×audience вне LLM-цикла, RBAC с математическим правилом без эскалации, fail-closed boot-гейты, SLSA Build L3 + VEX + еженедельный VEX-triage-агент. <strong>НО</strong>: guardrails/SSO/Vault/шифрование/retention/hibernation — Enterprise (&gt;30 пользователей платно); sandbox = непривилегированные поды (не kernel-isolation); привилегированные прогоны — документированная дыра <code>[ФАКТ]</code>.</li>
+<li><strong>Памяти агента нет</strong> — только история чата, компакции, орг-RAG и файлы workspace: «chat history + org RAG + files», никакого аналога Wiki-Brain <code>[ФАКТ]</code>.</li>
+<li><strong>Durable execution есть на уровне задачи</strong>: <code>agent_runs</code> — машина состояний в Postgres, reconciler переподбирает прогоны после деплоев, есть продолжение хода с потерянного пода; но шаг-чекпоинтов LLM-цикла нет <code>[ФАКТ]</code>.</li>
+<li><strong>Расхождения docs↔code найдены</strong>: «self-serve promotion» сред — нет promote-endpoint (перемещение = Clone); «Kubernetes operator» — нет оператора/CRD для MCP (это in-process <code>McpServerRuntimeManager</code>); «клиент видит два инструмента» — упрощение (остаются meta/ask_user/approval-инструменты) <code>[ФАКТ]</code>.</li>
+<li><strong>Для SuperAgents OS — переносить паттерны, не платформу</strong> (AGPL, Postgres/K8s-footprint); для <strong>OpenCode Desktop Archestra уже сегодня может быть внешним control plane</strong> (LLM-proxy как провайдер + MCP-шлюз как один MCP-сервер). 10 идей и сценарии A/B/C — в §12, §15.</li>
+</ol>
+<hr />
+<h2>2. Что такое Archestra на самом деле</h2>
+<p><strong>Определение по коду.</strong> Self-hosted серверная платформа «всё-в-одном» для предприятия, у которой три равноправных лица <code>[ФАКТ]</code>:</p>
+<ul>
+<li><strong>Connection/control plane</strong>: LLM-шлюз (26 провайдер-адаптеров: Anthropic, OpenAI, Azure, Bedrock, Groq, Mistral, xAI… — routes/proxy/, регистрация server.ts:447-472) с виртуальными ключами, лимитами стоимости и полным учётом токенов (<code>interactions</code>); MCP-шлюз (routes/mcp-gateway/, 1748 строк) с OAuth, On-Behalf-Of и RFC 9728-дискавери; connection-setup-механика, которая правит конфиги Claude Code/Codex/Cursor под себя (services/agent-connection-setup/, матрица клиент→провайдер connection-setup.ts:139-171).</li>
+<li><strong>Agent operating environment</strong>: агенты = строки БД (schemas/agent.ts:50) с конфигурацией (модель/пул/auto-router, инструменты, навыки, MCP, политики), 7 типов триггеров, делегирование, песочницы, durable-прогоны, бюджеты, guardrails.</li>
+<li><strong>Приложение для конечных пользователей</strong>: веб-чат с проектами, MCP-приложениями (агент собирает HTML-микроприложения в iframe-песочнице), RAG, Slack/Teams/email-фронтенды.</li>
+</ul>
+<p><strong>Чем это НЕ является</strong> <code>[ФАКТ]</code>: не фреймворк для разработчиков (нет SDK «встрой в своё приложение» — только self-hosted сервер); не workflow-движок (нет DAG/пайплайнов); не браузерная система (тяжёлый серверный footprint); не «ИИ-ОС» — нет концепции Kernel/Panels, это классический трёхслойный web-стек. <strong>«Мозг» managed-агентов делегирован внешним CLI</strong> — Archestra оркеструет, изолирует, тарифицирует и защищает их исполнение в подах.</p>
+<p><strong>Dual-license</strong>: AGPL-3.0 по умолчанию; Enterprise — по SPDX-маркерам, snippet-регионам и путям <code>*.ee.*</code>/<code>ee/</code> (LICENSE.md:3-27); весь EE-код всегда в дереве и гейтится в рантайме по числу пользователей: <strong>&lt;30 пользователей — все EE-функции бесплатны</strong> (enterprise-tier.ts:7,57-71,114-116) <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>3. Архитектурная схема</h2>
+<div class="mermaid">flowchart TB
+    subgraph CL[&quot;Клиенты&quot;]
+        IDE[&quot;Claude Code / Codex / Cursor (LLM-proxy + MCP-шлюз)&quot;]
+        WEB[&quot;Web-чат React 19 (SSE + resumable transport)&quot;]
+        CHATOPS[&quot;Slack / MS Teams / Telegram / Jira / Email&quot;]
+        EXT[&quot;Внешние агенты (A2A v1/v2)&quot;]
+    end
+    subgraph BE[&quot;Fastify backend: web + worker (server.ts, 142 route-группы)&quot;]
+        PX[&quot;LLM Proxy: 26 провайдеров,&lt;br/&gt;virtual keys, metering, guardrails&quot;]
+        GW[&quot;MCP Gateway (агент типа mcp_gateway):&lt;br/&gt;OAuth/OBO, search_tools/run_tool&quot;]
+        A2A[&quot;A2A server: agent cards, durable tasks, streaming&quot;]
+        EXEC[&quot;executeA2AMessage:&lt;br/&gt;цикл агента, depth 5, 500 шагов,&lt;br/&gt;делегирование agent__slug, self-fork&quot;]
+        SK[&quot;Skills: SKILL.md, digest, версии, маркетплейс&quot;]
+        KB[&quot;RAG: 18 коннекторов → чанки → pgvector+BM25&quot;]
+        AD[&quot;RBAC/Audit/Admin, OpenAPPA guardrails&quot;]
+    end
+    subgraph DB[(&quot;PostgreSQL — Drizzle, 248 схем, 682 миграции&quot;)]
+        AGR[&quot;agents, agent_runs, a2a_tasks (durable), interactions&quot;]
+        REG[&quot;internal_mcp_catalog, mcp_server, tools, skills, kb_chunks&quot;]
+    end
+    subgraph K8[&quot;Kubernetes (опционально)&quot;]
+        POD[&quot;Agent Runtime pods:&lt;br/&gt;Claude Code / Codex / OpenCode CLI в поде,&lt;br/&gt;Sandbox API + встроенный контроллер, warm pool&quot;]
+        MCPD[&quot;Deployment на каждый local-MCP +&lt;br/&gt;hibernation scale-to-zero (EE)&quot;]
+        SBX[&quot;Sandbox-поды (код навыков):&lt;br/&gt;deny-all ingress, unprivileged&quot;]
+    end
+    subgraph OUT[&quot;Внешний мир&quot;]
+        LLM[&quot;LLM-провайдеры&quot;]
+        MCS[&quot;MCP-серверы (remote URL / stdio / docker)&quot;]
+        CN[&quot;Коннекторы: GitHub, Confluence, Jira, Drive, Notion…&quot;]
+    end
+    IDE --&gt; PX
+    IDE --&gt; GW
+    WEB --&gt; EXEC
+    CHATOPS --&gt; EXEC
+    EXT --&gt; A2A
+    EXEC --&gt; AGR
+    EXEC --&gt; REG
+    EXEC --&gt; POD
+    GW --&gt; MCPD
+    GW --&gt; MCS
+    EXEC --&gt; SBX
+    PX --&gt; LLM
+    KB --&gt; CN
+    AD --&gt; BE
+</div>
+<p><strong>Поток данных запроса агента</strong> <code>[ФАКТ]</code>: триггер → <code>executeA2AMessage</code> (a2a-executor.ts:264): проверка прав (EE resource-RBAC) → резолюция модели (пул/auto-router/тиры) → сборка ToolSet (MCP-инструменты + <code>agent__peer</code>-делегирования + встроенные <code>archestra__*</code>) → системный промпт (tool-denial rules, каталог навыков, KB-инструкция) → <code>streamText</code>-цикл (AI SDK) с <code>prepareStep</code>-гвардом контекста → каждый tool-call проходит OpenAPPA-политику → токены/стоимость в <code>interactions</code>, ход в UIMessage, durable-статус в <code>agent_runs</code>.</p>
+<hr />
+<h2>4. Разбор основных компонентов</h2>
+<table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Где (file:line)</th>
+<th>Назначение</th>
+<th>Технологии/зависимости</th>
+<th>Ограничения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bootstrap сервера</td>
+<td>server.ts:848 (web), :1504 (worker), :1714</td>
+<td>Fastify-приложение + 60+ фоновых сервисов, graceful drain</td>
+<td>Fastify, Node</td>
+<td>god-file 1723 строк; монолитный стартап</td>
+</tr>
+<tr>
+<td>Реестр роутов</td>
+<td>routes/index.ts:1-132 (132) + index.ee.ts (10)</td>
+<td>Все REST/proxy/gateway-маршруты</td>
+<td>Fastify-плагины</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LLM Proxy</td>
+<td>routes/proxy/* (26 провайдеров)</td>
+<td>Пасsthru/трансляция провайдеров, virtual keys, metering, guardrails</td>
+<td>AI SDK адаптеры, undici</td>
+<td>по адаптеру на провайдера</td>
+</tr>
+<tr>
+<td>Примитив исполнения</td>
+<td>agents/agent-run-stream.ts:90, MAX_AGENT_STEPS=500 (:34)</td>
+<td>streamText + recovery (пустой ответ ×3, context-overflow retry)</td>
+<td>Vercel AI SDK</td>
+<td>цикл in-memory, без шаг-чекпоинтов</td>
+</tr>
+<tr>
+<td>A2A-исполнитель</td>
+<td>agents/a2a-executor.ts:264, MAX_DELEGATION_DEPTH=5 (:95)</td>
+<td>headless-прогон для chatops/schedule/email/делегирования</td>
+<td>AI SDK, MCP-клиент</td>
+<td>межагентный контекст = строка message</td>
+</tr>
+<tr>
+<td>Делегирование</td>
+<td>archestra-mcp-server/delegation.ts:213 + clients/chat-tool-builder.ts:515</td>
+<td>пиры как <code>agent__slug</code>-инструменты, self-fork тиры fast/smart</td>
+<td>MCP-style wrapping</td>
+<td>глубина 5, нет DAG</td>
+</tr>
+<tr>
+<td>A2A inbound</td>
+<td>routes/a2a/v1.ts:221, v2.ts</td>
+<td>agent cards, задачи, streaming, файлы</td>
+<td>собственная реализация протокола</td>
+<td>серверная сторона не на @a2a-js/sdk</td>
+</tr>
+<tr>
+<td>A2A outbound</td>
+<td>services/a2a-outbound-client.ts:43</td>
+<td>делегирование внешним A2A-агентам</td>
+<td>@a2a-js/sdk 1.1.0</td>
+<td>5 мин таймаут, 5 МБ кап, через границу — только message (:40-42)</td>
+</tr>
+<tr>
+<td>Reconciler</td>
+<td>services/agent-runtime/reconciler.ts:24-108</td>
+<td>переподбор durable-прогонов после деплоев</td>
+<td>Postgres + K8s watch</td>
+<td>poll-based</td>
+</tr>
+<tr>
+<td>Pod-раны</td>
+<td>services/agent-runtime/pod-run.ts:596,974</td>
+<td>запуск/steer/failover в Sandbox-подах</td>
+<td>@kubernetes/client-node, Sandbox API v1beta1</td>
+<td>нужен кластер</td>
+</tr>
+<tr>
+<td>Встроенный Sandbox-контроллер</td>
+<td>k8s/agent-runtime/builtin-sandbox-controller.ts:15-38</td>
+<td>4 вида Sandbox-объектов → Podы/PVC/Service</td>
+<td>K8s custom objects</td>
+<td>каждый реплика рендерит</td>
+</tr>
+<tr>
+<td>MCP runtime</td>
+<td>k8s/mcp-server-runtime/manager.ts:240</td>
+<td>Deployment на MCP-сервер, hibernate/wake, egress-политика</td>
+<td>K8s Apps API</td>
+<td>hibernation = EE</td>
+</tr>
+<tr>
+<td>Очередь задач</td>
+<td>task-queue/task-queue.ts:12 (lanes, maxAttempts 5)</td>
+<td>фоновые задачи (KB, расписания, rollup)</td>
+<td>Drizzle <code>tasks</code></td>
+<td>poll-based</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td>database/schemas/skill.ts:33-90; skills/*</td>
+<td>SKILL.md-хранилище, digest-устаревание, маркетплейс</td>
+<td>Postgres, GitHub</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ChatOps</td>
+<td>agents/chatops/chatops-manager.ts:172</td>
+<td>Slack/Teams/Telegram/Jira двунаправленно</td>
+<td>provider SDK</td>
+<td>паритет по skill'у</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>auth/better-auth.ts:177</td>
+<td>сессии, API keys, OAuth-провайдер, SSO</td>
+<td>better-auth</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Enterprise-тир</td>
+<td>enterprise-tier.ts:7,57-71</td>
+<td>free &lt;30, EE-гейты в рантайме</td>
+<td>env + счётчик юзеров</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Центральное vs вспомогательное</strong>: центральное — LLM-proxy, MCP-gateway, <code>executeA2AMessage</code>, Drizzle-слой, guardrails; вспомогательное — ai-labs (бенчмарк-плейграунд, нет ссылок из production-кода), mcp-catalog (данные витрины сайта, 876 манифестов, через proxy-роут routes/archestra-catalog-proxy.ts), migration-kit, dev-vm <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>5. Agent Runtime и Orchestration (Часть 2)</h2>
+<p><strong>Жизненный цикл агента</strong> <code>[ФАКТ]</code>: строка в <code>agents</code> (248 колонок контекста: model/pool/auto-router, networkPolicy, runtime, toolExposureMode, Auto/Custom-триада accessAllTools/Skills/Subagents, progressiveSubagentLoading, subagentLoadBalancing) → конфиг-версии через <code>agent_versions</code> head-pointer (schemas/agent.ts:295-299) → триггер → прогон → durable-статус. <strong>Создание/конфигурация</strong> — админка/вебхуки; <strong>запуск/остановка</strong> — 7 триггеров (chat, A2A v1/v2, cron <code>schedule_triggers</code>+Postgres-очередь, входящий email (Outlook webhook + sender-auth), ChatOps, webhooks, MCP-gateway tool-calls); остановка прогонов + <strong>суспенд workspace</strong> через AgentSandbox CRD <code>operatingMode: "Suspended"</code> (k8s/agent-runtime/manager.ts:933-948) с сохранением PVC.</p>
+<p><strong>Делегирование и параллельность</strong>: каждый доступный агент = инструмент <code>agent__&lt;slug&gt;</code> для пиры (delegation.ts:213-222), Auto-режим синтезирует их динамически по видимости вызывающего; <strong>self-fork</strong> — агент может один раз форкнуть себя на тир fast/smart/normal (subagent-tiers.ts:22-56, guard a2a-executor.ts:307-316). Несколько tool-calls в одном шаге исполняются параллельно (поведение AI SDK) → делегирования перекрываются; балансировщик <code>subagentLoadBalancing</code> раскидывает запросы по подчинённым (services/agent-runtime/subagent-load-balancer.ts).</p>
+<p><strong>Передача контекста</strong>: только <code>message</code>-строка делегирования + файлы; <strong>общей памяти/blackboard нет</strong>; у каждого A2A-контекста своя компакция (agents/a2a/a2a-context-compaction.ts).</p>
+<p><strong>Обработка ошибок/ретраи/таймауты</strong> <code>[ФАКТ]</code>: транзакционные ретраи БД (database/retry.ts); пустой ответ ×3 (agent-run-stream.ts:116); <strong>context-overflow recovery на любом шаге цикла</strong> — <code>withContextOverflowRetry</code> (agents/context-overflow-retry.ts:38-83) ловит rejection первого чанка стрима, парсит форматы ошибок vLLM/OpenRouter/Anthropic/Bedrock (routes/chat/context-trimming.ts:81-180), применяет лестницу обрезки (середина → системные → новейшие tool-results) и ретраит in-place (коммит 63d0303); repairToolCall для malformed-вызовов (a2a-executor.ts:706-733); repeat-call ceiling как вторая stop-условие (:692-695); запуски: maxRetries=min(3,policy), maxOomEscalations=2, failover по fallbackAgentIds (pod-run.ts:674-677); OOM-forensics (k8s/agent-runtime/memory-kill.ts).</p>
+<p><strong>Продолжение прерванных задач</strong>: reconciler переподбирает <code>agent_runs</code> после rolling deploy (reconciler.ts:24-28), <code>continueInterruptedTurn</code>/<code>resumeAgentRun</code> (pod-run.ts:678-684,974) — ход, чей под был потерян, продолжается из сохранённого transcript'а (rc.50 #11687); контракта «replay mid-tool-loop» нет — supervisor «не воспроизводит прерванный ход» (docker_images/agent/runtime-contract.md).</p>
+<p><strong>Human-in-the-loop</strong>: <code>ask_user</code>-elicitation (clients/chat-mcp-elicitation.ts; ChatOps рендерит кнопки), OpenAPPA review-pause (a2a-executor.ts:187-189,442-445), approval-карточки с TTL (review 10 мин / question 30 мин / история 30 дней, openappa/hitl-review.ts:201-215), фоновые сабагенты спрашивать не могут; attention-сигнал пода через tmux user-options <code>@archestra_attention</code> → <code>agent_runs.attentionState</code>.</p>
+<p><strong>Вердикт по вопросу ТЗ</strong>: <strong>полноценная мультиагентная среда исполнения</strong> (идентичность, права, бюджеты, песочницы, durable-прогоны, наблюдаемость — всё есть), но <strong>не мультиагентный «оркестратор» в смысле workflow</strong>: координация возникает из choices модели, ограниченных guard'ами. Для «ОС агентов» не хватает: планировщика/DAG-языка, общей памяти, шаг-чекпоинтов; кроме того, «мозг» серьёзных прогонов — внешний CLI в поде <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>6. MCP и Skills Infrastructure (Часть 3)</h2>
+<p><strong>MCP-шлюз = строка агента</strong> с <code>agentType='mcp_gateway'</code> (schemas/agent.ts:72; каждому пользователю авто-создаётся personal gateway, models/agent.ts:5295-5330). Stateless, header <code>mcp-session-id</code>, RFC 9728 protected-resource metadata для автодискавери авторизации клиентами, протокольные ревизии 2025-11-25/2026-07-28, legacy-SSE, extensions: Tasks, Subscriptions, elicitation/re-auth, file upload <code>[ФАКТ]</code>.</p>
+<p><strong>Аутентификация (4 стратегии, routes/mcp-gateway/utils.ts:2427)</strong>: внешний IdP JWT по per-agent JWKS → платформенные токены/сервисные аккаунты → workload-OIDC федеративные → OAuth scope <code>mcp</code>. <strong>On-Behalf-Of</strong>: Entra OBO со стратегией «identity агента → override-client сервера → exchange-client IdP» (services/identity-providers/enterprise-managed/exchange-strategies/entra-obo-strategy.ts:36), плюс RFC 8693 и Okta. Rate-limiting с admission-пулами (services/mcp-gateway-rate-limit.ts:171).</p>
+<p><strong>Реестр — три сущности</strong> <code>[ФАКТ]</code>:
+- <code>internal_mcp_catalog</code> — <strong>определение сервера</strong> (shared): serverType local|remote|builtin|app|desktop_mcp, localConfig (command/args/image/transport), userConfig, oauthConfig, awsIamConfig, scope personal|team|org, environmentId, замороженный <code>deploymentName</code> (переименование не осиротит Deployment), <code>clonedFrom</code>-линейность, approval-гейт образа;
+- <code>mcp_server</code> — <strong>инсталляция</strong> (per-caller): секреты, environmentValues, статусы установки, oauth-refresh-телеметрия, hibernationMode;
+- <code>tools</code> — <strong>снапшот инструмента</strong> (уникальность <code>(catalogId,name)</code>): namespaced <code>prefix__rawName</code>, кэшированная input-schema, <code>delegateToAgentId</code> (агент-как-инструмент).</p>
+<p><strong>Синхронизация</strong>: инструменты <strong>не фетчатся лениво</strong> — они синхронизированы в Postgres (<code>reloadToolsForServer</code>, services/mcp-reinstall.ts:613) и пересинхронизируются по <code>notifications/tools/list_changed</code> с 1-секундным coalescing-окном (services/mcp-tools-list-changed.ts); live-сервер касается только <code>tools/call</code>.</p>
+<p><strong>Динамическое подключение — центральная находка</strong> <code>[ФАКТ]</code>:
+- <code>tool_exposure_mode: search_and_run_only</code> (schemas/agent.ts:193) — <code>tools/list</code> показывает <strong>только <code>search_tools</code> + <code>run_tool</code></strong> (+ meta/ask_user/approval/UI-инструменты с выделенными UI-контрактами; фильтр routes/mcp-gateway/utils.ts:2900-2947);
+- <code>search_tools</code> (archestra-mcp-server/search-tools.ts:244): keyword/regex-ранжирование по именам/описаниям/аргументам, <strong>макс. 20 результатов</strong>, пагинация, подсказки по непарным терминам; оценка токен-стоимости каждого инструмента (services/mcp-tool-token-estimate.ts);
+- <strong>компактные сигнатуры</strong> вместо полной JSON-Schema: <code>name&lt;!|?&gt;:type</code> в одну строку, enum ≤20 значений, вложенные объекты ≤2 уровней, <code>…</code>-эллипсис (:145-170); полная схема — только в ошибках валидации <code>run_tool</code>;
+- <strong><code>tool_search_texts</code></strong> (schemas/tool-search-text.ts:11-19): LLM-сгенерированные поисковые ключевые слова, <strong>ключ = definition_hash</strong> — при изменении определения текст просто перестаёт матчиться и перегенерится через task-queue; при неудачной регенерации подаётся последний хороший (fail-soft);
+- <code>run_tool</code> (run-tool.ts:55-69,233): точная диспетчеризация по имени, short-name recovery, repair слабых моделей (обёрнутые аргументы), запрет рекурсии search/run;
+- <strong>per-call доступ</strong>: Auto-режим исполняет любой инструмент пользователя без записи в агента (dynamic-tools.ts:30-41,52-107); гейты на каждый вызов: настройка агента + идентичность пользователя + видимость каталога + per-tool RBAC + exclusions + conversation-toggles + guardrails.</p>
+<p><strong>Ответы на вопросы Части 3</strong>: (1) <strong>да</strong>, большая библиотека инструментов/MCP-серверов/навыков живёт отдельно от агентов (tools висят на catalog-items, не на агентах) и подключается динамически per-call <code>[ФАКТ]</code>; (2) <strong>да</strong>, архитектура переносима: в OpenCode Desktop — напрямую (OpenCode = MCP-клиент: подключите MCP-шлюз Archestra как один MCP-сервер и получите весь каталог через 2 мета-инструмента; либо портируйте паттерн search/run в собственный tool-слой), в SuperAgents OS — паттерном (Registry-сервис поверх Dexie); (3) сравнение режимов:</p>
+<table>
+<thead>
+<tr>
+<th>Ось</th>
+<th>Статическое (config-time)</th>
+<th>Динамическое (runtime)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Инструменты</td>
+<td><code>agent_tools</code> + pinned <code>mcpServerId</code>; Manual-режим шлюза</td>
+<td><code>access_all_tools</code> + search_tools/run_tool; Auto-режим</td>
+</tr>
+<tr>
+<td>Дискавери</td>
+<td>полный tools/list</td>
+<td>2 мета-инструмента, keyword+LLM-словарь</td>
+</tr>
+<tr>
+<td>Denylist</td>
+<td>неприменим</td>
+<td><code>agent_excluded_tools</code></td>
+</tr>
+<tr>
+<td>Креды</td>
+<td><code>static</code> pinned install</td>
+<td><code>dynamic</code> (resolve-at-call) / <code>enterprise_managed</code> (OBO)</td>
+</tr>
+<tr>
+<td>Навыки</td>
+<td><code>agent_skills</code></td>
+<td><code>access_all_skills</code> + list_skills/load_skill</td>
+</tr>
+<tr>
+<td>Per-conversation</td>
+<td>—</td>
+<td><code>conversation_enabled_tools</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Навыки</strong> <code>[ФАКТ]</code>: формат — <strong>SKILL.md по спецификации agentskills.io</strong> (skills/parser.ts); хранение Postgres + опциональный Git-синк; <strong>content-addressed публикация</strong>: канонический frontmatterBlob + sha256-digest, устаревание enforce'ится DB-триггером (миграция 0407, schemas/skill.ts:54-90); append-only <code>skill_versions</code>; активация — XML-блок <code>&lt;skill_content&gt;</code> + инструмент <code>load_skill</code> (mount в песочницу по касанию); skills-расширение MCP <code>io.modelcontextprotocol/skills</code> с <code>skill://</code> URI и digest'ами (SEP-2640, routes/mcp-gateway/skills.ts:27-48); маркетплейс = встроенный git-http-сервер + share-ссылки (sha256-токен); навыки внешних MCP-серверов — только discovery-метаданные (байты остаются на источнике, caps 5000 навыков/64KB frontmatter); <code>agentName</code>-колонка позволяет активации <strong>делегировать другому агенту</strong> вместо загрузки в контекст (schemas/skill.ts:122).</p>
+<hr />
+<h2>7. Security и Governance (Часть 4)</h2>
+<p><strong>RBAC</strong> <code>[ФАКТ]</code>: каталог ~30 ресурсов × действия (admin/editor/member/platformAdmin + кастомные роли), правило <strong>без эскалации</strong> — <code>findUngrantablePermissions</code>: выдать роль может только держатель всех её прав (shared/access-control.ts:223-244); права проверяются <strong>из БД на каждый запрос</strong> (не из куки), API-ключи действуют по живым правам владельца (auth/better-auth.ts:326-334); object-level ACL — ScopedResourceSchema на 20+ типов объектов (EE); member не видит политику guardrails, но она к нему применяется.</p>
+<p><strong>Lethal Trifecta</strong> (docs/pages/agents/guardrails/index.md:27-44): приватные данные + недоверенный контент + способность выводить данные. Реализация — <strong>OpenAPPA</strong>: политики TOML, метки <strong>trust × audience</strong> на сессию, у каждого инструмента <code>delta</code> (как меняет метку) и <code>requires</code> (какая нужна); метки только ужесточаются; движок работает <strong>вне LLM-цикла</strong> — «инъекция не может изменить его решения»; Rust-ядро openappa-rs + 122 файла TS-интеграции; режимы Off/Observe/Enforce; ремеди: human-approval / sanitizer / attest-schema (жёсткий JSON-ответ сабагента) / accept-restrictions; credential-scoping через <code>[credentials]</code>-биндинги (openappa/declarations.ts). Гейт: EE (&gt;30 юзеров платно).</p>
+<p><strong>Остальное</strong> <code>[ФАКТ]</code>: better-auth (OIDC+SAML SSO с domain-verification и 10 IdP, API keys, 2FA, OAuth-провайдер для MCP); шифрование контента — AAD-привязка шифротекста к <code>&lt;table&gt;.&lt;column&gt;</code> (пересадка между колонками невозможна), HKDF, двухключевая ротация, <strong>fail-closed boot-гейт</strong> с canary-строками (content-encryption/guard.ee.ts:38-70); encrypted-chat честно «НЕ end-to-end» (encrypted-chat.ts:15-27) <code>[ОГОВОРКА]</code>; секреты: DB AES-256-GCM по умолчанию / Vault (EE, без лицензии молча падает в DB с warning); песочница: unprivileged-поды, digest-pinned образ (pip отключён шимом → uv --require-hashes), <strong>deny-all ingress</strong> + per-env egress-политика с авто-выбором провайдера (plain/Cilium/GKE-FQDN/AWS, k8s/code-sandbox/network-policy.ts:62); gVisor/Kata — опционально через runtimeClassName; <strong>привилегированные Agent-Runtime-поды — документированная дыра</strong> (manifests.ts:383-397) <code>[ОГОВОРКА]</code>; аудит: ~200 событий, before/after-снапшоты, IP, impersonator, OTLP-экспорт в SIEM; retention-окна — EE-only, fail-closed при конфигурации без лицензии.</p>
+<p><strong>Что фактически реализовано vs заявлено</strong>: SSO/RBAC/OpenAPPA/audit/OTel — реально; консолидированной threat-model-страницы нет (только разрозненные оговорки), sandbox-escape-риски формально не перечислены. «Enterprise-grade» — с тремя оговорками: EE-гейтинг сужает OSS-поверхность, песочница — поды без kernel-изоляции, дыры документированы, но не формализованы <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>8. Observability (Часть 5)</h2>
+<p><code>[ФАКТ]</code> <strong>Трейсы</strong>: OTel NodeSDK + Fastify-инструментация; спаны HTTP, <strong>LLM-вызовов (GenAI semconv, захват промптов ≤10 KB)</strong>, <strong>MCP-вызовов</strong> (атрибуты <code>mcp.blocked</code>/<code>mcp.blocked_reason</code>), OpenAPPA-диспетчеризации; OTLP-экспортёр, Sentry-процессоры. <strong>Метрики</strong>: Prometheus на <strong>отдельном порту</strong> с auth-хуком (server.ts:482-497); 17 доменных модулей: <code>llm_proxy_request_duration_seconds</code>, <code>mcp_tool_calls_total</code>/duration/размеры, agent-run, task-queue, limit, rag, sandbox, skill, <code>openappa_hook_dispatches_total</code>, <code>openappa_yells_total</code>. <strong>Логгирование</strong>: каждый LLM-запрос — строка в <code>interactions</code> с полным токен-учётом (включая cache read/write) и атрибуцией по пользователю; <code>interaction_session_heads</code> — проекция «новейший на сессию» для дешёвой пагинации. <strong>Waterfall-UI</strong>: frontend/src/app/llm/logs/[id]/_parts/request-waterfall.tsx — каждый LLM-запрос сессии и его MCP-вызовы на одной временной шкале; guardrails-вкладка логирует «yells» (инъекционные отчёты) с состоянием резолюции. <strong>Аудит-UI</strong>: Logs → Audit с before/after и impersonator.</p>
+<p><strong>Может ли служить центром наблюдения за группой автономных агентов?</strong> Частично <code>[ПРЕДЛОЖЕНИЕ на основе ФАКТ]</code>: агенты, чей LLM-трафик идёт через proxy, а tool-трафик — через MCP-шлюз, наблюдаемы полностью (токены, стоимость, вызовы, спаны, guardrails); агенты <strong>вне</strong> Archestra невидимы. Собираемые данные: стоимость/токены по 9 осям разреза (креденшл/команда/агент/модель/провайдер/человек/приложение/навык/MCP-сервер), полные tool-call-аргументы/результаты (mcp_tool_calls), execution-таймлайны, guardrail-решения, аудит-события — т.е. достаточная база для последующего анализа/обучения/улучшения промптов и политик.</p>
+<hr />
+<h2>9. Memory и Knowledge (Часть 6)</h2>
+<p><code>[ФАКТ]</code> <strong>Памяти агента НЕТ</strong>: ни facts-store, ни семантической/эпизодической памяти, ни пер-агентных предпочтений (grep подтверждает отсутствие memory-таблиц). Полный инвентарь персистентности: (1) история чата + todoList/artifact на конверсацию; (2) компакции как first-class строки (conversation_compactions: summary, граница по message-id, провайдер/модель, токены до/после); (3) орг-RAG; (4) файлы workspace на PVC; (5) transcripts прогонов + interactions-лог.</p>
+<p><strong>RAG-пайплайн</strong> (полный, зрелый): 18 коннекторов (Jira, Confluence, GitHub, GitLab, ServiceNow, Notion, SharePoint, Drive, Dropbox, OneDrive, Asana, Linear, Outline, Salesforce, web-crawler, Perforce, M-Files + file_upload) → единая воронка chunk-and-store → чанкинг chonkie RecursiveChunker + tiktoken, <strong>parent/child двухпроходное индексирование</strong> (родительские пассажи перерезаются на детей с parentIndex — ребёнок не пересекает границу родителя, родитель восстанавливается точно) → <strong>contextual headers</strong> (Anthropic-style, best-effort) → эмбеддинги per-org-моделью (7 провайдеров, 6 размерностей в kb-chunk.ts:71-76) → хранение <strong>pgvector в том же Postgres</strong> (единственный рантайм-бэкенд; внешний индекс — контракт на будущее с построчной верификацией) → retrieval: <strong>LLM query expansion</strong> (семантическая + keyword-полоса, детект «самого свежего») → vector-полоса ∥ keyword-полоса (<strong>portable BM25 в SQL из статистических таблиц</strong>, websearch_to_tsquery per ftsLanguage, ts_rank-fallback) → RRF k=60 внутри / k=50 между полосами с весами → parent-dedup → rerank (LLM structured / native Cohere) → child→parent resolve → neighbor expansion → цитаты <code>documentId#chunkIndex</code> + quote-verification. Полосный timeout: одна полоса упавшая — выбрасывается, результаты сливаются (query.ts:678-694). <strong>Подключение к агенту</strong>: авто-инжект инструмента <code>query_knowledge_sources</code> + одна строка в системный промпт (services/knowledge-search-instruction.ts) — не «заливание» контента, а инструмент.</p>
+<p><strong>Управление контекстом</strong> (переносимо в браузер): cross-turn компакция (порог 0.8 окна, хвост 25% verbatim ≤20k, persisted), <strong>per-step guard</strong> (prepareStep: капа гигантских tool-результатов + компакция префикса в LLM-резюме при переполнении на любом шаге цикла, при этом полный transcript сохраняется; калибровка плотности чар/токен по фактическим шагам), контекст-overflow retry (см. §5).</p>
+<p><strong>Интеграция с Wiki-Brain / Knowledge Graph / долговременной памятью SuperAgents OS</strong>: прямого аналога для заимствования нет — переносимы <strong>паттерны retrieval</strong> (RRF-гибрид с portable-BM25-статистиками, query expansion, parent/child-чанки, contextual headers, цитирование+верификация цитат) в существующий Wiki-Brain (у OS уже есть BM25 и embeddings в aios-wiki-brain — Archestra добавляет второй порядок фьюжна, полосную деградацию, rerank-ступень); и <strong>механика компакции/guard'ов</strong> в assistant-service (бюджет 12 000 символов сегодня — первый-fit; guard из Archestra даст и mid-turn защиту) <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<h2>10. Анализ исходного кода (Часть 7)</h2>
+<p><code>[ФАКТ]</code> <strong>Структура</strong>: корень = <code>platform/</code> (продукт: backend, frontend, archestra-rs, archestra-cli, helm, e2e-tests, docker_images, benchmarks), <code>ai-labs/</code> (Rust-бенчмарк archestra-bench, вне production), <code>mcp-catalog/</code> (данные витрины сайта: 876 манифестов), <code>migration-kit/</code>, <code>docs/pages/</code> (документация в-repo), <code>vex/</code> (OpenVEX). <strong>Слои backend</strong> (platform/backend/src): routes (358 файлов, 142 группы) → services/agents/k8s/openappa/task-queue → models/ (~1 файл на Drizzle-таблицу) → database/schemas (248) + migrations (682) → shared-контракты (@archestra/shared: zod, route-table, tool short-names, генерируемый OpenAPI-клиент hey-api). <strong>API</strong>: REST + SSE-чат (AI SDK data-stream) + A2A v1/v2 + MCP (stateless) + WebSocket только для browser-panel; OpenAPI → типизированный клиент.</p>
+<p><strong>Тесты</strong>: 2 147 бэкенд-*.test.ts (387 unit, 16 integration, 8 cluster), 940 фронтенд, 58 Playwright-e2e (chat-стриминг, context-window, knowledge-permission-sync, MCP install/orchestrator, hibernation-сьют api-k8s-hibernation, vault-k8s, SSRF), Rust-тесты в core-крейтах. Покрытие сильнее всего ровно там, где риск: делегирование, компакция, прокси-трансляция, K8s-reconcile/continuation, права.</p>
+<p><strong>Docker/deployment</strong>: docker_images — sandbox_base (digest-pinned Python 3.14/Debian 13, pip→uv --require-hashes, USER 1000, --network=none на тестах образа), agent (harness-образы Claude Code/Codex/OpenCode/Grok/Kimi/Copilot + runtime-contract.md: tmux-сессия, attention-опции, OOM-score 1000, failure-JSON), mcp_server, p4_shim. Helm-чарт <strong>единственная зависимость — bitnami/postgresql 18</strong>; <strong>Redis отсутствует везде</strong>; web+worker Deployment, migration Job, HPA/PDB/ingress; dev — Tilt (kind/OrbStack) или dev-lite.sh без K8s. <strong>Требуемый минимум = PostgreSQL</strong>; K8s нужен только для local-MCP/Agent-Runtime/песочниц; S3/MinIO опционально <code>[ФАКТ]</code>.</p>
+<p><strong>Версия/состояние</strong>: 1.5.0-rc.51 (2026-12-06); линия 1.5 с 2026-10-21 (rc.1), 1.4 с 2026-09-08; 403 релиза в CHANGELOG, каждый с PR-номером и хешем. Темы 1.4/1.5: Agent Runtime (OOM, продолжение хода на потерянном поде rc.50 #11687, A2A-файлы #11689), model pools + auto-routing LP (router-core), rooms, log-archive в blob (rc.51), Slack burst-coalescing, guardrails/OpenAPPA review UX <code>[ФАКТ]</code>. Миграции 0000→0682 — экстремальная скорость схемы; server.ts 1723 строк и config.ts 4554 строки — точки технического долга. <strong>Rust-крейты</strong> (archestra-rs): app-runtime-core (оболочка/скан HTML приложений — load-bearing), image-core (безопасное сжатие изображений, анти-bomb — load-bearing), router-core (budget-LP выбор тиров fast/normal/smart — опциональный auto-routing), openappa-rs (guardrail-рантайм, частично EE) — все по паттерну «чистый core + тонкий NAPI» <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>11. Сравнение с конкурентами (Часть 8)</h2>
+<p>⚠️ <code>[НЕ ВЕРИФ.КОНКУР]</code> — конкурентные строки основаны на общих знаниях о фреймворках на дату отчёта, без свежей проверки их кода в этой сессии; строка Archestra — на проверенном коде. Не выдумываю бенчмарки — их нет.</p>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th><strong>Archestra</strong> <code>[ФАКТ]</code></th>
+<th>Mastra</th>
+<th>Agno</th>
+<th>CrewAI</th>
+<th>LangGraph</th>
+<th>MS Agent Framework</th>
+<th>OpenAI Agents SDK</th>
+<th>Pydantic AI</th>
+<th>AgentTeams</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Agent Runtime</td>
+<td>полный: 7 триггеров, durable-прогоны, поды</td>
+<td>workflow-рантайм в TS-приложении</td>
+<td>лёгкий runtime-класс</td>
+<td>процессный</td>
+<td>граф-исполнение</td>
+<td>инфраструктурный</td>
+<td>тонкий client-SDK</td>
+<td>typed-агент-класс</td>
+<td>командный слой</td>
+</tr>
+<tr>
+<td>2. Multi-Agent Orchestration</td>
+<td>LLM-делегирование (depth 5), self-fork, балансировщик; <strong>нет DAG</strong></td>
+<td>workflow-графы</td>
+<td>команды/координация</td>
+<td>crew-роли</td>
+<td><strong>графы состояний — сильнейший</strong></td>
+<td>workflows/агенты</td>
+<td>handoffs</td>
+<td>делегирование ограничено</td>
+<td>тимы/роли</td>
+</tr>
+<tr>
+<td>3. Dynamic Tool Discovery</td>
+<td><strong>search_tools/run_tool + LLM-словарь — сильнейший</strong></td>
+<td>нет (реестр статичен)</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>4. MCP Infrastructure</td>
+<td><strong>шлюз+реестр+K8s-runtime+OBO — сильнейший</strong></td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент+шлюз-компоненты</td>
+<td>клиент</td>
+<td>клиент</td>
+<td>клиент</td>
+</tr>
+<tr>
+<td>5. Skills Management</td>
+<td>SKILL.md+digest+marketplace+git-синк</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>частично</td>
+</tr>
+<tr>
+<td>6. Memory</td>
+<td>нет (история+компакции)</td>
+<td>векторная память/working</td>
+<td>встроенная memory</td>
+<td>короткая/долгая</td>
+<td>checkpoint-store</td>
+<td>нет своей</td>
+<td>нет своей</td>
+<td>нет своей</td>
+<td>частично</td>
+</tr>
+<tr>
+<td>7. Knowledge/RAG</td>
+<td>полный пайплайн (18 коннекторов, hybrid RRF, rerank)</td>
+<td>встроенный RAG</td>
+<td>KB-компонент</td>
+<td>KB-инструменты</td>
+<td>внешние</td>
+<td>внешние</td>
+<td>file-search</td>
+<td>внешние</td>
+<td>частично</td>
+</tr>
+<tr>
+<td>8. Permissions/Governance</td>
+<td><strong>RBAC+ACL+OpenAPPA+audit — сильнейший</strong></td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>частично (Entra)</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>9. Observability</td>
+<td>OTel+Prometheus+waterfall+interactions</td>
+<td>базовая</td>
+<td>базовая</td>
+<td>базовая</td>
+<td>LangSmith</td>
+<td>OTel</td>
+<td>трейсы OpenAI</td>
+<td>Logfire</td>
+<td>базовая</td>
+</tr>
+<tr>
+<td>10. Durable Execution</td>
+<td>task-level (runs+reconciler+продолжение хода)</td>
+<td>workflows durable</td>
+<td>нет</td>
+<td>нет</td>
+<td><strong>checkpoints — сильнейший</strong></td>
+<td>Durable-Objects</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>11. Human-in-the-loop</td>
+<td>ask_user+approval-TTL+review-pause</td>
+<td>interrupt-паттерн</td>
+<td>нет</td>
+<td>human_input</td>
+<td>interrupts — сильные</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>частично</td>
+</tr>
+<tr>
+<td>12. Extensibility</td>
+<td>сервер self-hosted; SDK нет; плагины = GitHub-репо навыков</td>
+<td><strong>кодовая — сильнейшая</strong></td>
+<td>кодовая</td>
+<td>кодовая</td>
+<td>кодовая</td>
+<td>кодовая</td>
+<td>кодовая</td>
+<td>кодовая</td>
+<td>кодовая</td>
+</tr>
+<tr>
+<td>13. Self-hosting</td>
+<td><strong>полный</strong> (docker/helm/dev-lite), но Postgres-обязателен</td>
+<td>в вашем приложении</td>
+<td>в приложении</td>
+<td>SaaS+lib</td>
+<td>в приложении</td>
+<td>Azure-центрично</td>
+<td>SaaS-центрично</td>
+<td>в приложении</td>
+<td>SaaS</td>
+</tr>
+<tr>
+<td>14. Integration Complexity</td>
+<td>высокая (сервер, БД, при желании K8s)</td>
+<td>средняя</td>
+<td>низкая</td>
+<td>низкая-средняя</td>
+<td>средняя-высокая</td>
+<td>средняя</td>
+<td>низкая</td>
+<td>низкая</td>
+<td>средняя</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Archestra лучше</strong>: MCP-инфраструктура и dynamic tool discovery (уникально), governance/audit, skills-менеджмент, self-hosted полнота, observability домена LLM/MCP-вызовов. <strong>Хуже</strong>: нет DAG/workflow-языка (LangGraph, Mastra), нет пер-агентной памяти (Mastra/Agno/CrewAI), нет SDK для встраивания (это продукт, не библиотека — инверсия всех остальных), интеграционная сложность сервера. <strong>Иначе</strong>: делегирование как инструменты вместо ролей/графов — дешёвый и правдоподобный дизайн, но без гарантий структуры; durability — на уровне задачи, а не шага (LangGraph checkpoint'ит шаги).</p>
+<hr />
+<h2>12. Возможности для SuperAgents OS (Часть 9)</h2>
+<p><strong>Контекст соблюдён</strong>: рекомендую ТОЛЬКО паттерны/механизмы в существующем стеке (Kernel→Services→Panels, EventBus, Dexie, DI); <strong>никаких PostgreSQL/NestJS/Prisma/Redis/Socket.io/BullMQ не требуется</strong> — все идеи ниже ложатся на Dexie+EventBus+Web Crypto, а K8s-механики сознательно не переносятся <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<p><strong>10 архитектурных идей</strong> (проблема → механизм → как работает → изменения в OS → проверка → приоритет):</p>
+<ol>
+<li><strong>Прогрессивная загрузка инструментов (search_tools/run_tool)</strong> — проблема: рост каталога MCP/инструментов раздувает промпт агента; механизм: tool_exposure_mode + 2 мета-инструмента + компактные сигнатуры (search-tools.ts:145-170); в OS: CapabilityService-обёртка над существующим tool-executor: имя/описание/сигнатура в Dexie, <code>search_tools</code> ранжирует keyword+совпадения, <code>run_tool</code> диспетчеризует через t-code/t-mcp-гейты; проверка: промпт агента ≤2 мета-инструментов при 200+ инструментах в реестре; <strong>высокий</strong>.</li>
+<li><strong>LLM-словарь поиска инструментов по definition_hash</strong> — проблема: имена инструментов не матчат запросы пользователя; механизм: tool_search_texts (schemas/tool-search-text.ts:11-19); в OS: фоновая задача генерирует keywords при регистрации/изменении определения, деградация — последний хороший текст; проверка: поиск по неявным формулировкам находит инструмент; <strong>высокий</strong>.</li>
+<li><strong>Делегирование как инструменты (agent__slug + self-fork тиры)</strong> — проблема: мультиагентность OS (debate/qa-agent) без единого интерфейса; механизм: delegation.ts:213-312 + цепочка depth/cycle-гвардов; в OS: каждый агент топологии = инструмент для ассистента (у OS уже есть sub-agent-service.ts:47-114, добавка — цепочка и тир-форк fast/smart по модели); проверка: ассистент делегирует без ручного промпта, глубина обрывается на 5; <strong>высокий</strong>.</li>
+<li><strong>Per-step контекст-гвард + компакция</strong> — проблема: бюджет assistant-service 12 000 символов (first-fit) не защищает mid-turn переполнение; механизм: step-context-guard.ts + context-compaction.ts:16-41; в OS: prepareStep-хук в цикле ассистента: капа результатов инструментов, компакция префикса в резюме (LLMRegistry), полный transcript — в cognitiveTraces; проверка: длинный ход не падает по контексту, полный след сохранён; <strong>высокий</strong>.</li>
+<li><strong>Context-overflow retry</strong> — проблема: отказ провайдера по длине в середине цикла = потерянный ход; механизм: context-overflow-retry.ts:38-83 (парсер ошибок + лестница обрезки); в OS: обёртка над LLMRouter-вызовом с retry на провайдерных форматах ошибок; проверка: инжект переполнения → ход продолжается; <strong>средний</strong>.</li>
+<li><strong>Content-addressed digest навыков + DB-триггер устаревания</strong> — проблема: у OS три несведённые скилл-модели без версионной целостности; механизм: skills sha256-digest (schemas/skill.ts:54-90); в OS: canonical frontmatter + digest в Dexie skills, событие устаревания в EventBus, активация через load_skill с mount-on-touch; проверка: правка SKILL.md помечает устаревание; <strong>высокий</strong>.</li>
+<li><strong>Trust×audience метки для tool-вызовов (мини-OpenAPPA)</strong> — проблема: t-search/t-code гейты бинарны, нет отслеживания «прочитал из веба → отправил наружу»; механизм: метки trust/audience, только ужесточение, delta/requires на инструмент (openappa/trust-audience.ts); в OS: label-поле в контексте прогона + таблица правил инструмента, детерминированная проверка в tool-pipeline перед исполнением (не LLM!); проверка: инжекция в веб-странице не переключает метку; <strong>высокий</strong> (ядро Lethal-Trifecta-защиты, port ~200-400 строк).</li>
+<li><strong>Durable-runs журнал + reconciler</strong> — проблема: перезагрузка вкладки/браузера теряет ходы; механизм: agent_runs + reconciler (reconciler.ts:24-108); в OS: Dexie-журнал прогонов (статус, модель, лимиты, целевой контакт), on-start «re-adopt» незавершённых, продолжение из transcript; проверка: kill-вкладку mid-ход → восстановление; <strong>средний</strong>.</li>
+<li><strong>Иерархический RBAC с правилом без эскалации</strong> — проблема: права OS сегодня — режимы read-only/guarded/workspace/full; механизм: grants=Resource:Action, findUngrantablePermissions (access-control.ts:223-244); в OS: расширение PermissionService (не сессия — Dexie на каждый запрос), кастомные роли с замороженными снимками; проверка: выдача роли с правом, которого нет у выдающего, — отказ; <strong>средний</strong>.</li>
+<li><strong>Прогрессивная загрузка сабагентов</strong> — проблема: 10+ агентов в промпте ассистента; механизм: progressiveSubagentLoading (agent.ts:272) — пиры скрыты из списка, доступны через search/run; в OS: поверх №1, каталог агентов как инструменты; проверка: агент находит исполнителя поиском; <strong>средний</strong>.</li>
+</ol>
+<p><strong>Перенос без изменений</strong>: компакция-контракт, формула digest, лестница обрезки, label-правила, RBAC-инвариант. <strong>С адаптацией</strong>: search_tools (Dexie вместо Postgres-FTS; лёгкий JS-BM25 или бинарный поиск по keywords), reconciler (вкладки вместо подов), OpenAPPA-мини (без TOML — zod/JSON-правила). <strong>Не переносить</strong>: K8s-Sandbox-контроллер, hibernation, ChatOps-провайдеры, LLM-proxy (у OS свой LLMRegistry + провайдерная модель), helm/enterprise-гейтинг (не нужен внутреннему продукту).</p>
+<p><strong>Отдельные сервисы OS</strong>: Verification-смежное из прошлого отчёта не трогаем; здесь — <strong>CapabilityRegistryService</strong> (инструменты+навыки+агенты в одной Dexie-схеме с digest/versions/keywords), <strong>ContextGuardService</strong> (компакция+гвард), <strong>TrustLabelService</strong> (политики вызовов).</p>
+<p><strong>Внешний runtime/control plane?</strong> <strong>Для OpenCode Desktop — да, сегодня</strong>: Archestra умеет (а) быть провайдером через LLM-proxy (opencode провайдер с URL/ключом), (б) быть единственным MCP-сервером для OpenCode через MCP-шлюз (один URL → весь каталог инструментов с search/run и правами). Это сценарий «внешний control plane» без изменения OpenCode <code>[ФАКТ-основа]</code>. <strong>Для SuperAgents OS — нет</strong>: OS — браузерная локальная система, тянуть сервер Postgres ради неё противоречит её природе; Archestra может быть лишь опциональным federation-хабом (A2A-вызовы наружу), а не фундаментом.</p>
+<p><strong>Интеграция без потери независимости</strong>: все 10 идей — паттерны в Kernel/Services OS; ни одна не требует внешнего процесса. Единственная внешняя точка — опциональный A2A-мост (OS уже имеет .opencode-интеграции) и опциональное подключение Archestra как MCP-источника, если команда решит развернуть его отдельно <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<p><strong>Усиление OpenCode Desktop</strong>: (1) progressive tool loading — если OpenCode-плагин экспонирует t-search-каталог OS как search/run-инструменты, клиентский контекст перестаёт расти с числом навыков; (2) digest-навыки: каталог SKILL.md OS проверяет устаревание по sha256 (конвергенция с выводами отчёта по 100x — там stamp/validate, тут digest-триггер); (3) trust-метки для t-mcp/t-code.</p>
+<hr />
+<h2>13. Архитектура общей библиотеки навыков и инструментов (Часть 10)</h2>
+<p><strong>Главный вопрос ТЗ: как дать агенту тысячи навыков/инструментов, не грузя их в контекст и не назначая навсегда?</strong> Ответ Archestra, подтверждённый кодом <code>[ФАКТ]</code>: <strong>двухуровневый реестр + два мета-инструмента + дайджесты</strong>. Проекция на SuperAgents OS <code>[ПРЕДЛОЖЕНИЕ на основе ФАКТ-механики]</code>:</p>
+<div class="mermaid">flowchart LR
+    subgraph LIB[&quot;Общая библиотека (Dexie, отдельная от агентов)&quot;]
+        REG[&quot;CapabilityRegistry: skills (SKILL.md+digest),&lt;br/&gt;tools (name+compactSignature+definitionHash),&lt;br/&gt;mcp-источники, agents-as-tools&quot;]
+        KWD[&quot;Поисковый слой: keywords (LLM, по definitionHash)&lt;br/&gt;+ BM25/векторный индекс&quot;]
+        VER[&quot;Версии: append-only версии, tags, compatibility,&lt;br/&gt;scope: personal|team|org&quot;]
+    end
+    subgraph AG[&quot;Агент (любой)&quot;]
+        PR[&quot;Системный промпт: 2 мета-инструмента&lt;br/&gt;search_tools / run_tool + список_навыков_описания&quot;]
+        L1[&quot;load_skill: по касанию,&lt;br/&gt;mount-on-demand&quot;]
+    end
+    PR --&gt;|&quot;1. search_tools(запрос)&quot;| KWD
+    KWD --&gt;|&quot;2. ≤20 компактных карточек&quot;| PR
+    PR --&gt;|&quot;3. run_tool(name, args)&quot;| REG
+    REG --&gt;|&quot;4. гейты: RBAC+trust-labels+исключения&quot;| EXEC[&quot;Исполнение: t-code/t-mcp/sandbox&quot;]
+    PR --&gt; L1
+    L1 --&gt;|&quot;digest проверка&quot;| REG
+</div>
+<p><strong>Реестры</strong>: SkillsRegistry (SKILL.md-тела в Dexie, sha256-canonical-digest, доступ через <code>load_skill</code>, mount-on-touch — тело грузится ТОЛЬКО при активации); MCPRegistry (подключения: URL/транспорт/креды в Web Crypto/secrets-стор; снапшоты инструментов: name+rawName+schema+definitionHash, пересинхронизация по событию list_changed); ToolRegistry (union: встроенные t-инструменты OS + MCP + агенты как инструменты); AgentCapabilityRegistry (для каждого агента: Auto/Custom-режимы accessAll*/явные списки + exclusions; ничего не «устанавливается навсегда» — гранты это строки Dexie). <strong>Версионирование</strong>: append-only версии + текущий указатель; <strong>совместимость</strong>: поле compatibility (по типу agentskills.io/100x stamp — конвергенция с прошлым отчётом); <strong>зависимости</strong>: объявляются в frontmatter, резолвятся при mount; <strong>метаданные</strong>: description (для активации), tags, scope, coût-оценка токенов; <strong>условия доступа</strong>: grants (Resource:Action) + trust-label requires; <strong>динамическое подключение</strong>: per-call resolve (гейты на каждый вызов, состояние не пишется в агента); <strong>отключение после выполнения</strong>: инструменты stateless — реестр ничего не держит после call; навесы навыков сбрасываются по концу хода; <strong>повторное использование</strong>: одна запись библиотеки — сколько угодно агентов, гранты решают.</p>
+<p><strong>Почему это работает в браузере</strong>: все тяжёлые части Archestra (pgvector-FTS, K8s) не нужны — на 10³-10⁴ инструментов достаточно keyword-BM25 (у OS уже есть BM25 в wiki-brain — реюз) + LLM-keywords; полнотекстовый индекс Dexie покрывает остальное <code>[ПРЕДЛОЖЕНИЕ]</code>.</p>
+<hr />
+<h2>14. Ограничения и риски (Часть 11)</h2>
+<p><code>[ФАКТ]</code> <strong>Архитектурные</strong>: монолитный server.ts (1723 строки) + config.ts (4554 строки, env-only без файлового слоя); no-plugin-API (расширение = форк); монолит Fastify, не микросервисы; делегирование без DAG — структура не гарантирована; межагентный контекст — строка. <strong>Развёртывание</strong>: minimum = Postgres + Node (dev-lite), но весь K8s-контур (Agent-Runtime, local-MCP, песочницы, hibernation) требует кластера; Tilt-стек нетривиален (merge-queue, dev-VM). <strong>Ресурсоёмкость</strong>: worker+web, EmbEdding-батчи, MCP-поды на каждый local-сервер (без EE-hibernation они не засыпают); на 30+ пользователей начинается платный контур. <strong>Внешние зависимости</strong>: только Postgres обязателен; LLM/MCP/коннекторы — по использованию; Sparkpost и пр. не требуются. <strong>Vendor lock-in</strong>: умеренный — данные в Postgres (Drizzle-схемы открыты), но no-exit-пути для conversations/skills в форматах конкурентов; export есть не везде; migrations-kit частично закрывает (не верифицировано детально). <strong>Безопасность</strong>: см. §7 — guardrails и шифрование в EE-контуре; sandbox без kernel-изоляции; privileged-прогоны документированы. <strong>Масштабирование</strong>: Postgres-очередь вместо Redis — ок до средних нагрузок; mcp_tool_calls/interactions растут без GG (retention — EE, по умолчанию выключен!); полная таблица аналитики на каждой странице нагрузочна. <strong>Поддержка</strong>: кодовая база огромна (12K файлов), 682 миграции, RC-каденция — догонять форку сложно. <strong>Open-source vs платное</strong>: AGPL-3.0 (копилефт — для внутренних продуктов ок, для SaaS на его базе — вопрос юристам); всё перечисленное в §7-EE; pricing-доки вынесены на сайт. <strong>Честные отсутствия</strong>: нет памяти агента, нет DAG, нет workflow-SKD, нет promote-endpoint, «K8s-operator» — in-process менеджер, «два инструмента» — упрощение <code>[ФАКТ]</code>.</p>
+<hr />
+<h2>15. Рекомендованная стратегия интеграции (Часть 12)</h2>
+<p><strong>Сценарий A — Archestra как внешняя инфраструктура</strong> (OpenCode/Desktop-контур; OS не трогаем): сложность <strong>низкая</strong> (дни): развернуть helm/dev-lite, подключить LLM-proxy как провайдер OpenCode + MCP-шлюз как MCP-сервер (один URL на весь каталог), настроить connection-setup для Claude Code/Cursor. Зависимости: Postgres (+K8s только для local-MCP). Преимущества: немедленно — governance/audit/токены/guardrails без единой строки кода. Недостатки: внешний сервер, AGPL-рамки, &lt;30-пользовательский порог. Расширение: A2A-фронтир для OS-агентов. Риски: приватность (промпты через шлюз), EE-гейты. <strong>Порядок</strong>: dev-lite → proxy-провайдер → MCP-шлюз → пилотная команда.</p>
+<p><strong>Сценарий B — заимствовать паттерны внутрь SuperAgents OS</strong>: сложность <strong>средняя</strong> (4-8 недель по §12-списку, ядро №1+№2+№6 ≈ 2-3 недели). Зависимости: ноль внешних. Преимущества: сохраняет независимость OS (EventBus/Dexie/DI), решает проблему масштаба навыков и контекста нативно; каждая идея автономно тестируема. Недостатки: это дизайн по мотивам, не код-реюз (лицензия не обязывает — мы не копируем код, переносим механику; если копировать дословно JS-фрагменты — AGPL копилефт, поэтому реализуем заново). Риски: перестроить Catalog OS поверх трёх существующих скилл-моделей — миграция. <strong>Порядок</strong>: №1 search/run → №2 keywords → №6 digest → №4 context-guard → №7 trust-labels → №3 delegation → №8-№10.</p>
+<p><strong>Сценарий C — гибрид</strong>: A для команды OpenCode-пользователей + B для OS-ядра; между ними — A2A/MCP-федерац­ия. Сложность <strong>средняя+</strong> (обе части, плюс мост). Преимущества: быстрый выигрыш + стратегическая независимость; OS-каталог может позже сам стать MCP-сервером для Archestra. Недостатки/риски: два источника правды для инструментов, двойная эксплуатация. Порядок: A (недели) и B-спринт-1 параллельно.</p>
+<p><strong>Рекомендация: B как основа, A как опциональный эксперимент</strong> <code>[ПРЕДЛОЖЕНИЕ]</code>. Обоснование: главная ценность Archestra для OS — паттерны (прогрессивная загрузка, digest-реестр, trust-метки, компакция), все они реализуемы в существующем стеке без серверов и лицензионной нагрузки; сценарий A не масштабируется на OS-пользователей (браузерная природа) и создаёт операционную зависимость, но полезен как живой референс и как control plane для OpenCode-контура команды. C — после того, как B-ядро (#1/#2/#6) заработает: федерация станет дешёвой.</p>
+<hr />
+<h2>16. Roadmap экспериментов</h2>
+<ol>
+<li><strong>E1 (1-2 дня, высокий)</strong>: прототип CapabilityRegistry в OS: 50 инструментов/30 навыков в Dexie, промпт ассистента = 2 мета-инструмента; метрика — точность поиска ≥90% на 20 запросах, размер промпта константен.</li>
+<li><strong>E2 (2-3 дня)</strong>: LLM-keywords по definitionHash; A/B поиск с/без на неявных формулировках.</li>
+<li><strong>E3 (2-3 дня)</strong>: digest-навыки + load_skill mount-on-touch; проверка устаревания по правке.</li>
+<li><strong>E4 (3-5 дней)</strong>: context-guard в ассистенте: инжект длинного хода; метрика — отсутствие context-ошибок, полный след в cognitiveTraces.</li>
+<li><strong>E5 (3-4 дня)</strong>: мини-OpenAPPA: trust-метки на 5 типовых инструментах OS; инжекция в веб-контент не меняет решений.</li>
+<li><strong>E6 (1 неделя)</strong>: делегирование agent__slug + depth-5 + self-fork в существующем sub-agent-service.</li>
+<li><strong>E7 (опционально, 2-3 дня)</strong>: Archestra dev-lite в песочнице; подключить её MCP-шлюз к OpenCode Desktop; замерить удобство (один URL, права, метрики) — данные для решения по сценарию A.</li>
+<li><strong>E8 (после E1-E5)</strong>: durability-журнал прогонов + восстановление после перезагрузки вкладки.</li>
+</ol>
+<hr />
+<h2>17. Таблица конкретных файлов и модулей</h2>
+<p><code>[ФАКТ]</code> Все пути от корня <code>archestra/</code>: <strong>Ядро исполнения</strong>: platform/backend/src/server.ts:848,1504,1714; agents/agent-run-stream.ts:34,90; agents/a2a-executor.ts:95,264,296-321,576-589,692-695,706-733,783-788; agents/step-context-guard.ts; agents/context-overflow-retry.ts:38-83; agents/subagent-tiers.ts:22-56; agents/chatops/chatops-manager.ts:172. <strong>Делегирование/A2A</strong>: archestra-mcp-server/delegation.ts:80,213-312; clients/chat-tool-builder.ts:515; routes/a2a/v1.ts:221, v2.ts:149,367; services/a2a-outbound-client.ts:34-49; agents/a2a/a2a-manager.ts; services/agent-runtime/reconciler.ts:24-108; services/agent-runtime/pod-run.ts:596,674-677,974; k8s/agent-runtime/{manager.ts:933-948, manifests.ts:283-297,383-397,405-418, builtin-sandbox-controller.ts:15-38, warm-pool.ts:226-247}. <strong>MCP</strong>: routes/mcp-gateway/index.ts:125,195-220; routes/mcp-gateway/utils.ts:2427,2900-2947; routes/mcp-gateway/skills.ts:27-48; archestra-mcp-server/{search-tools.ts:100,145-170,244-; run-tool.ts:55-130,233-; dynamic-tools.ts:30-41,52-107,383-412; skills.ts:121-}; services/mcp-reinstall.ts:613-673; services/mcp-tools-list-changed.ts; schemas/{internal-mcp-catalog.ts:37-46,70,80-94,116,152,188,217-230; mcp-server.ts:50,105-119,128-137; tool.ts:74-84,112,130-132; tool-search-text.ts:11-19; agent-tool.ts:7-42; agent-excluded-tool.ts:5-11; conversation-enabled-tool.ts}; k8s/mcp-server-runtime/manager.ts:240,276-333,2026-2132; k8s/shared.ts:28-62; services/identity-providers/enterprise-managed/exchange-strategies/{entra-obo-strategy.ts:36; rfc8693-token-exchange.ts}. <strong>Навыки</strong>: database/schemas/skill.ts:24-52,54-90,122-199; skills/{parser.ts, skill-activation.ts:15-28, skill-catalog-prompt.ts, built-in-skills.ts:103-108,173-400, marketplace/git-http-backend.ts, github-import.ts, mcp-external.ts}; schemas/mcp-catalog-skill.ts:8-24; schemas/skill-share-link.ts:20-. <strong>RAG</strong>: knowledge-base/{connectors/registry.ts:44-90; chunk-and-store.ts:34-115; chunker.ts:55-151,211-246; contextual-retrieval.ts:23-40; embedder.ts:97-127; kb-llm-client.ts:82-131; query.ts:57-58,77-373,493-579,602-622,678-694; query-expansion.ts:27-80; reranker.ts:20-70; RETRIEVAL_BACKENDS.md}; schemas/kb-chunk.ts:33-38,62-140; models/kb-chunk.ts:167-191,379-405,751-808,885-952; archestra-mcp-server/knowledge-management.ts:363-377,547-830; services/knowledge-search-instruction.ts:13-74. <strong>Контекст</strong>: services/context-compaction.ts:16-41; routes/chat/compaction/compact-messages.ts:74-223,463-464; schemas/conversation-compaction.ts:12-33; shared/chat.ts:52; routes/chat/context-trimming.ts:81-280. <strong>Security/Governance</strong>: auth/better-auth.ts:118,177-337; auth/idp.ee.ts:20-76; shared/access-control.ts:18,95-271,223-244; shared/resource-permissions.ts:4; auth/permission-gated.ts:16; openappa/{service.ts:193,208,769; trust-audience.ts; policy-text.ts; hitl-review.ts:201-216; remedies.ts; batteries.ts; command-normalization.ts:12}; content-encryption/{index.ee.ts:14-33; guard.ee.ts:38-70; encrypted-chat.ts:15-27}; secrets-manager/{index.ts:44-70; vault.ee.ts:26}; utils/crypto.ts:11,44,269; enterprise-tier.ts:7-57-71,114-116; middleware.ts:22-79; data-retention/license-gate.ee.ts:19; k8s/code-sandbox/{pod-backend.ts:27-37; network-policy.ts:62; manager.ts:787-794}; docker_images/sandbox_base/Dockerfile:35-127; k8s/capabilities.ts:17. <strong>Observability</strong>: observability/tracing/{sdk.ts:144; llm.ts:75; mcp.ts:60; openappa.ts:47; attributes.ts:129-130}; observability/metrics-registration.ts:18,40-72,41-60; observability/metrics/{llm-proxy.ts:7; mcp.ts:79-103; openappa.ts:34-45}; middleware/audit-log-hook.ts:38; types/audit-log.ts:16-255; observability/audit-log-export.ts; models/interaction-session-head.ts:7-13; schemas/interaction.ts:303-343; frontend/src/app/llm/logs/[id]/_parts/{request-waterfall.tsx; ran-on-strip.tsx; guardrails-context.tsx}. <strong>Инфра</strong>: task-queue/task-queue.ts:12-56; config.ts:266-274,1262-1310,3522-3528,3668-3698,4024-4050,4455-4489; helm/archestra/Chart.yaml (bitnami/postgresql 18.0.8); Tiltfile:1-90; docker_images/agent/{README.md; runtime-contract.md}; archestra-rs/{app-runtime-core/src/lib.rs:1-22; image-core/src/lib.rs:1-30; router-core/README.md:1-50; openappa-rs/README.md:1-40}; ai-labs/README.md:1-14; vex/openvex.json; mcp-catalog/README.md; routes/archestra-catalog-proxy.ts; platform/shared/route-table.ts; LICENSE.md:3-27.</p>
+<hr />
+<h2>18. Первоисточники</h2>
+<p><code>[ФАКТ]</code> <strong>Исследованный checkout</strong>: github.com/archestra-ai/archestra, HEAD <code>d3cc4ff</code> (2026-12-12 08:11 UTC), v1.5.0-rc.51, клон в /home/z/my-project/repo-archestra/archestra; LICENSE.md (AGPL-3.0 + LicenseRef-Archestra-Enterprise, правила резолюции :3-27), LICENSE_AGPL, LICENSE_ENTERPRISE, NOTICE — отсутствует; README.md (позиционирование «Secure AI Platform»); platform/CHANGELOG.md (403 релиза); platform/package.json, backend/frontend package.json (версия 1.5.0-rc.51, стек). <strong>Документация в-repo</strong>: docs/pages/{get-started, mcp/{index.md,servers/{adding.md,self-hosted.md}, gateway.md}, agents/{index, guardrails/index.md, runtime/index.md, skills}, admin/{identity/okta.md, entra-obo.md, scim.md, workload-identity.md, deployment/{secret-storage.md, verify-releases.md}}, insights/{logs.md, usage.md}, chat, knowledge}. <strong>Внешнее</strong>: archestra.ai (сайт/доки/Slack — по README-ссылкам; в этой сессии сайт не открывался, все выводы — из кода и in-repo docs); ghcr.io/archestra-ai/{sandbox-base, agent-*}; agentskills.io/specification (формат SKILL.md); openappa.com (спека guardrail-движка);extensions.agents.x-k8s.io/v1beta1 (Kubernetes Agent Sandbox API); RFC 9728 (protected resource metadata), RFC 8693 (token exchange); @a2a-js/sdk 1.1.0 (A2A-протокол); bitnami/postgresql 18.0.8 (helm). <strong>Конкурентные строки §11</strong> — <code>[НЕ ВЕРИФ.КОНКУР]</code> без открытия репозиторьев конкурентов в этой сессии; при необходимости могу верифицировать их код в отдельном прогоне.</p>
+<p><strong>Разграничение честности</strong>: все <code>файл:строка</code> — код этой сессии <code>[ФАКТ]</code>; ограничения и признания проекта — <code>[ОГОВОРКА]</code>; сравнение конкурентов — <code>[НЕ ВЕРИФ.КОНКУР]</code>; интеграционные идеи и сценарии — <code>[ПРЕДЛОЖЕНИЕ]</code>. Бенчмарков и производственных цифр в отчёте нет — их не существует в источниках, которые я проверял. Ни один байт Archestra, OpenCode или SuperAgents OS не изменён.</p>
+<script src="assets/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true } });</script>
+</body></html>

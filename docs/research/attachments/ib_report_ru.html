@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Infinite Brain Ecosystem — глубокое техническое исследование</title>
+<link rel="stylesheet" href="vendor/inter_local.css">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+:root {
+  --page-bg: #f5f5f6; --section-bg: #f0f1f2; --card-bg: #eaeced; --table-stripe: #f2f3f4;
+  --header-fill: #3f5159; --cover-block: #516169; --border: #b5c7cf; --icon: #3d7795;
+  --accent: #247fac; --accent-2: #c65a6c; --text: #1b1d1e; --muted: #757c7f;
+}
+html, body {
+  margin: 0; padding: 0; width: 794px;
+  background: #f5f5f6; color: #1b1d1e;
+  font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif;
+  font-size: 10.5px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #f5f5f6; }
+  body { margin: 20px auto; box-shadow: 0 2px 18px rgba(0,0,0,.18); }
+}
+.titlepage {
+  width: 794px; height: 1123px; box-sizing: border-box;
+  break-after: page; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 64px 66px; background: #f5f5f6;
+}
+.titlepage .rule-top { position: absolute; top: 54px; left: 66px; right: 66px; height: 3px;
+  background: linear-gradient(90deg, #247fac, #247fac 22%, #b5c7cf 22%, #b5c7cf 100%); }
+.titlepage .tag { font-size: 11px; font-weight: 700; letter-spacing: 3.5px; color: #247fac;
+  text-transform: uppercase; margin-bottom: 26px; }
+.titlepage h1 { font-size: 44px; font-weight: 900; line-height: 1.06; margin: 0 0 18px 0;
+  color: #1b1d1e; letter-spacing: -0.5px; max-width: 650px; }
+.titlepage .subtitle { font-size: 13.5px; font-weight: 400; line-height: 1.55; color: #3f5159;
+  max-width: 580px; margin-bottom: 38px; }
+.titlepage .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 38px; max-width: 660px; }
+.titlepage .stat { flex: 1 1 140px; min-width: 130px; max-width: 100%;
+  background: #eaeced; border-top: 2.5px solid #3f5159; padding: 12px 12px 10px; }
+.titlepage .stat .num { font-size: 21px; font-weight: 800; color: #247fac; line-height: 1.1; }
+.titlepage .stat .lbl { font-size: 9.3px; color: #757c7f; margin-top: 4px; line-height: 1.35;
+  text-transform: uppercase; letter-spacing: 0.4px; }
+.titlepage .meta { border-top: 0.75px solid #b5c7cf; padding-top: 18px; max-width: 640px; }
+.titlepage .meta .row { display: flex; gap: 14px; margin-bottom: 7px; font-size: 10px; }
+.titlepage .meta .k { flex: 0 0 96px; font-weight: 700; color: #3f5159;
+  text-transform: uppercase; letter-spacing: 0.6px; font-size: 9.2px; padding-top: 1px; }
+.titlepage .meta .v { color: #1b1d1e; overflow-wrap: break-word; }
+.titlepage .bottom { position: absolute; bottom: 46px; left: 66px; right: 66px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font-size: 9.2px; color: #757c7f; border-top: 0.75px solid #b5c7cf; padding-top: 12px; }
+.titlepage .bottom .brand { font-weight: 700; color: #3f5159; letter-spacing: 0.5px; white-space: nowrap; }
+.toc-page { break-after: page; padding: 72px 66px 40px 66px; }
+.toc-page .toc-title { font-size: 24px; font-weight: 800; color: #1b1d1e; margin: 0 0 6px 0; }
+.toc-page .toc-sub { font-size: 10px; color: #757c7f; margin-bottom: 26px; }
+.toc-page .entry { display: flex; align-items: baseline; gap: 10px;
+  padding: 6.5px 0; border-bottom: 0.5px dotted #b5c7cf; font-size: 11.5px; }
+.toc-page .entry .no { flex: 0 0 30px; font-weight: 800; color: #247fac; font-size: 11px; }
+.toc-page .entry .t { color: #1b1d1e; font-weight: 500; }
+.toc-page .entry .t a { color: #1b1d1e; text-decoration: none; }
+.main-content { padding: 58px 62px 46px 62px; }
+.main-content p { margin: 0 0 8.5px 0; font-size: 11px; text-align: justify; hyphens: auto;
+  overflow-wrap: break-word; orphans: 2; widows: 2; }
+.main-content li { font-size: 11px; }
+.main-content h2 { font-size: 19.5px; font-weight: 800; color: #1b1d1e; line-height: 1.25;
+  margin: 26px 0 10px 0; padding-bottom: 6px; border-bottom: 2px solid #247fac;
+  break-after: avoid; break-inside: avoid; }
+.main-content h3 { font-size: 13.5px; font-weight: 700; color: #3f5159; line-height: 1.3;
+  margin: 17px 0 7px 0; break-after: avoid; }
+.main-content h4 { font-size: 12px; font-weight: 700; color: #3f5159; margin: 12px 0 5px 0;
+  break-after: avoid; }
+.main-content ul, .main-content ol { margin: 4px 0 10px 0; padding-left: 20px; }
+.main-content li { margin-bottom: 3.5px; break-inside: avoid; text-align: justify; hyphens: auto; }
+.main-content strong { font-weight: 700; color: #1b1d1e; }
+.main-content em { color: #3f5159; }
+.main-content a { color: #247fac; text-decoration: none; overflow-wrap: break-word; }
+.main-content code {
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 9.3px;
+  background: #eaeced; padding: 0.5px 3px; border-radius: 2px; color: #3f5159;
+  overflow-wrap: break-word; word-break: break-word; }
+.main-content pre { background: #3f5159; color: #f0f1f2; padding: 10px 12px; border-radius: 3px;
+  overflow-x: hidden; font-size: 9px; line-height: 1.45; break-inside: avoid; margin: 10px 0 12px; }
+.main-content pre code { background: none; color: inherit; font-size: 9px; }
+.main-content blockquote {
+  margin: 10px 0 12px 0; padding: 9px 12px; background: #f0f1f2;
+  border-left: 3px solid #247fac; font-size: 10.5px; color: #3f5159; break-inside: avoid; }
+.main-content blockquote p { font-size: 10.5px; margin: 0 0 4px 0; }
+.main-content blockquote p:last-child { margin-bottom: 0; }
+.main-content hr { border: none; border-top: 0.75px solid #b5c7cf; margin: 16px 0; }
+.main-content table { width: 100%; border-collapse: collapse; margin: 9px 0 14px 0;
+  font-size: 9.4px; line-height: 1.42; table-layout: auto; hyphens: auto; }
+.main-content thead { display: table-header-group; }
+.main-content tr { break-inside: avoid; }
+.main-content th { background: #3f5159; color: #ffffff; font-weight: 700;
+  text-align: left; padding: 4.5px 5px; vertical-align: bottom; font-size: 9.2px;
+  letter-spacing: 0.2px; }
+.main-content td { padding: 4px 5px; border-bottom: 0.5px solid #b5c7cf;
+  vertical-align: top; overflow-wrap: break-word; word-break: normal; hyphens: auto; }
+.main-content tr:nth-child(even) td { background: #f2f3f4; }
+.main-content td code { font-size: 9px; word-break: break-all; }
+.main-content table.wide { font-size: 8.9px; table-layout: fixed; hyphens: auto; }
+.main-content table.wide th, .main-content table.wide td {
+  padding: 3px 3.5px; word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.main-content table.wide th { font-size: 8.7px; }
+.mermaid { margin: 13px 0 15px 0; text-align: center; break-inside: avoid; }
+.mermaid svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<!-- dummy .katex node: prevents html2pdf-next.js from auto-injecting KaTeX over $ price strings -->
+<span class="katex" style="display:none" aria-hidden="true"></span>
+<div class="titlepage">
+  <div class="rule-top"></div>
+  <div class="tag">АРХИТЕКТУРНОЕ ИССЛЕДОВАНИЕ · ДЕКАБРЬ 2026</div>
+  <h1>Infinite Brain Ecosystem</h1>
+  <div class="subtitle">Глубокое техническое исследование экосистемы StarMynd: операционная система знаний (infinite-brain-os), мульти-мозговой workspace (harness) и агентный рантайм (infinity-os) — и их применимость к SuperAgents OS и AI-first Business OS</div>
+  <div class="stats"><div class="stat"><div class="num">3</div><div class="lbl">репозитория аудировано по исходному коду</div></div><div class="stat"><div class="num">201</div><div class="lbl">узел знаний в графе мозга (подсчитано)</div></div><div class="stat"><div class="num">1471</div><div class="lbl">строка bash-валидатора (запущен: exit 0)</div></div><div class="stat"><div class="num">12</div><div class="lbl">проектов в матрице сравнения</div></div></div>
+  <div class="meta"><div class="row"><div class="k">Версии</div><div class="v">infinite-brain-os@c8f61e5 · harness@542b0b1 · infinity-os@a9c1b44</div></div><div class="row"><div class="k">Метод</div><div class="v">Аудит исходного кода · запуск validate.sh · проверка конкурентов (дек. 2026)</div></div><div class="row"><div class="k">Формат</div><div class="v">13 разделов · статусные метки [Р]/[Ч]/[Д]/[П] · ссылки на файлы</div></div><div class="row"><div class="k">Цель</div><div class="v">Решения о будущей разработке SuperAgents OS; не начало реализации</div></div></div>
+  <div class="bottom"><div>Архитектурное исследование для принятия решений; реализация не начинается</div><div class="brand">Infinite Brain Ecosystem · Architecture Research</div></div>
+</div>
+<div class="toc-page">
+  <div class="toc-title">Содержание</div>
+  <div class="toc-sub">Infinite Brain Ecosystem — глубокое техническое исследование</div>
+  <div class="entry"><div class="no">1</div><div class="t"><a href="#1-резюме-для-руководства">Резюме для руководства</a></div></div><div class="entry"><div class="no">2</div><div class="t"><a href="#2-карта-архитектуры-трёх-репозиториев">Карта архитектуры трёх репозиториев</a></div></div><div class="entry"><div class="no">3</div><div class="t"><a href="#3-детальный-технический-аудит">Детальный технический аудит</a></div></div><div class="entry"><div class="no">4</div><div class="t"><a href="#4-дизайн-графа-знаний">Дизайн графа знаний</a></div></div><div class="entry"><div class="no">5</div><div class="t"><a href="#5-мульти-мозговая-архитектура-harness">Мульти-мозговая архитектура (harness)</a></div></div><div class="entry"><div class="no">6</div><div class="t"><a href="#6-анализ-агентного-рантайма-infinity-os">Анализ агентного рантайма (Infinity OS)</a></div></div><div class="entry"><div class="no">7</div><div class="t"><a href="#7-архитектура-business-os">Архитектура Business OS</a></div></div><div class="entry"><div class="no">8</div><div class="t"><a href="#8-матрица-сравнения-с-другими-проектами">Матрица сравнения с другими проектами</a></div></div><div class="entry"><div class="no">9</div><div class="t"><a href="#9-чертёж-интеграции-с-superagents-os">Чертёж интеграции с SuperAgents OS</a></div></div><div class="entry"><div class="no">10</div><div class="t"><a href="#10-план-развёртывания-на-windows">План развёртывания на Windows</a></div></div><div class="entry"><div class="no">11</div><div class="t"><a href="#11-дорожная-карта-внедрения">Дорожная карта внедрения</a></div></div><div class="entry"><div class="no">12</div><div class="t"><a href="#12-переиспользуемые-компоненты-и-паттерны">Переиспользуемые компоненты и паттерны</a></div></div><div class="entry"><div class="no">13</div><div class="t"><a href="#13-риски-ограничения-и-непроверенные-заявления">Риски, ограничения и непроверенные заявления</a></div></div>
+</div>
+<div class="main-content">
+<h2 id="1-резюме-для-руководства">1. Резюме для руководства</h2>
+<p>Экосистема Infinite Brain — это не один продукт, а <strong>три сознательно разделённых архитектурных слоя</strong>, объединённых одной идеей: <em>git хранит то, что истинно; база данных хранит то, что происходит; ни один не владеет работой другого</em> (<code>infinity-os/docs/ARCHITECTURE.md</code>, первая строка). Это одна из самых дисциплинированных архитектур агентных систем, которые приходилось аудировать по исходному коду: почти каждое правило в ней существует с указанием «why»-документа, почти каждое ограничение проверяется тестом, а список дефектов ведётся самим проектом в <code>docs/KNOWN-GAPS.md</code> с измерениями.</p>
+<p><strong>Слой 1 — infinite-brain-os («мозг»)</strong> [Р, с оговорками]: git-backed операционная система знаний без БД и без сервера. Всё — Markdown + YAML frontmatter: 201 узел в 8 namespace-профилей, типизированные рёбра в frontmatter (<code>edges:</code> с <code>relation:</code> и <code>confidence:</code>), валидатор на 1 471 строку bash, который реально запускается и проверяет фронтматтер, битые wikilinks, сироты, канонические поля. Рантайм — <strong>любой файловый агент</strong> (Claude Code / Codex): команд и скриптов исполнения нет, есть дисциплина загрузки (canon-first load order). По сути это конвенция + контрактный слой <code>_system/</code> (49 правил) + валидатор.</p>
+<p><strong>Слой 2 — infinite-brain-harness («упряжка»)</strong> [Р]: мульти-мозговой workspace поверх Claude Code. Пять slash-команд (<code>/start</code>, <code>/sync</code>, <code>/save</code>, <code>/promote-to-department</code>, <code>/register-repo</code>, <code>/workspace-help</code>) в <code>.claude/commands/</code>, локальный <code>brains.conf</code>, структурное обнаружение «мозга» (наличие <code>.claude/</code> <strong>и</strong> <code>_system/validate.sh</code>), разграничение контента и ядра (content — push свободно, core — через review-ветку). Это не код — это промпт-инженерия уровня операционной дисциплины: команды написаны как политики для агента.</p>
+<p><strong>Слой 3 — infinity-os («рантайм»)</strong> [Ч, альфа]: self-hosted Python/PostgreSQL рантайм для исполнения агентов. ~136 тыс. строк Python, 20+ таблиц в схеме <code>brain</code> (event, disposition, recommendation, work_item, run, receipt, touch, wager…), «narrow waist» — единая точка записи через <code>store.apply(verb)</code> с ролями БД и read-only сессиями, человеческая очередь (Decide/Judge/Shape), one-shot агентные процессы (<code>engine/bin/swarm-run</code> с lease/epoch fencing), консоль на Flask только на loopback. Проект честно помечен «Alpha, pre-release»: нет логинов, один оператор, полный цикл прошёл <strong>один раз на демо-базе</strong>, половина очереди измеренных дефектов открыта.</p>
+<p><strong>Главные переносимые идеи для SuperAgents OS:</strong> (1) файловый граф знаний с YAML-фронтматтером и валидатором — прямая эволюция Wiki-Brain; (2) иерархия canon → synthesis → support и путь продвижения scratch→research→candidate→canon; (3) сессионная бухгалтерия как аудит-слой; (4) многоуровневая модель «общий мозг / индивидуальный мозг» с продвижением через review; (5) «узкая талия» рантайма: одна функция перехода на каждое изменение состояния; (6) human-queue как отдельная плоскость («рекомендация не становится работой без человека-решателя» — проверено тестом <code>test_no_self_execution.py</code>). Обратная сторона: почти вся глубина Infinity OS держится на одном человеке, аналогично SuperAgents OS (2 124 из 2 126 коммитов), и это архитектура для <em>одного оператора</em>, не для команды.</p>
+<p><strong>Итог по применимости:</strong> экосистема не даёт готового кода для встраивания (лицензии и Python/bash против TypeScript-браузера SuperAgents OS), но даёт <strong>паттерны и контракты</strong>, которые SuperAgents OS может адаптировать в своём стеке; самая ценная немедленная адаптация — типизированный фронтматтер + валидатор графа + canon-уровень для Wiki-Brain и сессионная бухгалтерия для Assistant. Полная «универсальная Business OS» из трёх слоёв на Windows 10 / 12 ГБ RAM реализуема в урезанном виде (мозг + рантайм в Docker; консоль — опционально), но одновременно запускать все подсистемы не нужно и не предполагалось.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Вывод</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Файловый граф знаний с валидатором — реализован и работает</td>
+<td>[Р]</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Мульти-мозговая дисциплина (harness) — реализована как промпт-политики</td>
+<td>[Р]</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Infinity OS — реализован наполовину, альфа, известные дыры задокументированы</td>
+<td>[Ч]</td>
+</tr>
+<tr>
+<td>4</td>
+<td>«Business OS» (департаменты, KPI, OODA, wager) — доктрина + примеры, исполнение не поставлено</td>
+<td>[Д]</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Прямой перенос кода в SuperAgents OS невозможен; перенос паттернов — да</td>
+<td>[Р]</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-карта-архитектуры-трёх-репозиториев">2. Карта архитектуры трёх репозиториев</h2>
+<h3 id="21-общая-картина">2.1. Общая картина</h3>
+<div class="mermaid">
+flowchart TB
+    subgraph L2["Слой 2: infinite-brain-harness — мульти-мозговой workspace"]
+        H1["/start · /sync · /save · /promote-to-department<br/>brains.conf (локальный) · CAPABILITIES.md<br/>internal/ — свои репо · external/ — клиентские"]
+    end
+    subgraph L1["Слой 1: infinite-brain-os — операционная система знаний (git)"]
+        B1["knowledge/ns — namespace-профили × 8<br/>201 узел: id, type, lifecycle, edges (22 типа рёбер)"]
+        B2["_system/ — 49 контрактных файлов<br/>+ validate.sh (1471 строка bash)"]
+        B3["entities/ — agents · skills · commands · rules<br/>intake/ + schemas · sessions/ · departments/"]
+    end
+    subgraph L3["Слой 3: infinity-os — рантайм исполнения (Postgres)"]
+        R1["store/ — «узкая талия»: apply(verb) —<br/>единственный писатель; роли БД"]
+        R2["brain.* : event → disposition → recommendation →<br/>work_item → run + receipt (produced_by)"]
+        R3["engine/ — swarm CLI (51 подкоманда) · one-shot агенты<br/>с lease/epoch · web/ консоль (loopback:3103)"]
+    end
+    L2 -->|"монтирует и синхронизирует"| L1
+    L3 -->|"adapter: читает канон,<br/>промоушен пишет в git"| L1
+</div>
+<h3 id="22-разделение-ответственности-ключевой-инвариант-экосистемы">2.2. Разделение ответственности (ключевой инвариант экосистемы)</h3>
+<p>Из <code>infinity-os/docs/ARCHITECTURE.md</code> — «четыре плоскости»:</p>
+<table>
+<thead>
+<tr>
+<th>Плоскость</th>
+<th>Владеет</th>
+<th>Хранилище</th>
+<th>Полномочия</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Truth</strong> (истина)</td>
+<td>канон, доктрина, определения сущностей, receipts</td>
+<td>git</td>
+<td>авторитет</td>
+</tr>
+<tr>
+<td><strong>Runtime</strong> (происходящее)</td>
+<td>сессии, события, disposition, recommendations, work, runs, очередь</td>
+<td>Postgres</td>
+<td>авторитет для позиции workflow, никогда для смысла</td>
+</tr>
+<tr>
+<td><strong>Render</strong></td>
+<td>консоль</td>
+<td>ничего</td>
+<td>не владеет ничем durable</td>
+</tr>
+<tr>
+<td><strong>Agent-runtime</strong></td>
+<td>stateless one-shot воркеры</td>
+<td>ничего</td>
+<td>заменяемая обузда</td>
+</tr>
+</tbody>
+</table>
+<p>Инвариант: «потеря всего Postgres должна стоить позицию очереди и историю — и <strong>ноль знаний</strong>» — проверяется скриптом <code>store/bin/brain-drop-test.sh</code> (сброс scratch-БД и восстановление корпуса receipts из git), а не утверждением.</p>
+<h3 id="23-цифры-по-репозиториям">2.3. Цифры по репозиториям</h3>
+<table>
+<thead>
+<tr>
+<th>Метрика</th>
+<th>infinite-brain-os</th>
+<th>infinite-brain-harness</th>
+<th>infinity-os</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Коммитов в истории (глубина 50)</td>
+<td>10</td>
+<td>10</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Последний коммит</td>
+<td>2026-11-25</td>
+<td>2026-10-05</td>
+<td>2026-09-23</td>
+</tr>
+<tr>
+<td>Основной язык</td>
+<td>Markdown + YAML + bash</td>
+<td>Markdown (промпты команд)</td>
+<td>Python 3 + SQL</td>
+</tr>
+<tr>
+<td>«Движок»</td>
+<td>сам файловый агент (Claude Code/Codex)</td>
+<td>Claude Code</td>
+<td>собственный рантайм</td>
+</tr>
+<tr>
+<td>Лицензия</td>
+<td>см. LICENSE (переименована в «Infinite Brain», 2026-10-05)</td>
+<td>та же</td>
+<td>«Infinity OS contributors» (не StarMynd)</td>
+</tr>
+<tr>
+<td>Заявленный статус</td>
+<td>публичный стартер «мозга»</td>
+<td>публичный стартер «упряжи»</td>
+<td><strong>Alpha, pre-release, v0.01 ещё не тегирован</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Показательно: все три репозитория имеют короткую публичную историю (6–10 коммитов) при большой внутренней зрелости — публичные стартеры вырезаны из внутреннего проекта (в <code>infinite-brain-os/PROVENANCE.yml</code>: <code>source_commit: b3dc008…</code>, <code>source_dirty_paths: 305</code>, <code>pipeline_version: 3</code> — публичный репо — экспорт внутреннего мозга).</p>
+<hr />
+<h2 id="3-детальный-технический-аудит">3. Детальный технический аудит</h2>
+<h3 id="31-infinite-brain-os-организация-знаний">3.1. infinite-brain-os: организация знаний</h3>
+<p><strong>Namespace-first организация.</strong> База знаний — не плоская, а набор namespace'ов, каждый объявлен в <code>_system/namespaces/&lt;slug&gt;.md</code> и перечислен в <code>_system/namespaces/INDEX.md</code>. Ключевая инновация — <strong>8 namespace-профилей</strong> (<code>_system/namespace-profiles.md</code>): <code>doctrine</code>, <code>tool-contract</code>, <code>data-system</code>, <code>design-system</code>, <code>component-library</code>, <code>content-strategy</code>, <code>operating-library</code>, <code>intake-fabric</code>. Каждый namespace объявляет в реестре: <code>profile</code>, <code>canon_posture</code> (full/thin/none), <code>freshness_posture</code>, <code>archive_posture</code>, <code>expected_folders</code> — и профиль предопределяет состав папок. Зарегистрированы три: <code>ai-architecture</code> (doctrine, full canon), <code>personal-operator</code>, <code>emberline-studio</code> (учебный пример «свечной студии»). Ещё 8 scaffold-namespace'ов лежат в <code>knowledge/_examples/</code> как образцы форм — намеренно незарегистрированные. [Р]</p>
+<p><strong>Схема узла (YAML frontmatter).</strong> Каждый узел несёт обязательные ключи (проверяются валидатором): <code>id</code>, <code>aliases</code> (совместимость Obsidian: <code>aliases</code> обязан содержать значение <code>id</code>), <code>type</code> (<code>Knowledge|Skill|Rule|Agent|Doc|Command|Metric|Charter|Workflow|Tool…</code>), <code>namespace</code>, <code>lifecycle_state</code>, <code>summary</code>, <code>confidence</code> (0..1), <code>retrieval_class</code>, <code>export_class</code>, <code>created</code>, и <strong>рёбра</strong>:</p>
+<pre><code class="language-yaml">edges:
+  - target: &quot;[[deterministic-workflow-boundary]]&quot;
+    relation: &quot;extends&quot;
+    confidence: 0.88
+</code></pre>
+<p>Фактический корпус (подсчёт по репозиторию): <strong>201 узел</strong>; <strong>22 типа рёбер</strong>, самые частые: <code>depends_on</code> (122), <code>derived_from</code> (75), <code>references</code> (64), <code>related_to</code> (50), <code>implements</code> (47), <code>uses</code> (38), <code>informed_by</code> (36), <code>supports</code> (35), <code>paired_with</code> (29), <code>bounded_by</code> (27), <code>part_of</code> (23), <code>governed_by</code> (19). Типы сущностей в корпусе: Knowledge (121), Skill (36), Rule (11), Agent (11), Doc (7), Command (7), Metric (2), Charter (2). [Р — подсчитано по коду]</p>
+<p><strong>Жизненный цикл знаний</strong> (<code>_system/promotion-path-rules.md</code>): <code>raw source → support → synthesis → canon-candidate → canon</code>, а на уровне узла: <code>scratch → research → candidate → canon</code> (в корпусе сейчас 181 research, 5 scratch, 1 candidate, 1 canon — стартер в основном на стадии research, что честно). Граница support/synthesis острая: support — механическое и историческое (провенанс, миграции), synthesis — интерпретативное и текущее. Canon — «сжатый, одобренный оператором, несущий провенанс синтез первых принципов, который агент загружает первым»; canon мал относительно графа — «большинство материала никогда не достигает canon, и это правильно». [Р/Д]</p>
+<p><strong>Canon и синтез.</strong> <code>_system/canon-layer-schema.md</code> задаёт posture-enum (full/thin/none) и обязательные файлы: <code>canon/README.md</code>, <code>canon/core-doctrine.md</code>, <code>canon/agent-load-order.md</code>. <code>canon/agent-load-order.md</code> — навигационный файл, не узел знаний: он описывает порядок загрузки для агента. Синтез-узлы живут в <code>&lt;ns&gt;/synthesis/</code>, пакет canon-candidate — синтез, предложенный к продвижению. Смена канона — через <code>_system/canon-changelog-rules.md</code>. [Р]</p>
+<p><strong>Провенанс.</strong> Трёхуровневый: (а) frontmatter <code>derived_from</code>-рёбра на каноне (в warn-only проверке canon-field-check.sh); (б) <code>_system/</code>-слой правил с полями «why»-ссылок на доктрину; (в) <code>intake/schemas/intake-record.md</code> — запись захвата «один файл на элемент» с исходным контекстом; провенансный стек в <code>support/</code> (источник, время, путь до исходника). [Р]</p>
+<p><strong>Intake.</strong> <code>intake/</code> — долговечный слой приёма: <code>sources/&lt;family&gt;/</code> (x, youtube, web, repos, email, slack, ideas, ai-research), <code>schemas/</code> (intake-record, routing-decision, processed-receipt, pkm-opportunity), <code>routing/</code> (namespace-routing-map, department-routing-map, scoring-model, destination-rules, ambiguity-and-overlap-rules, residue-and-review-posture). Инвариант: intake-запись — <strong>не</strong> живая очередь (статусы <code>unprocessed/in-review</code> живут в операционном приложении, G1), а долговечная квитанция захвата в git. [Р]</p>
+<p><strong>Сущности, навыки, команды.</strong> <code>entities/agents/*.md</code> — определения агентов как узлы (например <code>agent-intake-router</code>: name, description, tools <code>[Read, Grep, Glob, Write]</code>, edges на правила). <code>entities/skills/</code> — 20+ скиллов <code>build-*</code> и <code>apply-*</code> (build-agent, build-namespace, build-knowledge-node, build-department, apply-correction-loop…), каждый — узел с описанием «когда применять». <code>entities/commands/</code> — 8 команд (<code>/build-department</code>, <code>/onboard-business</code>, <code>/promote</code>, <code>/start-session</code>, <code>/close-session</code>, <code>/create-namespace</code>, <code>/build-knowledge-base</code>, <code>/studio-brief</code>); команды <strong>делегируют</strong> скиллам (<code>delegates_to</code>-рёбра) и зеркалятся в <code>.claude/commands/</code> и <code>.codex/skills/</code>. Правила — <code>entities/rules/</code> (например <code>rule-voice-and-style</code>, <code>result-and-escalation-contract.md</code> с «конвертом результата», <code>signal-vocabulary.md</code> с девятью сигналами). [Р]</p>
+<p><strong>Департаменты и «AI shadow departments».</strong> <code>departments/</code> — сборки: <code>INDEX.md</code> (сборочная поверхность), <code>CHARTER.md</code> (миссия, North Star, Owned Outcomes, KPI с data-posture, цели, каденции), <code>OPERATIONS.md</code>, <code>capture/INBOX.md</code>. Пример <code>departments/example-studio-ops/CHARTER.md</code> [Р — пример]: миссия «Run Emberline Candle Studio's operations so the maker can spend her hours making»; три KPI: on-time ship rate 95 %, stockout days &lt;3, voice-rule pass rate 90 % — с явной позицией данных («department Data node», «not-wired, считается вручную»). Модель: департамент — <strong>сборка сущностей</strong> (агенты, скиллы, правила, инструменты, intake-позиция) + хартия с метриками; «department head» — агент с operating-contract (<code>_system/department-head-operating-contract.md</code>).</p>
+<p><strong>Проекты и задачи.</strong> <code>projects/</code> (INDEX, README, <code>_template</code>, <code>_example</code>) — работа живёт в проектах с типизированными сущностями; планировочная «лестница» (planning ladder) упомянута в wager-правилах как переиспользуемый контракт. Swarm-спринты — <code>swarms/Sprints/</code> + <code>_system/swarm-sprint-rules.md</code>. [Р/Д]</p>
+<p><strong>Сессионная бухгалтерия.</strong> <code>_system/session-ledger-rules.md</code> — правила SESSION-1..6: <code>sessions/</code> — корневой слой (не namespace, не canon): <code>active/</code>, <code>closed/</code>, <code>logs/</code> (append-only транскрипты и tool-трейсы), <code>reviews/</code>, <code>templates/</code>. Правила: обязательная регистрация до содержательной работы (файл <code>YYYY-MM-DD-&lt;topic&gt;.md</code>, поверхность, модель, оператор, цель, загруженный контекст, источник метрик, <code>status: active</code>); логи — append-only; закрытие — только с closeout-обзором; перенос <code>active → closed</code>. «Сессионные артефакты — upstream-материал для пути продвижения, но не его стадия». [Р — правила; в стартере sessions почти пустые (README + шаблон)]</p>
+<p><strong>Wager-гроссбух (OODA-плоскость).</strong> <code>_system/wager-ledger-rules.md</code>: жизненный цикл <code>observation → routing → disposition → wager → verdict → improvement</code>; WAGER-12 — <strong>две полосы intake</strong> (deterministic lane — известные паттерны обрабатываются правилом, тонкая <code>intake_event</code>-запись, без скоринга; judgment lane — остаток, полный цикл). Новые записи: <code>wager</code>, <code>wager_verdict</code>, <code>component_touch</code>, <code>intake_event</code>, <code>wager_metric</code>. Сами записи — рантайм-слой (Postgres), «конкретная сборка — внутренний build-проект (не поставляется)». [Д — контракт описан, исполнения в стартере нет]</p>
+<p><strong>Выходной lineage (output linkage).</strong> <code>outputs/</code> — готовые продукты сессий; правила <code>_system/outputs-placement-rules.md</code> и <code>_system/output-linkage-review-rules.md</code>; вся цепочка «finished piece of work → git-объект, вызвавший его» в infinity-os идёт через <code>produced_by</code> — стабильный id brain-entity. [Р — правила; пример: <code>outputs/2026-06-05-spring-collection-brief.md</code>]</p>
+<h3 id="32-validatesh-контрактный-слой">3.2. validate.sh — контрактный слой</h3>
+<p><code>_system/validate.sh</code> — 1 471 строка bash (совместим с bash 3.2/macOS, без ассоциативных массивов — «parallel indexed arrays»), с опциональным python-ускорением (фолбэк awk). Что проверяется (функции из кода):</p>
+<ul>
+<li><strong>обязательные ключи frontmatter</strong> каждого узла (<code>check_*</code>: <code>extract_frontmatter</code>, <code>frontmatter_has_key</code>, <code>frontmatter_value…</code>);</li>
+<li><strong>пять базовых поверхностей</strong> серьёзного namespace (INDEX.md, canon/, playbooks/, support/, synthesis/ — по <code>expected_folders</code> из реестра; reduction должна быть объявлена и в реестре, и в INDEX);</li>
+<li><strong>canon-файлы</strong> для posture:full; <strong>obsidian-совместимость алиасов</strong> (<code>check_obsidian_alias_compat</code> — «links best by filename»);</li>
+<li><strong>битые wikilinks</strong> — множество <code>resolvable_targets</code> собирается из имён файлов, id и алиасов, и каждый <code>[[target]]</code>/edge-target обязан разрешаться (<code>populate_resolvable_targets</code>, проверки на строках 615/656 — «broken link»);</li>
+<li><strong>сироты</strong> — «ORPHAN NODE: … has no outbound edges and is not referenced by any other node» (замечены в <code>knowledge/_examples/</code> — предупреждение, не ошибка);</li>
+<li><strong>project pointers / projects contract</strong> (<code>check_project_pointers</code>, <code>check_projects_contract</code>);</li>
+<li><strong>intake-квитанции</strong>, <strong>сессионные статусы</strong>, <strong><em>operations-register reconcile</em></strong>, <strong>adapter-sync</strong>, <strong>tool three-layer standard</strong>, <strong>uncommitted work</strong> (<code>_system/checks/*.sh</code> — 8 отдельных проверок);</li>
+<li><strong>factory-режим</strong>: репо с <code>os/manifest.json</code> (<code>repo_kind: brain</code>) пропускает фабричные файлы в node-проверках — их проверяет фабричный валидатор (последний коммит 2026-11-25 именно про это).</li>
+</ul>
+<p>Результат запуска на свежем клоне (выполнен для этого отчёта): <strong>exit 0, «All checks passed»</strong> с warn-only замечаниями (5 obsidian-compat в шаблонах, сироты в examples, 1 canon-field warn). Валидатор — реальный рабочий инструмент, а не декорация. [Р — запущено]</p>
+<h3 id="33-infinity-os-рантайм">3.3. infinity-os: рантайм</h3>
+<p><strong>Архитектура Python.</strong> ~136 тыс. строк Python, слои: <code>store/</code> (narrow waist), <code>engine/</code> (swarm_engine + execution), <code>queue/human_queue/</code>, <code>web/</code> (Flask-консоль), <code>adapter/brain_adapter/</code>, <code>ingest/</code>, <code>intake-service/</code>, <code>mcp/</code>, <code>attention/</code>, <code>budget/</code>, <code>policy/</code>, <code>roles/</code>, <code>routines/</code>, <code>voice/</code>, <code>subscribers/</code>, <code>fabric/</code>, <code>deploy/</code>, <code>migrations/</code> (SQL-миграции). Единственные сторонние импорты на runtime-пути — <strong>Flask и psycopg2</strong> (<code>INSTALL.md</code>) — осознанный минимализм. Postgres — в контейнере <code>postgres:16.10-alpine</code> (<code>brain-postgres</code>, 127.0.0.1:5432), psql на хосте не нужен. [Р]</p>
+<p><strong>Схема Postgres.</strong> <code>migrations/0001_initial.sql</code> — схема <code>brain</code>, 20+ таблиц: <code>work_item</code>, <code>run</code>, <code>question</code>, <code>thread</code>, <code>message</code>, <code>artifact</code>, <code>agent</code>, <code>objective</code>, <code>session</code>, <code>transcript</code>, <code>event</code>, <code>event_rollup</code>, <code>observation</code>, <code>disposition</code>, <code>recommendation</code>, <code>receipt</code>, <code>subscriber_cursor</code>, <code>touch</code>, <code>runtime_flag</code>, <code>schema_migration</code> — плюс 29+ последующих миграций (wager 2c, lineage resolution, signal numeric vocabulary, parent cycle guard, work_item brief, git ref repo identity, human actor identity, voice capture, image attachment…). Идентификаторы — <code>brain.next_item_id()</code> (lpad-последовательность). [Р]</p>
+<p><strong>Narrow waist (единая точка записи).</strong> <code>store/transitions.py</code>: <code>@transition("done")</code> регистрирует глагол один раз (повторная регистрация — исключение при импорте); <code>apply(verb, *args, actor=…)</code> — <strong>единственный путь записи</strong>; <code>store.read()</code> отдаёт сессию в <code>SET TRANSACTION READ ONLY</code> (INSERT через read-сессию отказывается базой); у <code>store</code> нет экспорта <code>execute/insert/update/cursor/connect/commit</code>; каждая транзакция декларирует БД-роль, и гранты не верят регистрации: «переход, зарегистрированный под runtime, не может вставить event, как бы он ни был написан, потому что <code>brain_runtime</code> не имеет INSERT на <code>event</code>» (<code>store/narrow_waist.md</code> — с докам-доказательствами, <code>store/test_narrow_waist.py</code>). [Р]</p>
+<p><strong>Цикл OODA в БД.</strong> <code>ARCHITECTURE.md</code>: <code>sense → event</code>, <code>orient → disposition</code>, <code>decide → recommendation</code> («предложение, никогда не самоисполняющееся»), <code>act → work_item</code> (одна очередь, stateless-воркеру), <code>measure → run + receipt</code>, <code>learn → promotion</code> (правило/плейбук/ревизия канона, принятая человеком). Каждая строка несёт <code>produced_by</code> — стабильный id brain-entity, поэтому цепочка от готовой работы до git-объекта проходима без человека, читающего прозу. [Р — схема; полный цикл прошёл один раз, на демо-БД]</p>
+<p><strong>Человеческая очередь.</strong> <code>queue/human_queue/</code>: tiers (<code>Decide / Judge / Shape</code> — по когнитивному режиму), <code>rank</code> (U(i) по DAG <code>depends_on</code> и декомпозиция), <code>defaults</code> (hard-flag null-branch rule), <code>checkpoints</code> (07:00 и 19:00 + grace rule), <code>time_ledger</code>. Инвариант пакета, вынесенный в докстринг <code>__init__.py</code>: «<strong>нет кодового пути, которым рекомендация становится исполненной работой без человека-решателя</strong>. Proven by <code>queue/tests/test_no_self_execution.py</code>, который назван в отчёте, потому что критерий, проверенный обзором, а не тестом, — критерий, который никто не может перепроверить». [Р]</p>
+<p><strong>Исполнение агентов.</strong> <code>engine/bin/swarm-run</code> (bash): «один всегда-живой терминал: захватывает задачу, прогоняет одну свежую headless-сессию движка, зацикливается. Сессия one-shot <strong>специально</strong>: контекст умирает вместе с задачей, всё ценное уже в сторе; "ran out of context" перестаёт быть режимом отказа». Комментарии переносят инциденты: heartbeat-for-the-whole-task, HUP/INT/TERM trap (иначе «четыре осиротевших Opus-сессии были найдены живыми»), fifo-not-pipeline, SWARM_ONCE=1 cron-режим, 3-strike 300s бэкофф, «аккаунт-кольцо», и фикс 2026-08-18: инфраструктурный отказ больше не тратит бюджет попыток задачи (после «шестичасового интернет-отключения, потратившего бюджеты 21 задачи меньше чем за час»). <code>engine/execution/coordinator.py</code> — <strong>lease + epoch fencing</strong>: «lease говорит: этот держатель может действовать, до этого мгновения, и каждый может проверить, правда ли это ещё»; epoch — из последовательности БД, сравнивается с новейшим lease при резервации, «эпоха, которую клиент может выбрать, — не забор». Проверка авторизации — в момент записи, не в момент клейма. [Р]</p>
+<p><strong>Консоль.</strong> <code>web/rooms.py</code>: ROOMS = <code>("queue", "attention", "brief", "fleet", "scope", "study", "sessions", "board")</code>; одна «write door»; <code>web/terminal.py</code> — room <code>live</code> <strong>не</strong> в ROOMS и «должен никогда не быть добавлен» (терминал — отдельная дверь по имени). Flask, <code>http://127.0.0.1:3103</code>, loopback-only, без HTTPS — доступ через SSH-туннель (<code>MAC-ACCESS.md</code>). CLI: <code>engine/bin/swarm</code> — 51 подкоманда. [Р]</p>
+<p><strong>Границы безопасности.</strong> Нет логинов/паролей/аккаунтов — «консоль доверяет каждому, кто может до неё дотянуться»; один оператор на инсталл; внешние PR не принимаются; SECURITY.md — закрытый процесс. <code>ingest/source_ports/untrusted.py</code> — источник данных не доверяет входу; <code>policy/</code>, <code>roles/</code> — роли БД. [Р — по README/SECURITY]</p>
+<p><strong>Жизненный цикл и восстановление.</strong> systemd-юниты (<code>brain-console.service</code>, <code>brain-health.service</code>+timer, <code>brain-intake-sweep</code>, <code>brain-paging.service</code>, <code>brain-routine-tick</code>), <code>Restart=on-failure</code>; бэкапы <code>brain-postgres-backup.sh</code> с окном 30 дней; <code>reap-scratch-dbs.sh</code>; <code>brain-drop-test.sh</code> — деструктивная проверка инварианта «знания восстанавливаются из git». [Р]</p>
+<h3 id="34-статусная-карта-возможностей">3.4. Статусная карта возможностей</h3>
+<table>
+<thead>
+<tr>
+<th>Возможность</th>
+<th>Репо</th>
+<th>Статус</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace-профили × 8</td>
+<td>IB-OS</td>
+<td>[Р]</td>
+<td><code>_system/namespace-profiles.md</code>, INDEX</td>
+</tr>
+<tr>
+<td>Типизированные узлы + edges в YAML</td>
+<td>IB-OS</td>
+<td>[Р]</td>
+<td>frontmatter узлов, <code>validate.sh</code></td>
+</tr>
+<tr>
+<td>Валидатор графа (битые ссылки, сироты, канон)</td>
+<td>IB-OS</td>
+<td>[Р]</td>
+<td><code>_system/validate.sh</code> — exit 0 на клоне</td>
+</tr>
+<tr>
+<td>Canon/synthesis/support + путь продвижения</td>
+<td>IB-OS</td>
+<td>[Р/Д]</td>
+<td><code>promotion-path-rules.md</code>, <code>canon-layer-schema.md</code></td>
+</tr>
+<tr>
+<td>Intake (3 схемы, маршрутизация, скоринг)</td>
+<td>IB-OS</td>
+<td>[Р]</td>
+<td><code>intake/schemas/*.md</code>, <code>intake/routing/*</code></td>
+</tr>
+<tr>
+<td>Скиллы/команды/агенты как узлы</td>
+<td>IB-OS</td>
+<td>[Р]</td>
+<td><code>entities/**</code>, зеркала <code>.claude</code>/<code>.codex</code></td>
+</tr>
+<tr>
+<td>Департаменты + хартии + KPI</td>
+<td>IB-OS</td>
+<td>[Р (пример)]</td>
+<td><code>departments/example-studio-ops/CHARTER.md</code></td>
+</tr>
+<tr>
+<td>Сессионная бухгалтерия</td>
+<td>IB-OS</td>
+<td>[Р — правила]</td>
+<td><code>session-ledger-rules.md</code> SESSION-1..6</td>
+</tr>
+<tr>
+<td>Wager-гроссбух (OODA-цикл)</td>
+<td>IB-OS [Д] / IOS [Р]</td>
+<td>контракт — в правилах; записи — в Postgres</td>
+<td><code>wager-ledger-rules.md</code>; миграция 0004</td>
+</tr>
+<tr>
+<td>Harness: монтаж мозгов, /sync</td>
+<td>Harness</td>
+<td>[Р]</td>
+<td><code>.claude/commands/*.md</code></td>
+</tr>
+<tr>
+<td>Продвижение individual → shared</td>
+<td>Harness</td>
+<td>[Р — процесс]</td>
+<td><code>/promote-to-department.md</code></td>
+</tr>
+<tr>
+<td>Postgres-схема OODA-цикла</td>
+<td>IOS</td>
+<td>[Р]</td>
+<td><code>migrations/0001_initial.sql</code> + 29</td>
+</tr>
+<tr>
+<td>Narrow waist (store.apply)</td>
+<td>IOS</td>
+<td>[Р]</td>
+<td><code>store/transitions.py</code>, <code>narrow_waist.md</code>, тесты</td>
+</tr>
+<tr>
+<td>Человеческая очередь (3 яруса, ранг по DAG)</td>
+<td>IOS</td>
+<td>[Р]</td>
+<td><code>queue/human_queue/**</code></td>
+</tr>
+<tr>
+<td>One-shot агенты с lease/epoch</td>
+<td>IOS</td>
+<td>[Р]</td>
+<td><code>engine/bin/swarm-run</code>, <code>coordinator.py</code></td>
+</tr>
+<tr>
+<td>Консоль (8 комнат, loopback)</td>
+<td>IOS</td>
+<td>[Ч]</td>
+<td><code>web/rooms.py</code> + KNOWN-GAPS (0400: Fleet без write-контролов)</td>
+</tr>
+<tr>
+<td>Полный цикл event→…→receipt</td>
+<td>IOS</td>
+<td>[Ч]</td>
+<td>KNOWN-GAPS: «прошёл end-to-end ровно один раз, на brain_demo, 2026-08-27»</td>
+</tr>
+<tr>
+<td>MCP-сервер</td>
+<td>IOS</td>
+<td>[Р]</td>
+<td><code>mcp/server.py</code>, <code>mcp/bin/mcp-server</code></td>
+</tr>
+<tr>
+<td>Мультипользовательский режим</td>
+<td>IOS</td>
+<td>[П]</td>
+<td>README: «no multi-user mode»</td>
+</tr>
+<tr>
+<td>Data-секция (источники, цели, KPI)</td>
+<td>IOS</td>
+<td>[П]</td>
+<td>README: «planned for a later version»</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-дизайн-графа-знаний">4. Дизайн графа знаний</h2>
+<h3 id="41-граф-без-графовой-базы">4.1. Граф без графовой базы</h3>
+<p>Граф Infinite Brain представлен <strong>самим файловым деревом + фронтматтером</strong>: узел = файл; рёбра = <code>edges:</code> в YAML + <code>[[wikilinks]]</code> в теле; namespace = каталог с профилем; канон = особый слой внутри namespace. Никакого Neo4j, ни Kuzu, ни векторного индекса в базовой поставке: «There is no embedding index and no vector store in the baseline» (<code>_system/retrieval-load-order-policy.md</code>, LOAD-1).</p>
+<p>Ключевые механизмы:</p>
+<ul>
+<li><strong>Разрешение целей</strong>: валидатор строит множество resolvable targets из (а) имён файлов без <code>.md</code>, (б) <code>id</code> узлов, (в) значений <code>aliases</code>. Wikilink <code>[[planning-to-execution-ladder]]</code> разрешается, если любой из трёх способов даёт совпадение. Это эмулирует «id-адресацию» Obsidian без Obsidian.</li>
+<li><strong>Типизация рёбер</strong>: 22 значения <code>relation:</code> — семантика рёбер фиксируется конвенцией корпуса (для аудита мы подсчитали фактические частоты; словарь не принудителен в валидаторе, он принудителен культурой корпуса и правилами namespace-lint).</li>
+<li><strong>Уверенность на рёбрах</strong>: <code>confidence: 0.78</code> на каждом ребре — граф несёт собственную эпистемологию.</li>
+<li><strong>Cross-namespace рёбра</strong>: разрешены и отслеживаются отдельными правилами <code>_system/cross-namespace-edge-rules.md</code> (краевый случай — рёбра между namespace'ами с разными posture).</li>
+<li><strong>Канонические узлы</strong>: небольшое множество «operator-approved» узлов с <code>derived_from</code>-провенансом (canon-field-check warn-only).</li>
+</ul>
+<h3 id="42-валидация-графа">4.2. Валидация графа</h3>
+<p><code>validate.sh</code> проверяет (детали в §3.2): обязательные ключи, битые ссылки (каждый <code>[[…]]</code> и каждый edge-target), сироты (узел без исходящих рёбер и без входящих ссылок), canon-обязательные поля, obsidian-совместимость алиасов, contract проектов. Ошибки = exit 1 и блокируют «волну»; предупреждения — нет. Это ровно тот уровень дисциплины, который у графовых БД дают констрейнты схемы, — но средствами git+bash.</p>
+<h3 id="43-сравнение-с-альтернативами">4.3. Сравнение с альтернативами</h3>
+<table>
+<thead>
+<tr>
+<th>Подход</th>
+<th>Сильные стороны</th>
+<th>Слабые стороны</th>
+<th>Вердикт для контекста</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Файлы + YAML (Infinite Brain)</strong></td>
+<td>нулевая зависимость; версия/история/блэйм из git; человекочитаемость; агент читает без middleware; валидация bash-скриптом; переносимость между Claude Code/Codex/Gemini CLI</td>
+<td>нет транзитивных запросов (2+ хопа = ручные grep-прогулки); масштаб: 201 узел ок, 50 тыс. узлов — grep станет узким местом; нет индексов; согласованность — только на этапе validate</td>
+<td><strong>Оптимален до ~10⁴ узлов</strong>; для «одного бизнеса + агентов» этого достаточно; при росте — добавить слой индексации поверх, не меняя носителя</td>
+</tr>
+<tr>
+<td><strong>Neo4j / Graphiti</strong></td>
+<td>транзитивные запросы, Cypher; Graphiti — темпоральные рёбра, bi- tempfile</td>
+<td>требует сервера и ODBC-привязки; LLM-извлечение сущностей — конвейер со своей погрешностью; git-истории нет</td>
+<td>избыточен для файлового масштаба; оправдан при мультитенантном SaaS-графе</td>
+</tr>
+<tr>
+<td><strong>Kuzu (embedded)</strong></td>
+<td>встраиваемая колоночная графовая СУБД; без сервера</td>
+<td>всё равно «база» со своей схемой; нет git-истории; нужна синхронизация файл→БД</td>
+<td>интересный компромисс для SuperAgents OS как индексный слой поверх Dexie-контента</td>
+</tr>
+<tr>
+<td><strong>SQLite (реляционный)</strong></td>
+<td>транзакции, SQL, FTS5; один файл</td>
+<td>граф = рекурсивные CTE вручную; теряется «файл = узел»</td>
+<td>хорош для рантайм-плоскости (так и делает infinity-os в Postgres)</td>
+</tr>
+<tr>
+<td><strong>Векторные RAG (Mem0/Letta/Zep)</strong></td>
+<td>семантический поиск по эмбеддингам; масштабируемость</td>
+<td>теряется структура и провенанс; «сырая память вместо извлечения» — прямо отвергается доктриной IB (<code>retrieval-over-raw-memory</code>)</td>
+<td>IB использует grep/структуру как первичный слой; вектор — потенциальная надстройка, не основа</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Вывод:</strong> файловый граф эффективен именно в своей нише — «малый-средний граф знаний с жёсткой дисциплиной провенанса, который должен читать любой агент». Его сила не в скорости запросов, а в <strong>нулевой стоимости владения и полной переносимости</strong>: смена агента (Claude Code → Codex → Gemini CLI) не меняет хранилище. Для сравнения: Zep/Graphiti теряют git-историю, но выигрывают в запросах; векторные решения выигрывают в масштабе, но теряют типизацию и провенанс. [Уровень уверенности: средний — сравнение качественное, бенчмарков в репозитории нет]</p>
+<h3 id="44-архитектура-извлечения-retrieval">4.4. Архитектура извлечения (retrieval)</h3>
+<p><code>_system/retrieval-load-order-policy.md</code>:</p>
+<ul>
+<li><strong>LOAD-1 (name the consumer)</strong>: потребитель извлечения назван — «Claude Code и Codex file-reading агенты. Они извлекают по Glob, Grep и Read по рабочему дереву». Эмбеддингов и векторного стора в baseline нет; MCP/RAG-ретривер — «не в baseline», при появлении политика обязана назвать его.</li>
+<li><strong>LOAD-2 (canon-first load order)</strong>: 1) <code>INDEX.md</code> namespace (маршрутизатор: профиль, load-first, классы запросов, стабильное-против-состоятельного, открытые споры, что ведёт namespace, частые неверные прочтения, карта папок); 2) <code>canon/agent-load-order.md</code>; 3) <code>canon/core-doctrine.md</code> (сжатый синтез первых принципов); 4) файлы query-class из INDEX; 5) длинный хвост — один хоп, только если задача называет его.</li>
+<li><strong>LOAD-5 (minimal sufficient set)</strong>: «загрузить минимально достаточное множество, не максимально доступное». Загрузка целого namespace — «режим отказа, а не безопасный дефолт».</li>
+<li><strong>Маршрутизация по классам задач</strong>: <code>_system/retrieval-routing-map.md</code> — карта «класс задачи → какие namespace'ы грузить»: primary → secondary → skip. «Не прегружайте целую строку».</li>
+<li><strong>public-llm-index-policy.md</strong> — что из мозга допустимо публиковать в публичные индексы.</li>
+</ul>
+<p><code>adapter/brain_adapter/brief.py</code> (в infinity-os) — та же политика в исполнении: рендер брифа для headless-сессии с <strong>бюджетом, принудительным через понижение, а не тихое обрезание</strong>: узел, не влезающий в бюджет, сворачивается в свой frontmatter-<code>summary</code> и попадает в секцию «Not loaded» с путём. «Агент, который знает, что он не прочитал, — спросит; агент, которому молча обрезали бриф, — ответит уверенно и неверно». Это перенос LOAD-2 в код, и это лучший фрагмент документации по token-эффективности, который встречался в трёх репозиториях.</p>
+<p><strong>Совместимость с агентами</strong>: и <code>AGENTS.md</code> (Codex-зеркало), и <code>CLAUDE.md</code> (Claude Code) в корне обоих репо — одна дисциплина в двух диалектах. Gemini CLI и любые файловые агенты совместимы de facto: носитель — файлы; «If you can read this repo, so can your agents» (README). [Р]</p>
+<hr />
+<h2 id="5-мульти-мозговая-архитектура-harness">5. Мульти-мозговая архитектура (harness)</h2>
+<h3 id="51-модель">5.1. Модель</h3>
+<p><code>infinite-brain-harness</code> — «ярус над мозгом»: workspace, который вы открываете в Claude Code, чтобы работать с несколькими мозгами сразу. Три проблемы второго мозга (из README): (1) агенту нужно одно место ориентации; (2) мозг не должен поглощать соседей («A brain that tracks other repos' state stops being a brain»); (3) мозгам нужна синхронизация без ручного git. [Р — промпт-реализация]</p>
+<p>Структура: <code>internal/</code> — всё, чем владеет операция (моунтируемые мозги + прочие репо), <code>external/&lt;group&gt;/</code> — клиентские/совместные репо («Brains are never mounted from external»). <strong>Структурное определение мозга</strong>: папка есть мозг ⟺ содержит и <code>.claude/</code>, и <code>_system/validate.sh</code> — «маркер, который есть у каждого мозга из стартера и нет ни у одного app-репо». Список не вручную — «неправильный список был бы молча неверным: команды нового мозга просто никогда бы не появились, и никто не узнал бы почему». [Р]</p>
+<p><code>.claude/brains.conf</code> — локальный, git-ignored, «folder = remote-url» построчно; секретов не содержит. CAPABILITIES.md регенерируется <code>/sync</code> — «что каждый мозг держит: инструменты, workflow, агентов, скиллы и знания, с однострочным when-to-use».</p>
+<h3 id="52-команды">5.2. Команды</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+<th>Ключевые решения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/start</code></td>
+<td>сетап/пробуждение машины: git-доступ (gh auth / SSH), чтение brains.conf, клон мозгов, валидация, регистрация, sync</td>
+<td>«Соло с нуля»: клонирует публичный стартер → <strong>немедленно</strong> переприцеливает origin на новый приватный репо (публичный стартер нельзя пушить — «push шёл бы в отказ»); индивидуальный мозг рождается пустым репо, первый <code>/save</code>+<code>/sync</code> пишет первый коммит</td>
+</tr>
+<tr>
+<td><code>/sync</code></td>
+<td>бэкап и обновление всех мозгов</td>
+<td><strong>Индивидуальные</strong> (<code>individual-*</code>): add/commit/pull --rebase/push — свободно. <strong>Общие</strong>: сперва fetch+merge; классификация изменений по <code>git status --porcelain</code>: <strong>content</strong> (<code>outputs/</code>, <code>sessions/</code>) — пушится свободно; <strong>core</strong> (<code>entities/</code>, <code>knowledge/</code>, <code>_system/</code>, <code>workflows/</code>, <code>automations/</code>, <code>tools/</code>, <code>bin/</code>, <code>docs/</code>, <code>data/</code>, корневая ориентация) — <strong>не</strong> пушится в общую ветку, паркуется на review-ветке <code>proposal/&lt;slug&gt;-&lt;topic&gt;</code>; merge-конфликт по общему канону — «не форсировать: пусть спросит мейнтейнера мозга», с именами файлов</td>
+</tr>
+<tr>
+<td><code>/save</code></td>
+<td>коммит работы во всех мозгах с именем человека</td>
+<td>в общих мозгах коммитит <strong>только</strong> то, что сессия произвела в <code>outputs/</code>/<code>sessions/</code>; core-изменение — «не коммитить здесь», оставить для <code>/sync</code></td>
+</tr>
+<tr>
+<td><code>/promote-to-department</code></td>
+<td>предложить работу из индивидуального мозга в общий</td>
+<td>датированная папка <code>promote-queue/&lt;date&gt;-&lt;slug&gt;/</code> (копия, не перенос) + <code>PROMOTION-NOTE.md</code> (что, почему, целевой путь, предложивший, дата); коммит без пуша; «say: ping мейнтейнера» — либо немедленно открыть review-ветку через <code>/sync</code>. «Это единственная дорога от индивидуальной работы к общему мозгу; никто не редактирует общий core напрямую»</td>
+</tr>
+<tr>
+<td><code>/register-repo</code></td>
+<td>регистрация нерепового/клиентского репо в repo-registry</td>
+<td>указатели, никогда не секреты</td>
+</tr>
+<tr>
+<td><code>/workspace-help</code></td>
+<td>человеческое объяснение упряжи</td>
+<td>«тёплые простые слова, без git-жаргона»</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-routing-rule-главный-паттерн">5.3. Routing rule (главный паттерн)</h3>
+<p>Из CLAUDE.md: (1) дефолт — общий мозг («читай его канон; никогда не копируй его в другой мозг, ссылайся путём»); (2) индивидуальный мозг — «для нового, неопределённого, деструктивного. Если работа может быть неверной — начинай там. Дёшево ошибаться там»; (3) «доказанная индивидуальная работа продвигается вверх, никогда не редактируется в общий мозг напрямую». И тонкое правило: <strong>routing — по домену, не по уверенности</strong>: «неопределённость выражается <code>lifecycle_state</code> узла, а не тем, в каком мозге он лежит… парковка работы в индивидуальном мозге, потому что она <em>твоя</em>, а не потому что она <em>не закончена</em> — иначе личный мозг медленно превращается во второй, худший корпоративный мозг». Это решение об уровне абстракции, который редко кто формулирует явно.</p>
+<p><strong>Как это поддерживает множество независимых knowledge-space'ов без потери глобальной ориентации:</strong> (а) ориентация — в harness (CLAUDE.md/AGENTS.md + CAPABILITIES.md), не в каждом мозге; (б) глобальное знание — общий канон по путям, локальное — в индивидуальных; (в) границы доверия — «brains never mounted from external» + repo-registry с «pointer nodes only, never raw secrets»; (г) продвижение — единственный шлюз с человеком-рецензентом; (д) синхронизация — контракт «content vs core» вместо веточной политики на каждый репо. [Р — промпт-политики; масштабирование на десятки мозгов не проверено — в стартере 1–2 мозга]</p>
+<hr />
+<h2 id="6-анализ-агентного-рантайма-infinity-os">6. Анализ агентного рантайма (Infinity OS)</h2>
+<h3 id="61-модель-исполнения-one-shot-процессы">6.1. Модель исполнения: one-shot процессы</h3>
+<p>Центральное решение infinity-os — <strong>stateless one-shot воркеры</strong>: <code>swarm-run &lt;agent-name&gt;</code> клеймит work_item, прогоняет <strong>одну свежую headless-сессию</strong> движка против неё и зацикливается. «Сессия one-shot on purpose: контекст умирает вместе с задачей, и всё, что стоит сохранить, уже в сторе. "Ran out of context" перестаёт быть режимом отказа» (<code>engine/bin/swarm-run</code>, шапка). Это архитектурная противоположность долговременным агентам с бесконечным контекстом (Letta-школе): память экстернализована в Postgres/git, процесс — заменяем.</p>
+<p>Сопутствующая механика (<code>engine/execution/coordinator.py</code>):</p>
+<ul>
+<li><strong>Lease вместо claim</strong>: <code>claimed_by</code> — «намерение без истечения и без идентичности держателя: процесс, не отвечавший два часа, может проснуться и подействовать на клейм, который никто не забрал. Lease говорит уже́: этот держатель может действовать — до этого мгновения — и каждый может проверить, правда ли это ещё».</li>
+<li><strong>Epoch fencing</strong>: «истечение не останавливает медленного воркера: он проверяет часы, видит остаток, тормозит минуту и пишет. Тем временем задачу забрали. Эпоха выдаётся одной последовательностью в БД, копируется в резервацию и сравнивается с новейшим lease… эпоха, которую клиент может выбрать, — не забор». Эпоха перезаписывается триггером.</li>
+<li><strong>Авторизация в момент записи</strong>: «проверка авторизации идёт в <code>reserve</code>, непосредственно перед записью строки, и нигде раньше. Проверка при клейме и эффект десять минут спустя — это устаревшее одобрение».</li>
+<li><strong>Аккуратность словаря</strong>: до миграции 65 поле называлось <code>fencing_token</code>, стало <code>lease_epoch</code> — «два словаря для одного числа — это как receipt и строка, которую он описывает, перестают быть соединяемыми чем-либо, кроме человека, читающего оба».</li>
+</ul>
+<h3 id="62-плоскость-событий-и-переходов">6.2. Плоскость событий и переходов</h3>
+<p>Цикл (ARCHITECTURE.md): <code>event → disposition → recommendation → work_item → run + receipt → promotion</code>. Каждая строка несёт <code>produced_by</code> (стабильный id brain-entity) — «цепочка от законченного куска работы до git-объекта, его вызвавшего, проходима без человека, читающего прозу на любом хопе». Уста транслируются в код:</p>
+<ul>
+<li><code>brain.event</code> (миграция 0001:401) — события; <code>event_rollup</code> — свёртки для производительности;</li>
+<li><code>brain.disposition</code> (0001:481) — «какой класс, чей департамент, какие флаги»;</li>
+<li><code>brain.recommendation</code> (0001:501) — «что делать. Предложение, никогда не самоисполняющееся»; <code>cites_event_id</code>/<code>cites_session_id</code>;</li>
+<li><code>brain.work_item</code> (0001:107) — «одна очередь, диспетчеризуется stateless-воркеру»; миграция 0026 — <code>agent_claimable</code>, 0022 — acceptance guard, 0014 — brief;</li>
+<li><code>brain.run</code> (0001:181) + <code>brain.receipt</code> (0001:529) — «что это стоило, что изменило, что это вызвало»;</li>
+<li><code>brain.touch</code> (0001:585) — «component_touch» из wager-контракта: следы компонентов для backflow здоровья.</li>
+</ul>
+<p>Инвариант линии: «<strong>нет кодового пути, которым recommendation становится исполненной работой без человека-решателя</strong>» (<code>queue/human_queue/__init__.py</code>, докстринг; тест <code>test_no_self_execution.py</code>). «Приёмка — человеческий акт» — повторяется в README, ARCHITECTURE и политике консоли.</p>
+<h3 id="63-консоль-архитектура-комнат">6.3. Консоль: архитектура комнат</h3>
+<p><code>web/rooms.py:64</code>: <code>ROOMS = ("queue", "attention", "brief", "fleet", "scope", "study", "sessions", "board")</code> — «одна оболочка, восемь комнат, одна дверь записи». Каждая комната имеет allowlist глаголов (<code>ROOM_VERBS</code>), аудит-комната сверяется тестом (<code>test_allowlist.py:584</code> — <code>set(audit()["rooms"]) == set(ROOMS)</code>). Терминал (<code>web/terminal.py</code>) — отдельная комната <code>live</code>, <strong>не</strong> в ROOMS «и никогда не должна быть добавлена»: <code>POST /terminal/act</code> отказывается по имени на единственной write door. Плюс honest-метрики в <code>web/views/honesty.py</code>.</p>
+<p>Loopback-only, SSH-туннель — модель доверия: «консоль доверяет каждому, кто может дотянуться» — и потому она не торчит наружу. Без HTTPS «потому что туннель».</p>
+<h3 id="64-границы-и-честность-о-пробелах">6.4. Границы и честность о пробелах</h3>
+<p>README «Status: Alpha, pre-release» — и перечень того, чего <strong>нет</strong>: нет логинов, нет HTTPS, один оператор, нет Data-секции, нет хостеда. <code>docs/KNOWN-GAPS.md</code> — отдельная дисциплина: «док, описывающий устремление, хуже отсутствия дока» — всё измерено, с номерами строк задач, датами перемеряний (превосходная практика):</p>
+<ul>
+<li><strong>Цикл прошёл один раз</strong> (на <code>brain_demo</code>, 2026-08-27): «brain.recommendation на живом brain держит 3 строки, все open, ни одна не решена, ни одной spawned_work_item». Два из пяти критериев успеха PLAN.md «сидят за этим одним фактом».</li>
+<li><strong>Восьмой хоп lineage — receipt — не закрывается по дизайну</strong>: три гварда отказывают; «до того как этот гейт существовал, 20 из 26 сохранённых git refs указывали на репозитории, которых больше не существует».</li>
+<li>Консоль: Fleet room «рендерит ноль write-контролов» (0400), ноль aria-live/<code>&lt;h1&gt;</code> (0401), 3s poll перевыгружает комнату (63 880 байт) (0405), WCAG 4.37:1 провал (0392), click-to-receipt O(open items) — 875 мс @5 → 1 910 мс @40 (0396).</li>
+<li>Рантайм: <code>test_terminal.py</code> «SIGKILLed интермиттентно, причина UNKNOWN» — exit 137 в двух свипах из трёх; кандидат — форки реальных pty в <code>web/terminal.py</code>, «не продукт»;</li>
+<li>Продукт: <code>web/model.py:828</code> — «тот же zero-denominator дефект, что был в очереди, на продуктовом экране» (0387); «отправка опции из собственной карточки оператора порождает работу, которую не может клеймить ни один агент, а receipt говорит только posted» (0294).</li>
+</ul>
+<p>Верифицированный вывод: <strong>реализовано и исполнимо</strong>: хранение цикла, narrow waist, очередь, one-shot воркеры, lease-фехтование, консоль-каркас, миграционная дисциплина, MCP-сервер. <strong>Частично</strong>: полный цикл (один прогон на демо), консоль (UI-дыры измерены), attention/budget/voice (каркасы). <strong>Планы</strong>: Data-секция, мультипользовательность, V7-пейджинг. [Р/Ч/П — всё по KNOWN-GAPS, перемеряно]</p>
+<h3 id="65-разделение-знанийрантаймааналитики">6.5. Разделение знаний/рантайма/аналитики</h3>
+<p>Это скрытая жемчужина экосистемы, прямо отвечающая на вопрос I задания:</p>
+<table>
+<thead>
+<tr>
+<th>Слой</th>
+<th>Где живёт</th>
+<th>Носитель</th>
+<th>Инвариант</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Знания</strong> (канон, сущности, доктрина)</td>
+<td>infinite-brain-os</td>
+<td>git</td>
+<td>правит человек через promotion; БД их не владеет</td>
+</tr>
+<tr>
+<td><strong>Состояние рантайма</strong> (сессии, очередь, runs)</td>
+<td>infinity-os</td>
+<td>Postgres</td>
+<td>«авторитет для позиции workflow, никогда для смысла»</td>
+</tr>
+<tr>
+<td><strong>Аналитика</strong> (метрики, сигналы, «component health»)</td>
+<td>infinity-os (<code>attention/</code>, <code>budget/</code>, touch/wager)</td>
+<td>производные над рантаймом</td>
+<td>метрики — примитивы с определением в доктрине (<code>_system/metric-primitive-schema.md</code>), не самостоятельная истина</td>
+</tr>
+<tr>
+<td><strong>Рендер</strong></td>
+<td>консоль</td>
+<td>ничего durable</td>
+<td>«владеет ничем»</td>
+</tr>
+</tbody>
+</table>
+<p><code>adapter/brain_adapter/</code> — шов между слоями: ровно три глагола (<code>entity resolve</code>, <code>receipt book</code>, <code>touch add</code>); «The runtime never owns knowledge. Canon is read freely; git is written only through a visible, typed promotion event». Для SuperAgents OS это готовый ответ на вопрос «где хранить аналитику»: в производном слое с определениями-примитивами в доктрине, не в основной цепочке.</p>
+<hr />
+<h2 id="7-архитектура-business-os">7. Архитектура Business OS</h2>
+<h3 id="71-что-экосистема-моделирует">7.1. Что экосистема моделирует</h3>
+<p><strong>AI shadow departments.</strong> Департамент в IB — сборка сущностей (агенты, скиллы, правила, инструменты, intake-позиция) с хартией; «department head» — агент с операционным контрактом (<code>_system/department-head-operating-contract.md</code>); <code>_system/department-assembly-rules.md</code> и <code>department-runtime-contract.md</code> — сборка и рантайм-границы. Пример — «студия свечей Emberline»: департамент ведёт триаж входов, тексты листингов, видимость заказов, недельный цикл обзора; «surfaces every real decision to a human». [Р — на примере; генерализация — Д]</p>
+<p><strong>Хартии и KPI.</strong> CHARTER.md: Mission, North Star, Owned Outcomes, Key Goals, «KPIs / Metrics» с data-posture каждого показателя (от «department Data node» до «provisional, not-wired, считается вручную») и Review Posture (какой метрикой жертвуют, если падает: «on-time ship rate — safety metric: если падает, всё остальное ждёт»). Плюс <code>metric-primitive-schema.md</code> — тип «метрика-примитив»: определение, знаменатель, источник. [Р — пример]</p>
+<p><strong>Интейк-операции.</strong> Двухполосная модель WAGER-12 — самый зрелый элемент: детерминированная полоса (известные паттерны → правило-обработчик → тонкий <code>intake_event</code>-лог, без скоринга) и полоса суждения (остаток → оценка → OODA-цикл с wager). «Routine flows through implicit guidance, novelty through explicit orientation» — прямо из Бойда. [Д — контракт]</p>
+<p><strong>Accountability.</strong> Цепочка <code>produced_by</code> + receipts + session ledger + wager-гроссбух: каждый результат прослеживается до git-объекта; каждая сессия зарегистрирована; каждое серьёзное действие — с пре-регистрируемым фальсифицируемым предсказанием. «Человеческая приёмка» — не слоган, а инвариант кода (test_no_self_execution). [Р]</p>
+<p><strong>ООDА-цикл.</strong> Полный Boyd-цикл разложен на артефакты: sense→event, orient→disposition (плюс wager-гроссбух как «pre-registered falsifiable prediction» в orient), decide→recommendation (человек), act→work_item, measure→run+receipt, learn→promotion. Отдельный namespace-профиль под «ooda-john-boyd» упомянут в canon-присвоениях. [Р/Д]</p>
+<p><strong>Wager-гроссбух.</strong> «Каждое значимое действие может нести пре-регистрируемое фальсифицируемое предсказание (wager), которое позже оценивается против экзогенного результата и диагностируется, с результатами, стекающими в здоровье компонентов» — научный метод на уровне бизнес-операций. Пять записей: wager, wager_verdict, component_touch, intake_event, wager_metric. [Д — контракт; записи в Postgres миграции 0004]</p>
+<p><strong>Операционные метрики.</strong> В infinity-os: <code>attention/</code> (пакеты внимания, rules), <code>budget/</code> (бюджетные schema/demo), time_ledger в human_queue, event_rollup. В IB: metric-примитивы в хартиях, <code>entities/rules/signal-vocabulary.md</code> — «девять сигналов». [Ч — каркасы есть, живых данных в стартере нет]</p>
+<h3 id="72-путь-от-изолированных-ассистентов-к-ai-оперируемым-департаментам-с-человеческим-говернансом">7.2. Путь «от изолированных ассистентов к AI-оперируемым департаментам с человеческим говернансом»</h3>
+<p>Экосистема предлагает конкретную лестницу (реконструкция из контрактов — это [Д]-уровень):</p>
+<ol>
+<li><strong>Изолированные ассистенты</strong> → собрать их знания в один мозг с intake: каждая сессия регистрируется, каждый захват — квитанция, каждый вывод — lineage.</li>
+<li><strong>Департамент как сборка</strong>: хартия + head-агент + скиллы/правила + intake-позиция; департамент «собирается» командой <code>/build-department</code> (entities/commands/build-department.md — «Plain-English command that builds or upgrades a department assembly»).</li>
+<li><strong>Рантайм</strong>: события автоматически не «делаются» — recommendation → человек → work_item → one-shot воркер с квитанцией. Говернанс — это очередь ярусов, а не тотальный контроль.</li>
+<li><strong>Наука</strong>: значимые действия — с wager; вердикиты возвращаются в здоровье компонентов; коррекшн-луп (<code>apply-correction-loop</code> скилл) превращает повторяющиеся человеческие поправки в структуру.</li>
+<li><strong>Мульти-мозг</strong>: общий канон + индивидуальные/клиентские мозги + продвижение через review.</li>
+</ol>
+<p>Ограничение модели: всё описано для <strong>одного оператора и одного бизнеса</strong>; «клиентские мозги» есть в registry (<code>parties/clients/</code>, <code>external/</code>), но межмозговой говернанс на несколько организаций не поставлен. [Д]</p>
+<hr />
+<h2 id="8-матрица-сравнения-с-другими-проектами">8. Матрица сравнения с другими проектами</h2>
+<p>Все факты ниже проверены по GitHub/официальным страницам на декабрь 2026 (источники в сносках); статус экономки: ✅ активно, 🧊 архив/закрыто, ❓ не подтверждено.</p>
+<table>
+<thead>
+<tr>
+<th>Проект</th>
+<th>Что это (архитектурно)</th>
+<th>Хранилище</th>
+<th>Статус</th>
+<th>Пересечение с Infinite Brain</th>
+<th>Дополнение / дублирование / конфликт</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SuperAgents OS</strong></td>
+<td>браузерная «ИИ-ОС»: React 19/Vite/TS, ядро с DI+EventBus, ~201 тыс. строк, BYOK-шлюз к LLM, движок дебатов, Wiki-Brain, Dexie/IndexedDB</td>
+<td>IndexedDB (Dexie)</td>
+<td>✅ (1 звезда, соло)</td>
+<td>Wiki-Brain ≈ namespace; сессии ≈ session ledger; роли ≈ сущности агентов</td>
+<td><strong>Дополнение</strong>: IB даёт файловый canon+валидатор поверх wiki; конфликт — носители (git-файлы против IndexedDB) и «мозг для бизнес-операций» против «ОС для когнитивных воркфлоу»</td>
+</tr>
+<tr>
+<td><strong>CrossMem</strong> (<a href="https://github.com/WiseYaroslav28/crossmem">WiseYaroslav28/crossmem</a>¹)</td>
+<td>локальная кросс-IDE память для кодинг-агентов: SQLite <code>~/.crossmem/memory.db</code> (WAL, FTS5 BM25, граф отношений), MCP stdio-сервер (9 инструментов), WebUI на 127.0.0.1, парсеры логов Claude/Codex, редакция секретов</td>
+<td>SQLite + FTS5</td>
+<td>✅ MIT, активен</td>
+<td>адрес той же боли: «один мозг на все IDE», &lt;50 мс поиск</td>
+<td><strong>Параллельная реализация того же принципа</strong> (локально, приватно, agent-agnostic); IB — знания/доктрина, CrossMem — память диалогов; взаимодополняемы через MCP</td>
+</tr>
+<tr>
+<td><strong>Neural Swarms</strong></td>
+<td>❓ проект под этим именем <strong>не найден</strong>; github.com/neural-swarms — 404. Ближайшие: kyegomez/swarms, openai/swarm (заменён Agents SDK), ruvnet/ruflo («агентная упряжь», 84 тыс. звёзд, AgentDB+HNSW)</td>
+<td>н/д</td>
+<td>❓</td>
+<td>н/д</td>
+<td><strong>В отчёт занесён как непроверяемый</strong>; для сварм-сравнения используется ruvnet/ruflo (VERIFIED)</td>
+</tr>
+<tr>
+<td><strong>Perplexity Teammates</strong> (<a href="https://www.perplexity.ai/hub/blog/teammates-are-agents-for-complex-ongoing-work">блог</a>²)</td>
+<td>SaaS: персистентные always-on «сотрудники»: роль, память, отдельный workspace на Perplexity Computer, Slack/GitHub, отдача задач людям</td>
+<td>облако Perplexity</td>
+<td>✅ (Max ~$200/мес; Mac-приложение 13.11.2026; «Multiplayer» 12.2026)</td>
+<td>та же целевая картина «AI-департаменты под человеческим надзором»</td>
+<td><strong>Коммерциализированная противоположность</strong>: закрытое облако против git/локальности IB; конфликт приватности, дублирование концепции «teammate ≈ AI-сотрудник»</td>
+</tr>
+<tr>
+<td><strong>EGM</strong> (<a href="https://github.com/google/elephant-goldfish-model">google/elephant-goldfish-model</a>³)</td>
+<td>не «episodic memory»: <strong>Elephant-Goldfish Model</strong> Google — плагин для кодинг-ассистентов: агент-«слон» держит контекст проекта и пишет спеку; «золотые рыбки» — свежие ревьюеры, видят только документ</td>
+<td>Markdown-файлы в репо, <strong>без БД</strong></td>
+<td>✅ Apache-2.0, ~27 тыс. звёзд (открыт 22.10.2026)</td>
+<td>сильнейшее идеологическое родство: файлы как носитель, спека-канон, человек разрешает trade-offs</td>
+<td><strong>Конвергенция паттерна</strong> «файл+спека+человек»; EGM — рабочий процесс кодинга, IB — бизнес-знания; прямой взаимный перенос идей</td>
+</tr>
+<tr>
+<td><strong>Mem0</strong> (<a href="https://github.com/mem0ai/mem0">mem0ai/mem0</a>)</td>
+<td>слой памяти агентов (User/Session/Agent уровни), managed + self-host</td>
+<td>Qdrant/интеграции, облако</td>
+<td>✅ ~70 тыс. звёзд, активен</td>
+<td>«память как инфраструктура» — подход, противоположный IB («retrieval over raw memory»)</td>
+<td><strong>Конфликт парадигмы</strong>: векторная память против структурного извлечения; для SA OS — Mem0 конкурирует с embeddingsService</td>
+</tr>
+<tr>
+<td><strong>Letta (MemGPT)</strong> (<a href="https://github.com/letta-ai/letta-code">letta-ai/letta-code</a>)</td>
+<td>stateful-агенты, переписывающие собственную память/скиллы/промпты; MemFS-синк в git-репо</td>
+<td>облако Letta / локально + git-синк</td>
+<td>✅ Apache-2.0, активно</td>
+<td>Letta тоже пришла к git как к носителю контекста (MemFS)</td>
+<td><strong>Дополнение</strong>: одинокий stateful-агент с самомодификацией vs IB-дисциплина «человек правит канон»; комплементарные философии</td>
+</tr>
+<tr>
+<td><strong>Hindsight</strong> (<a href="https://github.com/hindsightai/hindsight">hindsightai/hindsight</a>)</td>
+<td>«агентная память, которая учится»: retain/recall/reflect; 4 параллельных извлечения (векторы, BM25, граф-линки, темпоральность) с reciprocal-rank fusion</td>
+<td><strong>PostgreSQL + pgvector</strong> (или Oracle 23ai), Docker/Helm</td>
+<td>✅ MIT, ~72 тыс. звёзд</td>
+<td>гибридный поиск ≈ идеал «grep+структура+векторы в одном»</td>
+<td><strong>Дополнение</strong>: Hindsight доказывает жизнеспособность гибрида; IB-файловость + Hindsight-механика извлечения = самый короткий путь к масштабу</td>
+</tr>
+<tr>
+<td><strong>Graphiti (getzep)</strong> (<a href="https://github.com/getzep/graphiti">getzep/graphiti</a>)</td>
+<td>темпоральные графы знаний для агентов (bi-temporal факты, провенанс, инкрементальные обновления), Neo4j/FalkorDB/Neptune/Relate</td>
+<td>графовые БД</td>
+<td>✅ Apache-2.0, ~33 тыс. звёзд</td>
+<td>канон-провенанс IB ≈ bi-temporal Graphiti</td>
+<td><strong>Дублирование ниши графа знаний</strong> с другой реализацией; конфликт: файлы против графовой БД; IB-валидатор ≈ Graphiti-инварианты</td>
+</tr>
+<tr>
+<td><strong>OpenMemory (Mem0)</strong> (<a href="https://github.com/mem0ai/openmemory">mem0ai/openmemory</a>)</td>
+<td>исходный OpenMemory MCP-сервер закрыт (репо mem0-mcp архивирован 03.2026, продукт убран из монорепо 07.2026); имя теперь — CLI/TUI переноса сессий Claude Code↔Codex↔OpenCode</td>
+<td>— (см. строку)</td>
+<td>🧊 оригинал закрыт; имя переиспользовано</td>
+<td>сессии-переносчик ≈ часть harness-задачи</td>
+<td><strong>Урок</strong>: even funded products сворачивают локальные memory-серверы; подтверждает ставку IB на файлы</td>
+</tr>
+<tr>
+<td><strong>Paperclip</strong> (<a href="https://github.com/paperclipai/paperclip">paperclipai/paperclip</a>)</td>
+<td>open-source приложение «управления агентами на работе»: Node-сервер + React UI; орг-чарты, роли, бюджеты, говернанс, approvals, обучение скиллов; OpenClaw/Claude Code/Codex/Cursor/Gemini CLI</td>
+<td>встраиваемый Postgres + файлы/S3 + шифрованные секреты</td>
+<td>✅ MIT, ~121 тыс. звёзд</td>
+<td><strong>максимальное концептуальное совпадение</strong>: «бизнес, оперируемый командой ИИ под надзором»</td>
+<td><strong>Прямой конкурент Business OS</strong>, но коло-сервер-центричный; IB-экосистема — git-центричная; поле для синтеза</td>
+</tr>
+<tr>
+<td><strong>AgentScope</strong> (<a href="https://github.com/modelscope/agentscope">modelscope/agentscope</a>)</td>
+<td>Python-фреймворк агентов: event bus, TeamPipeline leader-worker, ReAct, MCP, realtime-voice, мультитенант FastAPI-сервис</td>
+<td>БД на выбор</td>
+<td>✅ Apache-2.0, 2.0 «production-ready», ~37 тыс. звёзд</td>
+<td>event bus ≈ EventBus SA OS; команда «лидер-воркеры» ≈ swarm</td>
+<td><strong>Дополнение</strong>: рабочий фреймворк исполнения, из которого IB берёт только паттерны</td>
+</tr>
+</tbody>
+</table>
+<p>¹ Точная ссылка: https://github.com/WiseYaroslav28/crossmem. ² Прямой fetch дал 403; статус подтверждён согласованными вторичными источниками (даты запусков 04.11/13.11/12.2026). ³ «EGM = episodic generalizable memory» не найдено нигде — в дайджесте проверено: правильная расшифровка — Elephant-Goldfish Model.</p>
+<p><strong>Сигнал рынка (секция file-based vs DB-based, проверено):</strong> файловый контейнер для агентных знаний — уже не экзотика: <code>akitaonrails/ai-memory</code> (~17 тыс. звёзд — markdown в git как канон, SQLite FTS5 как <em>перестраиваемый</em> индекс), <code>shihabshahrier/common-knowledge</code> (каждая запись — git-коммит, grep, «без векторной БД»), <code>eugeniughelbur/obsidian-second-brain</code> (~5,7 тыс. звёзд — скилл Claude Code, превращающий Obsidian-vault в память агента: frontmatter для LLM-извлечения, <code>[[wikilinks]]</code>, bi-temporal факты, freshness-линты — <strong>почти дословно конвенция Infinite Brain</strong>), EGM (файлы, без БД), Letta MemFS (git-синк). Публичный дискурс 2026 («Why we stopped using RAG», «Why grep is beating your vector DB») подтверждает: grep+структура vs вектор — реальная развилка, и Infinite Brain выбрал сторону, к которой рынок сейчас подтягивается. CLI-вендоры уже поставляют нативные файловые механизмы (Claude Code — CLAUDE.md/skills; Codex — слои AGENTS.md; Gemini CLI — GEMINI.md + <code>/memory add</code>), что делает внешний memory-сервер опциональным в этом сегменте.</p>
+<hr />
+<h2 id="9-чертёж-интеграции-с-superagents-os">9. Чертёж интеграции с SuperAgents OS</h2>
+<p>Контекст (из собственного аудита SuperAgents OS, коммит <code>1e96f3d</code>, v4.5.0): React 19/Vite 8/TS 6/Zustand/Dexie; ядро с DI+EventBus; Assistant; Wiki-Brain (Dexie, чанкер, триплеты, Лувен, детектор противоречий, MCP-экспозиция); LLMRegistry+7 адаптеров и 11 декораторов; Orama BM25 в Web Worker + Transformers.js-эмбеддинги; Project/Topic Graph; Debate Engine; Research Cockpit; Agent Registry; скиллы/плагины; sync-сервер (Node, HTTP+WS, «компании»).</p>
+<p>Решения по каждой capability из задания A–J. Формат: <strong>[A] адаптировать / [R] переиспользовать своё / [I] реализовать заново</strong>, с обоснованием и трудоёмкостью (соло-разработчик, календарные оценки).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Возможность IB-экосистемы</th>
+<th>Решение для SA OS</th>
+<th>Обоснование</th>
+<th>Оценка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Типизированный граф знаний + YAML frontmatter (id/type/lifecycle/edges/confidence)</td>
+<td><strong>[A] адаптировать схему</strong> в Wiki-Brain: фронтматтер в поле заметки → парсинг в существующий <code>wiki-brain.service</code></td>
+<td>у SA уже есть чанкер/триплеты/Лувен — не хватает только дисциплины полей; Dexie хранит YAML как текст, Zod — на страже схемы</td>
+<td>2–3 нед.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Canon + synthesis lifecycle (scratch→research→candidate→canon; LOAD-2 порядок)</td>
+<td><strong>[I] реализовать заново</strong> как уровень в Wiki-Brain: <code>canon/</code>, <code>agent-load-order</code> на namespace</td>
+<td>это не функция, а дисциплина извлечения; напрямую переносится в существующую панель Wiki</td>
+<td>3–4 нед.</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Namespace-first организация (8 профилей, INDEX.md-роутинг)</td>
+<td><strong>[A] адаптировать</strong> под существующую структуру проектов/неймспейсов SA; профили — как пресеты</td>
+<td>соответствует текущим «ролям» и «проектам», но добавляет router-слой INDEX</td>
+<td>1–2 нед.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Сессионная бухгалтерия (SESSION-1..6)</td>
+<td><strong>[R→A] переиспользовать</strong> трейсинг SA + добавить поля регистрации/закрытия в существующий run-history</td>
+<td>EventLog и трейсы уже есть; дисциплина регистрации — дельта</td>
+<td>1–2 нед.</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Мульти-мозг (harness: монтаж, /sync, content-vs-core)</td>
+<td><strong>[I] заново, минимально</strong>: «workspace'ы» уже есть в sync-сервере (компании); добавить модель «shared vs individual» + продвижение через approvals</td>
+<td>sync-сервер — правильная точка; slash-команды — в Assistant</td>
+<td>3–4 нед.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Говернанс агентов + approval-квитанции</td>
+<td><strong>[R] переиспользовать</strong> approvals сервера + добавить receipt-тип (<code>produced_by</code>, результат, стоимость)</td>
+<td>approval-инфраструктура SA уже зрелая; недостаёт только «квитанции» как сущности</td>
+<td>2 нед.</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Кросс-проектное извлечение</td>
+<td><strong>[A] адаптировать</strong>: routing-map (класс задачи → namespace) поверх гибридного поиска SA (Orama+эмбеддинги)</td>
+<td>SA уже имеет лучший поиск, чем IB; routing — недостающий политический слой</td>
+<td>2 нед.</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Swarm-исполнение с трекингом</td>
+<td><strong>[R] переиспользовать</strong> orchestrator/run-queue SA + добавить lease/epoch-фехтование из coordinator.py</td>
+<td>run-queue уже есть; fencing — точечная дельта для мульти-агентности</td>
+<td>2–3 нед.</td>
+</tr>
+<tr>
+<td>I</td>
+<td>Разделение знаний/рантайма/аналитики</td>
+<td><strong>[A] адаптировать</strong> как принцип: знания в Wiki-Brain (git/Dexie), рантайм — трейсы/сессии, аналитика — панели поверх</td>
+<td>SA архитектурно уже так устроен; добавить инвариант «аналитика не пишет знания» в правила</td>
+<td>1 нед. (дисциплина)</td>
+</tr>
+<tr>
+<td>J</td>
+<td>Совместимость с существующим Wiki-Brain и Graph Studio</td>
+<td><strong>[R] сохранить оба</strong>: Wiki-Brain — хранилище нового типа узлов; Graph Studio — визуализатор того же графа (рёбра уже есть в триплетах)</td>
+<td>ноль конфликтов: edges в frontmatter маппятся в триплеты 1:1</td>
+<td>н/д</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ключевые архитектурные решения чертежа</strong> (в порядке значения):</p>
+<ol>
+<li><strong>YAML-фронтматтер как единый формат узла</strong> (A): поля <code>id/aliases/type/namespace/lifecycle_state/summary/confidence/retrieval_class/edges</code> → Zod-схема <code>WikiNode</code> в SA; экспорт/импорт в <code>.md</code>-файлы для переносимости между системами (git-friendly выгрузка Wiki-Brain → в репо).</li>
+<li><strong>Canon-first load order в Assistant</strong> (B): контекст-провайдер Wiki-Brain уже существует (<code>wiki-context-provider.ts</code>) — добавить порядок: INDEX → agent-load-order → core-doctrine → query-class → хвост с бюджетом и понижением вместо обрезания (паттерн <code>brief.py</code> из infinity-os).</li>
+<li><strong>Валидатор графа в TypeScript</strong> (A→I): порт <code>validate.sh</code> как сервис SA (<code>GraphValidator</code>): битые <code>[[…]]</code>, сироты, обязательные поля, canon-поля; вывод — в панель DocsHealth (уже существует!).</li>
+<li><strong>Сессионная бухгалтерия</strong> (D): поля в <code>session-repository.ts</code>: surface/model/operator/goal/loaded-context/metering/status + closeout-обзор; журнал — в существующий event-log.</li>
+<li><strong>Квитанции и produced_by</strong> (F): каждый результат Assistant/дебатов/research — с <code>produced_by</code> (id сущности), стоимостью и lineage; это прямой перенос «no self-execution»-инварианта.</li>
+<li><strong>Fencing для run-queue</strong> (H): <code>lease_expires_at</code> + <code>lease_epoch</code> на ProjectRun; проверка в момент завершения, не старта.</li>
+</ol>
+<p><strong>Чего сознательно НЕ переносим:</strong>(а) Postgres-схему infinity-os — SA браузерный, Dexie достаточен для локального масштаба; (б) bash-валидатор — переписываем на TS в ядре; (в) slash-команды harness'а — SA имеет UI-панели, промпт-дисциплина не нужна; (г) wager-гроссбух — только контракт полей (wager/wager_verdict) как расширяемая сущность, не вся OODA-механика. Общая оценка интеграции «A–J»: ~3–4 месяца точечных доработок поверх существующего кода SA OS, без ломки архитектуры — DI/контракты это позволяют.</p>
+<hr />
+<h2 id="10-план-развёртывания-на-windows">10. План развёртывания на Windows</h2>
+<p>Целевая машина: Windows 10, ~12 ГБ RAM, двухъядерный низкомощный CPU. Принцип из задания: «не предполагать, что все подсистемы должны работать одновременно» — экосистема сама этого не предполагает: слои запускаются независимо, и это её сильная сторона на слабом железе.</p>
+<h3 id="101-матрица-компонентов">10.1. Матрица компонентов</h3>
+<table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Нужен?</th>
+<th>RAM (пиковая, оценка)</th>
+<th>CPU</th>
+<th>Когда запускать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git для Windows (Git Bash)</td>
+<td><strong>обязателен</strong> (валидатор — bash 3.2-совместимый; README IB: «plain cmd или PowerShell не могут запустить валидатор»)</td>
+<td>~0</td>
+<td>н/д</td>
+<td>постоянно (клиент, не сервис)</td>
+</tr>
+<tr>
+<td>Claude Code / Codex CLI (рантайм «мозга»)</td>
+<td><strong>обязателен</strong> для IB-OS</td>
+<td>300–800 МБ на сессию</td>
+<td>всплески при компиляции контекста</td>
+<td>во время работы</td>
+</tr>
+<tr>
+<td>infinite-brain-os (репо)</td>
+<td><strong>обязателен</strong></td>
+<td>~0 (файлы)</td>
+<td>н/д</td>
+<td>н/д</td>
+</tr>
+<tr>
+<td>harness</td>
+<td>опционален (нужен со 2-го мозга)</td>
+<td>~0</td>
+<td>н/д</td>
+<td>н/д</td>
+</tr>
+<tr>
+<td>infinity-os (Postgres-контейнер + Flask)</td>
+<td><strong>опционален</strong></td>
+<td>postgres:16-alpine ~ 150–400 МБ; Flask-консоль ~100–150 МБ; systemd — <strong>на Windows нет</strong>, это Linux-стек</td>
+<td>низкий в холостом режиме</td>
+<td>только для автоматизации OODA-цикла</td>
+</tr>
+<tr>
+<td>Obsidian (граф-вью)</td>
+<td>опционален</td>
+<td>300–500 МБ</td>
+<td>н/д</td>
+<td>по желанию</td>
+</tr>
+<tr>
+<td>Python 3</td>
+<td>нужен только infinity-os</td>
+<td>~50 МБ</td>
+<td>н/д</td>
+<td>н/д</td>
+</tr>
+<tr>
+<td>Ollama/локальные модели</td>
+<td>опционально</td>
+<td>≥2–4 ГБ на модель q4</td>
+<td>высокий при инференсе</td>
+<td>BYOK-ключи сильно предпочтительнее на слабом CPU</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102-рекомендуемые-конфигурации">10.2. Рекомендуемые конфигурации</h3>
+<p><strong>Конфигурация A — «Мозг + агент» (минимальная, рекомендуется для 12 ГБ):</strong> Git Bash + Claude Code (или Codex) + репо мозга + валидатор по требованию. RAM: &lt;1,5 ГБ поверх ОС; валидатор — одноразовый запуск <code>bash _system/validate.sh</code> (секунды–минуты). Покрывает: знания, intake, сессии, канон, скиллы/команды. Не покрывает: автоматический OODA-рантайм (остаётся вручную/агентски). Это честно по конструкции: сам README infinity-os говорит «You install it on a Linux server you control» — на Windows его ставить не нужно.</p>
+<p><strong>Конфигурация B — «+Рантайм через WSL2/Docker»:</strong> добавить infinity-os в WSL2 + Docker (postgres:16.10-alpine + brain-* сервисы). Требования из INSTALL.md, критичные для Windows: «Postgres data directory must be on a native Linux filesystem — <code>brain-postgres-service.sh</code> refuses a data path under /mnt/c or /mnt/<letter> outright, because drvfs does not guarantee atomic rename» — т.е. данные обязаны жить внутри WSL-фс, не на монтированном диске Windows. Python: системный <code>/usr/bin/python3</code> WSL с flask+psycopg2 (units хардкодят путь). RAM: +0,5–1 ГБ; CPU: двухъядерник потянет холостой Postgres+Flask, но one-shot агентные сессии будут упираться в CPU-квоты LLM-API (пагинация не нужна). Ожидание: конфигурация работает, но медленнее и без systemd-юнитов (заменяются вручную/скриптами).</p>
+<p><strong>Конфигурация C — «+Harness» (мульти-мозг):</strong> +git-ремоуты и brains.conf; накладных расходов почти нет (это файлы и промпты).</p>
+<h3 id="103-специфичные-для-windows-требования-собраны-из-installreadme-трёх-репо">10.3. Специфичные для Windows требования (собраны из INSTALL/README трёх репо)</h3>
+<ul>
+<li>Git Bash — обязательный шелл (bash 3.2-совместимость валидатора: «no associative arrays anywhere», это совместимость со стоковым macOS bash); PowerShell — только для запуска «start Git Bash».</li>
+<li><code>python3</code> для ускорения валидатора — опционален (фолбэк awk), ставить не обязательно.</li>
+<li>Никаких фоновых сервисов из IB-OS/harness не существует — «не запускать ничего лишнего» выполняется автоматически: нет демонов, есть git-хук-дисциплина и ручной валидатор.</li>
+<li>Для infinity-os на Windows: только через WSL2 (native Linux fs); drvfs-пути для данных Postgres прямо запрещены скриптом.</li>
+<li>Экономия RAM: не держать Obsidian и консоль открытыми одновременно с тяжёлой сессией агента; кэши эмбеддингов Transformers.js (в SA OS) на диске, не в RAM.</li>
+</ul>
+<p>Вердикт: минимальная конфигурация (A) на 12 ГБ / 2 ядрах — <strong>комфортна</strong>; полная (B+C) — <strong>возможна, но на грани</strong>: одновременный запуск консоли infinity-os, Obsidian и двух сессий агента упрётся в память и одно ядро; запускать подсистемы последовательно (что и предполагает архитектура). [Оценки RAM — инженерные оценки, не измерения на целевом железе]</p>
+<hr />
+<h2 id="11-дорожная-карта-внедрения">11. Дорожная карта внедрения</h2>
+<p>Для SuperAgents OS (предположение: решение «брать паттерны IB»):</p>
+<table>
+<thead>
+<tr>
+<th>Фаза</th>
+<th>Содержимое</th>
+<th>Выходные критерии</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0. Дизайн-нота (2 нед.)</strong></td>
+<td>выбрать объём: frontmatter-схема + canon + валидатор (п.9 A/B/J)</td>
+<td>Zod-схема WikiNode утверждена; решено, что НЕ переносим</td>
+</tr>
+<tr>
+<td><strong>1. Типизированные узлы (3–4 нед.)</strong></td>
+<td>фронтматтер в Wiki-Brain, экспорт .md, aliases</td>
+<td>узлы читаются/пишутся .md; Graph Studio рисует edges</td>
+</tr>
+<tr>
+<td><strong>2. Валидатор (2–3 нед.)</strong></td>
+<td>GraphValidator: битые ссылки, сироты, canon-поля, отчёт в DocsHealth</td>
+<td>валидация по кнопке, красный список</td>
+</tr>
+<tr>
+<td><strong>3. Canon+LOAD (3–4 нед.)</strong></td>
+<td>INDEX/canon/agent-load-order на namespace; бюджетированный brief в Assistant с понижением вместо обрезания</td>
+<td>Assistant грузит canon-first; тест токен-бюджета</td>
+</tr>
+<tr>
+<td><strong>4. Сессии и квитанции (3 нед.)</strong></td>
+<td>SESSION-1..6-поля, produced_by-квитанции, closeout</td>
+<td>каждая сессия SA регистрируется и закрывается обзором</td>
+</tr>
+<tr>
+<td><strong>5. Мульти-мозг в sync-сервере (4 нед.)</strong></td>
+<td>shared/individual модель, content-vs-core, promotion через approvals</td>
+<td>две песочницы + один общий канон через review</td>
+</tr>
+<tr>
+<td><strong>6. Опционально: fencing (2–3 нед.)</strong></td>
+<td>lease/epoch в run-queue</td>
+<td>два конкурирующих агента не портят один run</td>
+</tr>
+</tbody>
+</table>
+<p>Итого: ~4–5 месяцев точечной интеграции без ломки архитектуры; фазы 1–3 дают 80 % ценности.</p>
+<p>Для отдельной «универсальной Business OS» (если делать синтез §7.2 + §9): год+ — вне объёма текущего решения; зафиксировано как отдельное направление.</p>
+<hr />
+<h2 id="12-переиспользуемые-компоненты-и-паттерны">12. Переиспользуемые компоненты и паттерны</h2>
+<p>Ранжированы по ценности переноса:</p>
+<ol>
+<li><strong>[Дисциплина] Canon-first load order + минимально-достаточное множество</strong> (<code>retrieval-load-order-policy.md</code> LOAD-1/2/5 + <code>brief.py</code> с понижением-вместо-обрезания). Переносим в любую LLM-систему с контекстом; это самый дешёвый из крупных выигрышей.</li>
+<li><strong>[Контракт] YAML-frontmatter-узлы с edges+confidence</strong> — формат переносим в Dexie/SQLite/файлы без изменений; Zod-валидация на приёмке.</li>
+<li><strong>[Инвариант] Narrow waist: один писатель</strong> (<code>store.apply(verb)</code>, read-only сессии, роли БД, отсутствие экспортов записи). В SA-терминах: все мутации ядра уже идут через reducer — но идея «роль БД не верит регистрации» переносится на EventBus-гварды.</li>
+<li><strong>[Инвариант] «Нет пути recommendation → работа без человека» + тест на это</strong> (<code>test_no_self_execution.py</code>). Паттерн «инвариант + именованный тест, на который можно сослаться» — сам по себе переиспользуемая практика.</li>
+<li><strong>[Паттерн] Lease/epoch fencing</strong> (<code>coordinator.py</code>) — для любых конкурентных агентов.</li>
+<li><strong>[Паттерн] Бюджетный brief с понижением</strong> — «агент, знающий, что он не дочитал, спросит; агент с тихо обрезанным брифом ответит уверенно и неверно».</li>
+<li><strong>[Паттерн] Двухполосный intake</strong> (WAGER-12) — детерминированная полоса вне скоринга, суждение — только остаток.</li>
+<li><strong>[Паттерн] Content-vs-core в синхронизации</strong> — свободный контент, ревьюируемое ядро; структурное (а не списочное) обнаружение сущностей.</li>
+<li><strong>[Паттерн] KNOWN-GAPS как дисциплина</strong> — «док, описывающий устремление, хуже отсутствия дока»; измеренные пробелы с датами перемеряний.</li>
+<li><strong>[Контракт] Session ledger</strong> — регистрация до работы, append-only логи, closeout до закрытия; сессии — аудит, не очередь.</li>
+<li><strong>[Форма] Namespace-профили × 8</strong> — типизированные шаблоны доменов вместо свободных папок.</li>
+<li><strong>[Модель] Четыре плоскости</strong> (Truth/Runtime/Render/Agent-runtime) с инвариантом «потеря БД = ноль потерь знаний, проверено деструктивным тестом».</li>
+</ol>
+<hr />
+<h2 id="13-риски-ограничения-и-непроверенные-заявления">13. Риски, ограничения и непроверенные заявления</h2>
+<h3 id="131-риски-и-ограничения-экосистемы">13.1. Риски и ограничения экосистемы</h3>
+<ol>
+<li><strong>Bus factor = 1 во всех трёх репо.</strong> Короткие публичные истории (6/10/10 коммитов) при большой внутренней зрелости; PROVENANCE.yml показывает публичный стартер как экспорт внутреннего мозга (<code>source_dirty_paths: 305</code>). Развитие публичной версии зависит от одного автора так же, как SA OS от своего. [Р]</li>
+<li><strong>Infinity OS — честная альфа.</strong> Полный цикл event→…→receipt прошёл «ровно один раз, на brain_demo»; KNOWN-GAPS с измеренными дырами UI/продукта; половина таблиц — каркасы без данных. Любое использование как основы — вкладывание в чужой незавершённый фундамент. [Р — по KNOWN-GAPS]</li>
+<li><strong>«Business OS» в основном [Д]-уровень.</strong> Департаменты/хартии/KPI/wager поставлены как контракты + один учебный пример (свечная студия); мульти-бизнесовая (мульти-клиентская) эксплуатация не показана; <code>parties/clients/</code> и <code>external/</code> — указатели без процесса. [Д]</li>
+<li><strong>Файловый grep-граф не масштабируется бесконечно.</strong> 201 узел — рабочий режим; при росте к десяткам тысяч узлов grep-извлечение и валидация деградируют; экосистема сама признаёт MCP/RAG-адаптер «не в baseline» и обновляет политику при его появлении. [Р — политика]</li>
+<li><strong>Windows — гражданин второго сорта.</strong> Валидатор требует Git Bash; infinity-os — Linux-стек (systemd, native fs, drvfs-запрет); на целевой машине 12 ГБ/2 ядра полная стопка — на грани. [Р — по INSTALL/README]</li>
+<li><strong>Человек-в-цикле — единственная скорость.</strong> Инвариант «recommendation не становится работой без человека» ограничивает пропускную способность системы скоростью оператора (07:00/19:00-чекпойнты это признают). Это фича, а не баг, но для «business at scale» — потолок. [Д]</li>
+<li><strong>Лицензионная неоднородность:</strong> мозг/упряжь — «Infinite Brain»-лицензия (переименование 2026-10-05; условия в LICENSE проверяемы per repo), infinity-os — «Infinity OS contributors». Перед встраиванием паттернов в SA — читать тексты. [Р]</li>
+<li><strong>Заявления в видео/демо не проверяемы из репо</strong> — сам запрос задаёт это правило; всё, что не видно в коде/доках трёх клонов, в отчёт не попало или помечено [Д]/[П].</li>
+</ol>
+<h3 id="132-непроверенные-заявления-по-требованию-задания">13.2. Непроверенные заявления (по требованию задания)</h3>
+<table>
+<thead>
+<tr>
+<th>Заявление</th>
+<th>Источник</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«The concrete build is an internal build project (not shipped)» — wager-исполнение</td>
+<td><code>_system/wager-ledger-rules.md</code></td>
+<td><strong>НЕ ПРОВЕРЕНО</strong> (внутренний проект недоступен)</td>
+</tr>
+<tr>
+<td>Числа производительности CrossMem «&lt;50 ms cross-IDE search»</td>
+<td>README CrossMem</td>
+<td>НЕ ПРОВЕРЕНО (нет бенчмарков в репо)</td>
+</tr>
+<tr>
+<td>«SOTA on LongMemEval» (Hindsight)</td>
+<td>README Hindsight</td>
+<td>НЕ ПРОВЕРЕНО (внешний бенчмарк)</td>
+</tr>
+<tr>
+<td>StarMynd — коммерческая организация за проектами</td>
+<td>косвенные улики (org, MAC-ACCESS, CONTRIBUTING)</td>
+<td>НЕ ПРОВЕРЕНО</td>
+</tr>
+<tr>
+<td>«Neural Swarms» как проект</td>
+<td>задание</td>
+<td><strong>НЕ ПОДТВЕРЖДЕНО — не найден</strong>; замещён ближайшими верифицируемыми (ruflo/swarms)</td>
+</tr>
+<tr>
+<td>EGM как «episodic generalizable memory»</td>
+<td>задание</td>
+<td>НЕ ПОДТВЕРЖДЕНО; реальный EGM — Elephant-Goldfish Model (Google, Apache-2.0)</td>
+</tr>
+<tr>
+<td>Статусы Perplexity Teammates (даты фич)</td>
+<td>вторичные источники (403 на прямом fetch)</td>
+<td>ЧАСТИЧНО (согласованные вторичные)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="133-ограничения-самого-исследования">13.3. Ограничения самого исследования</h3>
+<ul>
+<li>Аудит по последним публичным коммитам (2026-09..11); внутренние версии проектов (PROVENANCE <code>source_commit: b3dc008…</code>) могли уйти вперёд.</li>
+<li>Валидатор запущен на свежем клоне (exit 0), но Test-suite infinity-os (pytest/баш-прогонов) не выполнялся — ресурсы вне объёма; статус кода оценён статическим чтением + самодокументированными тестами.</li>
+<li>Оценки RAM на Windows — инженерные, не измеренные на целевом железе.</li>
+<li>Сравнительная секция §8 опирается на проверку GitHub/официальных страниц в декабре 2026; market-repricing ежеквартальный.</li>
+</ul>
+<hr />
+<p><em>Конец отчёта. Всего: 13 разделов; 1 Mermaid-диаграмма архитектуры трёх слоёв (§2.1); 13 сравнительных таблиц; все ключевые утверждения ссылаются на конкретные файлы/схемы/коммиты трёх исследованных репозиториев и на проверенные внешние источники; каждая возможность помечена статусом [Р]/[Ч]/[Д]/[П].</em></p>
+</div>
+
+<script src="vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    fontFamily: "'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif",
+    themeVariables: {
+      primaryColor: '#eaeced', primaryBorderColor: '#3f5159', primaryTextColor: '#1b1d1e',
+      lineColor: '#3f5159', secondaryColor: '#f0f1f2', tertiaryColor: '#f5f5f6',
+      clusterBkg: '#f0f1f2', clusterBorder: '#b5c7cf', edgeLabelBackground: '#f5f5f6',
+      fontSize: '13px'
+    },
+    flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', padding: 10, wrappingWidth: 620 }
+  });
+</script>
+
+</body>
+</html>

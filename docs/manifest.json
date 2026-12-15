@@ -66,6 +66,21 @@
       "id": "dev",
       "title": "Разработчикам",
       "articles": 77
+    },
+    {
+      "id": "research",
+      "title": "Исследования и технологии",
+      "articles": 68
+    },
+    {
+      "id": "research-audits",
+      "title": "Аудиты проекта",
+      "articles": 8
+    },
+    {
+      "id": "research-plans",
+      "title": "Планы и спецификации исследований",
+      "articles": 15
     }
   ],
   "articles": [
@@ -10359,6 +10374,1644 @@
       "tests": [
         "src/components/ExportImportPanel/export-version.test.ts"
       ]
+    },
+    {
+      "id": "wiki:research-library-index",
+      "type": "article",
+      "slug": "research-library-index",
+      "title": "Библиотека исследований и аналитики",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "навигация"
+      ],
+      "sources": [
+        "docs/research/README.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-00-overview",
+      "type": "article",
+      "slug": "research-00-overview",
+      "title": "00 — OVERVIEW: Herdr (технологическая карточка-обзор)",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/00_OVERVIEW.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-01-source-audit",
+      "type": "article",
+      "slug": "research-01-source-audit",
+      "title": "01 — SOURCE AUDIT: Herdr (herdr-core + herdr-app)",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/01_SOURCE_AUDIT.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-02-capabilities",
+      "type": "article",
+      "slug": "research-02-capabilities",
+      "title": "02 — CAPABILITIES MAP: herdr-core (реальные возможности)",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/02_CAPABILITIES.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-03-superagents-os-audit",
+      "type": "article",
+      "slug": "research-03-superagents-os-audit",
+      "title": "03 — SUPERAGENTS OS AUDIT (ai-os-new v4.5.0, commit 1e96f3d, 2026-11-25)",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-04-capability-mapping",
+      "type": "article",
+      "slug": "research-04-capability-mapping",
+      "title": "04 — CAPABILITY MAPPING: Herdr ↔ SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/04_CAPABILITY_MAPPING.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-05-integration-analysis",
+      "type": "article",
+      "slug": "research-05-integration-analysis",
+      "title": "05 — INTEGRATION ANALYSIS: варианты A–E",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/05_INTEGRATION_ANALYSIS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-06-target-architecture",
+      "type": "article",
+      "slug": "research-06-target-architecture",
+      "title": "06 — TARGET ARCHITECTURE (предлагаемая)",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/06_TARGET_ARCHITECTURE.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-07-spec",
+      "type": "article",
+      "slug": "research-07-spec",
+      "title": "07 — SPEC: интеграция SuperAgents OS ↔ herdr-core",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/07_SPEC.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-08-implementation-roadmap",
+      "type": "article",
+      "slug": "research-08-implementation-roadmap",
+      "title": "08 — IMPLEMENTATION ROADMAP (этапы независимы, каждый проверяем)",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/08_IMPLEMENTATION_ROADMAP.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-09-file-change-plan",
+      "type": "article",
+      "slug": "research-09-file-change-plan",
+      "title": "09 — FILE CHANGE PLAN (предполагаемые изменения SuperAgents OS)",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/09_FILE_CHANGE_PLAN.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "type": "article",
+      "slug": "research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "title": "100x Engineer Skill: формальная верификация, мультиагентный контроль качества и интеграция с OpenCode и SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-10-test-plan",
+      "type": "article",
+      "slug": "research-10-test-plan",
+      "title": "10 — TEST PLAN",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/10_TEST_PLAN.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-11-acceptance-criteria",
+      "type": "article",
+      "slug": "research-11-acceptance-criteria",
+      "title": "11 — ACCEPTANCE CRITERIA",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/11_ACCEPTANCE_CRITERIA.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-12-risks-and-limitations",
+      "type": "article",
+      "slug": "research-12-risks-and-limitations",
+      "title": "12 — RISKS, LIMITATIONS, OPEN QUESTIONS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/12_RISKS_AND_LIMITATIONS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-13-implementation-handoff",
+      "type": "article",
+      "slug": "research-13-implementation-handoff",
+      "title": "13 — IMPLEMENTATION HANDOFF (пакет для Coding Agent)",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/13_IMPLEMENTATION_HANDOFF.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-agentdesktop-superagents-os",
+      "type": "article",
+      "slug": "research-agentdesktop-superagents-os",
+      "title": "Agentdesktop как инфраструктурный чертёж для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
+      "type": "article",
+      "slug": "research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
+      "title": "AgentTeams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-os-host-dossier",
+      "type": "article",
+      "slug": "research-ai-os-host-dossier",
+      "title": "SuperAgents OS (ai-os-new) — Host Application Dossier",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-host-dossier.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-os-new-information-components",
+      "type": "article",
+      "slug": "research-ai-os-new-information-components",
+      "title": "Компоненты работы с информацией в ai-os-new",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-new-information-components.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-os-new-readiness-report",
+      "type": "article",
+      "slug": "research-ai-os-new-readiness-report",
+      "title": "SuperAgents OS — Отчёт о готовности проекта и актуальности Wiki",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-new-readiness-report.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-os-new-reaudit-2026-11-24",
+      "type": "article",
+      "slug": "research-ai-os-new-reaudit-2026-11-24",
+      "title": "Re-audit ai-os-new — 2026-11-24",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-new-reaudit-2026-11-24.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-os-new-ux-audit",
+      "type": "article",
+      "slug": "research-ai-os-new-ux-audit",
+      "title": "UX/usability-аудит компонентов ai-os-new",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-new-ux-audit.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-os-new-readiness-report-2",
+      "type": "article",
+      "slug": "research-ai-os-new-readiness-report-2",
+      "title": "Отчёт о готовности проекта SuperAgents OS (`ai-os-new`)",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-new_readiness_report.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ai-cofounder-master-prompt-v2-ru",
+      "type": "article",
+      "slug": "research-ai-cofounder-master-prompt-v2-ru",
+      "title": "AI CO-FOUNDER: MASTER BUILD PROMPT",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-archestra-agent-orchestration-research-for-superagents-os",
+      "type": "article",
+      "slug": "research-archestra-agent-orchestration-research-for-superagents-os",
+      "title": "Archestra: оркестрация агентов, governance, runtime-инфраструктура и возможности интеграции для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-archify-architecture-intelligence-research",
+      "type": "article",
+      "slug": "research-archify-architecture-intelligence-research",
+      "title": "Deep Technical Research: Archify — Architecture Intelligence Layer для SuperAgents OS",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Archify_Architecture_Intelligence_Research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-archify-superagents-os",
+      "type": "article",
+      "slug": "research-archify-superagents-os",
+      "title": "Archify × SuperAgents OS — глубокое техническое исследование и архитектурная интеграция",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Archify_анализ_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-architecture",
+      "type": "article",
+      "slug": "research-architecture",
+      "title": "Diagrams (Mermaid)",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ARCHITECTURE.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-baseline-capabilities",
+      "type": "article",
+      "slug": "research-baseline-capabilities",
+      "title": "SuperAgents OS — Baseline Capabilities (for framework comparison)",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/baseline_capabilities.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-brainoutside-superagents-os",
+      "type": "article",
+      "slug": "research-brainoutside-superagents-os",
+      "title": "BrainOutside: Git-Native Personal Memory Infrastructure для мультиагентных систем",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/BrainOutside_исследование_для_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
+      "type": "article",
+      "slug": "research-claudecode-obsidian-telegram-integration-research-1",
+      "title": "Deep Technical Research: Интеграция Claude Code + Obsidian + Telegram Knowledge Infrastructure в SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-cognitive-components-ru-1",
+      "type": "article",
+      "slug": "research-cognitive-components-ru-1",
+      "title": "Когнитивные компоненты как переиспользуемые программные примитивы для многоагентных ИИ-операционных систем",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/cognitive_components_ru (1).md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-d1",
+      "type": "article",
+      "slug": "research-d1",
+      "title": "Направление D1: «Промптинг как программирование»",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/d1.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-d2",
+      "type": "article",
+      "slug": "research-d2",
+      "title": "Направление «Компоненты рассуждений» (Reasoning Components) — разбор исходников (d2)",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/d2.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-d3",
+      "type": "article",
+      "slug": "research-d3",
+      "title": "Направление d3 — «Компоненты поиска» (MCTS, Beam Search, Best-of-N, итеративное уточнение, деревья поиска для LLM)",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/d3.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-d4",
+      "type": "article",
+      "slug": "research-d4",
+      "title": "Направление «Компоненты ролей» (Role Components) — разбор исходников",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/d4.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-ecosystem",
+      "type": "article",
+      "slug": "research-ecosystem",
+      "title": "NotebookLM / Gemini Notebook Automation & MCP Ecosystem Dossier",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/ecosystem.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-experiment-log",
+      "type": "article",
+      "slug": "research-experiment-log",
+      "title": "Herdr Integration Experiments — Log",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/EXPERIMENT_LOG.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-freebuff-codebuff-research-superagents-os",
+      "type": "article",
+      "slug": "research-freebuff-codebuff-research-superagents-os",
+      "title": "Deep Research: Freebuff / Codebuff — мультиагентная архитектура для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Freebuff_Codebuff_Research_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-gap-analysis-superagents-os",
+      "type": "article",
+      "slug": "research-gap-analysis-superagents-os",
+      "title": "SuperAgents OS (ai-os-new): аудит и карта пробелов до полноценной мультиагентной системы",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/gap-analysis_superagents-os.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-gbrain-shared-memory-infrastructure-research",
+      "type": "article",
+      "slug": "research-gbrain-shared-memory-infrastructure-research",
+      "title": "Deep Technical Research: GBrain — Shared Long-Term Memory Infrastructure для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/GBrain_Shared_Memory_Infrastructure_Research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "type": "article",
+      "slug": "research-graphify-for-superagents-os-and-opencode-research",
+      "title": "Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-architecture-analysis",
+      "type": "article",
+      "slug": "research-kompl-architecture-analysis",
+      "title": "KOMPL — Architecture Analysis",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_ARCHITECTURE_ANALYSIS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-executive-summary",
+      "type": "article",
+      "slug": "research-kompl-executive-summary",
+      "title": "KOMPL — Executive Summary",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_EXECUTIVE_SUMMARY.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-feature-matrix",
+      "type": "article",
+      "slug": "research-kompl-feature-matrix",
+      "title": "KOMPL — Feature Matrix: Kompl vs существующий Wiki-Brain SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_FEATURE_MATRIX.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-integration-roadmap",
+      "type": "article",
+      "slug": "research-kompl-integration-roadmap",
+      "title": "KOMPL — Integration Roadmap для SuperAgents OS",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-knowledge-graph-analysis",
+      "type": "article",
+      "slug": "research-kompl-knowledge-graph-analysis",
+      "title": "KOMPL — Knowledge Graph Analysis",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_KNOWLEDGE_GRAPH_ANALYSIS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-mcp-agent-analysis",
+      "type": "article",
+      "slug": "research-kompl-mcp-agent-analysis",
+      "title": "KOMPL — MCP & Agent Analysis",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-kompl-technical-facts",
+      "type": "article",
+      "slug": "research-kompl-technical-facts",
+      "title": "KOMPL — Technical Facts",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_TECHNICAL_FACTS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-matt-pocock-skills-research",
+      "type": "article",
+      "slug": "research-matt-pocock-skills-research",
+      "title": "Matt Pocock Skills — Agentic Engineering System: глубокое техническое исследование",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/matt-pocock-skills-research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-matt-wolfe-second-brain-superagents-os",
+      "type": "article",
+      "slug": "research-matt-wolfe-second-brain-superagents-os",
+      "title": "«AI Second Brain» Мэтта Вулфа: архитектура и переносимые идеи для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-architecture-analysis",
+      "type": "article",
+      "slug": "research-megamemory-architecture-analysis",
+      "title": "MegaMemory — Architecture Analysis",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-comparison",
+      "type": "article",
+      "slug": "research-megamemory-comparison",
+      "title": "MegaMemory — Сравнение с SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_COMPARISON.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-executive-summary",
+      "type": "article",
+      "slug": "research-megamemory-executive-summary",
+      "title": "MegaMemory — Executive Summary",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-graph-and-merge",
+      "type": "article",
+      "slug": "research-megamemory-graph-and-merge",
+      "title": "MegaMemory — Knowledge Graph & Merge Engine",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-integration-roadmap",
+      "type": "article",
+      "slug": "research-megamemory-integration-roadmap",
+      "title": "MegaMemory — Integration Roadmap для SuperAgents OS",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-mcp-analysis",
+      "type": "article",
+      "slug": "research-megamemory-mcp-analysis",
+      "title": "MegaMemory — MCP & Agent Interoperability",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-memory-model",
+      "type": "article",
+      "slug": "research-megamemory-memory-model",
+      "title": "MegaMemory — Memory Model",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-megamemory-technical-facts",
+      "type": "article",
+      "slug": "research-megamemory-technical-facts",
+      "title": "MegaMemory — Technical Facts",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-notebooklm-mcp-superagents-os",
+      "type": "article",
+      "slug": "research-notebooklm-mcp-superagents-os",
+      "title": "NotebookLM MCP как внешний исследовательский движок для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/NotebookLM_MCP_SuperAgents_OS_отчёт.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-obsidian-superagents-integration-research",
+      "type": "article",
+      "slug": "research-obsidian-superagents-integration-research",
+      "title": "Obsidian × SuperAgents OS — Архитектурное исследование интеграции",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/obsidian-superagents-integration-research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-opennotebook-superagents-os",
+      "type": "article",
+      "slug": "research-opennotebook-superagents-os",
+      "title": "Open Notebook как компонент инфраструктуры знаний для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/OpenNotebook_исследование_для_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-openreach-audit-ru-1",
+      "type": "article",
+      "slug": "research-openreach-audit-ru-1",
+      "title": "OpenReach: Deep Technical Audit — адаптация для этичного education lead generation",
+      "section": "research-audits",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/OPENREACH_AUDIT_RU (1).md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-orca-parallel-agents-worktrees-integration-research",
+      "type": "article",
+      "slug": "research-orca-parallel-agents-worktrees-integration-research",
+      "title": "Deep Technical Research: Orca — Parallel Coding Agents, Workspaces и Git Worktrees → интеграция в SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-references",
+      "type": "article",
+      "slug": "research-references",
+      "title": "References (все проверены 2026-12-05)",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/REFERENCES.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-repo-jacob-bd",
+      "type": "article",
+      "slug": "research-repo-jacob-bd",
+      "title": "Code-Forensics Dossier: jacob-bd/gemini-notebook-mcp-cli",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/repo-jacob-bd.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-repo-rafaspaziani",
+      "type": "article",
+      "slug": "research-repo-rafaspaziani",
+      "title": "Code-Forensics Dossier: Rafaspaziani/notebooklm-mcp",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/repo-rafaspaziani.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-repo-toledo",
+      "type": "article",
+      "slug": "research-repo-toledo",
+      "title": "Code-Forensics Dossier: CharlieCardenasToledo/gemini-notebook-mcp",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/repo-toledo.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-report-crossmem-memory-ru",
+      "type": "article",
+      "slug": "research-report-crossmem-memory-ru",
+      "title": "CrossMem и AntiGravity Features: глубокое техническое исследование и архитектура универсальной кросс-агентной памяти",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Report_CrossMem_Memory_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-report-marketing-os-ru",
+      "type": "article",
+      "slug": "research-report-marketing-os-ru",
+      "title": "Открытая агентная маркетинговая ОС: глубокое техническое исследование семи GitHub-проектов и архитектура интеграции на SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Report_Marketing_OS_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-report-perplexity-teammates-ru",
+      "type": "article",
+      "slug": "research-report-perplexity-teammates-ru",
+      "title": "Perplexity Multiplayer Teammates и Multiagent Effort: архитектурное исследование и проекция на SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Report_Perplexity_Teammates_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-report-pydantic-ai-2-79-ru",
+      "type": "article",
+      "slug": "research-report-pydantic-ai-2-79-ru",
+      "title": "Pydantic AI v2.79.0: агентные возможности, управление инструментами, durable execution и мультиагентная архитектура",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Report_Pydantic_AI_2.79_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-research-group-a",
+      "type": "article",
+      "slug": "research-research-group-a",
+      "title": "Group A — AutoGen / CAMEL / AgentScope",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/research_group_A.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-research-group-b",
+      "type": "article",
+      "slug": "research-research-group-b",
+      "title": "Group B — CrewAI / MetaGPT / ChatDev",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/research_group_B.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-research-group-c",
+      "type": "article",
+      "slug": "research-research-group-c",
+      "title": "Group C — LangGraph / OpenAI Swarm / Agency Swarm",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/research_group_C.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-research-group-d",
+      "type": "article",
+      "slug": "research-research-group-d",
+      "title": "Group D — Swarms / Magentic-One / AgentVerse",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/research_group_D.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-research-group-e",
+      "type": "article",
+      "slug": "research-research-group-e",
+      "title": "Group E — Generative Agents / SWE-agent / OWL",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/research_group_E.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-second-brain-research-dashboard",
+      "type": "article",
+      "slug": "research-second-brain-research-dashboard",
+      "title": "Second Brain Research Dashboard — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Second_Brain_Research_Dashboard_анализ.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-second-brain-starter",
+      "type": "article",
+      "slug": "research-second-brain-starter",
+      "title": "Second Brain Starter — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Second_Brain_Starter_анализ.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-self-evolving-multi-agent-ecosystems-research",
+      "type": "article",
+      "slug": "research-self-evolving-multi-agent-ecosystems-research",
+      "title": "Self-Evolving Multi-Agent Ecosystems и Recursive Intelligence: исследование для SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-seven-agentic-projects-research-ru",
+      "type": "article",
+      "slug": "research-seven-agentic-projects-research-ru",
+      "title": "Семь GitHub-проектов для агентной инженерии — архитектура, реюз и интеграция в SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Seven_Agentic_Projects_Research_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-shared-skill-libraries",
+      "type": "article",
+      "slug": "research-shared-skill-libraries",
+      "title": "Совместные библиотеки навыков, загрузка по требованию и динамическое обнаружение возможностей агентов",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Shared_Skill_Libraries_глубокое_исследование.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-strata-local-inference-research-ru",
+      "type": "article",
+      "slug": "research-strata-local-inference-research-ru",
+      "title": "Strata — локальная ИИ-инфраструктура, движок инференса и агентный рантайм",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/Strata_Local_Inference_Research_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-subq-savant-1-4-superagents-os",
+      "type": "article",
+      "slug": "research-subq-savant-1-4-superagents-os",
+      "title": "SubQ Savant 1.4 для мультиагентных систем и SuperAgents OS",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-superagents-os-roadmap",
+      "type": "article",
+      "slug": "research-superagents-os-roadmap",
+      "title": "SuperAgents OS — Роадмап развития: декабрь 2026 — май 2027",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/SuperAgents_OS_Roadmap.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-superagents-os-saas-feasibility-report-en",
+      "type": "article",
+      "slug": "research-superagents-os-saas-feasibility-report-en",
+      "title": "SuperAgents OS as a SaaS Product — Technical & Commercial Feasibility Research Brief",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-superagents-os-saas-feasibility-report-ru",
+      "type": "article",
+      "slug": "research-superagents-os-saas-feasibility-report-ru",
+      "title": "SuperAgents OS как SaaS-продукт — технико-коммерческое исследование",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_RU.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-technology-graph-card",
+      "type": "article",
+      "slug": "research-technology-graph-card",
+      "title": "Herdr — Technology Graph Card",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/TECHNOLOGY_GRAPH_CARD.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-toc-superagents-os",
+      "type": "article",
+      "slug": "research-toc-superagents-os",
+      "title": "Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/TOC_Голдратт_для_SuperAgents_OS.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-topicgraph-roadmap",
+      "type": "article",
+      "slug": "research-topicgraph-roadmap",
+      "title": "Topic Graph: дорожная карта развития",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "импорт"
+      ],
+      "sources": [
+        "docs/research/sources/TopicGraph_Roadmap.md"
+      ],
+      "related": [],
+      "reviewed": null,
+      "tests": []
     }
   ],
   "panels": [
