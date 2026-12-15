@@ -5,7 +5,7 @@
 > Полная документация системы: панели, агенты, дебаты, память, провайдеры, диагностика, история разработки, архитектура и руководства для разработчиков.
 > Страницы автосгенерированы из корпуса Wiki (`scripts/gen-wiki-docs.mjs`). Та же документация доступна в приложении в панели «Wiki».
 
-Всего материалов: **470** в 16 разделах.
+Всего материалов: **480** в 16 разделах.
 
 > Разработчикам: начните с [Обзор для разработчиков](./dev-overview.md), затем [Структура](./dev-layout.md) и [Каталог компонентов](./dev-component-catalog.md).
 
@@ -26,7 +26,7 @@
 | Заметки | 5 |
 | Состояние разработки | 11 |
 | Разработчикам | 77 |
-| Исследования и технологии | 68 |
+| Исследования и технологии | 78 |
 | Аудиты проекта | 8 |
 | Планы и спецификации исследований | 15 |
 
@@ -448,9 +448,19 @@
 - [Инструкция по запуску тестов](./testing-runbook.md) — _verified_
 - [NVIDIA SkillEvaluator — оценка агентных скиллов](./dev-skillevaluator.md) — _documented_
 
-## Исследования и технологии (68)
+## Исследования и технологии (78)
 
 - [Библиотека исследований и аналитики](./research-library-index.md) — _documented_
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md) — _documented_
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md) — _documented_
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md) — _documented_
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md) — _documented_
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md) — _documented_
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md) — _documented_
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md) — _documented_
+- [Бизнес-системы и продуктовые исследования](./research-hub-business-systems.md) — _documented_
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md) — _documented_
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md) — _documented_
 - [00 — OVERVIEW: Herdr (технологическая карточка-обзор)](./research-00-overview.md) — _documented_
 - [02 — CAPABILITIES MAP: herdr-core (реальные возможности)](./research-02-capabilities.md) — _documented_
 - [04 — CAPABILITY MAPPING: Herdr ↔ SuperAgents OS](./research-04-capability-mapping.md) — _documented_

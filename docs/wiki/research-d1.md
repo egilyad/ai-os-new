@@ -2,7 +2,7 @@
 
 # Направление D1: «Промптинг как программирование»
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, cognitive-components
 
 Источники: `docs/research/sources/d1.md`
 
@@ -526,5 +526,12 @@ promptim train --task ./my-tweet-task/config.json --annotation-queue my_queue
 **Несовместимости.** Семь проектов — только Python (DSPy, SAMMO, TextGrad, PromptWizard, Guidance, promptim) или Python с TypeScript-фронтом (ChainForge). Модели данных не согласуются: `Example` и `Prediction` в DSPy, `DataTable` в SAMMO, `Variable` в TextGrad, объекты LangSmith в promptim. DSPy и TextGrad полагаются на глобальное состояние (`Settings`, синглтон обратного движка), SAMMO и promptim — на явную передачу объектов. Официальной TypeScript-версии DSPy в репозитории нет, только сторонние порты.
 
 **Что не удалось найти.** Готовых компонентов self-consistency нет нигде, кроме связки `ChainOfThought(..., n=...)` с `MultiChainComparison` в DSPy; в Guidance не реализованы `n > 1` и `top_p`. Код узлов ChainForge и файлы потоков не читались, CLI PromptWizard не проверялся, серверные и потоковые возможности Promptfoo проверены частично.
+
+---
+
+## Связанные материалы
+
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

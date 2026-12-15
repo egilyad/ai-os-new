@@ -2,7 +2,7 @@
 
 # MegaMemory — Executive Summary
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md`
 
@@ -60,5 +60,13 @@ MegaMemory — MCP-сервер (Node ≥18, stdio) для **coding-агенто
 **Ограничения исследования:** runtime-поведение (скорость поиска/merge) не измерялось — бенчмарков в ТЗ запрещено выдумывать, в репо их тоже нет; активность после 2026-05-02 не видна (окно клона); npm-download-метрики не снимались; выводы о «7 месяцах тишины» верны для окна depth-50.
 
 Полные детали: [MegaMemory — Knowledge Graph & Merge Engine](./research-megamemory-graph-and-merge.md) (merge-движок), [MegaMemory — Сравнение с SuperAgents OS](./research-megamemory-comparison.md) (матрица), [MegaMemory — Integration Roadmap для SuperAgents OS](./research-megamemory-integration-roadmap.md) (план).
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

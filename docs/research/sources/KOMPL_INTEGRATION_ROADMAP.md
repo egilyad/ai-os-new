@@ -53,7 +53,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 ### Phase 1 — Retrieval и агентная экономика (Low; 3–4 дня суммарно)
 
 **1.1 RRF-гибридный поиск**
-
 - **Функциональность:** гибрид BM25+embeddings через Reciprocal Rank Fusion с шумоподавлением; деградация при медленных эмбеддингах.
 - **Модули OS:** `services/wiki-brain/wiki-search-adapter.ts` (расширить); `services/rag/bm25-service.ts` (как есть); EmbeddingsService (как есть).
 - **Исходники Kompl:** `app/src/lib/hybrid-search.ts` (RRF_K=60, CANDIDATE_POOL=100, FILTERED_VECTOR_POOL=300, VECTOR_TIMEOUT_MS=1500, MIN_QUERY_SIMILARITY=0.3, RELATIVE_SIMILARITY=0.6, LOOSE_KEYWORD_WEIGHT=0.5); `fts-query.ts` (topicTerms для research-упаковки).
@@ -64,7 +63,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 - **Сложность:** Low (1–2 дня).
 
 **1.2 Агентные лимиты и контракт WikiBrainMcpServer**
-
 - **Функциональность:** (а) константы лимитов для любых write-инструментов вики (per-call/day, off-by-default switch в настройках KV); (б) SERVER_INSTRUCTIONS для `wiki.*`-инструментов («называй страницы, сохраняй цитаты, не заполняй гэпы общими знаниями»); (в) fence-обёртка `<wiki-data>` данных, отдаваемых агентам.
 - **Модули OS:** `services/wiki-brain/wiki-brain-mcp-server.ts`; permission-слой `tool:mcp`; KV-настройки.
 - **Исходники Kompl:** `mcp-server/src/server.ts` (SERVER_INSTRUCTIONS), `fence.ts`, `app/src/lib/agent-sources-limits.ts` (5/call, 20/day), `agent-sources.ts` (гейты: enabled-флаг, running-гейт, лимиты).
@@ -76,7 +74,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 ### Phase 2 — Вердикты противоречий + провенанс рёбер (Medium; ~1.5–2 недели)
 
 **2.1 Claim-verdicts**
-
 - **Функциональность:** пары юнитов-claims из разных источников/страниц судятся один раз; вердикты `disputed/outdated/scope/opinion/none` персистятся; disputed/outdated поднимаются в человеко-гейт (status: possible→confirmed/dismissed; owner_verdict — только HITL). Даты источников дают `newer`.
 - **Модули OS:** новая Dexie-таблица в WikiBrainDB v4: `claimVerdicts: 'pairKey, verdict, judgedAt'`; сервис `wiki-claim-verdicts.service.ts` в services/wiki-brain/; judge-промпт через LLMRegistry/AdapterFactory; события EventBus `wiki:claim:judged`, `wiki:claim:finding`.
 - **Существующие модули:** WikiContradictionDetector остаётся как дешёвый pre-filter (кандидаты для суда); Debate-подсистема — арбитр для затяжных споров (не заменяется).
@@ -88,7 +85,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 - **Сложность:** Medium.
 
 **2.2 Цитаты на рёбрах (evidence-carrying edges)**
-
 - **Функциональность:** KnowledgeRelation получает `quote?` и `quoteVerified`; новые рёбра, создаваемые Research-пайплайном/агентами, обязаны нести цитату-предложение; quoteVerified=true только если предложение найдено в хранимом тексте источника (локальная проверка, без LLM).
 - **Модули OS:** `contracts/wiki-brain/types.ts` (расширение WikiKnowledgeRelationSchema — additive optional), `services/wiki-brain/wiki-triplet.service.ts` (генерация), новый чистый `quote-check.ts` (порог нормализованного совпадения).
 - **Исходники Kompl:** `migrate.py::_ensure_relation_quotes` (семантика полей), `nlp-service/services/quote_check.py`, `relation-rows.ts` (RELATION_DESCRIPTION_MAX_CHARS=300, RELATION_QUOTE_MAX_CHARS=500, симметрия/canonical порядок пар).
@@ -100,7 +96,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 ### Phase 3 — Self-update: resolution + triage-rewrite (High; ~3–4 недели)
 
 **3.1 Каскад entity resolution**
-
 - **Функциональность:** перед записью новой сущности/страницы — каскад: stored aliases → правила имён (скелет, плюрализм, аббревиатуры, инициалы, версии с name-guard) → embeddings ближайших → LLM-дисамбигуация capped-бюджета. Продукт — merge-кандидаты и алиасы, а не автослияние: слияние — HITL-подтверждаемое (степень автонастраивается).
 - **Модули OS:** `services/wiki-brain/wiki-entity-resolution.service.ts` (+ `name-guard.ts`, `resolve-ranking.ts` — прямые порты); aliases-таблица WikiBrainDB v5; события `wiki:entity:merge-proposed`.
 - **Исходники Kompl:** `nlp-service/routers/resolution.py` (Layer-1 правила; _UnionFind с anti-chain guard), `resolution_rules.py`, `resolution_spelling.py`, `resolve-ranking.ts` (MAX_DISAMBIGUATE_PAIRS=600, per-source 10, MIN 120), `name-guard.ts`, `alias-shapes.ts`.
@@ -111,7 +106,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 - **Сложность:** Medium-High.
 
 **3.2 Triage + rewrite (self-update страниц)**
-
 - **Функциональность:** при поступлении новых источников/юнитов: TF-IDF-ранжирование затронутых страниц → triage-LLM подтверждает (клаims про субъект с quote) → LLM **переписывает** страницу (draft_rules-маркер, изменение сохраняет previousVersion, diff секций) → HITL-гейт approve (или авто при low-risk diff).
 - **Модули OS:** новый `wiki-triage.service.ts` + `wiki-rewrite.service.ts` в services/wiki-brain/; расширение WikiIngestService (сегодня: создаёт страницы) — добавляется режим update; WikiEditService — человеко-правки; WikiLint — «pages under old draft_rules» как новый lint-класс; previousVersion в WikiPage (types.ts — optional-поле) + diff-by-sections.
 - **Исходники Kompl:** `triage-evidence.ts` (MAX_TRIAGE_CLAIMS=12, 400/3000 chars, evidence: claims|source_text), `triage-rechecks`, `page-rewrite.ts` (токен «страницу переписали, пока драфт ждал» — конфликт-гейт 409-семантики), `draft-rules.ts`/`writing-rules.ts`, `page-history.ts` (sections diff), `approve-plan.ts` (outbox-коммит), `draft_budget.py` (бюджет источников промпта + cut-отчёт).
@@ -121,7 +115,6 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 - **Сложность:** High.
 
 **3.3 Гэпы (missing pages) + repair-lite**
-
 - **Функциональность:** (а) «сущность с упоминаниями и рёбрами, но без страницы» → node `gap` в Project Graph + кандидат-задача ResearchAgent; (б) «Repair lite»: lint-сводка «страницы по старым правилам / подозрение дубликатов / рёбра без цитат» + постраничный перепрогон.
 - **Модули OS:** `wiki-lint.service.ts` (новые правила), ProjectGraphService (node kind `gap`), ResearchAgent — кандидат-задачи.
 - **Исходники Kompl:** `missing-pages.ts`, `missing-page-rules.ts`, `wiki-repair/{plan,estimate,run}.ts` (план+стоимость до запуска — берём идею, не весь автоматизм).
@@ -129,15 +122,15 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 
 ## 3. Приоритетная очередь и «что в первую очередь»
 
-| Порядок | Фаза                 | Почему                                                             |
-| ------- | -------------------- | ------------------------------------------------------------------ |
-| Сейчас  | 1.1 RRF-поиск        | 2 дня → немедленное качество retrieval всех агентов                |
-| Сейчас  | 1.2 Лимиты+контракт  | 1–2 дня → безопасность автономии до того, как агенты начнут писать |
-| Далее   | 2.1 Claim-verdicts   | машина споров — фундамент синтеза и дебатов                        |
-| Далее   | 2.2 Цитаты рёбер     | проверяемость графа                                                |
-| Потом   | 3.1 Resolution       | гигиена унификации графа                                           |
-| Потом   | 3.2 Triage+rewrite   | стратегическая цель self-maintenance                               |
-| По ходу | 3.3 Гэпы+repair-lite | дёшево, усиливает всё остальное                                    |
+| Порядок | Фаза | Почему |
+|---|---|---|
+| Сейчас | 1.1 RRF-поиск | 2 дня → немедленное качество retrieval всех агентов |
+| Сейчас | 1.2 Лимиты+контракт | 1–2 дня → безопасность автономии до того, как агенты начнут писать |
+| Далее | 2.1 Claim-verdicts | машина споров — фундамент синтеза и дебатов |
+| Далее | 2.2 Цитаты рёбер | проверяемость графа |
+| Потом | 3.1 Resolution | гигиена унификации графа |
+| Потом | 3.2 Triage+rewrite | стратегическая цель self-maintenance |
+| По ходу | 3.3 Гэпы+repair-lite | дёшево, усиливает всё остальное |
 
 ## 4. Связь с восемью пунктами §8 ТЗ
 

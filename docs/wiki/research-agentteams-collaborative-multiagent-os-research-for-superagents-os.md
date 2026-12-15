@@ -2,7 +2,7 @@
 
 # AgentTeams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md`
 
@@ -331,5 +331,12 @@ stateDiagram-v2
 `[ФАКТ]` **Исследованный checkout**: github.com/agentscope-ai/AgentTeams, HEAD `e5b4cc0` (2026-12-11), тег v1.2.9 (2026-11-30), Apache-2.0; клон в /home/z/my-project/repo-agentteams/AgentTeams (клон неглубокий: 50 коммитов, история до-v1.2.9 восстановлена по changelog/ + README News + blog/). **В-repo**: README.{md,zh-CN,ja-JP}.md; LICENSE; Makefile; AGENTS.md (28 КБ, гайд контрибьютора — отличать от per-agent workspace AGENTS.md); changelog/v1.0.1–v1.2.2; blog/ (анонс HiClaw 2026-02-27, релизные посты); docs/ (usage, design, development, zh-cn); vex — отсутствует; NOTICE — отсутствует. **Внешние, упомянутые кодом/доками** (в этой сессии не вскрывались): сателлитные репо agentteams-group (agentteams-dashboard, harness-{openclaw,qwenpaw,hermes,deepseek,openhuman,codex,claudecode}, agentteams-group.github.io — инсталлер); skills.sh; openappa — неприменимо; Nacos (ai-registry, sts-agentteams); Higress 2.2.5; Tuwunel 2.0.0; MinIO 20260216; Element Web 20260216; Langfuse/AgentLoop (трейсинг); Matrix-протокол; opentelemetry-sdk 1.45.2; aliyun AgentLoop. **Конкурентные строки §14** — Archestra по проверенному коду прошлой сессии (отчёт Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md), остальные `[НЕ ВЕРИФ.КОНКУР]`. Бенчмарков и цифр производительности в отчёте нет — в проверенных источниках их нет; все цифры — либо официальные док-заявки (помечены), либо конфиг-значения с file:line.
 
 **Разграничение честности**: `[ФАКТ]` — код этой сессии; `[ОГОВОРКА]` — признания самого проекта; `[НЕ ВЕРИФ.КОНКУР]` — без проверки кода; `[ПРЕДЛОЖЕНИЕ]` — авторские рекомендации. Хarness-сабмодули (OpenClaw/QwenPaw/Hermes/DeepSeek/OpenHuman) в клоне пусты — все утверждения об их внутренностях даны только по зеркалам shared/lib/, plugins/, manager/agent/ и тестам. Ни один байт AgentTeams не модифицировался; отчёт и выводы не зависят от невскрытых сателлитных репозиториев.
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

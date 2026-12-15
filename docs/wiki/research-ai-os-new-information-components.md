@@ -2,7 +2,7 @@
 
 # Компоненты работы с информацией в ai-os-new
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/ai-os-new-information-components.md`
 
@@ -58,5 +58,12 @@
 ## 4. Источники
 
 Три независимых read-only разведки: линзы/исключения; кристаллы/джункшены/синтез; research/knowledge generator/provenance/quality. Все выводы сверены с кодом по указанным `file:line`. Ни один файл проекта не изменён, npm/git/build не запускались.
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -2,7 +2,7 @@
 
 # Code-Forensics Dossier: jacob-bd/gemini-notebook-mcp-cli
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/repo-jacob-bd.md`
 
@@ -585,5 +585,12 @@ HTTP resumable upload implementation adapted from notebooklm-py.
 - The GitHub REST API was rate-limited from this IP (403), so repo stars/commits/issues counts come from rendered pages (UNVERIFIED) while ALL code claims come from the full `main`-branch tarball (VERIFIED).
 - One operational hazard observed: running Python with `cwd` inside the snapshot failed because the repo's `mcp/tools/collections.py` shadows the stdlib `collections` module on `sys.path` — extraction scripts were run with `python3 -I` from a neutral directory.
 - Version cross-check: `pyproject.toml` 0.17.0 == `__init__.py` 0.17.0 == latest release v0.17.0 == CHANGELOG `[0.17.0] - 2026-12-08`. Consistent.
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

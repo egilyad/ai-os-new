@@ -1,5 +1,4 @@
 # Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем
-
 ## Глубокое техническое исследование для SuperAgents OS
 
 > **Дата:** 10 декабря 2026 г.
@@ -13,7 +12,6 @@
 ## 1. Executive Summary (рус.)
 
 **Что проверено (High confidence).**
-
 1. **Теория.** TOC Голдратта — это не набор лайфхаков, а строгая логическая система: пять фокусирующих шагов (найти → использовать → подчинить → поднять → повторить), три вопроса изменений (что менять? во что? как?), процессы мышления (CRT → EC → FRT → PRT → TT) с формальной логикой достаточности/необходимости и категориями законных оговорок (CLR), операционные инструменты (Drum-Buffer-Rope, Critical Chain, Throughput Accounting T/I/OE). Все девять инструментов Thinking Processes подтверждены по Wikipedia (Thinking processes (theory of constraints)); CLR и пять шагов — по книгам Голдратта и протоколам toc-agents (см. раздел 2).
 2. **Реализации.** `ironyjk/toc-agents` — первая открытая полная реализация TOC как AI-agent skills: 11 скиллов Claude Code (полный workflow CRT→EC→FRT→PRT→TT + five-steps/dbr/ccpm/throughput/buy-in) и 4 Python-солвера на OR-Tools v2.0 (2026-04-13): LP (GLOP) для product mix, CP-SAT для DBR-расписаний и CCPM-выравнивания, Монте-Карло для буферов; 10 юнит-тестов; лицензия — открытая (LICENSE в репо). Проверено клонированием и чтением каждого солвера. `snow-ghost/goldratt-toc` — **не существует** (HTML 404; `git clone` — «could not read Username», стандартный ответ GitHub на несуществующий репозиторий).
 3. **Наука.** CP-Agent (arXiv:2508.07468, Szeider, v3 от 2026-02-03): агент ReAct с постоянным IPython-ядром переводит естественный язык в модели ограничений, итеративно исполняет и уточняет; 101/101 на доработанном CP-Bench; вывод «минимальное руководство лучше детального процедурного каркаса» — прямой аргумент за лёгкие TOC-скиллы вместо тяжёлых пайплайнов.
@@ -29,27 +27,27 @@
 
 Из «The Goal» (Goldratt, 1984); в toc-agents — скилл `/toc:five-steps` на основе книги:
 
-| №   | Шаг         | Формально                                           | Следствие для AI-системы                                                       |
-| --- | ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1   | IDENTIFY    | найти ограничение системы (resource/политика/рынок) | детекция bottleneck: rate-limit LLM-API, очередь агента, контекст-окно, бюджет |
-| 2   | EXPLOIT     | выжать максимум из ограничения без новых инвестиций | приоритизация: критичные задачи первыми, без мультитаскинга на барабане        |
-| 3   | SUBORDINATE | подчинить всю систему решению барабана              | не-ограничения работают по «верёвке»: WIP не копится перед барабаном           |
-| 4   | ELEVATE     | поднять пропускную способность ограничения          | +параллельный вызов, batch, другой провайдер, больше контекста                 |
-| 5   | REPEAT      | вернуться к шагу 1 (ограничение сместилось!)        | самоулучшение: непрерывный контур, иначе — «инерция»                           |
+| № | Шаг | Формально | Следствие для AI-системы |
+|---|---|---|---|
+| 1 | IDENTIFY | найти ограничение системы (resource/политика/рынок) | детекция bottleneck: rate-limit LLM-API, очередь агента, контекст-окно, бюджет |
+| 2 | EXPLOIT | выжать максимум из ограничения без новых инвестиций | приоритизация: критичные задачи первыми, без мультитаскинга на барабане |
+| 3 | SUBORDINATE | подчинить всю систему решению барабана | не-ограничения работают по «верёвке»: WIP не копится перед барабаном |
+| 4 | ELEVATE | поднять пропускную способность ограничения | +параллельный вызов, batch, другой провайдер, больше контекста |
+| 5 | REPEAT | вернуться к шагу 1 (ограничение сместилось!) | самоулучшение: непрерывный контур, иначе — «инерция» |
 
-Ключевая аксиома (цитируется в README toc-agents из «The Goal»): _«Any improvement NOT at the constraint is an illusion»_ — улучшение не-ограничения не даёт системе ничего (локальная оптимизация ≠ глобальная). Это прямо противоположно наивному «оптимизируй всё».
+Ключевая аксиома (цитируется в README toc-agents из «The Goal»): *«Any improvement NOT at the constraint is an illusion»* — улучшение не-ограничения не даёт системе ничего (локальная оптимизация ≠ глобальная). Это прямо противоположно наивному «оптимизируй всё».
 
 ### 2.2. Процессы мышления (Thinking Processes) — формальная логика
 
 Три вопроса изменений (Goldratt, «It's Not Luck», 1994): **что менять? → во что менять? → как вызвать изменение?** Инструменты (9 по Wikipedia; 5 базовых в toc-agents):
 
-| Инструмент                                               | Вопрос                 | Логика                                                                                                                                                                                           | Выход                                              |
-| -------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| **CRT** (Current Reality Tree)                           | что менять?            | достаточность (sufficiency): «Если [причина], то [следствие]» — причинные цепочки от симптомов (UDE, Undesirable Effects) вниз к 1–3 корневым причинам; V-форма: один корень объясняет много UDE | корневые причины                                   |
-| **EC** (Evaporating Cloud / Conflict Resolution Diagram) | что менять? (конфликт) | необходимость (necessity): A(общая цель) требует B и C; B и C взаимно исключают; **вскрываем скрытые допущения** и ломаем одно → конфликт «испаряется» без компромисса                           | инъекция (injection) — решение, снимающее конфликт |
-| **FRT** (Future Reality Tree)                            | во что менять?         | достаточность в прямую сторону: инъекция → желаемые эффекты; **Negative Branches** (NBR) — поиск побочных негативов и их отсечение                                                               | проверенное решение                                |
-| **PRT** (Prerequisite Tree)                              | как вызвать изменение? | перечислить промежуточные цели (intermediate objectives) и препятствия (obstacles) на пути к каждой                                                                                              | карта препятствий                                  |
-| **TT** (Transition Tree)                                 | как? (детально)        | для каждого шага: «находимся в X, делаем Y, потому что Z → переходим в W»                                                                                                                        | пошаговый план действий                            |
+| Инструмент | Вопрос | Логика | Выход |
+|---|---|---|---|
+| **CRT** (Current Reality Tree) | что менять? | достаточность (sufficiency): «Если [причина], то [следствие]» — причинные цепочки от симптомов (UDE, Undesirable Effects) вниз к 1–3 корневым причинам; V-форма: один корень объясняет много UDE | корневые причины |
+| **EC** (Evaporating Cloud / Conflict Resolution Diagram) | что менять? (конфликт) | необходимость (necessity): A(общая цель) требует B и C; B и C взаимно исключают; **вскрываем скрытые допущения** и ломаем одно → конфликт «испаряется» без компромисса | инъекция (injection) — решение, снимающее конфликт |
+| **FRT** (Future Reality Tree) | во что менять? | достаточность в прямую сторону: инъекция → желаемые эффекты; **Negative Branches** (NBR) — поиск побочных негативов и их отсечение | проверенное решение |
+| **PRT** (Prerequisite Tree) | как вызвать изменение? | перечислить промежуточные цели (intermediate objectives) и препятствия (obstacles) на пути к каждой | карта препятствий |
+| **TT** (Transition Tree) | как? (детально) | для каждого шага: «находимся в X, делаем Y, потому что Z → переходим в W» | пошаговый план действий |
 
 **Категории законных оговорок (CLR)** — грамматика проверки каждого утверждения в CRT/FRT (по протоколам toc-agents и Dettmer «The Logical Thinking», 2007; в toc-agents вынесено в правило CLAUDE.md: «Every cause-effect arrow must pass the CLR test»): (1) ясность; (2) существование сущности; (3) существование причинности; (4) недостаточность причины (нужен дополнительный фактор); (5) другая причина может дать тот же эффект; (6) предсказание следствия неправильно; (7) tautology/циркулярность. Это готовый **rubric для дебатов агентов**: утверждение без прохождения CLR не принимается.
 
@@ -172,14 +170,14 @@ sequenceDiagram
 
 > Предложение; имена согласованы с существующими ролями SuperAgents OS (AiArchitectAgent, RiskAgent, ResearchAgent и др. — `src/kernel/agents/`).
 
-| Роль                                             | Обязанности                                                                                                                                     | Протокол                                                                                                           |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Constraint Scout** (детектор)                  | непрерывно собирает метрики; предлагает кандидата в барабаны с доказательствами (path:metric)                                                   | публикует `toc:drum:candidate {resource, evidence[]}`; при подтверждении планировщиком — `toc:drum:identified`     |
-| **Drum Planner** (не LLM! детерминированный код) | строит DBR-расписание; владеет буферами; запрещает мультитаскинг на барабане                                                                    | читает задачи AGEMS с `dependsOn`; отдаёт release-слоты; эмитит `toc:wip:violation` при накоплении перед барабаном |
-| **Elevation Advisor**                            | генерирует варианты шага 4 (параллелизация, бачинг, смена провайдера, расширение контекста) с оценкой ΔT−ΔOE                                    | предложения идут в **AgemsMeeting** (существующий vote API `for/against/abstain`)                                  |
-| **Conflict Resolver** (EC-агент)                 | при конфликте агентов (двух несовместимых планов) строит Evaporating Cloud: общая цель, обе потребности, скрытые допущения; предлагает инъекцию | обязателен CLR-вердикт по каждому причинному утверждению; без «clear» — вернуть на доработку                       |
-| **Reality Mapper** (CRT/FRT-агент)               | по инцидентам/метрикам строит CRT (UDE → корни); по решениям — FRT с Negative Branches                                                          | результаты — wiki-статьи (Wiki-Brain) + линзы для LensEngine                                                       |
-| **Transition Executor** (PRT/TT-агент)           | принятую инъекцию превращает в PRT (препятствия→промежуточные цели) и TT (пошаговый план)                                                       | создаёт задачи в AGEMS с `dependsOn` — план сразу исполняем                                                        |
+| Роль | Обязанности | Протокол |
+|---|---|---|
+| **Constraint Scout** (детектор) | непрерывно собирает метрики; предлагает кандидата в барабаны с доказательствами (path:metric) | публикует `toc:drum:candidate {resource, evidence[]}`; при подтверждении планировщиком — `toc:drum:identified` |
+| **Drum Planner** (не LLM! детерминированный код) | строит DBR-расписание; владеет буферами; запрещает мультитаскинг на барабане | читает задачи AGEMS с `dependsOn`; отдаёт release-слоты; эмитит `toc:wip:violation` при накоплении перед барабаном |
+| **Elevation Advisor** | генерирует варианты шага 4 (параллелизация, бачинг, смена провайдера, расширение контекста) с оценкой ΔT−ΔOE | предложения идут в **AgemsMeeting** (существующий vote API `for/against/abstain`) |
+| **Conflict Resolver** (EC-агент) | при конфликте агентов (двух несовместимых планов) строит Evaporating Cloud: общая цель, обе потребности, скрытые допущения; предлагает инъекцию | обязателен CLR-вердикт по каждому причинному утверждению; без «clear» — вернуть на доработку |
+| **Reality Mapper** (CRT/FRT-агент) | по инцидентам/метрикам строит CRT (UDE → корни); по решениям — FRT с Negative Branches | результаты — wiki-статьи (Wiki-Brain) + линзы для LensEngine |
+| **Transition Executor** (PRT/TT-агент) | принятую инъекцию превращает в PRT (препятствия→промежуточные цели) и TT (пошаговый план) | создаёт задачи в AGEMS с `dependsOn` — план сразу исполняем |
 
 **Протокол CLR-валидации (общая грамматика для всех дебатов):** каждое причинное утверждение агента оценивается по семи оговоркам (раздел 2.2); вердикты: `clear / needs-more-cause / alternative-cause / tautology / vague`. Это формализует существующие дебаты SuperAgents OS, у которых сегодня нет rubric (проверено: debate-runtime-события не содержат CLR-подобных проверок).
 
@@ -187,16 +185,16 @@ sequenceDiagram
 
 ## 6. Сравнение с существующими компонентами SuperAgents OS (факты)
 
-| Компонент ОС (файл)                                                                                                                                                                     | Что делает сегодня (проверено кодом)           | Чего не хватает = что даёт TOC                                                                                                                                 |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Компонент ОС (файл) | Что делает сегодня (проверено кодом) | Чего не хватает = что даёт TOC |
+|---|---|---|
 | **AgemsTaskService** (`src/kernel/services/agems-task-service.ts`; типы `src/kernel/types/agems-task.ts`: 10 статусов, `priority LOW..CRITICAL`, `cronSchedule`, `lockedBy/retryCount`) | CRUD задач, Kanban-статусы, cron для RECURRING | **нет `dependsOn`** (проверено: поля нет в интерфейсе) — нет зависимостей, нет планирования, нет пропускной способности; TOC добавляет зависимости + DBR-слоты |
-| **BudgetGuardService** (`src/kernel/services/budget/budget-guard-service.ts`: «Hard budget guard (MetaGPT invest-budget style)… can BLOCK»)                                             | жёсткий блок при исчерпании бюджета            | бюджет — это _одно из_ ограничений; TOC: бюджет может быть барабаном → управляем им как ресурсом (шаги 2–4), а не только блокируем                             |
-| **OrchestrationService** (`src/kernel/services/orchestration-service.ts`: топологии, `typePriority {guardrail:0, tool:1, agent:2, router:3}`, LLM-роутинг)                              | исполнение графа топологии                     | нет приоритизации по глобальной пропускной способности; TOC: барабан задаёт ритм, не-барабаны подчиняются                                                      |
-| **AgemsMeetingService** (`agems-meeting-service.ts`: `createDecision`, `vote('for'                                                                                                      | 'against'                                      | 'abstain')`)                                                                                                                                                   | встречи, решения, голосование | нет формальной логики разрешения конфликтов; TOC: EC-протокол + CLR — голосование получает содержание |
-| **LensEngineService** (`lens-engine/`: стеки ≤5, `prompt-prefix → context-filter → perspective-inject → output-transform`)                                                              | композиция когнитивных линз                    | TOC-инструменты — естественные линзы/скиллы: `toc-crt`, `toc-ec`, `toc-frt` — добавить в lens-library                                                          |
-| **PromptOptimizer** (`prompt-optimizer.ts`)                                                                                                                                             | оптимизация промптов                           | TOC даёт контур POOGI (шаг 5): оптимизировать то, что ограничивает, и повторять                                                                                |
-| **Debate-runtime** (40+ файлов: bayesian-judge, claim-graph, causal-graph-builder)                                                                                                      | мультиагентные дебаты                          | EC/CLR — формальный каркас для них; FRT-NBR — проверка предложений дебатов на побочные эффекты                                                                 |
-| **Wiki-Brain / Project-Graph**                                                                                                                                                          | знания, связи сущностей                        | CRT-корни и TT-планы — новые типы узлов ProjectGraph (kind: 'toc-root-cause', 'toc-injection')                                                                 |
+| **BudgetGuardService** (`src/kernel/services/budget/budget-guard-service.ts`: «Hard budget guard (MetaGPT invest-budget style)… can BLOCK») | жёсткий блок при исчерпании бюджета | бюджет — это *одно из* ограничений; TOC: бюджет может быть барабаном → управляем им как ресурсом (шаги 2–4), а не только блокируем |
+| **OrchestrationService** (`src/kernel/services/orchestration-service.ts`: топологии, `typePriority {guardrail:0, tool:1, agent:2, router:3}`, LLM-роутинг) | исполнение графа топологии | нет приоритизации по глобальной пропускной способности; TOC: барабан задаёт ритм, не-барабаны подчиняются |
+| **AgemsMeetingService** (`agems-meeting-service.ts`: `createDecision`, `vote('for'|'against'|'abstain')`) | встречи, решения, голосование | нет формальной логики разрешения конфликтов; TOC: EC-протокол + CLR — голосование получает содержание |
+| **LensEngineService** (`lens-engine/`: стеки ≤5, `prompt-prefix → context-filter → perspective-inject → output-transform`) | композиция когнитивных линз | TOC-инструменты — естественные линзы/скиллы: `toc-crt`, `toc-ec`, `toc-frt` — добавить в lens-library |
+| **PromptOptimizer** (`prompt-optimizer.ts`) | оптимизация промптов | TOC даёт контур POOGI (шаг 5): оптимизировать то, что ограничивает, и повторять |
+| **Debate-runtime** (40+ файлов: bayesian-judge, claim-graph, causal-graph-builder) | мультиагентные дебаты | EC/CLR — формальный каркас для них; FRT-NBR — проверка предложений дебатов на побочные эффекты |
+| **Wiki-Brain / Project-Graph** | знания, связи сущностей | CRT-корни и TT-планы — новые типы узлов ProjectGraph (kind: 'toc-root-cause', 'toc-injection') |
 
 **Чего в ОС нет вообще** (проверено grep по `src/kernel`): теории планирования (никакого scheduler-а задач по зависимостям), понятия «ограничение системы», WIP-метрик, глобальной метрики пропускной способности. Это и есть пространство для TOC.
 
@@ -207,15 +205,23 @@ sequenceDiagram
 > Приоритезация по принципу «сначала то, что детерминировано и без зависимостей» (вывод CP-Agent: минимальное руководство лучше тяжёлого каркаса).
 
 **P0 — «Drum» (1–2 недели, без внешних зависимостей):**
-
 1. `dependsOn?: string[]` в `AgemsTask` + валидация ацикличности (DFS, ~30 строк);
 2. `TocDbrService` — ядро из эксперимента E1 (`scripts/toc_dbr_demo.ts`, ~200 строк, без зависимостей): findDrum/расписание/rope+buffer; событие `toc:drum:identified`;
 3. Простая телеметрия: счётчик очередей на исполнителях (счётчики `EventBus` уже есть) + `drumStart/End` в задаче;
 4. Эксперименты приёмки: на синтетике (как E1) — tardiness=0 при избытке не-барабанов; при перегрузе барабана — алерт WIP.
 
-**P1 — «Thinking» (2–4 недели, поверх существующих сервисов):** 5. TOC-линзы в `lens-library.ts` (crt/ec/frt как линзы — та же механика `prompt-prefix→context-filter`); 6. EC-режим в AgemsMeeting: `createDecision` + CLR-вердикты в `MeetingDecision`; 7. `TocThinkingService`: промпты по протоколам toc-agents (перевод `references/crt-protocol.md` и др. — Apache-совместимая лицензия, у toc-agents LICENSE открытый; тексты протоколов свои, по книгам Голдратта); 8. TOC-панель: барабан, буферы, WIP, tardiness (переиспользовать существующие компоненты viz); 9. Wiki-статьи CRT/FRT через генераторы `scripts/gen-wiki-*.mjs` (по образцу существующих).
+**P1 — «Thinking» (2–4 недели, поверх существующих сервисов):**
+5. TOC-линзы в `lens-library.ts` (crt/ec/frt как линзы — та же механика `prompt-prefix→context-filter`);
+6. EC-режим в AgemsMeeting: `createDecision` + CLR-вердикты в `MeetingDecision`;
+7. `TocThinkingService`: промпты по протоколам toc-agents (перевод `references/crt-protocol.md` и др. — Apache-совместимая лицензия, у toc-agents LICENSE открытый; тексты протоколов свои, по книгам Голдратта);
+8. TOC-панель: барабан, буферы, WIP, tardiness (переиспользовать существующие компоненты viz);
+9. Wiki-статьи CRT/FRT через генераторы `scripts/gen-wiki-*.mjs` (по образцу существующих).
 
-**P2 — «Elevate» (по мере надобности):** 10. OR-Tools: при >50 задачах/перепланировке чаще 1/мин — CP-SAT вместо эвристики E1 (WASM-сборка or-tools или сервис-обёртка по образцу `solvers/` toc-agents; замер: в toc-agents CP-SAT решает задачи мультипроектного CCPM за секунды); 11. Монте-Карло буферов (порт `buffer_sim.py`: triangular/beta-PERT) для календарного планирования спринтов; 12. Self-improvement-контур: `toc:constraint:shifted` → автопересборка плана + запись в Wiki-Brain (POOGI); 13. Throughput Ledger: глобальная метрика T (решённые задачи/час системы) на дашборде рядом с BudgetPanel.
+**P2 — «Elevate» (по мере надобности):**
+10. OR-Tools: при >50 задачах/перепланировке чаще 1/мин — CP-SAT вместо эвристики E1 (WASM-сборка or-tools или сервис-обёртка по образцу `solvers/` toc-agents; замер: в toc-agents CP-SAT решает задачи мультипроектного CCPM за секунды);
+11. Монте-Карло буферов (порт `buffer_sim.py`: triangular/beta-PERT) для календарного планирования спринтов;
+12. Self-improvement-контур: `toc:constraint:shifted` → автопересборка плана + запись в Wiki-Brain (POOGI);
+13. Throughput Ledger: глобальная метрика T (решённые задачи/час системы) на дашборде рядом с BudgetPanel.
 
 **Отложить/не делать:** тотальная OR-Tools-интеграция на старте (E1 показывает: эвристики хватает для ≤10 ресурсов); отдельное TOC-приложение (задание прямо запрещает); переписывание debate-runtime под TOC (достаточно CLR-режима).
 
@@ -230,43 +236,36 @@ sequenceDiagram
 ```typescript
 // TocConstraintDetector — шаг 1 (IDENTIFY), детерминированный
 export function findDrum(stages: Stage[]): { drum: Stage; idx: number } {
-  const marked = stages.findIndex((s) => s.isDrum);
-  if (marked >= 0) return { drum: stages[marked]!, idx: marked };
-  let idx = 0; // авто: минимальная пропускная способность = ограничение
-  for (let i = 1; i < stages.length; i++)
-    if (stages[i]!.capacityPerHour < stages[idx]!.capacityPerHour) idx = i;
-  return { drum: stages[idx]!, idx };
+    const marked = stages.findIndex((s) => s.isDrum);
+    if (marked >= 0) return { drum: stages[marked]!, idx: marked };
+    let idx = 0; // авто: минимальная пропускная способность = ограничение
+    for (let i = 1; i < stages.length; i++)
+        if (stages[i]!.capacityPerHour < stages[idx]!.capacityPerHour) idx = i;
+    return { drum: stages[idx]!, idx };
 }
 
 // TocDbrPlanner — шаги 2-3 (EXPLOIT + SUBORDINATE)
 // Приоритет → EDD на барабане; rope: release = drumStart − buffer (clamp 0);
 // без мультитаскинга: барабан последовательный.
-export function scheduleDBR(
-  stages: Stage[],
-  jobs: Job[],
-  bufferHours = 2,
-): ScheduledJob[] {
-  const { drum } = findDrum(stages);
-  const sorted = [...jobs].sort((a, b) =>
-    a.priority !== b.priority ? a.priority - b.priority : a.dueHour - b.dueHour,
-  );
-  const out: ScheduledJob[] = [];
-  let cursor = 0;
-  for (const j of sorted) {
-    const drumHours = j.quantity / drum.capacityPerHour;
-    const drumStartAt = cursor,
-      drumEndAt = cursor + drumHours;
-    out.push({
-      job: j.name,
-      releaseAt: Math.max(0, drumStartAt - bufferHours), // rope
-      drumStartAt,
-      drumEndAt,
-      doneAt: drumEndAt, // downstream имеет избыток (не-барабаны)
-      tardiness: Math.max(0, drumEndAt - j.dueHour),
-    });
-    cursor = drumEndAt;
-  }
-  return out;
+export function scheduleDBR(stages: Stage[], jobs: Job[], bufferHours = 2): ScheduledJob[] {
+    const { drum } = findDrum(stages);
+    const sorted = [...jobs].sort((a, b) =>
+        a.priority !== b.priority ? a.priority - b.priority : a.dueHour - b.dueHour);
+    const out: ScheduledJob[] = [];
+    let cursor = 0;
+    for (const j of sorted) {
+        const drumHours = j.quantity / drum.capacityPerHour;
+        const drumStartAt = cursor, drumEndAt = cursor + drumHours;
+        out.push({
+            job: j.name,
+            releaseAt: Math.max(0, drumStartAt - bufferHours), // rope
+            drumStartAt, drumEndAt,
+            doneAt: drumEndAt, // downstream имеет избыток (не-барабаны)
+            tardiness: Math.max(0, drumEndAt - j.dueHour),
+        });
+        cursor = drumEndAt;
+    }
+    return out;
 }
 ```
 
@@ -277,25 +276,22 @@ export function scheduleDBR(
 ```typescript
 // src/kernel/types/agems-task.ts — добавить:
 export interface AgemsTask {
-  // ...существующие поля...
-  dependsOn?: string[]; // id задач-предшественников
+    // ...существующие поля...
+    dependsOn?: string[]; // id задач-предшественников
 }
 
 // Валидация ацикличности при создании/обновлении (TocDbrService):
 export function assertAcyclic(tasks: Map<string, string[]>): void {
-  const state = new Map<string, 0 | 1 | 2>(); // 0=новая, 1=в стеке, 2=готово
-  const visit = (id: string, path: string[]) => {
-    const st = state.get(id);
-    if (st === 1)
-      throw new Error(
-        `TOC: циклическая зависимость: ${[...path, id].join(' → ')}`,
-      );
-    if (st === 2) return;
-    state.set(id, 1);
-    for (const dep of tasks.get(id) ?? []) visit(dep, [...path, id]);
-    state.set(id, 2);
-  };
-  for (const id of tasks.keys()) visit(id, []);
+    const state = new Map<string, 0 | 1 | 2>(); // 0=новая, 1=в стеке, 2=готово
+    const visit = (id: string, path: string[]) => {
+        const st = state.get(id);
+        if (st === 1) throw new Error(`TOC: циклическая зависимость: ${[...path, id].join(' → ')}`);
+        if (st === 2) return;
+        state.set(id, 1);
+        for (const dep of tasks.get(id) ?? []) visit(dep, [...path, id]);
+        state.set(id, 2);
+    };
+    for (const id of tasks.keys()) visit(id, []);
 }
 ```
 
@@ -304,23 +300,22 @@ export function assertAcyclic(tasks: Map<string, string[]>): void {
 ```typescript
 // CLR-грамматика для дебатов (расширение MeetingDecision)
 export type ClrVerdict =
-  | 'clear' // проходит
-  | 'vague' // CLR-1: нет ясности
-  | 'missing-cause' // CLR-4: причина недостаточна
-  | 'alternative-cause' // CLR-5: есть другая причина
-  | 'tautology'; // CLR-7: циркулярность
+    | 'clear'                    // проходит
+    | 'vague'                    // CLR-1: нет ясности
+    | 'missing-cause'            // CLR-4: причина недостаточна
+    | 'alternative-cause'        // CLR-5: есть другая причина
+    | 'tautology';               // CLR-7: циркулярность
 
 export interface EcStatement {
-  claim: string; // «Если A, то B»
-  evidence: string[]; // path:metric / цитаты
+    claim: string;         // «Если A, то B»
+    evidence: string[];    // path:metric / цитаты
 }
 export interface EcResolution {
-  sharedGoal: string; // A: общая цель сторон
-  needLeft: string;
-  needRight: string; // B и C
-  assumptions: Array<{ text: string; broken: boolean }>; // допущения; broken=true — инъекция
-  clr: Array<{ statement: EcStatement; verdict: ClrVerdict }>;
-  injection: string; // решение, «испаряющее» конфликт
+    sharedGoal: string;            // A: общая цель сторон
+    needLeft: string; needRight: string; // B и C
+    assumptions: Array<{ text: string; broken: boolean }>; // допущения; broken=true — инъекция
+    clr: Array<{ statement: EcStatement; verdict: ClrVerdict }>;
+    injection: string;             // решение, «испаряющее» конфликт
 }
 // Агенты AgemsMeeting голосуют по injection
 // только когда все clr.verdict === 'clear' — иначе вернуть на доработку.
@@ -331,34 +326,14 @@ export interface EcResolution {
 ```typescript
 // event-registry-group-10-toc.ts (по образцу group-1-session-binding.ts)
 export const EVENT_REGISTRY_GROUP_10 = {
-  TOC_DRUM_IDENTIFIED: event(
-    'toc:drum:identified',
-    z.object({
-      resource: z.string(),
-      capacityPerHour: z.number(),
-      evidence: z.array(z.string()),
-    }),
-  ),
-  TOC_WIP_VIOLATION: event(
-    'toc:wip:violation',
-    z.object({
-      resource: z.string(),
-      queueDepth: z.number(),
-      threshold: z.number(),
-    }),
-  ),
-  TOC_CONSTRAINT_SHIFTED: event(
-    'toc:constraint:shifted',
-    z.object({ from: z.string(), to: z.string(), reason: z.string() }),
-  ),
-  TOC_INJECTION_ACCEPTED: event(
-    'toc:injection:accepted',
-    z.object({
-      meetingId: z.number(),
-      injection: z.string(),
-      clrAllClear: z.literal(true),
-    }),
-  ),
+    TOC_DRUM_IDENTIFIED: event('toc:drum:identified',
+        z.object({ resource: z.string(), capacityPerHour: z.number(), evidence: z.array(z.string()) })),
+    TOC_WIP_VIOLATION: event('toc:wip:violation',
+        z.object({ resource: z.string(), queueDepth: z.number(), threshold: z.number() })),
+    TOC_CONSTRAINT_SHIFTED: event('toc:constraint:shifted',
+        z.object({ from: z.string(), to: z.string(), reason: z.string() })),
+    TOC_INJECTION_ACCEPTED: event('toc:injection:accepted',
+        z.object({ meetingId: z.number(), injection: z.string(), clrAllClear: z.literal(true) })),
 } as const;
 ```
 
@@ -379,12 +354,12 @@ export const EVENT_REGISTRY_GROUP_10 = {
 
 ## 10. Приоритезированные рекомендации: reuse / adapt / build
 
-| Действие                              | Что именно                                                                                                                                                                                                                                                                                                                                                                      | Обоснование                                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Reuse (переиспользовать как есть)** | Механику `scripts/toc_dbr_demo.ts` → `TocDbrService` (ядро E1 уже написано и протестировано); vote-API AgemsMeeting для EC-голосований; EventBus-паттерн registry-groups для toc-событий; Latency-счётчики RouterService как вход детектора; генераторы gen-wiki-* для CRT/FRT-статей                                                                                           | всё существует и проверено в кодовой базе; E1 выполнен                                      |
-| **Adapt (адаптировать)**              | Протоколы toc-agents (crt-protocol.md и др.) → русские промпты TocThinkingService (по книгам Голдратта, «It's Not Luck» 1994 и др.; у toc-agents открытая лицензия — проверить LICENSE при копировании формулировок дословно, надёжнее — писать свои тексты по первоисточникам); `solvers/*.py` toc-agents → сервис-обёртки или WASM at P2; lens-engine механику — для toc-линз | реализация проверена; перенос меж-стековый (Python→TS) требует адаптации                    |
-| **Build (создать с нуля)**            | `dependsOn` в AGEMS + ацикличность; TocConstraintDetector (телеметрия→кандидат); TocThroughputLedger (глобальная T); CLR-валидатор в debate-runtime; TOC-панель                                                                                                                                                                                                                 | этого нет нигде в открытых реализациях (проверено поиском и кодом)                          |
-| **Не делать**                         | Отдельное TOC-приложение; OR-Tools на старте; замену debate-runtime «на TOC»; использование несуществующего snow-ghost/goldratt-toc                                                                                                                                                                                                                                             | задание запрещает приложение; E1 покрывает потребности P0/P1; 404-репозиторий не существует |
+| Действие | Что именно | Обоснование |
+|---|---|---|
+| **Reuse (переиспользовать как есть)** | Механику `scripts/toc_dbr_demo.ts` → `TocDbrService` (ядро E1 уже написано и протестировано); vote-API AgemsMeeting для EC-голосований; EventBus-паттерн registry-groups для toc-событий; Latency-счётчики RouterService как вход детектора; генераторы gen-wiki-* для CRT/FRT-статей | всё существует и проверено в кодовой базе; E1 выполнен |
+| **Adapt (адаптировать)** | Протоколы toc-agents (crt-protocol.md и др.) → русские промпты TocThinkingService (по книгам Голдратта, «It's Not Luck» 1994 и др.; у toc-agents открытая лицензия — проверить LICENSE при копировании формулировок дословно, надёжнее — писать свои тексты по первоисточникам); `solvers/*.py` toc-agents → сервис-обёртки или WASM at P2; lens-engine механику — для toc-линз | реализация проверена; перенос меж-стековый (Python→TS) требует адаптации |
+| **Build (создать с нуля)** | `dependsOn` в AGEMS + ацикличность; TocConstraintDetector (телеметрия→кандидат); TocThroughputLedger (глобальная T); CLR-валидатор в debate-runtime; TOC-панель | этого нет нигде в открытых реализациях (проверено поиском и кодом) |
+| **Не делать** | Отдельное TOC-приложение; OR-Tools на старте; замену debate-runtime «на TOC»; использование несуществующего snow-ghost/goldratt-toc | задание запрещает приложение; E1 покрывает потребности P0/P1; 404-репозиторий не существует |
 
 **Итоговая формула:** TOC встраивается в SuperAgents OS как (а) детерминированный планировщик вокруг ограничения (DBR — код, не LLM), (б) формальная грамматика дебатов (EC+CLR поверх AgemsMeeting), (в) контур самоулучшения (шаг 5 → POOGI). Это не новое приложение — это недостающая теория планирования для существующей мультиагентной ОС.
 
@@ -392,25 +367,25 @@ export const EVENT_REGISTRY_GROUP_10 = {
 
 ## Приложение A. Верификационное приложение (воспроизведение всех проверок)
 
-| Утверждение                                 | Проверка (2026-12-10)                                                                                                 | Результат                                                                                                                                                                                                                                                            | Уровень                                                               |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| snow-ghost/goldratt-toc существует          | `curl -s -o /dev/null -w "%{http_code}" https://github.com/snow-ghost/goldratt-toc`                                   | **404**                                                                                                                                                                                                                                                              | High: не существует                                                   |
-| ironyjk/toc-agents существует               | `curl … https://github.com/ironyjk/toc-agents`                                                                        | 200; `git clone --depth 30` успешно                                                                                                                                                                                                                                  | High                                                                  |
-| toc-agents: v2.0 + OR-Tools                 | `git log --format=…` → 5ac0223 «feat: v2.0 — OR-Tools solvers…» (2026-04-13)                                          | подтверждено                                                                                                                                                                                                                                                         | High                                                                  |
-| 11 скиллов TOC                              | `ls .claude/commands/toc/` → toc, crt, ec, frt, prt, tt, five-steps, dbr, ccpm, throughput, buy-in                    | подтверждено                                                                                                                                                                                                                                                         | High                                                                  |
-| 4 солвера на OR-Tools                       | grep `pywraplp                                                                                                        | cp_model`по`solvers/*.py`; `requirements.txt: ortools>=9.9, numpy>=1.24`; `solve_dbr_schedule`(CP-SAT, ×10-масштаб времени, авто-барабан),`solve_ccpm`(×0.5 оценок, no-multitasking, buffer=50%),`solve_product_mix`(GLOP),`simulate_buffers` (triangular/beta-PERT) | подтверждено                                                          | High         |
-| 10 юнит-тестов солверов                     | `grep -c "def test" solvers/test_solvers.py`                                                                          | 10                                                                                                                                                                                                                                                                   | High                                                                  |
-| Протоколы CLR и правила                     | `crt-protocol.md`; CLAUDE.md: «Every cause-effect arrow must pass the CLR test», «Never present assumptions as facts» | прочитано                                                                                                                                                                                                                                                            | High                                                                  |
-| CP-Agent: автор/даты/101/101                | WebFetch arxiv.org/abs/2508.07468                                                                                     | Szeider; v1 2025-08-10, v3 2026-02-03; 101/101 на доработанном CP-Bench; ReAct+IPython; «минимальное руководство лучше»                                                                                                                                              | High (по abs; оговорка про доработку бенчмарка зафиксирована)         |
-| Thinking Processes: 9 инструментов          | WebFetch en.wikipedia.org/wiki/Thinking_processes_(theory_of_constraints)                                             | список подтверждён (CRT, EC, CCC, FRT, NBR, PRL, PRT, TT, S&T); CLR/5 шагов на странице отсутствуют → взяты из toc-agents + книг Голдратта                                                                                                                           | High по списку; Medium по деталям CLR (первоисточник — книги, не веб) |
-| AGEMS-задачи без dependsOn                  | чтение `src/kernel/types/agems-task.ts` (полный интерфейс)                                                            | нет поля `dependsOn`                                                                                                                                                                                                                                                 | High                                                                  |
-| BudgetGuard — жёсткий блок                  | `budget/budget-guard-service.ts`: «Hard budget guard (MetaGPT invest-budget style)… can BLOCK»                        | подтверждено                                                                                                                                                                                                                                                         | High                                                                  |
-| AgemsMeeting vote API                       | `agems-meeting-service.ts`: `vote(decisionId, 'for'                                                                   | 'against'                                                                                                                                                                                                                                                            | 'abstain')`                                                           | подтверждено | High |
-| LensEngine стеки ≤5                         | `lens-engine/lens-engine-service.ts`: «Max stack size is 5»                                                           | подтверждено                                                                                                                                                                                                                                                         | High                                                                  |
-| Демо DBR работает                           | `npx tsx scripts/toc_dbr_demo.ts` → вывод выше; assertions OK                                                         | воспроизведено                                                                                                                                                                                                                                                       | High                                                                  |
-| CP-SAT решает CCPM-мультипроекты за секунды | NOT re-run (нет OR-Tools в этой среде; код прочитан)                                                                  | не воспроизведено                                                                                                                                                                                                                                                    | **Medium** — по чтению кода, не запуском                              |
-| «Оркестратор — сам узкое место»             | openreview 50EyW9Vb6u (найдено поиском)                                                                               | аннотация релевантна; полный текст не читался                                                                                                                                                                                                                        | Low/Medium — тезис использован как риск-гипотеза                      |
-| Stanford CS 224G «TOC for AI»               | andybromberg.com (поиск)                                                                                              | существование страницы; содержание не читалось                                                                                                                                                                                                                       | Low — не используется как доказательство                              |
+| Утверждение | Проверка (2026-12-10) | Результат | Уровень |
+|---|---|---|---|
+| snow-ghost/goldratt-toc существует | `curl -s -o /dev/null -w "%{http_code}" https://github.com/snow-ghost/goldratt-toc` | **404** | High: не существует |
+| ironyjk/toc-agents существует | `curl … https://github.com/ironyjk/toc-agents` | 200; `git clone --depth 30` успешно | High |
+| toc-agents: v2.0 + OR-Tools | `git log --format=…` → 5ac0223 «feat: v2.0 — OR-Tools solvers…» (2026-04-13) | подтверждено | High |
+| 11 скиллов TOC | `ls .claude/commands/toc/` → toc, crt, ec, frt, prt, tt, five-steps, dbr, ccpm, throughput, buy-in | подтверждено | High |
+| 4 солвера на OR-Tools | grep `pywraplp|cp_model` по `solvers/*.py`; `requirements.txt: ortools>=9.9, numpy>=1.24`; `solve_dbr_schedule` (CP-SAT, ×10-масштаб времени, авто-барабан), `solve_ccpm` (×0.5 оценок, no-multitasking, buffer=50%), `solve_product_mix` (GLOP), `simulate_buffers` (triangular/beta-PERT) | подтверждено | High |
+| 10 юнит-тестов солверов | `grep -c "def test" solvers/test_solvers.py` | 10 | High |
+| Протоколы CLR и правила | `crt-protocol.md`; CLAUDE.md: «Every cause-effect arrow must pass the CLR test», «Never present assumptions as facts» | прочитано | High |
+| CP-Agent: автор/даты/101/101 | WebFetch arxiv.org/abs/2508.07468 | Szeider; v1 2025-08-10, v3 2026-02-03; 101/101 на доработанном CP-Bench; ReAct+IPython; «минимальное руководство лучше» | High (по abs; оговорка про доработку бенчмарка зафиксирована) |
+| Thinking Processes: 9 инструментов | WebFetch en.wikipedia.org/wiki/Thinking_processes_(theory_of_constraints) | список подтверждён (CRT, EC, CCC, FRT, NBR, PRL, PRT, TT, S&T); CLR/5 шагов на странице отсутствуют → взяты из toc-agents + книг Голдратта | High по списку; Medium по деталям CLR (первоисточник — книги, не веб) |
+| AGEMS-задачи без dependsOn | чтение `src/kernel/types/agems-task.ts` (полный интерфейс) | нет поля `dependsOn` | High |
+| BudgetGuard — жёсткий блок | `budget/budget-guard-service.ts`: «Hard budget guard (MetaGPT invest-budget style)… can BLOCK» | подтверждено | High |
+| AgemsMeeting vote API | `agems-meeting-service.ts`: `vote(decisionId, 'for'|'against'|'abstain')` | подтверждено | High |
+| LensEngine стеки ≤5 | `lens-engine/lens-engine-service.ts`: «Max stack size is 5» | подтверждено | High |
+| Демо DBR работает | `npx tsx scripts/toc_dbr_demo.ts` → вывод выше; assertions OK | воспроизведено | High |
+| CP-SAT решает CCPM-мультипроекты за секунды | NOT re-run (нет OR-Tools в этой среде; код прочитан) | не воспроизведено | **Medium** — по чтению кода, не запуском |
+| «Оркестратор — сам узкое место» | openreview 50EyW9Vb6u (найдено поиском) | аннотация релевантна; полный текст не читался | Low/Medium — тезис использован как риск-гипотеза |
+| Stanford CS 224G «TOC for AI» | andybromberg.com (поиск) | существование страницы; содержание не читалось | Low — не используется как доказательство |
 
 ## Приложение B. Ссылки
 
@@ -429,4 +404,4 @@ export const EVENT_REGISTRY_GROUP_10 = {
 - **Предположения (Medium/Low):** производительность CP-SAT в наших масштабах (не запускалась); тезис «оркестратор-бутылочное горлышко» (аннотация, полный текст не читался); скорость LLM-дебатов.
 - **Предложения (не существует в коде):** разделы 4, 5, 7 (дорожная карта), 8.2–8.4 (интерфейсы-черновики), 9 (риски), 10. Все новые имена сервисов/событий — проектные.
 
-_Отчёт пригоден для реализации через OpenCode Desktop: раздел 7 — порядок работ для coding-агента; раздел 8 — TypeScript-заготовки; эксперимент E1 — эталон приёмки P0._
+*Отчёт пригоден для реализации через OpenCode Desktop: раздел 7 — порядок работ для coding-агента; раздел 8 — TypeScript-заготовки; эксперимент E1 — эталон приёмки P0.*

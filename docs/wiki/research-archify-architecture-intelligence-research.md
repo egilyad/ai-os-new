@@ -2,7 +2,7 @@
 
 # Deep Technical Research: Archify — Architecture Intelligence Layer для SuperAgents OS
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, developer-tools
 
 Источники: `docs/research/sources/Archify_Architecture_Intelligence_Research.md`
 
@@ -493,5 +493,12 @@ export interface TArchTool {
 - **Осторожность с однофамильцами:** «Archify» на Product Hunt — браузерное расширение (команда Archify ведёт журнал disambiguation `journal/geo-2026-11/`); исследование основано исключительно на клоне `tt-a1i/archify`.
 
 **Разделение фактов/предположений/предложений (по требованию ТЗ):** `[ФАКТ]` — всё с `файл:строка` обеих систем (включая личные проверки: SKILL-workflow, схемы, COMMAND_USAGE, детерминизм, размеры, offline); `[ПРЕДПОЛОЖЕНИЕ]` — оценки производительности на E-350 (экстраполяция бенчмарков), переносимость viewer-iframe; `[ПРЕДЛОЖЕНИЕ]` — все компоненты §10, сценарии §7–9, варианты §13, план §16; `[UNVERIFIED]` — браузерный бандлинг layout-ядра Archify, postMessage-API (отсутствует — подтверждено grep'ом, но iframe-интеграция вне `?embed/#focus/#route/Archify-JS` не тестировалась).
+
+---
+
+## Связанные материалы
+
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

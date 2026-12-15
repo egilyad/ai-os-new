@@ -2,7 +2,7 @@
 
 # Self-Evolving Multi-Agent Ecosystems и Recursive Intelligence: исследование для SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md`
 
@@ -333,5 +333,12 @@ export interface IHumanApproval { requestEvolution(payload: { kind: string; risk
 **Дополнительно (найдены поиском, как ориентиры):** `github.com/MaximeRobeyns/self_improving_coding_agent` (SICA), `github.com/microsoft/stop` (STOP), `github.com/jennyzzt/dgm` (Darwin Gödel Machine), `github.com/google-research/reasoning-bank`, `github.com/MemTensor/skills-vote`, amazon-science Ratchet/Double-Ratchet, `github.com/minedojo/voyager`, `github.com/gepa-ai/gepa`, `github.com/microsoft/graphrag`, `github.com/hkuds/lightrag`, `github.com/XMUDeepLIT/Awesome-Self-Evolving-Agents`, `github.com/IBM/awesome-agentic-workflow-optimization`, arXiv 2410.10762 (AFlow).
 
 **Разделение фактов и заявлений:** все `файл:строка` — [ФАКТ] (код прочитан); [ЗАЯВЛЕНИЕ] — бенчмарк-числа README (a-evolve, EvoAgentX, AutoResearchClaw «+18.3%»), self-bootstrap GenericAgent, «MCTS» в README-таблице EvoAgentX, «parametric memory» MemOS; [ПРЕДЛОЖЕНИЕ] — вся архитектура §6, план §8, анти-риски §9. Слабое место серии: GitHub API был в rate-limit (HTTP 403) — звёзд/даты обновления не собраны, верификация существования — через git ls-remote (10/10 HEAD получены).
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

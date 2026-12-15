@@ -91,25 +91,25 @@ flowchart TB
 
 ## 4. Разбор основных компонентов
 
-| Компонент                     | Где (file:line)                                                           | Назначение                                                          | Технологии/зависимости                       | Ограничения                                                      |
-| ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
-| Bootstrap сервера             | server.ts:848 (web), :1504 (worker), :1714                                | Fastify-приложение + 60+ фоновых сервисов, graceful drain           | Fastify, Node                                | god-file 1723 строк; монолитный стартап                          |
-| Реестр роутов                 | routes/index.ts:1-132 (132) + index.ee.ts (10)                            | Все REST/proxy/gateway-маршруты                                     | Fastify-плагины                              | —                                                                |
-| LLM Proxy                     | routes/proxy/* (26 провайдеров)                                           | Пасsthru/трансляция провайдеров, virtual keys, metering, guardrails | AI SDK адаптеры, undici                      | по адаптеру на провайдера                                        |
-| Примитив исполнения           | agents/agent-run-stream.ts:90, MAX_AGENT_STEPS=500 (:34)                  | streamText + recovery (пустой ответ ×3, context-overflow retry)     | Vercel AI SDK                                | цикл in-memory, без шаг-чекпоинтов                               |
-| A2A-исполнитель               | agents/a2a-executor.ts:264, MAX_DELEGATION_DEPTH=5 (:95)                  | headless-прогон для chatops/schedule/email/делегирования            | AI SDK, MCP-клиент                           | межагентный контекст = строка message                            |
-| Делегирование                 | archestra-mcp-server/delegation.ts:213 + clients/chat-tool-builder.ts:515 | пиры как `agent__slug`-инструменты, self-fork тиры fast/smart       | MCP-style wrapping                           | глубина 5, нет DAG                                               |
-| A2A inbound                   | routes/a2a/v1.ts:221, v2.ts                                               | agent cards, задачи, streaming, файлы                               | собственная реализация протокола             | серверная сторона не на @a2a-js/sdk                              |
-| A2A outbound                  | services/a2a-outbound-client.ts:43                                        | делегирование внешним A2A-агентам                                   | @a2a-js/sdk 1.1.0                            | 5 мин таймаут, 5 МБ кап, через границу — только message (:40-42) |
-| Reconciler                    | services/agent-runtime/reconciler.ts:24-108                               | переподбор durable-прогонов после деплоев                           | Postgres + K8s watch                         | poll-based                                                       |
-| Pod-раны                      | services/agent-runtime/pod-run.ts:596,974                                 | запуск/steer/failover в Sandbox-подах                               | @kubernetes/client-node, Sandbox API v1beta1 | нужен кластер                                                    |
-| Встроенный Sandbox-контроллер | k8s/agent-runtime/builtin-sandbox-controller.ts:15-38                     | 4 вида Sandbox-объектов → Podы/PVC/Service                          | K8s custom objects                           | каждый реплика рендерит                                          |
-| MCP runtime                   | k8s/mcp-server-runtime/manager.ts:240                                     | Deployment на MCP-сервер, hibernate/wake, egress-политика           | K8s Apps API                                 | hibernation = EE                                                 |
-| Очередь задач                 | task-queue/task-queue.ts:12 (lanes, maxAttempts 5)                        | фоновые задачи (KB, расписания, rollup)                             | Drizzle `tasks`                              | poll-based                                                       |
-| Skills                        | database/schemas/skill.ts:33-90; skills/*                                 | SKILL.md-хранилище, digest-устаревание, маркетплейс                 | Postgres, GitHub                             | —                                                                |
-| ChatOps                       | agents/chatops/chatops-manager.ts:172                                     | Slack/Teams/Telegram/Jira двунаправленно                            | provider SDK                                 | паритет по skill'у                                               |
-| Auth                          | auth/better-auth.ts:177                                                   | сессии, API keys, OAuth-провайдер, SSO                              | better-auth                                  | —                                                                |
-| Enterprise-тир                | enterprise-tier.ts:7,57-71                                                | free <30, EE-гейты в рантайме                                       | env + счётчик юзеров                         | —                                                                |
+| Компонент | Где (file:line) | Назначение | Технологии/зависимости | Ограничения |
+|---|---|---|---|---|
+| Bootstrap сервера | server.ts:848 (web), :1504 (worker), :1714 | Fastify-приложение + 60+ фоновых сервисов, graceful drain | Fastify, Node | god-file 1723 строк; монолитный стартап |
+| Реестр роутов | routes/index.ts:1-132 (132) + index.ee.ts (10) | Все REST/proxy/gateway-маршруты | Fastify-плагины | — |
+| LLM Proxy | routes/proxy/* (26 провайдеров) | Пасsthru/трансляция провайдеров, virtual keys, metering, guardrails | AI SDK адаптеры, undici | по адаптеру на провайдера |
+| Примитив исполнения | agents/agent-run-stream.ts:90, MAX_AGENT_STEPS=500 (:34) | streamText + recovery (пустой ответ ×3, context-overflow retry) | Vercel AI SDK | цикл in-memory, без шаг-чекпоинтов |
+| A2A-исполнитель | agents/a2a-executor.ts:264, MAX_DELEGATION_DEPTH=5 (:95) | headless-прогон для chatops/schedule/email/делегирования | AI SDK, MCP-клиент | межагентный контекст = строка message |
+| Делегирование | archestra-mcp-server/delegation.ts:213 + clients/chat-tool-builder.ts:515 | пиры как `agent__slug`-инструменты, self-fork тиры fast/smart | MCP-style wrapping | глубина 5, нет DAG |
+| A2A inbound | routes/a2a/v1.ts:221, v2.ts | agent cards, задачи, streaming, файлы | собственная реализация протокола | серверная сторона не на @a2a-js/sdk |
+| A2A outbound | services/a2a-outbound-client.ts:43 | делегирование внешним A2A-агентам | @a2a-js/sdk 1.1.0 | 5 мин таймаут, 5 МБ кап, через границу — только message (:40-42) |
+| Reconciler | services/agent-runtime/reconciler.ts:24-108 | переподбор durable-прогонов после деплоев | Postgres + K8s watch | poll-based |
+| Pod-раны | services/agent-runtime/pod-run.ts:596,974 | запуск/steer/failover в Sandbox-подах | @kubernetes/client-node, Sandbox API v1beta1 | нужен кластер |
+| Встроенный Sandbox-контроллер | k8s/agent-runtime/builtin-sandbox-controller.ts:15-38 | 4 вида Sandbox-объектов → Podы/PVC/Service | K8s custom objects | каждый реплика рендерит |
+| MCP runtime | k8s/mcp-server-runtime/manager.ts:240 | Deployment на MCP-сервер, hibernate/wake, egress-политика | K8s Apps API | hibernation = EE |
+| Очередь задач | task-queue/task-queue.ts:12 (lanes, maxAttempts 5) | фоновые задачи (KB, расписания, rollup) | Drizzle `tasks` | poll-based |
+| Skills | database/schemas/skill.ts:33-90; skills/* | SKILL.md-хранилище, digest-устаревание, маркетплейс | Postgres, GitHub | — |
+| ChatOps | agents/chatops/chatops-manager.ts:172 | Slack/Teams/Telegram/Jira двунаправленно | provider SDK | паритет по skill'у |
+| Auth | auth/better-auth.ts:177 | сессии, API keys, OAuth-провайдер, SSO | better-auth | — |
+| Enterprise-тир | enterprise-tier.ts:7,57-71 | free <30, EE-гейты в рантайме | env + счётчик юзеров | — |
 
 **Центральное vs вспомогательное**: центральное — LLM-proxy, MCP-gateway, `executeA2AMessage`, Drizzle-слой, guardrails; вспомогательное — ai-labs (бенчмарк-плейграунд, нет ссылок из production-кода), mcp-catalog (данные витрины сайта, 876 манифестов, через proxy-роут routes/archestra-catalog-proxy.ts), migration-kit, dev-vm `[ФАКТ]`.
 
@@ -140,7 +140,6 @@ flowchart TB
 **Аутентификация (4 стратегии, routes/mcp-gateway/utils.ts:2427)**: внешний IdP JWT по per-agent JWKS → платформенные токены/сервисные аккаунты → workload-OIDC федеративные → OAuth scope `mcp`. **On-Behalf-Of**: Entra OBO со стратегией «identity агента → override-client сервера → exchange-client IdP» (services/identity-providers/enterprise-managed/exchange-strategies/entra-obo-strategy.ts:36), плюс RFC 8693 и Okta. Rate-limiting с admission-пулами (services/mcp-gateway-rate-limit.ts:171).
 
 **Реестр — три сущности** `[ФАКТ]`:
-
 - `internal_mcp_catalog` — **определение сервера** (shared): serverType local|remote|builtin|app|desktop_mcp, localConfig (command/args/image/transport), userConfig, oauthConfig, awsIamConfig, scope personal|team|org, environmentId, замороженный `deploymentName` (переименование не осиротит Deployment), `clonedFrom`-линейность, approval-гейт образа;
 - `mcp_server` — **инсталляция** (per-caller): секреты, environmentValues, статусы установки, oauth-refresh-телеметрия, hibernationMode;
 - `tools` — **снапшот инструмента** (уникальность `(catalogId,name)`): namespaced `prefix__rawName`, кэшированная input-schema, `delegateToAgentId` (агент-как-инструмент).
@@ -148,7 +147,6 @@ flowchart TB
 **Синхронизация**: инструменты **не фетчатся лениво** — они синхронизированы в Postgres (`reloadToolsForServer`, services/mcp-reinstall.ts:613) и пересинхронизируются по `notifications/tools/list_changed` с 1-секундным coalescing-окном (services/mcp-tools-list-changed.ts); live-сервер касается только `tools/call`.
 
 **Динамическое подключение — центральная находка** `[ФАКТ]`:
-
 - `tool_exposure_mode: search_and_run_only` (schemas/agent.ts:193) — `tools/list` показывает **только `search_tools` + `run_tool`** (+ meta/ask_user/approval/UI-инструменты с выделенными UI-контрактами; фильтр routes/mcp-gateway/utils.ts:2900-2947);
 - `search_tools` (archestra-mcp-server/search-tools.ts:244): keyword/regex-ранжирование по именам/описаниям/аргументам, **макс. 20 результатов**, пагинация, подсказки по непарным терминам; оценка токен-стоимости каждого инструмента (services/mcp-tool-token-estimate.ts);
 - **компактные сигнатуры** вместо полной JSON-Schema: `name<!|?>:type` в одну строку, enum ≤20 значений, вложенные объекты ≤2 уровней, `…`-эллипсис (:145-170); полная схема — только в ошибках валидации `run_tool`;
@@ -158,14 +156,14 @@ flowchart TB
 
 **Ответы на вопросы Части 3**: (1) **да**, большая библиотека инструментов/MCP-серверов/навыков живёт отдельно от агентов (tools висят на catalog-items, не на агентах) и подключается динамически per-call `[ФАКТ]`; (2) **да**, архитектура переносима: в OpenCode Desktop — напрямую (OpenCode = MCP-клиент: подключите MCP-шлюз Archestra как один MCP-сервер и получите весь каталог через 2 мета-инструмента; либо портируйте паттерн search/run в собственный tool-слой), в SuperAgents OS — паттерном (Registry-сервис поверх Dexie); (3) сравнение режимов:
 
-| Ось              | Статическое (config-time)                                | Динамическое (runtime)                                   |
-| ---------------- | -------------------------------------------------------- | -------------------------------------------------------- |
-| Инструменты      | `agent_tools` + pinned `mcpServerId`; Manual-режим шлюза | `access_all_tools` + search_tools/run_tool; Auto-режим   |
-| Дискавери        | полный tools/list                                        | 2 мета-инструмента, keyword+LLM-словарь                  |
-| Denylist         | неприменим                                               | `agent_excluded_tools`                                   |
-| Креды            | `static` pinned install                                  | `dynamic` (resolve-at-call) / `enterprise_managed` (OBO) |
-| Навыки           | `agent_skills`                                           | `access_all_skills` + list_skills/load_skill             |
-| Per-conversation | —                                                        | `conversation_enabled_tools`                             |
+| Ось | Статическое (config-time) | Динамическое (runtime) |
+|---|---|---|
+| Инструменты | `agent_tools` + pinned `mcpServerId`; Manual-режим шлюза | `access_all_tools` + search_tools/run_tool; Auto-режим |
+| Дискавери | полный tools/list | 2 мета-инструмента, keyword+LLM-словарь |
+| Denylist | неприменим | `agent_excluded_tools` |
+| Креды | `static` pinned install | `dynamic` (resolve-at-call) / `enterprise_managed` (OBO) |
+| Навыки | `agent_skills` | `access_all_skills` + list_skills/load_skill |
+| Per-conversation | — | `conversation_enabled_tools` |
 
 **Навыки** `[ФАКТ]`: формат — **SKILL.md по спецификации agentskills.io** (skills/parser.ts); хранение Postgres + опциональный Git-синк; **content-addressed публикация**: канонический frontmatterBlob + sha256-digest, устаревание enforce'ится DB-триггером (миграция 0407, schemas/skill.ts:54-90); append-only `skill_versions`; активация — XML-блок `<skill_content>` + инструмент `load_skill` (mount в песочницу по касанию); skills-расширение MCP `io.modelcontextprotocol/skills` с `skill://` URI и digest'ами (SEP-2640, routes/mcp-gateway/skills.ts:27-48); маркетплейс = встроенный git-http-сервер + share-ссылки (sha256-токен); навыки внешних MCP-серверов — только discovery-метаданные (байты остаются на источнике, caps 5000 навыков/64KB frontmatter); `agentName`-колонка позволяет активации **делегировать другому агенту** вместо загрузки в контекст (schemas/skill.ts:122).
 
@@ -217,22 +215,22 @@ flowchart TB
 
 ⚠️ `[НЕ ВЕРИФ.КОНКУР]` — конкурентные строки основаны на общих знаниях о фреймворках на дату отчёта, без свежей проверки их кода в этой сессии; строка Archestra — на проверенном коде. Не выдумываю бенчмарки — их нет.
 
-| Критерий                     | **Archestra** `[ФАКТ]`                                             | Mastra                           | Agno                 | CrewAI          | LangGraph                        | MS Agent Framework     | OpenAI Agents SDK | Pydantic AI              | AgentTeams     |
-| ---------------------------- | ------------------------------------------------------------------ | -------------------------------- | -------------------- | --------------- | -------------------------------- | ---------------------- | ----------------- | ------------------------ | -------------- |
-| 1. Agent Runtime             | полный: 7 триггеров, durable-прогоны, поды                         | workflow-рантайм в TS-приложении | лёгкий runtime-класс | процессный      | граф-исполнение                  | инфраструктурный       | тонкий client-SDK | typed-агент-класс        | командный слой |
-| 2. Multi-Agent Orchestration | LLM-делегирование (depth 5), self-fork, балансировщик; **нет DAG** | workflow-графы                   | команды/координация  | crew-роли       | **графы состояний — сильнейший** | workflows/агенты       | handoffs          | делегирование ограничено | тимы/роли      |
-| 3. Dynamic Tool Discovery    | **search_tools/run_tool + LLM-словарь — сильнейший**               | нет (реестр статичен)            | нет                  | нет             | нет                              | нет                    | нет               | нет                      | нет            |
-| 4. MCP Infrastructure        | **шлюз+реестр+K8s-runtime+OBO — сильнейший**                       | клиент                           | клиент               | клиент          | клиент                           | клиент+шлюз-компоненты | клиент            | клиент                   | клиент         |
-| 5. Skills Management         | SKILL.md+digest+marketplace+git-синк                               | нет                              | нет                  | нет             | нет                              | нет                    | нет               | нет                      | частично       |
-| 6. Memory                    | нет (история+компакции)                                            | векторная память/working         | встроенная memory    | короткая/долгая | checkpoint-store                 | нет своей              | нет своей         | нет своей                | частично       |
-| 7. Knowledge/RAG             | полный пайплайн (18 коннекторов, hybrid RRF, rerank)               | встроенный RAG                   | KB-компонент         | KB-инструменты  | внешние                          | внешние                | file-search       | внешние                  | частично       |
-| 8. Permissions/Governance    | **RBAC+ACL+OpenAPPA+audit — сильнейший**                           | нет                              | нет                  | нет             | нет                              | частично (Entra)       | нет               | нет                      | нет            |
-| 9. Observability             | OTel+Prometheus+waterfall+interactions                             | базовая                          | базовая              | базовая         | LangSmith                        | OTel                   | трейсы OpenAI     | Logfire                  | базовая        |
-| 10. Durable Execution        | task-level (runs+reconciler+продолжение хода)                      | workflows durable                | нет                  | нет             | **checkpoints — сильнейший**     | Durable-Objects        | нет               | нет                      | нет            |
-| 11. Human-in-the-loop        | ask_user+approval-TTL+review-pause                                 | interrupt-паттерн                | нет                  | human_input     | interrupts — сильные             | нет                    | нет               | нет                      | частично       |
-| 12. Extensibility            | сервер self-hosted; SDK нет; плагины = GitHub-репо навыков         | **кодовая — сильнейшая**         | кодовая              | кодовая         | кодовая                          | кодовая                | кодовая           | кодовая                  | кодовая        |
-| 13. Self-hosting             | **полный** (docker/helm/dev-lite), но Postgres-обязателен          | в вашем приложении               | в приложении         | SaaS+lib        | в приложении                     | Azure-центрично        | SaaS-центрично    | в приложении             | SaaS           |
-| 14. Integration Complexity   | высокая (сервер, БД, при желании K8s)                              | средняя                          | низкая               | низкая-средняя  | средняя-высокая                  | средняя                | низкая            | низкая                   | средняя        |
+| Критерий | **Archestra** `[ФАКТ]` | Mastra | Agno | CrewAI | LangGraph | MS Agent Framework | OpenAI Agents SDK | Pydantic AI | AgentTeams |
+|---|---|---|---|---|---|---|---|---|---|
+| 1. Agent Runtime | полный: 7 триггеров, durable-прогоны, поды | workflow-рантайм в TS-приложении | лёгкий runtime-класс | процессный | граф-исполнение | инфраструктурный | тонкий client-SDK | typed-агент-класс | командный слой |
+| 2. Multi-Agent Orchestration | LLM-делегирование (depth 5), self-fork, балансировщик; **нет DAG** | workflow-графы | команды/координация | crew-роли | **графы состояний — сильнейший** | workflows/агенты | handoffs | делегирование ограничено | тимы/роли |
+| 3. Dynamic Tool Discovery | **search_tools/run_tool + LLM-словарь — сильнейший** | нет (реестр статичен) | нет | нет | нет | нет | нет | нет | нет |
+| 4. MCP Infrastructure | **шлюз+реестр+K8s-runtime+OBO — сильнейший** | клиент | клиент | клиент | клиент | клиент+шлюз-компоненты | клиент | клиент | клиент |
+| 5. Skills Management | SKILL.md+digest+marketplace+git-синк | нет | нет | нет | нет | нет | нет | нет | частично |
+| 6. Memory | нет (история+компакции) | векторная память/working | встроенная memory | короткая/долгая | checkpoint-store | нет своей | нет своей | нет своей | частично |
+| 7. Knowledge/RAG | полный пайплайн (18 коннекторов, hybrid RRF, rerank) | встроенный RAG | KB-компонент | KB-инструменты | внешние | внешние | file-search | внешние | частично |
+| 8. Permissions/Governance | **RBAC+ACL+OpenAPPA+audit — сильнейший** | нет | нет | нет | нет | частично (Entra) | нет | нет | нет |
+| 9. Observability | OTel+Prometheus+waterfall+interactions | базовая | базовая | базовая | LangSmith | OTel | трейсы OpenAI | Logfire | базовая |
+| 10. Durable Execution | task-level (runs+reconciler+продолжение хода) | workflows durable | нет | нет | **checkpoints — сильнейший** | Durable-Objects | нет | нет | нет |
+| 11. Human-in-the-loop | ask_user+approval-TTL+review-pause | interrupt-паттерн | нет | human_input | interrupts — сильные | нет | нет | нет | частично |
+| 12. Extensibility | сервер self-hosted; SDK нет; плагины = GitHub-репо навыков | **кодовая — сильнейшая** | кодовая | кодовая | кодовая | кодовая | кодовая | кодовая | кодовая |
+| 13. Self-hosting | **полный** (docker/helm/dev-lite), но Postgres-обязателен | в вашем приложении | в приложении | SaaS+lib | в приложении | Azure-центрично | SaaS-центрично | в приложении | SaaS |
+| 14. Integration Complexity | высокая (сервер, БД, при желании K8s) | средняя | низкая | низкая-средняя | средняя-высокая | средняя | низкая | низкая | средняя |
 
 **Archestra лучше**: MCP-инфраструктура и dynamic tool discovery (уникально), governance/audit, skills-менеджмент, self-hosted полнота, observability домена LLM/MCP-вызовов. **Хуже**: нет DAG/workflow-языка (LangGraph, Mastra), нет пер-агентной памяти (Mastra/Agno/CrewAI), нет SDK для встраивания (это продукт, не библиотека — инверсия всех остальных), интеграционная сложность сервера. **Иначе**: делегирование как инструменты вместо ролей/графов — дешёвый и правдоподобный дизайн, но без гарантий структуры; durability — на уровне задачи, а не шага (LangGraph checkpoint'ит шаги).
 

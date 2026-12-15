@@ -1,5 +1,4 @@
 # «AI Second Brain» Мэтта Вулфа: архитектура и переносимые идеи для SuperAgents OS
-
 ## Независимое техническое расследование
 
 > **Дата:** 11 декабря 2026 г.
@@ -16,26 +15,24 @@
 
 Gist [llm-wiki.md](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — «idea file», предназначенный для копирования своему LLM-агенту (Codex, Claude Code, OpenCode/Pi), который реализует конкретику под нужды владельца. Ключевое противопоставление RAG:
 
-> «Instead of just retrieving from raw documents at query time, the LLM **incrementally builds and maintains a persistent wiki** — a structured, interlinked collection of markdown files that sits between you and the raw sources… The knowledge is compiled once and then _kept current_, not re-derived on every query» [V].
+> «Instead of just retrieving from raw documents at query time, the LLM **incrementally builds and maintains a persistent wiki** — a structured, interlinked collection of markdown files that sits between you and the raw sources… The knowledge is compiled once and then *kept current*, not re-derived on every query» [V].
 
 > «Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase» [V].
 
 **Три слоя архитектуры (из gist) [V]:**
 
-| Слой            | Владелец    | Роль                                                                                                                                 |
-| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **Raw sources** | человек     | курируемые исходники; **иммутабельны** — «LLM reads from them but never modifies them. This is your source of truth»                 |
-| **The wiki**    | LLM         | директория markdown-файлов: summaries, entity-pages, concept-pages, comparisons, overview, synthesis; «LLM owns this layer entirely» |
-| **The schema**  | человек+LLM | документ-контракт (CLAUDE.md / AGENTS.md): структура, конвенции, workflow при ingest/query/поддержке; «co-evolve over time»          |
+| Слой | Владелец | Роль |
+|---|---|---|
+| **Raw sources** | человек | курируемые исходники; **иммутабельны** — «LLM reads from them but never modifies them. This is your source of truth» |
+| **The wiki** | LLM | директория markdown-файлов: summaries, entity-pages, concept-pages, comparisons, overview, synthesis; «LLM owns this layer entirely» |
+| **The schema** | человек+LLM | документ-контракт (CLAUDE.md / AGENTS.md): структура, конвенции, workflow при ingest/query/поддержке; «co-evolve over time» |
 
 **Три операции [V]:**
-
 - **Ingest:** drop источника → LLM читает, обсуждает выводы, пишет summary-страницу, обновляет index, обновляет 10–15 затронутых entity/concept-страниц, дописывает запись в log. «A single source might touch 10-15 wiki pages».
 - **Query:** вопрос по wiki; LLM читает index → находит страницы → синтез с цитатами. Форматы ответа: markdown, сравнительная таблица, слайды (Marp), chart (matplotlib), canvas. **«Good answers can be filed back into the wiki as new pages»** — ответы-находки возвращаются в базу и тоже компаундируются.
 - **Lint:** периодический health-check: противоречия между страницами, устаревшие утверждения (superseded), orphan-страницы без входящих ссылок, важные концепции без своей страницы, пропущенные cross-ссылки; LLM предлагает новые вопросы и источники.
 
 **Индексация и логирование [V]:**
-
 - `index.md` — контентный каталог: каждая страница с ссылкой, одной строкой описания и метаданными; по категориям (entities, concepts, sources). Обновляется при каждом ingest; LLM при query читает index первым. «Works surprisingly well at moderate scale (~100 sources, ~hundreds of pages) and avoids the need for embedding-based RAG infrastructure» — векторная инфраструктура не нужна на этом масштабе.
 - `log.md` — хронологический append-only журнал ingests/queries/lint. Префикс `## [дата] тип | название` делает его парсимым unix-средствами: `grep "^## \[" log.md | tail -5`.
 
@@ -52,7 +49,6 @@ Gist [llm-wiki.md](https://gist.github.com/karpathy/442a6bf555914893e9891c11519d
 ### 2.1. Папки Obsidian: RAW, Wiki, index, logs, инструкции агента
 
 Двухконтурная структура vault [V — по схеме Karpathy, инстанцированной в видео через Obsidian]:
-
 - **RAW/** — иммутабельные исходники из Web Clipper: статьи и YouTube-транскрипты как raw Markdown [I]; assets — локально.
 - **Wiki/** — LLM-генерируемые статьи (entity/concept/synthesis), **index.md**, **log.md**, **AGENTS.md** (у Codex — эквивалент CLAUDE.md) — инструкции: структура wiki, конвенции, операции ingest/query/lint [V].
 
@@ -78,7 +74,6 @@ Vault как git-репозиторий — «version history, branching, and co
 OpenClaw — open-source ассистент на собственном железе (self-hosted, Node.js runtime, TypeScript, MIT, OpenClaw Foundation 501(c)(3)); Gateway — локальный control plane для sessions/tools/events/channels; нативные приложения на macOS/iOS/Android/Windows/Linux; 20+ каналов сообщений (Discord, iMessage, Slack, Telegram, WhatsApp…); модели и agent-harnesses (Claude, Codex, локальные) — сменные плагины; инструменты на хосте, sandboxing — по конфигурации [V]. В видео — размещение OpenClaw на VPS Hostinger (спонсорская интеграция) с запуском агентов поверх vault [I].
 
 **Memory-wiki плагин OpenClaw** (введён 2026.4.7) — ключевой мост между OpenClaw и паттерном Karpathy [V — docs]:
-
 - 5 инструментов: `wiki_status` (vault mode/health), `wiki_search` (поиск claims, режимы person-lookup/question-routing/source-evidence/raw-claim), `wiki_get` (страница по id/пути), `wiki_apply` («narrow synthesis or metadata updates… not for freeform page rewrites» — узкие мутации, не переписывание страниц), `wiki_lint` (структурные проверки: provenance-пробелы, противоречия, открытые вопросы).
 - Vault по умолчанию `~/.openclaw/wiki/main` с подпапками `entities/`, `concepts/`, `syntheses/`, `sources/`, `reports/`, `_attachments/`, `_views/`; claims с provenance (source, timestamp, confidence, freshness); **контрастирует с MEMORY.md** («raw text notes»): «a knowledge base rather than a notebook».
 - `vault.renderMode: "obsidian"` → Obsidian-совместимый Markdown, граф-вид; режимы `vaultMode`: isolated / bridge (bridge импортирует активные memory-артефакты: `openclaw wiki bridge import`).
@@ -165,26 +160,26 @@ flowchart LR
 
 ## 4. Сравнение механизмов: Wolfe-система vs SuperAgents OS
 
-| Механизм Wolfe-системы [I/V]                                           | Аналог в SuperAgents OS                                                                                  | Вердикт                                                                                 |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| RAW/ — иммутабельный слой источников («source of truth», LLM не пишет) | Wiki-Brain хранит статьи + debate-synthesis в Dexie; источники и выводы смешаны в одной базе per-project | **частично**: нет явного иммутабельного слоя источников — заимствовать паттерн          |
-| Wiki/ — LLM-генерируемые статьи с entity/concept-страницами            | Wiki-Brain (генерация статей) + Topic Graph                                                              | **есть эквивалент**                                                                     |
-| index.md — контентный каталог, читается агентом первым                 | Orama BM25+embeddings (гибридный retrieval)                                                              | **эквивалент по назначению, сильнее по механике** (у Wolfe — только при сотнях страниц) |
-| log.md — append-only журнал с парсимыми префиксами                     | EventBus-события; но нет единого человеческого журнала знаний                                            | **частично**: EventBus есть, знания-лога нет                                            |
-| AGENTS.md — человеко-машинный контракт «как вести wiki»                | Нет прямого аналога; навыки ОС фиксируют behavior, но не как «контракт ведения базы знаний»              | **отсутствует** — заимствовать                                                          |
-| Кросс-линкинг [[wikilinks]] + graph view                               | Project Graph / Topic Graph (визуализация)                                                               | **есть эквивалент**                                                                     |
-| Ingest по одному с обсуждением (human-in-the-loop)                     | Assistant (panel.act) с действиями; Research Cockpit                                                     | **есть эквивалент**                                                                     |
-| Query с возвратом ответов в wiki                                       | Дебаты + синтез сохраняются в Wiki-Brain                                                                 | **есть эквивалент**                                                                     |
-| Lint: противоречия/orphans/stale/пропуски                              | Нет — генераторы пишут в память, ревизийной чистки нет                                                   | **отсутствует** — главный пробел                                                        |
-| Journal / CRM как структуры поверх wiki                                | Нет (личностные домены вне сферы ОС)                                                                     | **не нужно** для ОС-формата                                                             |
-| Git-версионирование vault, бэкап GitHub                                | IndexedDB-снапшоты; git-истории нет                                                                      | **отсутствует** — заимствовать                                                          |
-| Web Clipper — автозахват источников                                    | MCP-интеграции могут приносить источники; выделенного ingestion-контура нет                              | **частично** — нет выделенного ingestion-контура                                        |
-| OpenClaw Gateway (self-hosted, channels)                               | Браузерная ОС; внешних каналов нет                                                                       | **не нужно дублировать** — см. §5                                                       |
-| Codex: sandbox CLI-агент с approval-режимами                           | Assistant + skills с правами (act); внешние CLI-агенты вне песочницы браузера                            | **частично** — внешний CLI-слой осознанно вне ОС                                        |
-| Claims с provenance (source/timestamp/confidence/freshness)            | В debate-synthesis есть источники; но нет claim-level provenance во всей базе                            | **частично** — заимствовать как data-модель                                             |
-| Memory-wiki digest (agent-digest.json, claims.jsonl)                   | Нет машинных дайджестов Wiki-Brain                                                                       | **частично** — заимствовать паттерн                                                     |
-| vaultMode bridge (импорт активной памяти)                              | Дебаты/синтез → Wiki-Brain (уже мост)                                                                    | **есть эквивалент**                                                                     |
-| renderMode: obsidian (человеко-читаемый рендер)                        | Wiki-Brain UI                                                                                            | **есть эквивалент**                                                                     |
+| Механизм Wolfe-системы [I/V] | Аналог в SuperAgents OS | Вердикт |
+|---|---|---|
+| RAW/ — иммутабельный слой источников («source of truth», LLM не пишет) | Wiki-Brain хранит статьи + debate-synthesis в Dexie; источники и выводы смешаны в одной базе per-project | **частично**: нет явного иммутабельного слоя источников — заимствовать паттерн |
+| Wiki/ — LLM-генерируемые статьи с entity/concept-страницами | Wiki-Brain (генерация статей) + Topic Graph | **есть эквивалент** |
+| index.md — контентный каталог, читается агентом первым | Orama BM25+embeddings (гибридный retrieval) | **эквивалент по назначению, сильнее по механике** (у Wolfe — только при сотнях страниц) |
+| log.md — append-only журнал с парсимыми префиксами | EventBus-события; но нет единого человеческого журнала знаний | **частично**: EventBus есть, знания-лога нет |
+| AGENTS.md — человеко-машинный контракт «как вести wiki» | Нет прямого аналога; навыки ОС фиксируют behavior, но не как «контракт ведения базы знаний» | **отсутствует** — заимствовать |
+| Кросс-линкинг [[wikilinks]] + graph view | Project Graph / Topic Graph (визуализация) | **есть эквивалент** |
+| Ingest по одному с обсуждением (human-in-the-loop) | Assistant (panel.act) с действиями; Research Cockpit | **есть эквивалент** |
+| Query с возвратом ответов в wiki | Дебаты + синтез сохраняются в Wiki-Brain | **есть эквивалент** |
+| Lint: противоречия/orphans/stale/пропуски | Нет — генераторы пишут в память, ревизийной чистки нет | **отсутствует** — главный пробел |
+| Journal / CRM как структуры поверх wiki | Нет (личностные домены вне сферы ОС) | **не нужно** для ОС-формата |
+| Git-версионирование vault, бэкап GitHub | IndexedDB-снапшоты; git-истории нет | **отсутствует** — заимствовать |
+| Web Clipper — автозахват источников | MCP-интеграции могут приносить источники; выделенного ingestion-контура нет | **частично** — нет выделенного ingestion-контура |
+| OpenClaw Gateway (self-hosted, channels) | Браузерная ОС; внешних каналов нет | **не нужно дублировать** — см. §5 |
+| Codex: sandbox CLI-агент с approval-режимами | Assistant + skills с правами (act); внешние CLI-агенты вне песочницы браузера | **частично** — внешний CLI-слой осознанно вне ОС |
+| Claims с provenance (source/timestamp/confidence/freshness) | В debate-synthesis есть источники; но нет claim-level provenance во всей базе | **частично** — заимствовать как data-модель |
+| Memory-wiki digest (agent-digest.json, claims.jsonl) | Нет машинных дайджестов Wiki-Brain | **частично** — заимствовать паттерн |
+| vaultMode bridge (импорт активной памяти) | Дебаты/синтез → Wiki-Brain (уже мост) | **есть эквивалент** |
+| renderMode: obsidian (человеко-читаемый рендер) | Wiki-Brain UI | **есть эквивалент** |
 
 ## 5. Точно переиспользуемые паттерны workflow [R — все ниже]
 
@@ -215,25 +210,25 @@ flowchart LR
 
 ## 8. Пять конкретных улучшений (ранжировано по ценности) [R]
 
-1. **Wiki-Lint сервис** (движок чистки: противоречия/orphans/stale/пропущенные ссылки; кнопка + scheduled; выводит отчёт lint как страницу). _Ценность: высочайшая — единственный механизм, поддерживающий базу живой при росте; Karpathy: «humans abandon wikis because the maintenance burden grows faster than the value» [V]._
-2. **Иммутабельный RAW-слой + права (panel.act: read-only на источники)**. _Ценность: высокая — доверие к базе, безопасный lint/откат, чистое разделение «факт источника» vs «вывод агента»._
-3. **Git-экспорт/версионирование Wiki-Brain** (markdown-снапшот: raw + wiki + index + log; коммиты с сообщениями из log). _Ценность: высокая — история изменений, откат, оффлайн-пользование, совместимость с Obsidian-инструментами (graph view), бэкап за пределами браузера._
-4. **Provenance data-модель для всех записей Wiki-Brain** (source, timestamp, confidence, freshness — на уровне записи, не статьи). _Ценность: средне-высокая — lint получает материал (противоречия/stale обнаруживаются по provenance); доверие к выводам; совместимость с моделью claims memory-wiki [V]._
-5. **Log знаний + ingest/query/lint как первоклассные операции с человеческим UI** (таймлайн эволюции базы; «что произошло после моего вчерашнего ingest»). _Ценность: средняя — дешёвая фича, высокая связность: материал для lint, контекст для агентов, таймлайн для человека._
+1. **Wiki-Lint сервис** (движок чистки: противоречия/orphans/stale/пропущенные ссылки; кнопка + scheduled; выводит отчёт lint как страницу). *Ценность: высочайшая — единственный механизм, поддерживающий базу живой при росте; Karpathy: «humans abandon wikis because the maintenance burden grows faster than the value» [V].*
+2. **Иммутабельный RAW-слой + права (panel.act: read-only на источники)**. *Ценность: высокая — доверие к базе, безопасный lint/откат, чистое разделение «факт источника» vs «вывод агента».*
+3. **Git-экспорт/версионирование Wiki-Brain** (markdown-снапшот: raw + wiki + index + log; коммиты с сообщениями из log). *Ценность: высокая — история изменений, откат, оффлайн-пользование, совместимость с Obsidian-инструментами (graph view), бэкап за пределами браузера.*
+4. **Provenance data-модель для всех записей Wiki-Brain** (source, timestamp, confidence, freshness — на уровне записи, не статьи). *Ценность: средне-высокая — lint получает материал (противоречия/stale обнаруживаются по provenance); доверие к выводам; совместимость с моделью claims memory-wiki [V].*
+5. **Log знаний + ingest/query/lint как первоклассные операции с человеческим UI** (таймлайн эволюции базы; «что произошло после моего вчерашнего ingest»). *Ценность: средняя — дешёвая фича, высокая связность: материал для lint, контекст для агентов, таймлайн для человека.*
 
 ## 9. Интеграционный roadmap [R]
 
-| Этап | Действие                                                                                                                                      | Модули ОС                                   | Сложность |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------- |
-| 0    | Фиксация текущего состояния Wiki-Brain: экспорт-снапшот → git-репозиторий (базовая линия)                                                     | Wiki-Brain, Dexie                           | низкая    |
-| 1    | RAW-слой: разделение источников/выводов в Dexie-схеме + права act (RAW только read)                                                           | Wiki-Brain, Kernel (права)                  | средняя   |
-| 2    | Log знаний: единый append-only журнал с парсимыми префиксами + UI таймлайна                                                                   | Wiki-Brain, EventBus, UI                    | низкая    |
-| 3    | Ingest-контракт: «один источник → пакет страниц + index + log» одной транзакцией; human-controlled (diff-превью) по умолчанию                 | Wiki-Brain, Assistant (panel.act)           | средняя   |
-| 4    | Wiki-Lint сервис: противоречия/orphans/stale/пропущенные ссылки; ручной запуск + scheduled; отчёт — тоже wiki-страница                        | новый сервис Wiki-Lint (Kernel), Wiki-Brain | высокая   |
-| 5    | Git-экспорт по расписанию/команде (снапшот = raw+wiki+index+log; сообщения из log)                                                            | Wiki-Brain, новый сервис экспорта           | средняя   |
-| 6    | «Ответы-находки → в базу» для Research Cockpit и разовых анализов (filed-back с provenance)                                                   | Research Cockpit, Wiki-Brain                | средняя   |
-| 7    | Provenance-модель (source/timestamp/confidence/freshness) на уровне записи + digest'ы для агентов (по образцу agent-digest.json/claims.jsonl) | Wiki-Brain, LLMRegistry, EventBus           | высокая   |
-| 8    | Autonomous-режим: scheduled ingest+lint-цикл (по образцу главы 21:25) с уведомлениями                                                         | Kernel (scheduler), Wiki-Lint               | средняя   |
+| Этап | Действие | Модули ОС | Сложность |
+|---|---|---|---|
+| 0 | Фиксация текущего состояния Wiki-Brain: экспорт-снапшот → git-репозиторий (базовая линия) | Wiki-Brain, Dexie | низкая |
+| 1 | RAW-слой: разделение источников/выводов в Dexie-схеме + права act (RAW только read) | Wiki-Brain, Kernel (права) | средняя |
+| 2 | Log знаний: единый append-only журнал с парсимыми префиксами + UI таймлайна | Wiki-Brain, EventBus, UI | низкая |
+| 3 | Ingest-контракт: «один источник → пакет страниц + index + log» одной транзакцией; human-controlled (diff-превью) по умолчанию | Wiki-Brain, Assistant (panel.act) | средняя |
+| 4 | Wiki-Lint сервис: противоречия/orphans/stale/пропущенные ссылки; ручной запуск + scheduled; отчёт — тоже wiki-страница | новый сервис Wiki-Lint (Kernel), Wiki-Brain | высокая |
+| 5 | Git-экспорт по расписанию/команде (снапшот = raw+wiki+index+log; сообщения из log) | Wiki-Brain, новый сервис экспорта | средняя |
+| 6 | «Ответы-находки → в базу» для Research Cockpit и разовых анализов (filed-back с provenance) | Research Cockpit, Wiki-Brain | средняя |
+| 7 | Provenance-модель (source/timestamp/confidence/freshness) на уровне записи + digest'ы для агентов (по образцу agent-digest.json/claims.jsonl) | Wiki-Brain, LLMRegistry, EventBus | высокая |
+| 8 | Autonomous-режим: scheduled ingest+lint-цикл (по образцу главы 21:25) с уведомлениями | Kernel (scheduler), Wiki-Lint | средняя |
 
 Каждый этап независим и даёт ценность сам по себе; порядок — по нарастанию зависимости (lint требует RAW-слой и log; git-экспорт требует log для сообщений коммитов).
 
@@ -242,14 +237,17 @@ flowchart LR
 ## 10. Источники
 
 **Первоисточники [V]:**
-
 1. [Karpathy — llm-wiki.md (gist, raw)](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — получен полностью, 11985 байт.
 2. [OpenClaw — GitHub](https://github.com/openclaw/openclaw) — архитектура, MIT, self-hosted, workspace-файлы.
 3. [OpenClaw memory-wiki — betterclaw.io guide](https://www.betterclaw.io/blog/openclaw-memory-wiki-guide) + [openclaw.cc/plugins/memory-wiki](https://openclaw.cc/en/plugins/memory-wiki) — 5 инструментов, vault-структура, renderMode/vaultMode, дайджесты.
 4. [OpenAI Codex — GitHub](https://github.com/openai/codex) — Rust CLI, Apache-2.0, релизы.
 5. [Obsidian Web Clipper](https://obsidian.md/clipper) — шаблоны, Schema.org, локальное хранение, open-source.
 
-**Независимые свидетельства [I]:** 6. [Видео Matt Wolfe](https://www.youtube.com/watch?v=yke4fLQUsh4) — описание и 14 глав извлечены из HTML YouTube. 7. [awesome-llm-wiki](https://github.com/gavischneider/awesome-llm-wiki) — запись о видео (раздел Videos/Starter): «clipping web articles and YouTube transcripts into raw storage… navigating the resulting knowledge graph». 8. [Reddit r/coolgithubprojects — обсуждение](https://www.reddit.com/r/coolgithubprojects/comments/1tnsa1s/) — Wolff-реализация «it works», проблема «remembering to use it». 9. [Kurator/optimalaccess.com](https://optimalaccess.com) — независимо протестировали видео Wolfe: Web Clipper сохраняет «full timestamped transcript» как raw Markdown.
+**Независимые свидетельства [I]:**
+6. [Видео Matt Wolfe](https://www.youtube.com/watch?v=yke4fLQUsh4) — описание и 14 глав извлечены из HTML YouTube.
+7. [awesome-llm-wiki](https://github.com/gavischneider/awesome-llm-wiki) — запись о видео (раздел Videos/Starter): «clipping web articles and YouTube transcripts into raw storage… navigating the resulting knowledge graph».
+8. [Reddit r/coolgithubprojects — обсуждение](https://www.reddit.com/r/coolgithubprojects/comments/1tnsa1s/) — Wolff-реализация «it works», проблема «remembering to use it».
+9. [Kurator/optimalaccess.com](https://optimalaccess.com) — независимо протестировали видео Wolfe: Web Clipper сохраняет «full timestamped transcript» как raw Markdown.
 
 **Факты о SuperAgents OS** — из предыдущих расследований кодовой базы v4.5.0 (см. [SubQ-отчёт](/home/z/my-project/download/SubQ_Savant_1.4_анализ_SuperAgents_OS.md), BrainOutside/Agentdesktop/Archify-отчёты в download/).
 

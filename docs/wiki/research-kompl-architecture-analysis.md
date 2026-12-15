@@ -2,7 +2,7 @@
 
 # KOMPL — Architecture Analysis
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, kompl, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/KOMPL_ARCHITECTURE_ANALYSIS.md`
 
@@ -127,5 +127,12 @@ Browser ──► Next.js app :3000 (ЕДИНСТВЕННЫЙ писатель k
 - Desktop-only UI; single-tenant; нет мобильного.
 - n8n — Sustainable Use License: хостинг Kompl как сервиса для третьих лиц упирается в лицензию n8n.
 - Каскад резолюции завязан на англо-центричные эвристики (skелетоны, plural, ABBR) — для русского корпуса часть правил молчит (об этом — в roadmap, Phase 3).
+
+---
+
+## Связанные материалы
+
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

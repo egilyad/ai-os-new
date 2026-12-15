@@ -1,7 +1,6 @@
 # Diagrams (Mermaid)
 
 ## Текущее состояние и предложение
-
 ```mermaid
 flowchart LR
   subgraph SAO["SuperAgents OS (браузер + node)"]
@@ -22,7 +21,6 @@ flowchart LR
 ```
 
 ## Жизненный цикл сессии (проверено экспериментально)
-
 ```mermaid
 sequenceDiagram
   participant OS as SuperAgents OS (адаптер)

@@ -18,7 +18,6 @@ SuperAgents OS (browser kernel + node sync-server)
 ```
 
 ## Связь
-
 - **Команды**: kernel → HerdrClientService → JSON-RPC (terminal.run/send/wait/read/kill…).
 - **События**: HerdrEventBridge слушает events.subscribe-стрим → нормализует в
   `herdr.session.status/finished/…` на EventBus → панели/сторы подписываются как обычно.
@@ -34,7 +33,6 @@ SuperAgents OS (browser kernel + node sync-server)
   механизмы ai-os); allowlist команд на первом этапе; никаких «тихих» spawn.
 
 ## Совместимость с принципами ai-os
-
 Kernel→Services→Panels (сервисы в kernel, панели — тонкие), EventBus — шина (мост herdr→EventBus),
 DI lazy registerFactory (новая фаза регистрации), модульность (интеграция = опциональная фаза;
 отключение = отсутствие сервиса без последствий), разделение чтения/выполнения (read-only

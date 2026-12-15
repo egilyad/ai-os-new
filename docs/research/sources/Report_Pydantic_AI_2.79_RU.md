@@ -54,7 +54,7 @@ Pydantic AI к концу 2026 года перестал быть «просто
 
 ![Слои экосистемы Pydantic AI](mermaid_pydantic_ai/pai1_layers.png)
 
-_Рисунок 1: четыре слоя экосистемы по коду v2.79.0: Pax → Harness → ядро (pydantic-ai-slim) → внешние движки. Каждый верхний слой — отдельный pip-пакет; стрелка — зависимость._
+*Рисунок 1: четыре слоя экосистемы по коду v2.79.0: Pax → Harness → ядро (pydantic-ai-slim) → внешние движки. Каждый верхний слой — отдельный pip-пакет; стрелка — зависимость.*
 
 Поток исполнения одного прогона агента в ядре: `Agent.run()` строит граф узлов → UserPromptNode добавляет промпт (+ capability-инструкции, авторитетные части) → ModelRequestNode выбирает модель (select_model/fallback), готовит инструменты через toolset-цепочку (FunctionToolset + MCPToolset + обёртки filtered/deferred/approval_required) и делает запрос → CallToolsNode исполняет вызовы (`_tool_execution.py`; timeout, sequential, durable-обёртка) → результаты возвращаются в историю → цикл до финального output или стоп-условия (UsageLimits, tool_calls_limit, WrapUpAtLimits в Harness). Capability вмешиваются в каждую фазу через wrap-хуки и обёрнутые toolsets; события идут в EventStreamHandler; in_flight-работа трекается реестром и завершается по drain/cancel/detach.
 
@@ -64,13 +64,13 @@ _Рисунок 1: четыре слоя экосистемы по коду v2.7
 
 `ToolAnnotations` (`pydantic_ai_slim/pydantic_ai/tools.py:757`) — dataclass из пяти опциональных полей-«хинтов», прямо названных в докстринге «зеркалом словаря MCP ToolAnnotations плюс long_running»:
 
-| Поле                         | Значение                                                                                                            | Семантика из докстринга                                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `read_only: bool \| None`    | `True` — инструмент не изменяет окружение                                                                           | MCP `readOnlyHint`                                                                               |
-| `destructive: bool \| None`  | `True` — возможны деструктивные обновления; `False` — только аддитивные                                             | MCP `destructiveHint`; осмысленно только при `read_only != True`                                 |
-| `idempotent: bool \| None`   | `True` — повторный вызов с теми же аргументами не даёт дополнительного эффекта                                      | MCP `idempotentHint`; осмысленно только при `read_only != True`                                  |
-| `open_world: bool \| None`   | `True` — взаимодействие с «открытым миром» внешних сущностей (web-поиск: открытый мир; memory-инструмент: закрытый) | MCP `openWorldHint`                                                                              |
-| `long_running: bool \| None` | `True` — типично выполняется секунды и более; `False` — возвращает быстро                                           | **Расширение Pydantic AI**, отсутствует в MCP; потребители — realtime-сессии, durable-движки, UI |
+| Поле | Значение | Семантика из докстринга |
+|---|---|---|
+| `read_only: bool \| None` | `True` — инструмент не изменяет окружение | MCP `readOnlyHint` |
+| `destructive: bool \| None` | `True` — возможны деструктивные обновления; `False` — только аддитивные | MCP `destructiveHint`; осмысленно только при `read_only != True` |
+| `idempotent: bool \| None` | `True` — повторный вызов с теми же аргументами не даёт дополнительного эффекта | MCP `idempotentHint`; осмысленно только при `read_only != True` |
+| `open_world: bool \| None` | `True` — взаимодействие с «открытым миром» внешних сущностей (web-поиск: открытый мир; memory-инструмент: закрытый) | MCP `openWorldHint` |
+| `long_running: bool \| None` | `True` — типично выполняется секунды и более; `False` — возвращает быстро | **Расширение Pydantic AI**, отсутствует в MCP; потребители — realtime-сессии, durable-движки, UI |
 
 Три семантических правила из докстринга (важнейшие для проектирования):
 
@@ -91,14 +91,14 @@ _Рисунок 1: четыре слоя экосистемы по коду v2.7
 
 ### 4.3 Различения: метаданные ≠ права ≠ политика ≠ ...
 
-| Понятие                   | Где в Pydantic AI                                                                                                 | Ответственность                               |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Поведенческие метаданные  | `ToolAnnotations`                                                                                                 | Автор инструмента; описывает эффект на мир    |
-| Права (permissions)       | Нет в ядре; `requires_approval` — ближайшее; sandbox-провайдеры Harness                                           | Вызывающее приложение                         |
-| Политика исполнения       | `ApprovalRequiredToolset.approval_required_func`; harness `approval_reviewer`                                     | Приложение: решает по `tool_def` + аргументам |
-| Планирование (scheduling) | `BackgroundTools`; `sequential` на Tool/FunctionToolset                                                           | Фреймворк                                     |
-| Подтверждение (approval)  | `ApprovalRequired` exception → `DeferredToolRequests`; `HandleDeferredToolCalls` (в т.ч. с resume-токенами)       | Приложение/человек                            |
-| Идемпотентность           | Аннотация `idempotent`; durable-движки дают exactly-once для operations, но вызов инструмента вне operation — нет | Смешанная                                     |
+| Понятие | Где в Pydantic AI | Ответственность |
+|---|---|---|
+| Поведенческие метаданные | `ToolAnnotations` | Автор инструмента; описывает эффект на мир |
+| Права (permissions) | Нет в ядре; `requires_approval` — ближайшее; sandbox-провайдеры Harness | Вызывающее приложение |
+| Политика исполнения | `ApprovalRequiredToolset.approval_required_func`; harness `approval_reviewer` | Приложение: решает по `tool_def` + аргументам |
+| Планирование (scheduling) | `BackgroundTools`; `sequential` на Tool/FunctionToolset | Фреймворк |
+| Подтверждение (approval) | `ApprovalRequired` exception → `DeferredToolRequests`; `HandleDeferredToolCalls` (в т.ч. с resume-токенами) | Приложение/человек |
+| Идемпотентность | Аннотация `idempotent`; durable-движки дают exactly-once для operations, но вызов инструмента вне operation — нет | Смешанная |
 
 ### 4.4 Может ли это стать основой централизованного Tool Registry — и как верифицировать
 
@@ -112,38 +112,33 @@ _Рисунок 1: четыре слоя экосистемы по коду v2.7
 {
   "name": "read_file",
   "version": "1.4.0",
-  "annotations": {
-    // словарь Pydantic AI
-    "read_only": true,
-    "destructive": false,
-    "idempotent": true,
-    "open_world": false,
-    "long_running": false
+  "annotations": {                       // словарь Pydantic AI
+    "read_only": true, "destructive": false, "idempotent": true,
+    "open_world": false, "long_running": false
   },
   "annotations_source": "author | verified | mcp:<server>",
-  "effects": ["fs:read"], // машиночитаемые эффекты для верификации
-  "risk_class": 1, // вычисляет PermissionBroker
+  "effects": ["fs:read"],                // машиночитаемые эффекты для верификации
+  "risk_class": 1,                       // вычисляет PermissionBroker
   "requires_approval": false,
   "timeout_ms": [500, 10000],
-  "input_schema": {},
-  "output_schema": {},
+  "input_schema": {}, "output_schema": {},
   "capabilities_needed": ["fs"],
   "owner": "kernel:fs-service",
   "deprecated": false
 }
 ```
 
-| Инструмент                            | read_only | destructive | idempotent | open_world | long_running | risk |
-| ------------------------------------- | --------- | ----------- | ---------- | ---------- | ------------ | ---- |
-| Read-only поиск (grep по воркспейсу)  | true      | false       | true       | false      | false        | 1    |
-| Чтение файла (read_file)              | true      | false       | true       | false      | false        | 1    |
-| Запись файла (write_file)             | false     | false       | true       | false      | false        | 2    |
-| Удаление файла (delete_file)          | false     | true        | false      | false      | false        | 3    |
-| Запрос к БД (sql_query)               | true*     | false*      | true       | false      | false        | 2    |
-| Внешний API (http_request)            | false     | false       | false      | true       | false        | 3    |
-| Долгое исследование (research_task)   | false     | false       | false      | true       | true         | 2    |
-| Деплой (deploy_app)                   | false     | true        | false      | true       | true         | 4    |
-| Человеческое подтверждение (ask_user) | true      | false       | true       | false      | false        | 1    |
+| Инструмент | read_only | destructive | idempotent | open_world | long_running | risk |
+|---|---|---|---|---|---|---|
+| Read-only поиск (grep по воркспейсу) | true | false | true | false | false | 1 |
+| Чтение файла (read_file) | true | false | true | false | false | 1 |
+| Запись файла (write_file) | false | false | true | false | false | 2 |
+| Удаление файла (delete_file) | false | true | false | false | false | 3 |
+| Запрос к БД (sql_query) | true* | false* | true | false | false | 2 |
+| Внешний API (http_request) | false | false | false | true | false | 3 |
+| Долгое исследование (research_task) | false | false | false | true | true | 2 |
+| Деплой (deploy_app) | false | true | false | true | true | 4 |
+| Человеческое подтверждение (ask_user) | true | false | true | false | false | 1 |
 
 \* `sql_query` честно аннотировать нельзя без разбора запроса: по умолчанию `read_only=None` (неизвестно) + `effects: ["db:query"]`, а risk-движок понижает класс только при верифицированном SELECT-only-профиле (read-only реплика/роль БД). Это иллюстрирует главное правило реестра: **непроверенное — `None`, а не угаданное значение**.
 
@@ -153,7 +148,7 @@ _Рисунок 1: четыре слоя экосистемы по коду v2.7
 
 ![Поток ToolAnnotations](mermaid_pydantic_ai/pai2_annotations.png)
 
-_Рисунок 2: поток поведенческих метаданных: объявление (код/MCP) → ToolDefinition.annotations → потребители-capability (только set-значения) и вырезание из запроса модели. Исходник Mermaid — в приложении к диаграммам._
+*Рисунок 2: поток поведенческих метаданных: объявление (код/MCP) → ToolDefinition.annotations → потребители-capability (только set-значения) и вырезание из запроса модели. Исходник Mermaid — в приложении к диаграммам.*
 
 ### 5.1 AbstractCapability — единица расширения
 
@@ -163,7 +158,7 @@ _Рисунок 2: поток поведенческих метаданных: �
 
 ![Резолюция capability](mermaid_pydantic_ai/pai3_capability.png)
 
-_Рисунок 3: AgentSpec → CapabilityNamespace (тиры с ленивым импортом) → рантайм: deferred-загрузка моделью через load_capability, выживание компакции, обработка конфликтов._
+*Рисунок 3: AgentSpec → CapabilityNamespace (тиры с ленивым импортом) → рантайм: deferred-загрузка моделью через load_capability, выживание компакции, обработка конфликтов.*
 
 `agent/spec.py:359`. Спек называет capability **голым именем класса** (`- Coder: {}`), никогда import-путём — «the caller decides which class each name means». Резолюция по тирам, **первый тир с именем выигрывает**:
 
@@ -208,12 +203,12 @@ _Рисунок 3: AgentSpec → CapabilityNamespace (тиры с ленивым
 
 ### 6.3 Четыре стратегии загрузки и ответ на «тысячи инструментов»
 
-| Стратегия                                       | Механизм Pydantic AI v2.79.0                                                                                                              | Контекстная цена                                   |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| A. Всё при инициализации                        | `Agent(tools=[...])` / toolset без фильтров                                                                                               | N определений в каждом запросе                     |
-| B. Подключение + подмножество                   | `MCPToolset(...)` + `FilteredToolset`/`include`-селекторы; `tools=` kept-список                                                           | k определений, коннект лениво при вызове           |
-| C. Динамическое обнаружение в рантайме          | `defer_loading=True` на инструментах + `_tool_search.py` (tool search); `load_capability` для скиллов; `ToolSearchTool`-подобная механика | ~0 до момента запроса                              |
-| D. Центральный реестр с загрузкой по требованию | CapabilityNamespace (имена) + deferred capabilities (Skills) + entry points                                                               | имя+описание в каталоге; тело по `load_capability` |
+| Стратегия | Механизм Pydantic AI v2.79.0 | Контекстная цена |
+|---|---|---|
+| A. Всё при инициализации | `Agent(tools=[...])` / toolset без фильтров | N определений в каждом запросе |
+| B. Подключение + подмножество | `MCPToolset(...)` + `FilteredToolset`/`include`-селекторы; `tools=` kept-список | k определений, коннект лениво при вызове |
+| C. Динамическое обнаружение в рантайме | `defer_loading=True` на инструментах + `_tool_search.py` (tool search); `load_capability` для скиллов; `ToolSearchTool`-подобная механика | ~0 до момента запроса |
+| D. Центральный реестр с загрузкой по требованию | CapabilityNamespace (имена) + deferred capabilities (Skills) + entry points | имя+описание в каталоге; тело по `load_capability` |
 
 Ответ на вопрос «как выставить тысячи инструментов, не раздувая контекст»: Pydantic AI имеет **все механические примитивы** (deferred_loading, tool search, load_capability, MCPToolset(tools=), filtered/prefixed-обёртки, динамические toolsets через `prepare_tools`), но **не имеет самого распределённого каталога** — реестра, живущего вне процесса агента, с версионированием, правами и поиском. Это инфраструктура, которую приложение строит само (или SuperAgents OS — см. раздел 16): ядро даёт ленивость, но не даёт реестра как сервиса.
 
@@ -233,7 +228,7 @@ _Рисунок 3: AgentSpec → CapabilityNamespace (тиры с ленивым
 
 ![Durable execution](mermaid_pydantic_ai/pai4_durable.png)
 
-_Рисунок 4: durable-модель Pydantic AI: ран как workflow из операций на внешнем движке, персистенция сообщений и журнала, in_flight-политики, deferred-токены и AskUser, отказ несовместимых capability._
+*Рисунок 4: durable-модель Pydantic AI: ран как workflow из операций на внешнем движке, персистенция сообщений и журнала, in_flight-политики, deferred-токены и AskUser, отказ несовместимых capability.*
 
 1. **Что именно персистится.** Журнал операций (вызовы инструментов и их результаты), сообщения рана (ModelRequest/ModelResponse с частями), состояние capability (что загружено — CapabilityLoadDeltaPart-записи), metadata рана; сериализуемый spec агента. Не персистятся Python-объекты (deps, инструментные колбэки) — они восстанавливаются кодом workflow.
 2. **Что реконструируется после рестарта.** Ран: сообщения + журнал операций → replay пропускает уже записанные операции (их результаты воспроизводятся из журнала) и продолжает с точки сбоя; `durable_replay` (`_durable_replay.py`) обеспечивает согласованность; capability-загрузки восстанавливаются `_capability_loads.py` (чистая функция от сообщений).
@@ -249,13 +244,13 @@ _Рисунок 4: durable-модель Pydantic AI: ран как workflow из
 
 ### 7.4 Гарантии Pydantic AI против гарантий движка
 
-| Гарантия                                                                             | Кто даёт                                                   |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Персистентность журнала, таймеры, очереди, exactly-once operations                   | Durable-движок (Temporal/DBOS/...)                         |
-| Ран агента как детерминированный workflow; операции из инструментов; кодек сообщений | Pydantic AI                                                |
-| Отказ несовместимых capability до старта; отказ replay-опасных инструментов          | Pydantic AI (валидация + тесты)                            |
-| Идемпотентность произвольного внешнего вызова вне operation                          | Никто — ответственность приложения                         |
-| Безопасность durable-состояния (доступ к persisted state)                            | Приложение + движок (профиль «Durable agent» THREAT_MODEL) |
+| Гарантия | Кто даёт |
+|---|---|
+| Персистентность журнала, таймеры, очереди, exactly-once operations | Durable-движок (Temporal/DBOS/...) |
+| Ран агента как детерминированный workflow; операции из инструментов; кодек сообщений | Pydantic AI |
+| Отказ несовместимых capability до старта; отказ replay-опасных инструментов | Pydantic AI (валидация + тесты) |
+| Идемпотентность произвольного внешнего вызова вне operation | Никто — ответственность приложения |
+| Безопасность durable-состояния (доступ к persisted state) | Приложение + движок (профиль «Durable agent» THREAT_MODEL) |
 
 ## 8. Мультиагентная архитектура и делегация
 
@@ -301,15 +296,15 @@ Pax (`pydantic_ai_pax`) — TUI-приложение (prompt_toolkit) + web-ui +
 
 ### 10.1 Разделение контекстов (по коду)
 
-| Слой                        | Носитель                                                                                                                                                                                                 | Изменение в ране                                                                                        |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Инструкции агента           | `instructions=` (str/функции), capability-instructions (`get_instructions`)                                                                                                                              | стабильны; cache-friendly prefix                                                                        |
-| Проектные инструкции        | RepoContext: AGENTS.md → CLAUDE.md по директориям, `walk_up` до корня репо, дедуп по контенту, широкие первыми                                                                                           | читаются один раз на старт рана, вставляются как системные; изменение между ранами — append, не rewrite |
-| Пользовательские глобальные | user-global instruction files (Pax)                                                                                                                                                                      | authority ниже операторских                                                                             |
-| Скиллы                      | директории SKILL.md → deferred capabilities                                                                                                                                                              | тело грузится моделью по `load_capability`                                                              |
-| Память (memory)             | MEMORY.md-механика Coder (`read_memory`; отсутствующий MEMORY.md = пустой, fix #16288); RepoContext memory-стратегия                                                                                     | аккумулируется между ранами                                                                             |
-| История диалога             | `Conversation`/`ModelMessage`-история; компакция (core Compaction/NativeCompaction; harness SummarizingCompaction + `incremental_instruction` v2.80.0 #16760; InContextCompaction opt-in v2.80.0 #16656) | переписывается/сжимается по политике                                                                    |
-| Рантайм-контекст            | RunContext (deps, in_flight, tool_call_approved, conversation_id), capability state                                                                                                                      | per-run                                                                                                 |
+| Слой | Носитель | Изменение в ране |
+|---|---|---|
+| Инструкции агента | `instructions=` (str/функции), capability-instructions (`get_instructions`) | стабильны; cache-friendly prefix |
+| Проектные инструкции | RepoContext: AGENTS.md → CLAUDE.md по директориям, `walk_up` до корня репо, дедуп по контенту, широкие первыми | читаются один раз на старт рана, вставляются как системные; изменение между ранами — append, не rewrite |
+| Пользовательские глобальные | user-global instruction files (Pax) | authority ниже операторских |
+| Скиллы | директории SKILL.md → deferred capabilities | тело грузится моделью по `load_capability` |
+| Память (memory) | MEMORY.md-механика Coder (`read_memory`; отсутствующий MEMORY.md = пустой, fix #16288); RepoContext memory-стратегия | аккумулируется между ранами |
+| История диалога | `Conversation`/`ModelMessage`-история; компакция (core Compaction/NativeCompaction; harness SummarizingCompaction + `incremental_instruction` v2.80.0 #16760; InContextCompaction opt-in v2.80.0 #16656) | переписывается/сжимается по политике |
+| Рантайм-контекст | RunContext (deps, in_flight, tool_call_approved, conversation_id), capability state | per-run |
 
 ### 10.2 Skills и RepoContext (механика)
 
@@ -363,33 +358,33 @@ Pydantic AI даёт **примитивы, а не единую governance-си�
 
 Все пути — от корня репозитория `pydantic/pydantic-ai` на теге **v2.79.0** (коммит `2f7048f`, 2026-12-04). Проверено чтением в этой сессии; тестовые файлы указаны там, где найдены.
 
-| Область                  | Путь                                                                                                                                                    | Ключевые символы                                                                                                                                                    | Что реализует / взаимодействие                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Agent                    | `pydantic_ai_slim/pydantic_ai/agent/abstract.py`, `agent/wrapper.py`                                                                                    | `AbstractAgent`, `WrapperAgent`                                                                                                                                     | декларативная сборка и wrap; граф узлов — `_agent_graph.py` (UserPromptNode/ModelRequestNode/CallToolsNode) |
-| AgentSpec + Namespace    | `pydantic_ai_slim/pydantic_ai/agent/spec.py:87, :359`                                                                                                   | `AgentSpec.from_file`, `CapabilityNamespace`, `_CapabilityRegistry`                                                                                                 | YAML/JSON-агенты; резолюция имён capability (тиры, ленивый импорт, клеш-ошибки)                             |
-| ToolAnnotations          | `pydantic_ai_slim/pydantic_ai/tools.py:757`                                                                                                             | `ToolAnnotations` (read_only/destructive/idempotent/open_world/long_running)                                                                                        | поведенческие хинты; в `ToolDefinition.annotations` (:868); никогда модели                                  |
-| ToolDefinition           | `tools.py:401+`                                                                                                                                         | `Tool.__init__(annotations=, timeout=, durable=, requires_approval=, sequential=, defer_loading=, ui_visibility=)`                                                  | единое описание инструмента                                                                                 |
-| Toolsets                 | `pydantic_ai_slim/pydantic_ai/toolsets/` (abstract, function, filtered, prefixed, approval_required, deferred_loading, set_metadata, external, wrapper) | `AbstractToolset`, `ApprovalRequiredToolset.call_tool`                                                                                                              | композиция инструментов; approval-обёртка бросает `ApprovalRequired`                                        |
-| MCP                      | `pydantic_ai_slim/pydantic_ai/mcp.py:787, :975, :2369`                                                                                                  | `MCPToolset.__init__(tools=, cache_tools=, tool_error_behavior=, prefer_tasks=, auth=, headers=)`, `_map_tool_annotations`                                          | FastMCP Client; kept-список и ленивая сессия; аннотации MCP → ToolAnnotations                               |
-| Capabilities             | `capabilities/abstract.py:272`                                                                                                                          | `AbstractCapability` (get_wrapper_toolset, get_instructions, wrap_run, wrap_node_run, on_event, combine, durable_unsupported_reason:742, for_agent, with_authority) | единица расширения всей системы                                                                             |
-| Deferred-механика        | `capabilities/deferred_tool_handler.py:49`, `_deferred_capabilities.py`, `_capability_loads.py`                                                         | `HandleDeferredToolCalls` (2- и 3-аргументные handler'ы), `CapabilityLoadDeltaPart`, `post_compaction_window`                                                       | резолв deferred-вызовов; загрузка capability, переживающая компакцию                                        |
-| Compaction               | `capabilities/compaction.py`, `native_compaction.py`, harness `compaction/`                                                                             | стратегии; `InContextCompaction` — только v2.80.0 (#16656)                                                                                                          | сжатие истории с сохранением загрузок                                                                       |
-| Durable                  | `durable_exec/_base.py`, `_operation.py`, `_codec.py`, `_run_context.py`, `temporal/`, `dbos/`, `prefect/`, `hatchet/`                                  | durable-ран как workflow; операции-инструменты; движки-адаптеры                                                                                                     | гарантии движка + детерминизм рана                                                                          |
-| In-flight                | `pydantic_ai_slim/pydantic_ai/in_flight.py`                                                                                                             | `InFlightWork`, `InFlightOnEnd` (drain/cancel/detach), `InFlightRegistry`                                                                                           | работа, живущая дольше шага                                                                                 |
-| Workspaces/authority     | `workspaces/authority.py`, `workspace.py`, `local.py`, `readonly.py`, `protocol.py`                                                                     | `AuthorityWorkspace`, `Workspace.authority_of`                                                                                                                      | кап авторитета файлов; части с `WorkspaceSource`                                                            |
-| ConversationStore        | `conversation_store.py`                                                                                                                                 | `ConversationStore` (load/save/branch/fork, scope=), `ConversationEntry`                                                                                            | append-only лог: «each message stored once»                                                                 |
-| Skills                   | `src/pydantic_ai_harness/pydantic_ai_harness/skills/_capability.py:101`                                                                                 | `Skills`                                                                                                                                                            | SKILL.md-библиотеки → deferred capabilities; `load_capability`; файлы не исполняются                        |
-| RepoContext              | `src/pydantic_ai_harness/.../repo_context/_capability.py`                                                                                               | `RepoContext`                                                                                                                                                       | три стратегии (autoload instructions / память / скиллы), AGENTS.md→CLAUDE.md, walk_up                       |
-| AskUser                  | `src/pydantic_ai_harness/.../ask_user/_toolset.py`, `_events.py`                                                                                        | `AskUserToolset`, `AskUserRequestedEvent`/`AnsweredEvent`                                                                                                           | вопросы модели; durable-ожидание (v2.79.0: +Absurd, #15486)                                                 |
-| SubAgents                | `src/pydantic_ai_harness/.../subagents/__init__.py`                                                                                                     | `SubAgent`, `DelegationTask(s)`, `DynamicAgentSpec`, `ModelOption`, `RemoteSubAgent`, `SavedTasks`, события делегации                                               | делегация, гетерогенные модели, внешние агенты                                                              |
-| PlanMode                 | `src/pydantic_ai_harness/.../plan_mode/_capability.py`                                                                                                  | `PlanModeGuard` (active, instructions, on_approve, `exit_plan_mode`)                                                                                                | фильтрация write-инструментов в режиме плана                                                                |
-| WrapUpAtLimits           | `src/pydantic_ai_harness/.../wrap_up_at_limits/_capability.py:64`                                                                                       | `WrapUpAtLimits`, `WrapUpPart`, `wrapped_up_by`                                                                                                                     | мягкое завершение у лимитов                                                                                 |
-| BackgroundTools          | `src/pydantic_ai_harness/.../background_tools/_capability.py`                                                                                           | `BackgroundTools` (селектор `_marked_or_long_running`)                                                                                                              | фон по `long_running=True` / `metadata={'background':...}`                                                  |
-| FileSystem               | `src/pydantic_ai_harness/.../file_system/_capability.py`                                                                                                | `FileSystem` (root_dir, read_only_patterns, `max_media_bytes`:137)                                                                                                  | файловые тулзы через workspace; guardrail ≠ изоляция                                                        |
-| ConvertFiles             | `src/pydantic_ai_harness/.../convert_files/_capability.py`                                                                                              | `ConvertFiles`                                                                                                                                                      | конверсия неподдерживаемых форматов; оригинал в истории; durable `convert`                                  |
-| CDPBrowser / ComputerUse | `src/pydantic_ai_harness/.../cdp_browser/_capability.py`, `computer_use/`; core `computer_use.py`                                                       | `CDPBrowser`, `DisplayRestartedEvent`                                                                                                                               | raw CDP; перезапуск дисплея; в durable — отказ                                                              |
-| Pax                      | `src/pydantic_ai_pax/pydantic_ai_pax/` (paths.py:30 `pax_dir`, builtin_plugins/, cli/, plugins/)                                                        | миграция `pydantic-clai2`→`pydantic-ai-pax`; плагины coder/coder_recall/coder_skills/planning/detect_loops                                                          | TUI-харнесс; всё — плагины                                                                                  |
-| Тесты                    | `tests/` (core), `src/pydantic_ai_harness/integration_tests/`, `src/pydantic_ai_pax/tests/`                                                             | в т.ч. `tests/test_skill_examples.py` (#16222), тест отказа durable-движков для PlaywrightBrowser/CDPBrowser/Peers/IPythonCodeMode (#15521)                         | покрытие механик выше                                                                                       |
+| Область | Путь | Ключевые символы | Что реализует / взаимодействие |
+|---|---|---|---|
+| Agent | `pydantic_ai_slim/pydantic_ai/agent/abstract.py`, `agent/wrapper.py` | `AbstractAgent`, `WrapperAgent` | декларативная сборка и wrap; граф узлов — `_agent_graph.py` (UserPromptNode/ModelRequestNode/CallToolsNode) |
+| AgentSpec + Namespace | `pydantic_ai_slim/pydantic_ai/agent/spec.py:87, :359` | `AgentSpec.from_file`, `CapabilityNamespace`, `_CapabilityRegistry` | YAML/JSON-агенты; резолюция имён capability (тиры, ленивый импорт, клеш-ошибки) |
+| ToolAnnotations | `pydantic_ai_slim/pydantic_ai/tools.py:757` | `ToolAnnotations` (read_only/destructive/idempotent/open_world/long_running) | поведенческие хинты; в `ToolDefinition.annotations` (:868); никогда модели |
+| ToolDefinition | `tools.py:401+` | `Tool.__init__(annotations=, timeout=, durable=, requires_approval=, sequential=, defer_loading=, ui_visibility=)` | единое описание инструмента |
+| Toolsets | `pydantic_ai_slim/pydantic_ai/toolsets/` (abstract, function, filtered, prefixed, approval_required, deferred_loading, set_metadata, external, wrapper) | `AbstractToolset`, `ApprovalRequiredToolset.call_tool` | композиция инструментов; approval-обёртка бросает `ApprovalRequired` |
+| MCP | `pydantic_ai_slim/pydantic_ai/mcp.py:787, :975, :2369` | `MCPToolset.__init__(tools=, cache_tools=, tool_error_behavior=, prefer_tasks=, auth=, headers=)`, `_map_tool_annotations` | FastMCP Client; kept-список и ленивая сессия; аннотации MCP → ToolAnnotations |
+| Capabilities | `capabilities/abstract.py:272` | `AbstractCapability` (get_wrapper_toolset, get_instructions, wrap_run, wrap_node_run, on_event, combine, durable_unsupported_reason:742, for_agent, with_authority) | единица расширения всей системы |
+| Deferred-механика | `capabilities/deferred_tool_handler.py:49`, `_deferred_capabilities.py`, `_capability_loads.py` | `HandleDeferredToolCalls` (2- и 3-аргументные handler'ы), `CapabilityLoadDeltaPart`, `post_compaction_window` | резолв deferred-вызовов; загрузка capability, переживающая компакцию |
+| Compaction | `capabilities/compaction.py`, `native_compaction.py`, harness `compaction/` | стратегии; `InContextCompaction` — только v2.80.0 (#16656) | сжатие истории с сохранением загрузок |
+| Durable | `durable_exec/_base.py`, `_operation.py`, `_codec.py`, `_run_context.py`, `temporal/`, `dbos/`, `prefect/`, `hatchet/` | durable-ран как workflow; операции-инструменты; движки-адаптеры | гарантии движка + детерминизм рана |
+| In-flight | `pydantic_ai_slim/pydantic_ai/in_flight.py` | `InFlightWork`, `InFlightOnEnd` (drain/cancel/detach), `InFlightRegistry` | работа, живущая дольше шага |
+| Workspaces/authority | `workspaces/authority.py`, `workspace.py`, `local.py`, `readonly.py`, `protocol.py` | `AuthorityWorkspace`, `Workspace.authority_of` | кап авторитета файлов; части с `WorkspaceSource` |
+| ConversationStore | `conversation_store.py` | `ConversationStore` (load/save/branch/fork, scope=), `ConversationEntry` | append-only лог: «each message stored once» |
+| Skills | `src/pydantic_ai_harness/pydantic_ai_harness/skills/_capability.py:101` | `Skills` | SKILL.md-библиотеки → deferred capabilities; `load_capability`; файлы не исполняются |
+| RepoContext | `src/pydantic_ai_harness/.../repo_context/_capability.py` | `RepoContext` | три стратегии (autoload instructions / память / скиллы), AGENTS.md→CLAUDE.md, walk_up |
+| AskUser | `src/pydantic_ai_harness/.../ask_user/_toolset.py`, `_events.py` | `AskUserToolset`, `AskUserRequestedEvent`/`AnsweredEvent` | вопросы модели; durable-ожидание (v2.79.0: +Absurd, #15486) |
+| SubAgents | `src/pydantic_ai_harness/.../subagents/__init__.py` | `SubAgent`, `DelegationTask(s)`, `DynamicAgentSpec`, `ModelOption`, `RemoteSubAgent`, `SavedTasks`, события делегации | делегация, гетерогенные модели, внешние агенты |
+| PlanMode | `src/pydantic_ai_harness/.../plan_mode/_capability.py` | `PlanModeGuard` (active, instructions, on_approve, `exit_plan_mode`) | фильтрация write-инструментов в режиме плана |
+| WrapUpAtLimits | `src/pydantic_ai_harness/.../wrap_up_at_limits/_capability.py:64` | `WrapUpAtLimits`, `WrapUpPart`, `wrapped_up_by` | мягкое завершение у лимитов |
+| BackgroundTools | `src/pydantic_ai_harness/.../background_tools/_capability.py` | `BackgroundTools` (селектор `_marked_or_long_running`) | фон по `long_running=True` / `metadata={'background':...}` |
+| FileSystem | `src/pydantic_ai_harness/.../file_system/_capability.py` | `FileSystem` (root_dir, read_only_patterns, `max_media_bytes`:137) | файловые тулзы через workspace; guardrail ≠ изоляция |
+| ConvertFiles | `src/pydantic_ai_harness/.../convert_files/_capability.py` | `ConvertFiles` | конверсия неподдерживаемых форматов; оригинал в истории; durable `convert` |
+| CDPBrowser / ComputerUse | `src/pydantic_ai_harness/.../cdp_browser/_capability.py`, `computer_use/`; core `computer_use.py` | `CDPBrowser`, `DisplayRestartedEvent` | raw CDP; перезапуск дисплея; в durable — отказ |
+| Pax | `src/pydantic_ai_pax/pydantic_ai_pax/` (paths.py:30 `pax_dir`, builtin_plugins/, cli/, plugins/) | миграция `pydantic-clai2`→`pydantic-ai-pax`; плагины coder/coder_recall/coder_skills/planning/detect_loops | TUI-харнесс; всё — плагины |
+| Тесты | `tests/` (core), `src/pydantic_ai_harness/integration_tests/`, `src/pydantic_ai_pax/tests/` | в т.ч. `tests/test_skill_examples.py` (#16222), тест отказа durable-движков для PlaywrightBrowser/CDPBrowser/Peers/IPythonCodeMode (#15521) | покрытие механик выше |
 
 PR-ссылки: ToolAnnotations в текущем виде — серия PR 2.7x (полная история в release notes v2.77–v2.79); HandleDeferredToolCalls durable+Absurd — #15486; capability-part voice — #14442; ConversationStore.fork(scope) — #16105; read_memory MEMORY.md — #16288; durable decode CapabilityEvent — #16270; shared durable dispatch dump — #16202.
 
@@ -409,13 +404,13 @@ v2.80.0: `InContextCompaction` (opt-in: сама модель диалога к�
 
 Пять CVE 2026 года по pydantic-ai; по политике проекта (SECURITY.md) advisory публикуется **после** доступности патченных релизов.
 
-| CVE / GHSA                                                   | CVSS | Суть                                                                                                                                                                                                                                                                                                                                                 | Затронутые версии                                                   | Фикс                                                                                                             | Релевантность для локального агентного окружения                                                                                                                                                                              |
-| ------------------------------------------------------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CVE-2026-54249 / GHSA-h7p7-w5gc-xj3w                         | 6.8  | Клиент UI-адаптера (Vercel AI и др.) через UploadedFile-ссылки читает произвольные файлы аккаунта model-провайдера/облака (FileUrl валидированы, UploadedFile — нет)                                                                                                                                                                                 | 1.65.0–1.105.0; 2.0.0b1–b5                                          | 1.107.x / ≥2.5.0                                                                                                 | Нет для v2.79.0; важно только при приёме клиентской истории                                                                                                                                                                   |
-| CVE-2026-65975 / GHSA-jpr8-2v3g-wgf9                         | 6.5  | AG-UI/Vercel-адаптеры: sanitize_messages убирает «dangling» клиентские tool-вызовы из недоверенной истории (defense-in-depth против исполнения чужих вызовов) — обходы фиксированы                                                                                                                                                                   | 1.88.0–<1.107.1; 2.0.0b1–<2.5.0                                     | ≥2.5.0                                                                                                           | Нет для v2.79.0                                                                                                                                                                                                               |
-| CVE-2026-133505 / GHSA-4cj4-hgwf-4hc4                        | 5.9  | При сериализации/загрузке истории tool result с JSON-объектом в форме файловых типов реконструируется в файл → SSRF (URL в локальной сети) / чтение s3:// с учётными данными приложения                                                                                                                                                              | 1.x и 2.x < 2.66.0                                                  | 1.107.10 / 2.66.0                                                                                                | Нет для v2.79.0 (фикс старше)                                                                                                                                                                                                 |
-| **CVE-2026-142788 / GHSA-mgmv-r532-pg36** (публ. 2026-12-07) | 6.5  | MCP-capability раскрывает credential в последнем path-сегменте URL сервера аутентифицированным пользователям chat-фронтенда: локальные MCP-капабилити **без явного идентификатора**, сервер с **MCP Apps**-инструментами, стрим ран через **AG-UI/Vercel AI**-адаптер; производный идентификатор сервера утекает в события фронтенда и dumps истории | v2.x до фикса (проверить диапазон в GHSA; публикация после v2.79.0) | патченный релиз доступен на дату advisory (по политике); следующий релиз после публикации — v2.80.0 (2026-12-08) | **Да для конфигураций с MCP Apps + UI-адаптером**; прямые `MCPToolset`-инстансы, явные идентификаторы и v1-line — не затронуты. Митигация: явный `id=` для всех MCP-toolset'ов, не стримить ранные события наружу, обновиться |
-| **CVE-2026-149781 / GHSA-985j-fggj-xw7r** (публ. 2026-12-11) | 6.8  | pydantic-ai-harness: два пути конвертировали данные обратно в файловые типы **по форме** — mapping из tool-результата, CodeMode-сниппета или внешнего ответа на deferred-вызов мог стать файлом, который следующий запрос скачивает/референсит → SSRF / чтение s3:// с кредами приложения                                                            | v2.x до фикса (проверить в GHSA; публикация в день v2.81.0)         | патченный релиз на дату advisory; первый после публикации — **v2.81.0**                                          | **Да для v2.79.0/v2.80.0 при недоверенных tool-результатах/CodeMode/deferred-ответах**. Митигация: обновление до ≥ v2.81.0; ограничение egress; валидация входных данных инструментов                                         |
+| CVE / GHSA | CVSS | Суть | Затронутые версии | Фикс | Релевантность для локального агентного окружения |
+|---|---|---|---|---|---|
+| CVE-2026-54249 / GHSA-h7p7-w5gc-xj3w | 6.8 | Клиент UI-адаптера (Vercel AI и др.) через UploadedFile-ссылки читает произвольные файлы аккаунта model-провайдера/облака (FileUrl валидированы, UploadedFile — нет) | 1.65.0–1.105.0; 2.0.0b1–b5 | 1.107.x / ≥2.5.0 | Нет для v2.79.0; важно только при приёме клиентской истории |
+| CVE-2026-65975 / GHSA-jpr8-2v3g-wgf9 | 6.5 | AG-UI/Vercel-адаптеры: sanitize_messages убирает «dangling» клиентские tool-вызовы из недоверенной истории (defense-in-depth против исполнения чужих вызовов) — обходы фиксированы | 1.88.0–<1.107.1; 2.0.0b1–<2.5.0 | ≥2.5.0 | Нет для v2.79.0 |
+| CVE-2026-133505 / GHSA-4cj4-hgwf-4hc4 | 5.9 | При сериализации/загрузке истории tool result с JSON-объектом в форме файловых типов реконструируется в файл → SSRF (URL в локальной сети) / чтение s3:// с учётными данными приложения | 1.x и 2.x < 2.66.0 | 1.107.10 / 2.66.0 | Нет для v2.79.0 (фикс старше) |
+| **CVE-2026-142788 / GHSA-mgmv-r532-pg36** (публ. 2026-12-07) | 6.5 | MCP-capability раскрывает credential в последнем path-сегменте URL сервера аутентифицированным пользователям chat-фронтенда: локальные MCP-капабилити **без явного идентификатора**, сервер с **MCP Apps**-инструментами, стрим ран через **AG-UI/Vercel AI**-адаптер; производный идентификатор сервера утекает в события фронтенда и dumps истории | v2.x до фикса (проверить диапазон в GHSA; публикация после v2.79.0) | патченный релиз доступен на дату advisory (по политике); следующий релиз после публикации — v2.80.0 (2026-12-08) | **Да для конфигураций с MCP Apps + UI-адаптером**; прямые `MCPToolset`-инстансы, явные идентификаторы и v1-line — не затронуты. Митигация: явный `id=` для всех MCP-toolset'ов, не стримить ранные события наружу, обновиться |
+| **CVE-2026-149781 / GHSA-985j-fggj-xw7r** (публ. 2026-12-11) | 6.8 | pydantic-ai-harness: два пути конвертировали данные обратно в файловые типы **по форме** — mapping из tool-результата, CodeMode-сниппета или внешнего ответа на deferred-вызов мог стать файлом, который следующий запрос скачивает/референсит → SSRF / чтение s3:// с кредами приложения | v2.x до фикса (проверить в GHSA; публикация в день v2.81.0) | патченный релиз на дату advisory; первый после публикации — **v2.81.0** | **Да для v2.79.0/v2.80.0 при недоверенных tool-результатах/CodeMode/deferred-ответах**. Митигация: обновление до ≥ v2.81.0; ограничение egress; валидация входных данных инструментов |
 
 **Вывод по совместимости и безопасности:** v2.79.0 как базовая линия исследования корректна (все механики отчёта в ней есть), но **как production-версия — нет**: два CVE, опубликованных после неё (142788, 149781), затрагивают паттерны из этого же отчёта (MCP Apps + UI-адаптеры; file-реконструкция из tool-результатов/CodeMode). Рекомендация: исследование против v2.79.0, развёртывание — ≥ v2.81.0 (плюс мониторинг GHSA-страниц). Диапазоны затронутых версий обоих свежих CVE требуют сверки с GHSA (страницы advisories недоступны из исследовательской среды — таймауты; NVD-описания и даты подтверждены).
 
@@ -425,23 +420,23 @@ v2.80.0: `InContextCompaction` (opt-in: сама модель диалога к�
 
 Версии на 11–12 декабря 2026 (PyPI/npm registry API + README, документации; сборка двух исследовательских сабпроцессов, уровни уверенности там же). Ключ: **системы занимают разные архитектурные слои** — библиотека (Pydantic AI, Agno-либ часть, CrewAI, OpenAI SDK, MAF), платформа-сервер (AgentOS/Agno, Archestra), оркестратор чужих рантаймов (AgentTeams), низкоуровневый рантайм-примитив (LangGraph), TUI-продукт (Pax; вне таблицы).
 
-| Критерий             | Pydantic AI 2.79                                                                      | Mastra 1.89 (TS)                     | Agno 3.3.3                               | CrewAI 1.15.52                     | LangGraph 1.3.3                     | MAF 1.27                                        | OpenAI Agents SDK 0.27                       | Archestra 1.5.1                     | AgentTeams 1.2.9                     |
-| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- | ---------------------------------- | ----------------------------------- | ----------------------------------------------- | -------------------------------------------- | ----------------------------------- | ------------------------------------ |
-| Agent Runtime        | ядро-граф + Harness Coder                                                             | Agent + workflows, dev-сервер        | Agent + AgentOS (durable-сервисы)        | Crew/Task/Flow                     | StateGraph + super-steps            | Agent + Harness Agent + Workflows               | Runner, SandboxAgent, Realtime               | платформа-шлюз, внешние рантаймы    | K8s-оркестрация контейнеров          |
-| Capability-система   | **первоклассная** (AbstractCapability + Namespace + ленивость)                        | hooks/processors                     | компоненты + callable factories          | Crews/Flows/planning               | нет (runtime-примитивы)             | Harness-батареи                                 | guardrails/sessions/sandbox-caps             | hooks/plugins/mini-apps             | plugin platform + templates          |
-| Tool-метаданные      | **ToolAnnotations (5 полей)**                                                         | нет (side-effect-совет)              | нет (флаги подтверждений)                | нет (ToolFailure)                  | нет                                 | read-only/write только в auto-approval файловых | MCP-annotations advisory в approval-callback | нет                                 | нет                                  |
-| Dynamic tool loading | **defer_loading + tool search + load_capability + MCP tools=**                        | ToolSearchProcessor                  | callable factories                       | «custom:» строки                   | нет                                 | нет                                             | ToolSearchTool (deferred)                    | progressive (search_tools+run_tool) | нет (skills on demand)               |
-| MCP                  | **MCPToolset (FastMCP, tools=, per-run auth, SEP-1686)**                              | клиент+сервер, typegen               | MCPTools + AgentOS-сервер                | mcps-строки, фильтры               | через langchain[mcp]                | hosted MCP (Foundry), Toolbox, A2A              | 3 транспорта + HostedMCPTool                 | gateway (OAuth+OBO), registry       | декларативные mcpServers через шлюз  |
-| Skills               | SKILL.md → deferred capabilities                                                      | только dev-facing                    | dev-facing                               | **runtime SKILL.md-пакеты**        | нет                                 | Agent Skills (Harness)                          | LocalDirLazySkillSource (sandbox)            | SKILL.md + marketplace              | skills.sh (80k+) + Nacos             |
-| Memory               | Conversation + MEMORY.md + compaction                                                 | Observational Memory                 | user-memory, agentic                     | единая LLM-Memory + RecallFlow     | store + checkpointer                | providers + semantic                            | Session (8+ бекендов) + agent-memory         | RAG knowledge base                  | MinIO-обмен + stateless workers      |
-| Context management   | компакция (многоуровневая + v2.80 InContext)                                          | processors                           | Context Providers                        | respect_window + better_compaction | вне core (Deep Agents)              | compaction, bounded looping                     | compaction, context mgmt                     | >32KB → файлы                       | общий файловый обмен                 |
-| Делегация            | SubAgents + ModelOption + judge                                                       | сабагенты-инструменты + workflows    | Team (coordinate/route/broadcast)        | manager + allow_delegation         | сабграфы + supervisor               | Handoff/Magentic/Concurrent                     | handoffs + as_tool                           | сабагенты + A2A                     | Manager→Leader→Workers (комнаты)     |
-| Durable              | **плагин: Temporal/DBOS/Prefect/Hatchet/Absurd/Lambda + in_flight + deferred-tokens** | workflows durable (лизы, restart)    | AgentOS durable + queue                  | Flows @persist + checkpoints       | **checkpointer-ядро** + time travel | superstep-checkpoints (File/Cosmos/Foundry)     | RunState resume (не движок)                  | нет                                 | recovery воркеров + task state       |
-| HITL                 | AskUser + deferred-токены                                                             | suspend/resume + askUser             | needs_confirmation/user_input + Approval | human_input + @human_feedback      | **interrupt()/resume**              | request_info + tool approval                    | ToolApprovalItem + RunState                  | каналы + guardrail-approval         | человек в каждой комнате (IM-native) |
-| Permissions          | authority + approval_required + sandbox-провайдеры                                    | requireToolApproval + beforeToolCall | gating + RBAC (AgentOS)                  | слабые (security_config)           | нет                                 | approval-политики + auto-approval rules         | approval-гейты + sandbox manifest            | RBAC/SSO/OBO/Agent Identity         | уровни людей 1–3 + gateway           |
-| Observability        | Logfire + OTel                                                                        | OTel + Studio + экспортёры           | AgentOS tracing                          | event bus + 12 интеграций          | LangSmith                           | OTel + DevUI                                    | встроенный tracing + UI                      | OTel + Prometheus + Insights        | AgentLoop + Dashboard                |
-| Расширяемость        | **capabilities + entry points + AgentSpec**                                           | processors/hooks/storage             | toolkits/hooks/factories                 | tools/flows/protocols              | редьюсеры/checkpointers             | middleware/YAML-агенты                          | providers/sessions/guardrails                | hooks/plugins/registry              | 6 harness-рантаймов + плагины        |
-| Runtime independence | Python-библиотека (без сервера) + внешние движки                                      | TS/Node                              | Python-либа + self-hosted OS             | Python-либа + AMP                  | Python-либа (+JS)                   | Python + .NET + Go                              | Python-либа (100+ LLM) + JS                  | self-hosted платформа               | надстройка над чужими рантаймами     |
+| Критерий | Pydantic AI 2.79 | Mastra 1.89 (TS) | Agno 3.3.3 | CrewAI 1.15.52 | LangGraph 1.3.3 | MAF 1.27 | OpenAI Agents SDK 0.27 | Archestra 1.5.1 | AgentTeams 1.2.9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Agent Runtime | ядро-граф + Harness Coder | Agent + workflows, dev-сервер | Agent + AgentOS (durable-сервисы) | Crew/Task/Flow | StateGraph + super-steps | Agent + Harness Agent + Workflows | Runner, SandboxAgent, Realtime | платформа-шлюз, внешние рантаймы | K8s-оркестрация контейнеров |
+| Capability-система | **первоклассная** (AbstractCapability + Namespace + ленивость) | hooks/processors | компоненты + callable factories | Crews/Flows/planning | нет (runtime-примитивы) | Harness-батареи | guardrails/sessions/sandbox-caps | hooks/plugins/mini-apps | plugin platform + templates |
+| Tool-метаданные | **ToolAnnotations (5 полей)** | нет (side-effect-совет) | нет (флаги подтверждений) | нет (ToolFailure) | нет | read-only/write только в auto-approval файловых | MCP-annotations advisory в approval-callback | нет | нет |
+| Dynamic tool loading | **defer_loading + tool search + load_capability + MCP tools=** | ToolSearchProcessor | callable factories | «custom:» строки | нет | нет | ToolSearchTool (deferred) | progressive (search_tools+run_tool) | нет (skills on demand) |
+| MCP | **MCPToolset (FastMCP, tools=, per-run auth, SEP-1686)** | клиент+сервер, typegen | MCPTools + AgentOS-сервер | mcps-строки, фильтры | через langchain[mcp] | hosted MCP (Foundry), Toolbox, A2A | 3 транспорта + HostedMCPTool | gateway (OAuth+OBO), registry | декларативные mcpServers через шлюз |
+| Skills | SKILL.md → deferred capabilities | только dev-facing | dev-facing | **runtime SKILL.md-пакеты** | нет | Agent Skills (Harness) | LocalDirLazySkillSource (sandbox) | SKILL.md + marketplace | skills.sh (80k+) + Nacos |
+| Memory | Conversation + MEMORY.md + compaction | Observational Memory | user-memory, agentic | единая LLM-Memory + RecallFlow | store + checkpointer | providers + semantic | Session (8+ бекендов) + agent-memory | RAG knowledge base | MinIO-обмен + stateless workers |
+| Context management | компакция (многоуровневая + v2.80 InContext) | processors | Context Providers | respect_window + better_compaction | вне core (Deep Agents) | compaction, bounded looping | compaction, context mgmt | >32KB → файлы | общий файловый обмен |
+| Делегация | SubAgents + ModelOption + judge | сабагенты-инструменты + workflows | Team (coordinate/route/broadcast) | manager + allow_delegation | сабграфы + supervisor | Handoff/Magentic/Concurrent | handoffs + as_tool | сабагенты + A2A | Manager→Leader→Workers (комнаты) |
+| Durable | **плагин: Temporal/DBOS/Prefect/Hatchet/Absurd/Lambda + in_flight + deferred-tokens** | workflows durable (лизы, restart) | AgentOS durable + queue | Flows @persist + checkpoints | **checkpointer-ядро** + time travel | superstep-checkpoints (File/Cosmos/Foundry) | RunState resume (не движок) | нет | recovery воркеров + task state |
+| HITL | AskUser + deferred-токены | suspend/resume + askUser | needs_confirmation/user_input + Approval | human_input + @human_feedback | **interrupt()/resume** | request_info + tool approval | ToolApprovalItem + RunState | каналы + guardrail-approval | человек в каждой комнате (IM-native) |
+| Permissions | authority + approval_required + sandbox-провайдеры | requireToolApproval + beforeToolCall | gating + RBAC (AgentOS) | слабые (security_config) | нет | approval-политики + auto-approval rules | approval-гейты + sandbox manifest | RBAC/SSO/OBO/Agent Identity | уровни людей 1–3 + gateway |
+| Observability | Logfire + OTel | OTel + Studio + экспортёры | AgentOS tracing | event bus + 12 интеграций | LangSmith | OTel + DevUI | встроенный tracing + UI | OTel + Prometheus + Insights | AgentLoop + Dashboard |
+| Расширяемость | **capabilities + entry points + AgentSpec** | processors/hooks/storage | toolkits/hooks/factories | tools/flows/protocols | редьюсеры/checkpointers | middleware/YAML-агенты | providers/sessions/guardrails | hooks/plugins/registry | 6 harness-рантаймов + плагины |
+| Runtime independence | Python-библиотека (без сервера) + внешние движки | TS/Node | Python-либа + self-hosted OS | Python-либа + AMP | Python-либа (+JS) | Python + .NET + Go | Python-либа (100+ LLM) + JS | self-hosted платформа | надстройка над чужими рантаймами |
 
 **Сильные стороны Pydantic AI относительно каждого:** против Mastra — типизация, capability-модель и поведенческие метаданные против просто-инструментов; против Agno — отсутствие необходимости в отдельном сервере для базового сценария, зрелая durable-модель; против CrewAI — инженерная строгость (аннотации, authority, ленивость) вместо ролевой эвристики; против LangGraph — высокий уровень (готовые механики агента) при сохранении низкоуровневых хуков; против MSAF — vendor-нейтральность и легковесность (но MAF сильнее в .NET/облаке Microsoft); против OpenAI SDK — провайдеро-независимость + аннотации + настоящий durable; против Archestra/AgentTeams — библиотека, встраиваемая в чужую ОС (Archestra — платформа-шлюз, AgentTeams — оркестратор контейнеров; обе решают другой масштаб). **Слабые:** нет собственной платформы/сервера (нужно строить), нет поведенческих метаданных в UI-слое (адаптеры), CVE-история 2026 показывает чувствительность сериализационных путей, Pax — beta.
 
@@ -449,7 +444,7 @@ v2.80.0: `InContextCompaction` (opt-in: сама модель диалога к�
 
 ![Интеграция в SuperAgents OS](mermaid_pydantic_ai/pai5_superagents.png)
 
-_Рисунок 5: целевая архитектура: SuperAgents OS (ToolRegistry + PermissionBroker + EventBus) нативно в TypeScript; опциональный Python-рантайм (pydantic-ai ≥ v2.81.0 + durable-движок) за контрактом AgentSpec/MCP._
+*Рисунок 5: целевая архитектура: SuperAgents OS (ToolRegistry + PermissionBroker + EventBus) нативно в TypeScript; опциональный Python-рантайм (pydantic-ai ≥ v2.81.0 + durable-движок) за контрактом AgentSpec/MCP.*
 
 Рамка: ничего не переписывать; новые механизмы — как сервисы и паттерны поверх Kernel → Services → Panels, EventBus, DI (`registerFactory`), Dexie/IndexedDB, sql.js; без PostgreSQL/NestJS/Prisma/Redis/Socket.io/BullMQ (для них нет технического обоснования в браузерной ОС). Для каждого направления: проблема → механизм Pydantic AI → реализация → интерфейсы → валидация → приоритет.
 
@@ -530,17 +525,17 @@ _Рисунок 5: целевая архитектура: SuperAgents OS (ToolRe
 
 Все эксперименты прототипируются без изменения архитектуры SuperAgents OS (новые сервисы регистрируются через DI). Python-инфраструктура нужна только экспериментам 5 и 6 (части B); 1–4 реализуются на TypeScript.
 
-**Эксперимент 1 — Универсальная схема метаданных инструментов** (TS). _Цель_: единый реестр с поведенческими метаданными. _Гипотеза_: все существующие инструменты SuperAgents OS описываются схемой 4.5 без потери информации; None-поля — только там, где поведение действительно неизвестно. _Архитектура_: ToolRegistry-сервис + Dexie. _Интерфейсы_: `register/search/evaluate`. _Данные_: 30–60 инструментов ОС. _События_: `tool.registry.updated`. _Тесты_: миграция всех инструментов; противоречия (read_only с write-эффектами) ловятся линтером регистрации. _Критерий успеха_: 100% инструментов зарегистрированы; ≥90% аннотаций непротиворечивы. _Сложность_: низкая (2–3 дня). _Зависимости_: нет. _Риски_: неполнота effects — лечится итеративно. _Приоритет_: немедленный.
+**Эксперимент 1 — Универсальная схема метаданных инструментов** (TS). *Цель*: единый реестр с поведенческими метаданными. *Гипотеза*: все существующие инструменты SuperAgents OS описываются схемой 4.5 без потери информации; None-поля — только там, где поведение действительно неизвестно. *Архитектура*: ToolRegistry-сервис + Dexie. *Интерфейсы*: `register/search/evaluate`. *Данные*: 30–60 инструментов ОС. *События*: `tool.registry.updated`. *Тесты*: миграция всех инструментов; противоречия (read_only с write-эффектами) ловятся линтером регистрации. *Критерий успеха*: 100% инструментов зарегистрированы; ≥90% аннотаций непротиворечивы. *Сложность*: низкая (2–3 дня). *Зависимости*: нет. *Риски*: неполнота effects — лечится итеративно. *Приоритет*: немедленный.
 
-**Эксперимент 2 — Динамический реестр и ленивая загрузка** (TS). _Гипотеза_: каталог из 500+ инструментов занимает <2 тыс. токенов контекста; attach по требованию не ломает сессии. _Архитектура_: CapabilityRegistry (dynamic import) + find_tools + attachTools. _Тесты_: контекст-размер до/после; выгрузка после компакции; конфликт имён. _Критерий_: экономия контекста ≥5× против «всех инструментов сразу»; 0 потерь загруженных capability после компакции. _Сложность_: средняя (1–2 недели). _Риски_: циклы зависимостей — запрещать на регистрации.
+**Эксперимент 2 — Динамический реестр и ленивая загрузка** (TS). *Гипотеза*: каталог из 500+ инструментов занимает <2 тыс. токенов контекста; attach по требованию не ломает сессии. *Архитектура*: CapabilityRegistry (dynamic import) + find_tools + attachTools. *Тесты*: контекст-размер до/после; выгрузка после компакции; конфликт имён. *Критерий*: экономия контекста ≥5× против «всех инструментов сразу»; 0 потерь загруженных capability после компакции. *Сложность*: средняя (1–2 недели). *Риски*: циклы зависимостей — запрещать на регистрации.
 
-**Эксперимент 3 — Обнаружение и активация capability** (TS). _Гипотеза_: модель корректно выбирает момент загрузки скилла (precision/recall против ручной разметки 20 задач). _Архитектура_: Skills-эквивалент над WikiBrain-статьями. _Метрики_: точность выбора, экономия токенов. _Критерий_: ≥80% правильных решений загрузки; экономия ≥40%. _Сложность_: средняя. _Риски_: модель грузит «на всякий случай» — регулировать описаниями when_to_use.
+**Эксперимент 3 — Обнаружение и активация capability** (TS). *Гипотеза*: модель корректно выбирает момент загрузки скилла (precision/recall против ручной разметки 20 задач). *Архитектура*: Skills-эквивалент над WikiBrain-статьями. *Метрики*: точность выбора, экономия токенов. *Критерий*: ≥80% правильных решений загрузки; экономия ≥40%. *Сложность*: средняя. *Риски*: модель грузит «на всякий случай» — регулировать описаниями when_to_use.
 
-**Эксперимент 4 — Риск-ориентированный policy engine** (TS). _Гипотеза_: risk-классификация по метаданным ≥90% согласована с ручной разметкой 200 вызовов; время решения <50 мс. _Архитектура_: PermissionBroker + 9 тестовых инструментов (4.5) + approval-модаль. _Тесты_: таблица 9 случаев; фаззинг; инвариант authority. _Критерий_: 0 пропущенных классов ≥3; полный аудит-след. _Сложность_: средняя (1 неделя). _Риски_: False positives → настройка порогов.
+**Эксперимент 4 — Риск-ориентированный policy engine** (TS). *Гипотеза*: risk-классификация по метаданным ≥90% согласована с ручной разметкой 200 вызовов; время решения <50 мс. *Архитектура*: PermissionBroker + 9 тестовых инструментов (4.5) + approval-модаль. *Тесты*: таблица 9 случаев; фаззинг; инвариант authority. *Критерий*: 0 пропущенных классов ≥3; полный аудит-след. *Сложность*: средняя (1 неделя). *Риски*: False positives → настройка порогов.
 
-**Эксперимент 5 — Durable-задача с чекпойнтом и восстановлением** (TS-журнал + опционально Python). _Гипотеза_: kill-тест (обрыв на середине 10-шаговой задачи с 2 сетевыми вызовами) возобновляется без дублей побочных эффектов. _Архитектура_: TaskJournal (Dexie, append-only, идемпотентные ключи) поверх существующих фоновых задач. _Тесты_: обрыв на каждом шаге; повторный replay; drain/cancel/detach. _Критерий_: 100% возобновление, 0 дублей. _Сложность_: средняя. _Python-вариант_: та же задача через pydantic-ai + Temporal для сравнения стоимости/сложности.
+**Эксперимент 5 — Durable-задача с чекпойнтом и восстановлением** (TS-журнал + опционально Python). *Гипотеза*: kill-тест (обрыв на середине 10-шаговой задачи с 2 сетевыми вызовами) возобновляется без дублей побочных эффектов. *Архитектура*: TaskJournal (Dexie, append-only, идемпотентные ключи) поверх существующих фоновых задач. *Тесты*: обрыв на каждом шаге; повторный replay; drain/cancel/detach. *Критерий*: 100% возобновление, 0 дублей. *Сложность*: средняя. *Python-вариант*: та же задача через pydantic-ai + Temporal для сравнения стоимости/сложности.
 
-**Эксперимент 6 — Гетерогенная делегация с независимой проверкой** (TS + Python). _Гипотеза_: связка research-агент (модель A) → code-агент (OpenCode/модель B) → judge (модель C) завершает 8 из 10 задач корректно; judge ловит ≥80% подмен. _Архитектура_: мост из 16.F; AgentSpec для каждого агента; события делегации в EventBus. _Тесты_: 10 сидированных задач + 10 с намеренными ошибками code-агента. _Критерий_: см. гипотезу. _Сложность_: высокая (2–3 недели). _Риски_: стабильность моста — сначала 5.
+**Эксперимент 6 — Гетерогенная делегация с независимой проверкой** (TS + Python). *Гипотеза*: связка research-агент (модель A) → code-агент (OpenCode/модель B) → judge (модель C) завершает 8 из 10 задач корректно; judge ловит ≥80% подмен. *Архитектура*: мост из 16.F; AgentSpec для каждого агента; события делегации в EventBus. *Тесты*: 10 сидированных задач + 10 с намеренными ошибками code-агента. *Критерий*: см. гипотезу. *Сложность*: высокая (2–3 недели). *Риски*: стабильность моста — сначала 5.
 
 ---
 
@@ -560,30 +555,30 @@ _Рисунок 5: целевая архитектура: SuperAgents OS (ToolRe
 
 Ключевые файлы для навигации по репозиторию (тег v2.79.0; полная таблица с описаниями — раздел 13):
 
-| #   | Путь                                                                           | Символ                                                           | Роль                      |
-| --- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------- |
-| 1   | `pydantic_ai_slim/pydantic_ai/tools.py`                                        | `ToolAnnotations` (:757), `ToolDefinition`                       | поведенческие метаданные  |
-| 2   | `pydantic_ai_slim/pydantic_ai/mcp.py`                                          | `MCPToolset` (:787), `_map_tool_annotations` (:2369)             | MCP-стек, kept-список     |
-| 3   | `pydantic_ai_slim/pydantic_ai/agent/spec.py`                                   | `AgentSpec` (:87), `CapabilityNamespace` (:359)                  | спеки и резолюция имён    |
-| 4   | `pydantic_ai_slim/pydantic_ai/capabilities/abstract.py`                        | `AbstractCapability` (:272), `durable_unsupported_reason` (:742) | capability-контракт       |
-| 5   | `pydantic_ai_slim/pydantic_ai/capabilities/deferred_tool_handler.py`           | `HandleDeferredToolCalls` (:49)                                  | цикл подтверждений        |
-| 6   | `pydantic_ai_slim/pydantic_ai/_capability_loads.py`                            | `keep_loaded_state`                                              | загрузки против компакции |
-| 7   | `pydantic_ai_slim/pydantic_ai/durable_exec/_base.py`                           | durable-ран, operations                                          | ядро durable              |
-| 8   | `pydantic_ai_slim/pydantic_ai/in_flight.py`                                    | `InFlightOnEnd` (drain/cancel/detach)                            | фоновая работа            |
-| 9   | `pydantic_ai_slim/pydantic_ai/workspaces/authority.py`                         | `AuthorityWorkspace`                                             | авторитет файлов          |
-| 10  | `pydantic_ai_slim/pydantic_ai/conversation_store.py`                           | `ConversationStore` (branch/fork)                                | сессии                    |
-| 11  | `pydantic_ai_slim/pydantic_ai/toolsets/approval_required.py`                   | `ApprovalRequiredToolset`                                        | механизм одобрения        |
-| 12  | `src/pydantic_ai_harness/pydantic_ai_harness/skills/_capability.py`            | `Skills` (:101)                                                  | скиллы                    |
-| 13  | `src/pydantic_ai_harness/pydantic_ai_harness/repo_context/_capability.py`      | `RepoContext`                                                    | репо-контекст             |
-| 14  | `src/pydantic_ai_harness/pydantic_ai_harness/plan_mode/_capability.py`         | `PlanModeGuard`                                                  | план-режим                |
-| 15  | `src/pydantic_ai_harness/pydantic_ai_harness/wrap_up_at_limits/_capability.py` | `WrapUpAtLimits` (:64)                                           | мягкое завершение         |
-| 16  | `src/pydantic_ai_harness/pydantic_ai_harness/background_tools/_capability.py`  | `BackgroundTools`                                                | фон по long_running       |
-| 17  | `src/pydantic_ai_harness/pydantic_ai_harness/subagents/__init__.py`            | `SubAgent`, `DelegationTask`, `DynamicAgentSpec`                 | делегация                 |
-| 18  | `src/pydantic_ai_harness/pydantic_ai_harness/file_system/_capability.py`       | `FileSystem` (root_dir, max_media_bytes:137)                     | файлы                     |
-| 19  | `src/pydantic_ai_harness/pydantic_ai_harness/convert_files/_capability.py`     | `ConvertFiles`                                                   | конверсия медиа           |
-| 20  | `src/pydantic_ai_harness/pydantic_ai_harness/cdp_browser/_capability.py`       | `CDPBrowser`                                                     | raw CDP                   |
-| 21  | `src/pydantic_ai_pax/pydantic_ai_pax/paths.py`                                 | `pax_dir` (:30)                                                  | миграция .clai→.pax       |
-| 22  | `SECURITY.md`, `THREAT_MODEL.md`                                               | (документы)                                                      | политика безопасности     |
+| # | Путь | Символ | Роль |
+|---|---|---|---|
+| 1 | `pydantic_ai_slim/pydantic_ai/tools.py` | `ToolAnnotations` (:757), `ToolDefinition` | поведенческие метаданные |
+| 2 | `pydantic_ai_slim/pydantic_ai/mcp.py` | `MCPToolset` (:787), `_map_tool_annotations` (:2369) | MCP-стек, kept-список |
+| 3 | `pydantic_ai_slim/pydantic_ai/agent/spec.py` | `AgentSpec` (:87), `CapabilityNamespace` (:359) | спеки и резолюция имён |
+| 4 | `pydantic_ai_slim/pydantic_ai/capabilities/abstract.py` | `AbstractCapability` (:272), `durable_unsupported_reason` (:742) | capability-контракт |
+| 5 | `pydantic_ai_slim/pydantic_ai/capabilities/deferred_tool_handler.py` | `HandleDeferredToolCalls` (:49) | цикл подтверждений |
+| 6 | `pydantic_ai_slim/pydantic_ai/_capability_loads.py` | `keep_loaded_state` | загрузки против компакции |
+| 7 | `pydantic_ai_slim/pydantic_ai/durable_exec/_base.py` | durable-ран, operations | ядро durable |
+| 8 | `pydantic_ai_slim/pydantic_ai/in_flight.py` | `InFlightOnEnd` (drain/cancel/detach) | фоновая работа |
+| 9 | `pydantic_ai_slim/pydantic_ai/workspaces/authority.py` | `AuthorityWorkspace` | авторитет файлов |
+| 10 | `pydantic_ai_slim/pydantic_ai/conversation_store.py` | `ConversationStore` (branch/fork) | сессии |
+| 11 | `pydantic_ai_slim/pydantic_ai/toolsets/approval_required.py` | `ApprovalRequiredToolset` | механизм одобрения |
+| 12 | `src/pydantic_ai_harness/pydantic_ai_harness/skills/_capability.py` | `Skills` (:101) | скиллы |
+| 13 | `src/pydantic_ai_harness/pydantic_ai_harness/repo_context/_capability.py` | `RepoContext` | репо-контекст |
+| 14 | `src/pydantic_ai_harness/pydantic_ai_harness/plan_mode/_capability.py` | `PlanModeGuard` | план-режим |
+| 15 | `src/pydantic_ai_harness/pydantic_ai_harness/wrap_up_at_limits/_capability.py` | `WrapUpAtLimits` (:64) | мягкое завершение |
+| 16 | `src/pydantic_ai_harness/pydantic_ai_harness/background_tools/_capability.py` | `BackgroundTools` | фон по long_running |
+| 17 | `src/pydantic_ai_harness/pydantic_ai_harness/subagents/__init__.py` | `SubAgent`, `DelegationTask`, `DynamicAgentSpec` | делегация |
+| 18 | `src/pydantic_ai_harness/pydantic_ai_harness/file_system/_capability.py` | `FileSystem` (root_dir, max_media_bytes:137) | файлы |
+| 19 | `src/pydantic_ai_harness/pydantic_ai_harness/convert_files/_capability.py` | `ConvertFiles` | конверсия медиа |
+| 20 | `src/pydantic_ai_harness/pydantic_ai_harness/cdp_browser/_capability.py` | `CDPBrowser` | raw CDP |
+| 21 | `src/pydantic_ai_pax/pydantic_ai_pax/paths.py` | `pax_dir` (:30) | миграция .clai→.pax |
+| 22 | `SECURITY.md`, `THREAT_MODEL.md` | (документы) | политика безопасности |
 
 ---
 
@@ -597,4 +592,4 @@ _Рисунок 5: целевая архитектура: SuperAgents OS (ToolRe
 6. Сравнительные системы (через два исследовательских сабпроцесса, декабрь 2026): Mastra 1.89.0 (npm; mastra.ai/docs), Agno 3.3.3 (PyPI; docs.agno.com), CrewAI 1.15.52 (PyPI; docs.crewai.com — .md-страницы прочитаны напрямую), LangGraph 1.3.3 (PyPI; docs — напрямую), Microsoft Agent Framework 1.27.0 (PyPI; learn.microsoft.com), OpenAI Agents SDK 0.27.0 (PyPI; openai.github.io), Archestra platform 1.5.1 (GitHub API + docs.archestra.ai), AgentTeams v1.2.9 (github.com/agentscope-ai/AgentTeams + design-док).
 7. Предыдущий отчёт серии: «Microsoft Freehand: минимальные харнесы и адаптивная автономия» (Research_Brief_Microsoft_Freehand_RU) — паттерны meter/last_good/permission-уровней переиспользуются в разделах 10/12/16.
 
-_Отчёт подготовлен 12 декабря 2026 г. Исходная линия — v2.79.0; все более поздние функции явно помечены номером версии. Диаграммы: PNG и .mmd-исходники — в папке mermaid_pydantic_ai/ рядом с отчётом._
+*Отчёт подготовлен 12 декабря 2026 г. Исходная линия — v2.79.0; все более поздние функции явно помечены номером версии. Диаграммы: PNG и .mmd-исходники — в папке mermaid_pydantic_ai/ рядом с отчётом.*

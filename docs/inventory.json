@@ -1508,39 +1508,39 @@
       "category": "top",
       "language": "mixed",
       "title": "Библиотека исследований",
-      "bytes": 24322,
-      "hash": "ec6917614bd4971d7bcf658f016840962ade4249"
+      "bytes": 25419,
+      "hash": "f26bee26198f9e2fa48d264a61b8adf195b0cf3e"
     },
     {
       "path": "docs/research/sources/00_OVERVIEW.md",
       "category": "top",
       "language": "ru",
       "title": "00 — OVERVIEW: Herdr (технологическая карточка-обзор)",
-      "bytes": 6170,
-      "hash": "510d7696249ca6ac55304c5fde90d444c8839f30"
+      "bytes": 5804,
+      "hash": "984d5b5bd1f6dc1fdeec9c9488e0659f74ca3a41"
     },
     {
       "path": "docs/research/sources/01_SOURCE_AUDIT.md",
       "category": "top",
       "language": "mixed",
       "title": "01 — SOURCE AUDIT: Herdr (herdr-core + herdr-app)",
-      "bytes": 12128,
-      "hash": "6fb04eec555f0830a4ac0d2814e62f2724c9155c"
+      "bytes": 11645,
+      "hash": "c5f85454ffe64103ec551d3331b6aaab927387f3"
     },
     {
       "path": "docs/research/sources/02_CAPABILITIES.md",
       "category": "top",
       "language": "ru",
       "title": "02 — CAPABILITIES MAP: herdr-core (реальные возможности)",
-      "bytes": 4543,
-      "hash": "6e958ffbc0d1a3a3a8a4449c1c53b5e5e263fde7"
+      "bytes": 3564,
+      "hash": "6099988f7025b221ecb404dcc5fb220837c72e2c"
     },
     {
       "path": "docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md",
       "category": "top",
       "language": "mixed",
       "title": "03 — SUPERAGENTS OS AUDIT (ai-os-new v4.5.0, commit 1e96f3d, 2026-11-25)",
-      "bytes": 5813,
+      "bytes": 5805,
       "hash": "abd4ce1f8275d6ffaf323657454922a29c121cb2"
     },
     {
@@ -1548,15 +1548,15 @@
       "category": "top",
       "language": "mixed",
       "title": "04 — CAPABILITY MAPPING: Herdr ↔ SuperAgents OS",
-      "bytes": 4302,
-      "hash": "4c0e8b86f0eae3ec738da2a62bd0d4d9c0df4f58"
+      "bytes": 3877,
+      "hash": "f214b512e1e903b7fdffe6732abe69036b729903"
     },
     {
       "path": "docs/research/sources/05_INTEGRATION_ANALYSIS.md",
       "category": "top",
       "language": "ru",
       "title": "05 — INTEGRATION ANALYSIS: варианты A–E",
-      "bytes": 4097,
+      "bytes": 4091,
       "hash": "97d911c1aad36eae579a059d1f4b87d979022aa9"
     },
     {
@@ -1564,7 +1564,7 @@
       "category": "top",
       "language": "mixed",
       "title": "06 — TARGET ARCHITECTURE (предлагаемая)",
-      "bytes": 3300,
+      "bytes": 3298,
       "hash": "66b2196206772bbceddae35ae8f56503c9d3ad53"
     },
     {
@@ -1572,23 +1572,23 @@
       "category": "top",
       "language": "mixed",
       "title": "07 — SPEC: интеграция SuperAgents OS ↔ herdr-core",
-      "bytes": 4958,
-      "hash": "e60014de8822fcac99d36cd3922e3f7996c1a304"
+      "bytes": 4887,
+      "hash": "4013524d7e2557a3d37b0931e20b322670118845"
     },
     {
       "path": "docs/research/sources/08_IMPLEMENTATION_ROADMAP.md",
       "category": "top",
       "language": "ru",
       "title": "08 — IMPLEMENTATION ROADMAP (этапы независимы, каждый проверяем)",
-      "bytes": 3569,
-      "hash": "05663032d0a6f71f6cb3e7bcdb31d9496e5665ea"
+      "bytes": 1906,
+      "hash": "b212a0cac48a7a4ea0bf997a00f4adef37376abf"
     },
     {
       "path": "docs/research/sources/09_FILE_CHANGE_PLAN.md",
       "category": "top",
       "language": "mixed",
       "title": "09 — FILE CHANGE PLAN (предполагаемые изменения SuperAgents OS)",
-      "bytes": 3342,
+      "bytes": 3337,
       "hash": "38e36f232b7fc1b6a60d886c79500b0f8778a66b"
     },
     {
@@ -1596,7 +1596,7 @@
       "category": "top",
       "language": "ru",
       "title": "10 — TEST PLAN",
-      "bytes": 2317,
+      "bytes": 2312,
       "hash": "73b62c9d4e9dca7a981e4c607e05a115a18423be"
     },
     {
@@ -1604,31 +1604,31 @@
       "category": "top",
       "language": "ru",
       "title": "100x Engineer Skill: формальная верификация, мультиагентный контроль качества и интеграция с OpenCode и SuperAgents OS",
-      "bytes": 76796,
-      "hash": "49b106d9d4f882d22c67971996d0ab762b70020f"
+      "bytes": 69083,
+      "hash": "bf0e5a619ce85f591d4a711783a78a4c6783e767"
     },
     {
       "path": "docs/research/sources/11_ACCEPTANCE_CRITERIA.md",
       "category": "top",
       "language": "ru",
       "title": "11 — ACCEPTANCE CRITERIA",
-      "bytes": 2127,
-      "hash": "b81de4f72d06eba65246701fa2c114d44edd5d26"
+      "bytes": 2123,
+      "hash": "701d95b2ff453615b2e8e76b441915f25915acc4"
     },
     {
       "path": "docs/research/sources/12_RISKS_AND_LIMITATIONS.md",
       "category": "top",
       "language": "ru",
       "title": "12 — RISKS, LIMITATIONS, OPEN QUESTIONS",
-      "bytes": 3893,
-      "hash": "8b07c03e82ae59f5c9256b465e91c708853004bb"
+      "bytes": 3121,
+      "hash": "737ed41da6db2d01d178b70765c1513a0c8b9434"
     },
     {
       "path": "docs/research/sources/13_IMPLEMENTATION_HANDOFF.md",
       "category": "top",
       "language": "mixed",
       "title": "13 — IMPLEMENTATION HANDOFF (пакет для Coding Agent)",
-      "bytes": 5523,
+      "bytes": 5506,
       "hash": "3970dad95430281118d95225737d432a4f630c91"
     },
     {
@@ -1636,71 +1636,71 @@
       "category": "top",
       "language": "mixed",
       "title": "Agentdesktop как инфраструктурный чертёж для SuperAgents OS",
-      "bytes": 69506,
-      "hash": "6b92715e6014180662d6b74dced319f056b20345"
+      "bytes": 59027,
+      "hash": "82eee87d558043335257baa002566f68043c39d0"
     },
     {
       "path": "docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md",
       "category": "top",
       "language": "ru",
       "title": "AgentTeams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с SuperAgents OS",
-      "bytes": 86997,
-      "hash": "73f41756dc4aad2c85d91e82fd32b69238c06225"
+      "bytes": 84688,
+      "hash": "d5472b99ad3b9b5f24af4ec41ac5597a78b2d860"
     },
     {
       "path": "docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md",
       "category": "top",
       "language": "ru",
       "title": "AI CO-FOUNDER: MASTER BUILD PROMPT",
-      "bytes": 967904,
-      "hash": "946e3cd4c6faa07ccff420f991ccda74d54deb9b"
+      "bytes": 811622,
+      "hash": "d7934b6ed8dad00f2167914edda9c946203d8be2"
     },
     {
       "path": "docs/research/sources/ai-os-host-dossier.md",
       "category": "top",
       "language": "en",
       "title": "SuperAgents OS (ai-os-new) — Host Application Dossier",
-      "bytes": 35184,
-      "hash": "15b94d9e02dcb2a6378266dce096e72af89f21a6"
+      "bytes": 34215,
+      "hash": "a80ddd4cd712a2b9bb68c3c453b8d3b0099d3870"
     },
     {
       "path": "docs/research/sources/ai-os-new_readiness_report.md",
       "category": "top",
       "language": "ru",
       "title": "Отчёт о готовности проекта SuperAgents OS (`ai-os-new`)",
-      "bytes": 24333,
-      "hash": "fb872a61a979da6c14fb2977797eebd09c550461"
+      "bytes": 24050,
+      "hash": "b5f37c5a69d1aab74ecbc9dbc3adf3602e82cb29"
     },
     {
       "path": "docs/research/sources/ai-os-new-information-components.md",
       "category": "top",
       "language": "ru",
       "title": "Компоненты работы с информацией в ai-os-new",
-      "bytes": 16435,
-      "hash": "d04ba3e6e24a8426131b57f945b5369fd0112c17"
+      "bytes": 12323,
+      "hash": "642c0346179275d8cd7f6d37228a871877ddd147"
     },
     {
       "path": "docs/research/sources/ai-os-new-readiness-report.md",
       "category": "top",
       "language": "mixed",
       "title": "SuperAgents OS — Отчёт о готовности проекта и актуальности Wiki",
-      "bytes": 107376,
-      "hash": "489808b5f55b66daa590ad1815eb6c24b9885b94"
+      "bytes": 82674,
+      "hash": "b66bf2100569bd2687c327bd8f1d7baf2fcae403"
     },
     {
       "path": "docs/research/sources/ai-os-new-reaudit-2026-11-24.md",
       "category": "top",
       "language": "mixed",
       "title": "Re-audit ai-os-new — 2026-11-24",
-      "bytes": 15455,
-      "hash": "190626d70c2d3325a516761edbcc1e5e7900e6b8"
+      "bytes": 11467,
+      "hash": "a49a02c209be1d5fc622c7e0246000877b75746e"
     },
     {
       "path": "docs/research/sources/ai-os-new-ux-audit.md",
       "category": "top",
       "language": "mixed",
       "title": "UX/usability-аудит компонентов ai-os-new",
-      "bytes": 29407,
+      "bytes": 29395,
       "hash": "3b15b18ec6e049e21f5f039d22b292aee9a044d9"
     },
     {
@@ -1708,31 +1708,31 @@
       "category": "top",
       "language": "ru",
       "title": "Archestra: оркестрация агентов, governance, runtime-инфраструктура и возможности интеграции для SuperAgents OS",
-      "bytes": 83270,
-      "hash": "ea36d21207ae583dcb783543d3102e91c72160a8"
+      "bytes": 77667,
+      "hash": "bd51ffa6766871bbb1d28c23399f14ae59b6d735"
     },
     {
       "path": "docs/research/sources/Archify_Architecture_Intelligence_Research.md",
       "category": "top",
       "language": "mixed",
       "title": "Deep Technical Research: Archify — Architecture Intelligence Layer для SuperAgents OS",
-      "bytes": 102189,
-      "hash": "36147100d0fe6dd9805c5d4c528456c7c01ff809"
+      "bytes": 88086,
+      "hash": "b40060fb07201b105eb4469a93819ae57111a5c3"
     },
     {
       "path": "docs/research/sources/Archify_анализ_SuperAgents_OS.md",
       "category": "top",
       "language": "mixed",
       "title": "Archify × SuperAgents OS — глубокое техническое исследование и архитектурная интеграция",
-      "bytes": 82986,
-      "hash": "6b5993dba12694baee7e5c516faa4f212508bd24"
+      "bytes": 68207,
+      "hash": "c4ceb8232c71cb8454153289c72a9ac80b0a7571"
     },
     {
       "path": "docs/research/sources/ARCHITECTURE.md",
       "category": "top",
       "language": "mixed",
       "title": "Diagrams (Mermaid)",
-      "bytes": 1510,
+      "bytes": 1508,
       "hash": "92ee9ee0e7e0d626e41e1655b34d55ebdaf7ab31"
     },
     {
@@ -1740,47 +1740,47 @@
       "category": "top",
       "language": "mixed",
       "title": "SuperAgents OS — Baseline Capabilities (for framework comparison)",
-      "bytes": 4350,
-      "hash": "0cafb6745c3a4e0be72ab2829deefa5012542625"
+      "bytes": 3964,
+      "hash": "88ba785a6e9da0e1979c31ef7cd6e292a6fb1783"
     },
     {
       "path": "docs/research/sources/BrainOutside_исследование_для_SuperAgents_OS.md",
       "category": "top",
       "language": "ru",
       "title": "BrainOutside: Git-Native Personal Memory Infrastructure для мультиагентных систем",
-      "bytes": 88183,
-      "hash": "34e3518f8ca21191941575222620ecc335eaee93"
+      "bytes": 65314,
+      "hash": "12a2bf6ca627b9bd03674bc71bfc34d0027f508a"
     },
     {
       "path": "docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md",
       "category": "top",
       "language": "mixed",
       "title": "Deep Technical Research: Интеграция Claude Code + Obsidian + Telegram Knowledge Infrastructure в SuperAgents OS",
-      "bytes": 59172,
-      "hash": "4816166fd60357a72c27b9af9261fa7ac78459d2"
+      "bytes": 53587,
+      "hash": "40d83e5b23df5bd0323a957d967ead77c5be203c"
     },
     {
       "path": "docs/research/sources/cognitive_components_ru (1).md",
       "category": "top",
       "language": "ru",
       "title": "Когнитивные компоненты как переиспользуемые программные примитивы для многоагентных ИИ-операционных систем",
-      "bytes": 461250,
-      "hash": "30563b5886ab3a24857e4044c75e315c4906ec44"
+      "bytes": 396744,
+      "hash": "d0bba19e0bd7760ccf28007cc185b6912ccac408"
     },
     {
       "path": "docs/research/sources/d1.md",
       "category": "top",
       "language": "mixed",
       "title": "Направление D1: «Промптинг как программирование»",
-      "bytes": 91054,
-      "hash": "a4bcc7b0f3594f2a6600cebd9f4a7fe40aa342d7"
+      "bytes": 91007,
+      "hash": "51ebe0fc05d640ac4a018cd3c4e199e6a58bcaec"
     },
     {
       "path": "docs/research/sources/d2.md",
       "category": "top",
       "language": "mixed",
       "title": "Направление «Компоненты рассуждений» (Reasoning Components) — разбор исходников (d2)",
-      "bytes": 81564,
+      "bytes": 81553,
       "hash": "388f05d7d94416a4727c9996b84abf9ea89860e8"
     },
     {
@@ -1788,152 +1788,152 @@
       "category": "top",
       "language": "mixed",
       "title": "Направление d3 — «Компоненты поиска» (MCTS, Beam Search, Best-of-N, итеративное уточнение, деревья поиска для LLM)",
-      "bytes": 73123,
-      "hash": "32ced7e9e45c4fe06dfaf544bb093bdf1827dc99"
+      "bytes": 70564,
+      "hash": "0470f6be157968c1317b2803ac61b11d429a64be"
     },
     {
       "path": "docs/research/sources/d4.md",
       "category": "top",
       "language": "mixed",
       "title": "Направление «Компоненты ролей» (Role Components) — разбор исходников",
-      "bytes": 88843,
-      "hash": "56c444c5c28609393c71554e16f46e9638844fde"
+      "bytes": 88806,
+      "hash": "4a6f78d2c5d9f5acf91f0cae2058b32f32540a02"
     },
     {
       "path": "docs/research/sources/ecosystem.md",
       "category": "top",
       "language": "en",
       "title": "NotebookLM / Gemini Notebook Automation & MCP Ecosystem Dossier",
-      "bytes": 32441,
-      "hash": "ba6424ad2a14d5ee6d47fc3e743183b8e36bbceb"
+      "bytes": 32263,
+      "hash": "6686609f19589784b453363d51798b308367be7c"
     },
     {
       "path": "docs/research/sources/EXPERIMENT_LOG.md",
       "category": "top",
       "language": "en",
       "title": "Herdr Integration Experiments — Log",
-      "bytes": 18004,
-      "hash": "08bcc34d7904dae8489ed0c3f4246dcabf280700"
+      "bytes": 18021,
+      "hash": "828440b954f3851927b324e80758d8417ca7ee83"
     },
     {
       "path": "docs/research/sources/Freebuff_Codebuff_Research_SuperAgents_OS.md",
       "category": "top",
       "language": "ru",
       "title": "Deep Research: Freebuff / Codebuff — мультиагентная архитектура для SuperAgents OS",
-      "bytes": 129983,
-      "hash": "7a8060e01015c3381b52ff06925c8e33cd99eb66"
+      "bytes": 112802,
+      "hash": "7c7c536ba1a059f1f404b48248134f6fd7678820"
     },
     {
       "path": "docs/research/sources/gap-analysis_superagents-os.md",
       "category": "top",
       "language": "ru",
       "title": "SuperAgents OS (ai-os-new): аудит и карта пробелов до полноценной мультиагентной системы",
-      "bytes": 22886,
-      "hash": "6819177518d5f129683ec2b83511d5100a1dd421"
+      "bytes": 20098,
+      "hash": "6f50f4f8497bfe7f0677941b729fc9e6e37af767"
     },
     {
       "path": "docs/research/sources/GBrain_Shared_Memory_Infrastructure_Research.md",
       "category": "top",
       "language": "mixed",
       "title": "Deep Technical Research: GBrain — Shared Long-Term Memory Infrastructure для SuperAgents OS",
-      "bytes": 90061,
-      "hash": "2cb5405a5ee6c511c49c5f138c08b04448a72b1b"
+      "bytes": 73820,
+      "hash": "c1ee6909c92c6d9e49a2e7e56e7285be53f1b27e"
     },
     {
       "path": "docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
       "category": "top",
       "language": "mixed",
       "title": "Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode",
-      "bytes": 56674,
-      "hash": "62e635480a8d28db67614d03521bd8bdc7ab61d9"
+      "bytes": 54034,
+      "hash": "21b3e136b82714fc82001849f205500e2e4d74da"
     },
     {
       "path": "docs/research/sources/KOMPL_ARCHITECTURE_ANALYSIS.md",
       "category": "top",
       "language": "mixed",
       "title": "KOMPL — Architecture Analysis",
-      "bytes": 23829,
-      "hash": "979c39f0e55bfa4aacfe7f81f4f736ff322f954e"
+      "bytes": 17723,
+      "hash": "981d96d5875dd1cf0972948bcc09e7e6db07c4d7"
     },
     {
       "path": "docs/research/sources/KOMPL_EXECUTIVE_SUMMARY.md",
       "category": "top",
       "language": "ru",
       "title": "KOMPL — Executive Summary",
-      "bytes": 18703,
-      "hash": "0646a26dd80a0fe01567fc38b86a44b1a1fc572f"
+      "bytes": 15929,
+      "hash": "88a89f88f8dc05ff51cb82c72c9a9e5fbf27dea9"
     },
     {
       "path": "docs/research/sources/KOMPL_FEATURE_MATRIX.md",
       "category": "top",
       "language": "ru",
       "title": "KOMPL — Feature Matrix: Kompl vs существующий Wiki-Brain SuperAgents OS",
-      "bytes": 29919,
-      "hash": "986abdc04f03926853a2040c58694234b9eb7a27"
+      "bytes": 19704,
+      "hash": "51d1af2f110731cd03313c0ad0031ffa648dd865"
     },
     {
       "path": "docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md",
       "category": "top",
       "language": "ru",
       "title": "KOMPL — Integration Roadmap для SuperAgents OS",
-      "bytes": 24112,
-      "hash": "67c1a2fa808ed42790d441c75ec4e70e02f4f345"
+      "bytes": 23715,
+      "hash": "e3f693a647b63c5b0612d84deecff224af6e57b6"
     },
     {
       "path": "docs/research/sources/KOMPL_KNOWLEDGE_GRAPH_ANALYSIS.md",
       "category": "top",
       "language": "ru",
       "title": "KOMPL — Knowledge Graph Analysis",
-      "bytes": 20180,
-      "hash": "78e7d7af40d009add55911eb8a3f53335a39f4c7"
+      "bytes": 18253,
+      "hash": "9616805bcc4e8644a5623e3642ccadb497091524"
     },
     {
       "path": "docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md",
       "category": "top",
       "language": "ru",
       "title": "KOMPL — MCP & Agent Analysis",
-      "bytes": 18286,
-      "hash": "58893570e8dc2fd995281f3981069e7ed4d3e678"
+      "bytes": 14185,
+      "hash": "bd0b4a0b9b7a44695595ca2e77c49c06d8a8437e"
     },
     {
       "path": "docs/research/sources/KOMPL_TECHNICAL_FACTS.md",
       "category": "top",
       "language": "mixed",
       "title": "KOMPL — Technical Facts",
-      "bytes": 17873,
-      "hash": "5c2d0b4ef3991bcda3fe7a5ea328814310b2fa45"
+      "bytes": 15261,
+      "hash": "cd5d13fe877b92a65deaaf23fd362fba18edc47f"
     },
     {
       "path": "docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md",
       "category": "top",
       "language": "ru",
       "title": "«AI Second Brain» Мэтта Вулфа: архитектура и переносимые идеи для SuperAgents OS",
-      "bytes": 41466,
-      "hash": "3f9dac35f0761188923fa76f12f948e9f4052324"
+      "bytes": 37499,
+      "hash": "cdf2a02494201d1dd33bc1a27748fd9eb1761e28"
     },
     {
       "path": "docs/research/sources/matt-pocock-skills-research.md",
       "category": "top",
       "language": "mixed",
       "title": "Matt Pocock Skills — Agentic Engineering System: глубокое техническое исследование",
-      "bytes": 110672,
-      "hash": "e023244cafbcb43528441d2c469d6a772578c79e"
+      "bytes": 95103,
+      "hash": "28d21528e9ba7d6726a4edfb8556ccd05de56b0d"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md",
       "category": "top",
       "language": "mixed",
       "title": "MegaMemory — Architecture Analysis",
-      "bytes": 22740,
-      "hash": "b1368c6e0e1183471bae6b95d3e8742426de0d3c"
+      "bytes": 16232,
+      "hash": "94b2ea45ccbfaa734749b68288d267346500a24c"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_COMPARISON.md",
       "category": "top",
       "language": "ru",
       "title": "MegaMemory — Сравнение с SuperAgents OS",
-      "bytes": 29178,
-      "hash": "39fc9306420fb338f6ab28c13101e52380a31dfc"
+      "bytes": 21356,
+      "hash": "4818ba99ef7ee6ffcd57a3c0b2343c76226fda72"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md",
@@ -1948,87 +1948,87 @@
       "category": "top",
       "language": "ru",
       "title": "MegaMemory — Knowledge Graph & Merge Engine",
-      "bytes": 19172,
-      "hash": "9d66efbcf1d786753e8ba28ddeaebeab62bb7b50"
+      "bytes": 18388,
+      "hash": "b298a6c9c642bab5954d450568cd479bd2adbd3d"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md",
       "category": "top",
       "language": "ru",
       "title": "MegaMemory — Integration Roadmap для SuperAgents OS",
-      "bytes": 17609,
-      "hash": "cffa00fbfe7c6464d77320f373898a73591c87b2"
+      "bytes": 17295,
+      "hash": "51ff1b9afb9d272e393a9211013834b6c9fdc5af"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md",
       "category": "top",
       "language": "ru",
       "title": "MegaMemory — MCP & Agent Interoperability",
-      "bytes": 15296,
-      "hash": "19049359ae6076caf7f74bbecc1c80d8c7fe27df"
+      "bytes": 12975,
+      "hash": "f93063f3494083267fd3a5c8ea8534d20723c84d"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md",
       "category": "top",
       "language": "ru",
       "title": "MegaMemory — Memory Model",
-      "bytes": 21368,
-      "hash": "4c83fac7a4aba3662c79bc85dddf5f6a03518656"
+      "bytes": 17713,
+      "hash": "064615f42528f194ae4ab79cdd9b89cd7042045a"
     },
     {
       "path": "docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md",
       "category": "top",
       "language": "mixed",
       "title": "MegaMemory — Technical Facts",
-      "bytes": 21210,
-      "hash": "429cad1934103d5c9993a98a7587df3d885f3de1"
+      "bytes": 16568,
+      "hash": "6d3ad8edfe0df43875a8c8aae7cdeab1eb234cea"
     },
     {
       "path": "docs/research/sources/NotebookLM_MCP_SuperAgents_OS_отчёт.md",
       "category": "top",
       "language": "ru",
       "title": "NotebookLM MCP как внешний исследовательский движок для SuperAgents OS",
-      "bytes": 126221,
-      "hash": "204200d1a71a24da8576ead4e76114a2bc7995f1"
+      "bytes": 108301,
+      "hash": "c63b5dc934828c741eae09a4b50ccb31bed6e74c"
     },
     {
       "path": "docs/research/sources/obsidian-superagents-integration-research.md",
       "category": "top",
       "language": "mixed",
       "title": "Obsidian × SuperAgents OS — Архитектурное исследование интеграции",
-      "bytes": 99597,
-      "hash": "fa2e90c8d35551cb99fa58a79677d34c4ea0527d"
+      "bytes": 84877,
+      "hash": "302916d4c7f03a7b295d58fb327c6cdde0876165"
     },
     {
       "path": "docs/research/sources/OpenNotebook_исследование_для_SuperAgents_OS.md",
       "category": "top",
       "language": "ru",
       "title": "Open Notebook как компонент инфраструктуры знаний для SuperAgents OS",
-      "bytes": 73604,
-      "hash": "aae80ee773f964933e0550efbef37a6065d0e57f"
+      "bytes": 52345,
+      "hash": "cfe359e4aca79d6ab3c282ec019466a4d5a3d28a"
     },
     {
       "path": "docs/research/sources/OPENREACH_AUDIT_RU (1).md",
       "category": "top",
       "language": "mixed",
       "title": "OpenReach: Deep Technical Audit — адаптация для этичного education lead generation",
-      "bytes": 76249,
-      "hash": "337e239f7e5159436304e4ae8ac079d949d395e8"
+      "bytes": 55764,
+      "hash": "8e34d2b30494236d6306e4563931b76078320e8f"
     },
     {
       "path": "docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md",
       "category": "top",
       "language": "mixed",
       "title": "Deep Technical Research: Orca — Parallel Coding Agents, Workspaces и Git Worktrees → интеграция в SuperAgents OS",
-      "bytes": 71965,
-      "hash": "4467863cb00d7b79691d70c1707a491271f07a3f"
+      "bytes": 68149,
+      "hash": "da26f2ff11d62b026fa43fbae1a01b95e2c501cb"
     },
     {
       "path": "docs/research/sources/REFERENCES.md",
       "category": "top",
       "language": "mixed",
       "title": "References (все проверены 2026-12-05)",
-      "bytes": 2819,
+      "bytes": 2811,
       "hash": "5fe7f9b3be4954b9a72c976623e5264dde6e0545"
     },
     {
@@ -2036,176 +2036,176 @@
       "category": "top",
       "language": "en",
       "title": "Code-Forensics Dossier: jacob-bd/gemini-notebook-mcp-cli",
-      "bytes": 66845,
-      "hash": "3f50f90f48b77b3f8c06118815096372c70cc63d"
+      "bytes": 44312,
+      "hash": "9e4a77f887254104880791f9a1be4529b3f7f897"
     },
     {
       "path": "docs/research/sources/repo-rafaspaziani.md",
       "category": "top",
       "language": "en",
       "title": "Code-Forensics Dossier: Rafaspaziani/notebooklm-mcp",
-      "bytes": 68716,
-      "hash": "3e883ede28dd51a265b386864ae0c0c79395b2e3"
+      "bytes": 36622,
+      "hash": "18da9db8d4f2de30ee240cca90470b30fb2a25bb"
     },
     {
       "path": "docs/research/sources/repo-toledo.md",
       "category": "top",
       "language": "en",
       "title": "Code-Forensics Dossier: CharlieCardenasToledo/gemini-notebook-mcp",
-      "bytes": 32346,
-      "hash": "ffb55ec5ccfac8fc35b477b25cfebfa756a9b489"
+      "bytes": 26896,
+      "hash": "0b2a64c53e284eb136e059f13e94685d291a0fc1"
     },
     {
       "path": "docs/research/sources/Report_CrossMem_Memory_RU.md",
       "category": "top",
       "language": "ru",
       "title": "CrossMem и AntiGravity Features: глубокое техническое исследование и архитектура универсальной кросс-агентной памяти",
-      "bytes": 61833,
-      "hash": "31eca7d47b194bdefbdb307c03e43d0396135a35"
+      "bytes": 54968,
+      "hash": "976ed8b9a2a89a64955e3a4c6b0d9c144a0100a6"
     },
     {
       "path": "docs/research/sources/Report_Marketing_OS_RU.md",
       "category": "top",
       "language": "ru",
       "title": "Открытая агентная маркетинговая ОС: глубокое техническое исследование семи GitHub-проектов и архитектура интеграции на SuperAgents OS",
-      "bytes": 77113,
-      "hash": "f262d410c5e05527ed5a566df62f583d86ba8b50"
+      "bytes": 72537,
+      "hash": "e1f655dedfc61400a296b4929ffd26423c1b8a25"
     },
     {
       "path": "docs/research/sources/Report_Perplexity_Teammates_RU.md",
       "category": "top",
       "language": "ru",
       "title": "Perplexity Multiplayer Teammates и Multiagent Effort: архитектурное исследование и проекция на SuperAgents OS",
-      "bytes": 51396,
-      "hash": "44ca7ac666e4c8a33b350c5b23314fd59ac2026f"
+      "bytes": 43490,
+      "hash": "4a3453874e2fcdd2e57cab54032943784fca7c4f"
     },
     {
       "path": "docs/research/sources/Report_Pydantic_AI_2.79_RU.md",
       "category": "top",
       "language": "ru",
       "title": "Pydantic AI v2.79.0: агентные возможности, управление инструментами, durable execution и мультиагентная архитектура",
-      "bytes": 142387,
-      "hash": "a678dac9a02ed1a19e4bb51c83f7669d8a80dce3"
+      "bytes": 122200,
+      "hash": "d7c2b7226a9af7c7009252cd52383c848c00dff0"
     },
     {
       "path": "docs/research/sources/research_group_A.md",
       "category": "top",
       "language": "en",
       "title": "Group A — AutoGen / CAMEL / AgentScope",
-      "bytes": 17755,
-      "hash": "e9555bd21bbcf264daf36172d9bcb3d534b52221"
+      "bytes": 15466,
+      "hash": "7c08fc302558cae0d5f32f21f565535b206d8f7c"
     },
     {
       "path": "docs/research/sources/research_group_B.md",
       "category": "top",
       "language": "en",
       "title": "Group B — CrewAI / MetaGPT / ChatDev",
-      "bytes": 17930,
-      "hash": "f182a9da9954993d4caa40bc400d280871a0e64d"
+      "bytes": 14851,
+      "hash": "6ac93ed83ee127b4b2f8f849afdfc4f839f4c807"
     },
     {
       "path": "docs/research/sources/research_group_C.md",
       "category": "top",
       "language": "en",
       "title": "Group C — LangGraph / OpenAI Swarm / Agency Swarm",
-      "bytes": 15464,
-      "hash": "f4ca27bf16c495510f873c12ee361ccc32588de0"
+      "bytes": 12922,
+      "hash": "7addf6a2ad46c512618650105822901e0e297702"
     },
     {
       "path": "docs/research/sources/research_group_D.md",
       "category": "top",
       "language": "en",
       "title": "Group D — Swarms / Magentic-One / AgentVerse",
-      "bytes": 11767,
-      "hash": "36d8639320828be2883df58a436a7aeca04983e8"
+      "bytes": 9929,
+      "hash": "3d055de75d2339b0bc6fbee62fe6533bc2a0ff74"
     },
     {
       "path": "docs/research/sources/research_group_E.md",
       "category": "top",
       "language": "en",
       "title": "Group E — Generative Agents / SWE-agent / OWL",
-      "bytes": 14669,
-      "hash": "022a46fb8af262e80522cc180931f3a7eaae1ba6"
+      "bytes": 12444,
+      "hash": "63702a58717d79e80bb45bafc54d9aa03808d287"
     },
     {
       "path": "docs/research/sources/Second_Brain_Research_Dashboard_анализ.md",
       "category": "top",
       "language": "ru",
       "title": "Second Brain Research Dashboard — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
-      "bytes": 86444,
-      "hash": "bba83218def806e875ea0cb55fb96db215382192"
+      "bytes": 79676,
+      "hash": "ff6f42b3679a278558fbc10e0d3b712418d5f4eb"
     },
     {
       "path": "docs/research/sources/Second_Brain_Starter_анализ.md",
       "category": "top",
       "language": "ru",
       "title": "Second Brain Starter — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
-      "bytes": 112058,
-      "hash": "7b820b741df5c3fa9c54893339d9da34198cbf73"
+      "bytes": 101773,
+      "hash": "10056d1f62308a91a915175e1a936983658ff650"
     },
     {
       "path": "docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md",
       "category": "top",
       "language": "ru",
       "title": "Self-Evolving Multi-Agent Ecosystems и Recursive Intelligence: исследование для SuperAgents OS",
-      "bytes": 82322,
-      "hash": "760f59744b064f8c5c8640ea782e8eec7d7642a7"
+      "bytes": 70444,
+      "hash": "2b3ca2a24b15e2e41d90ef153e60414b20e7803d"
     },
     {
       "path": "docs/research/sources/Seven_Agentic_Projects_Research_RU.md",
       "category": "top",
       "language": "ru",
       "title": "Семь GitHub-проектов для агентной инженерии — архитектура, реюз и интеграция в SuperAgents OS",
-      "bytes": 75891,
-      "hash": "5251d83d6b3c03ceef24ed3fdfb5099e9ea2e44f"
+      "bytes": 65456,
+      "hash": "76e64c514281cc0c7a0a3e5a93222931cd5c04db"
     },
     {
       "path": "docs/research/sources/Shared_Skill_Libraries_глубокое_исследование.md",
       "category": "top",
       "language": "ru",
       "title": "Совместные библиотеки навыков, загрузка по требованию и динамическое обнаружение возможностей агентов",
-      "bytes": 82840,
-      "hash": "bceb82790909349f04fcdb1035093e5bfb55f08e"
+      "bytes": 66471,
+      "hash": "8117f22b10632a6ea501bfa0df153723f38631ad"
     },
     {
       "path": "docs/research/sources/Strata_Local_Inference_Research_RU.md",
       "category": "top",
       "language": "ru",
       "title": "Strata — локальная ИИ-инфраструктура, движок инференса и агентный рантайм",
-      "bytes": 86840,
-      "hash": "e2515bd379789aa756acb941da798449d4e863e6"
+      "bytes": 64410,
+      "hash": "e9c840805601b99bb8e05d6f55ddc5d464df45ab"
     },
     {
       "path": "docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md",
       "category": "top",
       "language": "ru",
       "title": "SubQ Savant 1.4 для мультиагентных систем и SuperAgents OS",
-      "bytes": 61150,
-      "hash": "83b67e420a0dba5febf5a79cd23bef1d2c1e6978"
+      "bytes": 47657,
+      "hash": "f123dd6fb1ab581f31dd4c30503b4ab7999883e9"
     },
     {
       "path": "docs/research/sources/SuperAgents_OS_Roadmap.md",
       "category": "top",
       "language": "ru",
       "title": "SuperAgents OS — Роадмап развития: декабрь 2026 — май 2027",
-      "bytes": 55348,
-      "hash": "a03f6bf243f3f13998a82b6886db7a986b3d4f1f"
+      "bytes": 47251,
+      "hash": "2b819aabcd2067666d4b4009da5c10973e4b7ad3"
     },
     {
       "path": "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md",
       "category": "top",
       "language": "en",
       "title": "SuperAgents OS as a SaaS Product — Technical & Commercial Feasibility Research Brief",
-      "bytes": 115655,
-      "hash": "19f4653d3114c1b8434237749aa7820bed6b25e8"
+      "bytes": 84417,
+      "hash": "fefbc17f31791ffe5d7461b3859f804c33c2eec1"
     },
     {
       "path": "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_RU.md",
       "category": "top",
       "language": "ru",
       "title": "SuperAgents OS как SaaS-продукт — технико-коммерческое исследование",
-      "bytes": 170234,
-      "hash": "c1c2371904db4ffad2c63139ef8eb9ed9257f5d4"
+      "bytes": 138006,
+      "hash": "2f0532ebad67c86ba5f2c177722f591404b8ec30"
     },
     {
       "path": "docs/research/sources/TECHNOLOGY_GRAPH_CARD.md",
@@ -2220,16 +2220,16 @@
       "category": "top",
       "language": "ru",
       "title": "Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем",
-      "bytes": 67785,
-      "hash": "7e9e2ffbb4db578facb2f6edcbaa4f148f8e67bf"
+      "bytes": 55000,
+      "hash": "86ffd362f6e2157df455cb9ee55614f0cccc8350"
     },
     {
       "path": "docs/research/sources/TopicGraph_Roadmap.md",
       "category": "top",
       "language": "ru",
       "title": "Topic Graph: дорожная карта развития",
-      "bytes": 58935,
-      "hash": "d68d0479be46b054004888e95fe5df14f9b89cf3"
+      "bytes": 54318,
+      "hash": "4439bbc96abeb9bd8071501b8b427b76ec2ac37e"
     },
     {
       "path": "docs/roadmaps/ROADMAP_00_INDEX.md",
@@ -3797,7 +3797,7 @@
       "language": "ru",
       "title": "Проверки и показатели",
       "bytes": 4075,
-      "hash": "26f8db4693449d789771e35794b8fc905ff79777"
+      "hash": "41de5dd2141b47ce858184559e6be3760a284d3f"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -4013,7 +4013,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1883,
-      "hash": "1f3b6a66675e1fc2d29c0f60596f6610fe947a0a"
+      "hash": "4a77d780de5fd09b6aff629c1832d951e575df46"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -4212,8 +4212,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Карта документации",
-      "bytes": 80867,
-      "hash": "1a91422320af3d5348ef2ec8565927f68688527d"
+      "bytes": 98390,
+      "hash": "bd1e38ab0aed96daf906c872495eebcd5ffbdaad"
     },
     {
       "path": "docs/wiki/docs-standard.md",
@@ -5116,8 +5116,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Wiki SuperAgents OS",
-      "bytes": 51926,
-      "hash": "9a1a68e2c77bef84c6caadb9f20454495814496f"
+      "bytes": 53144,
+      "hash": "04959ce32b5467bf7b5a56cb56e10b68244995f0"
     },
     {
       "path": "docs/wiki/record-a-skill.md",
@@ -5132,480 +5132,480 @@
       "category": "wiki",
       "language": "ru",
       "title": "00 — OVERVIEW: Herdr (технологическая карточка-обзор)",
-      "bytes": 6336,
-      "hash": "3cc7609fe10cfa287dda3e4ae0f3723af88bdcac"
+      "bytes": 6612,
+      "hash": "e8a437e76b4eb980c6d004c16a16858a06a11e73"
     },
     {
       "path": "docs/wiki/research-01-source-audit.md",
       "category": "wiki",
       "language": "mixed",
       "title": "01 — SOURCE AUDIT: Herdr (herdr-core + herdr-app)",
-      "bytes": 12128,
-      "hash": "a3a8269ce62dbb5fc50f37f7deff2c053c78e8a7"
+      "bytes": 12522,
+      "hash": "44e669eaec8efe65a64ba44f40a8c620e74de0fe"
     },
     {
       "path": "docs/wiki/research-02-capabilities.md",
       "category": "wiki",
       "language": "ru",
       "title": "02 — CAPABILITIES MAP: herdr-core (реальные возможности)",
-      "bytes": 4094,
-      "hash": "8aaf1f7dd8fc8723dbe9cef819bd1a9be98ed983"
+      "bytes": 4370,
+      "hash": "9ef78fba2408cd24f4a80d9e8d80fed5aebe9a84"
     },
     {
       "path": "docs/wiki/research-03-superagents-os-audit.md",
       "category": "wiki",
       "language": "mixed",
       "title": "03 — SUPERAGENTS OS AUDIT (ai-os-new v4.5.0, commit 1e96f3d, 2026-11-25)",
-      "bytes": 6319,
-      "hash": "cb3908f4bf5dfd6a7ad5facb3e5a834b74747e62"
+      "bytes": 6713,
+      "hash": "facaccbf9674de451251d674077293a194333835"
     },
     {
       "path": "docs/wiki/research-04-capability-mapping.md",
       "category": "wiki",
       "language": "mixed",
       "title": "04 — CAPABILITY MAPPING: Herdr ↔ SuperAgents OS",
-      "bytes": 4387,
-      "hash": "b3fb9ecd7b4b4c0a97f742b51c6c8df019a255f0"
+      "bytes": 4663,
+      "hash": "434711b65eb6940304a6bdbd7503908e57260973"
     },
     {
       "path": "docs/wiki/research-05-integration-analysis.md",
       "category": "wiki",
       "language": "ru",
       "title": "05 — INTEGRATION ANALYSIS: варианты A–E",
-      "bytes": 4603,
-      "hash": "8ca285364d769da0e344647a30a46decf4635c0f"
+      "bytes": 4879,
+      "hash": "104ad00b5dbea86a2f8499cc5653e3f0ef8891ec"
     },
     {
       "path": "docs/wiki/research-06-target-architecture.md",
       "category": "wiki",
       "language": "mixed",
       "title": "06 — TARGET ARCHITECTURE (предлагаемая)",
-      "bytes": 3826,
-      "hash": "fe3b7eb3a91123b60ea13879739367d8a8c41725"
+      "bytes": 4102,
+      "hash": "f0764a2267e3828e3bd2047c9358bdfdfd86a2cb"
     },
     {
       "path": "docs/wiki/research-07-spec.md",
       "category": "wiki",
       "language": "mixed",
       "title": "07 — SPEC: интеграция SuperAgents OS ↔ herdr-core",
-      "bytes": 5410,
-      "hash": "a46845aa79c552ada43a827bf1a980212e84a253"
+      "bytes": 5695,
+      "hash": "e6a5caea5023c409acb57f058653b34fab30ad9c"
     },
     {
       "path": "docs/wiki/research-08-implementation-roadmap.md",
       "category": "wiki",
       "language": "ru",
       "title": "08 — IMPLEMENTATION ROADMAP (этапы независимы, каждый проверяем)",
-      "bytes": 2480,
-      "hash": "a474b7427f89b157d9cd38322fa3ec4341ac5338"
+      "bytes": 2765,
+      "hash": "4329ea99aa71ee52cf6775ca19e62f8a62d5c2ec"
     },
     {
       "path": "docs/wiki/research-09-file-change-plan.md",
       "category": "wiki",
       "language": "mixed",
       "title": "09 — FILE CHANGE PLAN (предполагаемые изменения SuperAgents OS)",
-      "bytes": 3897,
-      "hash": "0906c54f1c5498fdfac47d5c2adb0e2113140fe8"
+      "bytes": 4182,
+      "hash": "49eb11b8f73266d7cdbd20b1604da77b14fe29ce"
     },
     {
       "path": "docs/wiki/research-10-test-plan.md",
       "category": "wiki",
       "language": "ru",
       "title": "10 — TEST PLAN",
-      "bytes": 2793,
-      "hash": "b9efbf46a2fffeecbd555d96e43642027a32c435"
+      "bytes": 3078,
+      "hash": "4f379c8efab88f18da732101d122543a30cc9b64"
     },
     {
       "path": "docs/wiki/research-100x-engineer-skill-research-for-opencode-and-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "100x Engineer Skill: формальная верификация, мультиагентный контроль качества и интеграция с OpenCode и SuperAgents OS",
-      "bytes": 69763,
-      "hash": "7ebcc60b6644b88b51e0a0b86069e92717790a7d"
+      "bytes": 70205,
+      "hash": "5e652230f4de1c782f909f5fd43b102a52893b37"
     },
     {
       "path": "docs/wiki/research-11-acceptance-criteria.md",
       "category": "wiki",
       "language": "ru",
       "title": "11 — ACCEPTANCE CRITERIA",
-      "bytes": 2624,
-      "hash": "e88c0bcb6944ef5c143b840924f90a37e6015ab3"
+      "bytes": 2909,
+      "hash": "359013e38014f851a85e34eee481806946b54aae"
     },
     {
       "path": "docs/wiki/research-12-risks-and-limitations.md",
       "category": "wiki",
       "language": "ru",
       "title": "12 — RISKS, LIMITATIONS, OPEN QUESTIONS",
-      "bytes": 3624,
-      "hash": "3ac62673a83efe60c693f268a95a580241c6924c"
+      "bytes": 3909,
+      "hash": "bf42607b99293ad6ed8a3d86ef5f64fad139583c"
     },
     {
       "path": "docs/wiki/research-13-implementation-handoff.md",
       "category": "wiki",
       "language": "mixed",
       "title": "13 — IMPLEMENTATION HANDOFF (пакет для Coding Agent)",
-      "bytes": 6046,
-      "hash": "af442c4a744bab4f6932ce0460a149575866e04e"
+      "bytes": 6331,
+      "hash": "cadc7983f6e55b3c3ca4b1e5aef9cf0cb59f181b"
     },
     {
       "path": "docs/wiki/research-agentdesktop-superagents-os.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Agentdesktop как инфраструктурный чертёж для SuperAgents OS",
-      "bytes": 59592,
-      "hash": "3a4feaeed47327679a4abb8f27f6e18d07e9a8bc"
+      "bytes": 59879,
+      "hash": "eebe1a0b8174dad7df7784b76779dbff17b0cd9d"
     },
     {
       "path": "docs/wiki/research-agentteams-collaborative-multiagent-os-research-for-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "AgentTeams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с SuperAgents OS",
-      "bytes": 85402,
-      "hash": "d0f68c67e3084a6e91ff96875e746db39499a8a9"
+      "bytes": 85689,
+      "hash": "8891d85a1a70d9929825d20e296c3827fb282678"
     },
     {
       "path": "docs/wiki/research-ai-cofounder-master-prompt-v2-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "AI CO-FOUNDER: MASTER BUILD PROMPT",
-      "bytes": 812126,
-      "hash": "5cf388f6dc500eaaeb651216d23b4fe023f81909"
+      "bytes": 812297,
+      "hash": "70ae6a7951b6d59076e51907141490ac89ad990c"
     },
     {
       "path": "docs/wiki/research-ai-os-host-dossier.md",
       "category": "wiki",
       "language": "en",
       "title": "SuperAgents OS (ai-os-new) — Host Application Dossier",
-      "bytes": 34726,
-      "hash": "88edb9225ae753700735371afadbe10921753e03"
+      "bytes": 35015,
+      "hash": "952605a8cd2f950c2638f72311935d16a67b9365"
     },
     {
       "path": "docs/wiki/research-ai-os-new-information-components.md",
       "category": "wiki",
       "language": "ru",
       "title": "Компоненты работы с информацией в ai-os-new",
-      "bytes": 12865,
-      "hash": "e34a1d6eafda1c5db4292d963b11a420d4c4ff69"
+      "bytes": 13137,
+      "hash": "c1c6a41b87d87e99831403bb356dc4b132ecee9c"
     },
     {
       "path": "docs/wiki/research-ai-os-new-readiness-report-2.md",
       "category": "wiki",
       "language": "ru",
       "title": "Отчёт о готовности проекта SuperAgents OS (`ai-os-new`)",
-      "bytes": 24571,
-      "hash": "c8d707bb320d7d43f1b9364d967407fecb5026ec"
+      "bytes": 24860,
+      "hash": "00ac2a24e1c5a9b65422b25d6645a11f8da3ebd7"
     },
     {
       "path": "docs/wiki/research-ai-os-new-readiness-report.md",
       "category": "wiki",
       "language": "mixed",
       "title": "SuperAgents OS — Отчёт о готовности проекта и актуальности Wiki",
-      "bytes": 83218,
-      "hash": "e62d18f1ecee6296cd090f9e75debea6dcc3221e"
+      "bytes": 83507,
+      "hash": "91f6da7770848ab5711ce54a0ac9f575069a59a4"
     },
     {
       "path": "docs/wiki/research-ai-os-new-reaudit-2026-11-24.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Re-audit ai-os-new — 2026-11-24",
-      "bytes": 11941,
-      "hash": "bdef5d2e225e7131bce6a2dff96555f994da8d16"
+      "bytes": 12230,
+      "hash": "cd7f1453dabdc9c929a2e1ae96831450405a77d8"
     },
     {
       "path": "docs/wiki/research-ai-os-new-ux-audit.md",
       "category": "wiki",
       "language": "mixed",
       "title": "UX/usability-аудит компонентов ai-os-new",
-      "bytes": 29886,
-      "hash": "bf8faf99fdab1d395173d82856b2e31ef02efd68"
+      "bytes": 30175,
+      "hash": "6e0f3749896721abe7d7a79c9a23e679b30adbb5"
     },
     {
       "path": "docs/wiki/research-archestra-agent-orchestration-research-for-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "Archestra: оркестрация агентов, governance, runtime-инфраструктура и возможности интеграции для SuperAgents OS",
-      "bytes": 78329,
-      "hash": "559935f6bd1278ce7852c2955c5dbb9323b9c88a"
+      "bytes": 78616,
+      "hash": "61d79a1c8b830030bb0830d17c532a1acd987539"
     },
     {
       "path": "docs/wiki/research-archify-architecture-intelligence-research.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Deep Technical Research: Archify — Architecture Intelligence Layer для SuperAgents OS",
-      "bytes": 88671,
-      "hash": "f9906b549f549668357181c5becc873c775ef9f0"
+      "bytes": 88964,
+      "hash": "67fa2b0e0c84f492e0e77b683b94e9c8d063d5ad"
     },
     {
       "path": "docs/wiki/research-archify-superagents-os.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Archify × SuperAgents OS — глубокое техническое исследование и архитектурная интеграция",
-      "bytes": 68821,
-      "hash": "4f06da73f0440ea255e5dfe985f3db15fd7d7929"
+      "bytes": 69114,
+      "hash": "4630bcbaeb76176a6edcd3f7030ff7cd73bc709c"
     },
     {
       "path": "docs/wiki/research-architecture.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Diagrams (Mermaid)",
-      "bytes": 1991,
-      "hash": "5a7e07bc327c7acd10917863b2c1f5d72516e3ff"
+      "bytes": 2267,
+      "hash": "4d52e34f5526d5181110c236f4c75e0e712f0878"
     },
     {
       "path": "docs/wiki/research-baseline-capabilities.md",
       "category": "wiki",
       "language": "mixed",
       "title": "SuperAgents OS — Baseline Capabilities (for framework comparison)",
-      "bytes": 4490,
-      "hash": "1bcd63d123ed8892a23db2134d97bee41c534a7b"
+      "bytes": 4779,
+      "hash": "324bcf005b7b1dbdd019c7a093210b9bd854a029"
     },
     {
       "path": "docs/wiki/research-brainoutside-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "BrainOutside: Git-Native Personal Memory Infrastructure для мультиагентных систем",
-      "bytes": 65875,
-      "hash": "423da77b33106ed886cba19a3e71624ae06a2c31"
+      "bytes": 66147,
+      "hash": "9a0fbc6be83294877b98b1a642b1435b9edb2628"
     },
     {
       "path": "docs/wiki/research-claudecode-obsidian-telegram-integration-research-1.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Deep Technical Research: Интеграция Claude Code + Obsidian + Telegram Knowledge Infrastructure в SuperAgents OS",
-      "bytes": 54160,
-      "hash": "a3c074250917236871d130855921bcc085084667"
+      "bytes": 54570,
+      "hash": "201b240c7a01016eaa8b40b318fc83e77e986872"
     },
     {
       "path": "docs/wiki/research-cognitive-components-ru-1.md",
       "category": "wiki",
       "language": "ru",
       "title": "Когнитивные компоненты как переиспользуемые программные примитивы для многоагентных ИИ-операционных систем",
-      "bytes": 397493,
-      "hash": "65b5b3e6ae8c20909bf88982a2abde4f7972b1eb"
+      "bytes": 397914,
+      "hash": "5ac11f523291affe4245c51d7983a5e67ad8560c"
     },
     {
       "path": "docs/wiki/research-d1.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Направление D1: «Промптинг как программирование»",
-      "bytes": 91536,
-      "hash": "a4a1a22f4b3775b3678cebe01afb4013166f4ed1"
+      "bytes": 91840,
+      "hash": "b7df3bfc1747dbdeacb09ff644fd3075bbb2cc4c"
     },
     {
       "path": "docs/wiki/research-d2.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Направление «Компоненты рассуждений» (Reasoning Components) — разбор исходников (d2)",
-      "bytes": 82109,
-      "hash": "916dd12c1a42e682deeb708e6791d21fb078af84"
+      "bytes": 82413,
+      "hash": "78e13856b25093a1aee2095eb6b2fd637d261cb5"
     },
     {
       "path": "docs/wiki/research-d3.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Направление d3 — «Компоненты поиска» (MCTS, Beam Search, Best-of-N, итеративное уточнение, деревья поиска для LLM)",
-      "bytes": 71161,
-      "hash": "93d1fb129d5163e23c2d11ff1732002e1e4b28aa"
+      "bytes": 71465,
+      "hash": "51f84715415d5dd84529b3ef6ba62f948bccdfcf"
     },
     {
       "path": "docs/wiki/research-d4.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Направление «Компоненты ролей» (Role Components) — разбор исходников",
-      "bytes": 89354,
-      "hash": "35eba642d956d554369cfa35fe12e6343bc37999"
+      "bytes": 89658,
+      "hash": "5de264da70412915f8a693c4eac3eb8efbb72529"
     },
     {
       "path": "docs/wiki/research-ecosystem.md",
       "category": "wiki",
       "language": "en",
       "title": "NotebookLM / Gemini Notebook Automation & MCP Ecosystem Dossier",
-      "bytes": 32773,
-      "hash": "62721e860868f4cd1f590ee1cbc69116b9100801"
+      "bytes": 33045,
+      "hash": "3a1906716f3b2cd393d6bf38c0041625fdcd0c01"
     },
     {
       "path": "docs/wiki/research-experiment-log.md",
       "category": "wiki",
       "language": "en",
       "title": "Herdr Integration Experiments — Log",
-      "bytes": 18510,
-      "hash": "cfff60a52323627e672f42f1413f5d56446e78a1"
+      "bytes": 18786,
+      "hash": "6c0efede619c9ea2fd1deb2b988361953f9ba4e3"
     },
     {
       "path": "docs/wiki/research-freebuff-codebuff-research-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "Deep Research: Freebuff / Codebuff — мультиагентная архитектура для SuperAgents OS",
-      "bytes": 113393,
-      "hash": "e7ab5219303384e339ab8c50fd435e66cbbd411c"
+      "bytes": 113680,
+      "hash": "2b66dc7d037b0281b674a3749195e442decea00c"
     },
     {
       "path": "docs/wiki/research-gap-analysis-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "SuperAgents OS (ai-os-new): аудит и карта пробелов до полноценной мультиагентной системы",
-      "bytes": 20636,
-      "hash": "35ee6fd5260df6945ac1730e76fd4774752c1bb9"
+      "bytes": 20925,
+      "hash": "e17e6a637c7a77a649c65fb71baa09ec322b5032"
     },
     {
       "path": "docs/wiki/research-gbrain-shared-memory-infrastructure-research.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Deep Technical Research: GBrain — Shared Long-Term Memory Infrastructure для SuperAgents OS",
-      "bytes": 74398,
-      "hash": "2d02250c0addc2a6af99c0da013bfb93a052728d"
+      "bytes": 74670,
+      "hash": "3991de99eddbe411b54a7b8b36f7a3fee1098f01"
     },
     {
       "path": "docs/wiki/research-graphify-for-superagents-os-and-opencode-research.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode",
-      "bytes": 54634,
-      "hash": "ce297bee5c25764862def26ea900678f48b55588"
+      "bytes": 55044,
+      "hash": "03d60a587638e80268046f3e4dca02595af80d9e"
     },
     {
       "path": "docs/wiki/research-kompl-architecture-analysis.md",
       "category": "wiki",
       "language": "mixed",
       "title": "KOMPL — Architecture Analysis",
-      "bytes": 18260,
-      "hash": "de35f8015c9689ebf0f7d157e6544e6e4a57e6a5"
+      "bytes": 18539,
+      "hash": "a045765614ad251be9000f83b641f2f78a7fa66e"
     },
     {
       "path": "docs/wiki/research-kompl-executive-summary.md",
       "category": "wiki",
       "language": "ru",
       "title": "KOMPL — Executive Summary",
-      "bytes": 16536,
-      "hash": "1ac9ce9b806a584ac761a87293b3f1ce4c7f228f"
+      "bytes": 16815,
+      "hash": "12a7fb0b2d0bd9661165c3a6de58d3318f197269"
     },
     {
       "path": "docs/wiki/research-kompl-feature-matrix.md",
       "category": "wiki",
       "language": "ru",
       "title": "KOMPL — Feature Matrix: Kompl vs существующий Wiki-Brain SuperAgents OS",
-      "bytes": 20277,
-      "hash": "bebc8fe7cde93bf91c5db4cfde01eb76b9bca1a9"
+      "bytes": 20556,
+      "hash": "ca53f8cf9bff391173be5ca096652896a216ed13"
     },
     {
       "path": "docs/wiki/research-kompl-integration-roadmap.md",
       "category": "wiki",
       "language": "ru",
       "title": "KOMPL — Integration Roadmap для SuperAgents OS",
-      "bytes": 24244,
-      "hash": "df43abe86ff562a33d2c1ae2df56b750da9837d0"
+      "bytes": 24545,
+      "hash": "89d3708bc81633c086398c152c07e70671535b76"
     },
     {
       "path": "docs/wiki/research-kompl-knowledge-graph-analysis.md",
       "category": "wiki",
       "language": "ru",
       "title": "KOMPL — Knowledge Graph Analysis",
-      "bytes": 18751,
-      "hash": "39333ff638208cd5fc86528761d45fac9f2624bc"
+      "bytes": 19030,
+      "hash": "dedd874da34af994e512b4b06ededa95ee09e526"
     },
     {
       "path": "docs/wiki/research-kompl-mcp-agent-analysis.md",
       "category": "wiki",
       "language": "ru",
       "title": "KOMPL — MCP & Agent Analysis",
-      "bytes": 14677,
-      "hash": "68bb0a01179d9b7fe0a1ca3c83c01c93ba42224b"
+      "bytes": 14956,
+      "hash": "24a69533f8aa9f17ff5531ff795bd55fc6b131bf"
     },
     {
       "path": "docs/wiki/research-kompl-technical-facts.md",
       "category": "wiki",
       "language": "mixed",
       "title": "KOMPL — Technical Facts",
-      "bytes": 15745,
-      "hash": "1db9a305da7b3850c82129a100c401afdc1be64e"
+      "bytes": 16024,
+      "hash": "13d5ef7b5b19be397f3b770b43a0d2083aee8434"
     },
     {
       "path": "docs/wiki/research-library-index.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Библиотека исследований и аналитики",
-      "bytes": 33633,
-      "hash": "681d9358b83dd1e8b5511ccfaa454e393cc17f83"
+      "bytes": 35819,
+      "hash": "7f7743232c3da9eaa7781beec938cc47e824de93"
     },
     {
       "path": "docs/wiki/research-matt-pocock-skills-research.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Matt Pocock Skills — Agentic Engineering System: глубокое техническое исследование",
-      "bytes": 95751,
-      "hash": "57ec50df4138e5e00b5027980e3050a3c053555f"
+      "bytes": 96044,
+      "hash": "8c9cd053f7174d8d7eafeefd66e8e7caf3b2d17a"
     },
     {
       "path": "docs/wiki/research-matt-wolfe-second-brain-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "«AI Second Brain» Мэтта Вулфа: архитектура и переносимые идеи для SuperAgents OS",
-      "bytes": 38131,
-      "hash": "772b5369c7ce7385244f6d6720fc31456a4f03a1"
+      "bytes": 38403,
+      "hash": "bc6a46589cf0dfbee532dbaf11fdae6b4bb3eee6"
     },
     {
       "path": "docs/wiki/research-megamemory-architecture-analysis.md",
       "category": "wiki",
       "language": "mixed",
       "title": "MegaMemory — Architecture Analysis",
-      "bytes": 16753,
-      "hash": "91c8a6fea3b8c34469ca7cff2c9bc7966b359e71"
+      "bytes": 17138,
+      "hash": "a562be890f5577f332ac13c61aeaf512b6dbac6d"
     },
     {
       "path": "docs/wiki/research-megamemory-comparison.md",
       "category": "wiki",
       "language": "ru",
       "title": "MegaMemory — Сравнение с SuperAgents OS",
-      "bytes": 21866,
-      "hash": "dcbf20a8799a785852101737eba8a662be20d50b"
+      "bytes": 22251,
+      "hash": "401966adeeaa5ffe610a988a8d074422cacb23d2"
     },
     {
       "path": "docs/wiki/research-megamemory-executive-summary.md",
       "category": "wiki",
       "language": "ru",
       "title": "MegaMemory — Executive Summary",
-      "bytes": 15343,
-      "hash": "a40f734025d72bbbebc3d4aba4049313e063b4f4"
+      "bytes": 15728,
+      "hash": "15d806c9c7f56daf0e896f19b2c8fe2c21d47426"
     },
     {
       "path": "docs/wiki/research-megamemory-graph-and-merge.md",
       "category": "wiki",
       "language": "ru",
       "title": "MegaMemory — Knowledge Graph & Merge Engine",
-      "bytes": 18931,
-      "hash": "e1112ad0da7861f669ba85e80b942643edb6dce9"
+      "bytes": 19316,
+      "hash": "6029836cb9fe8699780e77e8490f6c333c09b50d"
     },
     {
       "path": "docs/wiki/research-megamemory-integration-roadmap.md",
       "category": "wiki",
       "language": "ru",
       "title": "MegaMemory — Integration Roadmap для SuperAgents OS",
-      "bytes": 17834,
-      "hash": "7a24926d553ae78c94803df0eacbea2e22f72760"
+      "bytes": 18241,
+      "hash": "9905469b53c92ff250c4d081c4d36ebe234db0e9"
     },
     {
       "path": "docs/wiki/research-megamemory-mcp-analysis.md",
       "category": "wiki",
       "language": "ru",
       "title": "MegaMemory — MCP & Agent Interoperability",
-      "bytes": 13479,
-      "hash": "92de92880a078ffc204cf5d3bf0321de3ba6f07e"
+      "bytes": 13864,
+      "hash": "d08094ad4f9f063094894f2b3932ffb339656dd2"
     },
     {
       "path": "docs/wiki/research-megamemory-memory-model.md",
       "category": "wiki",
       "language": "ru",
       "title": "MegaMemory — Memory Model",
-      "bytes": 18201,
-      "hash": "7dec6adb2de415bbad1cfa791d96e3940cd2d45a"
+      "bytes": 18586,
+      "hash": "68f56325d084f76a0f0b9bb84714d95682b1e3fd"
     },
     {
       "path": "docs/wiki/research-megamemory-technical-facts.md",
       "category": "wiki",
       "language": "mixed",
       "title": "MegaMemory — Technical Facts",
-      "bytes": 17062,
-      "hash": "1f83e3c8ff06cc085cb05d7743f52845ce58d0cd"
+      "bytes": 17447,
+      "hash": "e638a9132b7de60da8926009585cad398d5f107f"
     },
     {
       "path": "docs/wiki/research-multiagent-patterns.md",
@@ -5620,40 +5620,40 @@
       "category": "wiki",
       "language": "ru",
       "title": "NotebookLM MCP как внешний исследовательский движок для SuperAgents OS",
-      "bytes": 108934,
-      "hash": "cf9826b1712c1bb9aeab4220f77958b97798d6be"
+      "bytes": 109206,
+      "hash": "05b4e6715c7e834b4e93c26dd09d7745cabb68c8"
     },
     {
       "path": "docs/wiki/research-obsidian-superagents-integration-research.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Obsidian × SuperAgents OS — Архитектурное исследование интеграции",
-      "bytes": 85431,
-      "hash": "445926e7da4503e9935de59c48bc9aeeb0aa05d3"
+      "bytes": 85703,
+      "hash": "137b575e847aa4da2860980ed853fdc0bcdd9022"
     },
     {
       "path": "docs/wiki/research-opennotebook-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "Open Notebook как компонент инфраструктуры знаний для SuperAgents OS",
-      "bytes": 52945,
-      "hash": "2b2c5d83c381737e69090427bb4896e4a158ef2e"
+      "bytes": 53217,
+      "hash": "0aadeeea4d60a9e729f59455f915f2341c0145d2"
     },
     {
       "path": "docs/wiki/research-openreach-audit-ru-1.md",
       "category": "wiki",
       "language": "mixed",
       "title": "OpenReach: Deep Technical Audit — адаптация для этичного education lead generation",
-      "bytes": 56307,
-      "hash": "7ad1533f5dca8832686117225c050b1a53776988"
+      "bytes": 56597,
+      "hash": "a6e71cfa6124fede31393709d00925e4637e8f28"
     },
     {
       "path": "docs/wiki/research-orca-parallel-agents-worktrees-integration-research.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Deep Technical Research: Orca — Parallel Coding Agents, Workspaces и Git Worktrees → интеграция в SuperAgents OS",
-      "bytes": 68766,
-      "hash": "f83b2b1730a1fd18eeb72ca73d60ca78dce0629d"
+      "bytes": 69053,
+      "hash": "697632efb2bf68def8b9de1d6a5fe3c16f3bd151"
     },
     {
       "path": "docs/wiki/research-os-index.md",
@@ -5668,208 +5668,208 @@
       "category": "wiki",
       "language": "mixed",
       "title": "References (все проверены 2026-12-05)",
-      "bytes": 3308,
-      "hash": "9e002d64851d70be9249c64e2131032b976527bd"
+      "bytes": 3584,
+      "hash": "16dd522bbcdb3e90b2e289f909337c425fb68d74"
     },
     {
       "path": "docs/wiki/research-repo-jacob-bd.md",
       "category": "wiki",
       "language": "en",
       "title": "Code-Forensics Dossier: jacob-bd/gemini-notebook-mcp-cli",
-      "bytes": 44807,
-      "hash": "19e2a4e357e4bb0b69ac6bbeba4367fabdcbbd25"
+      "bytes": 45079,
+      "hash": "33915a622ab830a0492353f3a7abafeb57633e9b"
     },
     {
       "path": "docs/wiki/research-repo-rafaspaziani.md",
       "category": "wiki",
       "language": "en",
       "title": "Code-Forensics Dossier: Rafaspaziani/notebooklm-mcp",
-      "bytes": 37116,
-      "hash": "ceb673f241e418a1ae32aad23abc4ccf7ed190d3"
+      "bytes": 37388,
+      "hash": "45a0ea4d6465658947f8cd57695e4f2d48c5cdc9"
     },
     {
       "path": "docs/wiki/research-repo-toledo.md",
       "category": "wiki",
       "language": "en",
       "title": "Code-Forensics Dossier: CharlieCardenasToledo/gemini-notebook-mcp",
-      "bytes": 27410,
-      "hash": "ed82a6f8e45da921cb275adbeb6dd77b58bc638c"
+      "bytes": 27682,
+      "hash": "3ca432d549bb687305c288da4016e70f2bd69e36"
     },
     {
       "path": "docs/wiki/research-report-crossmem-memory-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "CrossMem и AntiGravity Features: глубокое техническое исследование и архитектура универсальной кросс-агентной памяти",
-      "bytes": 55879,
-      "hash": "97cca52d78f3ce4fce35fc59a90223372e2aaa26"
+      "bytes": 56151,
+      "hash": "f54873c9888aa2112b971de42add4b587ceff360"
     },
     {
       "path": "docs/wiki/research-report-marketing-os-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "Открытая агентная маркетинговая ОС: глубокое техническое исследование семи GitHub-проектов и архитектура интеграции на SuperAgents OS",
-      "bytes": 73538,
-      "hash": "4231908d1034f1867d22853a19a19c9b18743e0f"
+      "bytes": 73828,
+      "hash": "89a68d67091b463991dcf537685dbee20de99306"
     },
     {
       "path": "docs/wiki/research-report-perplexity-teammates-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "Perplexity Multiplayer Teammates и Multiagent Effort: архитектурное исследование и проекция на SuperAgents OS",
-      "bytes": 44395,
-      "hash": "32086a57bcbcbfdab5b02714cecc388b1df4ad69"
+      "bytes": 44682,
+      "hash": "13848a0b320b683376008f657723a5acb92d1a45"
     },
     {
       "path": "docs/wiki/research-report-pydantic-ai-2-79-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "Pydantic AI v2.79.0: агентные возможности, управление инструментами, durable execution и мультиагентная архитектура",
-      "bytes": 123162,
-      "hash": "59bac40aa692bccf765c02966eb790922b771c85"
+      "bytes": 123598,
+      "hash": "46eafd4988c613eaf8cb893020441c2ee707c84a"
     },
     {
       "path": "docs/wiki/research-research-group-a.md",
       "category": "wiki",
       "language": "en",
       "title": "Group A — AutoGen / CAMEL / AgentScope",
-      "bytes": 15960,
-      "hash": "15caa9c202f4636e98539422b614aa8636c1b26d"
+      "bytes": 16247,
+      "hash": "a57efbf62034e1a127e0b8f8689fba22dad3bedb"
     },
     {
       "path": "docs/wiki/research-research-group-b.md",
       "category": "wiki",
       "language": "en",
       "title": "Group B — CrewAI / MetaGPT / ChatDev",
-      "bytes": 15343,
-      "hash": "521eb1dfde0e9d61cd35bb9f0dcdbb370ef35294"
+      "bytes": 15630,
+      "hash": "d676af64a27d0b066a80257961c8c26316eec9f5"
     },
     {
       "path": "docs/wiki/research-research-group-c.md",
       "category": "wiki",
       "language": "en",
       "title": "Group C — LangGraph / OpenAI Swarm / Agency Swarm",
-      "bytes": 13427,
-      "hash": "a186d61e496ab66505020e5fdb64d5a391622d6a"
+      "bytes": 13714,
+      "hash": "25bb314ae439440cc0dc34ce0c0d861e0b2e6ade"
     },
     {
       "path": "docs/wiki/research-research-group-d.md",
       "category": "wiki",
       "language": "en",
       "title": "Group D — Swarms / Magentic-One / AgentVerse",
-      "bytes": 10429,
-      "hash": "6655023a8cf1906132bbfc6d4a8045a0729b79fb"
+      "bytes": 10716,
+      "hash": "a71dedcabdcaf8dc687c9675d93b3522dfae12bd"
     },
     {
       "path": "docs/wiki/research-research-group-e.md",
       "category": "wiki",
       "language": "en",
       "title": "Group E — Generative Agents / SWE-agent / OWL",
-      "bytes": 12945,
-      "hash": "0580a2d8a900e098a587452118c99b889113e2e1"
+      "bytes": 13232,
+      "hash": "9b1da10f76cfab6f28e2341c637f0c2fdeba0390"
     },
     {
       "path": "docs/wiki/research-second-brain-research-dashboard.md",
       "category": "wiki",
       "language": "ru",
       "title": "Second Brain Research Dashboard — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
-      "bytes": 80307,
-      "hash": "e658640725cdf0af865db800e68051febc35cf87"
+      "bytes": 80579,
+      "hash": "db8f39f38ca82f98da883918bc73e98334d9cdf7"
     },
     {
       "path": "docs/wiki/research-second-brain-starter.md",
       "category": "wiki",
       "language": "ru",
       "title": "Second Brain Starter — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
-      "bytes": 102366,
-      "hash": "d90afbff44d6d82026509b24494e7e744842907a"
+      "bytes": 102638,
+      "hash": "a321421e3296816c96ede7e49899d0c70cd8a656"
     },
     {
       "path": "docs/wiki/research-self-evolving-multi-agent-ecosystems-research.md",
       "category": "wiki",
       "language": "ru",
       "title": "Self-Evolving Multi-Agent Ecosystems и Recursive Intelligence: исследование для SuperAgents OS",
-      "bytes": 71037,
-      "hash": "be86c851296093818707557467ea7bb3691183f5"
+      "bytes": 71324,
+      "hash": "d922101a8bbb7c44f0aa24bd7492107a111a2c33"
     },
     {
       "path": "docs/wiki/research-seven-agentic-projects-research-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "Семь GitHub-проектов для агентной инженерии — архитектура, реюз и интеграция в SuperAgents OS",
-      "bytes": 66082,
-      "hash": "2fc5c486fa21d1e3f636a3d25f53b78364e2a2c9"
+      "bytes": 66507,
+      "hash": "042347866aae394af72bc134ebfa781df9aab4e9"
     },
     {
       "path": "docs/wiki/research-shared-skill-libraries.md",
       "category": "wiki",
       "language": "ru",
       "title": "Совместные библиотеки навыков, загрузка по требованию и динамическое обнаружение возможностей агентов",
-      "bytes": 67164,
-      "hash": "6f9db3816cf5f05444082b189d0f757a9d99d862"
+      "bytes": 67457,
+      "hash": "d953a0c2679df0fb20fd389da7cf11118e2f887a"
     },
     {
       "path": "docs/wiki/research-strata-local-inference-research-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "Strata — локальная ИИ-инфраструктура, движок инференса и агентный рантайм",
-      "bytes": 65013,
-      "hash": "431b349f9f406b9a541adfa020106317f1dc01b8"
+      "bytes": 65438,
+      "hash": "f8ec4488bf35783c37ed349711e4a0067c9d7417"
     },
     {
       "path": "docs/wiki/research-subq-savant-1-4-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "SubQ Savant 1.4 для мультиагентных систем и SuperAgents OS",
-      "bytes": 48220,
-      "hash": "1d943333b3e61bad76435e263268276e2223fd67"
+      "bytes": 48645,
+      "hash": "6ff69ef45da3ee82a49e25d6c31ed5a36f7c18bb"
     },
     {
       "path": "docs/wiki/research-superagents-os-roadmap.md",
       "category": "wiki",
       "language": "ru",
       "title": "SuperAgents OS — Роадмап развития: декабрь 2026 — май 2027",
-      "bytes": 47813,
-      "hash": "b3cb5c81bfb191cfa95dbed54a20ad4a4fa2a841"
+      "bytes": 47990,
+      "hash": "e90f993d1f00f85b2f1e8a4d5b53ff8039616f50"
     },
     {
       "path": "docs/wiki/research-superagents-os-saas-feasibility-report-en.md",
       "category": "wiki",
       "language": "en",
       "title": "SuperAgents OS as a SaaS Product — Technical & Commercial Feasibility Research Brief",
-      "bytes": 84982,
-      "hash": "af53c9987a05528b15e624d74a87a4b0bc50e93f"
+      "bytes": 85272,
+      "hash": "9e49e57e1569b167f8e3cfcae649c974e176b888"
     },
     {
       "path": "docs/wiki/research-superagents-os-saas-feasibility-report-ru.md",
       "category": "wiki",
       "language": "ru",
       "title": "SuperAgents OS как SaaS-продукт — технико-коммерческое исследование",
-      "bytes": 138595,
-      "hash": "fd2bec1bbfac2329302a23df165cdd87bf22d3d3"
+      "bytes": 138885,
+      "hash": "24154fbd722dc656542e392a39b64dde31697006"
     },
     {
       "path": "docs/wiki/research-technology-graph-card.md",
       "category": "wiki",
       "language": "mixed",
       "title": "Herdr — Technology Graph Card",
-      "bytes": 3372,
-      "hash": "056d77a7d54a32eca7df73b32828f7186ca0c1ed"
+      "bytes": 3648,
+      "hash": "4a3ce4e1aa213cb62656bcaf7b72e196d2c75f4d"
     },
     {
       "path": "docs/wiki/research-toc-superagents-os.md",
       "category": "wiki",
       "language": "ru",
       "title": "Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем",
-      "bytes": 55543,
-      "hash": "7b9bac6a7296693d6b2042d79d395bc9a17cfca7"
+      "bytes": 55847,
+      "hash": "52f8efaaa8c0265584c64d62e55ab77ec20f1669"
     },
     {
       "path": "docs/wiki/research-topicgraph-roadmap.md",
       "category": "wiki",
       "language": "ru",
       "title": "Topic Graph: дорожная карта развития",
-      "bytes": 54776,
-      "hash": "e73408f42ce8f5940dd62a291fa767e1340c1c05"
+      "bytes": 55070,
+      "hash": "a94a7cc9455f4c26341d2ca226ef4696384b359e"
     },
     {
       "path": "docs/wiki/roadmap-notes.md",

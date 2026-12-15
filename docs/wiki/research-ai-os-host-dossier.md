@@ -2,7 +2,7 @@
 
 # SuperAgents OS (ai-os-new) — Host Application Dossier
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, project-audit, superagents-os
 
 Источники: `docs/research/sources/ai-os-host-dossier.md`
 
@@ -231,5 +231,12 @@ Exact files/classes an integration would touch (all **[VERIFIED]** as real code 
 ---
 
 *Method note: shallow `git clone --depth 1 https://github.com/egilyad/ai-os-new /tmp/ai-os-new` (succeeded, 4,492 files); all findings from local grep/read of that clone; nothing in the repo was modified.*
+
+---
+
+## Связанные материалы
+
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

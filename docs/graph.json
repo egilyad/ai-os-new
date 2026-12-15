@@ -3,22 +3,22 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1859,
-    "edges": 3131,
+    "nodes": 1870,
+    "edges": 3580,
     "byType": {
       "audit": 25,
-      "code": 838,
+      "code": 839,
       "test": 254,
       "panel": 272,
-      "article": 470
+      "article": 480
     },
     "byKind": {
       "audit_test": 26,
       "audit_mention": 64,
       "documents": 267,
       "test": 367,
-      "source": 1150,
-      "related": 1257
+      "source": 1258,
+      "related": 1598
     }
   },
   "nodes": [
@@ -331,6 +331,11 @@
       "id": "file:docs/manifest.json",
       "type": "code",
       "label": "docs/manifest.json"
+    },
+    {
+      "id": "file:docs/research/knowledge-map.md",
+      "type": "code",
+      "label": "docs/research/knowledge-map.md"
     },
     {
       "id": "file:docs/research/README.md",
@@ -9812,6 +9817,76 @@
       "id": "wiki:research-graphify-for-superagents-os-and-opencode-research",
       "type": "article",
       "label": "Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-agent-runtimes",
+      "type": "article",
+      "label": "Агентные рантаймы и координация команд",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-business-systems",
+      "type": "article",
+      "label": "Бизнес-системы и продуктовые исследования",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-cognitive-components",
+      "type": "article",
+      "label": "Когнитивные компоненты и методы рассуждения",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-herdr",
+      "type": "article",
+      "label": "Herdr: серия интеграции рантайма",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-kompl",
+      "type": "article",
+      "label": "KOMPL: серия анализа базы знаний",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-megamemory",
+      "type": "article",
+      "label": "MegaMemory: серия анализа памяти",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-memory-systems",
+      "type": "article",
+      "label": "Память, second brain и графы знаний",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-project-audits",
+      "type": "article",
+      "label": "Аудиты SuperAgents OS и состояние проекта",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-hub-tools",
+      "type": "article",
+      "label": "Навыки, инструменты и интеграционные поверхности",
+      "section": "research",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:research-knowledge-map",
+      "type": "article",
+      "label": "Research Knowledge Map — тематическая карта исследований",
       "section": "research",
       "status": "documented"
     },
@@ -24929,9 +25004,34 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-00-overview",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-00-overview",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-01-source-audit",
       "to": "file:docs/research/sources/01_SOURCE_AUDIT.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-01-source-audit",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-01-source-audit",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-01-source-audit",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-02-capabilities",
@@ -24939,9 +25039,34 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-02-capabilities",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-02-capabilities",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-03-superagents-os-audit",
       "to": "file:docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-03-superagents-os-audit",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-03-superagents-os-audit",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-03-superagents-os-audit",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-04-capability-mapping",
@@ -24949,9 +25074,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-04-capability-mapping",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-04-capability-mapping",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-05-integration-analysis",
       "to": "file:docs/research/sources/05_INTEGRATION_ANALYSIS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-05-integration-analysis",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-05-integration-analysis",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-06-target-architecture",
@@ -24959,9 +25104,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-06-target-architecture",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-06-target-architecture",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-07-spec",
       "to": "file:docs/research/sources/07_SPEC.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-07-spec",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-07-spec",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-08-implementation-roadmap",
@@ -24969,9 +25134,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-08-implementation-roadmap",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-08-implementation-roadmap",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-09-file-change-plan",
       "to": "file:docs/research/sources/09_FILE_CHANGE_PLAN.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-09-file-change-plan",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-09-file-change-plan",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-10-test-plan",
@@ -24979,9 +25164,34 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-10-test-plan",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-10-test-plan",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
       "to": "file:docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-11-acceptance-criteria",
@@ -24989,9 +25199,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-11-acceptance-criteria",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-11-acceptance-criteria",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-12-risks-and-limitations",
       "to": "file:docs/research/sources/12_RISKS_AND_LIMITATIONS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-12-risks-and-limitations",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-12-risks-and-limitations",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-13-implementation-handoff",
@@ -24999,9 +25229,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-13-implementation-handoff",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-13-implementation-handoff",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-agentdesktop-superagents-os",
       "to": "file:docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-agentdesktop-superagents-os",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-agentdesktop-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
@@ -25009,9 +25259,24 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-ai-cofounder-master-prompt-v2-ru",
       "to": "file:docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-ai-cofounder-master-prompt-v2-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-ai-os-host-dossier",
@@ -25019,9 +25284,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-ai-os-host-dossier",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ai-os-host-dossier",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-ai-os-new-information-components",
       "to": "file:docs/research/sources/ai-os-new-information-components.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-ai-os-new-information-components",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ai-os-new-information-components",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-ai-os-new-readiness-report-2",
@@ -25029,9 +25314,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-ai-os-new-readiness-report-2",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ai-os-new-readiness-report-2",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-ai-os-new-readiness-report",
       "to": "file:docs/research/sources/ai-os-new-readiness-report.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-ai-os-new-readiness-report",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ai-os-new-readiness-report",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-ai-os-new-reaudit-2026-11-24",
@@ -25039,9 +25344,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-ai-os-new-reaudit-2026-11-24",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ai-os-new-reaudit-2026-11-24",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-ai-os-new-ux-audit",
       "to": "file:docs/research/sources/ai-os-new-ux-audit.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-ai-os-new-ux-audit",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ai-os-new-ux-audit",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-archestra-agent-orchestration-research-for-superagents-os",
@@ -25049,9 +25374,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-archestra-agent-orchestration-research-for-superagents-os",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-archestra-agent-orchestration-research-for-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-archify-architecture-intelligence-research",
       "to": "file:docs/research/sources/Archify_Architecture_Intelligence_Research.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-archify-architecture-intelligence-research",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-archify-architecture-intelligence-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-archify-superagents-os",
@@ -25059,9 +25404,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-archify-superagents-os",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-archify-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-architecture",
       "to": "file:docs/research/sources/ARCHITECTURE.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-architecture",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-architecture",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-baseline-capabilities",
@@ -25069,9 +25434,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-baseline-capabilities",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-baseline-capabilities",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-brainoutside-superagents-os",
       "to": "file:docs/research/sources/BrainOutside_исследование_для_SuperAgents_OS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-brainoutside-superagents-os",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-brainoutside-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
@@ -25079,9 +25464,39 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-cognitive-components-ru-1",
       "to": "file:docs/research/sources/cognitive_components_ru (1).md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-cognitive-components-ru-1",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-cognitive-components-ru-1",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-cognitive-components-ru-1",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-d1",
@@ -25089,9 +25504,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-d1",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-d1",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-d2",
       "to": "file:docs/research/sources/d2.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-d2",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-d2",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-d3",
@@ -25099,9 +25534,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-d3",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-d3",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-d4",
       "to": "file:docs/research/sources/d4.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-d4",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-d4",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-ecosystem",
@@ -25109,9 +25564,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-ecosystem",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-ecosystem",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-experiment-log",
       "to": "file:docs/research/sources/EXPERIMENT_LOG.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-experiment-log",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-experiment-log",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-freebuff-codebuff-research-superagents-os",
@@ -25119,9 +25594,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-freebuff-codebuff-research-superagents-os",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-freebuff-codebuff-research-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-gap-analysis-superagents-os",
       "to": "file:docs/research/sources/gap-analysis_superagents-os.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-gap-analysis-superagents-os",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-gap-analysis-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-gbrain-shared-memory-infrastructure-research",
@@ -25129,9 +25624,1249 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-gbrain-shared-memory-infrastructure-research",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-gbrain-shared-memory-infrastructure-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-graphify-for-superagents-os-and-opencode-research",
       "to": "file:docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Freebuff_Codebuff_Research_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Report_Perplexity_Teammates_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Report_Pydantic_AI_2.79_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/research_group_A.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/research_group_B.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/research_group_C.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/research_group_D.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/research_group_E.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Seven_Agentic_Projects_Research_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/Strata_Local_Inference_Research_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "file:docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-agentdesktop-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-archestra-agent-orchestration-research-for-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-freebuff-codebuff-research-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-orca-parallel-agents-worktrees-integration-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-report-perplexity-teammates-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-report-pydantic-ai-2-79-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-research-group-a",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-research-group-b",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-research-group-c",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-research-group-d",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-research-group-e",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-self-evolving-multi-agent-ecosystems-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-seven-agentic-projects-research-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-strata-local-inference-research-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-agent-runtimes",
+      "to": "wiki:research-subq-savant-1-4-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "file:docs/research/sources/OPENREACH_AUDIT_RU (1).md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "file:docs/research/sources/Report_Marketing_OS_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "file:docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "file:docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "wiki:research-openreach-audit-ru-1",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "wiki:research-report-marketing-os-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "wiki:research-superagents-os-saas-feasibility-report-en",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-business-systems",
+      "to": "wiki:research-superagents-os-saas-feasibility-report-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/cognitive_components_ru (1).md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/d1.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/d2.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/d3.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/d4.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/Report_Pydantic_AI_2.79_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "file:docs/research/sources/TOC_Голдратт_для_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-cognitive-components-ru-1",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-d1",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-d2",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-d3",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-d4",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-report-pydantic-ai-2-79-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-cognitive-components",
+      "to": "wiki:research-toc-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/00_OVERVIEW.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/01_SOURCE_AUDIT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/02_CAPABILITIES.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/04_CAPABILITY_MAPPING.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/05_INTEGRATION_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/06_TARGET_ARCHITECTURE.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/07_SPEC.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/08_IMPLEMENTATION_ROADMAP.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/09_FILE_CHANGE_PLAN.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/10_TEST_PLAN.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/11_ACCEPTANCE_CRITERIA.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/12_RISKS_AND_LIMITATIONS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/13_IMPLEMENTATION_HANDOFF.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/ARCHITECTURE.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/EXPERIMENT_LOG.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/REFERENCES.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "file:docs/research/sources/TECHNOLOGY_GRAPH_CARD.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-00-overview",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-01-source-audit",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-02-capabilities",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-03-superagents-os-audit",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-04-capability-mapping",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-05-integration-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-06-target-architecture",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-07-spec",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-08-implementation-roadmap",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-09-file-change-plan",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-10-test-plan",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-11-acceptance-criteria",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-12-risks-and-limitations",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-13-implementation-handoff",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-architecture",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-experiment-log",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-references",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-herdr",
+      "to": "wiki:research-technology-graph-card",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_ARCHITECTURE_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_EXECUTIVE_SUMMARY.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_FEATURE_MATRIX.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_KNOWLEDGE_GRAPH_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "file:docs/research/sources/KOMPL_TECHNICAL_FACTS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-architecture-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-executive-summary",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-feature-matrix",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-integration-roadmap",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-knowledge-graph-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-mcp-agent-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-kompl",
+      "to": "wiki:research-kompl-technical-facts",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_COMPARISON.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "file:docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-architecture-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-comparison",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-executive-summary",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-graph-and-merge",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-integration-roadmap",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-mcp-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-memory-model",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-megamemory",
+      "to": "wiki:research-megamemory-technical-facts",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/ai-os-new-information-components.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/BrainOutside_исследование_для_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/cognitive_components_ru (1).md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/ecosystem.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/GBrain_Shared_Memory_Infrastructure_Research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_COMPARISON.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/NotebookLM_MCP_SuperAgents_OS_отчёт.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/obsidian-superagents-integration-research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/OpenNotebook_исследование_для_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/repo-jacob-bd.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/repo-rafaspaziani.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/repo-toledo.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/Report_CrossMem_Memory_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/Second_Brain_Research_Dashboard_анализ.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/Second_Brain_Starter_анализ.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "file:docs/research/sources/TopicGraph_Roadmap.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-ai-os-new-information-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-brainoutside-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-cognitive-components-ru-1",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-ecosystem",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-gbrain-shared-memory-infrastructure-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-matt-wolfe-second-brain-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-architecture-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-comparison",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-executive-summary",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-graph-and-merge",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-integration-roadmap",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-mcp-analysis",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-memory-model",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-megamemory-technical-facts",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-notebooklm-mcp-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-obsidian-superagents-integration-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-opennotebook-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-repo-jacob-bd",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-repo-rafaspaziani",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-repo-toledo",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-report-crossmem-memory-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-second-brain-research-dashboard",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-second-brain-starter",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-memory-systems",
+      "to": "wiki:research-topicgraph-roadmap",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/01_SOURCE_AUDIT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/ai-os-host-dossier.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/ai-os-new_readiness_report.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/ai-os-new-readiness-report.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/ai-os-new-reaudit-2026-11-24.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/ai-os-new-ux-audit.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/baseline_capabilities.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "file:docs/research/sources/gap-analysis_superagents-os.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-01-source-audit",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-03-superagents-os-audit",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-ai-os-host-dossier",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-ai-os-new-readiness-report-2",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-ai-os-new-readiness-report",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-ai-os-new-reaudit-2026-11-24",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-ai-os-new-ux-audit",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-baseline-capabilities",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-gap-analysis-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-project-audits",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/Archify_Architecture_Intelligence_Research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/Archify_анализ_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/matt-pocock-skills-research.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/Seven_Agentic_Projects_Research_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/Shared_Skill_Libraries_глубокое_исследование.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/Strata_Local_Inference_Research_RU.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "file:docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-archify-architecture-intelligence-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-archify-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-claudecode-obsidian-telegram-integration-research-1",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-matt-pocock-skills-research",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-seven-agentic-projects-research-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-shared-skill-libraries",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-strata-local-inference-research-ru",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-hub-tools",
+      "to": "wiki:research-subq-savant-1-4-superagents-os",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "file:docs/research/knowledge-map.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "file:docs/research/README.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-business-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-knowledge-map",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
     },
     {
       "from": "wiki:research-kompl-architecture-analysis",
@@ -25139,9 +26874,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-kompl-architecture-analysis",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-architecture-analysis",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-kompl-executive-summary",
       "to": "file:docs/research/sources/KOMPL_EXECUTIVE_SUMMARY.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-kompl-executive-summary",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-executive-summary",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-kompl-feature-matrix",
@@ -25149,9 +26904,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-kompl-feature-matrix",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-feature-matrix",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-kompl-integration-roadmap",
       "to": "file:docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-kompl-integration-roadmap",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-integration-roadmap",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-kompl-knowledge-graph-analysis",
@@ -25159,9 +26934,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-kompl-knowledge-graph-analysis",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-knowledge-graph-analysis",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-kompl-mcp-agent-analysis",
       "to": "file:docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-kompl-mcp-agent-analysis",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-mcp-agent-analysis",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-kompl-technical-facts",
@@ -25169,9 +26964,69 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-kompl-technical-facts",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-kompl-technical-facts",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-library-index",
       "to": "file:docs/research/README.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-business-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-kompl",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-project-audits",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-library-index",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-matt-pocock-skills-research",
@@ -25179,9 +27034,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-matt-pocock-skills-research",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-matt-pocock-skills-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-matt-wolfe-second-brain-superagents-os",
       "to": "file:docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-matt-wolfe-second-brain-superagents-os",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-matt-wolfe-second-brain-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-megamemory-architecture-analysis",
@@ -25189,9 +27064,39 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-megamemory-architecture-analysis",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-architecture-analysis",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-architecture-analysis",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-megamemory-comparison",
       "to": "file:docs/research/sources/MEGAMEMORY_COMPARISON.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-megamemory-comparison",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-comparison",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-comparison",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-megamemory-executive-summary",
@@ -25199,9 +27104,39 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-megamemory-executive-summary",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-executive-summary",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-executive-summary",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-megamemory-graph-and-merge",
       "to": "file:docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-megamemory-graph-and-merge",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-graph-and-merge",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-graph-and-merge",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-megamemory-integration-roadmap",
@@ -25209,9 +27144,39 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-megamemory-integration-roadmap",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-integration-roadmap",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-integration-roadmap",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-megamemory-mcp-analysis",
       "to": "file:docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-megamemory-mcp-analysis",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-mcp-analysis",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-mcp-analysis",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-megamemory-memory-model",
@@ -25219,9 +27184,39 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-megamemory-memory-model",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-memory-model",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-memory-model",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-megamemory-technical-facts",
       "to": "file:docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-megamemory-technical-facts",
+      "to": "wiki:research-hub-megamemory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-technical-facts",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-megamemory-technical-facts",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-multiagent-patterns",
@@ -25244,9 +27239,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-notebooklm-mcp-superagents-os",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-notebooklm-mcp-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-obsidian-superagents-integration-research",
       "to": "file:docs/research/sources/obsidian-superagents-integration-research.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-obsidian-superagents-integration-research",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-obsidian-superagents-integration-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-opennotebook-superagents-os",
@@ -25254,14 +27269,44 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-opennotebook-superagents-os",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-opennotebook-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-openreach-audit-ru-1",
       "to": "file:docs/research/sources/OPENREACH_AUDIT_RU (1).md",
       "kind": "source"
     },
     {
+      "from": "wiki:research-openreach-audit-ru-1",
+      "to": "wiki:research-hub-business-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-openreach-audit-ru-1",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-orca-parallel-agents-worktrees-integration-research",
       "to": "file:docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-orca-parallel-agents-worktrees-integration-research",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-orca-parallel-agents-worktrees-integration-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-os-index",
@@ -25284,9 +27329,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-references",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-references",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-repo-jacob-bd",
       "to": "file:docs/research/sources/repo-jacob-bd.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-repo-jacob-bd",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-repo-jacob-bd",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-repo-rafaspaziani",
@@ -25294,9 +27359,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-repo-rafaspaziani",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-repo-rafaspaziani",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-repo-toledo",
       "to": "file:docs/research/sources/repo-toledo.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-repo-toledo",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-repo-toledo",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-report-crossmem-memory-ru",
@@ -25304,9 +27389,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-report-crossmem-memory-ru",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-report-crossmem-memory-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-report-marketing-os-ru",
       "to": "file:docs/research/sources/Report_Marketing_OS_RU.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-report-marketing-os-ru",
+      "to": "wiki:research-hub-business-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-report-marketing-os-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-report-perplexity-teammates-ru",
@@ -25314,9 +27419,34 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-report-perplexity-teammates-ru",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-report-perplexity-teammates-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-report-pydantic-ai-2-79-ru",
       "to": "file:docs/research/sources/Report_Pydantic_AI_2.79_RU.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-report-pydantic-ai-2-79-ru",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-report-pydantic-ai-2-79-ru",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-report-pydantic-ai-2-79-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-research-group-a",
@@ -25324,9 +27454,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-research-group-a",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-research-group-a",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-research-group-b",
       "to": "file:docs/research/sources/research_group_B.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-research-group-b",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-research-group-b",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-research-group-c",
@@ -25334,9 +27484,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-research-group-c",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-research-group-c",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-research-group-d",
       "to": "file:docs/research/sources/research_group_D.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-research-group-d",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-research-group-d",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-research-group-e",
@@ -25344,9 +27514,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-research-group-e",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-research-group-e",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-second-brain-research-dashboard",
       "to": "file:docs/research/sources/Second_Brain_Research_Dashboard_анализ.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-second-brain-research-dashboard",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-second-brain-research-dashboard",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-second-brain-starter",
@@ -25354,9 +27544,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-second-brain-starter",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-second-brain-starter",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-self-evolving-multi-agent-ecosystems-research",
       "to": "file:docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-self-evolving-multi-agent-ecosystems-research",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-self-evolving-multi-agent-ecosystems-research",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-seven-agentic-projects-research-ru",
@@ -25364,9 +27574,34 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-seven-agentic-projects-research-ru",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-seven-agentic-projects-research-ru",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-seven-agentic-projects-research-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-shared-skill-libraries",
       "to": "file:docs/research/sources/Shared_Skill_Libraries_глубокое_исследование.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-shared-skill-libraries",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-shared-skill-libraries",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-strata-local-inference-research-ru",
@@ -25374,9 +27609,39 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-strata-local-inference-research-ru",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-strata-local-inference-research-ru",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-strata-local-inference-research-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-subq-savant-1-4-superagents-os",
       "to": "file:docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-subq-savant-1-4-superagents-os",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-subq-savant-1-4-superagents-os",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-subq-savant-1-4-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-superagents-os-roadmap",
@@ -25384,9 +27649,24 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-superagents-os-roadmap",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-superagents-os-saas-feasibility-report-en",
       "to": "file:docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-superagents-os-saas-feasibility-report-en",
+      "to": "wiki:research-hub-business-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-superagents-os-saas-feasibility-report-en",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-superagents-os-saas-feasibility-report-ru",
@@ -25394,9 +27674,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-superagents-os-saas-feasibility-report-ru",
+      "to": "wiki:research-hub-business-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-superagents-os-saas-feasibility-report-ru",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-technology-graph-card",
       "to": "file:docs/research/sources/TECHNOLOGY_GRAPH_CARD.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-technology-graph-card",
+      "to": "wiki:research-hub-herdr",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-technology-graph-card",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:research-toc-superagents-os",
@@ -25404,9 +27704,29 @@
       "kind": "source"
     },
     {
+      "from": "wiki:research-toc-superagents-os",
+      "to": "wiki:research-hub-cognitive-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-toc-superagents-os",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-topicgraph-roadmap",
       "to": "file:docs/research/sources/TopicGraph_Roadmap.md",
       "kind": "source"
+    },
+    {
+      "from": "wiki:research-topicgraph-roadmap",
+      "to": "wiki:research-hub-memory-systems",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-topicgraph-roadmap",
+      "to": "wiki:research-knowledge-map",
+      "kind": "related"
     },
     {
       "from": "wiki:roadmap-notes",

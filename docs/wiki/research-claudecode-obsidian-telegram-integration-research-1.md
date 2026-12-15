@@ -2,7 +2,7 @@
 
 # Deep Technical Research: Интеграция Claude Code + Obsidian + Telegram Knowledge Infrastructure в SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph, developer-tools
 
 Источники: `docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md`
 
@@ -390,5 +390,13 @@ skill.pack_import { dir } → { skills: number }
 - `docs/wiki/dev-obsidian-vault.md` описывает slash-команды OpenCode вне src/ — их рантайм-поведение не верифицировано.
 - «UCB1» в UI SuperAgents OS не соответствует формуле UCB1 в коде (adaptive weights + exploration bonus) — поправка в документацию, не в код.
 - Формат Telegram result.json описан по общедоступным спецификациям экспорта и конвертерам; при реализации зафиксировать парсер тестами на реальном экспорте (в репо его нет).
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

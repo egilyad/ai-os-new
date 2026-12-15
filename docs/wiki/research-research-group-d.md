@@ -2,7 +2,7 @@
 
 # Group D — Swarms / Magentic-One / AgentVerse
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/research_group_D.md`
 
@@ -90,5 +90,12 @@ Research based on real repo source fetched 2026-11-22. Baseline = SuperAgents OS
 - Swarms README + `swarms/structs/` directory listing (71 files) + `heavy_swarm.py` + `agent_registry.py` fetched from `raw.githubusercontent.com/kyegomez/swarms/master/`.
 - Magentic-One fetched from `raw.githubusercontent.com/microsoft/autogen/main/python/packages/autogen-ext/src/autogen_ext/teams/magentic_one.py` (single file, not the `magentic_one/` directory the task expected — AutoGen collapsed it). The orchestrator ledger/fact-check details come from the `MagenticOne` class docstring in that file (the `MagenticOneGroupChat` base lives in the `autogen_agentchat` package).
 - AgentVerse: the original `MetaAgents-Group/AgentVerse` org is gone (404 on repo + README on both `master` and `main`). The repo was transferred to **openbmb/AgentVerse**; README + `agentverse/agentverse.py` + `agentverse/environments/base.py` fetched from `raw.githubusercontent.com/openbmb/AgentVerse/main/`. GitHub REST API was rate-limited (0/60) so directory listings came from README + cross-references rather than the contents API.
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

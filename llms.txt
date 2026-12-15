@@ -8,6 +8,7 @@ Prefer the Markdown source files in this repository. They are public and remain 
 - Machine-readable wiki manifest: https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/manifest.json
 
 ## Research library
+- Research Knowledge Map: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/research-knowledge-map.md
 - Research index and source links: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/research-library-index.md
 - Complete research archive: https://github.com/egilyad/ai-os-new/blob/main/docs/research/README.md
 - Original Markdown sources: https://github.com/egilyad/ai-os-new/tree/main/docs/research/sources

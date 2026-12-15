@@ -2,7 +2,7 @@
 
 # Herdr Integration Experiments — Log
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/EXPERIMENT_LOG.md`
 
@@ -451,5 +451,12 @@ code-verified but not sandbox-verified. The complementary positive case IS sandb
 status idle→working→done tracking worked end-to-end (E5, E7c).
 
 **Final tally: 18/19 verified PASS + 1 code-verified/sandbox-unverified (E9b).**
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

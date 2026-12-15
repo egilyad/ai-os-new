@@ -2,7 +2,7 @@
 
 # SuperAgents OS as a SaaS Product — Technical & Commercial Feasibility Research Brief
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, business-track
 
 Источники: `docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md`
 
@@ -713,5 +713,12 @@ Market data: AI-agent market sizing (https://www.grandviewresearch.com/industry-
 ---
 
 *End of the research brief. Total: 14 sections, 5 Mermaid architecture/market/roadmap diagrams, 18 comparison tables, 40+ cited sources, and an explicit confidence tag on every major conclusion.*
+
+---
+
+## Связанные материалы
+
+- [Бизнес-системы и продуктовые исследования](./research-hub-business-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

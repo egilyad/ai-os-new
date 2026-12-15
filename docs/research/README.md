@@ -2,6 +2,19 @@
 
 В библиотеку проекта перенесено **90 уникальных Markdown-материалов** и **64 приложения** (PDF, DOCX, HTML, изображения). Исходные Markdown-файлы сохранены без редакторской правки. Побайтно совпадающие копии сведены к одному экземпляру; остальные файлы, включая серии с нумерацией, сохранены.
 
+## Тематическая карта
+
+- [Карта исследований](../wiki/research-knowledge-map.md)
+- [Herdr: серия интеграции рантайма](../wiki/research-hub-herdr.md)
+- [KOMPL: серия анализа базы знаний](../wiki/research-hub-kompl.md)
+- [MegaMemory: серия анализа памяти](../wiki/research-hub-megamemory.md)
+- [Память, second brain и графы знаний](../wiki/research-hub-memory-systems.md)
+- [Агентные рантаймы и координация команд](../wiki/research-hub-agent-runtimes.md)
+- [Когнитивные компоненты и методы рассуждения](../wiki/research-hub-cognitive-components.md)
+- [Бизнес-системы и продуктовые исследования](../wiki/research-hub-business-systems.md)
+- [Аудиты SuperAgents OS и состояние проекта](../wiki/research-hub-project-audits.md)
+- [Навыки, инструменты и интеграционные поверхности](../wiki/research-hub-tools.md)
+
 ## Каталог Wiki
 
 ### Исследования и технологии (68)

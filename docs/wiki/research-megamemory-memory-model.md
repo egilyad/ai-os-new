@@ -2,7 +2,7 @@
 
 # MegaMemory — Memory Model
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md`
 
@@ -130,5 +130,13 @@ top_k: 1–50 (default 10). **Граф-контекст встроен в отв
 ## 6. Персистентность между сессиями (ТЗ §5-вопрос 5)
 
 `.megamemory/knowledge.db` — файл в проекте (обычно в .gitignore? — НЕТ: в .gitignore репо нет записи .megamemory; сделано намеренно — БД **коммитится в git** вместе с проектом, отсюда и весь merge-механизм для веток). Сессия → сессия: файл живёт на диске, агент стартует, list_roots/understand → контекст восстановлен. Персистентность = файл SQLite; никакой серверной синхронизации, экспорта/импорта нет (кроме копии файла). «Понимание сохраняется между кодинг-сессиями» — да, буквально через файл на диске.
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

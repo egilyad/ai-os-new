@@ -2,7 +2,7 @@
 
 # KOMPL — MCP & Agent Analysis
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, kompl, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md`
 
@@ -92,5 +92,12 @@
 2. **`recent_changes` с diff секций** — наблюдаемость эволюции знаний для агентов OS (сейчас в OS есть log, но нет семантического diff).
 3. **SERVER_INSTRUCTIONS + fence** — агентный контракт для WikiBrainMcpServer (гайд «как отвечать из вики, что цитировать, что делать при гэпах»).
 4. **Экономические гейты add-операций** — off-by-default + per-call/day + cost-cap как образец для любых «агент пишет знания»-инструментов OS.
+
+---
+
+## Связанные материалы
+
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

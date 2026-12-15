@@ -2,7 +2,7 @@
 
 # 11 — ACCEPTANCE CRITERIA
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, roadmap
 
 Источники: `docs/research/sources/11_ACCEPTANCE_CRITERIA.md`
 
@@ -29,5 +29,12 @@
 ## Производительность
 13. Событие статуса доставляется в EventBus < 1 c (heartbeat не в счёт).
 14. Опрос статуса не поллингом, а через events.subscribe (проверить отсутствие setInterval-поллинга в коде).
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

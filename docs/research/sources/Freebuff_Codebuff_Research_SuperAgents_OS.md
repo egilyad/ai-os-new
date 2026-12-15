@@ -119,18 +119,18 @@ flowchart TB
 
 `package.json` → `name: "codebuff-project"`, workspaces: `["agents","cli","common","evals","freebuff","packages/agent-runtime","packages/code-map","packages/llm-providers","scripts/tmux","sdk"]`, `engines: {bun: "1.3.14"}`.
 
-| Пакет                    | Назначение                                                                                     | Ключевые файлы                                                                                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sdk/`                   | **Публичный SDK** `@codebuff/sdk` v0.10.7 (npm): оркестратор, локальные инструменты, BYOK      | `src/run.ts` (1991 стр., `run():685`), `src/run-state.ts` (1437), `src/client.ts:11 CodebuffClient`, `src/tools/*` (23 файла), `src/byok.ts` (1364)                |
-| `packages/agent-runtime` | **Рантайм шага агента**: LLM-цикл, компакция, парсинг tool-вызовов                             | `src/run-agent-step.ts` (2954 стр.), `src/main-prompt.ts:25 mainPrompt`, `src/compact-history.ts`, `src/conversation-summary.ts`, `src/tools/tool-executor.ts:362` |
-| `common/`                | Типы (`AgentDefinition`, `SessionState`), Zod-схемы 39 инструментов, MCP-клиент, desktop-cloud | `src/templates/initial-agents-dir/types/agent-definition.ts:21`, `src/tools/params/tool/*`, `src/mcp/client.ts:106`                                                |
-| `agents/`                | **Каталог определений агентов** (root-агенты + 9+ субагентов)                                  | `agents/base3.ts:128 createBase3`, `agents/base3-fast.ts`, `agents/context-pruner.ts` (41 КБ), `agents/reviewer/`, `agents/librarian/`, `agents/basher.ts`         |
-| `packages/code-map`      | Символьный индекс кода через web-tree-sitter WASM                                              | `src/parse.ts:110 getFileTokenScores`, `src/tree-sitter-queries/`                                                                                                  |
-| `packages/llm-providers` | Вендоренный провайдер OpenAI-compatible (AI SDK v2)                                            | `src/openai-compatible/openai-compatible-provider.ts:92`                                                                                                           |
-| `cli/`                   | CLI-хост: React TUI на `@opentui`, Bun-компиляция в бинарник                                   | `src/entry.ts`, `src/index.tsx:622` (Bun.embeddedFiles), `cli/scripts/build-binary.ts:82`                                                                          |
-| `evals/`                 | **BuffBench**: бенчмарк реконструкции git-коммитов + AI-судья + парные A/B                     | `buffbench/run-buffbench.ts:503`, `buffbench/judge.ts:419`, `buffbench/tool-overrides.ts`                                                                          |
-| `freebuff/`              | Обёртка дистрибуции freebuff (сборка бинарника + e2e через tmux)                               | `freebuff/cli/build.ts`, `freebuff/e2e/`                                                                                                                           |
-| `scripts/tmux`           | Утилита tmux-просмотра для интерактивных CLI-агентов                                           | `tmux-viewer/`                                                                                                                                                     |
+| Пакет | Назначение | Ключевые файлы |
+|---|---|---|
+| `sdk/` | **Публичный SDK** `@codebuff/sdk` v0.10.7 (npm): оркестратор, локальные инструменты, BYOK | `src/run.ts` (1991 стр., `run():685`), `src/run-state.ts` (1437), `src/client.ts:11 CodebuffClient`, `src/tools/*` (23 файла), `src/byok.ts` (1364) |
+| `packages/agent-runtime` | **Рантайм шага агента**: LLM-цикл, компакция, парсинг tool-вызовов | `src/run-agent-step.ts` (2954 стр.), `src/main-prompt.ts:25 mainPrompt`, `src/compact-history.ts`, `src/conversation-summary.ts`, `src/tools/tool-executor.ts:362` |
+| `common/` | Типы (`AgentDefinition`, `SessionState`), Zod-схемы 39 инструментов, MCP-клиент, desktop-cloud | `src/templates/initial-agents-dir/types/agent-definition.ts:21`, `src/tools/params/tool/*`, `src/mcp/client.ts:106` |
+| `agents/` | **Каталог определений агентов** (root-агенты + 9+ субагентов) | `agents/base3.ts:128 createBase3`, `agents/base3-fast.ts`, `agents/context-pruner.ts` (41 КБ), `agents/reviewer/`, `agents/librarian/`, `agents/basher.ts` |
+| `packages/code-map` | Символьный индекс кода через web-tree-sitter WASM | `src/parse.ts:110 getFileTokenScores`, `src/tree-sitter-queries/` |
+| `packages/llm-providers` | Вендоренный провайдер OpenAI-compatible (AI SDK v2) | `src/openai-compatible/openai-compatible-provider.ts:92` |
+| `cli/` | CLI-хост: React TUI на `@opentui`, Bun-компиляция в бинарник | `src/entry.ts`, `src/index.tsx:622` (Bun.embeddedFiles), `cli/scripts/build-binary.ts:82` |
+| `evals/` | **BuffBench**: бенчмарк реконструкции git-коммитов + AI-судья + парные A/B | `buffbench/run-buffbench.ts:503`, `buffbench/judge.ts:419`, `buffbench/tool-overrides.ts` |
+| `freebuff/` | Обёртка дистрибуции freebuff (сборка бинарника + e2e через tmux) | `freebuff/cli/build.ts`, `freebuff/e2e/` |
+| `scripts/tmux` | Утилита tmux-просмотра для интерактивных CLI-агентов | `tmux-viewer/` |
 
 ## Слои и границы исполнения
 
@@ -175,7 +175,6 @@ flowchart TB
 - Встраивание: все tool-хуки хоста — опции `CodebuffClientOptions` (`run.ts:175-290`): `handleEvent`, `handleToolInput`, `handleStreamChunk`, `overrideTools` (подмена локальных обработчиков любого инструмента), `customToolDefinitions`, `terminalCommandBroker` (хост забирает себе оболочку), `fsSource`, `spawnSource`, `acquireSubagentSlots`.
 
 ---
-
 # C. Диаграмма мультиагентного взаимодействия
 
 ```mermaid
@@ -256,28 +255,28 @@ sequenceDiagram
 
 ## D.1 Каталог агентов (все — «agent-definition.ts» без LLM, если не указано)
 
-| Агент                               | Файл                                                                | Модель                     | Механика / роль                                                                                                                                                                                               |
-| ----------------------------------- | ------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **base3 (Buffy)**                   | `agents/base3.ts:128`                                               | claude-opus-5 / любой      | Root, single-loop: сам ищет, правит, проверяет; `windowedFileReads`, batch-подсказка для DeepSeek (`:53-77`), turn-ending-нудж для Solar/Muse (`:112-116`)                                                    |
-| **base3-fast worker**               | `agents/base3-fast.ts:160`                                          | = модель корня             | Worker для механических fan-out правок; наследует промпт+историю, без терминала                                                                                                                               |
-| **code-searcher**                   | `agents/file-explorer/code-searcher.ts:48`                          | (без LLM)                  | `handleSteps`: батч-ripgrep `code_search`, до 250 результатов, structured_output                                                                                                                              |
-| **file-picker (Fletcher)**          | `agents/file-explorer/file-picker.ts:88`                            | GPT-6 Luna (reasoning off) | Спавнит file-lister, дедупит пути, читает файлы, возвращает ≤12 путей + краткие сводки                                                                                                                        |
-| **file-lister (Liszt)**             | `agents/file-explorer/file-lister.ts:6`                             | GPT-6 Luna                 | `read_subtree` (500k ток.) → только 12 путей, без прозы                                                                                                                                                       |
-| **glob-matcher / directory-lister** | `agents/file-explorer/glob-matcher.ts:31`, `directory-lister.ts:28` | (без LLM)                  | Механические multi-pattern glob / list_directory                                                                                                                                                              |
-| **librarian**                       | `agents/librarian/librarian.ts:8`                                   | minimax-m3                 | `git clone --depth 1` репозитория в `/tmp/librarian-*`, ответы по чужому коду; возвращает `{answer, relevantFiles, cloneDir}`                                                                                 |
-| **researcher-web**                  | `agents/researcher/researcher-web.ts:7` (+`-luna.ts:31`)            | Gemini Flash Lite / Luna   | web_search + read_url; `handleSteps` капс 15 шагов и форсирует финальный ответ                                                                                                                                |
-| **researcher-docs (Doc)**           | `agents/researcher/researcher-docs.ts:7`                            | Gemini Flash Lite          | Один вызов `read_docs` (Context7) + краткий отчёт                                                                                                                                                             |
-| **reviewer (Nit Pick Nick)**        | `agents/reviewer/code-reviewer.ts:8` (+22 привязки по моделям)      | = модель корня             | Ревью диффов из унаследованной истории, без инструментов                                                                                                                                                      |
-| **thinker-gemini**                  | `agents/thinker/thinker-gemini.ts:18`                               | Luna xhigh                 | Рефлексия над всей историей, без инструментов                                                                                                                                                                 |
-| **thinker-with-files-gemini**       | `agents/thinker/thinker-with-files-gemini.ts:5`                     | gemini-3.1-pro             | Без истории: читает `params.filePaths`, затем один шаг рассуждения                                                                                                                                            |
-| **basher**                          | `agents/basher.ts:10`                                               | Gemini Flash Lite          | Одна терминальная команда; LLM-сводка только если вывод > 2000 симв. (`:110-136`), иначе сырой вывод через `set_output`                                                                                       |
-| **browser-use**                     | `agents/browser-use/browser-use.ts:5`                               | Gemini Flash Lite          | Chrome DevTools MCP (`npx chrome-devtools-mcp --headless --isolated`); structured_output `{overallStatus, summary, finalUrl, results, consoleErrors, lessons}`; цикл Navigate→Snapshot→Plan→Act→Verify→Report |
-| **tmux-cli**                        | `agents/tmux-cli.ts:73`                                             | DeepSeek V4 Flash          | Управление интерактивными CLI в tmux; capture-файлы в /tmp                                                                                                                                                    |
-| **projects-subagent (Buffy Sub)**   | `agents/projects-subagent.ts:32`                                    | = модель корня             | Полный набор кодинг-инструментов, но **не может спавнить** (`:59-61`); 6 за вызов / 20 живых                                                                                                                  |
-| **context-pruner**                  | `agents/context-pruner.ts` (41 КБ)                                  | (без LLM)                  | Механическая компакция истории; паритет с рантаймом тестируется `context-pruner-parity.test.ts`                                                                                                               |
-| **base-chat**                       | `agents/base-chat.ts:13`                                            | —                          | Чат без файловой системы (freebuff.com/chat): только spawn_agents, gravity_index, render_ui, suggest_followups; сам спавнит context-pruner inline перед каждым шагом (`:49-148`)                              |
-| **project-understanding**           | `common/src/project-understanding/agent.ts:175`                     | GPT-6 Luna                 | Read-only профилировщик проекта: 4 раунда чтения → `set_output` (виды/технологии приложения)                                                                                                                  |
-| **judge-gpt-6-1-sol**               | `evals/buffbench/judge.ts:419`                                      | openai/gpt-6.1-sol         | AI-судья BuffBench (3 измерения 0–10, медиана панели)                                                                                                                                                         |
+| Агент | Файл | Модель | Механика / роль |
+|---|---|---|---|
+| **base3 (Buffy)** | `agents/base3.ts:128` | claude-opus-5 / любой | Root, single-loop: сам ищет, правит, проверяет; `windowedFileReads`, batch-подсказка для DeepSeek (`:53-77`), turn-ending-нудж для Solar/Muse (`:112-116`) |
+| **base3-fast worker** | `agents/base3-fast.ts:160` | = модель корня | Worker для механических fan-out правок; наследует промпт+историю, без терминала |
+| **code-searcher** | `agents/file-explorer/code-searcher.ts:48` | (без LLM) | `handleSteps`: батч-ripgrep `code_search`, до 250 результатов, structured_output |
+| **file-picker (Fletcher)** | `agents/file-explorer/file-picker.ts:88` | GPT-6 Luna (reasoning off) | Спавнит file-lister, дедупит пути, читает файлы, возвращает ≤12 путей + краткие сводки |
+| **file-lister (Liszt)** | `agents/file-explorer/file-lister.ts:6` | GPT-6 Luna | `read_subtree` (500k ток.) → только 12 путей, без прозы |
+| **glob-matcher / directory-lister** | `agents/file-explorer/glob-matcher.ts:31`, `directory-lister.ts:28` | (без LLM) | Механические multi-pattern glob / list_directory |
+| **librarian** | `agents/librarian/librarian.ts:8` | minimax-m3 | `git clone --depth 1` репозитория в `/tmp/librarian-*`, ответы по чужому коду; возвращает `{answer, relevantFiles, cloneDir}` |
+| **researcher-web** | `agents/researcher/researcher-web.ts:7` (+`-luna.ts:31`) | Gemini Flash Lite / Luna | web_search + read_url; `handleSteps` капс 15 шагов и форсирует финальный ответ |
+| **researcher-docs (Doc)** | `agents/researcher/researcher-docs.ts:7` | Gemini Flash Lite | Один вызов `read_docs` (Context7) + краткий отчёт |
+| **reviewer (Nit Pick Nick)** | `agents/reviewer/code-reviewer.ts:8` (+22 привязки по моделям) | = модель корня | Ревью диффов из унаследованной истории, без инструментов |
+| **thinker-gemini** | `agents/thinker/thinker-gemini.ts:18` | Luna xhigh | Рефлексия над всей историей, без инструментов |
+| **thinker-with-files-gemini** | `agents/thinker/thinker-with-files-gemini.ts:5` | gemini-3.1-pro | Без истории: читает `params.filePaths`, затем один шаг рассуждения |
+| **basher** | `agents/basher.ts:10` | Gemini Flash Lite | Одна терминальная команда; LLM-сводка только если вывод > 2000 симв. (`:110-136`), иначе сырой вывод через `set_output` |
+| **browser-use** | `agents/browser-use/browser-use.ts:5` | Gemini Flash Lite | Chrome DevTools MCP (`npx chrome-devtools-mcp --headless --isolated`); structured_output `{overallStatus, summary, finalUrl, results, consoleErrors, lessons}`; цикл Navigate→Snapshot→Plan→Act→Verify→Report |
+| **tmux-cli** | `agents/tmux-cli.ts:73` | DeepSeek V4 Flash | Управление интерактивными CLI в tmux; capture-файлы в /tmp |
+| **projects-subagent (Buffy Sub)** | `agents/projects-subagent.ts:32` | = модель корня | Полный набор кодинг-инструментов, но **не может спавнить** (`:59-61`); 6 за вызов / 20 живых |
+| **context-pruner** | `agents/context-pruner.ts` (41 КБ) | (без LLM) | Механическая компакция истории; паритет с рантаймом тестируется `context-pruner-parity.test.ts` |
+| **base-chat** | `agents/base-chat.ts:13` | — | Чат без файловой системы (freebuff.com/chat): только spawn_agents, gravity_index, render_ui, suggest_followups; сам спавнит context-pruner inline перед каждым шагом (`:49-148`) |
+| **project-understanding** | `common/src/project-understanding/agent.ts:175` | GPT-6 Luna | Read-only профилировщик проекта: 4 раунда чтения → `set_output` (виды/технологии приложения) |
+| **judge-gpt-6-1-sol** | `evals/buffbench/judge.ts:419` | openai/gpt-6.1-sol | AI-судья BuffBench (3 измерения 0–10, медиана панели) |
 
 ## D.2 Каталог встроенных инструментов (39 имён, `common/src/tools/constants.ts:25-65`; Zod-схемы — по файлу на инструмент в `common/src/tools/params/tool/`; хендлеры — `packages/agent-runtime/src/tools/handlers/list.ts:53-95`)
 
@@ -337,7 +336,6 @@ sequenceDiagram
 8. **Теги сообщений с TTL** (`USER_PROMPT`, `STEP_PROMPT`, `timeToLive: 'agentStep'`) — точечное устаревание служебных сообщений (`run-agent-step.ts:443-452`, `expireMessages`).
 
 ---
-
 # 4. Инструменты и расширяемость — сводка §D и выводы
 
 **Регистрация/схемы:** один инструмент = один файл Zod-схемы (`common/src/tools/params/tool/*.ts`, контракт `$ToolParams`) + хендлер (`packages/agent-runtime/src/tools/handlers/list.ts:53-95 codebuffToolHandlers`); клиентская часть — в `sdk/src/tools/` (23 файла). Разрешения — только декларативно через `toolNames` шаблона агента (никаких per-call ACL — гранулярность «агент»).
@@ -400,15 +398,15 @@ sequenceDiagram
 
 ### 7.1 Что у нас УЖЕ ЕСТЬ (эквиваленты или сильнее)
 
-| Механизм Codebuff                                      | Наш эквивалент                                | Комментарий                                                                                                                                                                                   |
-| ------------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| EventBus-стриминг `PrintModeEvent` к хосту             | **EventBus** (единственная шина)              | Наш EventBus строже: единая точка; у Codebuff три канала (handleEvent/handleToolInput/handleStreamChunk) + ServerAction-транспорт — при переносе маппим 11 PrintModeEvent-типов в наши топики |
-| Сессионное состояние + снапшоты 5 с                    | **Zustand + Dexie**                           | У нас персистентность лучше (IndexedDB против in-memory+onStateSnapshot); Codebuff не переживает перезапуск хоста                                                                             |
-| Символьный индекс code-map (tokenScores, referencedBy) | **WikiBrain (Orama BM25 + embeddings)**       | У нас семантический поиск и векторы уже есть; code-map даёт структурный анализ кода — это другое, взаимодополняющее                                                                           |
-| Знания проекта AGENTS.md/CLAUDE.md                     | **WikiBrain/Topic Graph**                     | У нас богаче: граф тем; у Codebuff — только markdown-файлы                                                                                                                                    |
-| Task-check/turn-review (сэмпл 10% / ревьюер)           | **Мультиагентные дебаты и синтез**            | У нас есть то, чего нет у Codebuff: настоящие дебаты агентов; их reviewer — односторонняя критика                                                                                             |
-| UI-агенты (render_ui, suggest_followups)               | **Panels (AssistantPanel, Research Cockpit)** | У нас богатее UI-слой; их render_ui — примитивные карточки                                                                                                                                    |
-| Оркестрация хост→агент (CodebuffClient.run)            | **Kernel → Services**                         | Идеологически совпадает: тонкий оркестратор, агент — плоская декларация                                                                                                                       |
+| Механизм Codebuff | Наш эквивалент | Комментарий |
+|---|---|---|
+| EventBus-стриминг `PrintModeEvent` к хосту | **EventBus** (единственная шина) | Наш EventBus строже: единая точка; у Codebuff три канала (handleEvent/handleToolInput/handleStreamChunk) + ServerAction-транспорт — при переносе маппим 11 PrintModeEvent-типов в наши топики |
+| Сессионное состояние + снапшоты 5 с | **Zustand + Dexie** | У нас персистентность лучше (IndexedDB против in-memory+onStateSnapshot); Codebuff не переживает перезапуск хоста |
+| Символьный индекс code-map (tokenScores, referencedBy) | **WikiBrain (Orama BM25 + embeddings)** | У нас семантический поиск и векторы уже есть; code-map даёт структурный анализ кода — это другое, взаимодополняющее |
+| Знания проекта AGENTS.md/CLAUDE.md | **WikiBrain/Topic Graph** | У нас богаче: граф тем; у Codebuff — только markdown-файлы |
+| Task-check/turn-review (сэмпл 10% / ревьюер) | **Мультиагентные дебаты и синтез** | У нас есть то, чего нет у Codebuff: настоящие дебаты агентов; их reviewer — односторонняя критика |
+| UI-агенты (render_ui, suggest_followups) | **Panels (AssistantPanel, Research Cockpit)** | У нас богатее UI-слой; их render_ui — примитивные карточки |
+| Оркестрация хост→агент (CodebuffClient.run) | **Kernel → Services** | Идеологически совпадает: тонкий оркестратор, агент — плоская декларация |
 
 ### 7.2 Что Codebuff делает ЛУЧШЕ (готово к заимствованию)
 
@@ -437,14 +435,14 @@ sequenceDiagram
 
 ### 7.5 Архитектурные конфликты (и как обойти)
 
-| Конфликт                               | Суть                                                                                              | Обход                                                                                                                                                                                                                                       |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Bun vs Node/Vite**                   | Codebuff собирается Bun'ом; `engines.bun=1.3.14`; CLI использует `Bun.embeddedFiles`, `Bun.spawn` | **Ядро не завязано:** в `sdk/src` 0 вызовов `Bun.*` (проверено). Не тянем `cli/`; для зависимостей `@codebuff/sdk` тянем из npm (dist), а не из воркспейса. Под вопросом только `@codebuff/common` (утилиты) — читать по мере необходимости |
-| **Сервер-центричная модель Codebuff**  | SDK рассчитан на хостед-бэкенд (API-ключ, реестр агентов, веб-API)                                | `apiKey: 'byok-local'` + `disableAgentRegistry` + собственный `LLMProvider` через `overrideTools`/кастомные инструменты; либо переносить паттерны, а не пакет                                                                               |
-| **In-memory state vs Dexie**           | Codebuff не персистит агентов                                                                     | Мы — хост: используем `onStateSnapshot` → пишем в Dexie; state сериализуем (JSON-клон уже реализован)                                                                                                                                       |
-| **Нет EventBus-эквивалента**           | Три хука вместо шины событий                                                                      | Адаптер `PrintModeEvent → EventBus.publish` — один файл                                                                                                                                                                                     |
-| **Модель = OpenRouter-идентификаторы** | ModelName — union OpenRouter-строк                                                                | Наш LLM-абстрактный слой маппим в OpenAI-compatible (они тоже только так и делают)                                                                                                                                                          |
-| **«Один run = один корень»**           | Нет межрановых графов задач                                                                       | Не трогаем их модель; DAG живёт в нашем Task Graph поверх N run-ов                                                                                                                                                                          |
+| Конфликт | Суть | Обход |
+|---|---|---|
+| **Bun vs Node/Vite** | Codebuff собирается Bun'ом; `engines.bun=1.3.14`; CLI использует `Bun.embeddedFiles`, `Bun.spawn` | **Ядро не завязано:** в `sdk/src` 0 вызовов `Bun.*` (проверено). Не тянем `cli/`; для зависимостей `@codebuff/sdk` тянем из npm (dist), а не из воркспейса. Под вопросом только `@codebuff/common` (утилиты) — читать по мере необходимости |
+| **Сервер-центричная модель Codebuff** | SDK рассчитан на хостед-бэкенд (API-ключ, реестр агентов, веб-API) | `apiKey: 'byok-local'` + `disableAgentRegistry` + собственный `LLMProvider` через `overrideTools`/кастомные инструменты; либо переносить паттерны, а не пакет |
+| **In-memory state vs Dexie** | Codebuff не персистит агентов | Мы — хост: используем `onStateSnapshot` → пишем в Dexie; state сериализуем (JSON-клон уже реализован) |
+| **Нет EventBus-эквивалента** | Три хука вместо шины событий | Адаптер `PrintModeEvent → EventBus.publish` — один файл |
+| **Модель = OpenRouter-идентификаторы** | ModelName — union OpenRouter-строк | Наш LLM-абстрактный слой маппим в OpenAI-compatible (они тоже только так и делают) |
+| **«Один run = один корень»** | Нет межрановых графов задач | Не трогаем их модель; DAG живёт в нашем Task Graph поверх N run-ов |
 
 ### 7.6 Возможности интеграции (точки входа)
 
@@ -460,29 +458,29 @@ sequenceDiagram
 
 # H. Приоритизированная дорожная карта интеграции
 
-| Приоритет  | Механизм                                                                    | Откуда (файлы)                                                                                                                                                       | Ценность                                                                                                | Сложность                        |
-| ---------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| **P0**     | AgentDefinition-схема + реестр специализированных агентов                   | `common/src/templates/initial-agents-dir/types/agent-definition.ts`                                                                                                  | Фундамент: агенты-как-данные, версионируемые, с toolNames/spawnableAgents/inputSchema/outputMode        | Низкая (типы + registry-сервис)  |
-| **P0**     | Контракт делегирования `spawn_agents` (+`acquireSubagentSlots`)             | `common/src/tools/params/tool/spawn-agents.ts`, `packages/agent-runtime/src/tools/handlers/tool/spawn-agents.ts:120`, `common/src/types/contracts/subagent-slots.ts` | Параллельные подзадачи с лимитами и агрегацией — ядро оркестрации                                       | Средняя                          |
-| **P0**     | Механический context-pruner (бюджеты по ролям, триггеры)                    | `agents/context-pruner.ts` (эталон), `packages/agent-runtime/src/compact-history.ts`                                                                                 | Длинные сессии без переполнения; без LLM-стоимости                                                      | Средняя (порт ~700 строк логики) |
-| **P0**     | Loop-детекторы + no-progress-stop + лимиты шагов                            | `packages/agent-runtime/src/util/{todo-loop,file-edit-loop,turn-progress}.ts`, `common/src/constants/agents.ts:99-104`                                               | Безопасность автономных агентов                                                                         | Низкая                           |
-| **P1**     | Фоновые LLM-сводки разговоров                                               | `packages/agent-runtime/src/conversation-summary.ts`                                                                                                                 | Гладкое продолжение длинных задач                                                                       | Средняя                          |
-| **P1**     | Working set после компакции                                                 | `packages/agent-runtime/src/compaction-working-set.ts`                                                                                                               | Не терять открытые файлы                                                                                | Низкая-средняя                   |
-| **P1**     | `inheritParentSystemPrompt` + `includeMessageHistory`                       | `spawn-agent-utils.ts:313-390`, `agents/base3-fast.ts:160`                                                                                                           | Дешёвое разделение контекста, кэш-хиты                                                                  | Низкая                           |
-| **P1**     | Программные агенты `handleSteps`                                            | `common/.../agent-definition.ts:315`, `run-programmatic-step.ts`                                                                                                     | Детерминированные без-LLM агенты (0 токенов)                                                            | Низкая                           |
-| **P1**     | Символьный индекс кода (tree-sitter WASM)                                   | `packages/code-map/src/parse.ts` (+ vendored ripgrep из `sdk/vendor/ripgrep/`)                                                                                       | Структурный код-контекст, `referencedBy`                                                                | Средняя                          |
-| **P1**     | BuffBench-методология: AI-судья + парные A/B + анти-чит tool-overrides      | `evals/buffbench/{judge,tool-overrides,run-buffbench}.ts`                                                                                                            | Eval-петля для промптов/моделей в нашем CI                                                              | Средняя                          |
-| **P1**     | Терминальный брокер + фоновые команды                                       | `sdk/src/tools/run-terminal-command.ts:445`, `common/.../TerminalCommandBroker`                                                                                      | Исполнение команд агентами под контролем хоста                                                          | Средняя                          |
-| **P2**     | Git-worktree изоляция корней                                                | `sdk/src/tools/sponsored-sandbox.ts:193-281`, `common/src/ads/sponsored-local-execution.ts:246`                                                                      | Изоляция 20 конкурентных кодинг-агентов                                                                 | Высокая                          |
-| **P2**     | SSRF/pinnedFetch + project-fence для веб-инструментов                       | `sdk/src/tools/{ssrf,pinned-fetch,project-confinement}.ts`                                                                                                           | Безопасность research-агентов                                                                           | Низкая-средняя                   |
-| **P2**     | turn-review + task-check (сэмплированный контроль)                          | `packages/agent-runtime/src/{turn-review,task-check}.ts`                                                                                                             | Дополнительный QC поверх наших дебатов                                                                  | Средняя                          |
-| **P2**     | MCP-интеграция (`server__tool`)                                             | `common/src/mcp/client.ts:106`, `packages/agent-runtime/src/mcp.ts:41`                                                                                               | Внешние инструменты для агентов                                                                         | Средняя                          |
-| **P2**     | Скиллы (SKILL.md, совместимость с Claude Code)                              | `common/src/util/parse-skill.ts`, `sdk/src/skills/load-skills.ts:113`                                                                                                | Переиспользование готовых скилл-паков                                                                   | Низкая                           |
-| **Reject** | BYOK-инфраструктура (ключи, ChatGPT-OAuth, secret service)                  | `sdk/src/byok.ts` (1364 стр.)                                                                                                                                        | У нас свой LLM-слой; громоздко, содержит `Bun.secrets`                                                  | —                                |
-| **Reject** | Ad-tech: Gravity Index, sponsored-runs, песочницы спонсоров                 | `common/src/ads/*`, `gravity-index`                                                                                                                                  | Чужая бизнес-модель (реклама)                                                                           | —                                |
-| **Reject** | desktop-cloud artifact-merge + handback                                     | `common/src/desktop-cloud/artifact-merge.ts` (2649 стр.)                                                                                                             | Решает конкурентную правку документов в Cloud — не наша задача; git-мердж для кода достаточно           | —                                |
-| **Reject** | Рантайм Codebuff как единое целое (hosted backend, реестр агентов, credits) | `sdk/src/impl/*`, web (приват)                                                                                                                                       | Тянуть сервер-центричный стек целиком противоречит нашей локальной архитектуре; берём паттерны и модули | —                                |
-| **Reject** | Bun-нативный CLI (`cli/`, `@opentui` TUI)                                   | `cli/src/*`                                                                                                                                                          | У нас Panels/React; Bun не вводим                                                                       | —                                |
+| Приоритет | Механизм | Откуда (файлы) | Ценность | Сложность |
+|---|---|---|---|---|
+| **P0** | AgentDefinition-схема + реестр специализированных агентов | `common/src/templates/initial-agents-dir/types/agent-definition.ts` | Фундамент: агенты-как-данные, версионируемые, с toolNames/spawnableAgents/inputSchema/outputMode | Низкая (типы + registry-сервис) |
+| **P0** | Контракт делегирования `spawn_agents` (+`acquireSubagentSlots`) | `common/src/tools/params/tool/spawn-agents.ts`, `packages/agent-runtime/src/tools/handlers/tool/spawn-agents.ts:120`, `common/src/types/contracts/subagent-slots.ts` | Параллельные подзадачи с лимитами и агрегацией — ядро оркестрации | Средняя |
+| **P0** | Механический context-pruner (бюджеты по ролям, триггеры) | `agents/context-pruner.ts` (эталон), `packages/agent-runtime/src/compact-history.ts` | Длинные сессии без переполнения; без LLM-стоимости | Средняя (порт ~700 строк логики) |
+| **P0** | Loop-детекторы + no-progress-stop + лимиты шагов | `packages/agent-runtime/src/util/{todo-loop,file-edit-loop,turn-progress}.ts`, `common/src/constants/agents.ts:99-104` | Безопасность автономных агентов | Низкая |
+| **P1** | Фоновые LLM-сводки разговоров | `packages/agent-runtime/src/conversation-summary.ts` | Гладкое продолжение длинных задач | Средняя |
+| **P1** | Working set после компакции | `packages/agent-runtime/src/compaction-working-set.ts` | Не терять открытые файлы | Низкая-средняя |
+| **P1** | `inheritParentSystemPrompt` + `includeMessageHistory` | `spawn-agent-utils.ts:313-390`, `agents/base3-fast.ts:160` | Дешёвое разделение контекста, кэш-хиты | Низкая |
+| **P1** | Программные агенты `handleSteps` | `common/.../agent-definition.ts:315`, `run-programmatic-step.ts` | Детерминированные без-LLM агенты (0 токенов) | Низкая |
+| **P1** | Символьный индекс кода (tree-sitter WASM) | `packages/code-map/src/parse.ts` (+ vendored ripgrep из `sdk/vendor/ripgrep/`) | Структурный код-контекст, `referencedBy` | Средняя |
+| **P1** | BuffBench-методология: AI-судья + парные A/B + анти-чит tool-overrides | `evals/buffbench/{judge,tool-overrides,run-buffbench}.ts` | Eval-петля для промптов/моделей в нашем CI | Средняя |
+| **P1** | Терминальный брокер + фоновые команды | `sdk/src/tools/run-terminal-command.ts:445`, `common/.../TerminalCommandBroker` | Исполнение команд агентами под контролем хоста | Средняя |
+| **P2** | Git-worktree изоляция корней | `sdk/src/tools/sponsored-sandbox.ts:193-281`, `common/src/ads/sponsored-local-execution.ts:246` | Изоляция 20 конкурентных кодинг-агентов | Высокая |
+| **P2** | SSRF/pinnedFetch + project-fence для веб-инструментов | `sdk/src/tools/{ssrf,pinned-fetch,project-confinement}.ts` | Безопасность research-агентов | Низкая-средняя |
+| **P2** | turn-review + task-check (сэмплированный контроль) | `packages/agent-runtime/src/{turn-review,task-check}.ts` | Дополнительный QC поверх наших дебатов | Средняя |
+| **P2** | MCP-интеграция (`server__tool`) | `common/src/mcp/client.ts:106`, `packages/agent-runtime/src/mcp.ts:41` | Внешние инструменты для агентов | Средняя |
+| **P2** | Скиллы (SKILL.md, совместимость с Claude Code) | `common/src/util/parse-skill.ts`, `sdk/src/skills/load-skills.ts:113` | Переиспользование готовых скилл-паков | Низкая |
+| **Reject** | BYOK-инфраструктура (ключи, ChatGPT-OAuth, secret service) | `sdk/src/byok.ts` (1364 стр.) | У нас свой LLM-слой; громоздко, содержит `Bun.secrets` | — |
+| **Reject** | Ad-tech: Gravity Index, sponsored-runs, песочницы спонсоров | `common/src/ads/*`, `gravity-index` | Чужая бизнес-модель (реклама) | — |
+| **Reject** | desktop-cloud artifact-merge + handback | `common/src/desktop-cloud/artifact-merge.ts` (2649 стр.) | Решает конкурентную правку документов в Cloud — не наша задача; git-мердж для кода достаточно | — |
+| **Reject** | Рантайм Codebuff как единое целое (hosted backend, реестр агентов, credits) | `sdk/src/impl/*`, web (приват) | Тянуть сервер-центричный стек целиком противоречит нашей локальной архитектуре; берём паттерны и модули | — |
+| **Reject** | Bun-нативный CLI (`cli/`, `@opentui` TUI) | `cli/src/*` | У нас Panels/React; Bun не вводим | — |
 
 ---
 
@@ -623,7 +621,6 @@ flowchart TB
 ## I.2 Порядок реализации (соответствует H)
 
 **Этап 1 (P0, ~2-3 спринта):**
-
 1. `AgentRegistryService`: тип `AgentDefinition` (порт `agent-definition.ts:21` + наши `capabilities`); хранение Dexie; Zod-валидация; `validate-agents.ts:73` как референс проверки.
 2. `ToolRegistryService` v2: контракт `$ToolParams`-типа (`toolName, description, inputSchema(Zod), outputSchema, endsAgentStep`); per-agent `toolNames`; исполнение двухфазно; `overrideTools`-механика; события `tool_call/tool_result` в EventBus.
 3. `AgentOrchestrationService` MVP: цикл шага (`runAgentStep`-эквивалент: сборка промпта → LLM → tool-calls → пост-проверки); лимиты 600/200; loop-детекторы (порт `todo-loop.ts`, `file-edit-loop.ts`, `turn-progress.ts`); `spawn_agents` (batch ≤6, live ≤20, `Promise.allSettled`, rollup стоимости) + `acquireSubagentSlots`-контракт.
@@ -687,43 +684,43 @@ type AgentEvent =
 
 ## J.1 Сводка проверенных ключевых ссылок (первичная верификация в основном цикле)
 
-| Факт                                                                 | Ссылка                                                | Проверка  |
-| -------------------------------------------------------------------- | ----------------------------------------------------- | --------- |
-| Лицензия Apache 2.0                                                  | `LICENSE:1`                                           | прочитан  |
-| `MAX_SPAWN_AGENTS_PER_CALL = 6`                                      | `common/src/tools/params/tool/spawn-agents.ts:17`     | grep      |
-| `MAX_LIVE_SUBAGENTS_PER_ROOT = 20`                                   | `common/src/tools/params/tool/spawn-agents.ts:28`     | grep      |
-| `MAX_AGENT_STEPS_DEFAULT = 600` / `MAX_SUBAGENT_STEPS_DEFAULT = 200` | `common/src/constants/agents.ts:99,104`               | grep      |
-| `NO_PROGRESS_STOP_THRESHOLD = 40`                                    | `packages/agent-runtime/src/util/turn-progress.ts:15` | grep      |
-| 0 вызовов `Bun.*` в `sdk/src`                                        | grep по всем `.ts`                                    | выполнено |
-| `@codebuff/sdk` v0.10.7 на npm                                       | `sdk/package.json:2-4`                                | прочитан  |
-| Bun 1.3.14 пин                                                       | `.bun-version`, `package.json` engines/packageManager | прочитан  |
+| Факт | Ссылка | Проверка |
+|---|---|---|
+| Лицензия Apache 2.0 | `LICENSE:1` | прочитан |
+| `MAX_SPAWN_AGENTS_PER_CALL = 6` | `common/src/tools/params/tool/spawn-agents.ts:17` | grep |
+| `MAX_LIVE_SUBAGENTS_PER_ROOT = 20` | `common/src/tools/params/tool/spawn-agents.ts:28` | grep |
+| `MAX_AGENT_STEPS_DEFAULT = 600` / `MAX_SUBAGENT_STEPS_DEFAULT = 200` | `common/src/constants/agents.ts:99,104` | grep |
+| `NO_PROGRESS_STOP_THRESHOLD = 40` | `packages/agent-runtime/src/util/turn-progress.ts:15` | grep |
+| 0 вызовов `Bun.*` в `sdk/src` | grep по всем `.ts` | выполнено |
+| `@codebuff/sdk` v0.10.7 на npm | `sdk/package.json:2-4` | прочитан |
+| Bun 1.3.14 пин | `.bun-version`, `package.json` engines/packageManager | прочитан |
 
 Остальные `файл:строка`-ссылки в разделах 1–8, 9, B–I получены от пяти исследовательских агентов, работавших по полному клону репозитория (коммит `ca12933`); выборочная перекрёстная сверка выполнена по перечисленному выше. Для повторной независимой проверки рекомендую начинать с: `agents/base3.ts`, `sdk/src/run.ts`, `packages/agent-runtime/src/run-agent-step.ts`, `common/src/templates/initial-agents-dir/types/agent-definition.ts`, `packages/agent-runtime/src/tools/handlers/tool/spawn-agents.ts`.
 
 ## J.2 Недостающая информация (отсутствует в публичном зеркале, UNVERIFIED)
 
-| Что                                                                                                                              | Где должен жить                                                                                                                    | Значение для нас                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Freebuff Desktop** (Electron-приложение, worktree-менеджер потоков, UI вкладок, keychain)                                      | приватный репо `freebuff-desktop` (`common/src/desktop-bundle-feed.ts:7` ссылки на `freebuff-desktop/electron/pending-update.cjs`) | Детали UI-оркестрации 20 параллельных вкладок и сам модуль `git/worktree.ts` — пришлось восстанавливать по parity-упоминаниям |
-| **Web/Cloud-бэкенд** (реестр агентов, credits, стриминг, orchestration-контракты `web/src/llm-api/root-instruction-contract.ts`) | приватный репо `web/`                                                                                                              | Серверная сверка системных промптов; для нас заменяется snapshot-тестом                                                       |
-| `docs/development.md`, `docs/desktop/`, `docs/freebuff-base3-harness.md`, `docs/benchmarks/base3-batched/`                       | упоминаются README/`agents/base3.ts:44`, отсутствуют                                                                               | Контекст измерлений batching/fan-out                                                                                          |
-| `.node-version`, `scripts/check-node-runtime-apis.ts`, полная CI-матрица                                                         | приватный репо                                                                                                                     | Точные Node-пины dev-среды                                                                                                    |
-| `main-nightly.ts` и ночные прогоны BuffBench                                                                                     | упомянут в `evals/buffbench/README.md`, отсутствует                                                                                | Операционная модель eval-петли                                                                                                |
-| Реальные бенчмарк-цифры продукта (SWE-bench и т.п.)                                                                              | нигде в репо (SWE-bench/Terminal-Bench не упоминаются вовсе)                                                                       | Внешние заявления сайта проверить не удалось; в отчёте не использованы                                                        |
-| RAM/CPU минимумы продукта                                                                                                        | не публикуются                                                                                                                     | Только dev-инфра: CI 2 vCPU, ~4 ГиБ/tsc                                                                                       |
+| Что | Где должен жить | Значение для нас |
+|---|---|---|
+| **Freebuff Desktop** (Electron-приложение, worktree-менеджер потоков, UI вкладок, keychain) | приватный репо `freebuff-desktop` (`common/src/desktop-bundle-feed.ts:7` ссылки на `freebuff-desktop/electron/pending-update.cjs`) | Детали UI-оркестрации 20 параллельных вкладок и сам модуль `git/worktree.ts` — пришлось восстанавливать по parity-упоминаниям |
+| **Web/Cloud-бэкенд** (реестр агентов, credits, стриминг, orchestration-контракты `web/src/llm-api/root-instruction-contract.ts`) | приватный репо `web/` | Серверная сверка системных промптов; для нас заменяется snapshot-тестом |
+| `docs/development.md`, `docs/desktop/`, `docs/freebuff-base3-harness.md`, `docs/benchmarks/base3-batched/` | упоминаются README/`agents/base3.ts:44`, отсутствуют | Контекст измерлений batching/fan-out |
+| `.node-version`, `scripts/check-node-runtime-apis.ts`, полная CI-матрица | приватный репо | Точные Node-пины dev-среды |
+| `main-nightly.ts` и ночные прогоны BuffBench | упомянут в `evals/buffbench/README.md`, отсутствует | Операционная модель eval-петли |
+| Реальные бенчмарк-цифры продукта (SWE-bench и т.п.) | нигде в репо (SWE-bench/Terminal-Bench не упоминаются вовсе) | Внешние заявления сайта проверить не удалось; в отчёте не использованы |
+| RAM/CPU минимумы продукта | не публикуются | Только dev-инфра: CI 2 vCPU, ~4 ГиБ/tsc |
 
 ## J.3 Словарь «ожидалось vs фактически» (термины ТЗ, которых в коде нет)
 
-| Ожидалось (по ТЗ)             | Фактически в коде                                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `handleAgentEvent`            | `handleEvent(PrintModeEvent)` + `handleToolInput` + `handleStreamChunk` (`sdk/src/run.ts:255-275`)       |
-| `HandoffMessage`              | нет; передача контекста = `includeMessageHistory` + `inheritParentSystemPrompt` + `prompt/params` спавна |
-| `outputMode: 'json'`          | `'structured_output'` (+`outputSchema`)                                                                  |
-| `MAX_PARALLEL_AGENTS`         | `MAX_SPAWN_AGENTS_PER_CALL = 6`, `MAX_LIVE_SUBAGENTS_PER_ROOT = 20`, `MAX_CONCURRENT_READS = 8`          |
-| Агент-пути `root.subagent`    | `parentId`+`ancestorRunIds`+`childRunIds`, root id `main-agent`                                          |
-| `PipelineRunState`            | отсутствует; `RunState`+`SessionState`+`AgentState`                                                      |
-| Codex-style evals / SWE-bench | BuffBench: реконструкция git-коммитов, AI-судья, анти-чит                                                |
+| Ожидалось (по ТЗ) | Фактически в коде |
+|---|---|
+| `handleAgentEvent` | `handleEvent(PrintModeEvent)` + `handleToolInput` + `handleStreamChunk` (`sdk/src/run.ts:255-275`) |
+| `HandoffMessage` | нет; передача контекста = `includeMessageHistory` + `inheritParentSystemPrompt` + `prompt/params` спавна |
+| `outputMode: 'json'` | `'structured_output'` (+`outputSchema`) |
+| `MAX_PARALLEL_AGENTS` | `MAX_SPAWN_AGENTS_PER_CALL = 6`, `MAX_LIVE_SUBAGENTS_PER_ROOT = 20`, `MAX_CONCURRENT_READS = 8` |
+| Агент-пути `root.subagent` | `parentId`+`ancestorRunIds`+`childRunIds`, root id `main-agent` |
+| `PipelineRunState` | отсутствует; `RunState`+`SessionState`+`AgentState` |
+| Codex-style evals / SWE-bench | BuffBench: реконструкция git-коммитов, AI-судья, анти-чит |
 
 ---
 
-_Конец отчёта. Источник: https://github.com/CodebuffAI/freebuff, коммит `ca12933` (2026-12-09), лицензия Apache 2.0. Все числовые константы и `файл:строка`-ссылки — из фактического кода клонированного репозитория; утверждения о приватных частях помечены UNVERIFIED._
+*Конец отчёта. Источник: https://github.com/CodebuffAI/freebuff, коммит `ca12933` (2026-12-09), лицензия Apache 2.0. Все числовые константы и `файл:строка`-ссылки — из фактического кода клонированного репозитория; утверждения о приватных частях помечены UNVERIFIED.*

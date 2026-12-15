@@ -2,7 +2,7 @@
 
 # Code-Forensics Dossier: Rafaspaziani/notebooklm-mcp
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/repo-rafaspaziani.md`
 
@@ -484,5 +484,12 @@ Issues = "https://github.com/jacob-bd/gemini-notebook-mcp-cli/issues"
 ## 10. Quick Reference: environment variables observed in code
 
 `NOTEBOOKLM_MCP_TRANSPORT/HOST/PORT/PATH/STATELESS/DEBUG`, `NOTEBOOKLM_QUERY_TIMEOUT`, `NOTEBOOKLM_RATE_LIMIT_MAX_RETRIES`, `NOTEBOOKLM_HL`, `NOTEBOOKLM_BL`, `NOTEBOOKLM_BASE_URL`, `NOTEBOOKLM_COOKIES`, `NOTEBOOKLM_RPC_OVERRIDES`, `NOTEBOOKLM_CONVERSATION_MAX_TURNS/MAX_CONVS/MAX_CHARS_PER_TURN`, `NOTEBOOKLM_ALLOW_EXTERNAL_BIND`, `NOTEBOOKLM_CONFIG_HOME` (home-dir override; `Path.cwd() / ".notebooklm-home"` fallback in constrained environments).
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

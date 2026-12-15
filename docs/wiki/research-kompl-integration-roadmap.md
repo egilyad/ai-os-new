@@ -2,7 +2,7 @@
 
 # KOMPL — Integration Roadmap для SuperAgents OS
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, kompl, knowledge-graph, superagents-os, roadmap, integration
 
 Источники: `docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md`
 
@@ -165,5 +165,12 @@ Wiki-Brain развивается по образцу Kompl: compile-конве�
 - Не переносим: n8n, Next.js-роуты, FTS5-токенизатор, Chroma, бэкап-механику, UI, CLI, LLM-провайдеров.
 - Не заменяем: Bm25Service, EmbeddingsService, WikiContradictionDetector (становится pre-filter), Debate-подсистему, vault-sync.
 - Не пишем своего « второго мозга»: каждая новая способность усиливает Wiki-Brain и графы, а не создаёт параллельное хранилище.
+
+---
+
+## Связанные материалы
+
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

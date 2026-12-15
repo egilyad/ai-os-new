@@ -26,18 +26,15 @@ Legend: marks below are **[VERIFIED]** (I read the code in the clone), **[DOC CL
 **[VERIFIED]** Layering (README_EN + code confirms): **UI (React panels; import services+contracts only) → Kernel (SystemKernel, EventBus, DI Container, ~112 registration phases) → Infrastructure (LLM adapters, Web Workers, Dexie)**.
 
 Key kernel files:
-
 - `src/kernel/kernel.ts` — `SystemKernel implements IKernel` (adaptive SLA weights, state persisted to KV key `super_agents_kernel_state`)
 - `src/kernel/bootstrap.ts` — `SystemBootstrap` orchestrates init phases `pending→kernel→services→topology→ready|degraded|failed`; injects EventBus into module-singletons, registers the assistant as a **first-class system agent node** (`agentSvc.registerSystemAgents([ASSISTANT_AGENT_NODE])`)
 - `src/kernel/runtime.ts` — runtime manager that boots the app (`src/main.tsx` calls `runtime.start()`)
 - `src/kernel/DEPENDENCY_MAP.md` — self-documented DI graph
 
 ### DI Container (lazy factory registration) — **[VERIFIED]**
-
 `src/kernel/container.ts`: `Container implements IContainer` with `register / registerFactory / registerTransient / override / get / getOptional / has / clear` + **circular-dependency detection** (`resolving` set), **failure cache TTL 5s**, LIFO `destroy()` with 5s timeout, dependency-edge recording. Singleton export: `export const defaultContainer = new Container();`
 
 Registration idiom (`src/kernel/service-registration/helpers.ts`):
-
 ```ts
 const register = <T>(name: string, factory: (c: IContainer) => T | null): void => {
     if (ctx.container.has(name)) return;            // additive, first-wins
@@ -53,16 +50,11 @@ export type Phase = (helpers: PhaseHelpers, ctx: PhaseContext) => void;
 **[VERIFIED]** Phases: `src/kernel/service-registration/index.ts` → `registerServices(container, eventBus, registerWithLifecycle)` calls **~112 phase functions** (`registerPhase0` … `registerPhase111`, gaps: no phase10/12), each in `src/kernel/service-registration/phaseNN-*.ts`. Init tiers in `src/kernel/bootstrap-phases.ts` (`INIT_TIERS`, tier 0 configService/logger → … → tier 7 `'*'`).
 
 Example — mcpService registration (`phase4-agents-roles.ts`):
-
 ```ts
-register(
-  'mcpService',
-  (c) =>
-    new MCPService({
-      database: c.get<IDatabaseService>('database'),
-      eventBus: c.get<IEventBus>('eventBus'),
-    }),
-);
+register('mcpService', (c) => new MCPService({
+    database: c.get<IDatabaseService>('database'),
+    eventBus: c.get<IEventBus>('eventBus'),
+}));
 ```
 
 **[VERIFIED]** Service-locator layer for UI/consumers: `src/kernel/service-helper.ts` `lazyService<T>(name, fallbacks)` returns a **Proxy** that resolves from the container on first property access (binds methods, 1s not-found cache, throws `ServiceNotRegisteredError`). Exported singletons in `src/kernel/instances/` (`services-core.ts`, `core-references.ts`, `events.ts`, …) — e.g. `export const mcpService = lazyService<MCPService>('mcpService');`, `export const database = lazyService<IDatabaseService>('database');`, `export const eventBus = lazyService<IEventBus>('eventBus');`. Panels import from `kernel/instances` and never from concrete services directly.
@@ -70,7 +62,6 @@ register(
 ## 3. EventBus — typed, validated, lossy by contract
 
 **[VERIFIED]** `src/kernel/events/event-bus.ts` — `class EventBus implements IEventBus`:
-
 - **286 typed events** (counted via `event('<name>', zodSchema)` entries in `src/kernel/events/registry-groups/event-registry-group-1..9.ts`), each with a **Zod payload schema**; strict-mode validation on emit (failures → dead-letter queue, `MAX_DEAD_LETTER=1000`).
 - Single source of truth `src/kernel/events/event-registry.ts`: composes `EVENT_REGISTRY` groups → derives `EVENTS` (frozen string map), `EventMap` (type-level name→payload), `EventValidators` (runtime Zod lookup). `event-names.ts` re-exports for back-compat.
 - Fire-and-forget/lossy: docs state observers must hydrate from Dexie on mount and treat events as live delta (e.g. `invocationStore.loadHistory()` pattern). Backpressure warnings via `EVENTBUS_BACKPRESSURE`; `HOT_EVENTS` (`chat:stream:chunk`, `chat:stream:end`, `cognitive:*`) bypass depth-deferral.
@@ -82,20 +73,18 @@ register(
 Key-value generic store: `keyValue` table via `database.getKv/setKv` (`IDatabaseService`) — MCP server configs, webhooks, notebook docs etc. persist through it (e.g. key `super_agents_mcp_servers`).
 
 **[VERIFIED]** Separate Dexie instances (same pattern, isolated versioning):
-
-| DB                                      | File                                                       | Tables                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `SuperAgentsDB`                         | `src/kernel/services/dexie-schema.ts`                      | 129 (v45)                                                                                          |
-| `WikiBrainDB` (`aios-wiki-brain`)       | `src/kernel/services/wiki-brain/wiki-brain-dexie.ts`       | sources, pages, links, log, queue, issues, wikiEmbeddings, knowledgeUnits, knowledgeRelations (v3) |
-| `ProjectGraphDB` (`aios-project-graph`) | `src/kernel/services/project-graph/project-graph-dexie.ts` | nodes, edges (v1)                                                                                  |
-| `TopicGraphDB`                          | `src/kernel/services/topic-graph/topic-graph-dexie.ts`     | topic-graph nodes                                                                                  |
-| `AttachmentDB`                          | `src/kernel/services/attachments/attachment-dexie.ts`      | attachments                                                                                        |
-| `AssistantPlannerDB`                    | `src/kernel/services/assistant/assistant-planner-dexie.ts` | assistant plans                                                                                    |
+| DB | File | Tables |
+|---|---|---|
+| `SuperAgentsDB` | `src/kernel/services/dexie-schema.ts` | 129 (v45) |
+| `WikiBrainDB` (`aios-wiki-brain`) | `src/kernel/services/wiki-brain/wiki-brain-dexie.ts` | sources, pages, links, log, queue, issues, wikiEmbeddings, knowledgeUnits, knowledgeRelations (v3) |
+| `ProjectGraphDB` (`aios-project-graph`) | `src/kernel/services/project-graph/project-graph-dexie.ts` | nodes, edges (v1) |
+| `TopicGraphDB` | `src/kernel/services/topic-graph/topic-graph-dexie.ts` | topic-graph nodes |
+| `AttachmentDB` | `src/kernel/services/attachments/attachment-dexie.ts` | attachments |
+| `AssistantPlannerDB` | `src/kernel/services/assistant/assistant-planner-dexie.ts` | assistant plans |
 
 ## 5. Subsystem Inventory (real names, paths, data models)
 
 ### 5.1 Assistant (project assistant) — **[VERIFIED]**
-
 - Contract: `src/kernel/contracts/assistant.ts` — "the assistant is a normal agent with a special toolset"; actions are declarative, permission-checked ops (`AssistantAction { id, group: research|navigation|work|coordination, description, parameters (OpenAI function schema), action: 'tool:read'|'tool:write'|'tool:exec'|'tool:net'|'tool:mcp'|'tool:memory', run(args) }`), trust levels `declared|discovered|verified`.
 - Brain: `src/kernel/services/assistant/assistant-service.ts` (`AssistantService` — "a harness, not a personality"; 4 knowledge layers: wiki docs / structural / episodic / operational; runs `runToolLoop` from `src/kernel/services/tool-loop/tool-loop.ts`, MAX_ROUNDS=5).
 - Ecosystem: `AssistantActionRegistry` (assistant-action-registry.ts), `panel-action-registry.ts`, `assistant-planner-service.ts` (+ own Dexie), diary/exam/diagnosis/navigation/ops actions.
@@ -103,7 +92,6 @@ Key-value generic store: `keyValue` table via `database.getKv/setKv` (`IDatabase
 - UI: `src/components/Assistant/AssistantPanel.tsx` (+ `assistant-wiring.ts` — "the kernel owns the assistant's brain"; `panel-actions-catalog.ts` maps every panel's capabilities for the assistant).
 
 ### 5.2 Wiki-Brain (LLM-compiled knowledge base) — **[VERIFIED]**
-
 - Contracts: `src/kernel/contracts/wiki-brain/types.ts` (Zod: `WikiPageSchema` w/ frontmatter types `source-summary|entity|concept|overview|index|log|curated|core`, tags, reviewState; `WikiSourceSchema` kinds `pdf|docx|epub|mobi|org|markdown|html|url|image|plain`; `WikiLinkSchema` kinds `wikilink|mention|citation`; lint rules; embeddings; `KnowledgeRelationSchema` 18 relations) + service interfaces in `contracts/wiki-brain/`.
 - Services (all in `src/kernel/services/wiki-brain/`): `WikiDexieStore`, `WikiIngestService` (analyze→generate→persist via LLM), `WikiQueryService` (BM25 search), `WikiSearchAdapter` (embeddings, `DefaultEmbeddingService` fallback), `WikiGraphService`, `WikiLintService`, `WikiBrainService` (facade), `WikiBrainContextProvider` (agent context), `WikiVaultSyncService`, `KnowledgeUnitService` (evidence-carrying knowledge units), `WikiResearchService`.
 - Registration: `src/kernel/service-registration/phase81-wiki-brain.ts` (names: `wikiStore`, `wikiQueryService`, `wikiIngestService`, `wikiBrainService`, `knowledgeUnitService`, `wikiResearchService`, `openCodeInfoSeedBootstrap` — seeds an "OpenCodeInfo" project).
@@ -111,31 +99,26 @@ Key-value generic store: `keyValue` table via `database.getKv/setKv` (`IDatabase
 - **MCP server**: `src/kernel/services/wiki-brain/wiki-brain-mcp-server.ts` — `WikiBrainMcpServer` exposes tools `wiki.search`, `wiki.read_page`, `wiki.graph_query`, `wiki.add_knowledge_unit` (see §6).
 
 ### 5.3 Knowledge Graph — three distinct graph subsystems **[VERIFIED]**
-
 1. **Project Graph** (universal entity-relationship graph): types `src/kernel/types/project-types.ts` — `ProjectGraphNodeKind` = `project|goal|concept|requirement|decision|task|document|note|codebase|website|research|debate|agent|knowledge|artifact|subgraph`; `ProjectGraphRelation` = 18 relations (`contains, depends_on, created_from, implements, improves, contradicts, supports, derived_from, connected_to, refines, extends, evidence_for, evidence_against, responds_to, duplicates, cites, assigned_to, produces`); node status `proposed→active→superseded` ("Knowledge Potential Graph"), edge `strength` 0..1, `validFrom/validTo`. Service `src/kernel/services/project-graph/project-graph-service.ts` (+repository, projection, file-tree projection, run-provenance links). Registered phase66 (`projectGraphService`). Store: own Dexie `ProjectGraphDB`.
 2. **Topic Graph**: `src/kernel/services/topic-graph/` (simhash index, own Dexie, quality tests) — registered phase86.
 3. **Topology/graphs for agents**: `src/kernel/services/graph/graph-service.ts` + `graph-modes.ts`, tables `graphs/graphRuns/graphCheckpoints/graphDecisions` (nav `fleet-graphs`), contracts `contracts/graph.ts`.
 
 ### 5.4 Debate System (multi-model debates) — **[VERIFIED]**
-
 - 277 files under `src/kernel/services/debate-runtime/` (judge, bayesian-judge, best-of-n, burden-of-proof, cross-examination, critic, concession, blind-evaluation, … plus `debateplus/` extension pack and ~90 `contracts/debate-*.ts` strategy contracts: hegelian, socratic-pivot, fog-of-war, prediction-market, …).
 - Core types: `src/kernel/contracts/debate-types.ts` — `TopologyType = linear|roundtable|judge|tree-of-thought|red-blue`; `DebatePhase` = `created|queued|initializing|active|deliberating|consensus|summarizing|paused|completed|failed|cancelled`; store records `DebateSessionRecord`/`DebateVerdictRecord` (`contracts/storage/debate-store.ts`, tables `debateSessions`, `debateVerdicts`, `debateTimeline`, `sessionLinks`), verdicts with `ConclusionType = consensus|dominance|stalemate|partial_agreement|inconclusive`.
 - Orchestrated via EventBus + `debateLiveStore`/`activeDebateStore` zustand stores; registered phase3.
 - Integration: `project-debate-integration.ts` links debates ↔ projects; `router-debate-selector.ts` picks models.
 
 ### 5.5 Existing NotebookLM-style subsystem — **[VERIFIED] (important!)**
-
 `src/kernel/services/rivals10/notebook-service.ts` — **`NotebookService` ("P.1 NotebookLM-style notebooks, additive")**: `createNotebook(title, sourceIds)` (KV `notebooks/<id>`), `audioScript(notebookId)` (2-host podcast script via LLM, TTS delegate port), `askNotebook(notebookId, question)` (RAG scoped to member sources), mindmap builder. Contract `INotebookService` in `src/kernel/contracts/rivals10.ts`; registered in `phase42-rivals10.ts`. **This is an internal local notebook engine — NOT a NotebookLM integration; no Google NotebookLM API anywhere in the repo** (searches for "notebooklm" only hit this local service and docs).
 
 ### 5.6 Research subsystems — **[VERIFIED]**
-
 - `src/kernel/services/research-engine-service.ts` + `src/kernel/contracts/research-engine.ts` (`ResearchSession`, `ResearchQuestion`, `ResearchSource` (Zod), claims, synthesis, systematic review, fact-check, citation graph, peer review; `SourceType` enum with 33 adapters: arxiv, pubmed, semantic_scholar, openalex, crossref, dblp, reddit, github, …), adapters in `research-adapters/source-adapters.ts` (+ registry). Registered `phase9-research-engine.ts` (`researchEngine`, `geminiResearchService`).
 - `gemini-research-service.ts` (Gemini-augmented research over GoogleGenAIService), `literature-fetcher-service.ts` (arXiv/web → `TWikiSource` into Wiki-Brain).
 
 ## 6. MCP & Provider Infrastructure
 
 ### 6.1 MCP — real client + in-process servers exist today **[VERIFIED]**
-
 - **`MCPService`** (`src/kernel/services/mcp-service.ts`): JSON-RPC 2.0 over HTTP(S) `fetch` to user-configured servers; `initialize` with `protocolVersion: '2025-03-26'`; `resources/list|read`, `tools/list|call` with required-arg validation; reconnect with exponential backoff+jitter (MAX_RETRIES=5); config persisted in Dexie KV key `super_agents_mcp_servers`; default servers `mcp-local-files` (localhost:3001), `mcp-github` (localhost:3002). Security: https required for non-localhost, private-IP block, URI scheme allowlist (`http:, https:, memory:`), prompt-injection sanitization of all external strings (`sanitizeMcpResult`), timeout `safeFetchTimeoutMs ?? 5000`.
   - **In-process local servers**: `registerLocalServer(id, name, handle)` — routed without network, `memory://` URIs, never persisted. **This is the built-in extension point for adding a "NotebookLMService" as a local MCP tool provider.**
 - **Built-in MCP servers**: `MemoryMcpServer` (`src/kernel/services/memory/memory-mcp-server.ts`, id `mcp-memory`, resources stats/entries + tools search/store/recall/delete/stats; registered `phase72-memory-mcp.ts` which calls `mcp.registerLocalServer(...)`), `WikiBrainMcpServer` (above; wired via phase81 deps, "a stdio CLI can mount it" per doc comment), `McpDeepService` (`rivals14/mcpdeep-service.ts`, registered `phase46-anthropic.ts` as `mcpDeepService`).
@@ -146,16 +129,14 @@ Key-value generic store: `keyValue` table via `database.getKv/setKv` (`IDatabase
 - Wiki: `docs/wiki/comp-tools-mcp.md`, `docs/wiki/comp-flow-tools.md` describe the full tool/MCP loop (status "verified").
 
 ### 6.2 LLM providers — pluggable adapter registry **[VERIFIED]**
-
 - Interface: `src/kernel/contracts/provider-adapter.ts` — `IProviderAdapter { id; sendMessage(...); streamMessage?(...); batch*?(...) }`, messages/options from `src/kernel/types/llm-types.ts`.
 - Factory: `src/llm/registry/adapter-factory.ts` — `AdapterFactory.SUPPORTED_PROVIDERS` + `create(provider)` switch with aliases: **gemini, openrouter, nvidia/nvidia-nim, groq, openai, together, fireworks, deepseek, kimi/moonshot, minimax, qwen/dashscope/alibaba, anthropic/claude, gemini-computer, mercury, inception, blackboxapi, scaleway, cometapi, github, mistral, cohere, azure, huggingface, perplexity, cerebras, cloudflare, ollama, lmstudio, mock**. Directories under `src/llm/`: `anthropic, cerebras, cloudflare, deepseek, gemini, gemini-computer, groq, kimi, minimax, mock, nvidia, openai-compatible, openrouter, qwen`.
 - Decorator stack (`src/llm/decorators/`): logging, cache, fallback, circuit-breaker, retry, rate-limit, semantic-router, compress-route, priority-queue, canary-router, cost-manager.
 - Runtime: `src/kernel/services/provider-adapter-registry.ts` (`ProviderAdapterRegistry implements IAdapterRegistry`, registered as `providerAdapterRegistry`) + `provider-router.ts` (multi-strategy routing, UCB1 bandit per README), `provider-runtime/`, budgets (`budget-service.ts`), pricing.
 
 ### 6.3 Key storage & security posture — **[VERIFIED]**
-
 - `src/kernel/services/key-management/key-service.ts` — `KeyService` with vault, registry, health, quotas, analytics, fingerprints, alerts, lifecycle, pool selector, group manager (12+ subsystems). Registered tier-1 (`keyService` is CRITICAL_SERVICE).
-- **`KeyVault`** (`key-management/key-vault.ts` + `crypto/vault-crypto.ts`): passphrase-derived master key (WebCrypto), per-key sealed `VaultPackage` (salt+IV) stored via Dexie/localStorage, verifier in localStorage `key-vault:verifier`, fail-closed (`[VAULT LOCKED]`). KV storage key `super_agents_api_keys` (`key-service-constants.ts`). _(No actual secrets were read or printed.)_
+- **`KeyVault`** (`key-management/key-vault.ts` + `crypto/vault-crypto.ts`): passphrase-derived master key (WebCrypto), per-key sealed `VaultPackage` (salt+IV) stored via Dexie/localStorage, verifier in localStorage `key-vault:verifier`, fail-closed (`[VAULT LOCKED]`). KV storage key `super_agents_api_keys` (`key-service-constants.ts`). *(No actual secrets were read or printed.)*
 - Misc secrets: `src/kernel/utils/secret-storage.ts` — session-storage preferred for a small allowlist (`browserUse.token`, `companyGateway.secret`, webhook secret), legacy migration off localStorage.
 
 ## 7. Agent Infrastructure — **[VERIFIED]**
@@ -174,12 +155,11 @@ Key-value generic store: `keyValue` table via `database.getKv/setKv` (`IDatabase
 5. Plugin panels: `src/plugin-panels.tsx` — `PluginHost.listPanels()` (from `contributes.panels` plugin manifests) → route `/plugin/<id>` rendered in sandboxed iframe (`sandbox="allow-scripts"`); nav section auto-generated.
 6. i18n label keys in `src/i18n/translations/{en,ru}/nav.ts`.
 7. Assistant visibility: add a `PanelActionDescriptor` in `src/components/Assistant/panel-actions-catalog.ts` so the assistant can `panel.list|read|act` on it.
-   Nav ids seen: `wiki`, `wiki-brain`, `assistant`, `mcp`, `research-engine`, `research-cockpit`, `debate-system-research`, `google-studio`, `gemini-live`, `research-gemini`, `hypothesis-gen`, `rival-labs`, `fleet-*`, `companies`, `agent-tasks`, `provenance`…
+Nav ids seen: `wiki`, `wiki-brain`, `assistant`, `mcp`, `research-engine`, `research-cockpit`, `debate-system-research`, `google-studio`, `gemini-live`, `research-gemini`, `hypothesis-gen`, `rival-labs`, `fleet-*`, `companies`, `agent-tasks`, `provenance`…
 
 ## 9. Client-side vs Backend
 
 **[VERIFIED]** Default mode is 100% browser (README: "No server, no cloud dependency"; keys/data in IndexedDB; tool sandbox in Web Workers). Optional Node sidecars exist and are opt-in:
-
 - `server/sync-server.mjs` — "Company Gateway": HTTP+WS server (Bearer `SYNC_SECRET`, per-company tenant isolation `http-tenant.mjs`, write queue, SSE live-events replay, heartbeat loop, approval flows, tasks router; company store in `./data`). Used for multi-agent/company scenarios and the autocycle; API: `/api/health`, `/api/db`, `/api/companies`, `/api/wakeups`, `/api/adapters`, `/api/debates`…
 - `server/adapters.mjs` — process spawn adapters (allowlist `node`), SSRF-guarded HTTP adapter; opt-in `browser_use` (Playwright) and `computer_act` (→ browser-sidecar `/act`).
 - `server/browser-sidecar.mjs` (loopback :3100, optional bearer token, Playwright actions) and `server/code-runner-sidecar.mjs` (loopback :3102, `node` only, sandboxed cwd).
@@ -242,4 +222,4 @@ Exact files/classes an integration would touch (all **[VERIFIED]** as real code 
 
 ---
 
-_Method note: shallow `git clone --depth 1 https://github.com/egilyad/ai-os-new /tmp/ai-os-new` (succeeded, 4,492 files); all findings from local grep/read of that clone; nothing in the repo was modified._
+*Method note: shallow `git clone --depth 1 https://github.com/egilyad/ai-os-new /tmp/ai-os-new` (succeeded, 4,492 files); all findings from local grep/read of that clone; nothing in the repo was modified.*

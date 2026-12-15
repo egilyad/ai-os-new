@@ -2,7 +2,7 @@
 
 # NotebookLM MCP как внешний исследовательский движок для SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/NotebookLM_MCP_SuperAgents_OS_отчёт.md`
 
@@ -697,5 +697,12 @@ sequenceDiagram
 20. Enterprise pricing ($9/лицензия/мес, мин. 15) — по данным nlmtools [R]; перед производственным использованием сверить с https://cloud.google.com/pricing
 
 *Отчёт подготовлен без написания какого-либо кода для SuperAgents OS (исследовательская и архитектурная оценка, как требует ТЗ). Все утверждения о коде относятся к существующим открытым репозиториям.*
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

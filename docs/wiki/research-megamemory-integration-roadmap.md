@@ -2,7 +2,7 @@
 
 # MegaMemory — Integration Roadmap для SuperAgents OS
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os, roadmap, integration
 
 Источники: `docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md`
 
@@ -145,5 +145,13 @@ Timeline-аудит вызовов wiki.*/memory.* (tool, params, is_write, affe
 4. **Отложенно:** Phase 4 (после консолидации с log/activity-механизмами OS).
 
 Каждая фаза additive: Dexie version(N+1), без миграции существующих данных, без изменения wiki-vault-sync формата.
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

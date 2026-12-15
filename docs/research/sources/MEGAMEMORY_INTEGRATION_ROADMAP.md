@@ -58,8 +58,7 @@
 ### Phase 1 — Контракт агента и retrieval-формат (Low; 3–4 дня)
 
 **1.1 Поведенческий контракт wiki-инструментов (дисциплина MegaMemory)**
-
-- **Функциональность:** tool-descriptions и AGENTS-инструкции wiki._/memory._ OS получают контракт «read-before-work, write-after-work, removal-with-reason» (у MegaMemory — «required, not optional»); добавляется /save-memory-протокол конца сессии (5 шагов: list_roots → рефлексия → поиск пересечений → запись → верификация) как reuse-инструкция для OpenCode-агентов.
+- **Функциональность:** tool-descriptions и AGENTS-инструкции wiki.*/memory.* OS получают контракт «read-before-work, write-after-work, removal-with-reason» (у MegaMemory — «required, not optional»); добавляется /save-memory-протокол конца сессии (5 шагов: list_roots → рефлексия → поиск пересечений → запись → верификация) как reuse-инструкция для OpenCode-агентов.
 - **Модули OS:** `wiki-brain-mcp-server.ts` (descriptions), инструктивные файлы агентов OS.
 - **Источники MegaMemory:** `src/index.ts` (descriptions всех 9 инструментов), `plugin/megamemory.ts` («This is required, not optional»), `commands/save-memory.md`, `commands/bootstrap-memory.md`.
 - **Данные:** нет.
@@ -68,7 +67,6 @@
 - **Сложность:** **Low (1–2 дня)**. **Benefit:** измеримое повышение discipline агентов (главный актив MegaMemory).
 
 **1.2 Граф-окрестность в ответе поиска (understand-формат)**
-
 - **Функциональность:** `wiki.search` (и read_page) возвращают для каждого топ-хита: 1 уровень детей, relations in/out, родителя — один вызов вместо N follow-up.
 - **Модули OS:** `wiki-search-adapter.ts` + `wiki-query.service.ts` (сборка контекста), `wiki-graph.service.ts` (окрестность).
 - **Источники MegaMemory:** `src/tools.ts:buildNodeWithContext` (структура NodeWithContext).
@@ -80,7 +78,6 @@
 ### Phase 2 — Конфликт-модель примирения знаний (Medium; ~1–1.5 недели) — ГЛАВНАЯ ФАЗА
 
 **2.1 Таблица конфликтов + variant-линия знаний (паттерн «конфликт-как-данные»)**
-
 - **Функциональность:** при детекции расхождения (источники: contradiction-detector, синтез, дедуп-кандидаты) создаётся `knowledgeConflict`: merge_group UUID, variant-записи (unitId, agentId, sourceId, content, relation-set), status `possible`; конфликт виден в обычном retrieval (как needs_merge-узлы MegaMemory видимы в understand).
 - **Модули OS:** новая Dexie-таблица WikiBrainDB v4 `knowledgeConflicts` (additive); сервис `wiki-conflict.service.ts` (kernel/services/wiki-brain/); регистрация через registerFactory (lazy); события EventBus: `wiki:conflict:detected`, `wiki:conflict:resolved`.
 - **Существующие модули:** WikiContradictionDetector → становится источником кандидатов; debate-подсистема → принимает conflict-ID как предмет спора; memory-quality-gate → проверка variant'ов.
@@ -91,7 +88,6 @@
 - **Сложность:** **Medium (3–4 дня)**.
 
 **2.2 wiki.list_conflicts + wiki.resolve_conflict (MCP) — AI-assisted resolution**
-
 - **Функциональность:** два новых инструмента wiki.*: list (группы с полными variant'ами) и resolve: `resolved: {summary, why?, evidence?}` + обязательный `resolutionReason` — контракт «не выбирай сторону — сверься с источниками и запиши истину»; результат: KnowledgeUnit kind='decision' c lineage `resolvedFrom:[variantA,variantB]`; **варианты НЕ удаляются, а помечаются superseded** (улучшение относительно hard-delete MegaMemory — сохраняем оригинальные доказательства, как требует ТЗ §8); опция `keep: both` — оба вывода остаются легитимными (паттерн --keep both) с общей меткой конкуренции.
 - **Модули OS:** `wiki-brain-mcp-server.ts` (+2 инструмента через registerLocalServer); Synthesis-подсистема → исполняет resolve-протокол; HITL-гейт по permission tool:mcp.
 - **Источники MegaMemory:** `src/tools.ts:resolveConflict` (транзакция: base→apply→re-embed→сброс флагов; пере-эмбеддинг результата — обязательный шаг!), `src/index.ts:resolve_conflict`-description («Do NOT just pick a side — write the truth»).
@@ -103,18 +99,15 @@
 ### Phase 3 — Concurrency-гигиена и ID (Low; 3 дня)
 
 **3.1 Retry/backoff-паттерн для sql.js/транзакций:** `runWithRetry` с экспоненциальным backoff для транзакционных записей (в браузере — аналог: очередь транзакций с retry при квоте/блокировке IndexedDB); единый helper в ядре.
-
 - Источник: `src/db.ts:198-227` (Atomics.wait в OS заменяется на async-sleep — у нас асинхронный мир).
 - Тесты: конкурентные записи через existing QC-инфраструктуру OS. **Low (1–2 дня)**.
 
 **3.2 Slug-ID с префиксом родителя для KnowledgeUnit:** читаемые стабильные ID (`{parent}/{slug}`) как альтернатива UUID для человекочитаемой адресации в wiki.read_page/MCP-вызовах агентов (маппинг, не замена id).
-
 - Источник: `src/tools.ts:makeId`. Тесты: коллизии, кириллица (транслитерация — отличие от MegaMemory, у него только a-z0-9). **Low (1 день)**.
 
 ### Phase 4 — Наблюдаемость (опционально, отложенно; Medium)
 
-Timeline-аудит вызовов wiki._/memory._ (tool, params, is_write, affectedIds) в WikiBrainDB + панель «история знаний» с time-travel-просмотром состояния графа (панель OS, а не внешний эксплорер; идея `/api/graph/at`).
-
+Timeline-аудит вызовов wiki.*/memory.* (tool, params, is_write, affectedIds) в WikiBrainDB + панель «история знаний» с time-travel-просмотром состояния графа (панель OS, а не внешний эксплорер; идея `/api/graph/at`).
 - Источники: `src/timeline.ts`, `src/web.ts:/api/timeline*,/api/graph/at`. **Medium (4–5 дней)**; ценность — наблюдаемость эволюции знаний; отложено, т.к. у OS уже есть log-таблица и activity-механизмы — сначала консолидация.
 
 ## 3. Что НЕ делаем (анти-дублирование)
@@ -126,15 +119,15 @@ Timeline-аудит вызовов wiki._/memory._ (tool, params, is_write, affe
 
 ## 4. Соответствие фаз восьми целям видения ТЗ §2
 
-| Видение ТЗ                          | Закрывается                                              |
-| ----------------------------------- | -------------------------------------------------------- |
-| Shared knowledge across agents      | Phase 2 (variant-видимость + keep-both)                  |
-| Individual agent memories           | уже есть OS; Phase 1.1 усиливает дисциплину              |
-| Conflict detection & reconciliation | **Phase 2 — ядро**                                       |
-| Knowledge provenance                | Phase 2.2 (lineage resolvedFrom + agentId в variant)     |
-| Historical knowledge evolution      | Phase 2.2 (superseded, не удаление) + Phase 4 (timeline) |
-| Unified knowledge graph             | Phase 1.2 (окрестность) + 2.1 (конфликты в графе)        |
-| Conversation-derived / synthesis    | Phase 2.2 (resolve = синтез-контракт)                    |
+| Видение ТЗ | Закрывается |
+|---|---|
+| Shared knowledge across agents | Phase 2 (variant-видимость + keep-both) |
+| Individual agent memories | уже есть OS; Phase 1.1 усиливает дисциплину |
+| Conflict detection & reconciliation | **Phase 2 — ядро** |
+| Knowledge provenance | Phase 2.2 (lineage resolvedFrom + agentId в variant) |
+| Historical knowledge evolution | Phase 2.2 (superseded, не удаление) + Phase 4 (timeline) |
+| Unified knowledge graph | Phase 1.2 (окрестность) + 2.1 (конфликты в графе) |
+| Conversation-derived / synthesis | Phase 2.2 (resolve = синтез-контракт) |
 
 ## 5. Порядок запуска (для OpenCode-агента)
 

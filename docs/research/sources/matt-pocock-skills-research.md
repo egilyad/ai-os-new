@@ -6,7 +6,6 @@
 **Главный критерий:** не «ещё один набор промптов», а воспроизводимая инженерная система, в которой агенты понимают требования, сохраняют знания, планируют работу, реализуют задачи, проверяют результат и совершенствуют собственную среду разработки.
 
 > Обозначения достоверности:
->
 > - **[FACT]** — проверено первично (клон репозитория, чтение файлов, официальные docs) на 2026-12-14.
 > - **[SUB]** — факт из параллельных исследовательских субагентов (проверены по GitHub-страницам, но мной напрямую не переоткрыты).
 > - **[HYP]** — гипотеза, требующая проверки в исходном коде SuperAgents OS.
@@ -62,30 +61,30 @@ mattpocock/skills/
 
 **Engineering (19):**
 
-| #   | Skill                         | Invocation | Краткое назначение (по SKILL.md description)                                          |
-| --- | ----------------------------- | ---------- | ------------------------------------------------------------------------------------- |
-| 1   | ask-matt                      | user       | Роутер по user-invoked skills; main flow idea→ship + 3 on-ramps                       |
-| 2   | grill-with-docs               | user       | Grilling-интервью + создание GLOSSARY.md и ADR по ходу                                |
-| 3   | triage                        | user       | State machine triage-ролей для issues и внешних PR                                    |
-| 4   | improve-codebase-architecture | user       | Скан на deepening opportunities → HTML-отчёт → grilling по выбранному                 |
-| 5   | setup-matt-pocock-skills      | user       | One-time настройка repo: issue tracker, triage labels, domain docs                    |
-| 6   | to-spec                       | user       | Текущая беседа → spec (без интервью) → issue tracker                                  |
-| 7   | to-tickets                    | user       | План/spec/беседа → tracer-bullet tickets с blocking edges                             |
-| 8   | implement                     | user       | Реализация по spec/tickets через /tdd на seams + /code-review                         |
-| 9   | implement-spec                | user       | Весь spec на одной integration branch; task graph; параллельные implementer subagents |
-| 10  | wayfinder                     | user       | Planning крупной работы: map + decision tickets + frontier + fog of war               |
-| 11  | retro                         | user       | Ретроспектива сессии: предложения по среде (steering, checks, standards)              |
-| 12  | prototype                     | model      | Throwaway-прототип: LOGIC-ветка или UI-ветка                                          |
-| 13  | diagnosing-bugs               | model      | 6-фазная дисциплина диагностики; Phase 1 = feedback loop                              |
-| 14  | research                      | model      | Background-агент: исследование по первоисточникам → MD-файл с цитатами                |
-| 15  | tdd                           | model      | Red-green-refactor; вертикальные срезы; seams; anti-patterns                          |
-| 16  | domain-modeling               | model      | Построение/заточка domain model: GLOSSARY.md + ADR инлайн                             |
-| 17  | codebase-design               | model      | Словарь deep modules: module/interface/depth/seam/adapter/leverage/locality           |
-| 18  | code-review                   | model      | Двухосевое ревью (Standards + Spec) в параллельных субагентах                         |
-| 19  | pr                            | model      | Шаблон PR body: Summary (визуал) + Evidence + Merge Danger                            |
-| 20  | wizard                        | model      | Bash-мастер для шагов, которые может выполнить только человек                         |
+| # | Skill | Invocation | Краткое назначение (по SKILL.md description) |
+|---|---|---|---|
+| 1 | ask-matt | user | Роутер по user-invoked skills; main flow idea→ship + 3 on-ramps |
+| 2 | grill-with-docs | user | Grilling-интервью + создание GLOSSARY.md и ADR по ходу |
+| 3 | triage | user | State machine triage-ролей для issues и внешних PR |
+| 4 | improve-codebase-architecture | user | Скан на deepening opportunities → HTML-отчёт → grilling по выбранному |
+| 5 | setup-matt-pocock-skills | user | One-time настройка repo: issue tracker, triage labels, domain docs |
+| 6 | to-spec | user | Текущая беседа → spec (без интервью) → issue tracker |
+| 7 | to-tickets | user | План/spec/беседа → tracer-bullet tickets с blocking edges |
+| 8 | implement | user | Реализация по spec/tickets через /tdd на seams + /code-review |
+| 9 | implement-spec | user | Весь spec на одной integration branch; task graph; параллельные implementer subagents |
+| 10 | wayfinder | user | Planning крупной работы: map + decision tickets + frontier + fog of war |
+| 11 | retro | user | Ретроспектива сессии: предложения по среде (steering, checks, standards) |
+| 12 | prototype | model | Throwaway-прототип: LOGIC-ветка или UI-ветка |
+| 13 | diagnosing-bugs | model | 6-фазная дисциплина диагностики; Phase 1 = feedback loop |
+| 14 | research | model | Background-агент: исследование по первоисточникам → MD-файл с цитатами |
+| 15 | tdd | model | Red-green-refactor; вертикальные срезы; seams; anti-patterns |
+| 16 | domain-modeling | model | Построение/заточка domain model: GLOSSARY.md + ADR инлайн |
+| 17 | codebase-design | model | Словарь deep modules: module/interface/depth/seam/adapter/leverage/locality |
+| 18 | code-review | model | Двухосевое ревью (Standards + Spec) в параллельных субагентах |
+| 19 | pr | model | Шаблон PR body: Summary (визуал) + Evidence + Merge Danger |
+| 20 | wizard | model | Bash-мастер для шагов, которые может выполнить только человек |
 
-_(нумерация: 20 строк — wizard в README отнесён к model-invoked; итого promoted engineering = 20 в README, из них один `pr` с credits из humanlayer/show-me)_
+*(нумерация: 20 строк — wizard в README отнесён к model-invoked; итого promoted engineering = 20 в README, из них один `pr` с credits из humanlayer/show-me)*
 
 **Productivity (8):** grill-me (user), grilling (model), handoff (user), teach (user), to-questionnaire (user), wait-what (user), writing-for-agents (model), + README.
 **In-progress (10):** chief-of-staff, claude-handoff, loop-me, perfect-docs (7 вспом. файлов!), setup-ts-deep-modules (с dependency-cruiser), software-factory (5 вспом. файлов), writing-beats, writing-fragments, writing-shape.
@@ -119,14 +118,14 @@ diagnosing-bugs    → hitl-loop.template.sh (HITL last resort)
 
 ### 2.4 Установка и обновление [FACT, README]
 
-| Агент                         | Способ                                                                                             | Обновление                                |
-| ----------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Claude Code                   | `claude plugin install mattpocock-skills@claude-plugins-official`                                  | само                                      |
-| Codex                         | `codex plugin marketplace add mattpocock/skills` + `plugin add`                                    | при старте                                |
-| GitHub Copilot                | `copilot plugin marketplace add` + settings.json extraKnownMarketplaces                            | ежедневно (VS Code)                       |
-| Gemini CLI                    | `gemini skills install ... --path skills/engineering` × 2                                          | вручную (re-run)                          |
+| Агент | Способ | Обновление |
+|---|---|---|
+| Claude Code | `claude plugin install mattpocock-skills@claude-plugins-official` | само |
+| Codex | `codex plugin marketplace add mattpocock/skills` + `plugin add` | при старте |
+| GitHub Copilot | `copilot plugin marketplace add` + settings.json extraKnownMarketplaces | ежедневно (VS Code) |
+| Gemini CLI | `gemini skills install ... --path skills/engineering` × 2 | вручную (re-run) |
 | **OpenCode (и любые другие)** | **`npx skills@latest add mattpocock/skills -a opencode`** (также cursor, devin, windsurf, amp, pi) | `npx skills@latest update` + re-run `add` |
-| Пин версии                    | `npx skills@1.10.1 add <url>/tree/<SHA>/skills/engineering/domain-modeling --copy`                 | `skills-lock.json` фиксирует коммит       |
+| Пин версии | `npx skills@1.10.1 add <url>/tree/<SHA>/skills/engineering/domain-modeling --copy` | `skills-lock.json` фиксирует коммит |
 
 Для OpenCode: «When the installer asks which skills to take, include `setup-matt-pocock-skills`» [FACT]. После установки — один раз на репозиторий запускается `/setup-matt-pocock-skills`, который конфигурирует: issue tracker (GitHub/GitLab/local `.scratch/`), triage-метки, размещение domain-документов.
 
@@ -293,7 +292,7 @@ Planning-скилл: map + decision tickets + frontier + fog of war; «never res
 
 ### 3.22 teach
 
-- **Как:** многосессионное обучение в workspace: MISSION.md (зачем учим), reference/_.html, RESOURCES.md, learning-records/_.md (0001-...), lessons/*.html, NOTES.md; «zone of proximal development» из learning-records.
+- **Как:** многосессионное обучение в workspace: MISSION.md (зачем учим), reference/*.html, RESOURCES.md, learning-records/*.md (0001-...), lessons/*.html, NOTES.md; «zone of proximal development» из learning-records.
 - **Переиспользование:** формат learning-records — прямой аналог ADR для обучения; [PROP] использовать для онбординга новых агентов на проект (learning-records = что агент уже знает о кодовой базе).
 
 ### 3.23 to-questionnaire / wait-what
@@ -333,14 +332,14 @@ Planning-скилл: map + decision tickets + frontier + fog of war; «never res
 
 ### 4.2 Сравнение с другими системами планирования [SUB]
 
-| Система                | Планирование                                                     | Зависимости                                                                                                                                 | Неопределённость                                           | Контекст между сессиями                     | Параллелизм                            |
-| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- | -------------------------------------- |
-| **Wayfinder (Pocock)** | map + decision tickets на трекере                                | native blocking edges; frontier                                                                                                             | fog of war; Not yet specified                              | map как long-lived issue; research branches | research-параллельно; ≤1 ticket/сессия |
-| **BMAD v7**            | docs/plan/*.md (5 фазовых планов)                                | fractal ticket tree                                                                                                                         | clarify-фаза                                               | `_bmad/` артефакты                          | worktree/polyrepo aware                |
-| **Spec Kit**           | constitution → specify → plan → tasks                            | «[P] can run in parallel» в tasks-template; Phase 2 Blocking Prerequisites; «generate dependency graph showing user story completion order» | assessment extension (intake/research/define/shape/decide) | per-feature dirs `.specify/`                | «run in parallel» помечены в tasks     |
-| **GSD**                | .planning/: ROADMAP/STATE; фазы Discuss→Plan→Execute→Verify→Ship | wave-based: «Plans with no dependencies → Wave 1 (parallel)»                                                                                | fresh-context executors против context rot                 | STATE.md «memory across sessions»           | волны параллельных executors           |
-| **OpenSpec**           | changes/<slug>: proposal/specs/design/tasks                      | — (лёгкий)                                                                                                                                  | explore-команда                                            | archive живых спек                          | Stores (v2.4) для параллельных агентов |
-| **Superpowers**        | writing-plans → executing-plans                                  | —                                                                                                                                           | brainstorming skill                                        | plans как файлы                             | dispatching-parallel-agents            |
+| Система | Планирование | Зависимости | Неопределённость | Контекст между сессиями | Параллелизм |
+|---|---|---|---|---|---|
+| **Wayfinder (Pocock)** | map + decision tickets на трекере | native blocking edges; frontier | fog of war; Not yet specified | map как long-lived issue; research branches | research-параллельно; ≤1 ticket/сессия |
+| **BMAD v7** | docs/plan/*.md (5 фазовых планов) | fractal ticket tree | clarify-фаза | `_bmad/` артефакты | worktree/polyrepo aware |
+| **Spec Kit** | constitution → specify → plan → tasks | «[P] can run in parallel» в tasks-template; Phase 2 Blocking Prerequisites; «generate dependency graph showing user story completion order» | assessment extension (intake/research/define/shape/decide) | per-feature dirs `.specify/` | «run in parallel» помечены в tasks |
+| **GSD** | .planning/: ROADMAP/STATE; фазы Discuss→Plan→Execute→Verify→Ship | wave-based: «Plans with no dependencies → Wave 1 (parallel)» | fresh-context executors против context rot | STATE.md «memory across sessions» | волны параллельных executors |
+| **OpenSpec** | changes/<slug>: proposal/specs/design/tasks | — (лёгкий) | explore-команда | archive живых спек | Stores (v2.4) для параллельных агентов |
+| **Superpowers** | writing-plans → executing-plans | — | brainstorming skill | plans как файлы | dispatching-parallel-agents |
 
 Вердикт: Wayfinder — **самая tracker-native** реализация; его уникальные черты: (1) решения-vs-исполнение как явная дихотомия («produce decisions, not deliverables»), (2) fog-of-war как первоклассный артефакт, (3) «one session — one ticket», (4) research-ветки, которые никогда не мерджатся. GSD сильнее в контекст-инжиниринге (fresh 200K executors); Spec Kit сильнее в шаблонах.
 
@@ -380,19 +379,19 @@ Pane: блок портов на worktree + `.env`-копия; ccpm: DB-per-writ
 
 ### 6.1 Сводная таблица
 
-| Проект                         | Stars                  | Активность | Лицензия             | Концепция                                                                                                         | Ключевые артефакты                                                                                                | Совместимость                                                        | Пересечение с Pocock                                                     |
-| ------------------------------ | ---------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **BMAD-METHOD v7.2.1**         | ~56.7k                 | 2026-12-07 | MIT (trademark)      | Agile-метод, масштабируемый от bmad-build до fractal ticket tree; EARS/ASD-STE100 спецификации                    | docs/plan/*.md, `_bmad/custom/`, rules.toml                                                                       | Claude Code, Codex, Cursor, Copilot, Qwen, Antigravity (+skills CLI) | Процесс-владелец; Pocock — анти-тезис                                    |
-| **GitHub Spec Kit v1.5.0**     | ~156k                  | 2026-12-09 | MIT                  | SDD-тулкит: constitution/specify/plan/tasks/implement/**converge** («repeat until convergence reports Converged») | templates/*-template.md, `.specify/bugs                                                                           | assessments/` + decision.md (go/needs-clarification/kill)            | 44 интеграции (вкл. **OpenCode**, zcode)                                 | Шаблоны ≈ to-spec; converge уникален |
-| **OpenSpec 2.4.1**             | ~77.1k                 | 2026-12-14 | MIT                  | Лёгкий spec-слой: propose→apply→archive; brownfield                                                               | openspec/changes/<slug>/{proposal,specs,design,tasks}.md; config.yaml; **Stores** (beta) для параллельных агентов | 30+ tools; Codex, «Codex 5.5 и Opus 4.7»                             | to-spec/to-tickets ≈≈; нет review/retro                                  |
-| **Superpowers** (obra)         | ~337.6k                | 2026-12-12 | MIT                  | Skills+methodology; SessionStart-hook инжектит using-superpowers в каждую сессию                                  | 15 skills (brainstorming, TDD, systematic-debugging, using-git-worktrees, subagent-driven-development...)         | 16 harnesses (вкл. OpenCode)                                         | **Ближайший философский двойник**; перекрытие: tdd/code-review/implement |
-| **GSD → open-gsd/gsd-core**    | 12.2k (архив 64k+7.7k) | 2026-12-14 | MIT                  | «Git. Ship. Done»: Discuss→Plan→Execute→Verify→Ship против context rot                                            | .planning/: PROJECT/REQUIREMENTS/ROADMAP/**STATE.md** («memory across sessions»); wave-parallel                   | Claude Code, **OpenCode**, Codex, Cursor, Kilo                       | Фазовая петля ≈ main flow Pocock; STATE.md ≈ handoff                     |
-| **Task Master** (eyaltoledano) | ~28.6k                 | active     | MIT + Commons Clause | PRD → dependency graph задач; MCP; 36 tools (core 7)                                                              | .taskmaster/docs/prd.txt                                                                                          | Cursor/Windsurf/VS Code/Claude Code                                  | DAG-планирование ≈ to-tickets; нет методологии                           |
-| **Backlog.md** (MrLesk)        | ~7.7k                  | 2026-12-14 | MIT                  | Markdown-канбан; «review the spec, review the plan, review the code»; «one task = one context window = one PR»    | backlog/*.md + frontmatter; backlog.config.yml; AGENTS.md-managed workflow block                                  | любые CLI-агенты                                                     | Трекер ≈ wayfinder map; три review-чекпойнта                             |
-| **Ruflo (claude-flow)**        | ~84.3k                 | 2026-12-14 | MIT                  | «Agent meta-harness»: swarm (queen, Raft/Byzantine/Gossip), AgentDB HNSW, federation mTLS                         | ruflo-knowledge-graph; agentdb.rvf                                                                                | Claude Code, Codex, Grok, Antigravity, **PowerShell native**         | Оркестрация-максимум; методология-минимум                                |
-| **Ponytail**                   | ~212.9k                | 2026-10    | MIT                  | Один SKILL.md: «The best code is the code you never wrote»; fresh reviewer каждый раунд; никогда не мерджит сам   | skills/ponytail/SKILL.md                                                                                          | командные CLI (вкл. OpenCode) + instruction-only                     | Комплемент: анти-переинжиниринг к дисциплине Pocock                      |
-| **Caveman v5.1.0**             | ~126.7k                | 2026-11    | Apache-2.0           | Token-экономика: Say less/Read less (trim-2)/Blocks/Waste/Browse                                                  | ~/.caveman/caveman.yaml; 8 blocks; AGENTS.md-правила                                                              | 30+ (вкл. OpenCode)                                                  | Ортогонален: инфраструктура токенов                                      |
-| **Agent OS v3**                | 5.7k                   | 2026-10-07 | MIT                  | v3 ушёл от lifecycle: inject-standards/plan-product/shape-spec                                                    | standards profiles, index.yml, config.yml                                                                         | «alongside Claude Code, Cursor, Antigravity»                         | Standards-инъекция ≈ наш gen:skill-from-docs                             |
+| Проект | Stars | Активность | Лицензия | Концепция | Ключевые артефакты | Совместимость | Пересечение с Pocock |
+|---|---|---|---|---|---|---|---|
+| **BMAD-METHOD v7.2.1** | ~56.7k | 2026-12-07 | MIT (trademark) | Agile-метод, масштабируемый от bmad-build до fractal ticket tree; EARS/ASD-STE100 спецификации | docs/plan/*.md, `_bmad/custom/`, rules.toml | Claude Code, Codex, Cursor, Copilot, Qwen, Antigravity (+skills CLI) | Процесс-владелец; Pocock — анти-тезис |
+| **GitHub Spec Kit v1.5.0** | ~156k | 2026-12-09 | MIT | SDD-тулкит: constitution/specify/plan/tasks/implement/**converge** («repeat until convergence reports Converged») | templates/*-template.md, `.specify/bugs|assessments/` + decision.md (go/needs-clarification/kill) | 44 интеграции (вкл. **OpenCode**, zcode) | Шаблоны ≈ to-spec; converge уникален |
+| **OpenSpec 2.4.1** | ~77.1k | 2026-12-14 | MIT | Лёгкий spec-слой: propose→apply→archive; brownfield | openspec/changes/<slug>/{proposal,specs,design,tasks}.md; config.yaml; **Stores** (beta) для параллельных агентов | 30+ tools; Codex, «Codex 5.5 и Opus 4.7» | to-spec/to-tickets ≈≈; нет review/retro |
+| **Superpowers** (obra) | ~337.6k | 2026-12-12 | MIT | Skills+methodology; SessionStart-hook инжектит using-superpowers в каждую сессию | 15 skills (brainstorming, TDD, systematic-debugging, using-git-worktrees, subagent-driven-development...) | 16 harnesses (вкл. OpenCode) | **Ближайший философский двойник**; перекрытие: tdd/code-review/implement |
+| **GSD → open-gsd/gsd-core** | 12.2k (архив 64k+7.7k) | 2026-12-14 | MIT | «Git. Ship. Done»: Discuss→Plan→Execute→Verify→Ship против context rot | .planning/: PROJECT/REQUIREMENTS/ROADMAP/**STATE.md** («memory across sessions»); wave-parallel | Claude Code, **OpenCode**, Codex, Cursor, Kilo | Фазовая петля ≈ main flow Pocock; STATE.md ≈ handoff |
+| **Task Master** (eyaltoledano) | ~28.6k | active | MIT + Commons Clause | PRD → dependency graph задач; MCP; 36 tools (core 7) | .taskmaster/docs/prd.txt | Cursor/Windsurf/VS Code/Claude Code | DAG-планирование ≈ to-tickets; нет методологии |
+| **Backlog.md** (MrLesk) | ~7.7k | 2026-12-14 | MIT | Markdown-канбан; «review the spec, review the plan, review the code»; «one task = one context window = one PR» | backlog/*.md + frontmatter; backlog.config.yml; AGENTS.md-managed workflow block | любые CLI-агенты | Трекер ≈ wayfinder map; три review-чекпойнта |
+| **Ruflo (claude-flow)** | ~84.3k | 2026-12-14 | MIT | «Agent meta-harness»: swarm (queen, Raft/Byzantine/Gossip), AgentDB HNSW, federation mTLS | ruflo-knowledge-graph; agentdb.rvf | Claude Code, Codex, Grok, Antigravity, **PowerShell native** | Оркестрация-максимум; методология-минимум |
+| **Ponytail** | ~212.9k | 2026-10 | MIT | Один SKILL.md: «The best code is the code you never wrote»; fresh reviewer каждый раунд; никогда не мерджит сам | skills/ponytail/SKILL.md | командные CLI (вкл. OpenCode) + instruction-only | Комплемент: анти-переинжиниринг к дисциплине Pocock |
+| **Caveman v5.1.0** | ~126.7k | 2026-11 | Apache-2.0 | Token-экономика: Say less/Read less (trim-2)/Blocks/Waste/Browse | ~/.caveman/caveman.yaml; 8 blocks; AGENTS.md-правила | 30+ (вкл. OpenCode) | Ортогонален: инфраструктура токенов |
+| **Agent OS v3** | 5.7k | 2026-10-07 | MIT | v3 ушёл от lifecycle: inject-standards/plan-product/shape-spec | standards profiles, index.yml, config.yml | «alongside Claude Code, Cursor, Antigravity» | Standards-инъекция ≈ наш gen:skill-from-docs |
 
 ### 6.2 Дубликаты и комплементы [PROP]
 
@@ -483,16 +482,16 @@ Pane: блок портов на worktree + `.env`-копия; ccpm: DB-per-writ
 
 ### 7.1 SuperAgents OS Integration Matrix
 
-| Компонент                    | Существующий аналог                   | Переиспользуем                          | Код ядра нужен?               | Services/Panels            | Риск дублирования               | Сложность            |
-| ---------------------------- | ------------------------------------- | --------------------------------------- | ----------------------------- | -------------------------- | ------------------------------- | -------------------- |
-| A. Requirements Intelligence | Assistant Chat, wiki                  | скиллы как md + режим дебатов           | нет (P0) / опц. режим (P2)    | Assistant, Chat, Wiki      | с Debates (низкий)              | низкая               |
-| B. Engineering KG            | graph.json, CBM, gen:wiki-connections | GLOSSARY/ADR как источники              | нет (скрипты gen:*)           | Wiki-Brain, Graph, CBM MCP | с Knowledge Graph (средний)     | средняя              |
-| C. Spec Engine               | docs/sessions, gen:wiki-checks        | to-spec/to-tickets шаблоны              | нет                           | AGEMS, wiki, CI            | с docs/wiki (низкий)            | низкая               |
-| D. Task Graph                | AGEMS Tasks, Projects                 | wayfinder поверх AGEMS                  | **да, поле blocked_by** [HYP] | AGEMS, Projects, EventBus  | с AGEMS-статусами (средний)     | средняя              |
-| E. Agent Execution           | OpenCode + scripts/opencode           | implement/…/pr скиллы                   | нет                           | OpenCode Desktop           | нет (вне ядра)                  | низкая               |
-| F. Parallel Impl Engine      | нет (осознанно)                       | НЕ строить в ОС; OpenCode + [SUB]-tools | нет (вне ОС)                  | Graph/Workflows (визуал)   | высокий при переносе в ОС       | высокая (не строить) |
-| G. Automated QA              | gen:wiki-checks, Vitest, L0–L4        | code-review + Fowler-baseline           | нет (CI-скрипты)              | CI, Debates, Wiki-Brain    | с gen:wiki-checks (низкий)      | низкая               |
-| H. Retro Engine              | Debates, Memory, wiki-history         | retro-скилл + .out-of-scope             | нет                           | Debates, Memory, EventBus  | с post-mortem дебатами (низкий) | низкая               |
+| Компонент | Существующий аналог | Переиспользуем | Код ядра нужен? | Services/Panels | Риск дублирования | Сложность |
+|---|---|---|---|---|---|---|
+| A. Requirements Intelligence | Assistant Chat, wiki | скиллы как md + режим дебатов | нет (P0) / опц. режим (P2) | Assistant, Chat, Wiki | с Debates (низкий) | низкая |
+| B. Engineering KG | graph.json, CBM, gen:wiki-connections | GLOSSARY/ADR как источники | нет (скрипты gen:*) | Wiki-Brain, Graph, CBM MCP | с Knowledge Graph (средний) | средняя |
+| C. Spec Engine | docs/sessions, gen:wiki-checks | to-spec/to-tickets шаблоны | нет | AGEMS, wiki, CI | с docs/wiki (низкий) | низкая |
+| D. Task Graph | AGEMS Tasks, Projects | wayfinder поверх AGEMS | **да, поле blocked_by** [HYP] | AGEMS, Projects, EventBus | с AGEMS-статусами (средний) | средняя |
+| E. Agent Execution | OpenCode + scripts/opencode | implement/…/pr скиллы | нет | OpenCode Desktop | нет (вне ядра) | низкая |
+| F. Parallel Impl Engine | нет (осознанно) | НЕ строить в ОС; OpenCode + [SUB]-tools | нет (вне ОС) | Graph/Workflows (визуал) | высокий при переносе в ОС | высокая (не строить) |
+| G. Automated QA | gen:wiki-checks, Vitest, L0–L4 | code-review + Fowler-baseline | нет (CI-скрипты) | CI, Debates, Wiki-Brain | с gen:wiki-checks (низкий) | низкая |
+| H. Retro Engine | Debates, Memory, wiki-history | retro-скилл + .out-of-scope | нет | Debates, Memory, EventBus | с post-mortem дебатами (низкий) | низкая |
 
 ---
 
@@ -508,15 +507,15 @@ Pane: блок портов на worktree + `.env`-копия; ccpm: DB-per-writ
 
 ### 8.2 Петля самоулучшения (7 шагов ТЗ) → проекция на нашу экосистему [PROP]
 
-| Шаг ТЗ                              | Реализация в экосистеме                                                                                                                                | Инструменты               |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| 1. Выполняет задачу                 | OpenCode /implement (tdd + seams)                                                                                                                      | implement, tdd            |
-| 2. Получает результаты тестирования | CI: Vitest + gen:wiki-checks; L0–L4 /check                                                                                                             | существующие gen:*        |
-| 3. Независимое ревью                | code-review: два параллельных субагента (Standards/Spec); в SuperAgents OS — Debate-режим с двумя ролями                                               | code-review, Debates      |
-| 4. Анализирует ошибки               | /retro по логам сессии                                                                                                                                 | retro                     |
-| 5. Повторяющиеся проблемы           | Memory Subsystem: паттерны; retro-категории как теги                                                                                                   | Memory, wiki-history      |
-| 6. Предлагает изменения             | retro-кандидаты → deterministic check (pre-commit/CI) **или** CODING_STANDARDS/AGENTS.md-строка; «Default to building the check over writing the rule» | retro, writing-for-agents |
-| 7. Проверяет эффективность          | следующий прогон: guardrail срабатывает; retro повторно проверяет no-op                                                                                | CI, EventBus              |
+| Шаг ТЗ | Реализация в экосистеме | Инструменты |
+|---|---|---|
+| 1. Выполняет задачу | OpenCode /implement (tdd + seams) | implement, tdd |
+| 2. Получает результаты тестирования | CI: Vitest + gen:wiki-checks; L0–L4 /check | существующие gen:* |
+| 3. Независимое ревью | code-review: два параллельных субагента (Standards/Spec); в SuperAgents OS — Debate-режим с двумя ролями | code-review, Debates |
+| 4. Анализирует ошибки | /retro по логам сессии | retro |
+| 5. Повторяющиеся проблемы | Memory Subsystem: паттерны; retro-категории как теги | Memory, wiki-history |
+| 6. Предлагает изменения | retro-кандидаты → deterministic check (pre-commit/CI) **или** CODING_STANDARDS/AGENTS.md-строка; «Default to building the check over writing the rule» | retro, writing-for-agents |
+| 7. Проверяет эффективность | следующий прогон: guardrail срабатывает; retro повторно проверяет no-op | CI, EventBus |
 
 ### 8.3 Retro как постоянный механизм [PROP]
 
@@ -536,15 +535,15 @@ Pane: блок портов на worktree + `.env`-копия; ccpm: DB-per-writ
 
 ### 9.2 Какие требуют адаптации [PROP]
 
-| Skill                         | Адаптация под Windows 10 / ai-os-new                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------ |
-| wizard                        | bash-шаблон → Git-Bash или PowerShell-порт; `open_url` уже cross-platform (WSL) [FACT]     |
+| Skill | Адаптация под Windows 10 / ai-os-new |
+|---|---|
+| wizard | bash-шаблон → Git-Bash или PowerShell-порт; `open_url` уже cross-platform (WSL) [FACT] |
 | improve-codebase-architecture | HTML-отчёт: `start <path>` на Win — уже в скилле [FACT]; Tailwind/Mermaid CDN требуют сеть |
-| wayfinder                     | нужен issue tracker: GitHub (gh) или local `.scratch/`; для ai-os-new — AGEMS/локальный    |
-| implement-spec                | worktree × N на слабом железе — ограничить фронт 2–3                                       |
-| triage                        | нужен gh-CLI + labels; для ai-os-new маппинг на AGEMS-статусы                              |
-| pr                            | GH-специфика — адаптировать под их PR-флоу                                                 |
-| research                      | background-агент: на слабом железе — 1–2 параллельно                                       |
+| wayfinder | нужен issue tracker: GitHub (gh) или local `.scratch/`; для ai-os-new — AGEMS/локальный |
+| implement-spec | worktree × N на слабом железе — ограничить фронт 2–3 |
+| triage | нужен gh-CLI + labels; для ai-os-new маппинг на AGEMS-статусы |
+| pr | GH-специфика — адаптировать под их PR-флоу |
+| research | background-агент: на слабом железе — 1–2 параллельно |
 
 ### 9.3 Организация проектной документации [PROP]
 
@@ -601,14 +600,14 @@ ai-os-new/
 
 ### 10.1 Фазы
 
-| Фаза                | Содержимое                                                                                                                                                                                         | Код ядра                   | Сложность     | Готовность когда                                            |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------- | ----------------------------------------------------------- |
-| **P0 (неделя 1)**   | Установка Skills в OpenCode (`npx skills add -a opencode`, включить setup); `/setup-matt-pocock-skills` (tracker: local/GitHub); GLOSSARY.md + docs/adr/; копия grilling/tdd/code-review/implement | нет                        | низкая        | скиллы вызываются, /grill-me работает в ai-os-new           |
-| **P1 (недели 2–3)** | to-spec/to-tickets в процесс; specs в docs/sessions/specs/; `ready-for-agent`→AGEMS [HYP]; pr-скилл; первый /retro после реальной сессии                                                           | нет                        | низкая        | первый spec→tickets→implement→review→PR цикл завершён       |
-| **P2 (недели 4–6)** | wayfinder на первом крупном куске; research-ветки; implement-spec с фронтом 2–3; retro-категории в CONTRIBUTING-эквивалент; .out-of-scope/                                                         | нет (только .opencode/)    | средняя       | wayfinder-карта доведена до «way clear»                     |
-| **P3 (месяц 2)**    | Integration с SuperAgents OS: Debate-режимы (Requirements Interview, Code Review двух-осевой, retro post-mortem); Wiki-Brain + GLOSSARY/ADR источники; gen:docs-graph тип adr                      | скрипты gen:*              | средняя       | дебаты запускаются из скиллов; graph.json содержит adr-узлы |
-| **P4 (месяц 3)**    | AGEMS blocked_by [HYP-проверка схемы]; EventBus-события task.claimed/blocked; панель Workflows визуализирует фронт                                                                                 | да (1 контракт + миграция) | высокая [HYP] | wayfinder-фронт виден в AGEMS без дублирования              |
-| **P5 (месяц 4+)**   | chief-of-staff-стиль LLM-wiki в Memory; «retro of retros» квартальный; converge-петли в CI                                                                                                         | опционально                | средняя       | повторяющиеся ошибки падают; guardrails срабатывают в CI    |
+| Фаза | Содержимое | Код ядра | Сложность | Готовность когда |
+|---|---|---|---|---|
+| **P0 (неделя 1)** | Установка Skills в OpenCode (`npx skills add -a opencode`, включить setup); `/setup-matt-pocock-skills` (tracker: local/GitHub); GLOSSARY.md + docs/adr/; копия grilling/tdd/code-review/implement | нет | низкая | скиллы вызываются, /grill-me работает в ai-os-new |
+| **P1 (недели 2–3)** | to-spec/to-tickets в процесс; specs в docs/sessions/specs/; `ready-for-agent`→AGEMS [HYP]; pr-скилл; первый /retro после реальной сессии | нет | низкая | первый spec→tickets→implement→review→PR цикл завершён |
+| **P2 (недели 4–6)** | wayfinder на первом крупном куске; research-ветки; implement-spec с фронтом 2–3; retro-категории в CONTRIBUTING-эквивалент; .out-of-scope/ | нет (только .opencode/) | средняя | wayfinder-карта доведена до «way clear» |
+| **P3 (месяц 2)** | Integration с SuperAgents OS: Debate-режимы (Requirements Interview, Code Review двух-осевой, retro post-mortem); Wiki-Brain + GLOSSARY/ADR источники; gen:docs-graph тип adr | скрипты gen:* | средняя | дебаты запускаются из скиллов; graph.json содержит adr-узлы |
+| **P4 (месяц 3)** | AGEMS blocked_by [HYP-проверка схемы]; EventBus-события task.claimed/blocked; панель Workflows визуализирует фронт | да (1 контракт + миграция) | высокая [HYP] | wayfinder-фронт виден в AGEMS без дублирования |
+| **P5 (месяц 4+)** | chief-of-staff-стиль LLM-wiki в Memory; «retro of retros» квартальный; converge-петли в CI | опционально | средняя | повторяющиеся ошибки падают; guardrails срабатывают в CI |
 
 ### 10.2 Приоритеты P0/P1/P2
 
@@ -711,28 +710,28 @@ flowchart TB
 
 ## 11. GitHub Project Catalog [SUB]
 
-| Проект                                   | URL                                                 | Stars   | Назначение для нас                                                |
-| ---------------------------------------- | --------------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| mattpocock/skills                        | github.com/mattpocock/skills                        | ~346.8k | Базовый набор 27–28 promoted skills                               |
-| obra/superpowers                         | github.com/obra/superpowers                         | ~337.6k | Альтернативный набор (15 skills, 16 harnesses); SessionStart-hook |
-| github/spec-kit                          | github.com/github/spec-kit                          | ~156k   | SDD-шаблоны + converge; 44 интеграции                             |
-| DietrichGebert/ponytail                  | github.com/DietrichGebert/ponytail                  | ~212.9k | Анти-переинжиниринг (один SKILL.md)                               |
-| JuliusBrussee/caveman                    | github.com/JuliusBrussee/caveman                    | ~126.7k | Token-экономика (trim-2, blocks)                                  |
-| ruvnet/ruflo (claude-flow)               | github.com/ruvnet/ruflo                             | ~84.3k  | Swarm-оркестрация; PowerShell-native                              |
-| Fission-AI/OpenSpec                      | github.com/Fission-AI/OpenSpec                      | ~77.1k  | Лёгкий spec-слой; Stores для параллельных агентов                 |
-| bmad-code-org/BMAD-METHOD                | github.com/bmad-code-org/BMAD-METHOD                | ~56.7k  | Процесс-владелец (сравнение)                                      |
-| eyaltoledano/claude-task-master          | github.com/eyaltoledano/claude-task-master          | ~28.6k  | PRD→DAG; MCP                                                      |
-| smtg-ai/claude-squad                     | github.com/smtg-ai/claude-squad                     | 9.0k    | tmux+worktrees TUI (не для Win10 без WSL)                         |
-| automazeio/ccpm                          | github.com/automazeio/ccpm                          | 8.5k    | Epic-worktree + file-scope; depends_on/parallel/conflicts_with    |
-| MrLesk/Backlog.md                        | github.com/MrLesk/Backlog.md                        | ~7.7k   | Markdown-канбан; три review-чекпойнта                             |
-| open-gsd/gsd-core                        | github.com/open-gsd/gsd-core                        | 12.2k   | Wave-параллелизм; STATE.md                                        |
-| Dicklesworthstone/claude_code_agent_farm | github.com/Dicklesworthstone/claude_code_agent_farm | 925     | Lock-based координация без worktrees; RAM-цифры                   |
-| modu-ai/moai-adk                         | github.com/modu-ai/moai-adk                         | 1.3k    | Lanes + write-scope; Win-натив                                    |
-| greenfield-inc/Pane                      | github.com/greenfield-inc/Pane                      | 730     | Port blocks per pane; Win .exe                                    |
-| tarunms7/forge-orchestrator              | github.com/tarunms7/forge-orchestrator              | 44      | Auto rebase+fast-forward                                          |
-| QuintinShaw/pi-dynamic-workflows         | github.com/QuintinShaw/pi-dynamic-workflows         | 620     | JS-workflow: agent()/parallel(); 16 concurrent                    |
-| Pimzino/spec-workflow-mcp                | github.com/Pimzino/spec-workflow-mcp                | 4.3k    | SDD через MCP + web-дашборд                                       |
-| buildermethods/agent-os                  | github.com/buildermethods/agent-os                  | 5.7k    | Standards-injection (v3)                                          |
+| Проект | URL | Stars | Назначение для нас |
+|---|---|---|---|
+| mattpocock/skills | github.com/mattpocock/skills | ~346.8k | Базовый набор 27–28 promoted skills |
+| obra/superpowers | github.com/obra/superpowers | ~337.6k | Альтернативный набор (15 skills, 16 harnesses); SessionStart-hook |
+| github/spec-kit | github.com/github/spec-kit | ~156k | SDD-шаблоны + converge; 44 интеграции |
+| DietrichGebert/ponytail | github.com/DietrichGebert/ponytail | ~212.9k | Анти-переинжиниринг (один SKILL.md) |
+| JuliusBrussee/caveman | github.com/JuliusBrussee/caveman | ~126.7k | Token-экономика (trim-2, blocks) |
+| ruvnet/ruflo (claude-flow) | github.com/ruvnet/ruflo | ~84.3k | Swarm-оркестрация; PowerShell-native |
+| Fission-AI/OpenSpec | github.com/Fission-AI/OpenSpec | ~77.1k | Лёгкий spec-слой; Stores для параллельных агентов |
+| bmad-code-org/BMAD-METHOD | github.com/bmad-code-org/BMAD-METHOD | ~56.7k | Процесс-владелец (сравнение) |
+| eyaltoledano/claude-task-master | github.com/eyaltoledano/claude-task-master | ~28.6k | PRD→DAG; MCP |
+| smtg-ai/claude-squad | github.com/smtg-ai/claude-squad | 9.0k | tmux+worktrees TUI (не для Win10 без WSL) |
+| automazeio/ccpm | github.com/automazeio/ccpm | 8.5k | Epic-worktree + file-scope; depends_on/parallel/conflicts_with |
+| MrLesk/Backlog.md | github.com/MrLesk/Backlog.md | ~7.7k | Markdown-канбан; три review-чекпойнта |
+| open-gsd/gsd-core | github.com/open-gsd/gsd-core | 12.2k | Wave-параллелизм; STATE.md |
+| Dicklesworthstone/claude_code_agent_farm | github.com/Dicklesworthstone/claude_code_agent_farm | 925 | Lock-based координация без worktrees; RAM-цифры |
+| modu-ai/moai-adk | github.com/modu-ai/moai-adk | 1.3k | Lanes + write-scope; Win-натив |
+| greenfield-inc/Pane | github.com/greenfield-inc/Pane | 730 | Port blocks per pane; Win .exe |
+| tarunms7/forge-orchestrator | github.com/tarunms7/forge-orchestrator | 44 | Auto rebase+fast-forward |
+| QuintinShaw/pi-dynamic-workflows | github.com/QuintinShaw/pi-dynamic-workflows | 620 | JS-workflow: agent()/parallel(); 16 concurrent |
+| Pimzino/spec-workflow-mcp | github.com/Pimzino/spec-workflow-mcp | 4.3k | SDD через MCP + web-дашборд |
+| buildermethods/agent-os | github.com/buildermethods/agent-os | 5.7k | Standards-injection (v3) |
 
 ---
 
@@ -757,18 +756,18 @@ flowchart TB
 
 Проверки, выполненные первично (клон + raw + docs), 2026-12-14:
 
-| #   | Проверка                                                                                                               | Метод                                                                                                                                                                                                                                              | Результат                                                                                                                      |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Существование и структура mattpocock/skills                                                                            | git clone --depth 100; find; git log 183 коммита                                                                                                                                                                                                   | [FACT] 41 SKILL.md, 27–28 promoted, v1.3.2, последний коммит dc4eb4d 2026-12-13                                                |
-| 2   | Полный состав buckets                                                                                                  | ls skills/{engineering,productivity,in-progress,misc,deprecated}                                                                                                                                                                                   | [FACT] 19+8+10+4+0; deprecated пуст                                                                                            |
-| 3   | AGENTS.md / GLOSSARY.md / SCOPE.md                                                                                     | cat                                                                                                                                                                                                                                                | [FACT] правила buckets, invocation, em-dash-запрет, fresh-context правило                                                      |
-| 4   | Все promoted SKILL.md прочитаны                                                                                        | cat (wayfinder, grilling, tdd, code-review, implement*, to-*, triage, retro, research, prototype, handoff, wizard, domain-modeling, codebase-design, pr, ask-matt, setup, diagnosing-bugs, writing-for-agents, teach, to-questionnaire, wait-what) | [FACT] цитаты в §3                                                                                                             |
-| 5   | Способ установки в OpenCode                                                                                            | README + skills.sh                                                                                                                                                                                                                                 | [FACT] `npx skills@latest add mattpocock/skills -a opencode`; `skills-lock.json`                                               |
-| 6   | История (CHANGELOG 1.3.x + git log)                                                                                    | head -60 CHANGELOG; git log --oneline                                                                                                                                                                                                              | [FACT] свежие правки: wayfinder Decisions heading, tdd mock drift, ADR-with-code, AGENTS.md-not-symlink                        |
-| 7   | SuperAgents OS conventions                                                                                             | raw: AGENTS.md, package.json (gen:*), docs/manifest.json, docs/wiki/README.md                                                                                                                                                                      | [FACT] 366 wiki, 13 секций, 22 gen-скрипта; [не найдено] aios-tasks REST/MCP — вынесено в §12                                  |
-| 8   | OpenCode subagents                                                                                                     | opencode.ai/docs/agents (субагент)                                                                                                                                                                                                                 | [FACT] mode: subagent; built-ins build/plan/general/explore; «background» формулировка; [SUB] слово «parallel» не используется |
-| 9   | Альтернативы (BMAD, Spec Kit, OpenSpec, Superpowers, GSD, Task Master, Backlog.md, Ruflo, Ponytail, Caveman, Agent OS) | субагент по GitHub-страницам                                                                                                                                                                                                                       | [SUB] сводные таблицы §6.1/§11; негативные находки §12.3                                                                       |
-| 10  | Parallel-dev tooling (claude-squad, ccpm, farm, Pane, moai, forge, swarmstorm, pr-cockpit...)                          | субагент                                                                                                                                                                                                                                           | [SUB] §5; Windows 10 таблица; слабое железо                                                                                    |
+| # | Проверка | Метод | Результат |
+|---|---|---|---|
+| 1 | Существование и структура mattpocock/skills | git clone --depth 100; find; git log 183 коммита | [FACT] 41 SKILL.md, 27–28 promoted, v1.3.2, последний коммит dc4eb4d 2026-12-13 |
+| 2 | Полный состав buckets | ls skills/{engineering,productivity,in-progress,misc,deprecated} | [FACT] 19+8+10+4+0; deprecated пуст |
+| 3 | AGENTS.md / GLOSSARY.md / SCOPE.md | cat | [FACT] правила buckets, invocation, em-dash-запрет, fresh-context правило |
+| 4 | Все promoted SKILL.md прочитаны | cat (wayfinder, grilling, tdd, code-review, implement*, to-*, triage, retro, research, prototype, handoff, wizard, domain-modeling, codebase-design, pr, ask-matt, setup, diagnosing-bugs, writing-for-agents, teach, to-questionnaire, wait-what) | [FACT] цитаты в §3 |
+| 5 | Способ установки в OpenCode | README + skills.sh | [FACT] `npx skills@latest add mattpocock/skills -a opencode`; `skills-lock.json` |
+| 6 | История (CHANGELOG 1.3.x + git log) | head -60 CHANGELOG; git log --oneline | [FACT] свежие правки: wayfinder Decisions heading, tdd mock drift, ADR-with-code, AGENTS.md-not-symlink |
+| 7 | SuperAgents OS conventions | raw: AGENTS.md, package.json (gen:*), docs/manifest.json, docs/wiki/README.md | [FACT] 366 wiki, 13 секций, 22 gen-скрипта; [не найдено] aios-tasks REST/MCP — вынесено в §12 |
+| 8 | OpenCode subagents | opencode.ai/docs/agents (субагент) | [FACT] mode: subagent; built-ins build/plan/general/explore; «background» формулировка; [SUB] слово «parallel» не используется |
+| 9 | Альтернативы (BMAD, Spec Kit, OpenSpec, Superpowers, GSD, Task Master, Backlog.md, Ruflo, Ponytail, Caveman, Agent OS) | субагент по GitHub-страницам | [SUB] сводные таблицы §6.1/§11; негативные находки §12.3 |
+| 10 | Parallel-dev tooling (claude-squad, ccpm, farm, Pane, moai, forge, swarmstorm, pr-cockpit...) | субагент | [SUB] §5; Windows 10 таблица; слабое железо |
 
 Отдельно отмечено: **источники [SUB] не переоткрыты мной напрямую** (субагент проверял по GitHub-страницам); при цитировании в wiki/ADR это оговаривать.
 
@@ -777,7 +776,6 @@ flowchart TB
 ## 14. Источники
 
 **Первинные (прочитаны напрямую):**
-
 - mattpocock/skills: клон commit dc4eb4d (2026-12-13); README, AGENTS.md, GLOSSARY.md, SCOPE.md, CHANGELOG.md; все 41 SKILL.md; .claude-plugin/plugin.json; scripts/*.sh; CHANGELOG 1.3.2 — github.com/mattpocock/skills
 - OpenCode: opencode.ai/docs/agents (subagents), docs/commands, docs/mcp-servers, docs/plugins, docs/build/plugins/server — [FACT §3]
 - SuperAgents OS: raw.githubusercontent.com/egilyad/ai-os-new/main/{README.md, AGENTS.md, package.json, docs/manifest.json, docs/wiki/README.md} — github.com/egilyad/ai-os-new
@@ -785,7 +783,6 @@ flowchart TB
 - Claude Code docs (subagents, worktrees): code.claude.com/docs/en/{subagents, best-practices, setup} — [SUB §5.2]
 
 **Субагентские (проверены по GitHub, мной не переоткрыты):**
-
 - BMAD, Spec Kit, OpenSpec, Superpowers, GSD-линейка, Task Master, Backlog.md, Ruflo, Ponytail, Caveman, Agent OS, ccpm, claude-squad, farm, Pane, moai-adk, forge, swarmstorm, pr-cockpit, pi-dynamic-workflows, spec-workflow-mcp — все URL в §6.1/§11.
 
 **Файл:** [matt-pocock-skills-research.md](/home/z/my-project/download/matt-pocock-skills-research.md)

@@ -2,7 +2,7 @@
 
 # 01 — SOURCE AUDIT: Herdr (herdr-core + herdr-app)
 
-> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, project-audit
 
 Источники: `docs/research/sources/01_SOURCE_AUDIT.md`
 
@@ -138,5 +138,13 @@ API залочен двумя гейтами (tests/api_lock.rs + api/released/)
 | Windows/ConPTY первый класс | platform/windows_pty.rs, tests/windows.rs | [F] (sandbox-тест — нет, Linux-only) |
 | Нет локальной аутентификации | docs/security.md | [F] |
 | Любой клиент может заменить herdr-app | src/hc.rs app (сам — чистый клиент) | [F] |
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

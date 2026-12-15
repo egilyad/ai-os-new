@@ -2,7 +2,7 @@
 
 # Отчёт о готовности проекта SuperAgents OS (`ai-os-new`)
 
-> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, project-audit, superagents-os
 
 Источники: `docs/research/sources/ai-os-new_readiness_report.md`
 
@@ -216,5 +216,12 @@
 - Страница Issues репозитория — 0 открытых / 0 закрытых issues, 12 PR.
 
 > Примечание: содержимое `dev-status-blocked.md` получить не удалось (408 timeout сервера) — при доработке отчёта стоит перечитать его вручную и добавить блок «заблокированные задачи».
+
+---
+
+## Связанные материалы
+
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

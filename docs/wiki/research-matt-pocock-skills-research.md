@@ -2,7 +2,7 @@
 
 # Matt Pocock Skills — Agentic Engineering System: глубокое техническое исследование
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, developer-tools
 
 Источники: `docs/research/sources/matt-pocock-skills-research.md`
 
@@ -794,5 +794,12 @@ flowchart TB
 - BMAD, Spec Kit, OpenSpec, Superpowers, GSD-линейка, Task Master, Backlog.md, Ruflo, Ponytail, Caveman, Agent OS, ccpm, claude-squad, farm, Pane, moai-adk, forge, swarmstorm, pr-cockpit, pi-dynamic-workflows, spec-workflow-mcp — все URL в §6.1/§11.
 
 **Файл:** [Matt Pocock Skills — Agentic Engineering System: глубокое техническое исследование](./research-matt-pocock-skills-research.md)
+
+---
+
+## Связанные материалы
+
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

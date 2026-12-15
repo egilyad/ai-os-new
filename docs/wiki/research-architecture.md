@@ -2,7 +2,7 @@
 
 # Diagrams (Mermaid)
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/ARCHITECTURE.md`
 
@@ -44,5 +44,12 @@ sequenceDiagram
   OS->>HC: terminal.kill (после approval)
   HC-->>OS: finished {reason:killed}
 ```
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

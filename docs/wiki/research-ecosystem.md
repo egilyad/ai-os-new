@@ -2,7 +2,7 @@
 
 # NotebookLM / Gemini Notebook Automation & MCP Ecosystem Dossier
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/ecosystem.md`
 
@@ -219,5 +219,12 @@ Direct fetch 404'd and the GitHub API rate-limited before returning metadata. **
 6. The enterprise "Retrieve"/chat API release-note entry (release notes truncated before that section in both fetches).
 7. Specific GitHub "stopped working/429" issues on unofficial clients (issue search returned empty under rate limiting).
 8. Google ToS clause text (policies.google.com not opened this session).
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

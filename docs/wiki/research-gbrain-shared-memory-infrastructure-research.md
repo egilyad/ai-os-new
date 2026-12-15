@@ -2,7 +2,7 @@
 
 # Deep Technical Research: GBrain — Shared Long-Term Memory Infrastructure для SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/GBrain_Shared_Memory_Infrastructure_Research.md`
 
@@ -432,5 +432,12 @@ Dexie/IndexedDB: браузерная вкладка — уже «один пр�
 - **Осторожность с однофамильцами:** npm `gbrain` — чужой сквоттер (GBrain сам предупреждает); GoodAI GBrain (brain simulation) — не этот проект; исследование основано исключительно на клоне репозитория.
 
 **Разделение фактов/предположений (по требованию ТЗ):** [ФАКТ] — всё с `файл:строка` обеих систем + лично проверенные доки GBrain; [ПРЕДЛОЖЕНИЕ] — Memory Gateway/протокол-реализация/outbox/eval-суит/roadmap (§4.2, 5, 6, 7.3, 8.2, 10, 12); [UNVERIFIED] — жизнеспособность GBrain `engine-open`-встраивания в Node-сайдкар (экспериментальная поверхность, off by default), будущее conformance-теста против нашей реализации, поведение MCP-клиентов иных вендоров.
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -10,6 +10,20 @@
 
 Сохранено 90 уникальных Markdown-материалов из Downloads. Текст не редактировался; побайтно совпадающие копии сведены к одному оригиналу.
 
+## Тематическая карта
+
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md)
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Бизнес-системы и продуктовые исследования](./research-hub-business-systems.md)
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
+
 ### Каталог
 
 - [00 — OVERVIEW: Herdr (технологическая карточка-обзор)](./research-00-overview.md) — 00 — OVERVIEW: Herdr (технологическая карточка-обзор) (исследования)
@@ -169,5 +183,20 @@
 - [SuperAgents_OS_SaaS_Feasibility_Report_EN.pdf](https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/research/attachments/SuperAgents_OS_SaaS_Feasibility_Report_EN.pdf)
 - [Разделение_SuperAgents_OS_на_проекты.docx](https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/research/attachments/%D0%A0%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_SuperAgents_OS_%D0%BD%D0%B0_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B.docx)
 - [Разделение_SuperAgents_OS_на_проекты.pdf](https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/research/attachments/%D0%A0%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_SuperAgents_OS_%D0%BD%D0%B0_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B.pdf)
+
+---
+
+## Связанные материалы
+
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md)
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Бизнес-системы и продуктовые исследования](./research-hub-business-systems.md)
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
 
 [← Все материалы](./README.md)

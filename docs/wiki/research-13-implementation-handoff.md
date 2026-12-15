@@ -2,7 +2,7 @@
 
 # 13 — IMPLEMENTATION HANDOFF (пакет для Coding Agent)
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, roadmap
 
 Источники: `docs/research/sources/13_IMPLEMENTATION_HANDOFF.md`
 
@@ -61,5 +61,12 @@ herdr-core — зрелый headless-runtime с публичным JSON-RPC API 
      сверить с кодом на момент старта (аудит 2026-11-25 мог устареть); имена ВСЕХ herdr-методов
      брать из schema/hc.openrpc.json установленной версии (rpc.discover), не из памяти.
      E9b (blocked-refusal) — code-verified, не sandbox-verified; Windows не проверена нами вживую.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

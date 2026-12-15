@@ -2,7 +2,7 @@
 
 # Pydantic AI v2.79.0: агентные возможности, управление инструментами, durable execution и мультиагентная архитектура
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration, cognitive-components
 
 Источники: `docs/research/sources/Report_Pydantic_AI_2.79_RU.md`
 
@@ -601,5 +601,13 @@ v2.80.0: `InContextCompaction` (opt-in: сама модель диалога к�
 7. Предыдущий отчёт серии: «Microsoft Freehand: минимальные харнесы и адаптивная автономия» (Research_Brief_Microsoft_Freehand_RU) — паттерны meter/last_good/permission-уровней переиспользуются в разделах 10/12/16.
 
 *Отчёт подготовлен 12 декабря 2026 г. Исходная линия — v2.79.0; все более поздние функции явно помечены номером версии. Диаграммы: PNG и .mmd-исходники — в папке mermaid_pydantic_ai/ рядом с отчётом.*
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

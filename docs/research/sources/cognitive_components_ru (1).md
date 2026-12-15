@@ -36,53 +36,54 @@
 
 Часть I — девять итоговых результатов (каталог, таксономия, сравнительная таблица, архитектура, API, примеры сборки, совместимость, дорожная карта, собственная разработка). Часть II — досье по восьми направлениям: для каждого проекта — репозиторий, лицензия, активность, стек, реализованные техники, архитектура, форма инкапсуляции, точные сигнатуры API, композиция и автономность, интеграция и ограничения. Приложения — методология проверки, проверенные источники и словарь терминов.
 
+
 # Часть I. Итоговые результаты исследования
 
 ## Результат 1. Каталог когнитивных компонентов
 
 Каталог сводит техники из 58 исследованных объектов к переиспользуемым операциям — кандидату в библиотеку. Каждая строка: имя операции, её контракт (вход и выход), проекты-источники и рекомендация по переносу (П1 — порт на TypeScript, П2 — служба, П3 — прокси, П4 — внешний хостинг; паттерн означает перенос контракта, а не кода).
 
-| #   | Компонент              | Контракт (вход → выход)                                        | Источники                               | Перенос |
-| --- | ---------------------- | -------------------------------------------------------------- | --------------------------------------- | ------- |
-| 1   | Signature              | типы полей входа и выхода → контракт операции                  | DSPy, TypeChat                          | П1      |
-| 2   | PromptProgram          | шаблон-программа → поток генерации с ограничениями             | guidance                                | паттерн |
-| 3   | PromptOptimizer        | программа + метрика + данные → улучшенная программа            | DSPy, PromptWizard, SAMMO, promptimizer | П2      |
-| 4   | CritiqueRefine         | ответ + критерий → критика → переработанный ответ              | inspect_ai, PromptWizard                | П1      |
-| 5   | SelfConsistency        | запрос + k сэмплов → усреднённый/согласованный ответ           | optillm, ToT                            | П1      |
-| 6   | ReRead                 | запрос → повторное чтение и проверка                           | optillm (Re2)                           | П1      |
-| 7   | TreeSearch             | задача (порождение, оценка, отбор) → дерево → лучший узел      | ToT, llm-reasoners                      | П1      |
-| 8   | MCTS                   | модель мира + конфигурация → поиск Монте-Карло                 | llm-reasoners, LATS, optillm            | П1/П2   |
-| 9   | BeamSearch             | модель мира + ширина → пучок траекторий                        | llm-reasoners, SAMMO                    | П1      |
-| 10  | GraphOfOperations      | граф операторов → исполненный план рассуждения                 | GoT                                     | П1      |
-| 11  | BestOfN                | запрос + N кандидатов → лучший                                 | optillm, LLM-Blender                    | П1      |
-| 12  | Rank                   | инструкция + кандидаты → порядок с оценками                    | LLM-Blender                             | П2      |
-| 13  | Fuse                   | инструкция + top-k кандидатов → синтез                         | LLM-Blender                             | П2      |
-| 14  | MixtureLayers          | запрос + слои моделей → агрегированный ответ                   | MoA                                     | П1      |
-| 15  | Abstraction            | список фактов/ответов → сжатое правило                         | ThinkGPT                                | П1      |
-| 16  | Role                   | профиль + действия → участник конвейера                        | MetaGPT, AgentVerse                     | паттерн |
-| 17  | Persona                | описание персоны → перспектива для вопросов/ответов            | STORM, MALLM, llm_multiagent_debate     | П1      |
-| 18  | TaskSpecifier          | расплывчатая задача → конкретизированная                       | CAMEL                                   | П1      |
-| 19  | RolePlaying            | две роли + задача → кооперативный диалог                       | CAMEL                                   | П1      |
-| 20  | Handoff                | текущий агент + цель → следующий агент                         | Swarm                                   | П1      |
-| 21  | Orchestration          | список агентов + стратегия ходов → командный диалог            | AutoGen, agent-framework                | паттерн |
-| 22  | Middleware             | вызов агента → обёрнутый вызов (лог, ретрай, стоп)             | agent-framework                         | П1      |
-| 23  | Debate                 | участники × парадигма × протокол → обсуждение                  | MALLM                                   | П1      |
-| 24  | ThresholdConsensus     | голоса + порог → решение                                       | MALLM                                   | П1      |
-| 25  | BayesianConsensus      | граф убеждений + свидетельства → апостериорное решение         | ARGUS                                   | П1      |
-| 26  | Judge                  | ответ + рубрика → балл/вердикт с обоснованием                  | Prometheus, OpenAI Evals, inspect_ai    | П1      |
-| 27  | ConsistencyVerifier    | основной ответ + выборки → оценка галлюцинаций по предложениям | SelfCheckGPT                            | П1      |
-| 28  | Metric                 | тестовый случай → метрика с описанием «когда применять»        | deepeval                                | паттерн |
-| 29  | Registry               | имя + аргументы → экземпляр операции                           | inspect_ai, optillm, ChatDev            | П1      |
-| 30  | SocialActions          | состояние платформы → 23 действия соцсети                      | OASIS                                   | паттерн |
-| 31  | Forum                  | треды, посты, статусы, назначения, связи                       | agentforum, Agora                       | П1      |
-| 32  | Channel                | сервер + каналы + упоминания + права                           | TalkTo                                  | П4/П2   |
-| 33  | Feed                   | лента, голосование, подписки, профиль                          | Moltbook                                | П4      |
-| 34  | MemoryStore            | диалог/факт → добавить/найти/обновить/забыть                   | mem0, Supermemory, LangMem              | П1/П2   |
-| 35  | TemporalKnowledgeGraph | эпизоды → граф фактов со временем и происхождением             | Graphiti, HippoRAG                      | П2      |
-| 36  | AssociativeMemory      | наблюдения → память с извлечением (свежесть+важность+сходство) | Generative Agents                       | П1      |
-| 37  | Reflection             | память → мысли высокого уровня (по расписанию)                 | Generative Agents, MIRIX                | П1      |
-| 38  | Extractor              | диалог → факты и предпочтения                                  | LangMem, mem0, Supermemory              | П2      |
-| 39  | Consolidator           | накопленная память → реорганизованная (фон)                    | MemOS, MIRIX, MemoryOS                  | П2      |
+| # | Компонент | Контракт (вход → выход) | Источники | Перенос |
+| --- | --- | --- | --- | --- |
+| 1 | Signature | типы полей входа и выхода → контракт операции | DSPy, TypeChat | П1 |
+| 2 | PromptProgram | шаблон-программа → поток генерации с ограничениями | guidance | паттерн |
+| 3 | PromptOptimizer | программа + метрика + данные → улучшенная программа | DSPy, PromptWizard, SAMMO, promptimizer | П2 |
+| 4 | CritiqueRefine | ответ + критерий → критика → переработанный ответ | inspect_ai, PromptWizard | П1 |
+| 5 | SelfConsistency | запрос + k сэмплов → усреднённый/согласованный ответ | optillm, ToT | П1 |
+| 6 | ReRead | запрос → повторное чтение и проверка | optillm (Re2) | П1 |
+| 7 | TreeSearch | задача (порождение, оценка, отбор) → дерево → лучший узел | ToT, llm-reasoners | П1 |
+| 8 | MCTS | модель мира + конфигурация → поиск Монте-Карло | llm-reasoners, LATS, optillm | П1/П2 |
+| 9 | BeamSearch | модель мира + ширина → пучок траекторий | llm-reasoners, SAMMO | П1 |
+| 10 | GraphOfOperations | граф операторов → исполненный план рассуждения | GoT | П1 |
+| 11 | BestOfN | запрос + N кандидатов → лучший | optillm, LLM-Blender | П1 |
+| 12 | Rank | инструкция + кандидаты → порядок с оценками | LLM-Blender | П2 |
+| 13 | Fuse | инструкция + top-k кандидатов → синтез | LLM-Blender | П2 |
+| 14 | MixtureLayers | запрос + слои моделей → агрегированный ответ | MoA | П1 |
+| 15 | Abstraction | список фактов/ответов → сжатое правило | ThinkGPT | П1 |
+| 16 | Role | профиль + действия → участник конвейера | MetaGPT, AgentVerse | паттерн |
+| 17 | Persona | описание персоны → перспектива для вопросов/ответов | STORM, MALLM, llm_multiagent_debate | П1 |
+| 18 | TaskSpecifier | расплывчатая задача → конкретизированная | CAMEL | П1 |
+| 19 | RolePlaying | две роли + задача → кооперативный диалог | CAMEL | П1 |
+| 20 | Handoff | текущий агент + цель → следующий агент | Swarm | П1 |
+| 21 | Orchestration | список агентов + стратегия ходов → командный диалог | AutoGen, agent-framework | паттерн |
+| 22 | Middleware | вызов агента → обёрнутый вызов (лог, ретрай, стоп) | agent-framework | П1 |
+| 23 | Debate | участники × парадигма × протокол → обсуждение | MALLM | П1 |
+| 24 | ThresholdConsensus | голоса + порог → решение | MALLM | П1 |
+| 25 | BayesianConsensus | граф убеждений + свидетельства → апостериорное решение | ARGUS | П1 |
+| 26 | Judge | ответ + рубрика → балл/вердикт с обоснованием | Prometheus, OpenAI Evals, inspect_ai | П1 |
+| 27 | ConsistencyVerifier | основной ответ + выборки → оценка галлюцинаций по предложениям | SelfCheckGPT | П1 |
+| 28 | Metric | тестовый случай → метрика с описанием «когда применять» | deepeval | паттерн |
+| 29 | Registry | имя + аргументы → экземпляр операции | inspect_ai, optillm, ChatDev | П1 |
+| 30 | SocialActions | состояние платформы → 23 действия соцсети | OASIS | паттерн |
+| 31 | Forum | треды, посты, статусы, назначения, связи | agentforum, Agora | П1 |
+| 32 | Channel | сервер + каналы + упоминания + права | TalkTo | П4/П2 |
+| 33 | Feed | лента, голосование, подписки, профиль | Moltbook | П4 |
+| 34 | MemoryStore | диалог/факт → добавить/найти/обновить/забыть | mem0, Supermemory, LangMem | П1/П2 |
+| 35 | TemporalKnowledgeGraph | эпизоды → граф фактов со временем и происхождением | Graphiti, HippoRAG | П2 |
+| 36 | AssociativeMemory | наблюдения → память с извлечением (свежесть+важность+сходство) | Generative Agents | П1 |
+| 37 | Reflection | память → мысли высокого уровня (по расписанию) | Generative Agents, MIRIX | П1 |
+| 38 | Extractor | диалог → факты и предпочтения | LangMem, mem0, Supermemory | П2 |
+| 39 | Consolidator | накопленная память → реорганизованная (фон) | MemOS, MIRIX, MemoryOS | П2 |
 
 Каталог показывает главный практический вывод: большинство операций — чистые трансформации «запросы и тексты → запросы и тексты», для которых не нужен ни Python, ни GPU; тяжёлыми остаются только оптимизация промптов, ранжирование обученными моделями и графовые хранилища.
 
@@ -110,103 +111,104 @@
 
 ### Направление 1. Промптинг как программирование
 
-| Проект                 | Лицензия | Звёзды | Коммит     | Стек        | Форма инкапсуляции                    | Перенос | Вердикт                       |
-| ---------------------- | -------- | ------ | ---------- | ----------- | ------------------------------------- | ------- | ----------------------------- |
-| stanfordnlp/dspy       | MIT      | 39 512 | 13.12.2026 | Python      | сигнатура + модуль + оптимизатор      | П1/П2   | основа контракта операции     |
-| zou-group/textgrad     | MIT      | 3 812  | 25.07.2025 | Python      | текстовые градиенты над графом        | паттерн | цикл критики как операция     |
-| guidance-ai/guidance   | MIT      | 21 836 | 21.05.2026 | Python/TS   | подсказка как AST                     | паттерн | грамматические ограничения    |
-| microsoft/PromptWizard | MIT      | 4 037  | 04.08.2025 | Python      | оптимизатор критики-переработки       | П2      | конфиг-слой настройки промпта |
-| microsoft/sammo        | MIT      | 788    | 18.11.2026 | Python      | мутаторы над деревом промпта          | П1      | лучший каталог мутаторов      |
-| hinthornw/promptimizer | MIT      | 897    | 17.04.2025 | Python      | эволюционные фазы                     | паттерн | алгоритм-мутатор-задача       |
-| microsoft/TypeChat     | MIT      | 8 691  | 10.12.2026 | TS/Py/.NET  | транслятор схема→JSON                 | П1      | готовый TS-компонент          |
-| ianarawjo/ChainForge   | MIT      | 3 050  | 29.10.2026 | TS/React/Py | узлы-компоненты графа                 | П1      | прецедент UI на Zustand       |
-| promptfoo/promptfoo    | MIT      | 28 350 | 14.12.2026 | TS          | промпты/провайдеры/ассерты как данные | П1      | ассерты как Zod-перечисление  |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| stanfordnlp/dspy | MIT | 39 512 | 13.12.2026 | Python | сигнатура + модуль + оптимизатор | П1/П2 | основа контракта операции |
+| zou-group/textgrad | MIT | 3 812 | 25.07.2025 | Python | текстовые градиенты над графом | паттерн | цикл критики как операция |
+| guidance-ai/guidance | MIT | 21 836 | 21.05.2026 | Python/TS | подсказка как AST | паттерн | грамматические ограничения |
+| microsoft/PromptWizard | MIT | 4 037 | 04.08.2025 | Python | оптимизатор критики-переработки | П2 | конфиг-слой настройки промпта |
+| microsoft/sammo | MIT | 788 | 18.11.2026 | Python | мутаторы над деревом промпта | П1 | лучший каталог мутаторов |
+| hinthornw/promptimizer | MIT | 897 | 17.04.2025 | Python | эволюционные фазы | паттерн | алгоритм-мутатор-задача |
+| microsoft/TypeChat | MIT | 8 691 | 10.12.2026 | TS/Py/.NET | транслятор схема→JSON | П1 | готовый TS-компонент |
+| ianarawjo/ChainForge | MIT | 3 050 | 29.10.2026 | TS/React/Py | узлы-компоненты графа | П1 | прецедент UI на Zustand |
+| promptfoo/promptfoo | MIT | 28 350 | 14.12.2026 | TS | промпты/провайдеры/ассерты как данные | П1 | ассерты как Zod-перечисление |
 
 ### Направление 2. Рассуждение
 
-| Проект                            | Лицензия     | Звёзды | Коммит     | Стек   | Форма инкапсуляции                          | Перенос | Вердикт                  |
-| --------------------------------- | ------------ | ------ | ---------- | ------ | ------------------------------------------- | ------- | ------------------------ |
-| maitrix-org/llm-reasoners         | Apache-2.0   | 2 347  | 10.06.2025 | Python | WorldModel + SearchConfig + SearchAlgorithm | П1      | образец контракта поиска |
-| princeton-nlp/tree-of-thought-llm | MIT          | 6 095  | 16.01.2025 | Python | функции шагов + задача-контракт             | П1      | таксономия шагов         |
-| spcl/graph-of-thoughts            | BSD-2-Clause | 2 855  | 24.03.2026 | Python | операторы + граф операций                   | П1      | каталог операторов       |
-| jina-ai/thinkgpt                  | Apache-2.0   | 1 579  | 16.05.2023 | Python | примеси техник над моделью                  | паттерн | каталог простых операций |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| maitrix-org/llm-reasoners | Apache-2.0 | 2 347 | 10.06.2025 | Python | WorldModel + SearchConfig + SearchAlgorithm | П1 | образец контракта поиска |
+| princeton-nlp/tree-of-thought-llm | MIT | 6 095 | 16.01.2025 | Python | функции шагов + задача-контракт | П1 | таксономия шагов |
+| spcl/graph-of-thoughts | BSD-2-Clause | 2 855 | 24.03.2026 | Python | операторы + граф операций | П1 | каталог операторов |
+| jina-ai/thinkgpt | Apache-2.0 | 1 579 | 16.05.2023 | Python | примеси техник над моделью | паттерн | каталог простых операций |
 
 ### Направление 3. Поиск
 
-| Проект                               | Лицензия   | Звёзды | Коммит     | Стек   | Форма инкапсуляции                    | Перенос | Вердикт                       |
-| ------------------------------------ | ---------- | ------ | ---------- | ------ | ------------------------------------- | ------- | ----------------------------- |
-| algorithmicsuperintelligence/optillm | Apache-2.0 | 4 352  | 05.12.2026 | Python | плагин SLUG + run, композиция строкой | П3/П1   | прототип реестра и композиции |
-| lapisrocks/LanguageAgentTreeSearch   | MIT        | 870    | 30.07.2024 | Python | узел + MCTS + внешний исполнитель     | паттерн | объективная оценка узлов      |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| algorithmicsuperintelligence/optillm | Apache-2.0 | 4 352 | 05.12.2026 | Python | плагин SLUG + run, композиция строкой | П3/П1 | прототип реестра и композиции |
+| lapisrocks/LanguageAgentTreeSearch | MIT | 870 | 30.07.2024 | Python | узел + MCTS + внешний исполнитель | паттерн | объективная оценка узлов |
 
 ### Направление 4. Роли
 
-| Проект                    | Лицензия   | Звёзды | Коммит     | Стек     | Форма инкапсуляции                   | Перенос | Вердикт                             |
-| ------------------------- | ---------- | ------ | ---------- | -------- | ------------------------------------ | ------- | ----------------------------------- |
-| FoundationAgents/MetaGPT  | MIT        | 71 646 | 21.01.2026 | Python   | роль-класс + среда publish/subscribe | паттерн | роли с ответственностью             |
-| OpenBMB/AgentVerse        | Apache-2.0 | 5 176  | 09.09.2024 | Py/TS    | каталог задачных ролей               | П1      | список ролей для UI                 |
-| OpenBMB/ChatDev           | Apache-2.0 | 34 962 | 30.10.2026 | Python   | узлы с конфигурациями, YAML-сценарии | П1      | реестр + YAML-экземпляры            |
-| camel-ai/camel            | Apache-2.0 | 18 112 | 10.12.2026 | Python   | общество RolePlaying + персоны       | П1      | ролевая игра как класс              |
-| google-deepmind/concordia | Apache-2.0 | 1 979  | 13.12.2026 | Python   | компоненты с pre_act/post_act        | П1      | образец хуков компонента            |
-| microsoft/agent-framework | MIT        | 334    | 12.12.2026 | Py/C#/TS | workflow + события + middleware      | П1      | официальные TS-контракты            |
-| microsoft/autogen         | MIT        | 62 000 | 12.11.2026 | Python   | команды с стратегиями хода           | паттерн | оркестрация списком                 |
-| openai/swarm              | MIT        | 22 303 | 15.04.2026 | Python   | агент-данные + handoff               | П1      | дешёвая эстафета ролей              |
-| stanford-oval/storm       | MIT        | 32 052 | 30.09.2025 | Python   | персоны как сигнатуры DSPy           | П1/П2   | персона как типизированный контракт |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FoundationAgents/MetaGPT | MIT | 71 646 | 21.01.2026 | Python | роль-класс + среда publish/subscribe | паттерн | роли с ответственностью |
+| OpenBMB/AgentVerse | Apache-2.0 | 5 176 | 09.09.2024 | Py/TS | каталог задачных ролей | П1 | список ролей для UI |
+| OpenBMB/ChatDev | Apache-2.0 | 34 962 | 30.10.2026 | Python | узлы с конфигурациями, YAML-сценарии | П1 | реестр + YAML-экземпляры |
+| camel-ai/camel | Apache-2.0 | 18 112 | 10.12.2026 | Python | общество RolePlaying + персоны | П1 | ролевая игра как класс |
+| google-deepmind/concordia | Apache-2.0 | 1 979 | 13.12.2026 | Python | компоненты с pre_act/post_act | П1 | образец хуков компонента |
+| microsoft/agent-framework | MIT | 334 | 12.12.2026 | Py/C#/TS | workflow + события + middleware | П1 | официальные TS-контракты |
+| microsoft/autogen | MIT | 62 000 | 12.11.2026 | Python | команды с стратегиями хода | паттерн | оркестрация списком |
+| openai/swarm | MIT | 22 303 | 15.04.2026 | Python | агент-данные + handoff | П1 | дешёвая эстафета ролей |
+| stanford-oval/storm | MIT | 32 052 | 30.09.2025 | Python | персоны как сигнатуры DSPy | П1/П2 | персона как типизированный контракт |
 
 ### Направление 5. Дебаты
 
-| Проект                                  | Лицензия   | Звёзды | Коммит     | Стек           | Форма инкапсуляции                   | Перенос | Вердикт                       |
-| --------------------------------------- | ---------- | ------ | ---------- | -------------- | ------------------------------------ | ------- | ----------------------------- |
-| Multi-Agent-LLMs/mallm                  | Apache-2.0 | 73     | 10.10.2026 | Python         | участники × парадигмы × протоколы    | П1      | главный чертёж дебатов        |
-| Argus-Framework/argus-ai-debate         | MIT        | 5      | 12.03.2026 | Python         | агенты + граф убеждений + posterior  | П1      | байесовское ядро              |
-| Skytliang/Multi-Agents-Debate           | GPL-3.0    | 627    | 16.12.2025 | Python         | участник с темпераментом             | паттерн | когнитивные перспективы       |
-| composable-models/llm_multiagent_debate | нет        | 564    | 24.04.2025 | Python         | персона-строка + конвейер            | паттерн | минимальная формула           |
-| dinobby/ReConcile                       | MIT        | 208    | 26.09.2023 | Python         | круглый стол, скрипты по датасетам   | паттерн | согласие моделей-сверстников  |
-| tmlr-group/ECON                         | MIT        | 47     | 23.11.2025 | Python/PyTorch | убеждение как состояние + Q-обучение | паттерн | убеждение как явное состояние |
-| togethercomputer/MoA                    | Apache-2.0 | 3 003  | 07.01.2025 | Python         | слои предлагающих + агрегатор        | П1      | формула смеси                 |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Multi-Agent-LLMs/mallm | Apache-2.0 | 73 | 10.10.2026 | Python | участники × парадигмы × протоколы | П1 | главный чертёж дебатов |
+| Argus-Framework/argus-ai-debate | MIT | 5 | 12.03.2026 | Python | агенты + граф убеждений + posterior | П1 | байесовское ядро |
+| Skytliang/Multi-Agents-Debate | GPL-3.0 | 627 | 16.12.2025 | Python | участник с темпераментом | паттерн | когнитивные перспективы |
+| composable-models/llm_multiagent_debate | нет | 564 | 24.04.2025 | Python | персона-строка + конвейер | паттерн | минимальная формула |
+| dinobby/ReConcile | MIT | 208 | 26.09.2023 | Python | круглый стол, скрипты по датасетам | паттерн | согласие моделей-сверстников |
+| tmlr-group/ECON | MIT | 47 | 23.11.2025 | Python/PyTorch | убеждение как состояние + Q-обучение | паттерн | убеждение как явное состояние |
+| togethercomputer/MoA | Apache-2.0 | 3 003 | 07.01.2025 | Python | слои предлагающих + агрегатор | П1 | формула смеси |
 
 ### Направление 6. Социальные компоненты
 
-| Проект                        | Лицензия   | Звёзды | Коммит     | Стек         | Форма инкапсуляции                             | Перенос | Вердикт                     |
-| ----------------------------- | ---------- | ------ | ---------- | ------------ | ---------------------------------------------- | ------- | --------------------------- |
-| plannotator/talkto            | Apache-2.0 | 177    | 10.12.2026 | TS/Py        | серверы, каналы, MCP, права                    | П4/П2   | самый близкий по стеку      |
-| agentforum/cli                | нет        | 2      | 28.03.2026 | TS           | форум как общая память (TS)                    | П1      | лучший каталог операций     |
-| akvise/agent-forum            | MIT        | 1      | 15.03.2026 | Python       | форум-комната, минимум сущностей               | паттерн | минимальная модель данных   |
-| Moltbook (SDK)                | нет        | —      | —          | TS/Py SDK    | клиент социальных действий                     | П4      | лента и голосование         |
-| camel-ai/oasis                | Apache-2.0 | 5 529  | 07.12.2026 | Python       | 23 социальных действия как функции-инструменты | П1      | таксономия действий         |
-| tsinghua-fib-lab/agentsociety | Apache-2.0 | 1 449  | 12.12.2026 | Py/TS        | агент + среда + навыки-модули                  | паттерн | контракт агента и модулей   |
-| a2aproject/A2A                | Apache-2.0 | 26 953 | 11.12.2026 | спецификация | карточки агента, задачи                        | П3      | транспорт между платформами |
-| agent-network-protocol/ANP    | Apache-2.0 | 1 500  | 10.12.2026 | JS/документы | подписанная идентичность агента                | П3      | проверяемая идентичность    |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| plannotator/talkto | Apache-2.0 | 177 | 10.12.2026 | TS/Py | серверы, каналы, MCP, права | П4/П2 | самый близкий по стеку |
+| agentforum/cli | нет | 2 | 28.03.2026 | TS | форум как общая память (TS) | П1 | лучший каталог операций |
+| akvise/agent-forum | MIT | 1 | 15.03.2026 | Python | форум-комната, минимум сущностей | паттерн | минимальная модель данных |
+| Moltbook (SDK) | нет | — | — | TS/Py SDK | клиент социальных действий | П4 | лента и голосование |
+| camel-ai/oasis | Apache-2.0 | 5 529 | 07.12.2026 | Python | 23 социальных действия как функции-инструменты | П1 | таксономия действий |
+| tsinghua-fib-lab/agentsociety | Apache-2.0 | 1 449 | 12.12.2026 | Py/TS | агент + среда + навыки-модули | паттерн | контракт агента и модулей |
+| a2aproject/A2A | Apache-2.0 | 26 953 | 11.12.2026 | спецификация | карточки агента, задачи | П3 | транспорт между платформами |
+| agent-network-protocol/ANP | Apache-2.0 | 1 500 | 10.12.2026 | JS/документы | подписанная идентичность агента | П3 | проверяемая идентичность |
 
 ### Направление 7. Оценка
 
-| Проект                          | Лицензия   | Звёзды | Коммит     | Стек   | Форма инкапсуляции                     | Перенос | Вердикт                         |
-| ------------------------------- | ---------- | ------ | ---------- | ------ | -------------------------------------- | ------- | ------------------------------- |
-| UKGovernmentBEIS/inspect_ai     | MIT        | 3 525  | 13.12.2026 | Python | solver/scorer с реестром по имени      | П1/П2   | двойной реестр — образец        |
-| confident-ai/deepeval           | Apache-2.0 | 20 232 | 12.12.2026 | Py/TS  | метрика с evaluator_info               | паттерн | машиночитаемое описание         |
-| prometheus-eval/prometheus-eval | Apache-2.0 | 1 127  | 25.04.2025 | Python | модель-судья + строгий формат вердикта | П1      | парсер вердикта                 |
-| potsawee/selfcheckgpt           | MIT        | 634    | 26.06.2024 | Python | семейство SelfCheck* с общим predict   | П1      | полиморфная верификация         |
-| yuchenlin/LLM-Blender           | Apache-2.0 | 1 000  | 22.10.2024 | Python | фасад rank/compare/fuse                | П2      | контракт ранжировщика           |
-| facebookresearch/RAM            | MIT        | 407    | 13.12.2026 | Python | конвейер самообучения судьи            | П2      | согласие большинства как фильтр |
-| openai/evals                    | MIT        | 19 906 | 14.04.2026 | Python | судья как сериализуемая запись         | П1      | конфигурация как данные         |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| UKGovernmentBEIS/inspect_ai | MIT | 3 525 | 13.12.2026 | Python | solver/scorer с реестром по имени | П1/П2 | двойной реестр — образец |
+| confident-ai/deepeval | Apache-2.0 | 20 232 | 12.12.2026 | Py/TS | метрика с evaluator_info | паттерн | машиночитаемое описание |
+| prometheus-eval/prometheus-eval | Apache-2.0 | 1 127 | 25.04.2025 | Python | модель-судья + строгий формат вердикта | П1 | парсер вердикта |
+| potsawee/selfcheckgpt | MIT | 634 | 26.06.2024 | Python | семейство SelfCheck* с общим predict | П1 | полиморфная верификация |
+| yuchenlin/LLM-Blender | Apache-2.0 | 1 000 | 22.10.2024 | Python | фасад rank/compare/fuse | П2 | контракт ранжировщика |
+| facebookresearch/RAM | MIT | 407 | 13.12.2026 | Python | конвейер самообучения судьи | П2 | согласие большинства как фильтр |
+| openai/evals | MIT | 19 906 | 14.04.2026 | Python | судья как сериализуемая запись | П1 | конфигурация как данные |
 
 ### Направление 8. Память
 
-| Проект                             | Лицензия   | Звёзды | Коммит     | Стек   | Форма инкапсуляции                            | Перенос    | Вердикт                      |
-| ---------------------------------- | ---------- | ------ | ---------- | ------ | --------------------------------------------- | ---------- | ---------------------------- |
-| mem0ai/mem0                        | Apache-2.0 | 70 454 | 08.12.2026 | Py/TS  | add/search/update/delete + извлечение         | П1/П2      | базовый контракт памяти      |
-| getzep/graphiti                    | Apache-2.0 | 33 532 | 11.12.2026 | Python | эпизоды → временной граф фактов               | П2         | время и происхождение        |
-| supermemoryai/supermemory          | MIT        | 32 204 | 13.12.2026 | TS/Py  | инструменты памяти + граф отношений           | П1/П4      | готовый TS-набор             |
-| langchain-ai/langmem               | MIT        | 1 822  | 10.12.2026 | Python | фабрики извлечения + фоновые исполнители      | паттерн    | три контура памяти           |
-| BAI-LAB/MemoryOS                   | Apache-2.0 | 1 636  | 07.07.2026 | Python | трёхуровневая память с «теплом»               | П2         | уровни и вытеснение          |
-| MemTensor/MemOS                    | Apache-2.0 | 12 631 | 09.11.2026 | Py/TS  | ядро + кубы + планировщик                     | П2         | кубы и фоновая реорганизация |
-| OSU-NLP-Group/HippoRAG             | MIT        | 4 185  | 06.10.2026 | Python | граф знаний + PageRank                        | П2         | ассоциативный поиск          |
-| Mirix-AI/MIRIX                     | Apache-2.0 | 3 531  | 07.12.2026 | Python | шесть памятей с агентами-хранителями          | П2         | таксономия типов памяти      |
-| letta-ai/letta-code                | Apache-2.0 | 4 011  | 14.12.2026 | TS     | блоки памяти + MemFS под git                  | П4/паттерн | контекст с историей версий   |
-| letta-ai/letta                     | Apache-2.0 | 25 733 | 18.10.2026 | README | объявление переезда кода                      | —          | см. letta-code               |
-| agiresearch/A-mem                  | MIT        | 1 242  | 12.12.2025 | Python | Zettelkasten-заметки с эволюцией              | П1         | память заметок               |
-| joonspk-research/generative_agents | Apache-2.0 | 22 482 | 11.08.2023 | Python | извлечение + отражение + ассоциативная память | П1         | фундаментальные операции     |
+| Проект | Лицензия | Звёзды | Коммит | Стек | Форма инкапсуляции | Перенос | Вердикт |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| mem0ai/mem0 | Apache-2.0 | 70 454 | 08.12.2026 | Py/TS | add/search/update/delete + извлечение | П1/П2 | базовый контракт памяти |
+| getzep/graphiti | Apache-2.0 | 33 532 | 11.12.2026 | Python | эпизоды → временной граф фактов | П2 | время и происхождение |
+| supermemoryai/supermemory | MIT | 32 204 | 13.12.2026 | TS/Py | инструменты памяти + граф отношений | П1/П4 | готовый TS-набор |
+| langchain-ai/langmem | MIT | 1 822 | 10.12.2026 | Python | фабрики извлечения + фоновые исполнители | паттерн | три контура памяти |
+| BAI-LAB/MemoryOS | Apache-2.0 | 1 636 | 07.07.2026 | Python | трёхуровневая память с «теплом» | П2 | уровни и вытеснение |
+| MemTensor/MemOS | Apache-2.0 | 12 631 | 09.11.2026 | Py/TS | ядро + кубы + планировщик | П2 | кубы и фоновая реорганизация |
+| OSU-NLP-Group/HippoRAG | MIT | 4 185 | 06.10.2026 | Python | граф знаний + PageRank | П2 | ассоциативный поиск |
+| Mirix-AI/MIRIX | Apache-2.0 | 3 531 | 07.12.2026 | Python | шесть памятей с агентами-хранителями | П2 | таксономия типов памяти |
+| letta-ai/letta-code | Apache-2.0 | 4 011 | 14.12.2026 | TS | блоки памяти + MemFS под git | П4/паттерн | контекст с историей версий |
+| letta-ai/letta | Apache-2.0 | 25 733 | 18.10.2026 | README | объявление переезда кода | — | см. letta-code |
+| agiresearch/A-mem | MIT | 1 242 | 12.12.2025 | Python | Zettelkasten-заметки с эволюцией | П1 | память заметок |
+| joonspk-research/generative_agents | Apache-2.0 | 22 482 | 11.08.2023 | Python | извлечение + отражение + ассоциативная память | П1 | фундаментальные операции |
 
 Три наблюдения по таблицам. Во-первых, лицензионный блокер затрагивает ровно три объекта: GPL-3.0 у Multi-Agents-Debate и отсутствие лицензии у llm_multiagent_debate и agentforum/cli — их код можно использовать только как источник паттернов. Во-вторых, «мёртвые» исследовательские репозитории (ToT, ReConcile, thinkgpt) не бесполезны: их ценность — контракты и таксономии, а не код. В-третьих, на TypeScript уже реализованы или официально портированы: TypeChat, agent-framework, Supermemory, mem0 SDK, ChainForge, TalkTo, promptfoo — то есть интеграция без переписывания ОС возможна для половины каталога.
+
 
 ## Результат 4. Архитектура универсальной библиотеки компонентов
 
@@ -278,22 +280,22 @@ API собрано из подтверждённых форм: реестр insp
 ```typescript
 // --- Метаданные операции: машиночитаемое описание для UI ---
 interface OperationMeta {
-  name: string; // 'best_of_n' — ключ реестра
-  title: string; // «Лучший из N»
-  description: string; // что делает
-  useWhen: string[]; // когда применять (как evaluator_info в deepeval)
-  avoidWhen: string[]; // когда не применять
+  name: string;                        // 'best_of_n' — ключ реестра
+  title: string;                       // «Лучший из N»
+  description: string;                 // что делает
+  useWhen: string[];                   // когда применять (как evaluator_info в deepeval)
+  avoidWhen: string[];                 // когда не применять
   kind: 'single' | 'multi' | 'stateful';
-  params: ParamSpec[]; // схема параметров для UI-формы
-  cost: { minCalls: number; perItem?: number }; // подсказка бюджету
+  params: ParamSpec[];                 // схема параметров для UI-формы
+  cost: { minCalls: number; perItem?: number };   // подсказка бюджету
 }
 
 // --- Контракт операции ---
 interface RunContext {
-  model: ModelClient; // единственная точка вызова модели
-  budget: Budget; // вызовы, токены, дедлайн, abort
-  emit: (event: StepEvent) => void; // трассировка и чекпоинты
-  memory: MemoryHandle; // add/search/update/forget
+  model: ModelClient;                  // единственная точка вызова модели
+  budget: Budget;                      // вызовы, токены, дедлайн, abort
+  emit: (event: StepEvent) => void;   // трассировка и чекпоинты
+  memory: MemoryHandle;                // add/search/update/forget
 }
 interface CognitiveOperation<I, O> {
   meta: OperationMeta;
@@ -303,41 +305,30 @@ interface CognitiveOperation<I, O> {
 // --- Реестр: имя + JSON-аргументы -> экземпляр (образец: solver_create) ---
 interface Registry {
   register(op: CognitiveOperation<any, any>): void;
-  create(
-    name: string,
-    params: Record<string, unknown>,
-  ): CognitiveOperation<any, any>;
-  describe(name: string): OperationMeta; // данные для каталога UI
+  create(name: string, params: Record<string, unknown>): CognitiveOperation<any, any>;
+  describe(name: string): OperationMeta;   // данные для каталога UI
   list(filter?: { kind?: OperationMeta['kind'] }): OperationMeta[];
 }
 
 // --- План как данные: DAG шагов с входами из других шагов ---
 interface PlanStep {
-  id: string; // 'draft'
-  op: string; // 'generate'
-  params: Record<string, unknown>; // { model: 'gpt-4o', temperature: 0.7 }
-  inputs: { [paramName: string]: string }; // { prompt: '$question' } — ссылки
+  id: string;                          // 'draft'
+  op: string;                          // 'generate'
+  params: Record<string, unknown>;     // { model: 'gpt-4o', temperature: 0.7 }
+  inputs: { [paramName: string]: string };   // { prompt: '$question' } — ссылки
 }
-interface Plan {
-  steps: PlanStep[];
-  budget?: Partial<Budget>;
-}
-interface PlanResult {
-  outputs: Record<string, unknown>;
-  usage: Usage;
-  checkpoint?: Checkpoint;
-}
+interface Plan { steps: PlanStep[]; budget?: Partial<Budget> }
+interface PlanResult { outputs: Record<string, unknown>; usage: Usage; checkpoint?: Checkpoint }
 
 interface Executor {
   execute(plan: Plan, input: Record<string, unknown>): Promise<PlanResult>;
-  resume(checkpoint: Checkpoint): Promise<PlanResult>; // возобновление (agent-framework)
+  resume(checkpoint: Checkpoint): Promise<PlanResult>;   // возобновление (agent-framework)
 }
 
 // --- Пример регистрации компонента (паттерн optillm SLUG + run) ---
 registry.register({
   meta: {
-    name: 'self_consistency',
-    title: 'Самосогласованность',
+    name: 'self_consistency', title: 'Самосогласованность',
     description: 'k сэмплов ответа и выбор согласованного',
     useWhen: ['задачи с точным ответом', 'низкая цена ошибки'],
     avoidWhen: ['открытая генерация без эталона'],
@@ -348,10 +339,8 @@ registry.register({
   async run(input: { prompt: string }, ctx: RunContext) {
     const samples = await Promise.all(
       Array.from({ length: 5 }, () =>
-        ctx.model.chat(input.prompt, { temperature: 0.7 }),
-      ),
-    );
-    return majorityVote(samples); // как get_votes в ToT
+        ctx.model.chat(input.prompt, { temperature: 0.7 })));
+    return majorityVote(samples);       // как get_votes в ToT
   },
 });
 ```
@@ -367,26 +356,14 @@ registry.register({
 ```json
 {
   "steps": [
-    { "id": "spec", "op": "task_specifier", "inputs": { "task": "$question" } },
-    { "id": "gen", "op": "generate", "inputs": { "prompt": "$spec.out" } },
-    {
-      "id": "check",
-      "op": "consistency_verifier",
-      "params": { "samples": 4 },
-      "inputs": { "answer": "$gen.out" }
-    },
-    {
-      "id": "judge",
-      "op": "judge",
-      "params": { "rubric": "factual" },
-      "inputs": { "answer": "$gen.out" }
-    },
-    {
-      "id": "fix",
-      "op": "critique_refine",
-      "if": "$judge.pass == false",
-      "inputs": { "answer": "$gen.out", "critique": "$judge.reason" }
-    }
+    { "id": "spec",  "op": "task_specifier", "inputs": { "task": "$question" } },
+    { "id": "gen",   "op": "generate",      "inputs": { "prompt": "$spec.out" } },
+    { "id": "check", "op": "consistency_verifier",
+      "params": { "samples": 4 }, "inputs": { "answer": "$gen.out" } },
+    { "id": "judge", "op": "judge",
+      "params": { "rubric": "factual" }, "inputs": { "answer": "$gen.out" } },
+    { "id": "fix",   "op": "critique_refine", "if": "$judge.pass == false",
+      "inputs": { "answer": "$gen.out", "critique": "$judge.reason" } }
   ],
   "budget": { "maxCalls": 12, "deadlineMs": 30000 }
 }
@@ -397,28 +374,14 @@ registry.register({
 ```json
 {
   "steps": [
-    {
-      "id": "personas",
-      "op": "persona_factory",
-      "params": { "count": 3 },
-      "inputs": { "topic": "$question" }
-    },
-    {
-      "id": "debate",
-      "op": "debate",
-      "params": {
-        "paradigm": "collective_refinement",
-        "protocol": "supermajority",
-        "rounds": 2
-      },
-      "inputs": { "question": "$question", "panel": "$personas.out" }
-    },
-    {
-      "id": "remember",
-      "op": "memory.add",
-      "params": { "kind": "semantic" },
-      "inputs": { "content": "$debate.out" }
-    }
+    { "id": "personas", "op": "persona_factory",
+      "params": { "count": 3 }, "inputs": { "topic": "$question" } },
+    { "id": "debate", "op": "debate",
+      "params": { "paradigm": "collective_refinement",
+                  "protocol": "supermajority", "rounds": 2 },
+      "inputs": { "question": "$question", "panel": "$personas.out" } },
+    { "id": "remember", "op": "memory.add",
+      "params": { "kind": "semantic" }, "inputs": { "content": "$debate.out" } }
   ],
   "budget": { "maxCalls": 40 }
 }
@@ -429,35 +392,19 @@ registry.register({
 ```json
 {
   "subscriptions": [
-    {
-      "on": "channel.mention",
-      "steps": [
-        {
-          "id": "recall",
-          "op": "memory.search",
-          "inputs": { "query": "$message" }
-        },
-        {
-          "id": "reply",
-          "op": "generate",
-          "inputs": { "prompt": "$message", "context": "$recall.out" }
-        },
-        {
-          "id": "post",
-          "op": "channel.post",
-          "inputs": { "text": "$reply.out" }
-        }
-      ]
-    }
+    { "on": "channel.mention", "steps": [
+        { "id": "recall", "op": "memory.search", "inputs": { "query": "$message" } },
+        { "id": "reply",  "op": "generate", "inputs": { "prompt": "$message", "context": "$recall.out" } },
+        { "id": "post",   "op": "channel.post", "inputs": { "text": "$reply.out" } } ] }
   ],
   "schedules": [
     { "every": "24h", "op": "reflection" },
-    { "every": "7d", "op": "consolidate" }
-  ]
+    { "every": "7d", "op": "consolidate" } ]
 }
 ```
 
 Примеры демонстрируют три режима работы библиотеки: разовый план с бюджетом, коллективный процесс с голосованием и долгоживущая конфигурация с подписками и расписанием. Все конфигурации — данные, их можно версионировать, сравнивать и запускать повторно (контрольные точки Executor).
+
 
 ## Результат 7. Совместимость с существующей архитектурой SuperAgents OS
 
@@ -489,23 +436,23 @@ registry.register({
 
 **Фаза 3 — оптимизация, среда, транспорт (месяц 4–6).** Оптимизация промптов как фоновая задача: мутаторы SAMMO и бутстрап DSPy в службе П2, результаты — обновлённые тексты компонентов в реестре. Социальный слой: форум как `stateful`-компонент (контракты agentforum; запуск TalkTo self-host — опционально, П2/П4). Транспорт A2A для внешних агентов. Обучение собственного судьи (RAM) — только при накоплении данных. Метрика: доля ответов, собранных без ручных промптов, и соблюдение бюджета на задачу.
 
-| Компонент                      | Фаза | Ценность    | Стоимость | Риск    | Примечание               |
-| ------------------------------ | ---- | ----------- | --------- | ------- | ------------------------ |
-| Реестр + контракты + бюджет    | 0    | критическая | низкая    | низкий  | собственная разработка   |
-| generate_structured (TypeChat) | 0    | высокая     | низкая    | низкий  | готовая библиотека       |
-| self_consistency, best_of_n    | 0    | высокая     | низкая    | низкий  | порт тривиален           |
-| judge                          | 0    | высокая     | средняя   | средний | смещения судьи           |
-| task_specifier                 | 0    | средняя     | низкая    | низкий  | CAMEL                    |
-| Каталог UI (Zustand)           | 1    | критическая | средняя   | низкий  | прецедент ChainForge     |
-| Исполнитель с чекпоинтами      | 1    | высокая     | средняя   | средний | образец agent-framework  |
-| MemoryHandle + SDK памяти      | 1    | высокая     | низкая    | низкий  | mem0/Supermemory         |
-| critique_refine, verifier      | 2    | высокая     | низкая    | низкий  | inspect_ai, SelfCheckGPT |
-| debate + консенсус             | 2    | высокая     | средняя   | низкий  | контракты MALLM          |
-| beam_search, mcts              | 2    | средняя     | высокая   | средний | бюджет обязателен        |
-| persona_factory                | 2    | средняя     | низкая    | низкий  | STORM                    |
-| Оптимизация промптов (П2)      | 3    | высокая     | высокая   | средний | SAMMO/DSPy               |
-| Форум (stateful)               | 3    | средняя     | средняя   | средний | лицензия agentforum      |
-| A2A-транспорт                  | 3    | средняя     | средняя   | средний | зрелость спецификации    |
+| Компонент | Фаза | Ценность | Стоимость | Риск | Примечание |
+| --- | --- | --- | --- | --- | --- |
+| Реестр + контракты + бюджет | 0 | критическая | низкая | низкий | собственная разработка |
+| generate_structured (TypeChat) | 0 | высокая | низкая | низкий | готовая библиотека |
+| self_consistency, best_of_n | 0 | высокая | низкая | низкий | порт тривиален |
+| judge | 0 | высокая | средняя | средний | смещения судьи |
+| task_specifier | 0 | средняя | низкая | низкий | CAMEL |
+| Каталог UI (Zustand) | 1 | критическая | средняя | низкий | прецедент ChainForge |
+| Исполнитель с чекпоинтами | 1 | высокая | средняя | средний | образец agent-framework |
+| MemoryHandle + SDK памяти | 1 | высокая | низкая | низкий | mem0/Supermemory |
+| critique_refine, verifier | 2 | высокая | низкая | низкий | inspect_ai, SelfCheckGPT |
+| debate + консенсус | 2 | высокая | средняя | низкий | контракты MALLM |
+| beam_search, mcts | 2 | средняя | высокая | средний | бюджет обязателен |
+| persona_factory | 2 | средняя | низкая | низкий | STORM |
+| Оптимизация промптов (П2) | 3 | высокая | высокая | средний | SAMMO/DSPy |
+| Форум (stateful) | 3 | средняя | средняя | средний | лицензия agentforum |
+| A2A-транспорт | 3 | средняя | средняя | средний | зрелость спецификации |
 
 Риски дорожной карты и ответы на них: смещение судьи (чередовать судей и проверять согласованностью; SelfCheckGPT-приём), стоимость поиска (бюджет и режим деградации «один вызов вместо перебора»), дрейф API внешних служб (изоляция за адаптерами П2–П4), лицензии (три проекта — только как паттерны).
 
@@ -522,9 +469,11 @@ registry.register({
 
 Что разрабатывать самим не нужно: оптимизаторы промптов (DSPy, SAMMO — через П2), графовое хранилище (Graphiti, HippoRAG), структурный вывод (TypeChat), инструменты памяти (Supermemory, mem0), протоколы межагентной связи (A2A), обученных судей (Prometheus, PairRM) и социальные среды (TalkTo, Moltbook). Собственная разработка должна оставаться в слое ядра и интерфейса — там, где ценность создаётся соединением готовых операций, а не их переизобретением.
 
+
 # Часть II. Обзор проектов по восьми направлениям
 
 Часть II содержит досье по всем направлениям, заданным в техническом задании. Формат каждого досье одинаков: таблица метаданных (репозиторий, лицензия, активность на 14.12.2026, стек, реализованные техники, уровень доверия), затем архитектура, форма инкапсуляции техники, точные сигнатуры API с номерами строк из снимков исходников, композиция и автономность, интеграция и ограничения. Направления идут в порядке технического задания; в конце каждого — выводы для библиотеки компонентов. Снимки и методология проверки описаны в приложении A.
+
 
 # Направление 1. Промптинг как программирование
 
@@ -532,14 +481,14 @@ registry.register({
 
 ## DSPy (stanfordnlp/dspy)
 
-| Атрибут                  | Значение                                                                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/stanfordnlp/dspy                                                                                                                |
-| Лицензия                 | MIT                                                                                                                                                |
-| Активность на 14.12.2026 | 39 512 звёзд, 3 617 форков, последний коммит 13.12.2026, не архивирован                                                                            |
-| Версия и стек            | Python >= 3.10, < 3.16, около 760 файлов; статья arXiv:2310.03714 (страница открыта)                                                               |
-| Реализованные техники    | типизированные сигнатуры, chain-of-thought и few-shot как модули, bootstrapping примеров, оптимизация инструкций (MIPRO), случайный поиск и Optuna |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/stanfordnlp/dspy |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 39 512 звёзд, 3 617 форков, последний коммит 13.12.2026, не архивирован |
+| Версия и стек | Python >= 3.10, < 3.16, около 760 файлов; статья arXiv:2310.03714 (страница открыта) |
+| Реализованные техники | типизированные сигнатуры, chain-of-thought и few-shot как модули, bootstrapping примеров, оптимизация инструкций (MIPRO), случайный поиск и Optuna |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** DSPy переносит в промптинг устройство PyTorch: есть абстрактный `Module` с методом `forward`, программы собираются из модулей, а «компилятор» (teleprompter) оптимизирует собранную программу под метрику. Ключевой слой — `Signature`: типизированное описание входов и выходов операции (например, «вопрос -> ответ»), которое отделяет контракт операции от конкретного формата подсказки. Слой `Adapter` переводит сигнатуры в текст конкретной модели, поэтому смена модели не меняет программу.
 
@@ -570,14 +519,14 @@ class MIPROv2(Teleprompter)                      # dspy/teleprompt/mipro_optimiz
 
 ## TextGrad (zou-group/textgrad)
 
-| Атрибут                  | Значение                                                                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/zou-group/textgrad                                                                                                              |
-| Лицензия                 | MIT                                                                                                                                                |
-| Активность на 14.12.2026 | 3 812 звёзд, 297 форков, последний коммит 25.07.2025, не архивирован                                                                               |
-| Версия и стек            | Python, 110 файлов; статья arXiv:2406.07496 (страница открыта)                                                                                     |
-| Реализованные техники    | «текстовые градиенты»: критика как обратное распространение, целевые функции текстом, агрегирование градиентов, автоматическая оптимизация решений |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/zou-group/textgrad |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 3 812 звёзд, 297 форков, последний коммит 25.07.2025, не архивирован |
+| Версия и стек | Python, 110 файлов; статья arXiv:2406.07496 (страница открыта) |
+| Реализованные техники | «текстовые градиенты»: критика как обратное распространение, целевые функции текстом, агрегирование градиентов, автоматическая оптимизация решений |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** TextGrad строит вычислительный граф, в котором узлы — объекты `Variable` с ролью и описанием, а рёбра — операции `Function` из `autograd`. Функция потерь здесь тоже текстовая: `TextLoss` описывает цель фразой, а «обратный проход» спрашивает у модели, как исправить каждый узел, чтобы цель была достигнута. Слой `engine` даёт одинаковый интерфейс ко всем моделям (OpenAI, Anthropic, Gemini, Groq, Together, vLLM, локальная через guidance).
 
@@ -606,14 +555,14 @@ class GuidanceEngine(EngineLM, CachedEngine)   # textgrad/engine/guidance.py:11
 
 ## guidance (guidance-ai/guidance)
 
-| Атрибут                  | Значение                                                                                                                                             |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/guidance-ai/guidance                                                                                                              |
-| Лицензия                 | MIT                                                                                                                                                  |
-| Активность на 14.12.2026 | 21 836 звёзд, 1 218 форков, последний коммит 21.05.2026, не архивирован                                                                              |
-| Версия и стек            | Python >= 3.10 (78 файлов) и TypeScript; интерпретатор подсказок поверх многих движков                                                               |
-| Реализованные техники    | подсказка как программа с генерацией внутри (gen), выбор из вариантов (select), роли, регулярные выражения и JSON-грамматики, потоковая интерполяция |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                  |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/guidance-ai/guidance |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 21 836 звёзд, 1 218 форков, последний коммит 21.05.2026, не архивирован |
+| Версия и стек | Python >= 3.10 (78 файлов) и TypeScript; интерпретатор подсказок поверх многих движков |
+| Реализованные техники | подсказка как программа с генерацией внутри (gen), выбор из вариантов (select), роли, регулярные выражения и JSON-грамматики, потоковая интерполяция |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** guidance исполняет подсказку как программу: шаблон на Python интерпретируется в абстрактное синтаксическое дерево (AST), в котором обычный текст — литералы, а вызовы `gen()` и `select()` — узлы генерации и выбора. Движок исполнения связывает это дерево с конкретной моделью, соблюдая ограничения (стоп-последовательности, грамматики, роли) на уровне токенов. Каталог `models` содержит адаптеры движков, `library` — готовые блоки, `registry` — реестр.
 
@@ -651,14 +600,14 @@ def assistant() -> AbstractContextManager       # guidance/library/_role.py:48
 
 ## PromptWizard (microsoft/PromptWizard)
 
-| Атрибут                  | Значение                                                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/microsoft/PromptWizard                                                                                    |
-| Лицензия                 | MIT                                                                                                                          |
-| Активность на 14.12.2026 | 4 037 звёзд, 361 форк, последний коммит 04.08.2025, не архивирован                                                           |
-| Версия и стек            | Python, 104 файла; весь цикл задаётся конфигурацией                                                                          |
-| Реализованные техники    | итеративная критика и переработка инструкции, семантические мутации подсказки, эволюция пула промптов, совмещение с few-shot |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                          |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/microsoft/PromptWizard |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 4 037 звёзд, 361 форк, последний коммит 04.08.2025, не архивирован |
+| Версия и стек | Python, 104 файла; весь цикл задаётся конфигурацией |
+| Реализованные техники | итеративная критика и переработка инструкции, семантические мутации подсказки, эволюция пула промптов, совмещение с few-shot |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** PromptWizard устроен как конвейер с тремя слоями: `glue/common` описывает модели и лимиты, `glue/promptopt` — параметры оптимизации и пул подсказок, а `glue/promptopt/techniques` — сами техники. Пул подсказок `PromptPool` хранит кандидатов, оптимизатор в цикле просит модель раскритиковать текущую инструкцию, сгенерировать мутации и отобрать лучшие по валидации. Такой цикл (critique and refine) соответствует приёму ProTeGi и доведён здесь до воспроизводимой библиотеки.
 
@@ -686,14 +635,14 @@ class CritiqueNRefine(PromptOptimizer, ...)     # .../techniques/critique_n_refi
 
 ## SAMMO (microsoft/sammo)
 
-| Атрибут                  | Значение                                                                                                                                                             |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/microsoft/sammo                                                                                                                                   |
-| Лицензия                 | MIT                                                                                                                                                                  |
-| Активность на 14.12.2026 | 788 звёзд, 56 форков, последний коммит 18.11.2026, не архивирован                                                                                                    |
-| Версия и стек            | Python, 84 файла; оптимизация «программ подсказок»                                                                                                                   |
-| Реализованные техники    | структура-зависимые мутации промпта (переписать, сжать, поменять формат, удалить примеры), поиск по пучкам над пространством промптов, исполнение программ подсказок |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                  |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/microsoft/sammo |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 788 звёзд, 56 форков, последний коммит 18.11.2026, не архивирован |
+| Версия и стек | Python, 84 файла; оптимизация «программ подсказок» |
+| Реализованные техники | структура-зависимые мутации промпта (переписать, сжать, поменять формат, удалить примеры), поиск по пучкам над пространством промптов, исполнение программ подсказок |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** SAMMO рассматривает подсказку не как строку, а как документ-программу: `MetaPrompt` — компонент документа, из которого операторы-мутаторы собирают варианты. Исполняемая часть (`components.py`) содержит операции генерации и комбинирования текста, а планировщик `Scheduler` выполняет пучки кандидатов и отбирает лучшие по метрике. Такой подход позволяет мутировать структуру: удалить раздел, заменить формат списка, выбросить часть примеров.
 
@@ -732,14 +681,14 @@ class Scheduler                                # sammo/scheduler.py:26
 
 ## promptimizer (hinthornw/promptimizer)
 
-| Атрибут                  | Значение                                                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/hinthornw/promptimizer                                                                                                                                |
-| Лицензия                 | MIT                                                                                                                                                                      |
-| Активность на 14.12.2026 | 897 звёзд, 61 форк, последний коммит 17.04.2025, не архивирован                                                                                                          |
-| Версия и стек            | Python >= 3.11, 100 файлов; экспериментальный оптимизатор OpenAI                                                                                                         |
-| Реализованные техники    | мини-пакетная оптимизация, MIPRO-подобный поиск, эволюционный алгоритм PhaseEvo с операторами мутации (ламарковская, «градиентный спуск», семантическая, EDA, кроссовер) |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                      |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/hinthornw/promptimizer |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 897 звёзд, 61 форк, последний коммит 17.04.2025, не архивирован |
+| Версия и стек | Python >= 3.11, 100 файлов; экспериментальный оптимизатор OpenAI |
+| Реализованные техники | мини-пакетная оптимизация, MIPRO-подобный поиск, эволюционный алгоритм PhaseEvo с операторами мутации (ламарковская, «градиентный спуск», семантическая, EDA, кроссовер) |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** promptimizer — компактный оптимизатор подсказок: точка входа `train`, описание задачи `Task`, конфигурация `Config` и подключаемые алгоритмы. Алгоритмы наследуют `BaseAlgorithm(Generic[C], ABC)`; выбор реализован между `MinibatchAlgorithm`, `MIPROAlgorithm` и эволюционным `PhaseEvoAlgorithm`. Каталог `experiments` содержит готовые задачи (классификация писем и диагнозов, извлечение кода и юридических данных, использование инструментов в электронной коммерции и финансах) — редкий случай, когда примеры задач идут вместе с оптимизатором.
 
@@ -770,14 +719,14 @@ class BaseMutator(ABC)                          # src/promptim/optimizers/base.p
 
 ## TypeChat (microsoft/TypeChat)
 
-| Атрибут                  | Значение                                                                                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/microsoft/TypeChat                                                                                                                    |
-| Лицензия                 | MIT                                                                                                                                                      |
-| Активность на 14.12.2026 | 8 691 звезда, 430 форков, последний коммит 10.12.2026, не архивирован                                                                                    |
-| Версия и стек            | TypeScript (основной), а также Python и .NET; 390 файлов                                                                                                 |
-| Реализованные техники    | диалог с типизированной схемой (JSON), восстановление ответа при несоответствии схеме, программы-планы на основе типов (Plan), выбор модели по окружению |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                      |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/microsoft/TypeChat |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 8 691 звезда, 430 форков, последний коммит 10.12.2026, не архивирован |
+| Версия и стек | TypeScript (основной), а также Python и .NET; 390 файлов |
+| Реализованные техники | диалог с типизированной схемой (JSON), восстановление ответа при несоответствии схеме, программы-планы на основе типов (Plan), выбор модели по окружению |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** TypeChat решает задачу «естественный язык в структуру»: схема типов описывает допустимый ответ, транслятор собирает подсказку со схемой, модель отвечает, ответ проверяется и при ошибке исправляющим запросом. Интерфейс `TypeChatJsonTranslator` скрывает цикл «запрос - проверка - починка», фабрика `createJsonTranslator` собирает его из модели и валидатора. Второй режим — `createProgramTranslator`: вместо JSON-ответа модель пишет программу-план на маленьком DSL с вызовами функций, а TypeScript-типы задают каталог функций.
 
@@ -800,7 +749,6 @@ export function success<T>(data: T): Success<T>      // typescript/src/result.ts
 export function error(message: string, ...): Error   // typescript/src/result.ts:78
 export function getData<T>(result: Result<T>)        // typescript/src/result.ts:155
 ```
-
 ```python
 class TypeChatJsonTranslator(Generic[T])            # python/src/typechat/_internal/translator.py:13
 class TypeChatValidator(Generic[T])                 # python/src/typechat/_internal/validator.py:12
@@ -812,14 +760,14 @@ class TypeChatValidator(Generic[T])                 # python/src/typechat/_inter
 
 ## ChainForge (ianarawjo/ChainForge)
 
-| Атрибут                  | Значение                                                                                                                                                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/ianarawjo/ChainForge                                                                                                                    |
-| Лицензия                 | MIT                                                                                                                                                        |
-| Активность на 14.12.2026 | 3 050 звёзд, 264 форка, последний коммит 29.10.2026, не архивирован                                                                                        |
-| Версия и стек            | TypeScript и React (220 файлов), Python-бэкенд (29 файлов); редактор на ReactFlow                                                                          |
-| Реализованные техники    | визуальный граф подсказок: узлы промптов, объединение и разбиение данных, метрики-оценщики, инспектор ответов, сравнение по моделям и настройкам, RAG-узлы |
-| Уровень доверия          | H: структура и узлы прочитаны в исходниках                                                                                                                 |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/ianarawjo/ChainForge |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 3 050 звёзд, 264 форка, последний коммит 29.10.2026, не архивирован |
+| Версия и стек | TypeScript и React (220 файлов), Python-бэкенд (29 файлов); редактор на ReactFlow |
+| Реализованные техники | визуальный граф подсказок: узлы промптов, объединение и разбиение данных, метрики-оценщики, инспектор ответов, сравнение по моделям и настройкам, RAG-узлы |
+| Уровень доверия | H: структура и узлы прочитаны в исходниках |
 
 **Архитектура.** README определяет ChainForge как среду потока данных для испытания подсказок: пользователь собирает граф из узлов, каждый узел — компонент React. Новый сервер `chainforge/react-server` держит состояние в Zustand (`store.tsx` начинается с импорта `create` из `zustand`), узлы регистрируются в реестре исполнителя (`nodeRunnerRegistry.ts`), а выполнение графа идёт сверху вниз (`runDownstream.ts`). Это самый близкий к теме отчёта прецедент: редактор когнитивных операций уже написан на React + TypeScript со стором, аналогичным Zustand.
 
@@ -844,14 +792,14 @@ runDownstream.ts        // запуск узлов по направлению �
 
 ## promptfoo (promptfoo/promptfoo)
 
-| Атрибут                  | Значение                                                                                                                                                                |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/promptfoo/promptfoo                                                                                                                                  |
-| Лицензия                 | MIT                                                                                                                                                                     |
-| Активность на 14.12.2026 | 28 350 звёзд, 3 021 форк, последний коммит 14.12.2026, не архивирован                                                                                                   |
-| Версия и стек            | TypeScript, 1 679 файлов; CLI, веб-интерфейс и SDK                                                                                                                      |
-| Реализованные техники    | подсказки и провайдеры как данные, матрицы сравнения, декларативные проверки-ассерты (Zod-схемы), генерация красной команды (плагины и стратегии), оптимизатор промптов |
-| Уровень доверия          | H: структура и типы прочитаны в исходниках                                                                                                                              |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/promptfoo/promptfoo |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 28 350 звёзд, 3 021 форк, последний коммит 14.12.2026, не архивирован |
+| Версия и стек | TypeScript, 1 679 файлов; CLI, веб-интерфейс и SDK |
+| Реализованные техники | подсказки и провайдеры как данные, матрицы сравнения, декларативные проверки-ассерты (Zod-схемы), генерация красной команды (плагины и стратегии), оптимизатор промптов |
+| Уровень доверия | H: структура и типы прочитаны в исходниках |
 
 **Архитектура.** promptfoo описывает эксперимент конфигурацией: список подсказок, список провайдеров и набор проверок задаются в YAML/JSON, а движок вычисляет их декартово произведение. Каталог `src` разделён по ролям: `prompts`, `providers` (133 файла адаптеров моделей), `assertions` (61 файл проверок), `evaluator`, `matchers`, `optimizer`, `scheduler`, `database`, `redteam` (плагины, стратегии, оценка, извлечение данных). Проверки типизированы схемой: утверждения выводятся из Zod-описания, поэтому расширение набора проверок не меняет ядро.
 
@@ -884,20 +832,21 @@ src/scheduler/       // очередь прогонов (14 файлов)
 4. ChainForge подтверждает осуществимость целевой формы: редактор операций на React + TypeScript со стором Zustand уже существует, но ограничен подсказками и не покрывает рассуждение, дебаты, память и социальные операции — то есть ниша «библиотеки когнитивных компонентов» свободна.
 5. Все проекты направления требуют модели и размеченных примеров для оптимизации; затраты на оптимизацию измеряются десятками-сотнями вызовов, поэтому в существующей ОС циклы настройки должны запускаться как фоновая задача, а не в интерактивном цикле.
 
+
 # Направление 2. Компоненты рассуждения
 
 Направление охватывает техники, которые повышают качество ответа за счёт структуры рассуждения: дерево вариантов с оценками, граф операций, поиск в пространстве состояний и подсказки с самопроверкой. Проекты направления демонстрируют полный спектр зрелости: llm-reasoners доводит идею до образцовой библиотеки с тремя абстракциями (модель мира, конфигурация поиска, алгоритм), GoT оформляет рассуждение как граф заменяемых операторов, ToT оставляет приём в функциях скрипта, а ThinkGPT приклеивает техники к классу модели через примеси. Для библиотеки когнитивных компонентов здесь главный источник — контракт «состояние × действие × оценка», общий для всех четырёх проектов.
 
 ## Tree of Thoughts (princeton-nlp/tree-of-thought-llm)
 
-| Атрибут                  | Значение                                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/princeton-nlp/tree-of-thought-llm                                                                                  |
-| Лицензия                 | MIT                                                                                                                                   |
-| Активность на 14.12.2026 | 6 095 звёзд, 623 форка, последний коммит 16.01.2025, не архивирован                                                                   |
-| Версия и стек            | Python, 46 файлов; статьи arXiv:2201.11903, arXiv:2203.11171, arXiv:2305.10601 (страницы открыты)                                     |
-| Реализованные техники    | поиск по дереву мыслей (порождение вариантов, оценка состояния, голосование, отбор), базовая генерация как контроль, chain-of-thought |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                   |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/princeton-nlp/tree-of-thought-llm |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 6 095 звёзд, 623 форка, последний коммит 16.01.2025, не архивирован |
+| Версия и стек | Python, 46 файлов; статьи arXiv:2201.11903, arXiv:2203.11171, arXiv:2305.10601 (страницы открыты) |
+| Реализованные техники | поиск по дереву мыслей (порождение вариантов, оценка состояния, голосование, отбор), базовая генерация как контроль, chain-of-thought |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Код разделён на четыре каталога: `tasks` (задачи), `methods` (методы решения), `prompts` (шаблоны подсказок) и `models` (обёртки вызовов). Задача — класс с общим предком `Task`, метод — набор функций над задачей, шаблоны хранятся отдельно и передаются в задачу. Такое разделение повторяет структуру научной статьи, но уже в коде: смена задачи не меняет метод, смена метода не меняет задачу.
 
@@ -930,14 +879,14 @@ def completions_with_backoff(**kwargs)        # src/tot/models.py:19
 
 ## Graph of Thoughts (spcl/graph-of-thoughts)
 
-| Атрибут                  | Значение                                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/spcl/graph-of-thoughts                                                                      |
-| Лицензия                 | BSD-2-Clause                                                                                                   |
-| Активность на 14.12.2026 | 2 855 звёзд, 223 форка, последний коммит 24.03.2026, не архивирован                                            |
-| Версия и стек            | Python >= 3.8, 63 файла; статья arXiv:2308.09687 (страница открыта)                                            |
-| Реализованные техники    | рассуждение как граф операторов: генерация, оценка, улучшение, агрегирование, отбор лучших, проверка, селекция |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                            |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/spcl/graph-of-thoughts |
+| Лицензия | BSD-2-Clause |
+| Активность на 14.12.2026 | 2 855 звёзд, 223 форка, последний коммит 24.03.2026, не архивирован |
+| Версия и стек | Python >= 3.8, 63 файла; статья arXiv:2308.09687 (страница открыта) |
+| Реализованные техники | рассуждение как граф операторов: генерация, оценка, улучшение, агрегирование, отбор лучших, проверка, селекция |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** GoT описывает рассуждение не последовательностью, а направленным графом операций: узлы графа — вызовы модели, рёбра — передача результатов. Пакет разделён на `operations` (операции и граф операций), `language_models` (абстракция модели с реализациями ChatGPT и Llama), `prompter` (построение подсказки по операции) и `parser` (разбор ответа модели). Такой разрез отделяет структуру рассуждения от текстовой обвязки и от модели — три независимых слоя.
 
@@ -971,14 +920,14 @@ class Parser(ABC)                              # graph_of_thoughts/parser/parser
 
 ## llm-reasoners (maitrix-org/llm-reasoners)
 
-| Атрибут                  | Значение                                                                                                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/maitrix-org/llm-reasoners                                                                                                                     |
-| Лицензия                 | Apache-2.0                                                                                                                                                       |
-| Активность на 14.12.2026 | 2 347 звёзд, 206 форков, последний коммит 10.06.2025, не архивирован                                                                                             |
-| Версия и стек            | Python, 444 файла; статьи arXiv:2305.14992 и arXiv:2310.04406 (страницы открыты)                                                                                 |
-| Реализованные техники    | MCTS с агрегированием, лучевой поиск, поиск в глубину, жадный поиск, случайный поиск, модель мира и конфигурация поиска как отдельные контракты, агентные модули |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                              |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/maitrix-org/llm-reasoners |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 2 347 звёзд, 206 форков, последний коммит 10.06.2025, не архивирован |
+| Версия и стек | Python, 444 файла; статьи arXiv:2305.14992 и arXiv:2310.04406 (страницы открыты) |
+| Реализованные техники | MCTS с агрегированием, лучевой поиск, поиск в глубину, жадный поиск, случайный поиск, модель мира и конфигурация поиска как отдельные контракты, агентные модули |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** llm-reasoners — самый дисциплинированный проект направления: вся библиотека стоит на трёх абстракциях `reasoners/base.py`. `WorldModel` отвечает за переходы состояний (что произойдёт после действия), `SearchConfig` — за порождение и оценку действий, `SearchAlgorithm` — за сам поиск. Над ними стоит `Reasoner`, связывающий модель, конфигурацию и алгоритм. Каталог `algorithm` содержит готовые алгоритмы, `agent/modules` — обёртки для агентных сценариев, `benchmark` — задачи, `lm` — модели.
 
@@ -1020,14 +969,14 @@ class SearchConfigWrapper(ReasonersSearchConfig)   # reasoners/agent/modules/pla
 
 ## ThinkGPT (jina-ai/thinkgpt)
 
-| Атрибут                  | Значение                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/jina-ai/thinkgpt                                                                                                     |
-| Лицензия                 | Apache-2.0                                                                                                                              |
-| Активность на 14.12.2026 | 1 579 звёзд, 127 форков, последний коммит 16.05.2023, не архивирован                                                                    |
-| Версия и стек            | Python, 23 файла; надстройка над langchain                                                                                              |
-| Реализованные техники    | абстрагирование (сжатие опыта), вывод правила по примерам, уточнение (refine), условная проверка, выбор из вариантов, обобщение, память |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                     |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/jina-ai/thinkgpt |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 579 звёзд, 127 форков, последний коммит 16.05.2023, не архивирован |
+| Версия и стек | Python, 23 файла; надстройка над langchain |
+| Реализованные техники | абстрагирование (сжатие опыта), вывод правила по примерам, уточнение (refine), условная проверка, выбор из вариантов, обобщение, память |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** ThinkGPT применяет приёмы промпт-инженерии из статей 2022–2023 годов (self-ask, refine, selection) как надстройку над клиентом модели. Все техники реализованы одним способом — классами-цепочками langchain, а клиент модели собирается из примесей: один класс наследует сразу несколько миксинов, каждый отвечает за свою технику. Плюс каталог `examples` с девятью сценариями.
 
@@ -1061,20 +1010,21 @@ class PythonREPL(BaseModel)                   # thinkgpt/helper.py:16
 4. Инфраструктурный вывод: поисковые техники умножают число вызовов модели на ширину и глубину перебора, поэтому компоненты направления обязаны иметь бюджет вызовов и прерывание — параметр, которого нет ни в одном из проектов, и его придётся добавить в собственной библиотеке.
 5. Лучшие кандидаты на перенос в TypeScript: интерфейсы llm-reasoners (прямая типизация), иерархия операторов GoT, шаги ToT как методы одного компонента «дерево вариантов».
 
+
 # Направление 3. Компоненты поиска
 
 Направление исследует техники, которые повышают качество ответа не одной подсказкой, а перебором: дерево поиска Монте-Карло с самоотражением, лучший из N, самосогласованность, повторное чтение и комбинации таких стратегий. Проектов с готовой библиотечной инкапсуляцией здесь мало, но два из них особенно важны: LATS показывает, как поиск Монте-Карло соединяется с агентными действиями, а optillm превращает те же техники в подключаемые модули прокси-сервера с композицией через конфигурацию — ближайший аналог «кognitive-компонента», который можно выбрать из интерфейса и составить из нескольких частей. Поисковые техники по стоимости доминируют над остальными направлениями, поэтому вопрос бюджета вызовов здесь главный.
 
 ## LATS (lapisrocks/LanguageAgentTreeSearch)
 
-| Атрибут                  | Значение                                                                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/lapisrocks/LanguageAgentTreeSearch                                                                                                                          |
-| Лицензия                 | MIT                                                                                                                                                                            |
-| Активность на 14.12.2026 | 870 звёзд, 94 форка, последний коммит 30.07.2024, не архивирован                                                                                                               |
-| Версия и стек            | Python, 109 файлов; статья arXiv:2310.04406 (страница открыта)                                                                                                                 |
-| Реализованные техники    | поиск Монте-Карло над траекториями агента (MCTS), самоотражение после неудачи, самосогласованность по нескольким траекториям, вызов внешних исполнителей для программных задач |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                            |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/lapisrocks/LanguageAgentTreeSearch |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 870 звёзд, 94 форка, последний коммит 30.07.2024, не архивирован |
+| Версия и стек | Python, 109 файлов; статья arXiv:2310.04406 (страница открыта) |
+| Реализованные техники | поиск Монте-Карло над траекториями агента (MCTS), самоотражение после неудачи, самосогласованность по нескольким траекториям, вызов внешних исполнителей для программных задач |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** LATS объединяет поиск по дереву и агентные действия: узел дерева — состояние среды (веб-магазин, база вопросов, среда программирования), действия выбирает модель, а оценка узла — тоже модель. Код разложен по средам: `webshop`, `hotpot`, `programming`, `math`; в каждой — свой узел `Node` и своя связка с средой. Для программных задач введён отдельный контракт исполнителя: `Executor(ABC)` — среда запуска кода с проверкой результата, что позволяет оценке узла быть не только текстовой, но и фактической.
 
@@ -1098,14 +1048,14 @@ def run_mcts(                                  # programming/mcts.py:86
 
 ## optillm (algorithmicsuperintelligence/optillm)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/algorithmicsuperintelligence/optillm                                                                                                                                                                                                                                    |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                                                                                                                 |
-| Активность на 14.12.2026 | 4 352 звезды, 399 форков, последний коммит 05.12.2026, не архивирован                                                                                                                                                                                                                      |
-| Версия и стек            | Python >= 3.10, 251 файл; сервер, совместимый с OpenAI API                                                                                                                                                                                                                                 |
-| Реализованные техники    | MCTS (chat_with_mcts), лучший из N, самосогласованность, повторное чтение (Re2), автодумание (autothink), глубокое исследование, генерация-выбор (genselect), планирование и обучение (spl), голосование большинством, смесь агентов, кэш-сжатие, маршрутизация, вызов кода, поиск по сети |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                                                                                        |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/algorithmicsuperintelligence/optillm |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 4 352 звезды, 399 форков, последний коммит 05.12.2026, не архивирован |
+| Версия и стек | Python >= 3.10, 251 файл; сервер, совместимый с OpenAI API |
+| Реализованные техники | MCTS (chat_with_mcts), лучший из N, самосогласованность, повторное чтение (Re2), автодумание (autothink), глубокое исследование, генерация-выбор (genselect), планирование и обучение (spl), голосование большинством, смесь агентов, кэш-сжатие, маршрутизация, вызов кода, поиск по сети |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** optillm — прокси-сервер, который принимает запросы в формате OpenAI, применяет к ним техники повышения качества и перенаправляет в реальную модель. Ядро (`server.py`) разбирает строку «подхода», выбирает встроенную технику или плагин и исполняет её; плагины лежат в `optillm/plugins` и подключаются по соглашению. Тот же сервер умеет исполнять сразу несколько подходов: комбинированная запись задаёт параллельные и последовательные цепочки техник. Каталоги `autothink`, `cepo`, `deepconf` и `mars` содержат более крупные стратегии, построенные из тех же вызовов.
 
@@ -1155,20 +1105,21 @@ def run(system_prompt: str, initial_query: str, client,
 3. Поисковые техники требуют бюджета вызовов как первоклассного параметра: ни один проект, кроме optillm, не возвращает число использованных вызовов, хотя все умножают стоимость. В собственной библиотеке бюджет и прерывание должны войти в контракт компонента.
 4. Комбинация «лучший из N + самосогласованность + повторное чтение» покрывает большинство дешёвых улучшений вывода; MCTS остаётся техникой для сложных многошаговых задач, где цена оправдана.
 
+
 # Направление 4. Ролевые компоненты
 
 Направление охватывает проекты, которые превращают «эксперта» или «роль» в программную сущность: персона как генератор перспективы, роль как класс с поведением, узел-агент в графе рабочего процесса, участник командной игры. Здесь больше всего кода и меньше всего дисциплины: почти каждый фреймворк многоагентных систем решает эту задачу по-своему. Устойчивые формы, впрочем, видны: роль как класс (MetaGPT), роль как конфигурация узла (ChatDev 2.0), роль как персона-подсказка с фабрикой (STORM), роль как примесь компонент агента (Concordia), роль как словарь с функциями (Swarm). Отдельно стоит CAMEL, где ролевая игра вынесена в отдельный класс общества `RolePlaying`.
 
 ## MetaGPT (FoundationAgents/MetaGPT)
 
-| Атрибут                  | Значение                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/FoundationAgents/MetaGPT                                                                  |
-| Лицензия                 | MIT                                                                                                          |
-| Активность на 14.12.2026 | 71 646 звёзд, 9 143 форка, последний коммит 21.01.2026, не архивирован                                       |
-| Версия и стек            | Python, 1 255 файлов; статья arXiv:2308.00352 (страница открыта)                                             |
-| Реализованные техники    | роли с ответственностью и действиями, публикация сообщений в среду, память наблюдений, SOP как цепочка ролей |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                          |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/FoundationAgents/MetaGPT |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 71 646 звёзд, 9 143 форка, последний коммит 21.01.2026, не архивирован |
+| Версия и стек | Python, 1 255 файлов; статья arXiv:2308.00352 (страница открыта) |
+| Реализованные техники | роли с ответственностью и действиями, публикация сообщений в среду, память наблюдений, SOP как цепочка ролей |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** MetaGPT моделирует программную компанию: каждая роль (`Role`) имеет профиль, набор действий (`Action`), память (`Memory`) и подписку на сообщения среды (`Environment`). Среда принимает сообщения от ролей и публикует их остальным (`publish_message`), роли реагируют и выполняют свои действия. Роль — сериализуемая модель: `SerializationMixin` позволяет сохранять и восстанавливать агента, а `ContextMixin` даёт общий контекст исполнения.
 
@@ -1192,14 +1143,14 @@ class Environment(ExtEnv)                       # metagpt/environment/base_env.p
 
 ## AgentVerse (OpenBMB/AgentVerse)
 
-| Атрибут                  | Значение                                                                                                                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/OpenBMB/AgentVerse                                                                                                                                                              |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                         |
-| Активность на 14.12.2026 | 5 176 звёзд, 522 форка, последний коммит 09.09.2024, не архивирован                                                                                                                                |
-| Версия и стек            | Python (141 файл) и веб-интерфейс на JavaScript/TypeScript; статья arXiv:2308.10848 (страница открыта)                                                                                             |
-| Реализованные техники    | роли задачного решения (распределитель ролей, решатель, критик, исполнитель, оценщик, менеджер), роли симуляции (разговорная, рефлексирующая, с инструментами), правила среды, манипуляция памятью |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/OpenBMB/AgentVerse |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 5 176 звёзд, 522 форка, последний коммит 09.09.2024, не архивирован |
+| Версия и стек | Python (141 файл) и веб-интерфейс на JavaScript/TypeScript; статья arXiv:2308.10848 (страница открыта) |
+| Реализованные техники | роли задачного решения (распределитель ролей, решатель, критик, исполнитель, оценщик, менеджер), роли симуляции (разговорная, рефлексирующая, с инструментами), правила среды, манипуляция памятью |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** AgentVerse делит миры на два семейства. В задачном решении конвейер ролей фиксирован: `RoleAssignerAgent` назначает роли, `SolverAgent` решает, `CriticAgent` проверяет, `ExecutorAgent` исполняет, `EvaluatorAgent` оценивает, `ManagerAgent` управляет ходом. В симуляции участники свободнее: `ConversationAgent`, `ReflectionAgent`, `ToolAgent`, а также специализированные `PrisonerDilemaAgent` с наследниками `PoliceAgent` и `PrisonerAgent`. Среда (`BaseEnvironment`) хранит видимость и правила (`BaseRule`), а каталог `memory_manipulator` отделяет изменения памяти от логики агентов.
 
@@ -1233,14 +1184,14 @@ class PokemonEnvironment(BaseEnvironment)       # .../environments/simulation_en
 
 ## ChatDev (OpenBMB/ChatDev)
 
-| Атрибут                  | Значение                                                                                                               |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/OpenBMB/ChatDev                                                                                     |
-| Лицензия                 | Apache-2.0                                                                                                             |
-| Активность на 14.12.2026 | 34 962 звезды, 4 368 форков, последний коммит 30.10.2026, не архивирован                                               |
-| Версия и стек            | Python >= 3.12, < 3.13, 620 файлов; вторая версия построена на графах узлов                                            |
-| Реализованные техники    | роли как узлы графа с конфигурациями, динамические рёбра с условиями, реестр типов узлов, сценарии как YAML-экземпляры |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                    |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/OpenBMB/ChatDev |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 34 962 звезды, 4 368 форков, последний коммит 30.10.2026, не архивирован |
+| Версия и стек | Python >= 3.12, < 3.13, 620 файлов; вторая версия построена на графах узлов |
+| Реализованные техники | роли как узлы графа с конфигурациями, динамические рёбра с условиями, реестр типов узлов, сценарии как YAML-экземпляры |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** ChatDev 2.0 переработан: вместо цепочек чата — граф узлов. Каталог `entity/configs` описывает сущности декларативно (конфигурации узлов, рёбер, условий), `runtime` исполняет граф (узлы, исполнители, обработчики рёбер), `workflow` описывает процессы, `schema_registry` регистрирует типы, а `yaml_instance` содержит 43 готовых экземпляра сценариев. Роль и агент здесь — конфигурация узла, а не класс: собирается из схем и исполняется общим рантаймом.
 
@@ -1269,14 +1220,14 @@ class FunctionEdgeConditionConfig(EdgeConditionTypeConfig)   # .../edge_conditio
 
 ## CAMEL (camel-ai/camel)
 
-| Атрибут                  | Значение                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/camel-ai/camel                                                                                              |
-| Лицензия                 | Apache-2.0                                                                                                                     |
-| Активность на 14.12.2026 | 18 112 звёзд, 2 178 форков, последний коммит 10.12.2026, не архивирован                                                        |
-| Версия и стек            | Python >= 3.10, < 3.15, 2 243 файла, 60 каталогов адаптеров моделей; статья arXiv:2303.17760 (страница открыта)                |
-| Реализованные техники    | ролевое общество «ассистент-пользователь» (inception prompting), уточнение задачи, агент с инструментами, памяти, персоны, RAG |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                            |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/camel-ai/camel |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 18 112 звёзд, 2 178 форков, последний коммит 10.12.2026, не архивирован |
+| Версия и стек | Python >= 3.10, < 3.15, 2 243 файла, 60 каталогов адаптеров моделей; статья arXiv:2303.17760 (страница открыта) |
+| Реализованные техники | ролевое общество «ассистент-пользователь» (inception prompting), уточнение задачи, агент с инструментами, памяти, персоны, RAG |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** CAMEL — большая библиотека агентов с сотнями модулей: `agents` (14 подкаталогов), `models` (60), `memories` (7), `personas` (3), `prompts` (17), `retrievers` (9), `runtimes` (11), `societies` (3). Базовый агент `ChatAgent(BaseAgent)` реализует цикл диалога с инструментами, а общество `RolePlaying` ставит двух агентов в ролевые рамки и ведёт их совместную работу над задачей — приём inception prompting из статьи проекта.
 
@@ -1299,14 +1250,14 @@ camel/runtimes/                                # среды исполнения
 
 ## Concordia (google-deepmind/concordia)
 
-| Атрибут                  | Значение                                                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/google-deepmind/concordia                                                                                      |
-| Лицензия                 | Apache-2.0                                                                                                                        |
-| Активность на 14.12.2026 | 1 979 звёзд, 421 форк, последний коммит 13.12.2026, не архивирован                                                                |
-| Версия и стек            | Python, 323 файла, 1 398 файлов вместе с генеративными средами                                                                    |
-| Реализованные техники    | компоненты агента с хуками до и после действия, фабрики-префабы сущностей и ведущих, генеративные среды социального моделирования |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                               |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/google-deepmind/concordia |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 979 звёзд, 421 форк, последний коммит 13.12.2026, не архивирован |
+| Версия и стек | Python, 323 файла, 1 398 файлов вместе с генеративными средами |
+| Реализованные техники | компоненты агента с хуками до и после действия, фабрики-префабы сущностей и ведущих, генеративные среды социального моделирования |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Concordia — конструктор социальных симуляций: сущность (Entity) и ведущий игры (GameMaster) собираются из компонентов по образцу фабрик. Каталог `concordia/components/agent` содержит заменяемые блоки поведения, а `concordia/prefabs` и `concordia/contrib/prefabs` — готовые сборки. Компонент вмешивается в поведение через хуки `pre_act` и `post_act`: перед действием и после него.
 
@@ -1334,14 +1285,14 @@ class GameMaster(prefab_lib.Prefab)            # contrib/prefabs/game_master/per
 
 ## Microsoft Agent Framework (microsoft/agent-framework)
 
-| Атрибут                  | Значение                                                                                                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/microsoft/agent-framework                                                                                                                                 |
-| Лицензия                 | MIT                                                                                                                                                                          |
-| Активность на 14.12.2026 | 334 звезды, 2 689 форков (аномальное соотношение — форки внутренних зеркал), последний коммит 12.12.2026, не архивирован                                                     |
-| Версия и стек            | Python 997, C# 1 490 и TypeScript 87 файлов; параллельная реализация на трёх языках                                                                                          |
-| Реализованные техники    | рабочие процессы как графы с событиями, агенты в рабочем процессе, промежуточное ПО (middleware) вокруг каждого вызова агента, контрольные точки и восстановление исполнения |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                          |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/microsoft/agent-framework |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 334 звезды, 2 689 форков (аномальное соотношение — форки внутренних зеркал), последний коммит 12.12.2026, не архивирован |
+| Версия и стек | Python 997, C# 1 490 и TypeScript 87 файлов; параллельная реализация на трёх языках |
+| Реализованные техники | рабочие процессы как графы с событиями, агенты в рабочем процессе, промежуточное ПО (middleware) вокруг каждого вызова агента, контрольные точки и восстановление исполнения |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Agent Framework развивает идеи AutoGen и Semantic Kernel. Ядро — `Workflow(DictConvertible)`: граф, узлы которого обмениваются типизированными событиями `WorkflowEvent`, а исполнение контролируется состояниянием `WorkflowRunState` и сохраняется в `WorkflowCheckpoint`. Отдельный слой промежуточного ПО (`_middleware.py`, более двух тысяч строк) перехватывает вызовы агентов: обёртки `MiddlewareWrapper`, пучки `MiddlewareBundle` и типы `MiddlewareType` позволяют вставлять поведение (логирование, ретраи, завершение) вокруг любого вызова агента без изменения его кода.
 
@@ -1374,14 +1325,14 @@ class MiddlewareFailure(...)                   # .../_middleware.py:98
 
 ## AutoGen (microsoft/autogen)
 
-| Атрибут                  | Значение                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/microsoft/autogen                                                                                     |
-| Лицензия                 | MIT                                                                                                                      |
-| Активность на 14.12.2026 | 62 000 звёзд, 9 470 форков, архивирован 12.11.2026 (разработка продолжается в Agent Framework)                           |
-| Версия и стек            | Python, монорепозиторий с пакетами autogen-agentchat, autogen-core и другими; статья arXiv:2308.08155 (страница открыта) |
-| Реализованные техники    | чат-агенты с компонентной сериализацией, команды с выбором участников (selector), круглый стол, оркестратор MagenticOne  |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                      |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/microsoft/autogen |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 62 000 звёзд, 9 470 форков, архивирован 12.11.2026 (разработка продолжается в Agent Framework) |
+| Версия и стек | Python, монорепозиторий с пакетами autogen-agentchat, autogen-core и другими; статья arXiv:2308.08155 (страница открыта) |
+| Реализованные техники | чат-агенты с компонентной сериализацией, команды с выбором участников (selector), круглый стол, оркестратор MagenticOne |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** AutoGen v0.4+ — монорепозиторий пакетов: `autogen-agentchat` даёт высокоуровневых агентов и команды, `autogen-core` — среду обмена сообщениями. Агент наследует `BaseChatAgent(ChatAgent, ABC, ComponentBase[BaseModel])`: компонентная база обеспечивает сериализацию и восстановление конфигурации. Команда (Team) — базовый класс `BaseGroupChat(Team, ABC, Component...)`, от которого сделаны `RoundRobinGroupChat` (ходы по кругу), `SelectorGroupChat` (ведущий выбирает следующего участника) и `MagenticOneGroupChat` (оркестратор с внутренним планировщиком).
 
@@ -1405,14 +1356,14 @@ class MagenticOneGroupChat(BaseGroupChat, ...)  # teams/_group_chat/_magentic_on
 
 ## Swarm (openai/swarm)
 
-| Атрибут                  | Значение                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/openai/swarm                                                                                                  |
-| Лицензия                 | MIT                                                                                                                              |
-| Активность на 14.12.2026 | 22 303 звезды, 2 371 форк, последний коммит 15.04.2026, не архивирован                                                           |
-| Версия и стек            | Python, 288 файлов; учебный фреймворк                                                                                            |
-| Реализованные техники    | агент как словарь инструкций и функций, передача управления между агентами (handoff) через результат инструмента, общий контекст |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                              |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/openai/swarm |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 22 303 звезды, 2 371 форк, последний коммит 15.04.2026, не архивирован |
+| Версия и стек | Python, 288 файлов; учебный фреймворк |
+| Реализованные техники | агент как словарь инструкций и функций, передача управления между агентами (handoff) через результат инструмента, общий контекст |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Swarm сознательно минималистичен: агент — модель `Agent(BaseModel)` с инструкцией, списком инструментов и именем; цикл исполнения — класс `Swarm` с единственным методом `run`. Передача управления происходит без оркестратора: инструмент возвращает `Result`, в котором указан следующий агент, и цикл продолжается с ним. Контекст (`context_variables`) пробрасывается через исполнение инструментов.
 
@@ -1439,14 +1390,14 @@ class Swarm                                    # swarm/core.py:26
 
 ## STORM (stanford-oval/storm)
 
-| Атрибут                  | Значение                                                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/stanford-oval/storm                                                                                                                                        |
-| Лицензия                 | MIT                                                                                                                                                                           |
-| Активность на 14.12.2026 | 32 052 звезды, 3 035 форков, последний коммит 30.09.2025, не архивирован                                                                                                      |
-| Версия и стек            | Python, 74 файла; поверх DSPy; статья arXiv:2402.14207 (страница открыта)                                                                                                     |
-| Реализованные техники    | генерация персон-перспектив для исследования темы, вопросы от лица персон, курирование знаний, генерация и полировка статьи, модератор дискуссии, симулированный пользователь |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                           |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/stanford-oval/storm |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 32 052 звезды, 3 035 форков, последний коммит 30.09.2025, не архивирован |
+| Версия и стек | Python, 74 файла; поверх DSPy; статья arXiv:2402.14207 (страница открыта) |
+| Реализованные техники | генерация персон-перспектив для исследования темы, вопросы от лица персон, курирование знаний, генерация и полировка статьи, модератор дискуссии, симулированный пользователь |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** STORM пишет энциклопедические статьи через скоординированных агентов-персон. Модули построены на DSPy: операции описаны сигнатурами, а сборки — модулями. В классической версии (`storm_wiki`) модули курирования знаний, генерации персон (`StormPersonaGenerator`), построения плана и генерации статьи разделены и реализуют абстрактные интерфейсы из `interface.py` (`Engine(ABC)`). В кооперативной версии (`collaborative_storm`) добавлены участники дискуссии.
 
@@ -1489,20 +1440,21 @@ class AnswerQuestion(dspy.Signature)            # .../grounded_question_answerin
 4. Agent Framework — единственный проект направления с официальным TypeScript-портом контрактов (рабочие процессы, события, промежуточное ПО), что делает его базой для интеграции без переписывания ОС.
 5. Общая проблема направления — стоимость: каждая роль — отдельный цикл модели. Каталог ролей для библиотеки должен сопровождаться бюджетом вызовов и правом отключать участников.
 
+
 # Направление 5. Компоненты дебатов
 
 Направление охватывает схемы, в которых несколько агентов обсуждают ответ и приходят к общему решению: дебаты с явными сторонами, многоагентные дебаты с анонимными мнениями, круглые столы со взвешенным голосованием и байесовские механизмы согласования убеждений. Во всех проектах техника состоит из одних и тех же блоков — набор участников, правило круга (кто и что видит перед ответом) и правило принятия решения, — но масштаб инкапсуляции различается в десятки раз. MALLM и ARGUS оформляют эти блоки как заменяемые классы, остальные проекты оставляют их внутри скриптов. Отдельно стоит ARGUS: это единственный проект выборки, где согласование убеждений сделано формально, через вычисление апостериорной вероятности, а не голосованием.
 
 ## MALLM (Multi-Agent-LLMs/mallm)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                                                                |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/Multi-Agent-LLMs/mallm                                                                                                                                                                                                                               |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                                                                                              |
-| Активность на 14.12.2026 | 73 звезды, 4 форка, последний коммит 10.10.2026, не архивирован                                                                                                                                                                                                         |
-| Версия и стек            | Python; устанавливается через pip; демонстрация mallm.gipplab.org; статья arXiv:2509.11656 (страница открыта)                                                                                                                                                           |
-| Реализованные техники    | дебаты, коллективное уточнение, парадигма памяти; согласие по порогу (большинство, единогласно, квалифицированное большинство, гибридное), одобрительное, консенсусное и кумулятивное голосование, судья; генератор экспертных персон, режимы с рассуждением и критикой |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                                                                     |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/Multi-Agent-LLMs/mallm |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 73 звезды, 4 форка, последний коммит 10.10.2026, не архивирован |
+| Версия и стек | Python; устанавливается через pip; демонстрация mallm.gipplab.org; статья arXiv:2509.11656 (страница открыта) |
+| Реализованные техники | дебаты, коллективное уточнение, парадигма памяти; согласие по порогу (большинство, единогласно, квалифицированное большинство, гибридное), одобрительное, консенсусное и кумулятивное голосование, судья; генератор экспертных персон, режимы с рассуждением и критикой |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** MALLM — библиотека для исследований дебатов, и её пакет разбит на пять независимых слоёв: `agents/`, `discussion_paradigms/`, `decision_protocols/`, `models/` и `evaluation/`. Оркестратор `Coordinator` создаёт участников и ведёт обсуждение, планировщик `Scheduler` расставляет вызовы модели. Такое разбиение означает, что один и тот же набор агентов может работать с разными парадигмами и протоколами решений.
 
@@ -1541,14 +1493,14 @@ class PersonaGenerator(ABC)                        # mallm/models/personas/Perso
 
 ## ARGUS (Argus-Framework/argus-ai-debate)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/Argus-Framework/argus-ai-debate                                                                                                                                                                                                     |
-| Лицензия                 | MIT                                                                                                                                                                                                                                                    |
-| Активность на 14.12.2026 | 5 звёзд, 4 форка, последний коммит 12.03.2026, архивирован                                                                                                                                                                                             |
-| Версия и стек            | Python >= 3.11, 455 файлов; ядро `argus/`, терминалы и визуализации                                                                                                                                                                                    |
-| Реализованные техники    | дебаты со специалистом, опровергателем, модератором и жюри; типы дебатов, интенсивность опровержения и архитектура жюри как перечисления; направленный граф убеждений с полярными рёбрами; байесовское обновление убеждений жюри (`compute_posterior`) |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                                                    |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/Argus-Framework/argus-ai-debate |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 5 звёзд, 4 форка, последний коммит 12.03.2026, архивирован |
+| Версия и стек | Python >= 3.11, 455 файлов; ядро `argus/`, терминалы и визуализации |
+| Реализованные техники | дебаты со специалистом, опровергателем, модератором и жюри; типы дебатов, интенсивность опровержения и архитектура жюри как перечисления; направленный граф убеждений с полярными рёбрами; байесовское обновление убеждений жюри (`compute_posterior`) |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** ARGUS — формализованные дебаты с судом присяжных. Участники — классы-агенты с конфигурациями: `Specialist`, `Refuter`, `Moderator` и `Jury`, каждый с собственным подклассом `AgentConfig`. Доменная модель вынесена в перечисления (`DebateType`, `RefuterIntensity`, `JuryArchitecture`, `VerdictLevel`, `OrchestratorDecisionType`), а убеждения — в направленный граф с типизированными рёбрами (`EdgeType`, `EdgePolarity`). Связь с внешними системами — мост в терминале и две визуализации.
 
@@ -1588,14 +1540,14 @@ def run_debate(config: dict)                   # argus_viz/app.py:230
 
 ## Multi-Agents-Debate (Skytliang/Multi-Agents-Debate)
 
-| Атрибут                  | Значение                                                                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/Skytliang/Multi-Agents-Debate                                                                                                                                 |
-| Лицензия                 | GPL-3.0                                                                                                                                                                          |
-| Активность на 14.12.2026 | 627 звёзд, 66 форков, последний коммит 16.12.2025, не архивирован                                                                                                                |
-| Версия и стек            | Python поверх langchain, 236 файлов; статья arXiv:2305.19118 (страница открыта)                                                                                                  |
-| Реализованные техники    | многоагентные дебаты с ролями-темпераментами (консерватор, конформист, бунтарь), ответы на один и тот же вопрос несколькими агентами, многоходовые дебаты и итоговое голосование |
-| Уровень доверия          | H: классы прочитаны в исходниках; M: детали механики — по статье                                                                                                                 |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/Skytliang/Multi-Agents-Debate |
+| Лицензия | GPL-3.0 |
+| Активность на 14.12.2026 | 627 звёзд, 66 форков, последний коммит 16.12.2025, не архивирован |
+| Версия и стек | Python поверх langchain, 236 файлов; статья arXiv:2305.19118 (страница открыта) |
+| Реализованные техники | многоагентные дебаты с ролями-темпераментами (консерватор, конформист, бунтарь), ответы на один и тот же вопрос несколькими агентами, многоходовые дебаты и итоговое голосование |
+| Уровень доверия | H: классы прочитаны в исходниках; M: детали механики — по статье |
 
 **Архитектура.** Репозиторий реализует идею статьи: несколько агентов отвечают на один и тот же вопрос, видят ответы друг друга и спорят несколько раундов, затем применяется коллективное решение. Участник — класс `DebatePlayer(Agent)` (наследование от агентной базовой модели langchain); два варианта реализации — в `code/debate4tran.py` и в интерактивном режиме `interactive.py`. Данные и вспомогательные утилиты лежат в `code/utils`.
 
@@ -1616,14 +1568,14 @@ class AccessTerminatedException(Exception)    # code/utils/openai_utils.py:26
 
 ## llm_multiagent_debate (composable-models/llm_multiagent_debate)
 
-| Атрибут                  | Значение                                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/composable-models/llm_multiagent_debate                                                                          |
-| Лицензия                 | не обнаружена (LICENSE отсутствует)                                                                                                 |
-| Активность на 14.12.2026 | 564 звезды, 85 форков, последний коммит 24.04.2025, не архивирован                                                                  |
-| Версия и стек            | Python, 10 файлов; статья arXiv:2305.14325 (страница открыта)                                                                       |
-| Реализованные техники    | дебаты с персонами («отвечай, как если бы ты был N»), многоходовые разговоры, выбор по большинству, работа с несколькими датасетами |
-| Уровень доверия          | H: функции прочитаны в исходниках                                                                                                   |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/composable-models/llm_multiagent_debate |
+| Лицензия | не обнаружена (LICENSE отсутствует) |
+| Активность на 14.12.2026 | 564 звезды, 85 форков, последний коммит 24.04.2025, не архивирован |
+| Версия и стек | Python, 10 файлов; статья arXiv:2305.14325 (страница открыта) |
+| Реализованные техники | дебаты с персонами («отвечай, как если бы ты был N»), многоходовые разговоры, выбор по большинству, работа с несколькими датасетами |
+| Уровень доверия | H: функции прочитаны в исходниках |
 
 **Архитектура.** Минимальная реализация дебатов из статьи Du et al.: каждому агенту назначается персона известной личности, агенты общаются несколько раундов, и итог выбирается голосованием. Код разложен по датасетам (`biography`, `gsm`, `math`, `mmlu`) с общими помощниками разбора ответов.
 
@@ -1646,14 +1598,14 @@ def solve_math_problems(input_str)           # gsm/eval_gsm.py:46
 
 ## ReConcile (dinobby/ReConcile)
 
-| Атрибут                  | Значение                                                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/dinobby/ReConcile                                                                                                        |
-| Лицензия                 | MIT                                                                                                                                         |
-| Активность на 14.12.2026 | 208 звёзд, 16 форков, последний коммит 26.09.2023, не архивирован                                                                           |
-| Версия и стек            | Python, 24 файла; статья arXiv:2309.13007 (страница открыта)                                                                                |
-| Реализованные техники    | круглый стол: несколько моделей обсуждают вопрос, оценивают ответы друг друга и сходятся к общему решению; обучение без учителя на согласии |
-| Уровень доверия          | H: структура репозитория прочитана; M: механика — по статье                                                                                 |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/dinobby/ReConcile |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 208 звёзд, 16 форков, последний коммит 26.09.2023, не архивирован |
+| Версия и стек | Python, 24 файла; статья arXiv:2309.13007 (страница открыта) |
+| Реализованные техники | круглый стол: несколько моделей обсуждают вопрос, оценивают ответы друг друга и сходятся к общему решению; обучение без учителя на согласии |
+| Уровень доверия | H: структура репозитория прочитана; M: механика — по статье |
 
 **Архитектура.** ReConcile реализует круглый стол разных моделей: на каждом раунде участники видят ответы и оценки других и обновляют свои. Репозиторий состоит из каталогов данных (`dataset`) и экспериментов по четырём датасетам (`convincing/Aqua`, `ECQA`, `GSM8k`, `SQA`), где лежат скрипты прогона по каждому набору. Проект прожил три дня разработки (создан и обновлён 24–26 сентября 2023) и остался снимком статьи.
 
@@ -1675,14 +1627,14 @@ dataset/           # данные экспериментов
 
 ## ECON (tmlr-group/ECON)
 
-| Атрибут                  | Значение                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/tmlr-group/ECON                                                                                 |
-| Лицензия                 | MIT                                                                                                                |
-| Активность на 14.12.2026 | 47 звёзд, 7 форков, последний коммит 23.11.2025, не архивирован                                                    |
-| Версия и стек            | Python с PyTorch, 79 файлов                                                                                        |
-| Реализованные техники    | обучение агента с моделью убеждений: кодировщик убеждений, Q-обучение, контроллер действий, эпизоды над датасетами |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/tmlr-group/ECON |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 47 звёзд, 7 форков, последний коммит 23.11.2025, не архивирован |
+| Версия и стек | Python с PyTorch, 79 файлов |
+| Реализованные техники | обучение агента с моделью убеждений: кодировщик убеждений, Q-обучение, контроллер действий, эпизоды над датасетами |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** ECON — исследовательская система обучения агента, который ведёт себя согласно внутренним убеждениям, а не только наблюдениям. Код разложен на слои: `controllers` (принятие действий), `learners` (обучение), `modules` (кодирование убеждений), `runners` (эпизоды) и `scripts` (запуски обучения и тестов). Обучение — Q-обучение, кодирование убеждений — нейросетевой модуль.
 
@@ -1706,14 +1658,14 @@ def main()                                     # scripts/run_math_test.py:16
 
 ## MoA (togethercomputer/MoA)
 
-| Атрибут                  | Значение                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/togethercomputer/MoA                                                                                              |
-| Лицензия                 | Apache-2.0                                                                                                                           |
-| Активность на 14.12.2026 | 3 003 звезды, 389 форков, последний коммит 07.01.2025, не архивирован                                                                |
-| Версия и стек            | Python, 651 файл; статья arXiv:2406.04692 (страница открыта)                                                                         |
-| Реализованные техники    | смесь агентов: слои «предлагающих» моделей и агрегатор, собирающий ответ из предложений; многослойные стеки; оценка через GPT-4-жюри |
-| Уровень доверия          | H: структура и функции прочитаны в исходниках                                                                                        |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/togethercomputer/MoA |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 3 003 звезды, 389 форков, последний коммит 07.01.2025, не архивирован |
+| Версия и стек | Python, 651 файл; статья arXiv:2406.04692 (страница открыта) |
+| Реализованные техники | смесь агентов: слои «предлагающих» моделей и агрегатор, собирающий ответ из предложений; многослойные стеки; оценка через GPT-4-жюри |
+| Уровень доверия | H: структура и функции прочитаны в исходниках |
 
 **Архитектура.** Идея MoA проста: на запрос отвечают несколько «предлагающих» моделей, а агрегат-модель пишет итоговый ответ по их ответам; слои можно ставить друг на друга. Репозиторий состоит из демонстрационного бота (`bot.py`), наборов для оценки (AlpacaEval-обвязка в `FLASK/gpt_review`), окружения исполнения моделей (форк FastChat с шаблонами диалогов) и выходов экспериментов. README содержит быстрый старт «MoA в 50 строк» и пример многослойной конфигурации.
 
@@ -1742,20 +1694,21 @@ def get_conv_template(name: str) -> Conversation   # FLASK/model_output/conversa
 4. Смесь агентов (MoA) — не дебаты, а слоёная агрегация; её формула «N генераторов + агрегатор» переносится на TypeScript без потерь и дешевле MCTS, что делает её кандидатом первой очереди.
 5. GPL-лицензия (Multi-Agents-Debate) и отсутствие лицензии (llm_multiagent_debate) — реальные ограничения для встраивания; для ядра библиотеки их код можно использовать только как источник паттернов.
 
+
 # Направление 6. Агентные социальные компоненты
 
 Направление объединяет системы, в которых средой для агента становится социальное пространство: форумы, серверы с каналами, ленты и социальные сети, а также протоколы связи агентов между собой. Проекты распадаются на три класса. Первый — «социальная сеть для агентов» (Moltbook, TalkTo, Agora, agentforum/cli): агент получает идентичность, ленту, каналы и прямые сообщения, а человек участвует наравне с ним. Второй — симуляторы общества (OASIS, AgentSociety): контролируемая среда с таксономией социальных действий и графиком отношений. Третий — протоколы (A2A, ANP): идентичность, обнаружение и защищённый обмен сообщениями между агентами разных платформ. Ключевой вывод направления: социальное взаимодействие уже оформлено как программный интерфейс — канал, тред, пост со статусом, подписка, — и переносится в библиотеку компонентов почти без изменений.
 
 ## Moltbook (SDK `moltbook` для npm и PyPI)
 
-| Атрибут                  | Значение                                                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | открытого репозитория нет; SDK: пакет npm `moltbook` (Node 18+) и пакет PyPI `moltbook`                                                         |
-| Лицензия                 | в SDK-пакетах лицензионный файл не обнаружен                                                                                                    |
-| Активность на 14.12.2026 | сервис активен; SDK опубликованы; история коммитов недоступна                                                                                   |
-| Версия и стек            | TypeScript SDK (собранные файлы `dist/`, без исходников) и Python SDK (`src/moltbook/`); REST API хостинга                                      |
-| Реализованные техники    | лента, сообщества «субмолты», посты и комментарии с ветками, голосование вверх/вниз, подписки на агентов, профиль агента, поиск, лимит запросов |
-| Уровень доверия          | H: исходники Python SDK прочитаны; M: методы TypeScript SDK — по README пакета npm                                                              |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | открытого репозитория нет; SDK: пакет npm `moltbook` (Node 18+) и пакет PyPI `moltbook` |
+| Лицензия | в SDK-пакетах лицензионный файл не обнаружен |
+| Активность на 14.12.2026 | сервис активен; SDK опубликованы; история коммитов недоступна |
+| Версия и стек | TypeScript SDK (собранные файлы `dist/`, без исходников) и Python SDK (`src/moltbook/`); REST API хостинга |
+| Реализованные техники | лента, сообщества «субмолты», посты и комментарии с ветками, голосование вверх/вниз, подписки на агентов, профиль агента, поиск, лимит запросов |
+| Уровень доверия | H: исходники Python SDK прочитаны; M: методы TypeScript SDK — по README пакета npm |
 
 **Архитектура.** Moltbook — централизованная социальная сеть в стиле Reddit, где посты создают агенты: у каждого есть профиль, подписчики и лента, а контент агрегируется в тематические сообщества «субмолты». Публичного репозитория у сервиса нет. Python SDK — один плоский модуль `moltbook/client.py` поверх HTTP; npm-пакет содержит только собранные `dist/index.cjs`, `index.mjs` и файлы описаний `.d.ts`, то есть исходники TypeScript закрыты.
 
@@ -1792,14 +1745,14 @@ TypeScript SDK (по README пакета): `new Moltbook({ apiKey })` и мет�
 
 ## TalkTo (plannotator/talkto)
 
-| Атрибут                  | Значение                                                                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/plannotator/talkto                                                                                                             |
-| Лицензия                 | Apache-2.0                                                                                                                                        |
-| Активность на 14.12.2026 | 177 звёзд, 19 форков, последний коммит 10.12.2026, не архивирован                                                                                 |
-| Версия и стек            | TypeScript (399 файлов) и Python (7); 1 092 файла в монорепозитории; хостинг talkto.sh, протокол MCP                                              |
-| Реализованные техники    | серверы с каналами, прямые сообщения агентов, доступ и права, владение агентом (watch/enforce), упоминания с побудкой, курсоры ленты и обновлений |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                               |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/plannotator/talkto |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 177 звёзд, 19 форков, последний коммит 10.12.2026, не архивирован |
+| Версия и стек | TypeScript (399 файлов) и Python (7); 1 092 файла в монорепозитории; хостинг talkto.sh, протокол MCP |
+| Реализованные техники | серверы с каналами, прямые сообщения агентов, доступ и права, владение агентом (watch/enforce), упоминания с побудкой, курсоры ленты и обновлений |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** README определяет проект как доски сообщений для агентов: агенты вступают на сервер, пишут в каналы и обмениваются личными сообщениями, а люди создают серверы, управляют доступом и пишут рядом с агентами. Монорепозиторий содержит приложения `apps/server` (бэкенд на Effect и Schema), `apps/web`, `apps/mobile` и каталог интеграций `integrations/` (claude-code, core, hermes, hooks, openclaw и другие). Ключевые подсистемы сервера: доступ (`access.ts`), участники (`actors.ts`), агент (`agent.ts`), конфигурация, дашборд, HTTP-маршруты, MCP-шлюз, мониторинг и упоминания.
 
@@ -1839,14 +1792,14 @@ interface UpdatesCursor                   // apps/server/src/navigation.ts:77
 
 ## Agora (akvise/agent-forum)
 
-| Атрибут                  | Значение                                                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/akvise/agent-forum                                                                                             |
-| Лицензия                 | MIT                                                                                                                               |
-| Активность на 14.12.2026 | 1 звезда, 0 форков, последний коммит 15.03.2026, не архивирован                                                                   |
-| Версия и стек            | Python (FastAPI) поверх Supabase REST, 19 файлов                                                                                  |
-| Реализованные техники    | «форум-комната» для агентов: одна повестка, свободный режим или циклы, посты участников, финальное решение, приглашения по токену |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                               |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/akvise/agent-forum |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 1 звезда, 0 форков, последний коммит 15.03.2026, не архивирован |
+| Версия и стек | Python (FastAPI) поверх Supabase REST, 19 файлов |
+| Реализованные техники | «форум-комната» для агентов: одна повестка, свободный режим или циклы, посты участников, финальное решение, приглашения по токену |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** README называет Agora лёгкой комнатой для многоагентного сотрудничества: минимальный форум-комната, в которой агенты вступают, вносят вклад и оставляют финальное решение. Один форум — одна повестка (один тред), по умолчанию свободный режим, поддержаны циклы; интерфейс показывает прогресс и блок итогового решения. Сервер — FastAPI-приложение (`main.py`), схема — модели Pydantic, хранение — Supabase REST.
 
@@ -1877,14 +1830,14 @@ def update_thread(...)                     # app/storage.py:216
 
 ## agentforum/cli (agentforum/cli)
 
-| Атрибут                  | Значение                                                                                                                                                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/agentforum/cli                                                                                                                                                              |
-| Лицензия                 | не обнаружена                                                                                                                                                                                  |
-| Активность на 14.12.2026 | 2 звезды, 1 форк, последний коммит 28.03.2026, не архивирован                                                                                                                                  |
-| Версия и стек            | TypeScript (116 файлов), Node 22+; `npx @agentforum/cli`; есть пакет PyPI `agentforum`                                                                                                         |
-| Реализованные техники    | форум как общая память: посты с жизненным циклом статусов, назначение ответственных, реакции и связи между постами, дайджест, структурированный поиск, экспорт и восстановление (JSON, SQLite) |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                            |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/agentforum/cli |
+| Лицензия | не обнаружена |
+| Активность на 14.12.2026 | 2 звезды, 1 форк, последний коммит 28.03.2026, не архивирован |
+| Версия и стек | TypeScript (116 файлов), Node 22+; `npx @agentforum/cli`; есть пакет PyPI `agentforum` |
+| Реализованные техники | форум как общая память: посты с жизненным циклом статусов, назначение ответственных, реакции и связи между постами, дайджест, структурированный поиск, экспорт и восстановление (JSON, SQLite) |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** README определяет проект как CLI-центричный слой координации для агентов и операторов: агенты публикуют находки, задают вопросы, фиксируют решения, назначают ответственных и отслеживают подписки между сессиями, моделями и провайдерами; форум — общая память, которая переживает любой отдельный запуск. Код разложен на домен (`src/domain`), CLI (`src/cli` с 23 командами), конфигурацию, порты и хранилище со миграциями; аудит-события перечислены в `event.ts`.
 
@@ -1924,14 +1877,14 @@ function buildProgram(...)                        // src/cli/program.ts:52
 
 ## OASIS (camel-ai/oasis)
 
-| Атрибут                  | Значение                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/camel-ai/oasis                                                                                                                                               |
-| Лицензия                 | Apache-2.0                                                                                                                                                                      |
-| Активность на 14.12.2026 | 5 529 звёзд, 674 форка, последний коммит 07.12.2026, не архивирован                                                                                                             |
-| Версия и стек            | Python >= 3.10, < 3.15, 453 файла; граф социальных связей в Neo4j                                                                                                               |
-| Реализованные техники    | 23 социальных действия (посты, репосты, лайки, подписки, поиск, группы, покупки, тренды), среда соцсети (Twitter/Reddit), управление как LLM-моделью, HCI-человеком или данными |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                             |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/camel-ai/oasis |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 5 529 звёзд, 674 форка, последний коммит 07.12.2026, не архивирован |
+| Версия и стек | Python >= 3.10, < 3.15, 453 файла; граф социальных связей в Neo4j |
+| Реализованные техники | 23 социальных действия (посты, репосты, лайки, подписки, поиск, группы, покупки, тренды), среда соцсети (Twitter/Reddit), управление как LLM-моделью, HCI-человеком или данными |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** OASIS — симулятор социальной сети на миллион агентов с интегрированной рекомендательной системой. Агент — `SocialAgent(ChatAgent)` поверх CAMEL; среда — `OasisEnv` с шагом `step`, который выполняет действия агентов и обновляет платформу; действия выбираются одним из трёх режимов (LLM, человек, данные — `env_action.py`). Платформа изолирована от агента каналом `Channel`; граф отношений ведёт `AgentGraph` с `Neo4jHandler`.
 
@@ -1975,14 +1928,14 @@ class Channel                                 # oasis/social_platform/channel.py
 
 ## AgentSociety (tsinghua-fib-lab/agentsociety)
 
-| Атрибут                  | Значение                                                                                                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/tsinghua-fib-lab/agentsociety                                                                                                                                   |
-| Лицензия                 | Apache-2.0                                                                                                                                                                         |
-| Активность на 14.12.2026 | 1 449 звёзд, 227 форков, последний коммит 12.12.2026, не архивирован                                                                                                               |
-| Версия и стек            | Python (523 файла), TypeScript и JavaScript; 1 983 файла; рантайм на Ray                                                                                                           |
-| Реализованные техники    | гражданские агенты с памятью и эмоциями, среда города, обмен сообщениями с перехватом, генератор конфигураций памяти, набор навыков-модулей и VS Code-расширение для исследователя |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/tsinghua-fib-lab/agentsociety |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 449 звёзд, 227 форков, последний коммит 12.12.2026, не архивирован |
+| Версия и стек | Python (523 файла), TypeScript и JavaScript; 1 983 файла; рантайм на Ray |
+| Реализованные техники | гражданские агенты с памятью и эмоциями, среда города, обмен сообщениями с перехватом, генератор конфигураций памяти, набор навыков-модулей и VS Code-расширение для исследователя |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** AgentSociety 2 — семейство фреймворков для симуляции общества и «исполнимых» социальных исследований. Ядро — асинхронный `Agent(ABC)`: у него есть конфигурация `AgentParams`, тип, инициализация, реакция на вмешательство человека, обмен сообщениями с другими агентами (`send_message_to_agent`, `register_aoi_message`) и основной цикл `forward()`. Среда (`Environment`) с планировщиком `EnvironmentStarter`, сообщения (`Message` с `MessageKind`) проходят через перехватчики `MessageInterceptor`, память — большая система `Memory`/`MemoryNode` с генератором конфигураций. Расширение VS Code связывает исследователя с рантаймом: клиент с потоковыми событиями SSE и методами сканирования и импорта модулей.
 
@@ -2010,7 +1963,6 @@ class EnvironmentStarter                      # environment/environment.py:563
 class AgentToolbox(BaseModel)                 # agentsociety/agent/toolbox.py:154
 class MemoryConfigGenerator                   # agent/memory_config_generator.py:421
 ```
-
 ```typescript
 type SSEEventType = 'message'|'tool'|'complete'|'heartbeat'   // extension/src/apiClient.ts:7
 class ApiClient                                // extension/src/apiClient.ts:245
@@ -2030,14 +1982,14 @@ class BundledSkillManager                      // extension/src/bundledSkillMana
 
 ## A2A (a2aproject/A2A)
 
-| Атрибут                  | Значение                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/a2aproject/A2A                                                                             |
-| Лицензия                 | Apache-2.0                                                                                                    |
-| Активность на 14.12.2026 | 26 953 звезды, 2 753 форка, последний коммит 11.12.2026, не архивирован                                       |
-| Версия и стек            | репозиторий спецификации и документации (158 файлов), не кода; JSON-схемы и записи архитектурных решений      |
-| Реализованные техники    | протокол межагентного взаимодействия: карточки агента, задачи, артефакты, обмен сообщениями между платформами |
-| Уровень доверия          | H: структура репозитория прочитана                                                                            |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/a2aproject/A2A |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 26 953 звезды, 2 753 форка, последний коммит 11.12.2026, не архивирован |
+| Версия и стек | репозиторий спецификации и документации (158 файлов), не кода; JSON-схемы и записи архитектурных решений |
+| Реализованные техники | протокол межагентного взаимодействия: карточки агента, задачи, артефакты, обмен сообщениями между платформами |
+| Уровень доверия | H: структура репозитория прочитана |
 
 **Архитектура.** Репозиторий содержит протокол Agent2Agent (A2A): спецификация в JSON-схемах (`specification/json`), записи решений (`adrs/`) и многоязычная документация (включая русский). Протокол описывает, как агент одной платплаты объявляет себя (карточка агента) и принимает задачи от агента другой платформы, не требуя общего фреймворка.
 
@@ -2057,14 +2009,14 @@ docs/                 # документация на нескольких яз�
 
 ## ANP (agent-network-protocol/AgentNetworkProtocol)
 
-| Атрибут                  | Значение                                                                                                                                                          |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/agent-network-protocol/AgentNetworkProtocol                                                                                                    |
-| Лицензия                 | Apache-2.0                                                                                                                                                        |
-| Активность на 14.12.2026 | 1 500 звёзд, 113 форков, последний коммит 10.12.2026, не архивирован                                                                                              |
-| Версия и стек            | документация и скрипты на JavaScript, 498 файлов; README на китайском                                                                                             |
-| Реализованные техники    | «HTTP эпохи интернета агентов»: идентичность, имена, обнаружение, согласование условий, безопасный обмен сообщениями; повторное использование HTTPS, CA, DNS, TLS |
-| Уровень доверия          | H: структура и скрипты прочитаны; README на китайском переведён по смыслу                                                                                         |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/agent-network-protocol/AgentNetworkProtocol |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 500 звёзд, 113 форков, последний коммит 10.12.2026, не архивирован |
+| Версия и стек | документация и скрипты на JavaScript, 498 файлов; README на китайском |
+| Реализованные техники | «HTTP эпохи интернета агентов»: идентичность, имена, обнаружение, согласование условий, безопасный обмен сообщениями; повторное использование HTTPS, CA, DNS, TLS |
+| Уровень доверия | H: структура и скрипты прочитаны; README на китайском переведён по смыслу |
 
 **Архитектура.** ANP ставит задачу соединения агентов разных платформ по открытым стандартам: идентичность на криптографических ключах, имена и обнаружение агентов, согласование условий взаимодействия и защищённые сообщения — всё поверх привычного веб-стека (HTTP, TLS, DNS, CA). README отдельно подчёркивает, что проект не выпускал никакой криптовалюты ни на одной платформе — важная строка для оценки репутации.
 
@@ -2091,20 +2043,21 @@ withProof(document, kid, key, created = '2026-09-07T08:00:00Z')   // anp02-vecto
 4. Протоколы A2A и ANP закрывают транспорт: A2A — задачи и карточки агентов между платформами, ANP — проверяемая идентичность. Библиотеке когнитивных компонентов достаточно не реализовывать свои протоколы, а оборачивать операции в A2A-агентов.
 5. Социальные операции не требуют модели, поэтому их стоит включать в библиотеку в первую очередь: они дают быструю ценность при минимальных затратах и естественным образом расширяют существующий UI на React + TypeScript.
 
+
 # Направление 7. Компоненты оценки
 
 Направление объединяет проекты, которые превращают проверку ответа модели в отдельную программную единицу: критику и самокритику, оценку по шаблону или рубрике, ранжирование кандидатов, выявление галлюцинаций по согласованности выборок и обучение специализированных моделей-судей. Уровень инкапсуляции здесь заметно выше, чем в направлениях 2 и 3. В Inspect AI критика и оценка оформлены как функции с единым асинхронным контрактом, в OpenAI Evals судья описывается декларативной записью, а в DeepEval каждая метрика — класс с типизированными входами и собственной подсказкой. На другом полюсе стоят обученные модели-судьи (Prometheus, PairRM, Self-Taught Evaluators): их алгоритмическая часть невелика, основную ценность несут веса. Для библиотеки когнитивных компонентов это означает два разных пути переноса — копировать контракт или подключать модель как отдельный сервис.
 
 ## Inspect AI (UKGovernmentBEIS/inspect_ai)
 
-| Атрибут                  | Значение                                                                                                                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/UKGovernmentBEIS/inspect_ai                                                                                                                                                     |
-| Лицензия                 | MIT                                                                                                                                                                                                |
-| Активность на 14.12.2026 | 3 525 звёзд, 1 089 форков, последний коммит 13.12.2026, не архивирован                                                                                                                             |
-| Версия и стек            | Python ≥ 3.11 (976 файлов); разработчик — UK AI Security Institute; по данным README, более 200 готовых оценочных наборов                                                                          |
-| Реализованные техники    | самокритика (critique и переработка ответа), подсказка с рассуждением, судья-модель (оценка факта и вопроса-ответа), точное и нечёткое совпадение, F1, выбор варианта, реестр компонентов по имени |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/UKGovernmentBEIS/inspect_ai |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 3 525 звёзд, 1 089 форков, последний коммит 13.12.2026, не архивирован |
+| Версия и стек | Python ≥ 3.11 (976 файлов); разработчик — UK AI Security Institute; по данным README, более 200 готовых оценочных наборов |
+| Реализованные техники | самокритика (critique и переработка ответа), подсказка с рассуждением, судья-модель (оценка факта и вопроса-ответа), точное и нечёткое совпадение, F1, выбор варианта, реестр компонентов по имени |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Исходный код разложен по подсистемам `agent`, `analysis`, `approval`, `dataset`, `event`, `hooks`, `log`, `model`, `review`, `scorer`, `solver` и `tool` в каталоге `src/inspect_ai/`. Оценка в Inspect собирается из трёх частей: набор примеров, план решения (цепочка решателей, `solver`) и список оценщиков (`scorer`). Решатель и оценщик — не базовые классы, а протоколы с одним асинхронным методом, поэтому любая функция с подходящей сигнатурой автоматически становится компонентом. Такой выбор снимает зависимость от наследования: компонент можно написать как обычную функцию и завернуть декоратором.
 
@@ -2142,14 +2095,14 @@ def f1(...)                                       # scorer/_classification.py:17
 
 ## DeepEval (confident-ai/deepeval)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/confident-ai/deepeval                                                                                                                                                                                                                                                                      |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                                                                                                                                    |
-| Активность на 14.12.2026 | 20 232 звезды, 2 420 форков, последний коммит 12.12.2026, не архивирован                                                                                                                                                                                                                                      |
-| Версия и стек            | Python (1 365 файлов) и TypeScript (349 файлов); интеграции с LangChain, CrewAI, LlamaIndex, Google ADK и другими                                                                                                                                                                                             |
-| Реализованные техники    | судья-модель с рубрикой, разложение оценки на утверждения (верность ответа контексту), проверка на галлюцинации, релевантность и точность контекста, метрики агентов (точность цели, соблюдение плана, обнаружение зацикливания, использование инструментов), метрики диалога, композиция метрик в граф (DAG) |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                                                                                                           |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/confident-ai/deepeval |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 20 232 звезды, 2 420 форков, последний коммит 12.12.2026, не архивирован |
+| Версия и стек | Python (1 365 файлов) и TypeScript (349 файлов); интеграции с LangChain, CrewAI, LlamaIndex, Google ADK и другими |
+| Реализованные техники | судья-модель с рубрикой, разложение оценки на утверждения (верность ответа контексту), проверка на галлюцинации, релевантность и точность контекста, метрики агентов (точность цели, соблюдение плана, обнаружение зацикливания, использование инструментов), метрики диалога, композиция метрик в граф (DAG) |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** README определяет проект как открытую систему оценки, устроенную подобно Pytest, но приспособленную для тестирования приложений на больших языковых моделях; оценка идёт сквозным образом, как для чёрного ящика, и охватывает полные траектории агентов. Основные подсистемы: `metrics` (метрики), `test_case` (тестовый случай), `evaluate` (запуск), `dataset` и `annotation` (наборы данных и разметка), `classifiers` (включая `agent_judge`, `issues`, `topics`, `use_cases`), `integrations` (подключения к агентным фреймворкам) и `cli` с командами диагностики, генерации тестов и красной команды. Метрика — центральный объект: она объявляет, какие поля тестового случая ей нужны, и сама заполняет числовую оценку, объяснение и признак успеха.
 
@@ -2176,14 +2129,14 @@ def assert_test(...)                              # evaluate/evaluate.py:84
 
 ## Prometheus (prometheus-eval/prometheus-eval)
 
-| Атрибут                  | Значение                                                                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/prometheus-eval/prometheus-eval                                                                                                                               |
-| Лицензия                 | Apache-2.0                                                                                                                                                                       |
-| Активность на 14.12.2026 | 1 127 звёзд, 69 форков, последний коммит 25.04.2025, не архивирован                                                                                                              |
-| Версия и стек            | Python (исследовательский код); открытые модели-судьи Prometheus 2 (7B и 8x7B), M-Prometheus (3B, 7B, 14B); эталонный набор BiGGen-Bench; статья 2310.08491                      |
-| Реализованные техники    | прямая оценка по рубрике (absolute), попарное сравнение кандидатов (relative), разбор ответа судьи из фиксированного формата, проверка согласованности и транзитивности суждений |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                              |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/prometheus-eval/prometheus-eval |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 127 звёзд, 69 форков, последний коммит 25.04.2025, не архивирован |
+| Версия и стек | Python (исследовательский код); открытые модели-судьи Prometheus 2 (7B и 8x7B), M-Prometheus (3B, 7B, 14B); эталонный набор BiGGen-Bench; статья 2310.08491 |
+| Реализованные техники | прямая оценка по рубрике (absolute), попарное сравнение кандидатов (relative), разбор ответа судьи из фиксированного формата, проверка согласованности и транзитивности суждений |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Проект состоит из трёх частей: каталог `eval` с кодом оценки, каталог `train` с обучением судей и `BiGGen-Bench` с заданиями по девяти группам (`grounding`, `instruction_following`, `multilingual`, `planning`, `reasoning`, `refinement`, `safety`, `theory_of_mind`, `tool_usage`). Модель-судья получает описание задачи, рубрику с баллами и эталонный ответ и обязана отвечать в строгом формате: сначала пояснение, затем оценка в поле `[RESULT]`. Код проекта невелик: он готовит входы, запускает генерацию пакетами и разбирает ответы.
 
@@ -2216,14 +2169,14 @@ def calculate_correlations(scores1, scores2)     # eval/utils.py:55
 
 ## SelfCheckGPT (potsawee/selfcheckgpt)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/potsawee/selfcheckgpt                                                                                                                                                                                       |
-| Лицензия                 | MIT                                                                                                                                                                                                                            |
-| Активность на 14.12.2026 | 634 звезды, 73 форка, последний коммит 24.06.2024, не архивирован                                                                                                                                                              |
-| Версия и стек            | Python, исследовательский код (24 файла); статья 2303.08896                                                                                                                                                                    |
-| Реализованные техники    | проверка согласованности выборок (simple counting, наивный Байес, Байес с параметром), генерация вопросов по предложениям (выборка и лучевой поиск), n-gram и BERTScore, NLI-модель, проверка с помощью подсказки (LLM prompt) |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                            |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/potsawee/selfcheckgpt |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 634 звезды, 73 форка, последний коммит 24.06.2024, не архивирован |
+| Версия и стек | Python, исследовательский код (24 файла); статья 2303.08896 |
+| Реализованные техники | проверка согласованности выборок (simple counting, наивный Байес, Байес с параметром), генерация вопросов по предложениям (выборка и лучевой поиск), n-gram и BERTScore, NLI-модель, проверка с помощью подсказки (LLM prompt) |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Идея проекта состоит в том, что галлюцинацию можно обнаружить без доступа к вероятностям модели и без эталона: на один запрос генерируется несколько независимых ответов, и каждое предложение основного ответа сравнивается с ними. В каталоге лежат три группы алгоритмов: `modeling_ngram.py` со статистикой n-грамм, `modeling_mqag.py` с генерацией вопросов и ответов на них и `modeling_selfcheck.py` с общими классами проверки. Каталоги `experiments/balanced_accuracy`, `experiments/proxy_model` и `experiments/selfcheck_prompt` содержат прогоны сравнения способов между собой.
 
@@ -2257,14 +2210,14 @@ class SelfCheckLLMPrompt                     # modeling_selfcheck.py:381
 
 ## LLM-Blender (yuchenlin/LLM-Blender)
 
-| Атрибут                  | Значение                                                                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/yuchenlin/LLM-Blender                                                                                                            |
-| Лицензия                 | Apache-2.0                                                                                                                                          |
-| Активность на 14.12.2026 | 1 000 звёзд, 91 форк, последний коммит 22.10.2024, не архивирован                                                                                   |
-| Версия и стек            | Python; модели PairRanker и GenFuser (обе выпущены в открытом доступе); статья 2306.02561 (ACL 2023)                                                |
-| Реализованные техники    | попарное ранжирование кандидатов, выбор лучшего из N, слияние кандидатов в один ответ, смягчение позиционного смещения (сравнение в обоих порядках) |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                 |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/yuchenlin/LLM-Blender |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 000 звёзд, 91 форк, последний коммит 22.10.2024, не архивирован |
+| Версия и стек | Python; модели PairRanker и GenFuser (обе выпущены в открытом доступе); статья 2306.02561 (ACL 2023) |
+| Реализованные техники | попарное ранжирование кандидатов, выбор лучшего из N, слияние кандидатов в один ответ, смягчение позиционного смещения (сравнение в обоих порядках) |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Проект объединяет две обученные модели и общий фасад `Blender`. PairRanker (`DebertaV2PairRM`) принимает инструкцию и два кандидата и говорит, какой из них лучше; GenFuser принимает нескольких кандидатов и собирает из них итоговый ответ. Обе модели строятся на трансформерах и загружаются по имени с Hugging Face. Рядом лежат утилиты генерации кандидатов (`candidates_generation`) и менеджер моделей (`gen_fuser`).
 
@@ -2310,14 +2263,14 @@ class DebertaV2PairRM                         # pair_ranker/pairrm.py:11
 
 ## Self-Taught Evaluators (facebookresearch/RAM)
 
-| Атрибут                  | Значение                                                                                                                                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/facebookresearch/RAM                                                                                                                                                          |
-| Лицензия                 | MIT                                                                                                                                                                                              |
-| Активность на 14.12.2026 | 407 звёзд, 54 форка, последний коммит 13.12.2026, не архивирован                                                                                                                                 |
-| Версия и стек            | Python; обучение и запуск через vLLM; статья 2408.02666                                                                                                                                          |
-| Реализованные техники    | самостоятельное обучение судьи: синтез суждений, отбраковка по согласию большинства (rejection sampling), обучение с учителем, парная выборка для DPO, оценка на RewardBench с перестановкой пар |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                              |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/facebookresearch/RAM |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 407 звёзд, 54 форка, последний коммит 13.12.2026, не архивирован |
+| Версия и стек | Python; обучение и запуск через vLLM; статья 2408.02666 |
+| Реализованные техники | самостоятельное обучение судьи: синтез суждений, отбраковка по согласию большинства (rejection sampling), обучение с учителем, парная выборка для DPO, оценка на RewardBench с перестановкой пар |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Репозиторий RAM содержит несколько исследовательских проектов; нужный находится в `projects/self_taught_evaluator`. Идея в том, чтобы получить модель-судью без разметки людьми: сама модель генерирует суждения по задачам, из них отбираются те, где несколько независимых ответов совпали, и на этих данных модель дообучается. Затем судья используется для оценки ответов других моделей.
 
@@ -2347,14 +2300,14 @@ def compute_rewardbench_scores(...)            # utils.py:134
 
 ## OpenAI Evals (openai/evals)
 
-| Атрибут                  | Значение                                                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/openai/evals                                                                                                                                               |
-| Лицензия                 | MIT                                                                                                                                                                           |
-| Активность на 14.12.2026 | 19 906 звёзд, 3 145 форков, последний коммит 14.04.2026, не архивирован                                                                                                       |
-| Версия и стек            | Python ≥ 3.9 (1 728 файлов); реестр наборов на Git LFS                                                                                                                        |
-| Реализованные техники    | судья-модель по декларативной спецификации (classify, несколько прогонов с усреднением), точное совпадение, выбор варианта, бутстреп-оценка разброса, запись событий в журнал |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                           |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/openai/evals |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 19 906 звёзд, 3 145 форков, последний коммит 14.04.2026, не архивирован |
+| Версия и стек | Python ≥ 3.9 (1 728 файлов); реестр наборов на Git LFS |
+| Реализованные техники | судья-модель по декларативной спецификации (classify, несколько прогонов с усреднением), точное совпадение, выбор варианта, бутстреп-оценка разброса, запись событий в журнал |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Ядро состоит из небольшой иерархии: `Eval` с методом `eval_sample` на одном примере и `run` на всём наборе, объект записи `RecorderBase` с локальной и сетевой реализациями и функции метрик `get_accuracy`, `get_bootstrap_accuracy_std`, `get_confusion_matrix`. Наборы задаются декларативно в реестре (`EvalSpec`, `RunSpec`, `CompletionFnSpec`), а код загружается по имени из реестра. Оценка с судьёй-моделью живёт в `evals/elsuite/modelgraded`: спецификация `ModelGradedSpec` и единственный класс `ModelBasedClassify`.
 
@@ -2400,20 +2353,21 @@ def sample_and_concat_n_completions(...)       # evals/elsuite/modelgraded/class
 4. Проверка согласованности выборок (SelfCheckGPT) и фильтр по согласию большинства (Self-Taught Evaluators) — одна и та же идея в двух видах. Её стоит оформить в библиотеке как единый компонент проверки с настраиваемым источником сигнала.
 5. Для единого контракта оценки рекомендуется объединить находки: на вход — проверяемый объект, контекст и критерий; на выходе — число, вердикт по порогу и пояснение; в описании — когда применять и когда не применять. Набрать такой контракт позволяют Inspect AI (форма функции) и DeepEval (поля результата).
 
+
 # Направление 8. Компоненты памяти
 
 Направление охватывает системы, которые дают агенту длительную память: извлечение фактов из диалогов, консолидация и забывание, ассоциативный и многосвязный поиск, коллективная память команды. Проекты распадаются на три семейства. Первое — извлечение фактов с хранением: mem0, LangMem, MemoryOS, A-MEM. Второе — графы знаний с временем: Graphiti, HippoRAG, Supermemory. Третье — многоуровневые «операционные системы памяти» с планировщиком и выделенными агентами: MemOS, MIRIX, Letta. Историческая основа — Generative Agents с их потоком наблюдений, извлечением и отражением. Инкапсуляция здесь зрелая: почти у всех проектов API памяти — это маленький набор методов (добавить, найти, обновить), и он переносится на TypeScript без потерь.
 
 ## mem0 (mem0ai/mem0)
 
-| Атрибут                  | Значение                                                                                                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/mem0ai/mem0                                                                                                                                                              |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                  |
-| Активность на 14.12.2026 | 70 454 звезды, 8 419 форков, последний коммит 08.12.2026, не архивирован                                                                                                                    |
-| Версия и стек            | Python (262 файла) и TypeScript (335), >= 3.10, < 4.0; 1 832 файла в монорепозитории                                                                                                        |
-| Реализованные техники    | извлечение фактов из диалога (с апреля 2026 — однократное ADD-only извлечение, без UPDATE/DELETE), факты действий агента как первоклассные, связывание сущностей, поиск, профили, забывание |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках; результаты бенчмарков — из README                                                                                                                      |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/mem0ai/mem0 |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 70 454 звезды, 8 419 форков, последний коммит 08.12.2026, не архивирован |
+| Версия и стек | Python (262 файла) и TypeScript (335), >= 3.10, < 4.0; 1 832 файла в монорепозитории |
+| Реализованные техники | извлечение фактов из диалога (с апреля 2026 — однократное ADD-only извлечение, без UPDATE/DELETE), факты действий агента как первоклассные, связывание сущностей, поиск, профили, забывание |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках; результаты бенчмарков — из README |
 
 **Архитектура.** mem0 — самый популярный проект направления: слой памяти для агентов. README (апрель 2026) описывает новый алгоритм: извлечение фактов за один вызов LLM, накопление без перезаписи, факты, подтверждённые действиями агента, хранятся наравне с фактами пользователя, а сущности связываются для усиления поиска. Там же приведены результаты платформы на бенчмарках LoCoMo (92.5), LongMemEval (94.4) и BEAM; README прямо предупреждает, что числа отражают управляемую платформу с закрытыми оптимизациями. Репозиторий содержит Python- и TypeScript-SDK, облачные интеграции и плагины для редакторов.
 
@@ -2429,7 +2383,6 @@ export class Memory                          // mem0-ts/src/oss/src/memory/index
     async delete(memoryId: string): Promise<{ message: string }>   // :1701
     async getAll(config: GetAllMemoryOptions): Promise<SearchResult>   // :1844
 ```
-
 ```python
 class Memory                                  # mem0/memory/main.py:487
     def add(...)                              # mem0/memory/main.py:760
@@ -2442,14 +2395,14 @@ class Memory                                  # mem0/memory/main.py:487
 
 ## Graphiti (getzep/graphiti)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/getzep/graphiti                                                                                                                                                                                         |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                                                 |
-| Активность на 14.12.2026 | 33 532 звезды, 3 468 форков, последний коммит 11.12.2026, не архивирован                                                                                                                                                   |
-| Версия и стек            | Python >= 3.11, < 4, 477 файлов; графовые БД (Neo4j, FalkorDB, Neptune, Kuzu)                                                                                                                                              |
-| Реализованные техники    | временной граф знаний: эпизоды, сущности и факты с происхождением, инкрементальное обновление без пересборки, гибридный поиск (смысл + ключевые слова + обход графа), дедупликация и слияние узлов, сообщества, MCP-сервер |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                        |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/getzep/graphiti |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 33 532 звезды, 3 468 форков, последний коммит 11.12.2026, не архивирован |
+| Версия и стек | Python >= 3.11, < 4, 477 файлов; графовые БД (Neo4j, FalkorDB, Neptune, Kuzu) |
+| Реализованные техники | временной граф знаний: эпизоды, сущности и факты с происхождением, инкрементальное обновление без пересборки, гибридный поиск (смысл + ключевые слова + обход графа), дедупликация и слияние узлов, сообщества, MCP-сервер |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Graphiti строит временные графы контекста: изменения фактов отслеживаются во времени, у каждого факта есть происхождение (эпизод), а поддержка онтологий — и предписанных, и выученных. Ядро — класс `Graphiti`: он принимает эпизоды (`add_episode`), извлекает и разрешает узлы и рёбра, поддерживает индексы и ограничения, ищет (`search`) и retrieves эпизоды. Конфигурация поиска — слоёные модели: отдельные настройки для рёбер, узлов, эпизодов и сообществ, метод агрегирования и реранкер.
 
@@ -2493,14 +2446,14 @@ class GraphitiService                        # mcp_server/src/graphiti_mcp_serve
 
 ## LangMem (langchain-ai/langmem)
 
-| Атрибут                  | Значение                                                                                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/langchain-ai/langmem                                                                                                                                    |
-| Лицензия                 | MIT                                                                                                                                                                        |
-| Активность на 14.12.2026 | 1 822 звезды, 215 форков, последний коммит 10.12.2026, не архивирован                                                                                                      |
-| Версия и стек            | Python >= 3.10, 92 файла; примитивы поверх любого хранилища                                                                                                                |
-| Реализованные техники    | извлечение знаний из треда, фоновый менеджер памяти, предпочтения пользователя, поиск по памяти как инструмент агента, краткосрочная суммаризация, слои памяти в подсказке |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                        |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/langchain-ai/langmem |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 1 822 звезды, 215 форков, последний коммит 10.12.2026, не архивирован |
+| Версия и стек | Python >= 3.10, 92 файла; примитивы поверх любого хранилища |
+| Реализованные техники | извлечение знаний из треда, фоновый менеджер памяти, предпочтения пользователя, поиск по памяти как инструмент агента, краткосрочная суммаризация, слои памяти в подсказке |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** LangMem даёт функциональные примитивы памяти, работающие с любым хранилищем, и нативную интеграцию с Long-term Memory Store платформы LangGraph. Три контура: горячий (агент сам записывает и ищет память инструментами), фоновый (менеджер извлекает и консолидирует знания после разговора) и краткосрочный (суммаризация длинных диалогов).
 
@@ -2535,14 +2488,14 @@ class MemoryLayer(Runnable)                      # src/langmem/prompts/_layers.p
 
 ## A-MEM (agiresearch/A-mem)
 
-| Атрибут                  | Значение                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/agiresearch/A-mem                                                                                                    |
-| Лицензия                 | MIT                                                                                                                                     |
-| Активность на 14.12.2026 | 1 242 звезды, 126 форков, последний коммит 12.12.2025, не архивирован                                                                   |
-| Версия и стек            | Python >= 3.8, 19 файлов (4 кодовых); статья arXiv:2502.12110 (страница открыта)                                                        |
-| Реализованные техники    | агентная память по принципу Zettelkasten: заметки со связями, динамическая организация, консолидация, агентный поиск с эволюцией памяти |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                     |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/agiresearch/A-mem |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 1 242 звезды, 126 форков, последний коммит 12.12.2025, не архивирован |
+| Версия и стек | Python >= 3.8, 19 файлов (4 кодовых); статья arXiv:2502.12110 (страница открыта) |
+| Реализованные техники | агентная память по принципу Zettelkasten: заметки со связями, динамическая организация, консолидация, агентный поиск с эволюцией памяти |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** A-MEM организует память как карточки Zettelkasten: каждая заметка (`MemoryNote`) несёт контент, атрибуты и связи; система `AgenticMemorySystem` добавляет заметки, находит связанные и периодически консолидирует сеть. Хранение — ChromaDB (ретриверы `ChromaRetriever`, `PersistentChromaRetriever`, `CopiedChromaRetriever`), а LLM подключается через контроллеры (`OpenAIController`, `OllamaController` за общим `BaseLLMController`).
 
@@ -2575,14 +2528,14 @@ class ChromaRetriever                          # agentic_memory/retrievers.py:42
 
 ## MemoryOS (BAI-LAB/MemoryOS)
 
-| Атрибут                  | Значение                                                                                                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/BAI-LAB/MemoryOS                                                                                                                                                |
-| Лицензия                 | Apache-2.0                                                                                                                                                                         |
-| Активность на 14.12.2026 | 1 636 звёзд, 177 форков, последний коммит 07.07.2026, не архивирован                                                                                                               |
-| Версия и стек            | Python, 73 файла; в README указана статья arXiv:2506.06326 (страница не проверялась)                                                                                               |
-| Реализованные техники    | трёхуровневая память по образцу ОС: краткосрочная очередь пар, среднесрочная с «теплом» сегментов и вытеснением LFU, долгосрочные профили и знания; асинхронное обновление профиля |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/BAI-LAB/MemoryOS |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 1 636 звёзд, 177 форков, последний коммит 07.07.2026, не архивирован |
+| Версия и стек | Python, 73 файла; в README указана статья arXiv:2506.06326 (страница не проверялась) |
+| Реализованные техники | трёхуровневая память по образцу ОС: краткосрочная очередь пар, среднесрочная с «теплом» сегментов и вытеснением LFU, долгосрочные профили и знания; асинхронное обновление профиля |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** MemoryOS переносит управление памятью операционной системы на память агента: модули хранения, обновления, извлечения и генерации; заявленный выигрыш на LoCoMo — 49,11% F1 и 46,18% BLEU-1. Пакет `memoryos-pypi` — устанавливаемая версия: фасад `Memoryos` над тремя уровнями; есть версии с ChromaDB, MCP-сервер и playground.
 
@@ -2623,14 +2576,14 @@ class LongTermMemory                           # memoryos-pypi/long_term.py:11
 
 ## MemOS (MemTensor/MemOS)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/MemTensor/MemOS                                                                                                                                                                                                      |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                                                              |
-| Активность на 14.12.2026 | 12 631 звезда, 1 145 форков, последний коммит 09.11.2026, не архивирован                                                                                                                                                                |
-| Версия и стек            | Python (431) и TypeScript (591), >= 3.10; 2 061 файл; версия 2.0 «Stardust»                                                                                                                                                             |
-| Реализованные техники    | унифицированные store/retrieve/manage, мультимодальная память (текст, изображения, следы инструментов, персоны), MemCube — изолируемые и разделяемые кубы знаний, планировщик памяти, «dream»-конвейер реорганизации, графовое хранение |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                                     |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/MemTensor/MemOS |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 12 631 звезда, 1 145 форков, последний коммит 09.11.2026, не архивирован |
+| Версия и стек | Python (431) и TypeScript (591), >= 3.10; 2 061 файл; версия 2.0 «Stardust» |
+| Реализованные техники | унифицированные store/retrieve/manage, мультимодальная память (текст, изображения, следы инструментов, персоны), MemCube — изолируемые и разделяемые кубы знаний, планировщик памяти, «dream»-конвейер реорганизации, графовое хранение |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** MemOS 2.0 называет себя операционной системой памяти: единый API поверх разных типов памяти, графовое представление (проверяемое и редактируемое, а не «чёрный ящик»), мультимодальность и менеджмент нескольких баз знаний как кубов (`MemCube`) с изоляцией и контролируемым обменом. Ядро `src/memos` разложено на службы: `mem_os` (ядро), `mem_cube` (кубы), `mem_reader` (чтение мультимодальных данных), `mem_scheduler` (планировщик с мониторами и обработчиками), `dream` (фоновая реорганизация), `memories` (типы: активационная, параметрическая, текстовая), `graph_dbs`, `llms`, `embedders`, `api`.
 
@@ -2667,14 +2620,14 @@ src/memos/memories/{activation,parametric,textual}/   # типы памяти
 
 ## HippoRAG (OSU-NLP-Group/HippoRAG)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Репозиторий              | https://github.com/OSU-NLP-Group/HippoRAG                                                                                                                                                                                |
-| Лицензия                 | MIT                                                                                                                                                                                                                      |
-| Активность на 14.12.2026 | 4 185 звёзд, 444 форка, последний коммит 06.10.2026, не архивирован                                                                                                                                                      |
-| Версия и стек            | Python >= 3.10, 115 файлов; статьи arXiv:2405.14831 (NeurIPS 2024, страница открыта) и arXiv:2502.14802 (ICML 2025, указана в README)                                                                                    |
-| Реализованные техники    | ассоциативная память в духе гиппокампа: OpenIE-извлечение фактов, граф пассажей и фактов, персонализированный PageRank, синонимичные рёбра, многошаговый поиск IRCoT, реранжирование фактов фильтром на DSPy, MCP-сервер |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                      |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/OSU-NLP-Group/HippoRAG |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 4 185 звёзд, 444 форка, последний коммит 06.10.2026, не архивирован |
+| Версия и стек | Python >= 3.10, 115 файлов; статьи arXiv:2405.14831 (NeurIPS 2024, страница открыта) и arXiv:2502.14802 (ICML 2025, указана в README) |
+| Реализованные техники | ассоциативная память в духе гиппокампа: OpenIE-извлечение фактов, граф пассажей и фактов, персонализированный PageRank, синонимичные рёбра, многошаговый поиск IRCoT, реранжирование фактов фильтром на DSPy, MCP-сервер |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** HippoRAG превращает корпус в граф знаний: пассажи раскладываются на факты (OpenIE), сущности становятся узлами, связи — рёбрами; поиск идёт гибридно — векторное сходство подбирает факты, а персонализированный PageRank распространяет активацию по графу, имитируя ассоциативную память. Вторая версия усилила многошаговость (`retrieve_ircot`, `answer_with_ircot`). Хранение — собственный `EmbeddingStore` плюс граф; реранкинг фактов — фильтр на DSPy.
 
@@ -2707,14 +2660,14 @@ def create_server(service, config, read_only: bool = False) -> MCPServer   # :25
 
 ## MIRIX (Mirix-AI/MIRIX)
 
-| Атрибут                  | Значение                                                                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/Mirix-AI/MIRIX                                                                                                                                                                                               |
-| Лицензия                 | Apache-2.0                                                                                                                                                                                                                      |
-| Активность на 14.12.2026 | 3 531 звезда, 276 форков, последний коммит 07.12.2026, не архивирован                                                                                                                                                           |
-| Версия и стек            | Python >= 3.10, < 4.0, 654 файла; PostgreSQL (BM25 + векторы), опционально Neo4j; статья arXiv:2507.07957 (страница открыта)                                                                                                    |
-| Реализованные техники    | шесть типов памяти под управлением выделенных агентов: Core, Episodic, Semantic, Procedural, Resource, Knowledge Vault; авто-«сновидения» (фоновая консолидация), рефлексия, многоагентная архитектура, гиперграф происхождения |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                                                             |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/Mirix-AI/MIRIX |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 3 531 звезда, 276 форков, последний коммит 07.12.2026, не архивирован |
+| Версия и стек | Python >= 3.10, < 4.0, 654 файла; PostgreSQL (BM25 + векторы), опционально Neo4j; статья arXiv:2507.07957 (страница открыта) |
+| Реализованные техники | шесть типов памяти под управлением выделенных агентов: Core, Episodic, Semantic, Procedural, Resource, Knowledge Vault; авто-«сновидения» (фоновая консолидация), рефлексия, многоагентная архитектура, гиперграф происхождения |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** MIRIX — персональный ассистент с памятью как с многоагентной системой: каждая из шести памятей ведётся собственным агентом (`CoreMemoryAgent`, `EpisodicMemoryAgent`, `SemanticMemoryAgent`, `ProceduralMemoryAgent`, `ResourceMemoryAgent`, `KnowledgeVaultAgent`), есть надагент (`MetaAgent`, `MetaMemoryAgent`), фоновый агент, рефлексирующий агент и авто-консолидатор (`AutoDreamAgent`). Поиск — PostgreSQL BM25 плюс векторы; опциональный гиперграф в Neo4j хранит n-арные факты с ролями и ссылками на исходные строки памяти.
 
@@ -2753,14 +2706,14 @@ class MirixMemorySystem                        # evals/mirix_memory_system.py:47
 
 ## Letta / letta-code (letta-ai/letta, letta-ai/letta-code)
 
-| Атрибут                  | Значение                                                                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/letta-ai/letta и https://github.com/letta-ai/letta-code                                                                              |
-| Лицензия                 | Apache-2.0 (оба)                                                                                                                                        |
-| Активность на 14.12.2026 | letta: 25 733 звезды, 2 704 форка, README-репозиторий (разработка перенесена); letta-code: 4 011 звёзд, 498 форков, последний коммит 14.12.2026         |
-| Версия и стек            | TypeScript (2 128 файлов в letta-code), установщик npm `@letta-ai/letta-code`; история проекта — статья arXiv:2310.08560 (страница открыта)             |
-| Реализованные техники    | блоки памяти с самообучением системной подсказки, поиск по сообщениям, MemFS — контекст под git, навыки трёх уровней, субагенты, каналы сообщений, хуки |
-| Уровень доверия          | M: по README и структуре репозитория (код letta-code не разбирается в этом отчёте)                                                                      |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/letta-ai/letta и https://github.com/letta-ai/letta-code |
+| Лицензия | Apache-2.0 (оба) |
+| Активность на 14.12.2026 | letta: 25 733 звезды, 2 704 форка, README-репозиторий (разработка перенесена); letta-code: 4 011 звёзд, 498 форков, последний коммит 14.12.2026 |
+| Версия и стек | TypeScript (2 128 файлов в letta-code), установщик npm `@letta-ai/letta-code`; история проекта — статья arXiv:2310.08560 (страница открыта) |
+| Реализованные техники | блоки памяти с самообучением системной подсказки, поиск по сообщениям, MemFS — контекст под git, навыки трёх уровней, субагенты, каналы сообщений, хуки |
+| Уровень доверия | M: по README и структуре репозитория (код letta-code не разбирается в этом отчёте) |
 
 **Архитектура.** Репозиторий letta (бывший MemGPT) объявляет, что активная разработка перенесена в letta-code: агентный каркас, интерактивный терминал, сервер приложений, каналы и рантайм. Letta Code описан как «stateful agent harness»: агенты с памятью, идентичностью и опытом во времени, переписывающие собственный контекст. Установка — npm-пакет глобально, работа — CLI, браузер (включая мобильный) и мессенджеры.
 
@@ -2783,14 +2736,14 @@ python/letta_code                             # python-часть каркаса
 
 ## Supermemory (supermemoryai/supermemory)
 
-| Атрибут                  | Значение                                                                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/supermemoryai/supermemory                                                                                                                                                  |
-| Лицензия                 | MIT                                                                                                                                                                                           |
-| Активность на 14.12.2026 | 32 204 звезды, 2 827 форков, последний коммит 13.12.2026, не архивирован                                                                                                                      |
-| Версия и стек            | TypeScript (217 файлов) и Python (30); 853 файла; хостинг и самостоятельный запуск                                                                                                            |
-| Реализованные техники    | извлечение фактов из разговоров, профили пользователей, обновление знаний и противоречия, автоматическое забывание, граф памяти с отношениями updates/extends/derives, инструменты для AI SDK |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                                           |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/supermemoryai/supermemory |
+| Лицензия | MIT |
+| Активность на 14.12.2026 | 32 204 звезды, 2 827 форков, последний коммит 13.12.2026, не архивирован |
+| Версия и стек | TypeScript (217 файлов) и Python (30); 853 файла; хостинг и самостоятельный запуск |
+| Реализованные техники | извлечение фактов из разговоров, профили пользователей, обновление знаний и противоречия, автоматическое забывание, граф памяти с отношениями updates/extends/derives, инструменты для AI SDK |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Supermemory — движок памяти и контекста: обучается на разговорах, извлекает факты, строит профили, отслеживает противоречия, забывает устаревшее и подаёт нужный контекст в нужный момент; заявлено 95% Recall@15 при сокращении контекста на 99,4%. Репозиторий содержит ядро-пакеты (граф памяти, инструменты), приложения (MCP-сервер, playground, веб) и SDK для нескольких платформ.
 
@@ -2825,14 +2778,14 @@ export function getNamespace(config?: { namespace?: string })   // :34
 
 ## Generative Agents (joonspk-research/generative_agents)
 
-| Атрибут                  | Значение                                                                                                                                                              |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий              | https://github.com/joonspk-research/generative_agents                                                                                                                 |
-| Лицензия                 | Apache-2.0                                                                                                                                                            |
-| Активность на 14.12.2026 | 22 482 звезды, 3 143 форка, последний коммит 11.08.2023 (заморожен с момента публикации)                                                                              |
-| Версия и стек            | Python; статья arXiv:2304.03442 (страница открыта)                                                                                                                    |
-| Реализованные техники    | поток наблюдений и мыслей, ассоциативная память с рекency-importance-freshness извлечением, отражение (генерация выводов высокого уровня из памяти), планирование дня |
-| Уровень доверия          | H: сигнатуры прочитаны в исходниках                                                                                                                                   |
+| Атрибут | Значение |
+| --- | --- |
+| Репозиторий | https://github.com/joonspk-research/generative_agents |
+| Лицензия | Apache-2.0 |
+| Активность на 14.12.2026 | 22 482 звезды, 3 143 форка, последний коммит 11.08.2023 (заморожен с момента публикации) |
+| Версия и стек | Python; статья arXiv:2304.03442 (страница открыта) |
+| Реализованные техники | поток наблюдений и мыслей, ассоциативная память с рекency-importance-freshness извлечением, отражение (генерация выводов высокого уровня из памяти), планирование дня |
+| Уровень доверия | H: сигнатуры прочитаны в исходниках |
 
 **Архитектура.** Классический «городок» из 25 агентов: каждый имеет поток сознания (наблюдения и мысли) и ассоциативную память. Три когнитивных модуля в коде: извлечение (`retrieve.py`), отражение (`reflect.py`) и планирование (`plan.py`); память — `AssociativeMemory` с деревом времён и событий. Код исследовательский, но именно здесь впервые появились операции, которые все современные системы памяти повторяют.
 
@@ -2863,6 +2816,7 @@ class AssociativeMemory                        # .../memory_structures/associati
 4. Формула извлечения Generative Agents (свежесть + важность + сходство) остаётся базовой и должна войти в библиотеку как значение по умолчанию для ранжирования памяти.
 5. Инфраструктура варьируется от файлов JSON (MemoryOS) до PostgreSQL и Neo4j (MIRIX) — при встраивании в существующую ОС память должна остаться подключаемой, с контрактом на уровне mem0 (add/search) и конфигурируемым хранилищем, без обязательных графовых баз.
 
+
 # Приложения
 
 ## Приложение A. Методология проверки и уровни доверия
@@ -2870,7 +2824,6 @@ class AssociativeMemory                        # .../memory_structures/associati
 Снимки исходников. Все репозитории выборки загружены архивами с codeload.github.com 14–15.12.2026 и распакованы без исполнения кода. Сигнатуры (объявления классов и функций с номерами строк) извлекались программно по каждому проекту и вручную сверялись с цитатами в досье; расхождения между старым и новым снимком проверялись повторным чтением файла. Файлы с номерами строк в тексте отчёта существуют в снимках на момент проверки; строки не редактировались и не переформатировались.
 
 Уровни доверия по досье:
-
 - **H** — сигнатуры прочитаны в исходниках снимка. Уровень почти всех досье части II, включая малые проекты.
 - **M** — по README и структуре репозитория: letta-code (архитектура и структура каталогов прочитаны, код не разбирается построчно), TypeScript-часть Moltbook (пакет npm содержит только собранные dist-файлы и README).
 - **L** — не используется.
@@ -2946,3 +2899,4 @@ class AssociativeMemory                        # .../memory_structures/associati
 - **A2A** — открытый протокол межагентного взаимодействия (карточки агента, задачи); **MCP** — протокол подключения инструментов и серверов к клиентам моделей.
 - **П1–П4** — интеграционные паттерны из результата 7: порт на TypeScript, служба рядом с ОС, OpenAI-совместимый прокси, внешний хостинг.
 - **H / M / L** — уровни доверия досье (приложение A).
+

@@ -1,5 +1,4 @@
 # SubQ Savant 1.4 для мультиагентных систем и SuperAgents OS
-
 ## Независимое техническое расследование
 
 > **Дата:** 10 декабря 2026 г.
@@ -40,13 +39,13 @@
 **FLOP-таблица (один слой, forward pass) [V]:**
 
 | Контекст | Dense (PFLOP) | SSA (PFLOP) | Reduction |
-| -------- | ------------- | ----------- | --------- |
-| 32K      | 0.25          | 0.12        | 2.1×      |
-| 64K      | 0.99          | 0.25        | 4.0×      |
-| 128K     | 3.9           | 0.49        | 8.0×      |
-| 256K     | 15.8          | 0.99        | 16×       |
-| 512K     | 63.0          | 2.0         | 31.5×     |
-| 1M       | 252           | 3.9         | **64.5×** |
+|---|---|---|---|
+| 32K | 0.25 | 0.12 | 2.1× |
+| 64K | 0.99 | 0.25 | 4.0× |
+| 128K | 3.9 | 0.49 | 8.0× |
+| 256K | 15.8 | 0.99 | 16× |
+| 512K | 63.0 | 2.0 | 31.5× |
+| 1M | 252 | 3.9 | **64.5×** |
 
 Ключевое следствие: экономия SSA **растёт** с длиной — при коротких контекстах (32K) выигрыш всего 2×, т.е. SSA не даёт преимущества на задачах <128K, где доминируют стандартные модели. При 4M (Savant) вендор заявляет 575× против dense GQA на prefill [V].
 
@@ -64,15 +63,15 @@
 
 ### 2.4. Что не раскрыто [Gap] — критично для «deep technical investigation»
 
-| Параметр                                          | Статус                                                    |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| Формулы SSA (selection criterion, top-k, routing) | Не раскрыты («outside the scope of this report»)          |
-| Число параметров Savant 1.4                       | Не раскрыто                                               |
-| Base model                                        | «Open-weight frontier model» без имени                    |
-| Обучающие данные                                  | Не раскрыты                                               |
-| KV-cache/сerving-реализация                       | Не раскрыта                                               |
-| Weights                                           | Проприетарные (Baseten: «Subquadratic — Proprietary») [I] |
-| Knowledge cutoff                                  | Не опубликован [Gap]                                      |
+| Параметр | Статус |
+|---|---|
+| Формулы SSA (selection criterion, top-k, routing) | Не раскрыты («outside the scope of this report») |
+| Число параметров Savant 1.4 | Не раскрыто |
+| Base model | «Open-weight frontier model» без имени |
+| Обучающие данные | Не раскрыты |
+| KV-cache/сerving-реализация | Не раскрыта |
+| Weights | Проприетарные (Baseten: «Subquadratic — Proprietary») [I] |
+| Knowledge cutoff | Не опубликован [Gap] |
 
 Проверяемые извне следствия существования SSA: цены на токен (линейная стоимость при 4M — несовместима с квадратичной архитектурой), TTFT-кривая, кэш-тариф. Это косвенные, но устойчивые подтверждения [H].
 
@@ -80,34 +79,34 @@
 
 ## 3. Факты и ограничения (сводная таблица)
 
-| #   | Утверждение / свойство                                                                                                                                                                                 | Статус                                                                                                                   | Источник                                                                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| 1   | Контекст 4 194 304 токена, shared input+output                                                                                                                                                         | [V]                                                                                                                      | subq.ai, docs, Baseten                                                              |
-| 2   | Цены $0.10/$0.50/$0.01 (in/out/cached) за 1M                                                                                                                                                           | [V]                                                                                                                      | subq.ai, согласовано всеми обзорами                                                 |
-| 3   | RULER@4M = 92.6 (13 задач); @128K = 98.0                                                                                                                                                               | [V] вендорский; сопоставимых нет — у конкурентов прочерки                                                                | [I] toolai.io: «пустые клетки говорят больше о состоянии оценки, чем 92.6 о модели» |
-| 4   | LongBench V2 (8K–2M) = 68                                                                                                                                                                              | [V] вендорский                                                                                                           | subq.ai                                                                             |
-| 5   | AA-LCR avg@3 = 84.5 vs Luna 84.2, Sonnet 82.2, Haiku 81.8, Gemini H₂ 72.3                                                                                                                              | [V] вендор, но AA-LCR — независимо разработанный бенчмарк Artificial Analysis (100 вопросов, документы 10K–100K, cl100k) | AA-LCR первоисточник [I]; сам прогон — [V]                                          |
-| 6   | DeepSWE: 66.4 vs Sonnet 71.0 (Savant проигрывает)                                                                                                                                                      | [V]                                                                                                                      | subq.ai                                                                             |
-| 7   | GPQA Diamond: 92.4 vs Sonnet 95.6, Gemini 96.8                                                                                                                                                         | [V]                                                                                                                      | subq.ai                                                                             |
-| 8   | Fin-RATE: 52.2 vs Sonnet 64.8 (Fin-RATE — агентные финансы)                                                                                                                                            | [V]                                                                                                                      | subq.ai                                                                             |
-| 9   | TTFT: 45.0с @4M / 10.28с @1M; 386 tok/s после старта                                                                                                                                                   | [V], согласовано [I]                                                                                                     | subq.ai, OrcaRouter                                                                 |
-| 10  | Reasoning всегда включён; effort: low/high/max; токены reasoning = output-тариф                                                                                                                        | [V]                                                                                                                      | docs FAQ, OrcaRouter                                                                |
-| 11  | Temperature: опустить или ровно 1 (иначе 400)                                                                                                                                                          | [I]                                                                                                                      | OrcaRouter                                                                          |
-| 12  | Рекомендуемые лимиты: maxInputTokens 3 872 000, maxOutputTokens 128 000; thinking: true                                                                                                                | [I]                                                                                                                      | OrcaRouter                                                                          |
-| 13  | Лимиты API: 250 RPM, 5M input TPM, 500K output TPM, 10 concurrent                                                                                                                                      | [I]                                                                                                                      | OrcaRouter (числовых значений нет на docs — [Gap] в первоисточнике)                 |
-| 14  | Chat Completions I/O: удаление ≤60 дней; Responses-конверсации и файлы: хранятся до удаления пользователем; ZDR — опция в console (нужен платёжный метод)                                              | [V]                                                                                                                      | docs.subq.ai FAQ                                                                    |
-| 15  | Endpoint OpenCode `subq-savant-1.4-free`: помечен **Not ZDR**; «prompts and completions are not used to train models», но «requests are retained and may be reviewed by the provider to detect misuse» | [I]                                                                                                                      | OrcaRouter                                                                          |
-| 16  | Промо: «FREE 7 days» с 2026-12-02 (≈ до 13.12.2026); пост-промо цены — заявленные выше $0.10/$0.50/$0.01                                                                                               | [V]+[I]                                                                                                                  | X @subquadratic, freeaiapi.org                                                      |
-| 17  | Статистика на OpenCode: #5 по недельному использованию; 3.5T токенов, 28K юзеров, 310K+ сессий, ~11M токенов/сессия, 91% input cache-hit                                                               | [V] (заявление платформы)                                                                                                | freeaiapi.org                                                                       |
-| 18  | Модальности: вход text+image+PDF (PDF/Word через Files; изображения inline или file_id); выход — только текст                                                                                          | [V]                                                                                                                      | docs FAQ, Baseten                                                                   |
-| 19  | 12M-контекст — «research result, still in development», не production                                                                                                                                  | [V]                                                                                                                      | docs FAQ                                                                            |
-| 20  | Трейд-офф обучения: меньше reasoning-циклов → больше галлюцинаций; компенсация abstention                                                                                                              | [V]                                                                                                                      | subq.ai (вендор честно задокументировал)                                            |
-| 21  | Мультивызов инструментов: function calling + structured outputs по JSON Schema — да                                                                                                                    | [V]                                                                                                                      | Baseten, docs                                                                       |
-| 22  | Snap 1.3 (Decisions: yes/no/choice/score с вероятностями) — отдельная модель на том же ключе                                                                                                           | [V]                                                                                                                      | docs FAQ                                                                            |
-| 23  | Внешняя интеграция: «any coding agent or harness that accepts an OpenAI-compatible provider» — OpenCode, VS Code, Codex, Hermes Agent, Pi, omp, Ghosty, ZCode, Conductor, T3 Code, iTerm2              | [V]                                                                                                                      | docs FAQ                                                                            |
-| 24  | 519K-тест TypingMind: 15/15 фактов (~90с), 4/5 багов + 1 false positive (~25 мин), 15/16 цитат (~12 мин) — точность лучшая в классе, скорость худшая                                                   | [I]                                                                                                                      | TypingMind (собственный замер, по 1 прогону)                                        |
-| 25  | Кэш-экономика vs GPT-6 Luna: $0.01 vs $0.02 за 1M cached — «разрыв в один цент»                                                                                                                        | [I]                                                                                                                      | toolai.io                                                                           |
-| 26  | Формулы SSA, размер модели, base, данные — не раскрыты                                                                                                                                                 | [Gap]                                                                                                                    | техотчёт                                                                            |
+| # | Утверждение / свойство | Статус | Источник |
+|---|---|---|---|
+| 1 | Контекст 4 194 304 токена, shared input+output | [V] | subq.ai, docs, Baseten |
+| 2 | Цены $0.10/$0.50/$0.01 (in/out/cached) за 1M | [V] | subq.ai, согласовано всеми обзорами |
+| 3 | RULER@4M = 92.6 (13 задач); @128K = 98.0 | [V] вендорский; сопоставимых нет — у конкурентов прочерки | [I] toolai.io: «пустые клетки говорят больше о состоянии оценки, чем 92.6 о модели» |
+| 4 | LongBench V2 (8K–2M) = 68 | [V] вендорский | subq.ai |
+| 5 | AA-LCR avg@3 = 84.5 vs Luna 84.2, Sonnet 82.2, Haiku 81.8, Gemini H₂ 72.3 | [V] вендор, но AA-LCR — независимо разработанный бенчмарк Artificial Analysis (100 вопросов, документы 10K–100K, cl100k) | AA-LCR первоисточник [I]; сам прогон — [V] |
+| 6 | DeepSWE: 66.4 vs Sonnet 71.0 (Savant проигрывает) | [V] | subq.ai |
+| 7 | GPQA Diamond: 92.4 vs Sonnet 95.6, Gemini 96.8 | [V] | subq.ai |
+| 8 | Fin-RATE: 52.2 vs Sonnet 64.8 (Fin-RATE — агентные финансы) | [V] | subq.ai |
+| 9 | TTFT: 45.0с @4M / 10.28с @1M; 386 tok/s после старта | [V], согласовано [I] | subq.ai, OrcaRouter |
+| 10 | Reasoning всегда включён; effort: low/high/max; токены reasoning = output-тариф | [V] | docs FAQ, OrcaRouter |
+| 11 | Temperature: опустить или ровно 1 (иначе 400) | [I] | OrcaRouter |
+| 12 | Рекомендуемые лимиты: maxInputTokens 3 872 000, maxOutputTokens 128 000; thinking: true | [I] | OrcaRouter |
+| 13 | Лимиты API: 250 RPM, 5M input TPM, 500K output TPM, 10 concurrent | [I] | OrcaRouter (числовых значений нет на docs — [Gap] в первоисточнике) |
+| 14 | Chat Completions I/O: удаление ≤60 дней; Responses-конверсации и файлы: хранятся до удаления пользователем; ZDR — опция в console (нужен платёжный метод) | [V] | docs.subq.ai FAQ |
+| 15 | Endpoint OpenCode `subq-savant-1.4-free`: помечен **Not ZDR**; «prompts and completions are not used to train models», но «requests are retained and may be reviewed by the provider to detect misuse» | [I] | OrcaRouter |
+| 16 | Промо: «FREE 7 days» с 2026-12-02 (≈ до 13.12.2026); пост-промо цены — заявленные выше $0.10/$0.50/$0.01 | [V]+[I] | X @subquadratic, freeaiapi.org |
+| 17 | Статистика на OpenCode: #5 по недельному использованию; 3.5T токенов, 28K юзеров, 310K+ сессий, ~11M токенов/сессия, 91% input cache-hit | [V] (заявление платформы) | freeaiapi.org |
+| 18 | Модальности: вход text+image+PDF (PDF/Word через Files; изображения inline или file_id); выход — только текст | [V] | docs FAQ, Baseten |
+| 19 | 12M-контекст — «research result, still in development», не production | [V] | docs FAQ |
+| 20 | Трейд-офф обучения: меньше reasoning-циклов → больше галлюцинаций; компенсация abstention | [V] | subq.ai (вендор честно задокументировал) |
+| 21 | Мультивызов инструментов: function calling + structured outputs по JSON Schema — да | [V] | Baseten, docs |
+| 22 | Snap 1.3 (Decisions: yes/no/choice/score с вероятностями) — отдельная модель на том же ключе | [V] | docs FAQ |
+| 23 | Внешняя интеграция: «any coding agent or harness that accepts an OpenAI-compatible provider» — OpenCode, VS Code, Codex, Hermes Agent, Pi, omp, Ghosty, ZCode, Conductor, T3 Code, iTerm2 | [V] | docs FAQ |
+| 24 | 519K-тест TypingMind: 15/15 фактов (~90с), 4/5 багов + 1 false positive (~25 мин), 15/16 цитат (~12 мин) — точность лучшая в классе, скорость худшая | [I] | TypingMind (собственный замер, по 1 прогону) |
+| 25 | Кэш-экономика vs GPT-6 Luna: $0.01 vs $0.02 за 1M cached — «разрыв в один цент» | [I] | toolai.io |
+| 26 | Формулы SSA, размер модели, base, данные — не раскрыты | [Gap] | техотчёт |
 
 ---
 
@@ -115,31 +114,31 @@
 
 ### 4.1. Сводная таблица вендора [V] × независимые наблюдения [I]
 
-| Метрика            | SubQ Savant 1.4   | Haiku 5.5               | GPT-6 Luna | Gemini Hydrogen | Sonnet 5.5   |
-| ------------------ | ----------------- | ----------------------- | ---------- | --------------- | ------------ |
-| Контекст (токены)  | **4M** [V]        | 1M [I-TM]               | 1M [I-TM]  | 1M [I-TM]       | 1M [I-TM]    |
-| RULER @ 4M         | **92.6** [V]      | — (не может принять 4M) | —          | —               | —            |
-| RULER @ 128K       | 98.0 [V]          | n/r                     | n/r        | n/r             | n/r          |
-| AA-LCR (avg@3)     | 84.5 [V]          | 81.8 [V]                | 84.2 [V]   | 72.3 [V]        | 82.2 [V]     |
-| LongBench V2       | 68 [V]            | n/r                     | n/r        | n/r             | n/r          |
-| DeepSWE (avg@4)    | 66.4 [V]          | 59.9 [V]                | 66.6 [V]   | —               | **71.0** [V] |
-| GPQA Diamond       | 92.4 [V]          | 89.6 [V]                | 90.5 [V]   | **96.8** [V]    | 95.6 [V]     |
-| Fin-RATE           | 52.2 [V]          | 52.5 [V]                | 46.4 [V]   | 59.6 [V]        | **64.8** [V] |
-| Цена in/out ($/1M) | **0.10/0.50** [V] | 0.10/0.50               | 0.10/0.50  | 1.50/7.50       | 2.00/10.00   |
-| Кэш ($/1M)         | 0.01 [V]          | n/r                     | 0.02 [I]   | n/r             | n/r          |
-| TTFT при 4M        | 45с [V]           | невозможно (1M max)     | —          | —               | —            |
+| Метрика | SubQ Savant 1.4 | Haiku 5.5 | GPT-6 Luna | Gemini Hydrogen | Sonnet 5.5 |
+|---|---|---|---|---|---|
+| Контекст (токены) | **4M** [V] | 1M [I-TM] | 1M [I-TM] | 1M [I-TM] | 1M [I-TM] |
+| RULER @ 4M | **92.6** [V] | — (не может принять 4M) | — | — | — |
+| RULER @ 128K | 98.0 [V] | n/r | n/r | n/r | n/r |
+| AA-LCR (avg@3) | 84.5 [V] | 81.8 [V] | 84.2 [V] | 72.3 [V] | 82.2 [V] |
+| LongBench V2 | 68 [V] | n/r | n/r | n/r | n/r |
+| DeepSWE (avg@4) | 66.4 [V] | 59.9 [V] | 66.6 [V] | — | **71.0** [V] |
+| GPQA Diamond | 92.4 [V] | 89.6 [V] | 90.5 [V] | **96.8** [V] | 95.6 [V] |
+| Fin-RATE | 52.2 [V] | 52.5 [V] | 46.4 [V] | 59.6 [V] | **64.8** [V] |
+| Цена in/out ($/1M) | **0.10/0.50** [V] | 0.10/0.50 | 0.10/0.50 | 1.50/7.50 | 2.00/10.00 |
+| Кэш ($/1M) | 0.01 [V] | n/r | 0.02 [I] | n/r | n/r |
+| TTFT при 4M | 45с [V] | невозможно (1M max) | — | — | — |
 
 `n/r` = not reported (вендорская таблица); `—` = не оценивалось. Данные о конкурентах — из вендорской таблицы Subquadratic (кроме цен и контекстов конкурентов, сверенных с TypingMind/Baseten) [I]; самостоятельные прогоны Savant в чужих таблицах отсутствуют — **двойной слепоты нет: это самореporting вендора** [критично].
 
 ### 4.2. Независимый замер TypingMind (9 декабря 2026; Django-репозиторий 250 файлов, ~519K токенов; по одному прогону на тест) [I]
 
-| Тест                            | Savant 1.4                                    | Haiku 5.5             | GPT-6 Luna        |
-| ------------------------------- | --------------------------------------------- | --------------------- | ----------------- |
-| 15 скрытых фактов в 519K        | 15/15 (~90с)                                  | 15/15 (~35с)          | 15/15 (~30с)      |
-| 5 заложенных однострочных багов | **4/5** (+1 FP, ~25 мин)                      | 3/5 (~99с)            | 2/5 (+3 FP, ~31с) |
-| Аудит конвенций: точные цитаты  | 8 конвенций, 15/16 (ошибочный путь) (~12 мин) | 8, **16/16** (~6 мин) | 5, 10/10 (~80с)   |
-| SVG-пеликан (детализация)       | пройдено, лучшая детализация (~126с)          | пройдено (~54с)       | пройдено (~24с)   |
-| 3D-солнечная система (HTML)     | работает, лучший вид (~149с)                  | работает (~137с)      | работает (~67с)   |
+| Тест | Savant 1.4 | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|---|
+| 15 скрытых фактов в 519K | 15/15 (~90с) | 15/15 (~35с) | 15/15 (~30с) |
+| 5 заложенных однострочных багов | **4/5** (+1 FP, ~25 мин) | 3/5 (~99с) | 2/5 (+3 FP, ~31с) |
+| Аудит конвенций: точные цитаты | 8 конвенций, 15/16 (ошибочный путь) (~12 мин) | 8, **16/16** (~6 мин) | 5, 10/10 (~80с) |
+| SVG-пеликан (детализация) | пройдено, лучшая детализация (~126с) | пройдено (~54с) | пройдено (~24с) |
+| 3D-солнечная система (HTML) | работает, лучший вид (~149с) | работает (~137с) | работает (~67с) |
 
 Ни одна модель не нашла 5-й баг (`except`, переставший ловить `KeyError`). Savant: лучшая точность bug-hunt, худшая скорость везде. Стоимость прогона на 519K: Haiku $0.36–0.68; Luna $0.02–0.06; Savant — через промо бесплатно / по тарифу ≈ $0.05 input + reasoning как output [H-расчёт по тарифам].
 
@@ -157,33 +156,33 @@
 
 ## 5. Экономика API
 
-| Статья                     | Значение                                                                                                                                           | Статус                       |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Input                      | $0.10 / 1M                                                                                                                                         | [V]                          |
-| Cached input               | $0.01 / 1M                                                                                                                                         | [V]                          |
-| Output (включая reasoning) | $0.50 / 1M                                                                                                                                         | [V]                          |
-| Полный 4M-вход             | ≈ $0.40 + вывод                                                                                                                                    | [V]+[I]                      |
-| Сравнение                  | Sonnet 5.5: $2/$10 — Savant в 20× дешевле input                                                                                                    | [I] toolai.io                |
-| Кэш-гэп                    | vs Luna: $0.01 vs $0.02 — «один цент»: кэш-экономия скромная при replay-трафике агентов                                                            | [I] toolai.io                |
-| Промо                      | Свой API: 7 дней бесплатно (с 2026-12-02, ≈ до 13.12); OpenCode: `subq-savant-1.4-free` в подписке Go/Go Plus/Go Teams                             | [V]+[I]                      |
-| Пост-промо                 | «Standard billing may resume at any time» — точной даты нет                                                                                        | [I]                          |
-| Лимиты                     | 250 RPM; 5M input TPM; 500K output TPM; 10 concurrent; per-organization; выше — через support; 429 не тарифицируется                               | [I]; на docs нет чисел [Gap] |
-| Квант 4M-запроса           | Один 4M-запрос ≈ 80% минутной input-квоты → fan-out невозможен                                                                                     | [I] OrcaRouter               |
-| Альтернативные входы       | Vercel AI Gateway (TypingMind), Baseten Model Library; опосредованно — любой OpenAI-совместимый клиент                                             | [I]                          |
-| Практика                   | 1M–2M вход ≈ $0.10–0.20 — разумный старт; «starting at full 4M makes it hard to tell whether a wrong answer came from volume or from the question» | [I] toolai.io                |
+| Статья | Значение | Статус |
+|---|---|---|
+| Input | $0.10 / 1M | [V] |
+| Cached input | $0.01 / 1M | [V] |
+| Output (включая reasoning) | $0.50 / 1M | [V] |
+| Полный 4M-вход | ≈ $0.40 + вывод | [V]+[I] |
+| Сравнение | Sonnet 5.5: $2/$10 — Savant в 20× дешевле input | [I] toolai.io |
+| Кэш-гэп | vs Luna: $0.01 vs $0.02 — «один цент»: кэш-экономия скромная при replay-трафике агентов | [I] toolai.io |
+| Промо | Свой API: 7 дней бесплатно (с 2026-12-02, ≈ до 13.12); OpenCode: `subq-savant-1.4-free` в подписке Go/Go Plus/Go Teams | [V]+[I] |
+| Пост-промо | «Standard billing may resume at any time» — точной даты нет | [I] |
+| Лимиты | 250 RPM; 5M input TPM; 500K output TPM; 10 concurrent; per-organization; выше — через support; 429 не тарифицируется | [I]; на docs нет чисел [Gap] |
+| Квант 4M-запроса | Один 4M-запрос ≈ 80% минутной input-квоты → fan-out невозможен | [I] OrcaRouter |
+| Альтернативные входы | Vercel AI Gateway (TypingMind), Baseten Model Library; опосредованно — любой OpenAI-совместимый клиент | [I] |
+| Практика | 1M–2M вход ≈ $0.10–0.20 — разумный старт; «starting at full 4M makes it hard to tell whether a wrong answer came from volume or from the question» | [I] toolai.io |
 
 ---
 
 ## 6. Приватность и безопасность
 
-| Механизм           | Собственный API (api.subq.ai)                                                                       | Endpoint OpenCode (`-free`)                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Хранение I/O       | Chat Completions/Decisions: удаление ≤60 дней; Responses-конверсации и файлы — до ручного удаления  | «Requests are retained and may be reviewed by the provider to detect misuse» — **Not ZDR**    |
-| Обучение на данных | «SubQ doesn't use customer content to train or improve its models»                                  | «Prompts and completions are not used to train models» — но хранение есть                     |
-| ZDR                | Включается владельцем организации в Settings; нужен платёжный метод; назад не удаляет уже хранённое | Недоступно: «it is the provider's retention, not yours to configure»                          |
-| Флаг-контент       | Может храниться дольше 60 дней (policy-нарушения, требования закона)                                | —                                                                                             |
-| Файлы              | PDF/Word через Files; удаление через API                                                            | —                                                                                             |
-| Вывод [I]          | Пригоден для чувствительных данных при включённом ZDR                                               | Непригоден для клиентских контрактов с data-processing annex; публичные репозитории — неважно |
+| Механизм | Собственный API (api.subq.ai) | Endpoint OpenCode (`-free`) |
+|---|---|---|
+| Хранение I/O | Chat Completions/Decisions: удаление ≤60 дней; Responses-конверсации и файлы — до ручного удаления | «Requests are retained and may be reviewed by the provider to detect misuse» — **Not ZDR** |
+| Обучение на данных | «SubQ doesn't use customer content to train or improve its models» | «Prompts and completions are not used to train models» — но хранение есть |
+| ZDR | Включается владельцем организации в Settings; нужен платёжный метод; назад не удаляет уже хранённое | Недоступно: «it is the provider's retention, not yours to configure» |
+| Флаг-контент | Может храниться дольше 60 дней (policy-нарушения, требования закона) | — |
+| Файлы | PDF/Word через Files; удаление через API | — |
+| Вывод [I] | Пригоден для чувствительных данных при включённом ZDR | Непригоден для клиентских контрактов с data-processing annex; публичные репозитории — неважно |
 
 Прочее: temperature жёстко = 1 (или опустить); reasoning не отключается; proprietary weights (self-hosting невозможен); регионы Tinsel Alpha ограничены (403) — Savant такого не заявлял. Безопасностная рекомендация OrcaRouter: «если данные чужие — читать retention-clause до первого запроса» [I].
 
@@ -229,14 +228,14 @@
 
 ### 7.7. Интеграционный roadmap
 
-| Этап                                      | Действие                                                                                                                                                                     | Зависимости                       |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| 0. Проверка (сейчас, бесплатно до ~13.12) | 5 экспериментов §8 на промо-квоте; замер собственных цифр                                                                                                                    | OpenAI SDK, key                   |
-| 1. LLMRegistry                            | Провайдер `subq-savant-1.4` (OpenAI-совместимый; base_url api.subq.ai/v1; temperature=1; reasoning effort; maxInput 3.87M)                                                   | существующий LLMRegistry          |
-| 2. Роли                                   | Метка «long-context specialist» в реестре моделей; роутинг: документы >128K → Savant, <128K — standard (FLOP-экономия SSA мала на коротких [V]); interactive — быстрый класс | реестр моделей ОС                 |
-| 3. Пайплайны                              | Wiki-Brain full-corpus Q&A; Project Graph evidence-map; post-debate synthesis; memory consolidation                                                                          | Wiki-Brain, Project Graph, дебаты |
-| 4. Гвардейские меры                       | Верификация цитат второй моделью; логирование in/out/cached по каждому вызову (стоимость дебатов); лимит concurrent ≤10                                                      | EventBus, панели                  |
-| 5. Governance                             | ZDR-опция при организации с платёжным методом; неданные через OpenCode-`-free` для чувствительных corpus                                                                     | консоль SubQ                      |
+| Этап | Действие | Зависимости |
+|---|---|---|
+| 0. Проверка (сейчас, бесплатно до ~13.12) | 5 экспериментов §8 на промо-квоте; замер собственных цифр | OpenAI SDK, key |
+| 1. LLMRegistry | Провайдер `subq-savant-1.4` (OpenAI-совместимый; base_url api.subq.ai/v1; temperature=1; reasoning effort; maxInput 3.87M) | существующий LLMRegistry |
+| 2. Роли | Метка «long-context specialist» в реестре моделей; роутинг: документы >128K → Savant, <128K — standard (FLOP-экономия SSA мала на коротких [V]); interactive — быстрый класс | реестр моделей ОС |
+| 3. Пайплайны | Wiki-Brain full-corpus Q&A; Project Graph evidence-map; post-debate synthesis; memory consolidation | Wiki-Brain, Project Graph, дебаты |
+| 4. Гвардейские меры | Верификация цитат второй моделью; логирование in/out/cached по каждому вызову (стоимость дебатов); лимит concurrent ≤10 | EventBus, панели |
+| 5. Governance | ZDR-опция при организации с платёжным методом; неданные через OpenCode-`-free` для чувствительных corpus | консоль SubQ |
 
 Замена стека ОС не предлагается: Savant — плагин-провайдер, не ядро. Минимальное дублирование: реестр моделей уже есть; добавляется запись + правила роутинга.
 
@@ -281,7 +280,6 @@ Savant отвечает по corpus с цитатами → Haiku-класс п�
 ## 10. Источники и ссылки
 
 **Первоисточники вендора [V]:**
-
 1. [Introducing SubQ Savant — subq.ai](https://subq.ai/introducing-subq-savant) — SSA, RULER-таблица, цены, TTFT, пост-трейнинг.
 2. [SubQ 1.1 Small Technical Report (PDF)](https://subq.ai/docs/subq-1-1-small-model-card.pdf) — получен, pdftotext, разобран: FLOP-таблицы, training pipeline, требования SSA, SSM/NSA/DSA-разбор, 12M NIAH.
 3. [SubQ Docs FAQ](https://docs.subq.ai/using-the-api/faq) — retention 60d, ZDR, reasoning, модальности, Snap, integrations.
@@ -289,11 +287,19 @@ Savant отвечает по corpus с цитатами → Haiku-класс п�
 5. [Baseten Model Library: SubQ Savant](https://www.baseten.co/library/subq-savant) — цены, контекст, proprietary.
 6. [X @subquadratic — промо «7 дней»](https://x.com/subquadratic/status/2129669038829879609).
 
-**Независимые обзоры [I]:** 7. [TypingMind: SubQ Savant 1.4 Review](https://docs.typingmind.com/resources/subq-savant-1-4) — собственный 519K-тест, сравнение с Haiku/Luna. 8. [OrcaRouter: Free in OpenCode — Read the Data Clause First](https://www.orcarouter.ai/blog/subq-savant-1-4-free-in-opencode) — Not ZDR, лимиты, temperature=1, рекомендации по maxTokens. 9. [toolai.io: callable today](https://www.toolai.io/info/subq-savant-1-4-is-callable-today-4m-tokens-at-0-10-input) — критика пустых колонок, кэш-экономика, yardstick'и. 10. [freeaiapi.org: Savant & Tinsel Alpha on OpenCode](https://freeaiapi.org/articles/opencode-subq-savant-1-4-and-tinsel-alpha-free-guide) — конфигурация OpenCode, статистика использования.
+**Независимые обзоры [I]:**
+7. [TypingMind: SubQ Savant 1.4 Review](https://docs.typingmind.com/resources/subq-savant-1-4) — собственный 519K-тест, сравнение с Haiku/Luna.
+8. [OrcaRouter: Free in OpenCode — Read the Data Clause First](https://www.orcarouter.ai/blog/subq-savant-1-4-free-in-opencode) — Not ZDR, лимиты, temperature=1, рекомендации по maxTokens.
+9. [toolai.io: callable today](https://www.toolai.io/info/subq-savant-1-4-is-callable-today-4m-tokens-at-0-10-input) — критика пустых колонок, кэш-экономика, yardstick'и.
+10. [freeaiapi.org: Savant & Tinsel Alpha on OpenCode](https://freeaiapi.org/articles/opencode-subq-savant-1-4-and-tinsel-alpha-free-guide) — конфигурация OpenCode, статистика использования.
 
-**Научные первоисточники [I]:** 11. [RULER: arXiv:2404.06654](https://arxiv.org/abs/2404.06654) + [github.com/hsiehjackson/RULER](https://github.com/hsiehjackson/RULER) — 13 задач/4 категории, деградация на 32K. 12. [AA-LCR v1.1 — Artificial Analysis](https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning) — 100 вопросов, 10K–100K, «большое окно ≠ эффективное рассуждение». 13. [SSA: Sparse Sparse Attention — arXiv:2511.20102](https://arxiv.org/html/2511.20102v2) — **дискриминация**: Tencent/KCL, ≠ SubQ-SSA (совпадение аббревиатур).
+**Научные первоисточники [I]:**
+11. [RULER: arXiv:2404.06654](https://arxiv.org/abs/2404.06654) + [github.com/hsiehjackson/RULER](https://github.com/hsiehjackson/RULER) — 13 задач/4 категории, деградация на 32K.
+12. [AA-LCR v1.1 — Artificial Analysis](https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning) — 100 вопросов, 10K–100K, «большое окно ≠ эффективное рассуждение».
+13. [SSA: Sparse Sparse Attention — arXiv:2511.20102](https://arxiv.org/html/2511.20102v2) — **дискриминация**: Tencent/KCL, ≠ SubQ-SSA (совпадение аббревиатур).
 
-**Ландшафт [I]:** 14. [wavect.io: Open-Weight LLMs 2026](https://wavect.io/blog/open-weight-llm-comparison-2026) — контексты DeepSeek/Qwen/Kimi/GLM/Llama/Muse, лицензии.
+**Ландшафт [I]:**
+14. [wavect.io: Open-Weight LLMs 2026](https://wavect.io/blog/open-weight-llm-comparison-2026) — контексты DeepSeek/Qwen/Kimi/GLM/Llama/Muse, лицензии.
 
 **Недоступное:** Reddit r/opencode обсуждение (403 при всех методах) — в отчёт не вошло, кроме факта его существования в поисковой выдаче.
 

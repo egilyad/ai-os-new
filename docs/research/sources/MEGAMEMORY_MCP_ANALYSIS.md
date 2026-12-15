@@ -8,17 +8,17 @@
 
 Сервер: `McpServer` из `@modelcontextprotocol/sdk ^1.12.1`, **stdio-транспорт** (`StdioServerTransport`), name=`megamemory`. Zod-валидация входа, JSON-выход (`JSON.stringify(result, null, 2)`).
 
-| #   | Инструмент         | Вход (zod)                                                                                                                                      | Читает/пишет | Возвращает                                                                                     | Ключевая деталь                                                                         |
-| --- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1   | `understand`       | `query: string` (обяз.), `top_k: int 1–50, default 10`                                                                                          | читает       | `{matches: NodeWithContext[]}` — до 50 матчей с similarity + children + edges(in/out) + parent | семантический поиск; рекомендован «before any task»                                     |
-| 2   | `get_concept`      | `id: string`                                                                                                                                    | читает       | NodeWithContext                                                                                | точный lookup (v1.6.0, PR #10); «unlike understand — exact ID matching»                 |
-| 3   | `create_concept`   | `name, kind(enum6), summary` (обяз.), `why?, parent_id?, file_refs?: string[], edges?: [{to, relation(enum5), description?}], created_by_task?` | **пишет**    | `{id, message}`                                                                                | slug-ID; дубликат → ошибка «Use update_concept»; атомарно узел+рёбра; эмбеддинг автоген |
-| 4   | `update_concept`   | `id` + `changes: {name?, kind?, summary?, why?, file_refs?}`                                                                                    | **пишет**    | `{message}`; «No changes applied» при пустом patch                                             | эмбеддинг перегенерится при name/summary-change; не действует на removed                |
-| 5   | `link`             | `from, to, relation(enum5), description?`                                                                                                       | **пишет**    | `{message}` + edge#N                                                                           | оба конца обязаны существовать; дубль → сообщение, не ошибка                            |
-| 6   | `remove_concept`   | `id, reason: string` (обяз.)                                                                                                                    | **пишет**    | `{message}`                                                                                    | soft-delete; рёбра физически удаляются; повтор → «already removed»                      |
-| 7   | `list_roots`       | —                                                                                                                                               | читает       | `{roots: [{id, name, kind, summary, children[]}]}` + `hint?` при пустом графе                  | ориентация на старте сессии                                                             |
-| 8   | `list_conflicts`   | —                                                                                                                                               | читает       | `{conflicts: ConflictGroup[]}`                                                                 | только merge-конфликты (needs_merge=1); полные обе версии + рёбра + removed-статусы     |
-| 9   | `resolve_conflict` | `merge_group: UUID`, `resolved: {summary (обяз.), why?, file_refs?}`, `reason: string` (обяз.)                                                  | **пишет**    | `{message}`                                                                                    | транзакция: delete-копий → rename → apply → re-embed → сброс флагов                     |
+| # | Инструмент | Вход (zod) | Читает/пишет | Возвращает | Ключевая деталь |
+|---|---|---|---|---|---|
+| 1 | `understand` | `query: string` (обяз.), `top_k: int 1–50, default 10` | читает | `{matches: NodeWithContext[]}` — до 50 матчей с similarity + children + edges(in/out) + parent | семантический поиск; рекомендован «before any task» |
+| 2 | `get_concept` | `id: string` | читает | NodeWithContext | точный lookup (v1.6.0, PR #10); «unlike understand — exact ID matching» |
+| 3 | `create_concept` | `name, kind(enum6), summary` (обяз.), `why?, parent_id?, file_refs?: string[], edges?: [{to, relation(enum5), description?}], created_by_task?` | **пишет** | `{id, message}` | slug-ID; дубликат → ошибка «Use update_concept»; атомарно узел+рёбра; эмбеддинг автоген |
+| 4 | `update_concept` | `id` + `changes: {name?, kind?, summary?, why?, file_refs?}` | **пишет** | `{message}`; «No changes applied» при пустом patch | эмбеддинг перегенерится при name/summary-change; не действует на removed |
+| 5 | `link` | `from, to, relation(enum5), description?` | **пишет** | `{message}` + edge#N | оба конца обязаны существовать; дубль → сообщение, не ошибка |
+| 6 | `remove_concept` | `id, reason: string` (обяз.) | **пишет** | `{message}` | soft-delete; рёбра физически удаляются; повтор → «already removed» |
+| 7 | `list_roots` | — | читает | `{roots: [{id, name, kind, summary, children[]}]}` + `hint?` при пустом графе | ориентация на старте сессии |
+| 8 | `list_conflicts` | — | читает | `{conflicts: ConflictGroup[]}` | только merge-конфликты (needs_merge=1); полные обе версии + рёбра + removed-статусы |
+| 9 | `resolve_conflict` | `merge_group: UUID`, `resolved: {summary (обяз.), why?, file_refs?}`, `reason: string` (обяз.) | **пишет** | `{message}` | транзакция: delete-копий → rename → apply → re-embed → сброс флагов |
 
 **Описание-промпты** каждого инструмента — поведенческие: «Call this before starting any task», «Do NOT just pick a side — write the truth», «Call this at the start of a session». Это проверенная тактика MegaMemory: контракт использования зашит в tool-descriptions, а не только в AGENTS.md.
 
@@ -45,7 +45,6 @@
 5. **Миграции под гонкой**: повторная проверка версии под acquired lock; параллельный fresh-open N процессов на пустой БД — тест-green с integrity_check=ok.
 
 **Что НЕ решается (честно, против «WAL решает всё»):**
-
 - **Длительные write-транзакции** → другие процессы упираются в busy_timeout: stress-test-busy.js прямо репродуцирует SQLITE_BUSY при длинных транзакциях (issue #8). Дисциплина коротких транзакций — на совести кода; гарантии «любая нагрузка» нет.
 - **Потерянные обновления (lost updates) на уровне логики**: два агента читают узел, оба update_concept с разными summary → последний выигрывает молча (READ-COMMITTED-мир: нет optimistic locking/version-столбца). Для мультиагентных write-сценариев это главная дыра — SQLite-уровень цел, семантика — нет.
 - **Merge конфликтов в реальном времени нет**: конфликт-механика включается только при оффлайн-merge файлов БД; два агента, пишущие в одну БД, никогда не получат `::left/::right` — только lost update.
@@ -56,7 +55,6 @@
 ## 5. OpenCode-интеграция (ТЗ §9 — подробно)
 
 Установщик `megamemory install --target opencode` (install.ts):
-
 1. **MCP-сервер** → `~/.config/opencode/opencode.json`: блок `local`-сервера, command=`megamemory` (глобальный bin) или `node <entry>` — с `$schema: "https://opencode.ai/config.json"`.
 2. **Инструкции** → `~/.config/opencode/AGENTS.md` (глобальный): правило «list_roots на старте, understand перед задачей, create/update после».
 3. **Плагин-скилл** → `~/.config/opencode/tool/megamemory.ts`: OpenCode-tool с 4 действиями (overview/query/record/merge), каждое возвращает текст-подсказку КАК вызывать MCP-инструменты (сам плагин данных не касается — это промпт-обёртка, вызывающая megamemory:*-инструменты). Ключевой принцип: «**This is required, not optional**».

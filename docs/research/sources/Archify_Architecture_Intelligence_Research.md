@@ -13,7 +13,7 @@
 
 **Archify идентифицирован точно:** `github.com/tt-a1i/archify`, **v3.3.5 (2026-12-06), Apache-2.0**, Node ≥18, pnpm-монорепо. Это **не библиотека и не сервис, а Skill для AI-агентов + zero-dependency Node-CLI**: агент (Claude Code / Codex / Cursor / **OpenCode** — все официально поддерживаются) сам пишет типизированный JSON IR, а детерминированный CLI валидирует, рендерит и доставляет **самодостаточный офлайн-HTML** (~0.84–2.67 МБ, ноль CDN-ссылок в шаблоне — проверено grep'ом). Runtime-зависимостей у пакета **ноль** (`archify/package.json` — только devDeps ajv+simple-icons; валидаторы ajv прегенерированы и закоммичены). Рендеринг **байтово-детерминирован** (`test/golden.mjs:2-3` — «fresh renders must match the checked-in example HTML»; CHANGELOG: «Byte-identical Architecture routing… zero byte differences»).
 
-**Разделение труда — главный урок Archify:** LLM отвечает только за _смысловое_ (выбор типа диаграммы, названия компонентов, группировка, чтение кода, починка JSON по диагностикам); **всё остальное — детерминированный код**: 10 типов диаграмм (architecture/workflow/sequence/dataflow/lifecycle/erd/class/tree/timeline/waterfall), схемы с `additionalProperties:false`, layout/routing/label-solver (кастом, без dagre/graphviz/d3), гейты качества с machine-readable repair-receipts, верификация цитат через `git cat-file` против запинненного SHA, Before/Delta/After-сравнение архитектур (`compareArchitecture`, `delta/architecture-delta.mjs:254`), анализ кодовой базы (модуль `@archify/code-analysis`: TypeScript Compiler API 5.9.3 в vendor 9.9 МБ, Pyright-в-Node, java-parser, Go/Rust/C++), детерминированные правила (importCycle/hub/concentration/internalLeak/boundary/complexity/duplicate), PR-walkthroughs, Explainer-страницы, 1080p Story-видео (WebCodecs VP9/Opus через CDP, сеть блокируется). Ни один вызов LLM в коде Archify нет — проверено.
+**Разделение труда — главный урок Archify:** LLM отвечает только за *смысловое* (выбор типа диаграммы, названия компонентов, группировка, чтение кода, починка JSON по диагностикам); **всё остальное — детерминированный код**: 10 типов диаграмм (architecture/workflow/sequence/dataflow/lifecycle/erd/class/tree/timeline/waterfall), схемы с `additionalProperties:false`, layout/routing/label-solver (кастом, без dagre/graphviz/d3), гейты качества с machine-readable repair-receipts, верификация цитат через `git cat-file` против запинненного SHA, Before/Delta/After-сравнение архитектур (`compareArchitecture`, `delta/architecture-delta.mjs:254`), анализ кодовой базы (модуль `@archify/code-analysis`: TypeScript Compiler API 5.9.3 в vendor 9.9 МБ, Pyright-в-Node, java-parser, Go/Rust/C++), детерминированные правила (importCycle/hub/concentration/internalLeak/boundary/complexity/duplicate), PR-walkthroughs, Explainer-страницы, 1080p Story-видео (WebCodecs VP9/Opus через CDP, сеть блокируется). Ни один вызов LLM в коде Archify нет — проверено.
 
 **SuperAgents OS: что уже есть [ФАКТ] и чего не хватает.** Рендеринг графов у нас решён (vis-network + React Flow + Mermaid в чате: `VisGraph.tsx:2`, `@xyflow/react 12.10.2`, `mermaid 12.2.0`), и есть точный прототип нужной панели — `ArchitectureMapPanel` (85 строк: живой граф DI-контейнера через `architectureGraphService.build(container)`, клик → `/services`) + `DependencyMapPanel` (impact-BFS). Но: **анализа кодовой базы не существует вообще** (нет import-graph, TS Compiler API не используется, `meriyah` — только для sandbox; FSAA-ридер `WorkspaceService` ограничен depth 4 / 1000 файлов / grep-substring / только чтение), **нет git/diff/worktree-инфраструктуры**, нет типизированных диаграмм (только свободные графы), нет архитектурных правил (madge/depcruise — только build-time над собственным исходником), EventBus lossy — зеркала ненадёжны.
 
@@ -27,17 +27,17 @@
 
 ### 2.1 Идентификация, стек, форма поставки
 
-| Атрибут               | Значение                                                                                                                                                                                           | Доказательство                       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Репозиторий / версия  | `tt-a1i/archify`, 3.3.5 (2026-12-06)                                                                                                                                                               | `README.md` badge, `CHANGELOG.md:5`  |
-| Лицензия              | Apache-2.0 (+ MIT для части модулей, `LICENSE-MIT`, `NOTICE`)                                                                                                                                      | корень                               |
-| Форма                 | pnpm-монорепо; поставляется как **Skill** (устанавливается `npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent opencode …`) + Node-CLI `bin/archify.mjs`       | `llms.txt:14-35`                     |
-| Два скилла            | `archify` (диаграммы/анализ/эксплейнеры/story) и `archify-pr` (PR-walkthrough)                                                                                                                     | `llms.txt:20`, `archify-pr/SKILL.md` |
-| Рантайм               | Node **≥18** (`engines`), ESM, **ноль runtime-зависимостей**, только `node:`-builtin — нет нативных модулей                                                                                        | `archify/package.json:3-39`          |
-| Поддерживаемые агенты | Claude Code, Codex, Cursor, **OpenCode**, Copilot, Devin (switcher-иды в `llms.txt:9`) + интеграции `integrations/deepseek-harness` (filesystem Skill provider) и `hermes-agent`                   | `llms.txt`, `integrations/`          |
-| Windows               | Первоклассная поддержка: CI `windows-latest`, `path.win32`/PATHEXT/chrome.exe-пробы (`bin/visual-check-browser.mjs:13-96`), 5 профилей Windows-тестов (`scripts/run-windows-path-tests.mjs:14-15`) | `CONTRIBUTING.md:242-244`            |
-| Темп разработки       | 30 релизов с 2026-07-03 (~2/неделю), 716-строчный CHANGELOG, 331 тест-файлов, golden-гарантии                                                                                                      | `CHANGELOG.md:5-517`, `test/`        |
-| Отвергнуто в ROADMAP  | собственный auto-layout-движок общего назначения, hosted-сервис, телеметрия                                                                                                                        | `ROADMAP.md`                         |
+| Атрибут | Значение | Доказательство |
+|---|---|---|
+| Репозиторий / версия | `tt-a1i/archify`, 3.3.5 (2026-12-06) | `README.md` badge, `CHANGELOG.md:5` |
+| Лицензия | Apache-2.0 (+ MIT для части модулей, `LICENSE-MIT`, `NOTICE`) | корень |
+| Форма | pnpm-монорепо; поставляется как **Skill** (устанавливается `npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent opencode …`) + Node-CLI `bin/archify.mjs` | `llms.txt:14-35` |
+| Два скилла | `archify` (диаграммы/анализ/эксплейнеры/story) и `archify-pr` (PR-walkthrough) | `llms.txt:20`, `archify-pr/SKILL.md` |
+| Рантайм | Node **≥18** (`engines`), ESM, **ноль runtime-зависимостей**, только `node:`-builtin — нет нативных модулей | `archify/package.json:3-39` |
+| Поддерживаемые агенты | Claude Code, Codex, Cursor, **OpenCode**, Copilot, Devin (switcher-иды в `llms.txt:9`) + интеграции `integrations/deepseek-harness` (filesystem Skill provider) и `hermes-agent` | `llms.txt`, `integrations/` |
+| Windows | Первоклассная поддержка: CI `windows-latest`, `path.win32`/PATHEXT/chrome.exe-пробы (`bin/visual-check-browser.mjs:13-96`), 5 профилей Windows-тестов (`scripts/run-windows-path-tests.mjs:14-15`) | `CONTRIBUTING.md:242-244` |
+| Темп разработки | 30 релизов с 2026-07-03 (~2/неделю), 716-строчный CHANGELOG, 331 тест-файлов, golden-гарантии | `CHANGELOG.md:5-517`, `test/` |
+| Отвергнуто в ROADMAP | собственный auto-layout-движок общего назначения, hosted-сервис, телеметрия | `ROADMAP.md` |
 
 ### 2.2 Workflow скилла: агент — автор, CLI — валидатор и доставщик
 
@@ -133,20 +133,20 @@
 
 ### 4.1 У Archify: 12 этапов из ТЗ, детерминизм vs LLM
 
-| Этап ТЗ                        | В Archify [файл:строка]                                                                                                                                  | Детерминированно?                                            |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1. Repository Scanning         | glob include/exclude, ALWAYS_SKIP .git/node_modules, роли test/generated, cap 8192 файлов (`files.mjs:6,31-50`)                                          | **Да**                                                       |
-| 2. File Discovery              | adapter-select по числу файлов, `extract/adapter-ambiguous` при неоднозначности (`extract/index.mjs:16-46`)                                              | **Да**                                                       |
-| 3. AST Analysis                | TS Compiler API 5.9.3 (vendor 9.9 МБ), Pyright-in-Node, java-parser, Go/Rust/C++ хелперы                                                                 | **Да** (лексические call-модели v1..v6, честные ограничения) |
-| 4. Import/Export Analysis      | извлечение фактов в `raw-facts.json` (43 МБ на Archify), никогда не исполняет анализируемый код                                                          | **Да**                                                       |
-| 5. Dependency Extraction       | свёртка в `module-graph.json` (28 КБ, `buildGraph:90`)                                                                                                   | **Да**                                                       |
-| 6. Component Identification    | **НЕТ** — компоненты называет и группирует LLM-автор; code-analysis даёт лишь `architecture-brief.mjs` «bounded hotspot orientation… порядок ≠ важность» | **LLM**                                                      |
-| 7. Relationship Mapping        | module-graph → IR-connections через `resolveMapping` (`code-analysis/lib/diagram-mapping.mjs:11`) + авторские связи                                      | Гибрид                                                       |
-| 8. Architecture Classification | boundary-правила из **конфига** («constraint comes from the config, never from the architecture diagram», `boundary.mjs:1-28`)                           | **Да** (правила), LLM не участвует                           |
-| 9. Intermediate Representation | Archify JSON IR (схемы v1/2/3)                                                                                                                           | **Да**                                                       |
-| 10. Validation                 | ajv-standalone + кросс-коллекции + композиционные repair-receipts                                                                                        | **Да**                                                       |
-| 11. Diagram Generation         | 11 рендереров, custom layout/routing, байтово-детерминировано                                                                                            | **Да**                                                       |
-| 12. Source Verification        | git cat-file против pinned SHA, `GIT_NO_LAZY_FETCH=1`                                                                                                    | **Да**                                                       |
+| Этап ТЗ | В Archify [файл:строка] | Детерминированно? |
+|---|---|---|
+| 1. Repository Scanning | glob include/exclude, ALWAYS_SKIP .git/node_modules, роли test/generated, cap 8192 файлов (`files.mjs:6,31-50`) | **Да** |
+| 2. File Discovery | adapter-select по числу файлов, `extract/adapter-ambiguous` при неоднозначности (`extract/index.mjs:16-46`) | **Да** |
+| 3. AST Analysis | TS Compiler API 5.9.3 (vendor 9.9 МБ), Pyright-in-Node, java-parser, Go/Rust/C++ хелперы | **Да** (лексические call-модели v1..v6, честные ограничения) |
+| 4. Import/Export Analysis | извлечение фактов в `raw-facts.json` (43 МБ на Archify), никогда не исполняет анализируемый код | **Да** |
+| 5. Dependency Extraction | свёртка в `module-graph.json` (28 КБ, `buildGraph:90`) | **Да** |
+| 6. Component Identification | **НЕТ** — компоненты называет и группирует LLM-автор; code-analysis даёт лишь `architecture-brief.mjs` «bounded hotspot orientation… порядок ≠ важность» | **LLM** |
+| 7. Relationship Mapping | module-graph → IR-connections через `resolveMapping` (`code-analysis/lib/diagram-mapping.mjs:11`) + авторские связи | Гибрид |
+| 8. Architecture Classification | boundary-правила из **конфига** («constraint comes from the config, never from the architecture diagram», `boundary.mjs:1-28`) | **Да** (правила), LLM не участвует |
+| 9. Intermediate Representation | Archify JSON IR (схемы v1/2/3) | **Да** |
+| 10. Validation | ajv-standalone + кросс-коллекции + композиционные repair-receipts | **Да** |
+| 11. Diagram Generation | 11 рендереров, custom layout/routing, байтово-детерминировано | **Да** |
+| 12. Source Verification | git cat-file против pinned SHA, `GIT_NO_LAZY_FETCH=1` | **Да** |
 
 Итого: **11 из 12 этапов детерминированы; единственный LLM-этап — Component Identification (наименование и группировка)** — и Archify намеренно оставляет его агенту. Это и есть формула для нас.
 
@@ -175,13 +175,13 @@ module-graph (от Archify code-analysis, по запросу)
 
 [ФАКТ-инвентарь для диаграмм] Карта OS собирается сегодня без анализа кода вообще:
 
-| Уровень ТЗ         | Источник в OS                                                                                                                               | Тип Archify               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| A. System Overview | DI-контейнер (`getServices()`, `getDependencies()`) + `architectureGraphService.build` (7 доменов) + route-registry (234)                   | architecture              |
-| B. Module View     | 143 phase-файла регистрации; domain-классификация services                                                                                  | architecture + boundaries |
-| C. Component View  | card-поля IR: explanation≤1200, drilldowns → панель компонента                                                                              | architecture (zoom)       |
-| D. Code View       | FSAA-ридер `workspace-service.ts` (depth 4/1000 файлов) + file-tree-projection; file:line-цитаты агента                                     | tree + sources            |
-| E. Dependency View | `dependencyMapPanel.calculateImpact` (BFS) + EventBus-списки подписчиков (subscribeAll-инструмент EventsTimeline) + module-graph по запросу | dataflow/sequence         |
+| Уровень ТЗ | Источник в OS | Тип Archify |
+|---|---|---|
+| A. System Overview | DI-контейнер (`getServices()`, `getDependencies()`) + `architectureGraphService.build` (7 доменов) + route-registry (234) | architecture |
+| B. Module View | 143 phase-файла регистрации; domain-классификация services | architecture + boundaries |
+| C. Component View | card-поля IR: explanation≤1200, drilldowns → панель компонента | architecture (zoom) |
+| D. Code View | FSAA-ридер `workspace-service.ts` (depth 4/1000 файлов) + file-tree-projection; file:line-цитаты агента | tree + sources |
+| E. Dependency View | `dependencyMapPanel.calculateImpact` (BFS) + EventBus-списки подписчиков (subscribeAll-инструмент EventsTimeline) + module-graph по запросу | dataflow/sequence |
 
 Agent Engine ↔ AssistantPanel: assistant-контекст собирается из wiki+memory (`assistant-service.ts:160-324`), инструменты — `tool-executor.ts` (t-search 620, t-code 647, t-mcp 666) → sequence-диаграмма «Assistant → tool-executor → t-mcp → MCPService → memory://». EventBus-взаимодействия: 280 событий, 9 групп-файлов registry → dataflow-диаграмма «сервис → событие → подписчики» (детерминированно из `subscribeAll`). DB: Dexie v45 (главная) + 4 отдельных БД (wiki/project/topic/attachments) — erd-диаграмма из schema-versions.ts. MCP: opencode.jsonc (playwright/aios-tasks/desk-mcp/github) + внутренние memory://-серверы. Критические компоненты (для «архитектурных рисков»): tool-executor (989 строк, единый if/else-switch), schema-versions.ts (2948 строк — точка концентрации), EventBus (lossy-контракт B-02/B-03), 4 несвязанных хранилища.
 
@@ -222,14 +222,14 @@ Git-инфраструктуры в OS нет (кроме CLI `doctor` и зап
 
 ### 7.4 Автоматические проверки (ТЗ: 6 типов нарушений) — факты vs риски
 
-| Проверка                                             | Механизм                                                                                                                                                                                                                                       | Статус                |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Нарушение Kernel→Services→Panels                     | boundary-правило из конфига: глоббы слоёв + disallow (`boundary.mjs`) на module-graph, полученном от code-analysis; для внутренней архитектуры OS — те же правила на DI-реестрах (services не импортируют components, kernel не знает панелей) | **Факт-детектируемо** |
-| Циклические зависимости                              | `importCycle`/`cycle` (SCC, `evaluate/rules/index.mjs:15`)                                                                                                                                                                                     | **Факт-детектируемо** |
-| Дублирующие сервисы                                  | `duplicate`-правило (jscpd, off по умолч.) + наш эвристик: одинаковые имени-паттерны в 143 фазах; semantic-дубль — LLM-гипотеза                                                                                                                | факт / **риск**       |
-| Второй EventBus                                      | конфиг-правило «в системе ровно один сервис с интерфейсом шины» (singleton-check по DI-реестру); IR: два узла messagebus, связанных с одними панелями                                                                                          | **Факт-детектируемо** |
-| Архитектурное дублирование (параллельная подсистема) | delta: кластер added-узлов без связей к существующим + boundary-находки; чувство «второго графа знаний» — детерминированно как «изолированный остров added»                                                                                    | факт / **риск**       |
-| Неожиданные межмодульные зависимости                 | `internalLeak` + `concentration` + новые cross-boundary-рёбра в delta (rerouted/added connections, пересекающие границы)                                                                                                                       | **Факт-детектируемо** |
+| Проверка | Механизм | Статус |
+|---|---|---|
+| Нарушение Kernel→Services→Panels | boundary-правило из конфига: глоббы слоёв + disallow (`boundary.mjs`) на module-graph, полученном от code-analysis; для внутренней архитектуры OS — те же правила на DI-реестрах (services не импортируют components, kernel не знает панелей) | **Факт-детектируемо** |
+| Циклические зависимости | `importCycle`/`cycle` (SCC, `evaluate/rules/index.mjs:15`) | **Факт-детектируемо** |
+| Дублирующие сервисы | `duplicate`-правило (jscpd, off по умолч.) + наш эвристик: одинаковые имени-паттерны в 143 фазах; semantic-дубль — LLM-гипотеза | факт / **риск** |
+| Второй EventBus | конфиг-правило «в системе ровно один сервис с интерфейсом шины» (singleton-check по DI-реестру); IR: два узла messagebus, связанных с одними панелями | **Факт-детектируемо** |
+| Архитектурное дублирование (параллельная подсистема) | delta: кластер added-узлов без связей к существующим + boundary-находки; чувство «второго графа знаний» — детерминированно как «изолированный остров added» | факт / **риск** |
+| Неожиданные межмодульные зависимости | `internalLeak` + `concentration` + новые cross-boundary-рёбра в delta (rerouted/added connections, пересекающие границы) | **Факт-детектируемо** |
 
 **Разделение (по требованию ТЗ):** факт = детерминированная находка правила (SCC, boundary, singleton, изолированный остров) с evidence (file:line / ID-пары); потенциальный риск = LLM-суждение поверх диффа (дублирование по смыслу, дрейф абстракции) — маркируется как гипотеза, уходит в Debate (§9), не в гейты. Принцип Archify переносим дословно: «the reviewer owns the verdict» — автоматика предъявляет доказательства, вердикт за человеком/спором.
 
@@ -261,17 +261,17 @@ Git-инфраструктуры в OS нет (кроме CLI `doctor` и зап
 
 Kernel→Services→Panels; реестрация — новая фаза `phase112-architecture-intelligence.ts` (ленивый factory по образцу phase72/81); события — новая группа в event-registry (паттерн `event('architecture:...', z.object)` в group-файлах, 9 групп — добавить 10-ю или в группу 5 к graph:*). Никаких новых демонов: sidecar-роуты в существующем `server/sync-server.mjs`.
 
-| Компонент                            | Назначение                                                                                                     | API / TS-интерфейс (сокращённо)                                        | DB                                                                | EventBus                                                   |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
-| **ArchitectureAnalyzerService**      | сбор детерминированных фактов: DI+events+schema+routes+project-graph (+ module-graph по запросу через sidecar) | `analyze(scope?: {projectId?, paths?}): ArchitectureModel`             | —                                                                 | `architecture:analyzed`                                    |
-| **ArchitectureModelService**         | единая нормализованная модель (наш внутренний формат) → экспорт в Archify IR                                   | `build(): ArchModel`, `toArchifyIR(model, type): unknown`              | —                                                                 | —                                                          |
-| **ArchifyIRAdapter**                 | наш kind/relation → Archify componentType/variant; сборка candidate.json                                       | `adapt(model): ArchitectureIR`                                         | —                                                                 | —                                                          |
-| **ArchitectureVisualizationService** | вызов sidecar `/api/archify/render                                                                             | compare                                                                | export-svg` (или инструктаж агента на Skill); хранение артефактов | `render(ir): {htmlPath, receipt}`, `compare(base, head)`   | attachments (Blob) | `architecture:rendered` |
-| **ArchitectureDiffService**          | снапшоты + Before/Delta/After + N-way для worktrees                                                            | `snapshot(trigger, gitSha?)`, `diff(a, b)`, `mergeConflicts(models[])` | `archSnapshots ('++id, kind, createdAt, gitSha')` v46             | `architecture:snapshot:created`, `architecture:diff:ready` |
-| **DependencyAnalyzerService**        | обёртка над module-graph (drift-scope) + impact-BFS (обобщение DependencyMapPanel)                             | `impact(nodeId, direction)`                                            | —                                                                 | —                                                          |
-| **ArchitectureValidationService**    | правила границ/циклов/single-EventBus из конфига (по образцу boundary.mjs)                                     | `validate(model, rules): Finding[]`                                    | `archFindings ('++id, rule, severity, snapshotId')` v46           | `architecture:violation:found`                             |
-| **ArchitectureHistoryService**       | таймлайн снапшотов, дрейф, «известно-на-дату»                                                                  | `timeline(projectId?), drift(from, to)`                                | archSnapshots                                                     | `architecture:history:updated`                             |
-| **Architecture Studio Panel**        | UI-обёртка (§11)                                                                                               | React-панель                                                           | —                                                                 | —                                                          |
+| Компонент | Назначение | API / TS-интерфейс (сокращённо) | DB | EventBus |
+|---|---|---|---|---|
+| **ArchitectureAnalyzerService** | сбор детерминированных фактов: DI+events+schema+routes+project-graph (+ module-graph по запросу через sidecar) | `analyze(scope?: {projectId?, paths?}): ArchitectureModel` | — | `architecture:analyzed` |
+| **ArchitectureModelService** | единая нормализованная модель (наш внутренний формат) → экспорт в Archify IR | `build(): ArchModel`, `toArchifyIR(model, type): unknown` | — | — |
+| **ArchifyIRAdapter** | наш kind/relation → Archify componentType/variant; сборка candidate.json | `adapt(model): ArchitectureIR` | — | — |
+| **ArchitectureVisualizationService** | вызов sidecar `/api/archify/render|compare|export-svg` (или инструктаж агента на Skill); хранение артефактов | `render(ir): {htmlPath, receipt}`, `compare(base, head)` | attachments (Blob) | `architecture:rendered` |
+| **ArchitectureDiffService** | снапшоты + Before/Delta/After + N-way для worktrees | `snapshot(trigger, gitSha?)`, `diff(a, b)`, `mergeConflicts(models[])` | `archSnapshots ('++id, kind, createdAt, gitSha')` v46 | `architecture:snapshot:created`, `architecture:diff:ready` |
+| **DependencyAnalyzerService** | обёртка над module-graph (drift-scope) + impact-BFS (обобщение DependencyMapPanel) | `impact(nodeId, direction)` | — | — |
+| **ArchitectureValidationService** | правила границ/циклов/single-EventBus из конфига (по образцу boundary.mjs) | `validate(model, rules): Finding[]` | `archFindings ('++id, rule, severity, snapshotId')` v46 | `architecture:violation:found` |
+| **ArchitectureHistoryService** | таймлайн снапшотов, дрейф, «известно-на-дату» | `timeline(projectId?), drift(from, to)` | archSnapshots | `architecture:history:updated` |
+| **Architecture Studio Panel** | UI-обёртка (§11) | React-панель | — | — |
 
 Интеграции с существующим: **Agent Engine** — инструменты `t-arch` (render/compare/validate) в tool-executor (паттерн t-code: append в tools + branch в execute, `tool-executor.ts:239,647`); **OpenCode** — Skill уже поддерживает opencode (`llms.txt:9`), плюс sidecar-роуты; **GraphStudioPanel** — переключатель источника «Archify-снапшот» (у панели уже мульти-источник project|navigation|documents); **Research Cockpit** — Architecture-анализ как тип research-сессии; **Debate** — §9. Точки Graph Engine (визуальные данные): ArchitectureModelService опционально проецирует снапшот в project-graph-узлы (`refType: 'arch-snapshot'`) — без третьего графа: тот же project-graph, новый refType.
 
@@ -281,164 +281,85 @@ Kernel→Services→Panels; реестрация — новая фаза `phase1
 
 ```typescript
 // src/kernel/contracts/architecture/types.ts
-export const ARCHIFY_IR_SCHEMA_VERSION = 1; // Archify architecture.schema.json, schema_version = const 1
+export const ARCHIFY_IR_SCHEMA_VERSION = 1;   // Archify architecture.schema.json, schema_version = const 1
 
 // — Нормализованная модель архитектуры OS (внутренний формат; собирается детерминированно) —
-export type ArchNodeKind =
-  | 'service'
-  | 'panel'
-  | 'store'
-  | 'event'
-  | 'route'
-  | 'graph'
-  | 'mcp'
-  | 'external';
+export type ArchNodeKind = 'service'|'panel'|'store'|'event'|'route'|'graph'|'mcp'|'external';
 export interface ArchNode {
-  id: string; // стабильный ID = Archify id-паттерн ^[a-zA-Z][a-zA-Z0-9_-]*$
+  id: string;                 // стабильный ID = Archify id-паттерн ^[a-zA-Z][a-zA-Z0-9_-]*$
   kind: ArchNodeKind;
-  label: string; // человекочитаемо (из DI-реестра / route-registry)
-  domain: string; // classification по architecture-graph.service.ts (memory|debate|economics|tools|agents|llm|core)
-  path?: string; // путь к файлу/папке (для Code View и drilldowns)
+  label: string;              // человекочитаемо (из DI-реестра / route-registry)
+  domain: string;             // classification по architecture-graph.service.ts (memory|debate|economics|tools|agents|llm|core)
+  path?: string;              // путь к файлу/папке (для Code View и drilldowns)
   meta?: Record<string, string | number | boolean>;
 }
 export interface ArchEdge {
-  id: string;
-  from: string;
-  to: string;
-  relation:
-    | 'depends_on'
-    | 'emits'
-    | 'listens'
-    | 'registers'
-    | 'reads'
-    | 'writes'
-    | 'mounts';
-  evidence?: { path: string; line?: number }; // детерминированная ссылка (фаза-файл, schema-строка)
+  id: string; from: string; to: string;
+  relation: 'depends_on'|'emits'|'listens'|'registers'|'reads'|'writes'|'mounts';
+  evidence?: { path: string; line?: number };   // детерминированная ссылка (фаза-файл, schema-строка)
 }
 export interface ArchitectureModel {
   version: 1;
   capturedAt: string;
-  sourceRevision?: string; // git SHA, если репо доступно (FSAA/OpenCode)
-  osBuild: string; // версия SuperAgents OS
-  nodes: ArchNode[];
-  edges: ArchEdge[];
-  layers: { kernel: string[]; services: string[]; panels: string[] }; // для boundary-правил
-  stats: {
-    services: number;
-    panels: number;
-    events: number;
-    tables: number;
-    routes: number;
-  };
+  sourceRevision?: string;         // git SHA, если репо доступно (FSAA/OpenCode)
+  osBuild: string;                 // версия SuperAgents OS
+  nodes: ArchNode[]; edges: ArchEdge[];
+  layers: { kernel: string[]; services: string[]; panels: string[] };   // для boundary-правил
+  stats: { services: number; panels: number; events: number; tables: number; routes: number };
 }
 
 // — Маппинг в Archify IR (componentType enum: frontend|backend|database|cloud|security|messagebus|external) —
 export interface ArchifyIRAdapter {
-  toArchitectureIR(
-    model: ArchitectureModel,
-    opts?: { qualityProfile?: 'standard' | 'showcase' },
-  ): unknown;
-  toDataflowIR(
-    eventFlows: { event: string; emitters: string[]; listeners: string[] }[],
-  ): unknown;
+  toArchitectureIR(model: ArchitectureModel, opts?: { qualityProfile?: 'standard'|'showcase' }): unknown;
+  toDataflowIR(eventFlows: {event: string; emitters: string[]; listeners: string[]}[]): unknown;
   toTreeIR(layerTree: FileNode[]): unknown;
 }
 
 // — Сервисы (регистрация: phase112-architecture-intelligence.ts; паттерн phase72/81) —
 export interface IArchitectureAnalyzer {
-  analyze(scope?: {
-    projectId?: string;
-    paths?: string[];
-  }): Promise<ArchitectureModel>; // DI+events+schema+routes, 0 LLM
+  analyze(scope?: { projectId?: string; paths?: string[] }): Promise<ArchitectureModel>;  // DI+events+schema+routes, 0 LLM
 }
 export interface IArchitectureModelService {
   build(): Promise<ArchitectureModel>;
-  toArchify(
-    model: ArchitectureModel,
-    type: 'architecture' | 'dataflow' | 'tree' | 'sequence',
-  ): Promise<unknown>;
+  toArchify(model: ArchitectureModel, type: 'architecture'|'dataflow'|'tree'|'sequence'): Promise<unknown>;
 }
 export interface IArchitectureVisualizationService {
-  render(
-    ir: unknown,
-    opts?: { quality?: 'standard' | 'showcase' },
-  ): Promise<{ htmlPath: string; receipt: ArchifyReceipt }>;
-  compare(
-    baseSnapshotId: string,
-    headSnapshotId: string,
-  ): Promise<{ deltaHtmlPath: string; receipt: ArchifyDeltaReceipt }>;
+  render(ir: unknown, opts?: { quality?: 'standard'|'showcase' }): Promise<{ htmlPath: string; receipt: ArchifyReceipt }>;
+  compare(baseSnapshotId: string, headSnapshotId: string): Promise<{ deltaHtmlPath: string; receipt: ArchifyDeltaReceipt }>;
 }
-export interface ArchifyReceipt {
-  ok: boolean;
-  gates: string[];
-  quality: string;
-  sha256: string;
-  sourcesVerified?: boolean;
-}
+export interface ArchifyReceipt { ok: boolean; gates: string[]; quality: string; sha256: string; sourcesVerified?: boolean }
 export interface ArchifyDeltaReceipt {
   ok: boolean;
-  proof: 'revision-pinned' | 'authored';
-  summary: {
-    added: number;
-    changed: number;
-    removed: number;
-    moved: number;
-    rerouted: number;
-  };
-  changes: {
-    id: string;
-    kind:
-      | 'added'
-      | 'changed'
-      | 'removed'
-      | 'moved'
-      | 'rerouted'
-      | 'evidenceChanged';
-  }[];
+  proof: 'revision-pinned'|'authored';
+  summary: { added: number; changed: number; removed: number; moved: number; rerouted: number };
+  changes: { id: string; kind: 'added'|'changed'|'removed'|'moved'|'rerouted'|'evidenceChanged' }[];
 }
 export interface IArchitectureDiffService {
-  snapshot(
-    trigger:
-      'task-start' | 'task-complete' | 'manual' | 'nightly' | 'pre-merge',
-    gitSha?: string,
-  ): Promise<{ snapshotId: string }>;
+  snapshot(trigger: 'task-start'|'task-complete'|'manual'|'nightly'|'pre-merge', gitSha?: string): Promise<{ snapshotId: string }>;
   diff(baseId: string, headId: string): Promise<ArchifyDeltaReceipt>;
-  mergeConflicts(
-    models: ArchitectureModel[],
-  ): Promise<{ sharedIds: string[]; riskyPairs: [string, string][] }>; // Orca N-way
+  mergeConflicts(models: ArchitectureModel[]): Promise<{ sharedIds: string[]; riskyPairs: [string, string][] }>;  // Orca N-way
 }
 export interface IArchitectureValidationService {
   validate(model: ArchitectureModel, rules: ArchRule[]): Promise<ArchFinding[]>;
 }
-export interface ArchRule {
-  // по образцу code-analysis boundary.mjs: «constraint comes from the config»
-  id: string;
-  kind: 'boundary' | 'no-cycle' | 'singleton' | 'island';
-  layerGlobs?: { layer: 'kernel' | 'services' | 'panels'; include: string[] };
-  disallow?: string[]; // например ['services->components', 'kernel->components']
-  interface?: string; // для singleton: 'EventBus'
-  severity: 'error' | 'warning' | 'info';
+export interface ArchRule {                 // по образцу code-analysis boundary.mjs: «constraint comes from the config»
+  id: string; kind: 'boundary'|'no-cycle'|'singleton'|'island';
+  layerGlobs?: { layer: 'kernel'|'services'|'panels'; include: string[] };
+  disallow?: string[];                      // например ['services->components', 'kernel->components']
+  interface?: string;                      // для singleton: 'EventBus'
+  severity: 'error'|'warning'|'info';
 }
 export interface ArchFinding {
-  id: string;
-  ruleId: string;
-  severity: 'error' | 'warning' | 'info';
-  kind: 'violation' | 'risk'; // ФАКТ vs ПОТЕНЦИАЛЬНЫЙ РИСК (разделение ТЗ §6)
+  id: string; ruleId: string; severity: 'error'|'warning'|'info';
+  kind: 'violation'|'risk';                 // ФАКТ vs ПОТЕНЦИАЛЬНЫЙ РИСК (разделение ТЗ §6)
   evidence: { path: string; line?: number; nodeIds: string[] }[];
   snapshotId?: string;
 }
 export interface IArchitectureHistoryService {
   timeline(projectId?: string): Promise<ArchSnapshot[]>;
-  drift(fromId: string, toId: string): Promise<ArchFinding[]>; // делегируется code-analysis drift при наличии git
+  drift(fromId: string, toId: string): Promise<ArchFinding[]>;   // делегируется code-analysis drift при наличии git
 }
-export interface ArchSnapshot {
-  id: string;
-  kind: string;
-  gitSha?: string;
-  createdAt: string;
-  irBytes: number;
-  receipt: ArchifyReceipt;
-}
+export interface ArchSnapshot { id: string; kind: string; gitSha?: string; createdAt: string; irBytes: number; receipt: ArchifyReceipt }
 
 // — Dexie v46 (schema-versions.ts, конвенция: полное дублирование stores + добавление в конец) —
 //   archSnapshots:  '++id, kind, createdAt, gitSha'
@@ -455,10 +376,7 @@ export interface ArchSnapshot {
 // — Инструмент агентов (tool-executor.ts: append в tools + branch в execute, паттерн t-code:647) —
 export interface TArchTool {
   id: 't-arch';
-  ops: {
-    op: 'render' | 'compare' | 'validate' | 'snapshot';
-    payload: Record<string, unknown>;
-  };
+  ops: { op: 'render'|'compare'|'validate'|'snapshot'; payload: Record<string, unknown> };
 }
 ```
 
@@ -466,16 +384,16 @@ export interface TArchTool {
 
 [ПРЕДЛОЖЕНИЕ] Концепция: **не отдельное приложение, а один новый Panel** (`/architecture-studio`) + iframe-компонент + вкладки-представления, реализованные по образцу существующих панелей. Роутинг — через route-registry (234 элемента, `route-registry.tsx:44`); панель — `React.lazy` в `route-imports.tsx` (216 импортов — добавить 217-й).
 
-| Представление                    | Механика                                                                                                                                                                               | Живой-UI или HTML-артефакт?    |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **System Map**                   | vis-network на ArchitectureModel (расширение ArchitectureMapPanel: те же 85 строк паттерна) + boundaries-группы                                                                        | Живой UI (интерактив, фильтры) |
-| **Module Explorer**              | дерево 143 фаз → домены (FileTreeSection-паттерн) + счётчики сервисов                                                                                                                  | Живой UI                       |
-| **Dependency Explorer**          | impact-BFS поверх module-graph (обобщение DependencyMapPanel.calculateImpact)                                                                                                          | Живой UI                       |
-| **Data Flow**                    | EventBus-потоки: событие → подписчики (детерминированно из subscribeAll) — vis-network directed                                                                                        | Живой UI                       |
-| **Agent Workflow**               | sequence-диаграмма инструментного вызова (t-code/t-mcp → Sandbox/MCP) — Archify IR → HTML                                                                                              | **HTML-артефакт** (iframe)     |
-| **Architecture Diff**            | Before/Delta/After от `compare` — iframe + список изменений                                                                                                                            | **HTML-артефакт**              |
-| **Code-to-Component Navigation** | `drilldowns/href` в артефакте открывают `?from=`-навигацию; в OS — маршрут `/architecture-studio/component/:id` с Монако-просмотром файла (monaco уже в дереве) и file:line-подсветкой | Гибрид                         |
-| **Architecture History**         | таймлайн archSnapshots (EventsTimeline-паттерн) + drift-кнопка                                                                                                                         | Живой UI                       |
+| Представление | Механика | Живой-UI или HTML-артефакт? |
+|---|---|---|
+| **System Map** | vis-network на ArchitectureModel (расширение ArchitectureMapPanel: те же 85 строк паттерна) + boundaries-группы | Живой UI (интерактив, фильтры) |
+| **Module Explorer** | дерево 143 фаз → домены (FileTreeSection-паттерн) + счётчики сервисов | Живой UI |
+| **Dependency Explorer** | impact-BFS поверх module-graph (обобщение DependencyMapPanel.calculateImpact) | Живой UI |
+| **Data Flow** | EventBus-потоки: событие → подписчики (детерминированно из subscribeAll) — vis-network directed | Живой UI |
+| **Agent Workflow** | sequence-диаграмма инструментного вызова (t-code/t-mcp → Sandbox/MCP) — Archify IR → HTML | **HTML-артефакт** (iframe) |
+| **Architecture Diff** | Before/Delta/After от `compare` — iframe + список изменений | **HTML-артефакт** |
+| **Code-to-Component Navigation** | `drilldowns/href` в артефакте открывают `?from=`-навигацию; в OS — маршрут `/architecture-studio/component/:id` с Монако-просмотром файла (monaco уже в дереве) и file:line-подсветкой | Гибрид |
+| **Architecture History** | таймлайн archSnapshots (EventsTimeline-паттерн) + drift-кнопка | Живой UI |
 
 **Разделение (по требованию ТЗ):** живой UI (vis-network/React Flow) — для исследования рантайм-данных, где нужен фильтр/фокус без генерации; HTML-артефакты Archify — для **публикации и доказательства** (пруф-цитаты, байтовая воспроизводимость, share-ссылка, delta-легенды, story-видео). Критерий: если артефакт должен пережить сессию, быть отправленным или верифицируемым — это Archify; если это живая отладка — vis-network. Если бы можно было добавить только одно — это iframe-компонент ArchifyViewer (`?embed=1` + `#focus/#route` deep-links, глобальный `Archify` JS API в готовом HTML; postMessage-API нет — iframe + URL-параметры + внутренние JS-хэндлеры, `[UNVERIFIED]` для кейсов вне этих поверхностей).
 
@@ -485,55 +403,54 @@ export interface TArchTool {
 
 ### 12.1 Техническая совместимость (ТЗ §11)
 
-| Требование                     | Archify [файл:строка]                                                                                                                                                                                                                                          | Вердикт                                                      |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Node.js                        | ≥18 (пакеты), root pnpm 12; наш sidecar `server/sync-server.mjs` — Node ≥22                                                                                                                                                                                    | ✅ совместимо                                                |
-| TypeScript                     | рендеры — plain ESM .mjs; code-analysis — TS-компилятор 5.9.3 в vendor                                                                                                                                                                                         | ✅                                                           |
-| **Windows 10**                 | первоклассно: CI windows-latest, `path.win32`/PATHEXT/chrome.exe/Edge-пробы (`visual-check-browser.mjs:13-96`), 5 профилей path-тестов (`run-windows-path-tests.mjs:14-15`), Windows-reserved-имена в схемах                                                   | ✅                                                           |
-| **OpenCode Desktop 1.19.4**    | opencode — официальный switcher-id (`llms.txt:9`); скилл устанавливается через `npx skills add … --agent opencode`; альтернатива — ручной вызов `node bin/archify.mjs` из агента через Bash                                                                    | ✅                                                           |
-| **PowerShell 5.1**             | документирован в CONTRIBUTING (`CONTRIBUTING.md:273-281`); сам CLI не требует bash-семантики (команды — `node …`), скрипты репо — .mjs                                                                                                                         | ✅ (вызов через `node`, не bash-обёртки)                     |
+| Требование | Archify [файл:строка] | Вердикт |
+|---|---|---|
+| Node.js | ≥18 (пакеты), root pnpm 12; наш sidecar `server/sync-server.mjs` — Node ≥22 | ✅ совместимо |
+| TypeScript | рендеры — plain ESM .mjs; code-analysis — TS-компилятор 5.9.3 в vendor | ✅ |
+| **Windows 10** | первоклассно: CI windows-latest, `path.win32`/PATHEXT/chrome.exe/Edge-пробы (`visual-check-browser.mjs:13-96`), 5 профилей path-тестов (`run-windows-path-tests.mjs:14-15`), Windows-reserved-имена в схемах | ✅ |
+| **OpenCode Desktop 1.19.4** | opencode — официальный switcher-id (`llms.txt:9`); скилл устанавливается через `npx skills add … --agent opencode`; альтернатива — ручной вызов `node bin/archify.mjs` из агента через Bash | ✅ |
+| **PowerShell 5.1** | документирован в CONTRIBUTING (`CONTRIBUTING.md:273-281`); сам CLI не требует bash-семантики (команды — `node …`), скрипты репо — .mjs | ✅ (вызов через `node`, не bash-обёртки) |
 | Слабое железо (E-350, 11.6 ГБ) | рендер диаграммы — чистая JS-строковая сборка (секунды, отмечен +27–28% speedup на dense-графах); browser-check/video требуют Chrome (тяжело — опционально); **code-analysis на полном репо: 264 TS-файла → минуты, raw-facts 43 МБ** — на E-350 кратно дольше | 🟡 рендер ✅, code-analysis только по требованию + `--scope` |
-| Зависимости                    | **ноль runtime-зависимостей**, только `node:`-builtin, нет нативных модулей; ajv-валидаторы прегенерированы                                                                                                                                                    | ✅ идеально                                                  |
-| Локальная генерация            | всё офлайн; единственная сеть — опциональный update-check GET (`ARCHIFY_UPDATE_CHECK_DISABLED=1`) и явный `brands capture`; story даже блокирует сеть в Chrome                                                                                                 | ✅                                                           |
-| Сетевой доступ при установке   | один раз: `npx skills add https://archify.si` (или `--copy` из клона); далее — офлайн                                                                                                                                                                          | ✅                                                           |
-| Размер артефактов              | HTML 840 КБ–2.67 МБ; IR 2.4–7.5 КБ; SVG-экспорт лёгкий                                                                                                                                                                                                         | 🟡 приемлемо, хранить в attachments                          |
-| Большие репозитории            | cap 8192 файлов в offer-probe; реальные бенчи: httpx — ~2 мин ориентации на «обычном» железе; зафиксирован принцип «report measured latency rather than fixed speed promise» (`USAGE.md:127`)                                                                  | 🟡 на E-350 — scoped-запуски                                 |
+| Зависимости | **ноль runtime-зависимостей**, только `node:`-builtin, нет нативных модулей; ajv-валидаторы прегенерированы | ✅ идеально |
+| Локальная генерация | всё офлайн; единственная сеть — опциональный update-check GET (`ARCHIFY_UPDATE_CHECK_DISABLED=1`) и явный `brands capture`; story даже блокирует сеть в Chrome | ✅ |
+| Сетевой доступ при установке | один раз: `npx skills add https://archify.si` (или `--copy` из клона); далее — офлайн | ✅ |
+| Размер артефактов | HTML 840 КБ–2.67 МБ; IR 2.4–7.5 КБ; SVG-экспорт лёгкий | 🟡 приемлемо, хранить в attachments |
+| Большие репозитории | cap 8192 файлов в offer-probe; реальные бенчи: httpx — ~2 мин ориентации на «обычном» железе; зафиксирован принцип «report measured latency rather than fixed speed promise» (`USAGE.md:127`) | 🟡 на E-350 — scoped-запуски |
 
 ### 12.2 Разделение Skill / CLI / Service
-
 - **Через Skill (агент OpenCode):** все 10 типов диаграмм, explainer, story, PR-walkthrough, code-analysis + diagnosis — полный протокол SKILL.md (валидация→ремонт→receipt). Максимальное качество, минимальная интеграция: 0 строк кода в OS.
 - **Через CLI (sidecar-роуты):** `render/compare/export-svg/drift/task` — для автоматических пайплайнов OS (cron, pre-merge) без агента в контуре.
 - **Через Service (браузер):** только детерминированная сборка ArchitectureModel + хранение + iframe-отображение. **Портить рендеры в браузер нельзя** (`node:fs/child_process/git`; `[UNVERIFIED]` бандлинг чистой layout-части — оценка: трудоемко, не для MVP).
 
 ### 12.3 Три варианта интеграции (ТЗ §12)
 
-| Критерий               | **A — Minimal** (Skill + iframe + attachments)  | **B — Architecture Studio** (A + модель + снапшоты + diff + validation)                          | **C — Architecture Intelligence** (B + pre-merge-гейты + debate-контур + auto-диагностика) |
-| ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Сложность              | ~3–5 дней                                       | ~3–4 недели                                                                                      | ~2–3 месяца                                                                                |
-| Новые модули           | iframe-компонент, вкладка в существующей панели | + 4 сервиса (§10), панель Studio, Dexie v46 (2 таблицы), sidecar-роуты, t-arch-инструмент        | + validation-конфиг, debate-стратегия, worktree-bridge, cron-цикл                          |
-| Изменения существующих | route-registry (+1), attachments (Blob)         | + tool-executor, event-registry (группа), GraphStudio (источник), TaskDetailModal (вкладка diff) | + Research Cockpit (тип сессии), DebateKnowledgeSync, AGEMS-гейты                          |
-| Зависимости            | Node на машине (есть), Archify Skill (npx)      | те же + git для drift                                                                            | те же + политика границ в конфиге                                                          |
-| Стоимость поддержки    | ~0 (Skill обновляется сам, версии pin)          | низкая (наши сервисы тонкие; Archify-интерфейс стабилен 2.x-контрактом)                          | средняя (правила, дебаты, cron)                                                            |
-| Риски                  | почти нет                                       | полная модель DI на старте — прогрев; IndexedDB-рост (квоты)                                     | LLM-зависимость абстракций; ложные срабатывания границ; E-350-latency code-analysis        |
-| Производительность     | рендер секунды; iframe 1 МБ                     | снапшот <1 с (в памяти), diff делегирован                                                        | code-analysis — только scoped/cron                                                         |
-| Практическая польза    | красивые верифицируемые диаграммы «по запросу»  | + самопознание: карта OS, история, диффы, правила                                                | + контроль развития: гейты для Orca-агентов, архитектурные дебаты, Self-Aware Layer        |
+| Критерий | **A — Minimal** (Skill + iframe + attachments) | **B — Architecture Studio** (A + модель + снапшоты + diff + validation) | **C — Architecture Intelligence** (B + pre-merge-гейты + debate-контур + auto-диагностика) |
+|---|---|---|---|
+| Сложность | ~3–5 дней | ~3–4 недели | ~2–3 месяца |
+| Новые модули | iframe-компонент, вкладка в существующей панели | + 4 сервиса (§10), панель Studio, Dexie v46 (2 таблицы), sidecar-роуты, t-arch-инструмент | + validation-конфиг, debate-стратегия, worktree-bridge, cron-цикл |
+| Изменения существующих | route-registry (+1), attachments (Blob) | + tool-executor, event-registry (группа), GraphStudio (источник), TaskDetailModal (вкладка diff) | + Research Cockpit (тип сессии), DebateKnowledgeSync, AGEMS-гейты |
+| Зависимости | Node на машине (есть), Archify Skill (npx) | те же + git для drift | те же + политика границ в конфиге |
+| Стоимость поддержки | ~0 (Skill обновляется сам, версии pin) | низкая (наши сервисы тонкие; Archify-интерфейс стабилен 2.x-контрактом) | средняя (правила, дебаты, cron) |
+| Риски | почти нет | полная модель DI на старте — прогрев; IndexedDB-рост (квоты) | LLM-зависимость абстракций; ложные срабатывания границ; E-350-latency code-analysis |
+| Производительность | рендер секунды; iframe 1 МБ | снапшот <1 с (в памяти), diff делегирован | code-analysis — только scoped/cron |
+| Практическая польза | красивые верифицируемые диаграммы «по запросу» | + самопознание: карта OS, история, диффы, правила | + контроль развития: гейты для Orca-агентов, архитектурные дебаты, Self-Aware Layer |
 
 **Рекомендация: A → B немедленно, C — по триггерам** (после 2+ параллельных coding-агентов на worktrees и первого реального pre-merge-кейса; debate-контур — после накопления 10+ снапшотов). Вариант B закрывает 9 из 10 экспериментов ТЗ §13 (кроме №7 — автоматический post-agent diff — это уже C).
 
 ## 13. Практические эксперименты (ТЗ п.13) — на реальной кодовой базе SuperAgents OS
 
-| #   | Эксперимент                   | Команда/путь                                                                                                                | Ожидаемый результат                                 | Критерий успеха                                                                  |
-| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1   | Карта всей архитектуры        | Skill: architecture-diagram от агента на репо (auto-layout, showcase)                                                       | читаемая карта OS ≤60 компонентов                   | receipt без repairs>2; человек находит любой сервис ≤30 с                        |
-| 2   | Kernel→Services→Panels        | boundary-конфиг: 3 слоя-глоба + disallow cross-imports; `code-analysis check --fail-on warning`                             | находки boundary = 0 в main                         | 0 ошибок границ; findings пуст                                                   |
-| 3   | Зависимости Wiki-Brain        | IR от агента: wiki-brain services + Dexie-БД + vault + LLMRegistry                                                          | диаграмма с 12–15 узлами, sources на каждый сервис  | каждая цитата file:line проходит git-верификацию (receipt green)                 |
-| 4   | AssistantPanel ↔ Agent Engine | sequence-диаграмма: assistant → tool-executor → t-code → sandbox.worker                                                     | цепочка с реальными именами инструментов и лимитами | трасса совпадает с кодом (t-search 620/t-code 647/t-mcp 666)                     |
-| 5   | EventBus                      | dataflow-IR из subscribeAll-дампа: 280 событий → топ-подписчики                                                             | карта «кто кого слушает»                            | детерминированно воспроизводимо из дампа (скрипт)                                |
-| 6   | Diff двух коммитов            | `archify compare architecture base.json head.json` на IR двух соседних релизов OS (или `code-analysis drift --base --head`) | Before/Delta/After с receipt                        | классификация изменений совпадает с CHANGELOG                                    |
-| 7   | Post-agent изменения          | (уровень C): триггер task-complete → drift worktree↔main                                                                    | findings ≤ N, delta-HTML                            | 0 пропущенных boundary-нарушений (на инжектированном тесте)                      |
-| 8   | Циклические зависимости       | `code-analysis check` → importCycle/cycle                                                                                   | список SCC в src/kernel                             | madge (уже в репо как check:circular-kernel) даёт тот же набор — кросс-валидация |
-| 9   | Доков↔кода соответствие       | сравнение диаграммы из DocumentationPanel с IR от кода; расхождения — в debate                                              | список расхождений                                  | ≥80% пунктов README-архитектуры подтверждены кодом                               |
-| 10  | Диаграмма→код навигация       | `drilldowns` в IR: каждый узел → файл в Монако                                                                              | интерактивная карта                                 | клик по любому компоненту открывает файл:line                                    |
+| # | Эксперимент | Команда/путь | Ожидаемый результат | Критерий успеха |
+|---|---|---|---|---|
+| 1 | Карта всей архитектуры | Skill: architecture-diagram от агента на репо (auto-layout, showcase) | читаемая карта OS ≤60 компонентов | receipt без repairs>2; человек находит любой сервис ≤30 с |
+| 2 | Kernel→Services→Panels | boundary-конфиг: 3 слоя-глоба + disallow cross-imports; `code-analysis check --fail-on warning` | находки boundary = 0 в main | 0 ошибок границ; findings пуст |
+| 3 | Зависимости Wiki-Brain | IR от агента: wiki-brain services + Dexie-БД + vault + LLMRegistry | диаграмма с 12–15 узлами, sources на каждый сервис | каждая цитата file:line проходит git-верификацию (receipt green) |
+| 4 | AssistantPanel ↔ Agent Engine | sequence-диаграмма: assistant → tool-executor → t-code → sandbox.worker | цепочка с реальными именами инструментов и лимитами | трасса совпадает с кодом (t-search 620/t-code 647/t-mcp 666) |
+| 5 | EventBus | dataflow-IR из subscribeAll-дампа: 280 событий → топ-подписчики | карта «кто кого слушает» | детерминированно воспроизводимо из дампа (скрипт) |
+| 6 | Diff двух коммитов | `archify compare architecture base.json head.json` на IR двух соседних релизов OS (или `code-analysis drift --base --head`) | Before/Delta/After с receipt | классификация изменений совпадает с CHANGELOG |
+| 7 | Post-agent изменения | (уровень C): триггер task-complete → drift worktree↔main | findings ≤ N, delta-HTML | 0 пропущенных boundary-нарушений (на инжектированном тесте) |
+| 8 | Циклические зависимости | `code-analysis check` → importCycle/cycle | список SCC в src/kernel | madge (уже в репо как check:circular-kernel) даёт тот же набор — кросс-валидация |
+| 9 | Доков↔кода соответствие | сравнение диаграммы из DocumentationPanel с IR от кода; расхождения — в debate | список расхождений | ≥80% пунктов README-архитектуры подтверждены кодом |
+| 10 | Диаграмма→код навигация | `drilldowns` в IR: каждый узел → файл в Монако | интерактивная карта | клик по любому компоненту открывает файл:line |
 
 Все эксперименты выполняются на машине пользователя (Windows 10) через OpenCode Skill; №5–6 — также через sidecar. Критерии №1–№8 детерминированы, №9 — с LLM-судьёй debate.
 
@@ -551,7 +468,6 @@ export interface TArchTool {
 ## 15. План реализации и рекомендации по MVP (ТЗ п.12+15)
 
 **MVP = Вариант A + каркас B (≈1 неделя):**
-
 1. Установить `archify` + `archify-pr` скиллы для OpenCode (`npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent opencode --global --copy --yes`, затем `node <path>/bin/archify.mjs doctor`).
 2. Прогнать эксперименты №1–№4 на репо SuperAgents OS; артефакты → `aios-attachments`; iframe-компонент ArchifyViewer + вкладка в существующей панели (route-registry +1).
 3. Положить `ArchitectureModelService.build()` (детерминированный сбор DI+events+schema+routes — ~300 строк, без LLM) и `toArchifyIR` — фундамент B.

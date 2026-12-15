@@ -2,7 +2,7 @@
 
 # MegaMemory — Technical Facts
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md`
 
@@ -165,5 +165,13 @@ timeline (v3): seq AUTO, timestamp, tool, params(JSON), result_summary,
 | plugin/megamemory.ts | OpenCode-скилл (промпт-обёртка) |
 | commands/*.md | /bootstrap-memory, /save-memory протоколы |
 | scripts/stress-test*.js | ручные стресс-репродукции |
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

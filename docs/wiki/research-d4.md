@@ -2,7 +2,7 @@
 
 # Направление «Компоненты ролей» (Role Components) — разбор исходников
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, cognitive-components
 
 Источники: `docs/research/sources/d4.md`
 
@@ -580,5 +580,12 @@ class Entity(prefab_lib.Prefab)                                              # c
 **Общее в API.** Практически везде есть `Agent(name, instructions/system_message, tools)`, `run()/step()` с сообщениями и поток событий/сообщений; команды принимают список участников и `termination_condition` (AutoGen, agent-framework), а состав ролей задаётся списком в коде (MetaGPT `Team.hire`) или YAML (AgentVerse, ChatDev 2.0).
 
 **Несовместимости.** Форматы сообщений различаются: camel `BaseMessage(role_name, role_type)`, AutoGen `TextMessage`/`HandoffMessage`, agent-framework `Message(role, contents, author_name)`, AgentVerse `Message(sender, receiver)`, Concordia — свободный текст через `InteractiveDocument`. Разные модели завершения: условия-объекты (AutoGen), булева функция (agent-framework `TerminationCondition`), счётчики циклов в YAML (ChatDev 2.0), отсутствие таковых в Swarm и MetaGPT. Официальных TypeScript SDK нет ни у одного проекта; HTTP/Websocket-транспорт есть только у ChatDev 2.0 (FastAPI + `/ws`) и agent-framework (AG-UI/A2A/DevUI на React 19). AutoGen архивирован, Swarm заменён Agents SDK, поэтому как источники паттернов полезнее agent-framework, camel, AgentVerse и STORM.
+
+---
+
+## Связанные материалы
+
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

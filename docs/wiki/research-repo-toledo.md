@@ -2,7 +2,7 @@
 
 # Code-Forensics Dossier: CharlieCardenasToledo/gemini-notebook-mcp
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/repo-toledo.md`
 
@@ -288,5 +288,12 @@ const server = new Server(
 ```
 
 Negative searches (VERIFIED zero hits): `grep -rn "batchexecute|rpcids|X-Same-Domain" src/` → none; no `delete_source` / Google-side notebook delete anywhere.
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

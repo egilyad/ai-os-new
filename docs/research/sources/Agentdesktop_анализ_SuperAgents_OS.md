@@ -1,5 +1,4 @@
 # Agentdesktop как инфраструктурный чертёж для SuperAgents OS
-
 ## Глубокое техническое исследование
 
 > **Дата:** 10 декабря 2026 г.
@@ -7,7 +6,7 @@
 > **Лицензия:** Apache-2.0 (проверено, `LICENSE`).
 > **Метод:** клон `--depth 50`, построчное чтение исходников (8 крейтов, ~71k строк Rust; 12 provider-модулей; 2 фронтенда), чтение `docs/device-identity.md` и `docs/threat-model.md`, JSON Schema конфигов, proto-контракт; сравнение с 8 системами, 6 из которых верифицированы из первых рук в этой сессии (клоны/WebFetch/API), 2 — из предыдущих отчётов серии. Уровни доверия: **факт** (проверено по коду) / **внешний факт** (со страниц GitHub) / **предположение** (помечено явно). Полное разделение — в §13.
 > **Главный вопрос:** что SuperAgents OS может перенять у Agentdesktop, чтобы стать **универсальной операционной средой для AI-агентов, инструментов, skills, моделей и когнитивных сущностей**?
-> **Короткий ответ:** Agentdesktop — это не ОС и не агентная среда, а **fleet-контроль-плоскость для AI-инструментов разработчика** (Rust-демоны + gRPC-контроллер): discovery инструментов, инвентаризация MCP/skills/локальных моделей, декларативная конфигурация с reconciliation, mTLS+OIDC device identity, short-lived gateway-креденшалы и LLM-прокси. Это ровно тот слой, которого в SuperAgents OS нет: ОС управляет агентами _внутри_ браузера, но не видит и не настраивает _внешние_ инструменты. Переносить стоит **паттерны** (Provider-трейт discovery, ReconcilePlan с dry-run, secret-free инвентарь, pairing+credential-helper, JSON-Schema-контракты), а не код: 43k строк Rust-демона не встраиваются в браузерную ОС. Рекомендация: **изучать и переносить избирательно** (детали §11–12).
+> **Короткий ответ:** Agentdesktop — это не ОС и не агентная среда, а **fleet-контроль-плоскость для AI-инструментов разработчика** (Rust-демоны + gRPC-контроллер): discovery инструментов, инвентаризация MCP/skills/локальных моделей, декларативная конфигурация с reconciliation, mTLS+OIDC device identity, short-lived gateway-креденшалы и LLM-прокси. Это ровно тот слой, которого в SuperAgents OS нет: ОС управляет агентами *внутри* браузера, но не видит и не настраивает *внешние* инструменты. Переносить стоит **паттерны** (Provider-трейт discovery, ReconcilePlan с dry-run, secret-free инвентарь, pairing+credential-helper, JSON-Schema-контракты), а не код: 43k строк Rust-демона не встраиваются в браузерную ОС. Рекомендация: **изучать и переносить избирательно** (детали §11–12).
 
 ---
 
@@ -25,7 +24,7 @@
 4. **LLM gateway без секретов на устройстве.** Loopback-прокси на демоне (`llm_proxy`): route-таблица с префиксами и pairing-значениями (`x-llm-token`), `CredentialCache` с single-flight (`flight()` mutex на ключ — защита от stampede), `path_escapes_base` (анти-траверс), `constant_time_eq`. Контроллер выпускает **short-lived JWT** (RSA, JWKS endpoint, claims: user/device/allowed-client, `exp` через `lifetime`); tools получают JWT через credential-helper или указатель на loopback-прокси. Провайдерские ключи остаются на шлюзе — устройство их не видит.
 5. **Зрелость инженерной культуры.** 29 юнит-тестов внутри `plan.rs`, тесты в каждом provider (`testdata/`), `cargo deny`, clippy `-D warnings`, JSON Schema для конфигов + `make xtask schema` для регенерации, OpenSSF-подобный подход к ошибкам (закрытые множества причин `ControllerConnectionError` — «full error chain stays in daemon logs, never returned to the local API»). Для проекта 3-месячного возраста — выдающаяся дисциплина.
 
-**Ограничения.** Single-user по дизайну; 204★ (ранняя стадия — API может меняться); Rust-стек непереносим в браузер напрямую; LLM-шлюз — это _agentgateway_ (внешний проект, судя по `usage`-крату «LLM token and cost usage reported by agentgateway»), а не встроенный роутер моделей; релизы не имеют published_at в API (страница GitHub не показывает даты релизов) — зрелость API не гарантирована.
+**Ограничения.** Single-user по дизайну; 204★ (ранняя стадия — API может меняться); Rust-стек непереносим в браузер напрямую; LLM-шлюз — это *agentgateway* (внешний проект, судя по `usage`-крату «LLM token and cost usage reported by agentgateway»), а не встроенный роутер моделей; релизы не имеют published_at в API (страница GitHub не показывает даты релизов) — зрелость API не гарантирована.
 
 **Вердикт для SuperAgents OS (§11–12).** Agentdesktop закрывает ровно тот слой, которого у ОС нет: **внешний контур управления инструментами** (discovery → inventory → declarative config → credential issuance → usage telemetry). Рекомендация: **Study + перенос избранных паттернов** (Provider-трейт, ReconcilePlan/dry-run, secret-free inventory, pairing-схема, schema-first контракты) + опционально **интеграция демона как внешнего MCP-источника** для desktop-флота, но **не** портирование Rust-кода в браузер и **не** замена существующих сервисов ОС. Дорожная карта — §12.
 
@@ -90,15 +89,15 @@ flowchart TB
 
 ### 2.3. Архитектурные паттерны, переносимые в SuperAgents OS
 
-| Паттерн                        | Где в Agentdesktop                                                 | Чем ценен для ОС                                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Provider-трейт (discover/plan) | `provider/mod.rs:29`                                               | Единый интерфейс для «внешних миров» ОС: каждый интегрируемый инструмент приносит свои правила обнаружения и трансляции политики |
-| Schema-first контракты         | `schema/*.json` + `make xtask schema`                              | Конфиги ОС — JSON Schema с версионированием и автодокументацией                                                                  |
-| ReconcilePlan + DryRunReport   | `reconcile/plan.rs`                                                | Любое изменение состояния ОС — сначала план с диффом, потом apply; показываем в UI «что изменится»                               |
-| Secret-free инвентарь          | `core/model.rs` (McpServer без headers/args; Skill = front matter) | Реестр ОС может хранить метаданные без секретов; секреты — только в keychain                                                     |
-| Revision-защита от гонок       | `tick.rs:94` («out of apply order»)                                | Для EventBus-сервисов ОС: поздние изменения не затираются ранними                                                                |
-| Закрытые множества ошибок      | `ControllerConnectionError` (5 причин)                             | UI не получает утечки путей/адресов; диагностика в логах                                                                         |
-| Pairing-значения               | `llm_proxy/routes.rs` (`split_path_pairing`)                       | Разные инструменты — разные route-ключи к одному прокси; лёгкая изоляция                                                         |
+| Паттерн | Где в Agentdesktop | Чем ценен для ОС |
+|---|---|---|
+| Provider-трейт (discover/plan) | `provider/mod.rs:29` | Единый интерфейс для «внешних миров» ОС: каждый интегрируемый инструмент приносит свои правила обнаружения и трансляции политики |
+| Schema-first контракты | `schema/*.json` + `make xtask schema` | Конфиги ОС — JSON Schema с версионированием и автодокументацией |
+| ReconcilePlan + DryRunReport | `reconcile/plan.rs` | Любое изменение состояния ОС — сначала план с диффом, потом apply; показываем в UI «что изменится» |
+| Secret-free инвентарь | `core/model.rs` (McpServer без headers/args; Skill = front matter) | Реестр ОС может хранить метаданные без секретов; секреты — только в keychain |
+| Revision-защита от гонок | `tick.rs:94` («out of apply order») | Для EventBus-сервисов ОС: поздние изменения не затираются ранними |
+| Закрытые множества ошибок | `ControllerConnectionError` (5 причин) | UI не получает утечки путей/адресов; диагностика в логах |
+| Pairing-значения | `llm_proxy/routes.rs` (`split_path_pairing`) | Разные инструменты — разные route-ключи к одному прокси; лёгкая изоляция |
 
 ---
 
@@ -140,16 +139,16 @@ flowchart TB
 
 ## 6. Security & Identity (раздел 5 ТЗ)
 
-| Механизм          | Реализация (файл)                                                                                                                                                                                                     | Оценка переносимости в ОС                                                                                 |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Device identity   | Приватный ключ на устройстве, CSR → cert от device CA; DNS SAN `DEVICE_ID.device.agentdesktop.invalid`; `identity.rs` (Identity, StoredIdentity, keyring `dev.agentdesktop.device-tls-key`); `RenewDeviceCertificate` | Паттерн применим к «внешним узлам» ОС (device-флоту), в браузере ограничен WebCrypto                      |
-| OIDC              | Демон — public client: сам говорит с IdP (PKCE); контроллер не видит verifier/code и не хранит refresh; `oidc.rs`, `gateway_oidc.rs`                                                                                  | Прямо переносим для веб-ОС: browser OIDC уже есть, паттерн «контроллер никогда не хранит refresh» — взять |
-| Enrollment        | `enrollment_nonce = base64url(SHA256(SPKI))` (proto/lib.rs:16): ID-токен обязан нести хэш ключа CSR — токен из другой сессии или refresh не записывает устройство                                                     | Готовый рецепт против replay-атаки на привязку сессии к устройству                                        |
-| Short-lived creds | `GatewayJwtIssuer.issue`: JWT RSA (RSA2048), `lifetime` → `exp`; JWKS endpoint (`/jwks`); claims user/device/allowed-client, `email_verified`                                                                         | Стандартный паттерн; для ОС — issuance сервис для внешних инструментов                                    |
-| Token storage     | `secret_store.rs`: macOS Keychain (apple-native-keyring-store, домен по effective_uid), Linux keyring, Windows Credential Manager; идентификация по service+account                                                   | В ОС — WebCrypto/IndexedDB-шифрование; паттерн service+account удобен                                     |
-| Sandbox policy    | `sandbox.filesystem.denied/writable`, `sandbox.network.allowedDomains` (пустое множество = нет сети)                                                                                                                  | Схема переносима в политики ОС для внешних CLI                                                            |
-| Trust boundaries  | `docs/threat-model.md`: MDM (most trusted, change-controlled) > controller (trusted to manage tools, «within limits set locally» — open) > gateway (untrusted output) > user (trusted, not adversary)                 | Документ-образец: в ОС нужен такой же threat-model                                                        |
-| Прочее            | `windows_security.rs: from_sddl` (SDDL → security descriptor); `secure_fs.rs: ensure_private_dir 0o700, atomic_write`; closed-set ошибок (`ControllerConnectionError` — 5 значений)                                   | Все три — прямые рецепты для ОС                                                                           |
+| Механизм | Реализация (файл) | Оценка переносимости в ОС |
+|---|---|---|
+| Device identity | Приватный ключ на устройстве, CSR → cert от device CA; DNS SAN `DEVICE_ID.device.agentdesktop.invalid`; `identity.rs` (Identity, StoredIdentity, keyring `dev.agentdesktop.device-tls-key`); `RenewDeviceCertificate` | Паттерн применим к «внешним узлам» ОС (device-флоту), в браузере ограничен WebCrypto |
+| OIDC | Демон — public client: сам говорит с IdP (PKCE); контроллер не видит verifier/code и не хранит refresh; `oidc.rs`, `gateway_oidc.rs` | Прямо переносим для веб-ОС: browser OIDC уже есть, паттерн «контроллер никогда не хранит refresh» — взять |
+| Enrollment | `enrollment_nonce = base64url(SHA256(SPKI))` (proto/lib.rs:16): ID-токен обязан нести хэш ключа CSR — токен из другой сессии или refresh не записывает устройство | Готовый рецепт против replay-атаки на привязку сессии к устройству |
+| Short-lived creds | `GatewayJwtIssuer.issue`: JWT RSA (RSA2048), `lifetime` → `exp`; JWKS endpoint (`/jwks`); claims user/device/allowed-client, `email_verified` | Стандартный паттерн; для ОС — issuance сервис для внешних инструментов |
+| Token storage | `secret_store.rs`: macOS Keychain (apple-native-keyring-store, домен по effective_uid), Linux keyring, Windows Credential Manager; идентификация по service+account | В ОС — WebCrypto/IndexedDB-шифрование; паттерн service+account удобен |
+| Sandbox policy | `sandbox.filesystem.denied/writable`, `sandbox.network.allowedDomains` (пустое множество = нет сети) | Схема переносима в политики ОС для внешних CLI |
+| Trust boundaries | `docs/threat-model.md`: MDM (most trusted, change-controlled) > controller (trusted to manage tools, «within limits set locally» — open) > gateway (untrusted output) > user (trusted, not adversary) | Документ-образец: в ОС нужен такой же threat-model |
+| Прочее | `windows_security.rs: from_sddl` (SDDL → security descriptor); `secure_fs.rs: ensure_private_dir 0o700, atomic_write`; closed-set ошибок (`ControllerConnectionError` — 5 значений) | Все три — прямые рецепты для ОС |
 
 **Практично для мульти-агентной среды:** short-lived JWT с allowed-client, nonce-привязка сессии к устройству, закрытые множества ошибок, secret-free инвентарь. **Непрактично внутри браузера:** mTLS-сертификаты (WebCrypto ограничен), ОС-keychain (нет доступа). Погранично: sandbox-политика — применима только к внешним процессам.
 
@@ -171,14 +170,14 @@ flowchart TB
 
 ## 8. Desktop & Multi-OS (раздел 7 ТЗ)
 
-| Пункт           | Факты (проверено)                                                                                                                                                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Платформы       | Linux (включая headless: RHEL 8, WSL, VDI — `bin/agentdesktop-headless.rs`), Windows (`bin/agentdesktop-service.rs`, CI-матрица windows-2025), macOS (Keychain, `apple-native-keyring-store`)                                                                         |
-| Runtime         | Rust 1.98 (`rust-toolchain.toml`), edition 2024; бинари `agentdesktop` (CLI), `agentdesktop-service` (Windows service), `agentdesktop-headless` (Linux); frontend — Next.js (pnpm, Node 26.13→26.14 bookworm в Docker)                                                |
-| Windows service | `windows_service` crate: `define_windows_service!`, dispatcher, ServiceControlHandler, ServiceState; SDDL (`windows_security.rs`) для ACL; реестр — через `reconcile/registry.rs` (RegistryKeyPlan), применяется после файлов                                         |
-| Ресурсы         | Не документированы в репо (нет цифр CPU/RAM) — **предположение**: daemon-объём мал (Rust, no runtime), но замеров нет                                                                                                                                                 |
-| Старые Win10    | Требование — не указано явно; toolchain 1.98 и edition 2024 накладывают нижнюю границу по поддержке Windows API, но **документального ответа нет**; headless-режим создан для RHEL 8/WSL/VDI (т.е. авторы мыслят про старые среды) — **предположение**, требует теста |
-| Ограничения     | «3.13+ is not supported yet» — это про Open Notebook, НЕ про Agentdesktop (проверено: в agentdesktop нет Python). Ограничения agentdesktop: single-user, SQLite для standalone / Postgres для k8s, secrets в OS-keychain                                              |
+| Пункт | Факты (проверено) |
+|---|---|
+| Платформы | Linux (включая headless: RHEL 8, WSL, VDI — `bin/agentdesktop-headless.rs`), Windows (`bin/agentdesktop-service.rs`, CI-матрица windows-2025), macOS (Keychain, `apple-native-keyring-store`) |
+| Runtime | Rust 1.98 (`rust-toolchain.toml`), edition 2024; бинари `agentdesktop` (CLI), `agentdesktop-service` (Windows service), `agentdesktop-headless` (Linux); frontend — Next.js (pnpm, Node 26.13→26.14 bookworm в Docker) |
+| Windows service | `windows_service` crate: `define_windows_service!`, dispatcher, ServiceControlHandler, ServiceState; SDDL (`windows_security.rs`) для ACL; реестр — через `reconcile/registry.rs` (RegistryKeyPlan), применяется после файлов |
+| Ресурсы | Не документированы в репо (нет цифр CPU/RAM) — **предположение**: daemon-объём мал (Rust, no runtime), но замеров нет |
+| Старые Win10 | Требование — не указано явно; toolchain 1.98 и edition 2024 накладывают нижнюю границу по поддержке Windows API, но **документального ответа нет**; headless-режим создан для RHEL 8/WSL/VDI (т.е. авторы мыслят про старые среды) — **предположение**, требует теста |
+| Ограничения | «3.13+ is not supported yet» — это про Open Notebook, НЕ про Agentdesktop (проверено: в agentdesktop нет Python). Ограничения agentdesktop: single-user, SQLite для standalone / Postgres для k8s, secrets в OS-keychain |
 
 **Вывод:** архитектура daemon+service спроектирована для корпоративного флота; для ОС важен паттерн **headless-режима** (один и тот же демон с/без UI) и **CI-матрицы с windows-runner**.
 
@@ -188,17 +187,17 @@ flowchart TB
 
 Сравнение честное: не форсируем. Agentdesktop — контроль-плоскость; OpenCode/Hermes/OpenClaw — агенты/ассистенты; Orca — оркестратор CLI-агентов; GBrain/Kompl/MegaMemory — память/знания; Archify — архитектурная визуализация. Прямой конкурент один — Orca (частично).
 
-| Проект                                                   | Звёзды/Лицензия (проверено)                                              | Что это (проверено)                                                                                                                                            | Пересечение с Agentdesktop                                                                                                                 | Дополнение для SuperAgents OS                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| **Agentdesktop**                                         | 204★ / Apache-2.0 / v0.8.1                                               | Fleet-контроль-плоскость: discovery, инвентарь, reconcile, gateway-креденшалы                                                                                  | —                                                                                                                                          | Внешний контур управления инструментами                                                        |
-| **OpenCode** (anomalyco, ex-sst; redirect верифицирован) | 232k★ / 159k-star coding agent (веб 301→anomalyco)                       | Open-source coding agent (терминальный, MCP)                                                                                                                   | Агент-инструмент, которым Agentdesktop управляет; provider `opencode` в agent                                                              | ОС интегрирует как внешний инструмент через registry                                           |
-| **Orca** (stablyai)                                      | 172k★ / MIT / «we ship daily»                                            | Fleet-оркестратор CLI-ботов (BYO-подписка): worktrees, cron-триггеры, Slack/Linear/GitHub, SOUL/MEMORY markdown, 30+ CLI-агентов                               | **Прямой конкурент**: тоже флот, но сверху (агенты как боты), Agentdesktop — снизу (инструменты как процессы)                              | Паттерны: markdown-память агентов; расписание/cron; «агенты управляют средой через тот же CLI» |
-| **GBrain** (garrytan)                                    | 34k★ / MIT                                                               | «Opinionated OpenClaw/Hermes Agent Brain»: shared cited memory поверх markdown, PGLite (keyless local), typed graph из wikilinks+frontmatter, MCP/CLI          | Не пересекается (память vs контроль)                                                                                                       | Паттерн typed-graph из markdown — уже взят ОС в Wiki-Brain                                     |
-| **Archify**                                              | 107k★ / Apache-2.0 / v3.3.5 (из серии отчётов)                           | Architecture-визуализация: JSON→HTML/SVG, code-analysis                                                                                                        | Не пересекается                                                                                                                            | Уже интегрируется в ОС отдельной линией                                                        |
-| **Kompl** (tuirk)                                        | 100★ / Apache-2.0 / самоподдерживаемый LLM-wiki                          | Wiki пишет и обновляет сам себя из сохраняемого; DeepSeek+Gemini; MCP-server в комплекте                                                                       | Не пересекается                                                                                                                            | Паттерн self-maintaining wiki ≈ само-переписывающиеся wiki ОС                                  |
-| **MegaMemory** (0xK3vin)                                 | 948★ / MIT                                                               | Persistent project knowledge graph для coding-агентов; MCP; in-process embeddings (MiniLM)                                                                     | Не пересекается                                                                                                                            | Паттерн per-project SQLite уже исследован в серии                                              |
-| **Hermes** (NousResearch)                                | 270k★ / MIT (LICENSE проверен; API-поле NOASSERTION — ошибка GitHub API) | Self-improving агент: learning loop (skills из опыта), SOUL.md, Telegram/Discord/..., multi-model (OpenRouter/Portal/любой endpoint)                           | Гипотетически управляемый инструмент (CLI)                                                                                                 | Паттерн self-improving skills; закрытие learning-loop — ОС делает дебатами                     |
-| **OpenClaw** (openclaw)                                  | 396k★ / MIT / fund 501(c)(3), 139k коммитов                              | Персональный AI-ассистент: gateway-демон (sessions/tools/events), 20+ каналов, plugin SDK + ClawHub, «trusted gateway, untrusted execution», Node 24.16+/26.1+ | Оба — «gateway-демон на устройстве», но Agentdesktop — для dev-инструментов в корпорации, OpenClaw — для личного ассистента в мессенджерах | Паттерн plugin SDK + marketplace (ClawHub) для ОС; sandbox-принцип                             |
+| Проект | Звёзды/Лицензия (проверено) | Что это (проверено) | Пересечение с Agentdesktop | Дополнение для SuperAgents OS |
+|---|---|---|---|---|
+| **Agentdesktop** | 204★ / Apache-2.0 / v0.8.1 | Fleet-контроль-плоскость: discovery, инвентарь, reconcile, gateway-креденшалы | — | Внешний контур управления инструментами |
+| **OpenCode** (anomalyco, ex-sst; redirect верифицирован) | 232k★ / 159k-star coding agent (веб 301→anomalyco) | Open-source coding agent (терминальный, MCP) | Агент-инструмент, которым Agentdesktop управляет; provider `opencode` в agent | ОС интегрирует как внешний инструмент через registry |
+| **Orca** (stablyai) | 172k★ / MIT / «we ship daily» | Fleet-оркестратор CLI-ботов (BYO-подписка): worktrees, cron-триггеры, Slack/Linear/GitHub, SOUL/MEMORY markdown, 30+ CLI-агентов | **Прямой конкурент**: тоже флот, но сверху (агенты как боты), Agentdesktop — снизу (инструменты как процессы) | Паттерны: markdown-память агентов; расписание/cron; «агенты управляют средой через тот же CLI» |
+| **GBrain** (garrytan) | 34k★ / MIT | «Opinionated OpenClaw/Hermes Agent Brain»: shared cited memory поверх markdown, PGLite (keyless local), typed graph из wikilinks+frontmatter, MCP/CLI | Не пересекается (память vs контроль) | Паттерн typed-graph из markdown — уже взят ОС в Wiki-Brain |
+| **Archify** | 107k★ / Apache-2.0 / v3.3.5 (из серии отчётов) | Architecture-визуализация: JSON→HTML/SVG, code-analysis | Не пересекается | Уже интегрируется в ОС отдельной линией |
+| **Kompl** (tuirk) | 100★ / Apache-2.0 / самоподдерживаемый LLM-wiki | Wiki пишет и обновляет сам себя из сохраняемого; DeepSeek+Gemini; MCP-server в комплекте | Не пересекается | Паттерн self-maintaining wiki ≈ само-переписывающиеся wiki ОС |
+| **MegaMemory** (0xK3vin) | 948★ / MIT | Persistent project knowledge graph для coding-агентов; MCP; in-process embeddings (MiniLM) | Не пересекается | Паттерн per-project SQLite уже исследован в серии |
+| **Hermes** (NousResearch) | 270k★ / MIT (LICENSE проверен; API-поле NOASSERTION — ошибка GitHub API) | Self-improving агент: learning loop (skills из опыта), SOUL.md, Telegram/Discord/..., multi-model (OpenRouter/Portal/любой endpoint) | Гипотетически управляемый инструмент (CLI) | Паттерн self-improving skills; закрытие learning-loop — ОС делает дебатами |
+| **OpenClaw** (openclaw) | 396k★ / MIT / fund 501(c)(3), 139k коммитов | Персональный AI-ассистент: gateway-демон (sessions/tools/events), 20+ каналов, plugin SDK + ClawHub, «trusted gateway, untrusted execution», Node 24.16+/26.1+ | Оба — «gateway-демон на устройстве», но Agentdesktop — для dev-инструментов в корпорации, OpenClaw — для личного ассистента в мессенджерах | Паттерн plugin SDK + marketplace (ClawHub) для ОС; sandbox-принцип |
 
 **Комбинации:** Agentdesktop (внешний контур) + ОС (когнитивный слой) + GBrain/Kompl (долговременная память) — ортогональны и совместимы. Agentdesktop vs Orca — конкуренция за «слой управления», но разные объекты: процессы-инструменты vs агенты-боты.
 
@@ -208,16 +207,16 @@ flowchart TB
 
 Для каждой: (реализация в Agentdesktop → файлы) / (переносимые концепции) / (адаптация для ОС) / сложность / зависимости / выгоды / риски. Сложность: ⚪ низкая (паттерн/документация), 🟡 средняя (новый сервис в ОС), 🔴 высокая (внешний процесс/инфраструктура).
 
-| #   | Сервис ОС                               | Реализация в Agentdesktop (файлы)                                                                                                                                | Концепции → адаптация в ОС                                                                                                                                                 | Сложн.                                  | Зависимости                                     | Выгоды                                                                                        | Риски                                                                                         |
-| --- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| A   | **Universal Agent Discovery**           | `Provider`-трейт + `metadata.rs` (4 стратегии версий) + `inventory_watch` + Ollama-рантаймы → `provider/mod.rs:29`, `provider/metadata.rs`, `inventory_watch.rs` | Трейт-провайдеры на TS поверх Dexie; `SKILL.md`-скан + `~/.claude.json`-парсер (в браузере — импорт файла, вне — через MCP-коннектор ОС); событийное обновление (EventBus) | 🟡                                      | Dexie, EventBus, существующие MCP-интеграции ОС | Единая картина «что установлено и какой версии» в панели; авто-обнаружение новых инструментов | Ложные срабатывания сканера; нужен whitelist путей                                            |
-| B   | **MCP & Skills Registry**               | Secret-free `McpServer`/`Skill`-модели → `core/model.rs:39-72`                                                                                                   | Реестр записей `{kind, transport, enabled, source}` без секретов; связи с Project Graph; UI-панель реестра                                                                 | 🟡                                      | Dexie, панели                                   | Управление тем, какие MCP/skills подключены к каким проектам; анти-дубль                      | Модель без секретов требует отдельного хранилища ключей                                       |
-| C   | **Config Reconciliation**               | `ReconcilePlan`/`DryRunReport`/`ApplyStop`/`tick+revision` → `reconcile/plan.rs`, `reconcile/mod.rs:817`, `tick.rs`                                              | Сервис-конфигуратор ОС: plan→dry-run-diff в UI→apply с observed-перепроверкой; идемпотентные операции; «consume plan» (однократность)                                      | 🟡                                      | Dexie, EventBus, панель diff                    | Любое изменение настроек ОС/интеграций — с превью и откатом; защита от гонок                  | Мультифайловые планы не транзакционны в браузере (IndexedDB — почти: можно в одну транзакцию) |
-| D   | **Capability & Compatibility Registry** | `PlanSummary` (соответствие desired/actual) + `mcp_servers[].enabled` + `model_runtimes`                                                                         | Таблица совместимостей в Dexie: версия entry × версия потребителя; ребро `compatible_with` в реестре-графе                                                                 | ⚪-🟡                                   | как B                                           | Предупреждения «этот skill требует Ollama ≥X» до запуска                                      | Требует дисциплины версионирования в own-коде ОС                                              |
-| E   | **Identity & Trust**                    | mTLS+OIDC, nonce=SHA256(SPKI), short-lived JWT (allowed-client), keychain (`identity.rs`, `gateway_jwt.rs`, `secret_store.rs`, proto/lib.rs:16)                  | Веб-ОС: WebCrypto-ключи, issuance-сервис токенов с allowed-client и коротким TTL; закрытые множества ошибок; threat-model doc                                              | 🟡                                      | WebCrypto, LLMRegistry                          | Токены per-agent/per-app; меньше риска утечки long-lived ключей                               | В браузере нет keychain — компромисс (шифрование в IndexedDB)                                 |
-| F   | **Multi-provider Gateway**              | Loopback-прокси + CredentialCache single-flight + pairing + route-pinning → `llm_proxy/routes.rs`, `llm_proxy/cache.rs`                                          | issuance-слой поверх существующего LLMRegistry: токены с allowed-client; single-flight-кэш; usage/cost-телеметрия по агентам (cost_nanos-паттерн)                          | 🟡 (без прокси) / 🔴 (с внешним шлюзом) | LLMRegistry, EventBus                           | Панель стоимости дебатов; защита от stampede; fine-grained доступ агентов к моделям           | Внешний agentgateway — новая инфраструктура; в браузере прокси не нужен                       |
-| G   | **Device & Environment Mgmt**           | Демон+Windows service+headless → `bin/agentdesktop-service.rs`, `bin/agentdesktop-headless.rs`, `windows_security.rs`                                            | Для ОС — не внутренний сервис, а **внешний узел**: коннектор ОС к демонам Agentdesktop на машинах пользователя (если они есть) через MCP                                   | 🔴                                      | Внешний процесс, сеть                           | Флот устройств с ОС в браузере + инструменты на хостах                                        | Двойная эксплуатация; single-user ограничение Agentdesktop                                    |
-| H   | **Observability & Fleet**               | usage (OTLP, rollups 90d), audit, fleet_limits, ControllerConnectionStatus → `usage/`, `controller/audit.rs`, `controller/fleet_limits.rs`, `core/model.rs:81`   | Телеметрия ОС: собственный usage по каждому агенту/модели (input/output/cache/cost); «последний раз видели»-статусы (как last_seen_unix_seconds)                           | 🟡                                      | Dexie, EventBus                                 | Панель «здоровье флота» собственных агентов ОС; cost-анализ дебатов                           | Rollups в браузере — считаем в sql.js поверх IndexedDB                                        |
+| # | Сервис ОС | Реализация в Agentdesktop (файлы) | Концепции → адаптация в ОС | Сложн. | Зависимости | Выгоды | Риски |
+|---|---|---|---|---|---|---|---|
+| A | **Universal Agent Discovery** | `Provider`-трейт + `metadata.rs` (4 стратегии версий) + `inventory_watch` + Ollama-рантаймы → `provider/mod.rs:29`, `provider/metadata.rs`, `inventory_watch.rs` | Трейт-провайдеры на TS поверх Dexie; `SKILL.md`-скан + `~/.claude.json`-парсер (в браузере — импорт файла, вне — через MCP-коннектор ОС); событийное обновление (EventBus) | 🟡 | Dexie, EventBus, существующие MCP-интеграции ОС | Единая картина «что установлено и какой версии» в панели; авто-обнаружение новых инструментов | Ложные срабатывания сканера; нужен whitelist путей |
+| B | **MCP & Skills Registry** | Secret-free `McpServer`/`Skill`-модели → `core/model.rs:39-72` | Реестр записей `{kind, transport, enabled, source}` без секретов; связи с Project Graph; UI-панель реестра | 🟡 | Dexie, панели | Управление тем, какие MCP/skills подключены к каким проектам; анти-дубль | Модель без секретов требует отдельного хранилища ключей |
+| C | **Config Reconciliation** | `ReconcilePlan`/`DryRunReport`/`ApplyStop`/`tick+revision` → `reconcile/plan.rs`, `reconcile/mod.rs:817`, `tick.rs` | Сервис-конфигуратор ОС: plan→dry-run-diff в UI→apply с observed-перепроверкой; идемпотентные операции; «consume plan» (однократность) | 🟡 | Dexie, EventBus, панель diff | Любое изменение настроек ОС/интеграций — с превью и откатом; защита от гонок | Мультифайловые планы не транзакционны в браузере (IndexedDB — почти: можно в одну транзакцию) |
+| D | **Capability & Compatibility Registry** | `PlanSummary` (соответствие desired/actual) + `mcp_servers[].enabled` + `model_runtimes` | Таблица совместимостей в Dexie: версия entry × версия потребителя; ребро `compatible_with` в реестре-графе | ⚪-🟡 | как B | Предупреждения «этот skill требует Ollama ≥X» до запуска | Требует дисциплины версионирования в own-коде ОС |
+| E | **Identity & Trust** | mTLS+OIDC, nonce=SHA256(SPKI), short-lived JWT (allowed-client), keychain (`identity.rs`, `gateway_jwt.rs`, `secret_store.rs`, proto/lib.rs:16) | Веб-ОС: WebCrypto-ключи, issuance-сервис токенов с allowed-client и коротким TTL; закрытые множества ошибок; threat-model doc | 🟡 | WebCrypto, LLMRegistry | Токены per-agent/per-app; меньше риска утечки long-lived ключей | В браузере нет keychain — компромисс (шифрование в IndexedDB) |
+| F | **Multi-provider Gateway** | Loopback-прокси + CredentialCache single-flight + pairing + route-pinning → `llm_proxy/routes.rs`, `llm_proxy/cache.rs` | issuance-слой поверх существующего LLMRegistry: токены с allowed-client; single-flight-кэш; usage/cost-телеметрия по агентам (cost_nanos-паттерн) | 🟡 (без прокси) / 🔴 (с внешним шлюзом) | LLMRegistry, EventBus | Панель стоимости дебатов; защита от stampede; fine-grained доступ агентов к моделям | Внешний agentgateway — новая инфраструктура; в браузере прокси не нужен |
+| G | **Device & Environment Mgmt** | Демон+Windows service+headless → `bin/agentdesktop-service.rs`, `bin/agentdesktop-headless.rs`, `windows_security.rs` | Для ОС — не внутренний сервис, а **внешний узел**: коннектор ОС к демонам Agentdesktop на машинах пользователя (если они есть) через MCP | 🔴 | Внешний процесс, сеть | Флот устройств с ОС в браузере + инструменты на хостах | Двойная эксплуатация; single-user ограничение Agentdesktop |
+| H | **Observability & Fleet** | usage (OTLP, rollups 90d), audit, fleet_limits, ControllerConnectionStatus → `usage/`, `controller/audit.rs`, `controller/fleet_limits.rs`, `core/model.rs:81` | Телеметрия ОС: собственный usage по каждому агенту/модели (input/output/cache/cost); «последний раз видели»-статусы (как last_seen_unix_seconds) | 🟡 | Dexie, EventBus | Панель «здоровье флота» собственных агентов ОС; cost-анализ дебатов | Rollups в браузере — считаем в sql.js поверх IndexedDB |
 
 **Резюме матрицы:** A, B, C, D, E, H — переносимые паттерны (средняя сложность, browser-native); F — частично (issuance без прокси); G — только как внешняя интеграция. **Дублирование существующей инфраструктуры ОС не требуется ни в одной строке** — все интеграции ложатся на Dexie/EventBus/LLMRegistry/панели.
 
@@ -226,7 +225,6 @@ flowchart TB
 ## 11. Что переносить / не переносить (стратегическая оценка)
 
 **Переносить (паттерны, не код):**
-
 1. **Provider-трейт + 4 стратегии версий + secret-free модели** → AgentRegistryService ОС (§3).
 2. **ReconcilePlan/DryRunReport/ApplyStop + revision-защита** → ConfigManagementService ОС (§4).
 3. **Nonce-привязка, short-lived allowed-client JWT, закрытые ошибки, threat-model** → IdentityService ОС (§6).
@@ -235,7 +233,6 @@ flowchart TB
 6. **Headless/daemon/service-паттерн** — если ОС выйдет за браузер (долгосрочно).
 
 **Не переносить:**
-
 1. **Rust-код в браузер** — 43k строк асинхронного демона непереносимы в TS без полного редизайна; паттерны переносимы, код — нет.
 2. **gRPC/контроллер как обязательный слой** — у ОС нет флота устройств; EventBus уже покрывает внутренние события. Контроллер нужен только для сценария «флот рабочих станций» (G).
 3. **mTLS-сертификаты внутри браузера** — WebCrypto-ограничения; достаточно токенов.
@@ -251,21 +248,18 @@ flowchart TB
 ## 12. Дорожная карта (3 стадии, §10 ТЗ)
 
 **Стадия 1 — немедленно (1–2 недели): паттерны без новой инфраструктуры.**
-
 1. JSON-Schema для конфигов ОС (`schema/` в репо ОС + автодокументация) — по образцу `make xtask schema`.
 2. `DryRunReport`-паттерн в сервисах, меняющих состояние: plan→diff→apply с observed-перепроверкой; revision-монотонность для EventBus-событий конфигурации.
 3. Threat-model документ для ОС (`docs/threat-model.md` по образцу Agentdesktop).
 4. Usage-телеметрия в LLMRegistry: input/output/cache-токены + cost на каждый вызов (cost_nanos-формат), агрегаты по агентам/дебатам.
 
 **Стадия 2 — среднесрочно (3–6 недель): новые сервисы ОС.**
-
 1. `AgentRegistryService` (A+B+D): Dexie-таблицы `entries{kind,version,capabilities,source,last_seen}`, `relations{compatible_with,depends_on}`; провайдеры: internal (агенты ОС), MCP (инструменты ОС), import (файл `~/.claude.json`/`SKILL.md` через upload); панель реестра с фильтрами по статусу/платформе/типу (паттерн UI-фильтра из коммита c5bb1c7).
 2. `ConfigManagementService` (C): reconcile-цикл для настроек интеграций; dry-run-панель diff; идемпотентные миграторы Dexie-схем.
 3. Token-issuance в LLMRegistry (E+F): per-agent токены с allowed-client и коротким TTL; single-flight; панель «стоимость дебатов» (H).
 4. Связи реестра с Project/Topic Graph (§5): узлы реестра — в графе знаний; ребро `provides_capability` связывает инструменты с топиками.
 
 **Стадия 3 — долгосрочно (по потребности, 2+ месяца): внешний контур.**
-
 1. G-сценарий: коннектор ОС ↔ Agentdesktop-демон на машинах пользователя (MCP или REST к локальному API демона) — только если пользователи ОС реально держат флот рабочих станций с CLI-инструментами.
 2. Issuance-совместимость с внешними LLM-шлюзами (agentgateway/OpenRouter/NVIDIA-совместимые base-URL) — по потребности в fine-grained контроле.
 3. Канареечный тест «старых Windows 10» и headless-разворачивание — при выходе ОС за браузер.
@@ -276,18 +270,18 @@ flowchart TB
 
 ## 13. Риски и нерешённые вопросы
 
-| #   | Риск/вопрос                                                                                          | Статус                                          | Митигация                                                                 |
-| --- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
-| 1   | Ранняя стадия Agentdesktop: 204★, 3 месяца, v0.8.1, «269 коммитов» — API нестабилен                  | факт (звёзды/теги/API)                          | Паттерны, не API-зависимость; пиновать тег при G-интеграции               |
-| 2   | Single-user по дизайну; мультипользовательность не заявлена                                          | факт (threat-model: user trusted, не adversary) | Не использовать для команд до появления multi-user                        |
-| 3   | Multi-file apply не транзакционен («honestly documented»)                                            | факт (docstring plan.rs:5-7)                    | Для ОС: IndexedDB-транзакции дают атомарность лучше, чем файловая система |
-| 4   | Ресурсы демона не документированы; Win10-совместимость не заявлена                                   | пробел                                          | Собственные замеры; тест на целевых машинах                               |
-| 5   | agentgateway — внешний компонент; его код не исследовался                                            | граница исследования                            | Отдельное исследование при F-полном/G-сценарии                            |
-| 6   | В браузере нет keychain; токены в IndexedDB                                                          | ограничение платформы                           | WebCrypto + шифрование; короткий TTL снижает ущерб                        |
-| 7   | Расхождение терминов: «agent» в Agentdesktop = инструмент (Claude Code), в ОС = когнитивная сущность | терминологический риск                          | В реестре ОС развести `external_tool` vs `cognitive_agent`                |
-| 8   | Дата релизов не видна в API; CHANGELOG не проверен                                                   | пробел (не критично)                            | `git log` по тегам при интеграции                                         |
-| 9   | Дублирование: не строить второй EventBus/второй реестр агентов рядом с kernel-инъекциями             | дисциплина                                      | Ревью каждой интеграции на «а это не дубль?» (вопрос из ТЗ)               |
-| 10  | Компании-конкуренты: Orca (172k★) может поглотить нишу fleet-управления                              | рынок                                           | Для ОС это не критично: паттерны уже извлечены                            |
+| # | Риск/вопрос | Статус | Митигация |
+|---|---|---|---|
+| 1 | Ранняя стадия Agentdesktop: 204★, 3 месяца, v0.8.1, «269 коммитов» — API нестабилен | факт (звёзды/теги/API) | Паттерны, не API-зависимость; пиновать тег при G-интеграции |
+| 2 | Single-user по дизайну; мультипользовательность не заявлена | факт (threat-model: user trusted, не adversary) | Не использовать для команд до появления multi-user |
+| 3 | Multi-file apply не транзакционен («honestly documented») | факт (docstring plan.rs:5-7) | Для ОС: IndexedDB-транзакции дают атомарность лучше, чем файловая система |
+| 4 | Ресурсы демона не документированы; Win10-совместимость не заявлена | пробел | Собственные замеры; тест на целевых машинах |
+| 5 | agentgateway — внешний компонент; его код не исследовался | граница исследования | Отдельное исследование при F-полном/G-сценарии |
+| 6 | В браузере нет keychain; токены в IndexedDB | ограничение платформы | WebCrypto + шифрование; короткий TTL снижает ущерб |
+| 7 | Расхождение терминов: «agent» в Agentdesktop = инструмент (Claude Code), в ОС = когнитивная сущность | терминологический риск | В реестре ОС развести `external_tool` vs `cognitive_agent` |
+| 8 | Дата релизов не видна в API; CHANGELOG не проверен | пробел (не критично) | `git log` по тегам при интеграции |
+| 9 | Дублирование: не строить второй EventBus/второй реестр агентов рядом с kernel-инъекциями | дисциплина | Ревью каждой интеграции на «а это не дубль?» (вопрос из ТЗ) |
+| 10 | Компании-конкуренты: Orca (172k★) может поглотить нишу fleet-управления | рынок | Для ОС это не критично: паттерны уже извлечены |
 
 ---
 
@@ -296,7 +290,6 @@ flowchart TB
 **Репозиторий:** https://github.com/agentdesktop-dev/agentdesktop (клон 2026-12-10, v0.8.1).
 
 **Крейты и файлы (все проверены):**
-
 - `crates/agent/src/provider/mod.rs:29` — трейт Provider; `:51` ReconcileContext.
 - `crates/agent/src/provider/metadata.rs:82-122,175-219,305` — версии (component/json/npm/electron), discover_skills.
 - `crates/agent/src/provider/{claude_code,claude_desktop,codex,copilot,cursor,grok,opencode,pi,vscode,ollama}/mod.rs` — 10 провайдеров + `shared.rs:73` (deep_merge, render_command, responses_base_url).
@@ -313,7 +306,6 @@ flowchart TB
 - `examples/enrollment/` — enrollment lab.
 
 **Сравниваемые проекты (проверено в этой сессии):**
-
 - Orca: https://github.com/stablyai/orca (172k★, MIT; WebFetch).
 - GBrain: https://github.com/garrytan/gbrain (34k★, MIT; shallow-clone: PGLite, typed graph, wikilinks).
 - Kompl: https://github.com/tuirk/Kompl (100★, Apache-2.0; shallow-clone: self-maintaining LLM-wiki, MCP).

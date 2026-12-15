@@ -2,7 +2,7 @@
 
 # KOMPL — Technical Facts
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, kompl, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/KOMPL_TECHNICAL_FACTS.md`
 
@@ -136,5 +136,12 @@
 | `cli/src/` | docker-обёртка (start/stop/status/backup) |
 | `AGENTS.md` | правила для ИИ-агентов, работающих с репо (wiki-safety и др.) |
 | `e2e/EXPLORER.md` | ручной QA-runbook |
+
+---
+
+## Связанные материалы
+
+- [KOMPL: серия анализа базы знаний](./research-hub-kompl.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

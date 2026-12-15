@@ -2,7 +2,7 @@
 
 # Направление d3 — «Компоненты поиска» (MCTS, Beam Search, Best-of-N, итеративное уточнение, деревья поиска для LLM)
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, cognitive-components
 
 Источники: `docs/research/sources/d3.md`
 
@@ -572,5 +572,12 @@ args.add_argument('--n_select_sample', type=int, default=1)
 **Что не удалось найти.** Перечисленные в задании имена (`optillm/strategies/`, `STRATEGY_REGISTRY`, `OptILLMProxy`, пакет `lats/`, классы `GPT3Model`/`ClaudeModel`, `rap.py`, `dfs.py` в Tree of Thoughts) в снятых ветках отсутствуют; в тексте они сопоставлены с реальными. Тестов нет в трёх проектах из четырёх (они есть только в `optillm`). Деревьев как отдельной структуры данных нет в LATS вне узлов и в Tree of Thoughts.
 
 Общий вывод для будущей библиотеки: за основу стоит взять контракт «техника = модуль с единым входом и выходом» из `optillm`, а для древовидного поиска — разделение `WorldModel` / `SearchConfig` / `SearchAlgorithm` из `llm-reasoners` (вывод).
+
+---
+
+## Связанные материалы
+
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

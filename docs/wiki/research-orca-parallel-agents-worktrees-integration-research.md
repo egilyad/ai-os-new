@@ -2,7 +2,7 @@
 
 # Deep Technical Research: Orca — Parallel Coding Agents, Workspaces и Git Worktrees → интеграция в SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md`
 
@@ -391,5 +391,12 @@ workspace:alert:stale_base    { taskId, behindMain }
 - **Подтверждённые факты:** всё с `файл:строка`; всё [LAB]; возможности OpenCode CLI по докам.
 - **Архитектурные предложения:** всё `[ПРЕДЛОЖЕНИЕ]`/Phase-план: WorktreeManager/SessionManager/IntegrationManager/Monitor, sidecar :3103, Dexie v46, MCP-расширение, crystalToTasks.
 - **Предположения [UNVERIFIED]:** стабильность 2 параллельных `opencode run --standalone` на Windows 10/E-350; семантика `--standalone` в V1.19.4; kill-tree-надёжность на Windows; WS/SSE-консьюмер в браузере SuperAgents OS.
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

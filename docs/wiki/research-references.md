@@ -2,7 +2,7 @@
 
 # References (все проверены 2026-12-05)
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/REFERENCES.md`
 
@@ -39,5 +39,12 @@
 - https://releases.herdr.dev/core/latest.json — v0.1.23, generation 1, 5 целей (linux x64/a64,
   macos x64/a64, windows x86_64) + SHA-256 (совпал при скачивании — эксперимент E0)
 - https://releases.herdr.dev/core/install.sh (Linux/macOS; Windows — install.ps1 по README)
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

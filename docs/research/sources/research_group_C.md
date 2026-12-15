@@ -5,11 +5,9 @@ Researched against the SuperAgents OS baseline (local-first TS/React/Dexie, Even
 ## LangGraph
 
 ### Summary
-
 LangGraph is a low-level, Pregel/BSP-inspired orchestration framework for **stateful, long-running, durable** agents (`libs/langgraph/langgraph/pregel/main.py: Pregel`, docstring "Plan, Execution, and Update phases per step"). A `StateGraph` is a builder that must be `.compile()`-d into a `CompiledStateGraph` (a `Pregel` subclass) before it can run. Execution state is materialised as typed **channels** with reducers, snapshotted by a **checkpointer**, and controllable via `Command`/`Send`/`interrupt`.
 
 ### Distinctive features (with repo evidence)
-
 1. **Pregel superstep engine** — `pregel/main.py: Pregel` with class attrs `nodes`, `channels`, `step_timeout`, `retry_policy`, `cache_policy`, `checkpointer`, `store`; channels include `LastValue`, `Topic` (PubSub, dedup/accumulate), `Context`, `BinaryOperatorAggregate` (docstring). Bulk-Synchronous-Parallel plan→execute→update loop per step.
 2. **StateGraph builder with join barriers** — `graph/state.py: StateGraph.add_edge(start_key: str | list[str], end_key)`; when `start_key` is a list the edge lands in `waiting_edges`, so the end node waits for **all** starts — declarative fan-in/barrier joins.
 3. **Conditional + programmatic routing** — `StateGraph.add_conditional_edges(source, path, path_map)` plus `Command(goto=Send|Sequence, update=, resume=, graph=)` (`types.py: Command`) and `Send(node, arg, timeout)` for map-reduce fan-out from inside a node.
@@ -21,27 +19,24 @@ LangGraph is a low-level, Pregel/BSP-inspired orchestration framework for **stat
 9. **Subgraph namespacing** — `Pregel.get_subgraphs(namespace, recurse)` + `_subgraph_for_namespace` for nested, independently-checkpointed subgraphs.
 
 ### Gaps vs baseline
-
-| Feature                                                                                                       | Impact | Effort | Fit note                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------- |
-| Durable execution checkpoint + resume-from-failure (`Pregel.checkpointer`, `_migrate_checkpoint`)             | H      | M      | Dexie stores per-superstep snapshots; we have config time-machine but NOT mid-run resume after tab close/crash. |
-| HITL interrupts with typed resume (`interrupt_before/after`, `Command(resume=)`, `Interrupt.response_schema`) | H      | M      | Supervisor command-step trace ≠ declarative pause-with-schema; maps onto React Flow nodes + Zod resume schema.  |
-| Execution-state time travel (`get_state_history`, `bulk_update_state`)                                        | M      | M      | Our time machine is config history; this forks from any past _runtime_ state.                                   |
-| Typed state channels + reducers (`BinaryOperatorAggregate`, `Topic`, `LastValue`)                             | M      | M      | EventBus is events, not declarative per-field merge semantics for concurrent agent outputs.                     |
-| Programmatic fan-out `Send(node, arg)` + `Command(goto=)`                                                     | M      | M      | Our routing is strategy-level (UCB1/race); this is per-node map-reduce dispatch.                                |
-| Per-node `CachePolicy(key_func, ttl)`                                                                         | M      | L      | Easy Dexie cache keyed by serialised node inputs; deterministic re-runs.                                        |
-| Per-node `RetryPolicy` (backoff+jitter+`retry_on`)                                                            | M      | L      | We health-check providers but don't retry individual node actions with backoff.                                 |
-| `TimeoutPolicy(run_timeout, idle_timeout)`                                                                    | L      | L      | Web Workers already terminateable; minor.                                                                       |
-| Subgraph namespacing w/ independent checkpoints                                                               | L      | M      | Consortia exist but not as namespaced, independently-checkpointed nested graphs.                                |
+| Feature | Impact | Effort | Fit note |
+|---|---|---|---|
+| Durable execution checkpoint + resume-from-failure (`Pregel.checkpointer`, `_migrate_checkpoint`) | H | M | Dexie stores per-superstep snapshots; we have config time-machine but NOT mid-run resume after tab close/crash. |
+| HITL interrupts with typed resume (`interrupt_before/after`, `Command(resume=)`, `Interrupt.response_schema`) | H | M | Supervisor command-step trace ≠ declarative pause-with-schema; maps onto React Flow nodes + Zod resume schema. |
+| Execution-state time travel (`get_state_history`, `bulk_update_state`) | M | M | Our time machine is config history; this forks from any past *runtime* state. |
+| Typed state channels + reducers (`BinaryOperatorAggregate`, `Topic`, `LastValue`) | M | M | EventBus is events, not declarative per-field merge semantics for concurrent agent outputs. |
+| Programmatic fan-out `Send(node, arg)` + `Command(goto=)` | M | M | Our routing is strategy-level (UCB1/race); this is per-node map-reduce dispatch. |
+| Per-node `CachePolicy(key_func, ttl)` | M | L | Easy Dexie cache keyed by serialised node inputs; deterministic re-runs. |
+| Per-node `RetryPolicy` (backoff+jitter+`retry_on`) | M | L | We health-check providers but don't retry individual node actions with backoff. |
+| `TimeoutPolicy(run_timeout, idle_timeout)` | L | L | Web Workers already terminateable; minor. |
+| Subgraph namespacing w/ independent checkpoints | L | M | Consortia exist but not as namespaced, independently-checkpointed nested graphs. |
 
 ## OpenAI Swarm
 
 ### Summary
-
 Swarm is a deliberately tiny **educational** framework (README: "experimental", superseded by the OpenAI Agents SDK). Two primitives — `Agent` and **handoff** — driven by a single client loop `Swarm.run` (`swarm/core.py`) over the Chat Completions API, with no state between calls.
 
 ### Distinctive features (with repo evidence)
-
 1. **Handoff-by-returning-an-Agent** — `swarm/types.py: Result(value, agent, context_variables)`; a tool returns `Result(agent=other)` or just `other` to transfer control; `Swarm.run` reassigns `active_agent = partial_response.agent` (`core.py`).
 2. **Context variables, auto-injected** — `Agent`/`Result` carry `context_variables: dict`; `Swarm.run` does `context_variables.update(...)` each turn and functions declaring a `context_variables` parameter get it auto-populated (`core.py: handle_tool_calls`).
 3. **Callable instructions** — `Agent.instructions: Union[str, Callable[[], str]]` (`types.py`); system prompt regenerated per turn, can read context variables.
@@ -50,23 +45,20 @@ Swarm is a deliberately tiny **educational** framework (README: "experimental", 
 6. **Per-agent `parallel_tool_calls` and `tool_choice`** — `Agent` fields (`types.py`).
 
 ### Gaps vs baseline
-
-| Feature                                                     | Impact | Effort | Fit note                                                                                                            |
-| ----------------------------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------- |
-| Context-variables auto-injection into tool signatures       | M      | L      | A shared mutable dict auto-bound to any tool fn declaring it — lighter than EventBus for cross-agent scratch state. |
-| Callable instructions (`Callable[[], str]` reading context) | L      | L      | Personas exist but aren't dynamic per-turn prompt generators.                                                       |
-| `Result(value, agent, context)` triple-return               | L      | L      | Syntactic sugar; supervisor trace already covers handoff.                                                           |
+| Feature | Impact | Effort | Fit note |
+|---|---|---|---|
+| Context-variables auto-injection into tool signatures | M | L | A shared mutable dict auto-bound to any tool fn declaring it — lighter than EventBus for cross-agent scratch state. |
+| Callable instructions (`Callable[[], str]` reading context) | L | L | Personas exist but aren't dynamic per-turn prompt generators. |
+| `Result(value, agent, context)` triple-return | L | L | Syntactic sugar; supervisor trace already covers handoff. |
 
 Swarm's `function_to_json`, streaming markers, `parallel_tool_calls`, and handoffs are **already covered** by our Zod 4 validation, provider streaming, and supervisor/routing — not listed as gaps. Honest verdict: Swarm has very little we don't already have; it is the weakest source of new ideas in Group C.
 
 ## Agency Swarm
 
 ### Summary
-
 Agency Swarm v2.0.0-beta (`pyproject.toml`) is an ** organisational / role-based** multi-agent framework built on the OpenAI Agents SDK. An `Agency` is a directed graph of role-playing `Agent`s (CEO, VA, Developer…) wired by `communication_flows` using the `>` operator, where each agent can auto-ingest OpenAPI specs and MCP servers as tools.
 
 ### Distinctive features (with repo evidence)
-
 1. **Directional `>`/`<` communication flows** — `src/agency_swarm/agent/core.py: Agent.__gt__(other) -> AgentFlow` / `__lt__`; `Agency(*entry_point_agents, communication_flows=[ceo > dev, ...])` (`agency/core.py`); only declared flows get a scoped `send_message` tool via `register_subagent` (`agent/core.py`).
 2. **OpenAPI → tools** — `Agent(_parse_schemas)` reads `schemas_folder` + `api_headers` + `api_params` and calls `parse_schemas(self)` to auto-generate tools from OpenAPI specs (`agent/core.py`); README: `ToolFactory.from_openapi_schema()`.
 3. **MCP tool servers** — `Agency(shared_mcp_servers=[...])` + `Agent.ensure_mcp_tools()` (`agency/core.py`, `agent/core.py`); deps `mcp>=2`, `fastmcp>=4` (`pyproject.toml`).
@@ -78,16 +70,15 @@ Agency Swarm v2.0.0-beta (`pyproject.toml`) is an ** organisational / role-based
 9. **Visualization** — `get_agency_graph(include_tools)`, `visualize(output_file=".html")` (`agency/core.py`).
 
 ### Gaps vs baseline
-
-| Feature                                                                          | Impact | Effort | Fit note                                                                                                         |
-| -------------------------------------------------------------------------------- | ------ | ------ | ---------------------------------------------------------------------------------------------------------------- |
-| OpenAPI spec → agent tools (`_parse_schemas`, `ToolFactory.from_openapi_schema`) | H      | M      | Point at any REST API, get callable validated tools; we have provider plugins but no spec-driven tool synthesis. |
-| MCP tool server consumption (`shared_mcp_servers`, `ensure_mcp_tools`)           | H      | M      | MCP is the emerging standard tool protocol; big capability unlock for browser agents.                            |
-| Directional permissioned flows (`>` → `AgentFlow`, scoped `send_message`)        | M      | M      | Consortia/topologies exist but lack declarative who-may-talk-to-whom + auto-scoped messaging tools.              |
-| Realtime multi-agent voice (`to_realtime`, `RealtimeAgency`)                     | M      | H      | TTS skill exists, but not realtime turn-taking across multiple voiced agents.                                    |
-| ag-ui-protocol standardised agent UI (`enable_agui`)                             | M      | M      | Interop with any ag-ui client; our 846 panels are bespoke.                                                       |
-| Per-agent file vault w/ vector store auto-detect                                 | L      | M      | RAG exists globally but not as a per-agent scoped file vault.                                                    |
-| Conversation-starters cache warming                                              | L      | L      | Nice UX touch, trivial.                                                                                          |
+| Feature | Impact | Effort | Fit note |
+|---|---|---|---|
+| OpenAPI spec → agent tools (`_parse_schemas`, `ToolFactory.from_openapi_schema`) | H | M | Point at any REST API, get callable validated tools; we have provider plugins but no spec-driven tool synthesis. |
+| MCP tool server consumption (`shared_mcp_servers`, `ensure_mcp_tools`) | H | M | MCP is the emerging standard tool protocol; big capability unlock for browser agents. |
+| Directional permissioned flows (`>` → `AgentFlow`, scoped `send_message`) | M | M | Consortia/topologies exist but lack declarative who-may-talk-to-whom + auto-scoped messaging tools. |
+| Realtime multi-agent voice (`to_realtime`, `RealtimeAgency`) | M | H | TTS skill exists, but not realtime turn-taking across multiple voiced agents. |
+| ag-ui-protocol standardised agent UI (`enable_agui`) | M | M | Interop with any ag-ui client; our 846 panels are bespoke. |
+| Per-agent file vault w/ vector store auto-detect | L | M | RAG exists globally but not as a per-agent scoped file vault. |
+| Conversation-starters cache warming | L | L | Nice UX touch, trivial. |
 
 ## Top 3 gaps from Group C worth building (ranked)
 
@@ -95,4 +86,4 @@ Agency Swarm v2.0.0-beta (`pyproject.toml`) is an ** organisational / role-based
 
 2. **LangGraph HITL interrupts with typed resume** (`compile(interrupt_before/after)`, `Command(resume=)`, `Interrupt(value, id, response_schema)` — `state.py`/`types.py`). Today the supervisor emits a command-step trace but cannot declaratively pause a pipeline at a node and demand a validated human input before continuing. Adding interrupt nodes to React Flow that yield a Zod-typed resume schema, block the worker, and re-inject the human payload via `Command(resume=)` gives safe human oversight of long/risky agentic steps. Effort M: naturally layered on the existing React Flow + Zod + worker pipeline.
 
-3. **Agency Swarm OpenAPI-spec → agent tools** (`Agent._parse_schemas` / `parse_schemas` reading `schemas_folder` + `api_headers`/`api_params`, `ToolFactory.from_openapi_schema` — `agent/core.py`). Multiplies what our agents can _do_: paste any REST API's OpenAPI/JSON spec, get a set of typed, Zod-validated, callable browser tools (fetch-based). Pairs naturally with our existing provider plugin pattern. Effort M: parse the spec with a JS OpenAPI parser, emit one tool per operation, wrap in our tool registry. (Close runner-up: **MCP tool server consumption** — same capability class, slightly higher effort because it needs an MCP client in-browser.)
+3. **Agency Swarm OpenAPI-spec → agent tools** (`Agent._parse_schemas` / `parse_schemas` reading `schemas_folder` + `api_headers`/`api_params`, `ToolFactory.from_openapi_schema` — `agent/core.py`). Multiplies what our agents can *do*: paste any REST API's OpenAPI/JSON spec, get a set of typed, Zod-validated, callable browser tools (fetch-based). Pairs naturally with our existing provider plugin pattern. Effort M: parse the spec with a JS OpenAPI parser, emit one tool per operation, wrap in our tool registry. (Close runner-up: **MCP tool server consumption** — same capability class, slightly higher effort because it needs an MCP client in-browser.)

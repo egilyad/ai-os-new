@@ -2,7 +2,7 @@
 
 # OpenReach: Deep Technical Audit — адаптация для этичного education lead generation
 
-> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, business-track
 
 Источники: `docs/research/sources/OPENREACH_AUDIT_RU (1).md`
 
@@ -441,5 +441,12 @@ Do NOT infer or output any personal attributes (age, gender, income, health, ori
 - **[Реком]** Стратегия: hosted (Stage 0-1) → lightweight fork с education-классификатором (Stage 2-3). Стоимость данных: от $2 (100 лидов) до $12-36 (1000 лидов) в месяц. Education-расширение — ~300 строк декларативного TS поверх неизменённого ядра.
 
 **Источники внешних проверок:** yepapi.com/serp-api и /maps-api (цены, 2026-12); Reddit Data API Wiki (support.reddithelp.com) и обзор socialcrawl.dev/blog/reddit-data-api-2026 (commercial-условия, $0.24/1K, QPM 100).
+
+---
+
+## Связанные материалы
+
+- [Бизнес-системы и продуктовые исследования](./research-hub-business-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

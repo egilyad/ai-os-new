@@ -13,7 +13,7 @@
 
 **Что действительно стоит интегрировать (5 элементов):**
 
-1. **Telegram Knowledge Importer** (P0) — в SuperAgents OS уже есть TelegramService, но только для _отправки_ сообщений (`telegram-service.ts:91 bridgeMessage`); импорта экспортов Telegram нет вообще. Это главная пустота ТЗ. Пайплайн: `result.json` (Telegram Desktop) → нормализация → wiki-ингест (существующий `WikiIngestService` уже умеет LLM-извлечение сущностей/триплетов) → автоматическая обработка агентами.
+1. **Telegram Knowledge Importer** (P0) — в SuperAgents OS уже есть TelegramService, но только для *отправки* сообщений (`telegram-service.ts:91 bridgeMessage`); импорта экспортов Telegram нет вообще. Это главная пустота ТЗ. Пайплайн: `result.json` (Telegram Desktop) → нормализация → wiki-ингест (существующий `WikiIngestService` уже умеет LLM-извлечение сущностей/триплетов) → автоматическая обработка агентами.
 2. **Форматный слой Markdown-интероперабельности по стандарту Obsidian** (P0) — vault-синхронизация уже реализована (`wiki-vault-sync.service.ts:47`, File System Access API, `showDirectoryPicker`, авто-импорт `raw/*.md` каждые 30 с), но без YAML-Properties в полном объёме, без `[[wikilink|label]]`-алиасов при экспорте и без разборщика Canvas/Bases.
 3. **Git Versioning через isomorphic-git** (P1) — в системе нет **никакого** git (проверено: нет isomorphic-git/simple-git/nodegit ни в deps, ни в src). Нужен `HistoryService` для документов Dexie с git-семантикой (commit/diff/branch) без внешних инструментов.
 4. **Механизмы Claude Code как паттерны, не как зависимость** (P1): хуки жизненного цикла агента (PreToolUse/PostToolUse/SessionStart — у SuperAgents OS есть `tool:execution:start/success/error`, но нет пользовательских хуков), skills с progressive disclosure (проверено: SuperAgents OS хранит skills в Dexie, листинг уже в контексте — нужен лишь формат SKILL.md-совместимости), CLAUDE.md/AGENTS.md-конвенция для знаний проекта.
@@ -84,7 +84,7 @@
 flowchart TB
     subgraph UI["Panels (React 19, 270 компонентов)"]
         AP[AssistantPanel] --> AS[(useAssistantStore)]
-        WB[WikiBrainPanel 8 табов]
+        WB[WikiBrainPanel 8 табов] 
         TG[TopicGraphPanel vis-network/xyflow]
         RC[ResearchCockpit]
         DA[DebateArena]
@@ -130,28 +130,28 @@ flowchart TB
 
 Легенда: ✅ реализовано · 🟡 частично · ❌ отсутствует · ➕ стоит взять · ⛔ избыточно (дублирует ours).
 
-| Возможность                              | Уже есть в SuperAgents OS (файл:строка)                                                          | Что предлагает внешний инструмент                                                       | Что можно улучшить                                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| **Markdown-хранилище с фронтматтером**   | ✅ WikiPage: zod-схема фронтматтера, rawMarkdown, sha256 (`contracts/wiki-brain/types.ts:39-46`) | Obsidian: типизированные Properties-редакторы                                           | ➕ типы Properties в схему + UI-редактор                                                                     |
-| **Wikilinks + backlinks**                | ✅ парсинг/рендер/`[[slug\|label]]`, linksTo, orphan-lint                                        | Obsidian: unlinked-mentions, граф-панель                                                | ➕ unlinked-mentions при ингесте (упоминание → кандидат-ссылка)                                              |
-| **Vault-синхронизация с Obsidian**       | 🟡 FSAA attach/export/import/поллинг 30с (`wiki-vault-sync.service.ts`)                          | Obsidian Local REST API MCP (devkit ADR-0004: REST+MCP `vault_read/write/patch/search`) | ➕ не нужен: FSAA уже покрывает; MCP-путь — опция для headless                                               |
-| **Canvas/Bases**                         | ❌ нет разбора `.canvas`/`.base`                                                                 | Canvas JSON-whiteboard, Bases-таблицы                                                   | ➕ импорт `.canvas` → ProjectGraph-узлы (дешёво, JSON); Bases — ⛔ таблиц-рендер у нас есть (WikiBrain tabs) |
-| **Экспорт Telegram → знания**            | ❌ нет; есть только send (`telegram-service.ts:91`)                                              | Telegram Desktop `result.json` + конвертеры (markdown/SQLite)                           | ➕ **Importer-пайплайн** (ядро ТЗ) — §6                                                                      |
-| **LLM-ингест источника**                 | ✅ analyze→generate, entities/triplets/contradictions (`wiki-ingest.service.ts:50`)              | Graph RAG (Microsoft) — та же идея                                                      | ➕ community-summaries в TopicGraph                                                                          |
-| **BM25 + embeddings hybrid**             | ✅ Orama в worker; wiki-BM25 k1=1.2/b=0.75; RRF k=60 (`hybrid-retrieval-service.ts:68`)          | стандарт индустрии                                                                      | ⛔ достаточно                                                                                                |
-| **Дедупликация**                         | ✅ sha256 источников; SimHash64+Hammning+LLM-verify (`simhash-index.ts:47`)                      | —                                                                                       | ⛔                                                                                                           |
-| **Граф знаний**                          | ✅ 2 графа + проекция событий + Louvain + Adamic-Adar                                            | Obsidian graph (визуализация только)                                                    | ⛔ наш сильнее                                                                                               |
-| **Дебаты/синтез**                        | ✅ 33 стратегии, 5 топологий, verdicts, crystallization                                          | — (у Claude Code есть teams, но слабее)                                                 | ⛔                                                                                                           |
-| **Навыки (skills)**                      | 🟡 skills в Dexie + листинг; 57 навыков devkit-пользователя вне системы                          | Claude Code SKILL.md: progressive disclosure, 1536-симв. листинг, `paths`-триггеры      | ➕ **формат SKILL.md-совместимости** + progressive disclosure; импорт готовых 57 навыков                     |
-| **Хуки агента**                          | 🟡 только внутренние `tool:execution:*`                                                          | Claude Code: 30+ событий хуков, permissionDecision, updatedInput, additionalContext     | ➕ `AgentHookService` (user-defined hooks, subset событий)                                                   |
-| **Подагенты**                            | ✅ SubAgentService, группы, топологии; Claude Code: 20 паралл./3 уровня/`isolation: worktree`    | ➕ `maxTurns`+авто-«частичный результат», memory-скоупы агента                          |                                                                                                              |
-| **Память проекта (CLAUDE.md/AGENTS.md)** | 🟡 ProjectKnowledgeService.context (документарный слой)                                          | CLAUDE.md-иерархия, auto-memory, cross-surface                                          | ➕ чтение AGENTS.md/CLAUDE.md из воркспейса в buildContext                                                   |
-| **Git versioning**                       | ❌ полностью (нет git-библиотек)                                                                 | Obsidian Git (isomorphic-git): автокоммит, история, ветки                               | ➕ **HistoryService на isomorphic-git** поверх экспорта документов                                           |
-| **Автосохранение изменений**             | 🟡 Dexie-пишется всегда; версий документов нет (кроме crystalVersions)                           | GitHub Desktop: видимая история как продукт                                             | ➕ commit-snapshot при WIKI_EDIT_COMMITTED                                                                   |
-| **MCP**                                  | ✅ клиент JSON-RPC HTTP + локальные серверы + гранты                                             | Claude Code: stdio/SSE-транспорты, больше серверов                                      | ➕ stdio-MCP через существующий server-sidecar (Node-мост)                                                   |
-| **Claude Code как исполнитель**          | 🟡 adapters.mjs (stdout-агенты), MCP-клиент                                                      | Claude Code CLI/SDK: полный кодинг-агент с git/PR                                       | ➕ (P2) адаптер executor «claude-code» — запуск CLI через sidecar                                            |
-| **Планировщик/автономия**                | ✅ heartbeat-loop, wakeups, AutonomyRunner, RunQueue                                             | —                                                                                       | ⛔                                                                                                           |
-| **Наблюдаемость**                        | ✅ eventLog, cognitiveTraces, tool-journal (P1 single-writer), zombie-риппер                     | —                                                                                       | ⛔                                                                                                           |
+| Возможность | Уже есть в SuperAgents OS (файл:строка) | Что предлагает внешний инструмент | Что можно улучшить |
+|---|---|---|---|
+| **Markdown-хранилище с фронтматтером** | ✅ WikiPage: zod-схема фронтматтера, rawMarkdown, sha256 (`contracts/wiki-brain/types.ts:39-46`) | Obsidian: типизированные Properties-редакторы | ➕ типы Properties в схему + UI-редактор |
+| **Wikilinks + backlinks** | ✅ парсинг/рендер/`[[slug\|label]]`, linksTo, orphan-lint | Obsidian: unlinked-mentions, граф-панель | ➕ unlinked-mentions при ингесте (упоминание → кандидат-ссылка) |
+| **Vault-синхронизация с Obsidian** | 🟡 FSAA attach/export/import/поллинг 30с (`wiki-vault-sync.service.ts`) | Obsidian Local REST API MCP (devkit ADR-0004: REST+MCP `vault_read/write/patch/search`) | ➕ не нужен: FSAA уже покрывает; MCP-путь — опция для headless |
+| **Canvas/Bases** | ❌ нет разбора `.canvas`/`.base` | Canvas JSON-whiteboard, Bases-таблицы | ➕ импорт `.canvas` → ProjectGraph-узлы (дешёво, JSON); Bases — ⛔ таблиц-рендер у нас есть (WikiBrain tabs) |
+| **Экспорт Telegram → знания** | ❌ нет; есть только send (`telegram-service.ts:91`) | Telegram Desktop `result.json` + конвертеры (markdown/SQLite) | ➕ **Importer-пайплайн** (ядро ТЗ) — §6 |
+| **LLM-ингест источника** | ✅ analyze→generate, entities/triplets/contradictions (`wiki-ingest.service.ts:50`) | Graph RAG (Microsoft) — та же идея | ➕ community-summaries в TopicGraph |
+| **BM25 + embeddings hybrid** | ✅ Orama в worker; wiki-BM25 k1=1.2/b=0.75; RRF k=60 (`hybrid-retrieval-service.ts:68`) | стандарт индустрии | ⛔ достаточно |
+| **Дедупликация** | ✅ sha256 источников; SimHash64+Hammning+LLM-verify (`simhash-index.ts:47`) | — | ⛔ |
+| **Граф знаний** | ✅ 2 графа + проекция событий + Louvain + Adamic-Adar | Obsidian graph (визуализация только) | ⛔ наш сильнее |
+| **Дебаты/синтез** | ✅ 33 стратегии, 5 топологий, verdicts, crystallization | — (у Claude Code есть teams, но слабее) | ⛔ |
+| **Навыки (skills)** | 🟡 skills в Dexie + листинг; 57 навыков devkit-пользователя вне системы | Claude Code SKILL.md: progressive disclosure, 1536-симв. листинг, `paths`-триггеры | ➕ **формат SKILL.md-совместимости** + progressive disclosure; импорт готовых 57 навыков |
+| **Хуки агента** | 🟡 только внутренние `tool:execution:*` | Claude Code: 30+ событий хуков, permissionDecision, updatedInput, additionalContext | ➕ `AgentHookService` (user-defined hooks, subset событий) |
+| **Подагенты** | ✅ SubAgentService, группы, топологии; Claude Code: 20 паралл./3 уровня/`isolation: worktree` | ➕ `maxTurns`+авто-«частичный результат», memory-скоупы агента | |
+| **Память проекта (CLAUDE.md/AGENTS.md)** | 🟡 ProjectKnowledgeService.context (документарный слой) | CLAUDE.md-иерархия, auto-memory, cross-surface | ➕ чтение AGENTS.md/CLAUDE.md из воркспейса в buildContext |
+| **Git versioning** | ❌ полностью (нет git-библиотек) | Obsidian Git (isomorphic-git): автокоммит, история, ветки | ➕ **HistoryService на isomorphic-git** поверх экспорта документов |
+| **Автосохранение изменений** | 🟡 Dexie-пишется всегда; версий документов нет (кроме crystalVersions) | GitHub Desktop: видимая история как продукт | ➕ commit-snapshot при WIKI_EDIT_COMMITTED |
+| **MCP** | ✅ клиент JSON-RPC HTTP + локальные серверы + гранты | Claude Code: stdio/SSE-транспорты, больше серверов | ➕ stdio-MCP через существующий server-sidecar (Node-мост) |
+| **Claude Code как исполнитель** | 🟡 adapters.mjs (stdout-агенты), MCP-клиент | Claude Code CLI/SDK: полный кодинг-агент с git/PR | ➕ (P2) адаптер executor «claude-code» — запуск CLI через sidecar |
+| **Планировщик/автономия** | ✅ heartbeat-loop, wakeups, AutonomyRunner, RunQueue | — | ⛔ |
+| **Наблюдаемость** | ✅ eventLog, cognitiveTraces, tool-journal (P1 single-writer), zombie-риппер | — | ⛔ |
 
 ---
 
@@ -210,21 +210,15 @@ flowchart LR
 ## 6. Варианты интеграции
 
 ### Вариант A — минимальная (2–3 недели)
-
 Только самое ценное: **Telegram Importer** (`TelegramImportService` + нормализатор, `source.kind:'telegram'`, без агентов — ручной ингест через существующую очередь) + **SKILL.md-совместимость** (импорт 57 навыков devkit; парсинг frontmatter → существующая Dexie `skills`).
-
 - Затрагиваемые модули: `wiki-brain/` (+1 сервис, 1 таблица расширением схемы v4 `aios-wiki-brain`), `skills`-регистрация, EventBus +3 события. Зависимости: 0 новых npm. Сложность: низкая. Риски: качество LLM-ингеста длинных чатов (митигация — чанкинг 32k из `wiki-chunker`). Поддержка: минимальная. Результат: Telegram-диалог → структурированные wiki-страницы + граф.
 
 ### Вариант B — расширенная (1.5–2 месяца)
-
 A + **агентный workflow обработки импорта** (triage→аналитики→debate→synthesis→TopicGraph), **wiring `WikiTripletService`**, **unlinked-mentions при ингесте**, **HistoryService на isomorphic-git** (коммиты vault-папки, история документа, откат), **AGENTS.md/CLAUDE.md в buildContext**, **AgentHookService** (subset: PreToolUse/PostToolUse/SessionStart, permissionDecision).
-
 - Затрагиваемые модули: `wiki-brain/`, `orchestrator/` (новый workflow-тип), `assistant/` (buildContext + hooks), новая фаза регистрации `phase112-knowledge-import`. Зависимости: `isomorphic-git` (~1 чистая browser-совместимая библиотека, без инфраструктуры). Сложность: средняя. Риски: git поверх FSAA-папок требует разрешений пользователя; LLM-стоимость дебатов (бюджеты уже есть — `DebateBudgetLimits`). Результат: полный цикл «экспорт→знания→дебаты→граф→версии».
 
 ### Вариант C — полноценная (3–4 месяца)
-
 B + **Claude Code executor-адаптер** (через `server/adapters.mjs` / stdio-MCP-мост в sidecar, Claude Code как coding-исполнитель под управлением AGEMS-тасков) + **Canvas-импорт** (`.canvas` JSON → ProjectGraph) + **community-summaries** (Graph RAG-стиль предвычисленных обзоров) + **Telegram Bot-режим живого моста** (расширение существующего `TelegramService`: не только send, но и poll → авто-ингест входящих).
-
 - Сложность: высокая. Риски: внешний процесс Claude Code (лицензия/доступ), обновления форматов Telegram-экспорта, IndexedDB-квоты при медиа (храним вложения в FSAA-папке, в Dexie — только метаданные). Результат: единая агентная инфраструктура с импортом, обработкой, графами, памятью и автономным обновлением знаний.
 
 ## 7. Техническая спецификация
@@ -234,28 +228,18 @@ B + **Claude Code executor-адаптер** (через `server/adapters.mjs` / 
 ```typescript
 // kernel/services/knowledge-import/telegram-import-service.ts
 export class TelegramImportService {
-  async importFromFile(
-    file: File,
-  ): Promise<{ sourceId: string; pages: number; queued: number }>;
+  async importFromFile(file: File): Promise<{ sourceId: string; pages: number; queued: number }>
   // парсит result.json (Telegram Desktop): chats.list[] → нормализованные TgMessage[]
   // attachments → AttachmentService (aios-attachments), метаданные → source.meta
   // дедуп: sha256(чата+периода) + simhash кандидатов через существующий simhash-index
 }
 // kernel/services/knowledge-import/ingest-normalizer.ts
 export interface TgMessage {
-  id: number;
-  dateUnix: number;
-  from?: string;
-  fromId?: string;
-  text: string; // схлопнутые type-объекты
-  entities: TgEntity[]; // link/mention/hashtag/bot_command → кандидаты-сущности
-  replyTo?: number;
-  forwardedFrom?: string;
-  attachments: {
-    path: string;
-    mime: string;
-    kind: 'photo' | 'file' | 'sticker';
-  }[];
+  id: number; dateUnix: number; from?: string; fromId?: string
+  text: string;                        // схлопнутые type-объекты
+  entities: TgEntity[]                 // link/mention/hashtag/bot_command → кандидаты-сущности
+  replyTo?: number; forwardedFrom?: string
+  attachments: { path: string; mime: string; kind: 'photo'|'file'|'sticker' }[]
 }
 ```
 
@@ -278,41 +262,23 @@ agent:hook:triggered        { hookId, event, agentId, decision? } // observe-onl
 ### 7.4 AgentHookService (подмножество паттерна Claude Code, без шелла — callbacks в контейнере)
 
 ```typescript
-type HookEvent =
-  'PreToolUse' | 'PostToolUse' | 'SessionStart' | 'SessionEnd' | 'Stop';
+type HookEvent = 'PreToolUse' | 'PostToolUse' | 'SessionStart' | 'SessionEnd' | 'Stop'
 interface HookDefinition {
-  id: string;
-  event: HookEvent;
-  matcher?: RegExp; // по имени инструмента
-  timeoutMs?: number; // default 3000
-  run(input: HookInput): Promise<HookOutput | void>; // in-process, не command!
+  id: string; event: HookEvent; matcher?: RegExp      // по имени инструмента
+  timeoutMs?: number                                  // default 3000
+  run(input: HookInput): Promise<HookOutput | void>    // in-process, не command!
 }
-interface HookInput {
-  agentId: string;
-  toolName?: string;
-  toolInput?: unknown;
-}
-interface HookOutput {
-  decision?: 'allow' | 'deny' | 'ask';
-  reason?: string;
-  updatedInput?: unknown;
-  additionalContext?: string; /* ≤10k */
-}
+interface HookInput  { agentId: string; toolName?: string; toolInput?: unknown }
+interface HookOutput { decision?: 'allow'|'deny'|'ask'; reason?: string; updatedInput?: unknown; additionalContext?: string /* ≤10k */ }
 ```
-
 Точка встраивания: `ToolService.execute()` (`tool-executor.ts:518`) перед dispatch и `assistant-service.ts gate()`.
 
 ### 7.5 SKILL.md-импортёр
 
 ```typescript
 // kernel/services/skills/skill-pack-importer.ts
-export interface ParsedSkillFrontmatter {
-  name: string;
-  description: string;
-  whenToUse?: string;
-  allowedTools?: string[];
-  disableModelInvocation?: boolean;
-}
+export interface ParsedSkillFrontmatter { name: string; description: string
+  whenToUse?: string; allowedTools?: string[]; disableModelInvocation?: boolean }
 // SKILL.md → Dexie skills (существующая таблица) + листинг-описание в контекст
 // progressive disclosure: в buildContext — только description+whenToUse (≤1536 симв.),
 // тело — через существующий t-* инструмент «загрузить скилл»
@@ -322,18 +288,13 @@ export interface ParsedSkillFrontmatter {
 
 ```typescript
 export class HistoryService {
-  attachRepo(dir: FileSystemDirectoryHandle): Promise<void>; // git init при отсутствии
-  commit(
-    files: string[],
-    message: string,
-    author: { name: 'SuperAgents Agent' },
-  ): Promise<string>;
-  log(path: string): Promise<CommitInfo[]>; // история документа
-  diff(path: string, fromCommit: string): Promise<string>;
-  revertFile(path: string, toCommit: string): Promise<void>;
+  attachRepo(dir: FileSystemDirectoryHandle): Promise<void>   // git init при отсутствии
+  commit(files: string[], message: string, author: {name:'SuperAgents Agent'}): Promise<string>
+  log(path: string): Promise<CommitInfo[]>                     // история документа
+  diff(path: string, fromCommit: string): Promise<string>
+  revertFile(path: string, toCommit: string): Promise<void>
 }
 ```
-
 Триггер: `EVENTS.WIKI_EDIT_COMMITTED` и/или `history:commit:requested` (дебаунс 5 мин); репо — vault-папка из `WikiVaultSyncService`, либо выделенная `superagents-history/` FSAA-папка для экспорта Dexie-снапшотов документов.
 
 ### 7.7 MCP tools (через существующий `WikiBrainMcpServer`-паттерн + `MCPService.registerLocalServer`)
@@ -363,20 +324,20 @@ skill.pack_import { dir } → { skills: number }
 
 ## 9. Критерии оценки компонентов (сводно)
 
-| Компонент                             | Полезность                                           | Совместимость               | Дублирование             | Вердикт                                                                  |
-| ------------------------------------- | ---------------------------------------------------- | --------------------------- | ------------------------ | ------------------------------------------------------------------------ |
-| Telegram-экспорт → импортёр           | высокая (единственный отсутствующий вход знаний)     | полная (Dexie+queue+ingest) | нет                      | **Интегрировать (P0)**                                                   |
-| SKILL.md-формат                       | высокая (57 готовых навыков, progressive disclosure) | полная                      | skills-таблица частично  | **Интегрировать (P0)**                                                   |
-| Obsidian (как vault-формат)           | средняя (интероп через FSAA уже есть)                | полная                      | частично (wiki-рендер)   | **Формат-совместимость (P0/P1)**; Obsidian-приложение — ⛔ не встраивать |
-| Claude Code hooks-паттерн             | средняя (грид уже имеет permission-gate)             | полная (EventBus)           | tool:execution:*         | **Интегрировать как AgentHookService (P1)**                              |
-| isomorphic-git (Obsidian Git-паттерн) | высокая (версионность — пустота)                     | полная (браузер)            | eventLog ≠ git           | **Интегрировать (P1)**                                                   |
-| CLAUDE.md/AGENTS.md                   | средняя                                              | полная (ProjectKnowledge)   | нет                      | **Читать в buildContext (P1)**                                           |
-| Claude Code как executor              | средняя (coding-руки)                                | через adapters/MCP          | с нашими агентами — ниша | **Опционально (P2)**                                                     |
-| Canvas-формат                         | низко-средняя                                        | полная (JSON→граф)          | нет                      | **P2**                                                                   |
-| Bases                                 | низкая (у нас есть таблицы)                          | —                           | да                       | ⛔ Reject                                                                |
-| GitHub Desktop                        | нулевая (GUI-клиент)                                 | —                           | —                        | ⛔ Reject (только паттерн UX)                                            |
-| cloud.md                              | **не идентифицирован**                               | —                           | —                        | ⛔ Исключён (нет данных)                                                 |
-| Отдельная LLM OS                      | —                                                    | —                           | дублирует всё            | ⛔ Reject (по ТЗ)                                                        |
+| Компонент | Полезность | Совместимость | Дублирование | Вердикт |
+|---|---|---|---|---|
+| Telegram-экспорт → импортёр | высокая (единственный отсутствующий вход знаний) | полная (Dexie+queue+ingest) | нет | **Интегрировать (P0)** |
+| SKILL.md-формат | высокая (57 готовых навыков, progressive disclosure) | полная | skills-таблица частично | **Интегрировать (P0)** |
+| Obsidian (как vault-формат) | средняя (интероп через FSAA уже есть) | полная | частично (wiki-рендер) | **Формат-совместимость (P0/P1)**; Obsidian-приложение — ⛔ не встраивать |
+| Claude Code hooks-паттерн | средняя (грид уже имеет permission-gate) | полная (EventBus) | tool:execution:* | **Интегрировать как AgentHookService (P1)** |
+| isomorphic-git (Obsidian Git-паттерн) | высокая (версионность — пустота) | полная (браузер) | eventLog ≠ git | **Интегрировать (P1)** |
+| CLAUDE.md/AGENTS.md | средняя | полная (ProjectKnowledge) | нет | **Читать в buildContext (P1)** |
+| Claude Code как executor | средняя (coding-руки) | через adapters/MCP | с нашими агентами — ниша | **Опционально (P2)** |
+| Canvas-формат | низко-средняя | полная (JSON→граф) | нет | **P2** |
+| Bases | низкая (у нас есть таблицы) | — | да | ⛔ Reject |
+| GitHub Desktop | нулевая (GUI-клиент) | — | — | ⛔ Reject (только паттерн UX) |
+| cloud.md | **не идентифицирован** | — | — | ⛔ Исключён (нет данных) |
+| Отдельная LLM OS | — | — | дублирует всё | ⛔ Reject (по ТЗ) |
 
 ## 10. Конкретные изменения в кодовой базе (чек-лист для OpenCode Desktop)
 

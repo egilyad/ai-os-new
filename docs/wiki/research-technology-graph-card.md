@@ -2,7 +2,7 @@
 
 # Herdr — Technology Graph Card
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/TECHNOLOGY_GRAPH_CARD.md`
 
@@ -34,5 +34,12 @@
   Не встраивать как crate (B) и не реимплементировать (E). Опционально: заимствовать идеи
   (holder-паттерн, OSC-статусы, additive-only API-дисциплина). Отдельная фаза 0 (vendor бинарника)
   и этапы 1–7 — в 08_IMPLEMENTATION_ROADMAP.md.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

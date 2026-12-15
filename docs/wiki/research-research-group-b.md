@@ -2,7 +2,7 @@
 
 # Group B — CrewAI / MetaGPT / ChatDev
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/research_group_B.md`
 
@@ -94,5 +94,12 @@ Repo paths verified by direct fetch (GitHub API was rate-limited; raw.githubuser
 3. **MetaGPT hard cost-budget cap that aborts execution** — `Team.invest` / `cost_manager.max_budget` / `_check_balance` → `NoMoneyException`. **Impact M / Effort L.** We already track cost (cost-optimized routing, telemetry) but have no ceiling that *halts* a run when the budget is exhausted. Cheapest build in the group (cumulative-cost guard + abort event) with high practical value for production runs.
 
 *Runners-up considered:* CrewAI agent-training-from-feedback (M/M), CrewAI execution replay (M/M), ChatDev majority-vote + cycle execution strategies (M/M), ChatDev experiential co-learning / IER (M-H/H — too expensive for first pass), CrewAI per-task guardrails (M/L).
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

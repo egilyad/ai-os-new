@@ -6,34 +6,34 @@
 
 ## 1. Идентификация и метаданные
 
-| Факт                        | Значение                                                                                                                 | Источник              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------- |
-| Версия                      | **1.6.2** (package.json, тег v1.6.2)                                                                                     | package.json:4        |
-| npm-пакет                   | `megamemory`, ESM, bin: megamemory → dist/index.js                                                                       | package.json          |
-| Лицензия                    | MIT                                                                                                                      | LICENSE, package.json |
-| Автор                       | 0xK3vin (все версии); внешний контрибьютор mikaelj (PR #2, #4, #10: эмбеддинг-фиксы, get_concept)                        | git log               |
-| История                     | 54 коммита, 2026-02-05 (первый) → 2026-05-02 (v1.6.2); 15 тегов: v1.0.0…v1.6.2                                           | git log, git tag      |
-| Активность после 2026-05-02 | не наблюдается в окне клона (depth-50)                                                                                   | git log               |
-| Размер                      | 44 файла (без .git), 7 395 строк TS/HTML/MD; ядро src/ ≈ 4 200 строк, из них тесты 3 399                                 | find, wc              |
-| Node                        | ≥18 (engines)                                                                                                            | package.json          |
-| Зависимости runtime         | ровно 4: @modelcontextprotocol/sdk ^1.12.1, @xenova/transformers ^2.17.2, libsql ^0.5.22, zod ^3.24.2, picocolors ^1.1.1 | package.json:33-37    |
-| CI                          | .github/workflows/publish.yml: npm ci → **npm test** → build → `npm publish --provenance` (по release)                   | publish.yml           |
+| Факт | Значение | Источник |
+|---|---|---|
+| Версия | **1.6.2** (package.json, тег v1.6.2) | package.json:4 |
+| npm-пакет | `megamemory`, ESM, bin: megamemory → dist/index.js | package.json |
+| Лицензия | MIT | LICENSE, package.json |
+| Автор | 0xK3vin (все версии); внешний контрибьютор mikaelj (PR #2, #4, #10: эмбеддинг-фиксы, get_concept) | git log |
+| История | 54 коммита, 2026-02-05 (первый) → 2026-05-02 (v1.6.2); 15 тегов: v1.0.0…v1.6.2 | git log, git tag |
+| Активность после 2026-05-02 | не наблюдается в окне клона (depth-50) | git log |
+| Размер | 44 файла (без .git), 7 395 строк TS/HTML/MD; ядро src/ ≈ 4 200 строк, из них тесты 3 399 | find, wc |
+| Node | ≥18 (engines) | package.json |
+| Зависимости runtime | ровно 4: @modelcontextprotocol/sdk ^1.12.1, @xenova/transformers ^2.17.2, libsql ^0.5.22, zod ^3.24.2, picocolors ^1.1.1 | package.json:33-37 |
+| CI | .github/workflows/publish.yml: npm ci → **npm test** → build → `npm publish --provenance` (по release) | publish.yml |
 
 ## 2. Ключевые версии истории (git log)
 
-| Дата          | Версия/коммит | Что                                                                                                       |
-| ------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
-| 2026-02-05    | v1.0.0        | первый коммит: MCP-сервер + web-эксплорер                                                                 |
-| 2026-02-06    | v1.0.1        | **better-sqlite3 → libsql** (zero-compilation installs); /save-memory; merge tooling + AI resolution flow |
-| 2026-02-08/09 | v1.1.x        | PR #2 (эмбеддинг-размерности), PR #4 (errors display); semantic search в эксплорере; init→install         |
-| 2026-02-10    | v1.3.x-line   | Cytoscape → **d3-force+Canvas**; SSE live; timeline                                                       |
-| 2026-02-11    | v1.3.2/3.3    | timeline + stats + список roots-оптимизация                                                               |
-| 2026-02-12    | —             | fix: ArrayBuffer→Buffer для libsql (PR #5); merge round-trip тест                                         |
-| 2026-03-02    | v1.4.1        | JSONC-парсинг конфигов; промпт «from suggestive to **mandatory**»                                         |
-| 2026-03-03    | v1.5.0        | **SQLite concurrency safety for multi-process MCP access**                                                |
-| 2026-03-15    | v1.6.0        | **Codex-цель**; атомарность multi-statement записей                                                       |
-| 2026-03-17    | —             | feat(mcp): **get_concept** (PR #10)                                                                       |
-| 2026-05-02    | v1.6.1/1.6.2  | multi-process concurrency тесты; empty parent_id fix; «preserve existing user files» при install          |
+| Дата | Версия/коммит | Что |
+|---|---|---|
+| 2026-02-05 | v1.0.0 | первый коммит: MCP-сервер + web-эксплорер |
+| 2026-02-06 | v1.0.1 | **better-sqlite3 → libsql** (zero-compilation installs); /save-memory; merge tooling + AI resolution flow |
+| 2026-02-08/09 | v1.1.x | PR #2 (эмбеддинг-размерности), PR #4 (errors display); semantic search в эксплорере; init→install |
+| 2026-02-10 | v1.3.x-line | Cytoscape → **d3-force+Canvas**; SSE live; timeline |
+| 2026-02-11 | v1.3.2/3.3 | timeline + stats + список roots-оптимизация |
+| 2026-02-12 | — | fix: ArrayBuffer→Buffer для libsql (PR #5); merge round-trip тест |
+| 2026-03-02 | v1.4.1 | JSONC-парсинг конфигов; промпт «from suggestive to **mandatory**» |
+| 2026-03-03 | v1.5.0 | **SQLite concurrency safety for multi-process MCP access** |
+| 2026-03-15 | v1.6.0 | **Codex-цель**; атомарность multi-statement записей |
+| 2026-03-17 | — | feat(mcp): **get_concept** (PR #10) |
+| 2026-05-02 | v1.6.1/1.6.2 | multi-process concurrency тесты; empty parent_id fix; «preserve existing user files» при install |
 
 ## 3. Схема данных (src/db.ts, SCHEMA_VERSION=4)
 
@@ -48,7 +48,6 @@ timeline (v3): seq AUTO, timestamp, tool, params(JSON), result_summary,
                is_write INT, is_error INT, affected_ids(JSON)
 Индексов: 11 (nodes) + 5 (edges) + 4 (timeline)
 ```
-
 - Прагмы: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL` (db.ts:23-26).
 - Миграции: `user_version`-прагма, `BEGIN IMMEDIATE` + повторная проверка версии (гонка безопасна) (db.ts:40-70).
 - `runInTransaction`: вложенность через `_txDepth`; `runWithRetry(fn, 3)`: SQLITE_BUSY/«database is locked» → backoff `50·2^attempt` мс через `Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms)` (db.ts:178-227).
@@ -96,20 +95,19 @@ timeline (v3): seq AUTO, timestamp, tool, params(JSON), result_summary,
 
 ## 8. Тестирование (12 файлов, 154 теста, 3 399 строк)
 
-| Файл                          | Тестов | Что                                                                                                                                                        |
-| ----------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| db.test.ts (804)              | 35     | CRUD, миграции v1→v4, soft-delete, rename, FK-каскады                                                                                                      |
-| merge.test.ts (769)           | 32     | все merge-сценарии: clean/concept/edge/removal-конфликты, идемпотентность, pre-existing, resolution (keep left/right/both), чистка рёбер, ремап, смешанные |
-| timeline.test.ts (494)        | 21     | аудит, bounds/ticks, graph-at                                                                                                                              |
-| db.concurrency.test.ts (320)  | 3      | реальные worker-процессы + integrity_check                                                                                                                 |
-| conflicts.test.ts (214)       | 5      | list/resolve поверх БД                                                                                                                                     |
-| get-concept.test.ts (220)     | 11     | lookup + контекст                                                                                                                                          |
-| embeddings.test.ts (135)      | 17     | пустой текст, размерности, Buffer, top-K                                                                                                                   |
-| install.test.ts (220)         | 6      | конфиг-цели, JSONC, managed-маркеры                                                                                                                        |
-| id-generation.test.ts (56)    | 12     | makeId                                                                                                                                                     |
-| error-formatting.test.ts (73) | 8      | formatError                                                                                                                                                |
-| create-concept.test.ts (94)   | 4      | валидации                                                                                                                                                  |
-
+| Файл | Тестов | Что |
+|---|---|---|
+| db.test.ts (804) | 35 | CRUD, миграции v1→v4, soft-delete, rename, FK-каскады |
+| merge.test.ts (769) | 32 | все merge-сценарии: clean/concept/edge/removal-конфликты, идемпотентность, pre-existing, resolution (keep left/right/both), чистка рёбер, ремап, смешанные |
+| timeline.test.ts (494) | 21 | аудит, bounds/ticks, graph-at |
+| db.concurrency.test.ts (320) | 3 | реальные worker-процессы + integrity_check |
+| conflicts.test.ts (214) | 5 | list/resolve поверх БД |
+| get-concept.test.ts (220) | 11 | lookup + контекст |
+| embeddings.test.ts (135) | 17 | пустой текст, размерности, Buffer, top-K |
+| install.test.ts (220) | 6 | конфиг-цели, JSONC, managed-маркеры |
+| id-generation.test.ts (56) | 12 | makeId |
+| error-formatting.test.ts (73) | 8 | formatError |
+| create-concept.test.ts (94) | 4 | валидации |
 - CI-гейт: npm test обязателен перед publish (publish.yml).
 
 ## 9. Прочие компоненты
@@ -144,18 +142,18 @@ timeline (v3): seq AUTO, timestamp, tool, params(JSON), result_summary,
 
 ## 12. Файл ↔ роль (навигация для OpenCode-агента)
 
-| Файл                        | Роль                                                                                    |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| src/index.ts                | CLI-роутер + регистрация 9 MCP-инструментов (zod-схемы, descriptions, timeline-обёртки) |
-| src/tools.ts                | хендлеры + makeId + buildNodeWithContext + formatError                                  |
-| src/db.ts                   | KnowledgeDB: схема v4, WAL, retry, транзакции, весь CRUD/граф/конфликты                 |
-| src/merge.ts                | MergeEngine: два прохода, суффиксы, ремап                                               |
-| src/merge-cli.ts            | merge/conflicts/resolve CLI                                                             |
-| src/embeddings.ts           | MiniLM-ONNX, cosine, findTopK                                                           |
-| src/types.ts                | Node/Edge/Conflict/MergeResult + input/output                                           |
-| src/timeline.ts             | createTimelineLogger (аудит)                                                            |
-| src/web.ts + web/index.html | эксплорер + time-travel                                                                 |
-| src/install.ts              | 4 цели установки, JSONC, managed-маркеры                                                |
-| plugin/megamemory.ts        | OpenCode-скилл (промпт-обёртка)                                                         |
-| commands/*.md               | /bootstrap-memory, /save-memory протоколы                                               |
-| scripts/stress-test*.js     | ручные стресс-репродукции                                                               |
+| Файл | Роль |
+|---|---|
+| src/index.ts | CLI-роутер + регистрация 9 MCP-инструментов (zod-схемы, descriptions, timeline-обёртки) |
+| src/tools.ts | хендлеры + makeId + buildNodeWithContext + formatError |
+| src/db.ts | KnowledgeDB: схема v4, WAL, retry, транзакции, весь CRUD/граф/конфликты |
+| src/merge.ts | MergeEngine: два прохода, суффиксы, ремап |
+| src/merge-cli.ts | merge/conflicts/resolve CLI |
+| src/embeddings.ts | MiniLM-ONNX, cosine, findTopK |
+| src/types.ts | Node/Edge/Conflict/MergeResult + input/output |
+| src/timeline.ts | createTimelineLogger (аудит) |
+| src/web.ts + web/index.html | эксплорер + time-travel |
+| src/install.ts | 4 цели установки, JSONC, managed-маркеры |
+| plugin/megamemory.ts | OpenCode-скилл (промпт-обёртка) |
+| commands/*.md | /bootstrap-memory, /save-memory протоколы |
+| scripts/stress-test*.js | ручные стресс-репродукции |

@@ -2,7 +2,7 @@
 
 # 12 — RISKS, LIMITATIONS, OPEN QUESTIONS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, roadmap
 
 Источники: `docs/research/sources/12_RISKS_AND_LIMITATIONS.md`
 
@@ -33,5 +33,12 @@
    рекомендация — всегда HC_SESSION=superagents).
 3. Нужен ли attach-стрим (этап 7) — требует framed mode и xterm-совместимого рендера в браузере.
 4. Должен ли t-herdr-* работать через MCP-интерфейс для внешних агентов (симметрия с tasks-mcp-server).
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

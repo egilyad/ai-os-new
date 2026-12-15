@@ -33,20 +33,20 @@
 
 **Сводка по семи репозиториям** [К — GitHub API, клоны 2026-12-14]:
 
-| Проект            | Звёзды | Лицензия                           | Коммиты | Автор(ы)                       | Активность                | Что это на самом деле                                                                            |
-| ----------------- | -----: | ---------------------------------- | ------: | ------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------ |
-| Context Mode      | 39 883 | **Elastic-2.0** (source-available) |      50 | mksglu                         | 2026-02→12-14 (ежедневно) | плагин для 11 агентов: перехват вывода инструментов, локальный SQLite-индекс, 9 MCP-инструментов |
-| Humanizer         | 80 543 | MIT                                |     114 | blader (+PR)                   | 2026-01→12-13             | один скилл: 26 паттернов «как убрать AI-почерк» в английской прозе                               |
-| ego-lite          | 27 837 | MIT                                |     678 | citrolabs (команда)            | 2026→12-08                | Chromium-браузер со Spaces (изолированные воркспейсы агентов) + `ego-browser` CLI-мост CDP       |
-| Web Agent Testers |     55 | MIT                                |      54 | pierridotite                   | 2026→12-14                | Claude Code-плагин: 7 персон-тестировщиков, trace→Playwright-тест без LLM, GitHub Action         |
-| Floorplan         |  8 210 | MIT                                |     230 | haydenschmitty (26 участников) | 2026→11-16                | скилл+zero-dep Node-скрипты: скан кодовой базы → граф → интерактивная HTML-карта + health-check  |
-| OpenAEO           |      2 | MIT                                |      79 | Bhargav Venkatesh Babu (solo)  | **2026-03→08, стоп**      | MCP-сервер: мониторинг цитируемости домена в Perplexity/ChatGPT (AEO)                            |
-| Briefproof        |    171 | MIT                                |       7 | dmitribogatenkov (solo)        | 2026-10→11-23             | Claude Code-плагин: бриф→нумерованные требования→спека→тикеты→**слепая** независимая приёмка     |
+| Проект | Звёзды | Лицензия | Коммиты | Автор(ы) | Активность | Что это на самом деле |
+|---|---:|---|---:|---|---|---|
+| Context Mode | 39 883 | **Elastic-2.0** (source-available) | 50 | mksglu | 2026-02→12-14 (ежедневно) | плагин для 11 агентов: перехват вывода инструментов, локальный SQLite-индекс, 9 MCP-инструментов |
+| Humanizer | 80 543 | MIT | 114 | blader (+PR) | 2026-01→12-13 | один скилл: 26 паттернов «как убрать AI-почерк» в английской прозе |
+| ego-lite | 27 837 | MIT | 678 | citrolabs (команда) | 2026→12-08 | Chromium-браузер со Spaces (изолированные воркспейсы агентов) + `ego-browser` CLI-мост CDP |
+| Web Agent Testers | 55 | MIT | 54 | pierridotite | 2026→12-14 | Claude Code-плагин: 7 персон-тестировщиков, trace→Playwright-тест без LLM, GitHub Action |
+| Floorplan | 8 210 | MIT | 230 | haydenschmitty (26 участников) | 2026→11-16 | скилл+zero-dep Node-скрипты: скан кодовой базы → граф → интерактивная HTML-карта + health-check |
+| OpenAEO | 2 | MIT | 79 | Bhargav Venkatesh Babu (solo) | **2026-03→08, стоп** | MCP-сервер: мониторинг цитируемости домена в Perplexity/ChatGPT (AEO) |
+| Briefproof | 171 | MIT | 7 | dmitribogatenkov (solo) | 2026-10→11-23 | Claude Code-плагин: бриф→нумерованные требования→спека→тикеты→**слепая** независимая приёмка |
 
 **Главные риски и находки.**
 
 - **Elastic-2.0 у Context Mode** — не OSI-лицензия: переиспользование кода в SuperAgents OS невозможно; реюз только идей/архитектуры [К].
-- **OpenAEO заброшен** (последний коммит 2026-08-18, 2 звезды, solo-автор) и полагается на платный Perplexity API; «измерение AI-видимости» честно оговорено как _directionally accurate_ (sonar API ≠ web UI, недетерминированность) [К — docs/how-citation-detection-works.md].
+- **OpenAEO заброшен** (последний коммит 2026-08-18, 2 звезды, solo-автор) и полагается на платный Perplexity API; «измерение AI-видимости» честно оговорено как *directionally accurate* (sonar API ≠ web UI, недетерминированность) [К — docs/how-citation-detection-works.md].
 - **Briefproof и Web Agent Testers — самые концептуально ценные**: обе реализуют «независимую верификацию с артефактами» (blind acceptance / replay без модели) — именно то, чего не хватает агентным ОС [К].
 - **Видео и OpenAEO**: пользовательская ссылка на «видео» указывает на экосистему AEO-тулов; репозиторий из описания — `open-aeo/open-aeo` (подтверждено клоном и кейс-стади автора bhargav.dev/projects/open-aeo); других значимых репо с именем «OpenAEO» поиском не найдено; соседние проекты (danishashko/geo-aeo-tracker, limelit-co/open) — аналоги, не та же реализация [Н — см. §8.5].
 
@@ -206,52 +206,51 @@ flowchart LR
 **Для SA OS (Requirement Verification Engine)** [П]: переиспользуемая **процессная архитектура**, не код: (1) дословная цитата+нумерация требований как контракт; (2) слепой независимый чекер с разными входами; (3) evidence-файлы как anchor для regression; (4) gate-машина статусов. Это прямое решение «evidence-based completion» для Projects/Tasks SA OS (§11.6).
 
 ---
-
 ## 3. Сводные матрицы
 
 ### 3.1. Сравнительная матрица возможностей [К]
 
-| Возможность              | Context Mode                             | Humanizer        | ego-lite                    | Web Agent Testers      | Floorplan                   | OpenAEO                  | Briefproof              |
-| ------------------------ | ---------------------------------------- | ---------------- | --------------------------- | ---------------------- | --------------------------- | ------------------------ | ----------------------- |
-| Класс                    | плагин+MCP                               | скилл            | браузер+CLI                 | плагин+CLI             | скилл+скрипты               | MCP-сервер               | плагин+мод+MCP          |
-| Код агента доступен      | да (ELv2)                                | да (MIT)         | частично (браузер — бинарь) | да (MIT)               | да (MIT)                    | да (MIT)                 | да (MIT)                |
-| Точки входа              | 11 агентов                               | 4+ (скилл)       | любой агент с CLI           | Claude Code            | Claude Code/Codex           | Claude Desktop/Code      | **только Claude Code**  |
-| MCP-инструменты          | 9 (ctx_*)                                | нет              | нет (CLI)                   | нет (wat-CLI)          | нет (скрипты)               | 10 (aeo_*)               | 1 (state-леджер)        |
-| Локальные данные         | SQLite FTS5                              | нет              | Spaces/профиль              | traces/tests/скриншоты | floorplan/                  | JSON или D1              | .briefproof/            |
-| Независимая верификация  | нет                                      | нет (чек-лист)   | нет                         | **replay без LLM**     | нет (health-check частично) | нет (API-замер)          | **слепая приёмка**      |
-| Артефакты-доказательства | индекс+stats                             | нет              | нет                         | .spec.ts+скриншоты     | index.html+graph.json       | история трендов          | runs/+report+proof-hash |
-| CI-интеграция            | n/a                                      | n/a              | n/a                         | **GitHub Action**      | unattended-режим            | GitHub Workflow (пример) | нет                     |
-| Prompt-injection защита  | частично (draft-инструкции игнорируются) | **да** (правило) | n/a                         | нет                    | частично                    | n/a                      | нет (open dirs)         |
-| Тесты в репо             | обширные                                 | чек-лист ручной  | есть                        | есть                   | есть                        | есть (Vitest)            | есть (8 suites)         |
-| Метрики/бенчмарки        | 99,4% медиана [И]                        | нет              | claims [Н]                  | н/п                    | н/п                         | 105-check study [И]      | case-1..3 [И]           |
+| Возможность | Context Mode | Humanizer | ego-lite | Web Agent Testers | Floorplan | OpenAEO | Briefproof |
+|---|---|---|---|---|---|---|---|
+| Класс | плагин+MCP | скилл | браузер+CLI | плагин+CLI | скилл+скрипты | MCP-сервер | плагин+мод+MCP |
+| Код агента доступен | да (ELv2) | да (MIT) | частично (браузер — бинарь) | да (MIT) | да (MIT) | да (MIT) | да (MIT) |
+| Точки входа | 11 агентов | 4+ (скилл) | любой агент с CLI | Claude Code | Claude Code/Codex | Claude Desktop/Code | **только Claude Code** |
+| MCP-инструменты | 9 (ctx_*) | нет | нет (CLI) | нет (wat-CLI) | нет (скрипты) | 10 (aeo_*) | 1 (state-леджер) |
+| Локальные данные | SQLite FTS5 | нет | Spaces/профиль | traces/tests/скриншоты | floorplan/ | JSON или D1 | .briefproof/ |
+| Независимая верификация | нет | нет (чек-лист) | нет | **replay без LLM** | нет (health-check частично) | нет (API-замер) | **слепая приёмка** |
+| Артефакты-доказательства | индекс+stats | нет | нет | .spec.ts+скриншоты | index.html+graph.json | история трендов | runs/+report+proof-hash |
+| CI-интеграция | n/a | n/a | n/a | **GitHub Action** | unattended-режим | GitHub Workflow (пример) | нет |
+| Prompt-injection защита | частично (draft-инструкции игнорируются) | **да** (правило) | n/a | нет | частично | n/a | нет (open dirs) |
+| Тесты в репо | обширные | чек-лист ручной | есть | есть | есть | есть (Vitest) | есть (8 suites) |
+| Метрики/бенчмарки | 99,4% медиана [И] | нет | claims [Н] | н/п | н/п | 105-check study [И] | case-1..3 [И] |
 
 ### 3.2. Матрица Windows 10 / OpenCode Desktop 1.19.4 [К]
 
-| Проект            | Windows 10                  | PowerShell                               | OpenCode 1.19.x                                                                                                          | Примечания                           |
-| ----------------- | --------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| Context Mode      | да, **Git Bash обязателен** | setup-скрипты кросс-платформенные (Node) | **да**: `opencode plugin add context-mode` + `--global`; в коде адаптера подтверждён OpenCode 1.19.4 (bash/args.command) | Node ≥ 24.15                         |
-| Humanizer         | да (скилл = Markdown)       | n/a                                      | скилл ставится через `npx skills add` в любую папку скиллов; прямого плагина нет                                         | English-only контент                 |
-| ego-lite          | да (.exe)                   | н/a                                      | **да**: плагин `citrolabs.ego` поддерживает OpenCode 1 (`server()`) и 2 (`setup()`)                                      | браузер — проприетарный бинарь       |
-| Web Agent Testers | да (Playwright+Node)        | команды wat через node                   | нет — плагин Claude Code; но скомпилированные .spec.ts — обычный Playwright (агент-агностик)                             | Claude Code Sonnet для explore       |
-| Floorplan         | да (чистый Node 18+)        | н/a                                      | нет как плагин; скилл-скрипты запускаются любым агентом из терминала                                                     | zero-deps                            |
-| OpenAEO           | да (Node 20+, npx)          | install-мастер                           | нет — Claude Desktop/Code (MCP stdio); MCP-сервер совместим с любым MCP-клиентом в принципе                              | ключ Perplexity                      |
-| Briefproof        | да (Claude Code)            | н/a                                      | **нет**: «Briefproof runs in Claude Code only»                                                                           | нужен Claude Code с mods (окт-2026+) |
+| Проект | Windows 10 | PowerShell | OpenCode 1.19.x | Примечания |
+|---|---|---|---|---|
+| Context Mode | да, **Git Bash обязателен** | setup-скрипты кросс-платформенные (Node) | **да**: `opencode plugin add context-mode` + `--global`; в коде адаптера подтверждён OpenCode 1.19.4 (bash/args.command) | Node ≥ 24.15 |
+| Humanizer | да (скилл = Markdown) | n/a | скилл ставится через `npx skills add` в любую папку скиллов; прямого плагина нет | English-only контент |
+| ego-lite | да (.exe) | н/a | **да**: плагин `citrolabs.ego` поддерживает OpenCode 1 (`server()`) и 2 (`setup()`) | браузер — проприетарный бинарь |
+| Web Agent Testers | да (Playwright+Node) | команды wat через node | нет — плагин Claude Code; но скомпилированные .spec.ts — обычный Playwright (агент-агностик) | Claude Code Sonnet для explore |
+| Floorplan | да (чистый Node 18+) | н/a | нет как плагин; скилл-скрипты запускаются любым агентом из терминала | zero-deps |
+| OpenAEO | да (Node 20+, npx) | install-мастер | нет — Claude Desktop/Code (MCP stdio); MCP-сервер совместим с любым MCP-клиентом в принципе | ключ Perplexity |
+| Briefproof | да (Claude Code) | н/a | **нет**: «Briefproof runs in Claude Code only» | нужен Claude Code с mods (окт-2026+) |
 
 «OpenCode Desktop 1.19.4» [Н]: контекст-мод адаптер кодировался против OpenCode 1.19.4 (упоминание в исходнике) и OpenCode 2.2.5; ego-плагин — против 1 и 2; прямых тестов «Desktop 1.19.4» нет ни у одного из семи — совместимость через общие API плагинов, не через Desktop-специфику.
 
 ### 3.3. Риски безопасности и сопровождения [К/П]
 
-| Риск                                | Проект(ы)                                                                                                                               | Оценка                                         |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Лицензия блокирует реюз кода        | Context Mode (Elastic-2.0 — не OSI)                                                                                                     | высокий для копирования; идеи/форматы свободны |
-| Агент получает реальные логины/куки | ego-lite (модель доверия «shared identity»)                                                                                             | высокий; смягчение — отдельные профили         |
-| Sandbox ≠ изоляция                  | Context Mode (`ctx_execute` на хосте; динамически собранные команды вне текстовых проверок)                                             | средний; оставить permission-промпты агента    |
-| Prompt-injection из черновиков      | Humanizer закрывает; WAT/Floorplan частично                                                                                             | низкий-средний                                 |
-| Брошенный проект                    | OpenAEO (стоп 2026-08, 2 звезды, платный внешний API)                                                                                   | высокий                                        |
-| Bus-factor=1                        | Briefproof (7 коммитов, solo), Context Mode (активен, но один автор), WAT (solo)                                                        | средний                                        |
-| Проприетарный компонент в цепочке   | ego-lite (браузер — бинарь; CLI-мост открыт)                                                                                            | средний                                        |
-| Секреты в артефактах                | Briefproof env-подход; WAT: секреты в env при replay (закон L7)                                                                         | закрыто проектами                              |
-| Сетевые вызовы                      | Context Mode: 4 перечислены+автотест; WAT: Anthropic; OpenAEO: Perplexity/OpenAI; Floorplan: localhost-сервер карты; остальные локальны | см. §5-8                                       |
+| Риск | Проект(ы) | Оценка |
+|---|---|---|
+| Лицензия блокирует реюз кода | Context Mode (Elastic-2.0 — не OSI) | высокий для копирования; идеи/форматы свободны |
+| Агент получает реальные логины/куки | ego-lite (модель доверия «shared identity») | высокий; смягчение — отдельные профили |
+| Sandbox ≠ изоляция | Context Mode (`ctx_execute` на хосте; динамически собранные команды вне текстовых проверок) | средний; оставить permission-промпты агента |
+| Prompt-injection из черновиков | Humanizer закрывает; WAT/Floorplan частично | низкий-средний |
+| Брошенный проект | OpenAEO (стоп 2026-08, 2 звезды, платный внешний API) | высокий |
+| Bus-factor=1 | Briefproof (7 коммитов, solo), Context Mode (активен, но один автор), WAT (solo) | средний |
+| Проприетарный компонент в цепочке | ego-lite (браузер — бинарь; CLI-мост открыт) | средний |
+| Секреты в артефактах | Briefproof env-подход; WAT: секреты в env при replay (закон L7) | закрыто проектами |
+| Сетевые вызовы | Context Mode: 4 перечислены+автотест; WAT: Anthropic; OpenAEO: Perplexity/OpenAI; Floorplan: localhost-сервер карты; остальные локальны | см. §5-8 |
 
 ---
 
@@ -287,7 +286,6 @@ flowchart TB
 Поток: **требование** (Briefproof-манифест) → контекст для исполнителя (Context Mode-индекс + Floorplan-карта) → исполнение (браузер/терминал) → независимая проверка (слепой чекер + персон-replay) → evidence → изменение требований/кода → цикл заново. Это и есть «coherent agentic engineering environment»: единый поток, где каждый механизм занимает свой слой (§10).
 
 Проверяемые сцепки [П, конкретные точки]:
-
 - **Briefproof-чекер читает Floorplan-карту** для навигации «где живёт требование» (Requirement.files уже требует такой список).
 - **Context Mode-индекс** как память для WAT-персон и Briefproof-чекера (все — агенты с контекстным окном).
 - **WAT trace (ecr.trace/0)** — кандидат на общий формат «записи пути агента» для replay-верификации в CI.
@@ -299,12 +297,12 @@ flowchart TB
 
 ### 5.1. Разложение семи проектов по слоям
 
-| Слой                     | Определение                                                                 | Примеры из семи проектов                                                                                                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Atomic Components** | маленькие переиспользуемые операции/интерфейсы, детерминированные, без LLM  | Floorplan `scan.mjs` (парсеры импортов/роутов); WAT `compile.ts` (trace→spec.ts); Context Mode FTS5-обёртка (`fts.ts`); Briefproof state-машина статусов требования; OpenAEO citationParser.ts |
-| **2. Skills**            | переиспользуемые инструкции/алгоритмы поверх атомарных, исполняются агентом | Humanizer SKILL.md (26 паттернов + precedence); Floorplan SKILL.md (как назвать подсистемы); Briefproof acceptance-prompt (слепая приёмка); WAT web-tester.md (персона)                        |
-| **3. Workflows**         | многошаговые процессы из скиллов и агентов                                  | Briefproof build/change (8 стадий, гейты); WAT test-site (запуск N персон → merge отчёт → компиляция тестов); Floorplan floorplan/refresh; OpenAEO aeo_recommend (check→analyse→recommend)     |
-| **4. Engines**           | персистентные сервисы для всей ОС                                           | Context Mode (индекс+поиск, 9 MCP-инструментов); ego-lite (браузер-рантайм со Spaces); SA OS Wiki-Brain/Project Graph как аналоги                                                              |
+| Слой | Определение | Примеры из семи проектов |
+|---|---|---|
+| **1. Atomic Components** | маленькие переиспользуемые операции/интерфейсы, детерминированные, без LLM | Floorplan `scan.mjs` (парсеры импортов/роутов); WAT `compile.ts` (trace→spec.ts); Context Mode FTS5-обёртка (`fts.ts`); Briefproof state-машина статусов требования; OpenAEO citationParser.ts |
+| **2. Skills** | переиспользуемые инструкции/алгоритмы поверх атомарных, исполняются агентом | Humanizer SKILL.md (26 паттернов + precedence); Floorplan SKILL.md (как назвать подсистемы); Briefproof acceptance-prompt (слепая приёмка); WAT web-tester.md (персона) |
+| **3. Workflows** | многошаговые процессы из скиллов и агентов | Briefproof build/change (8 стадий, гейты); WAT test-site (запуск N персон → merge отчёт → компиляция тестов); Floorplan floorplan/refresh; OpenAEO aeo_recommend (check→analyse→recommend) |
+| **4. Engines** | персистентные сервисы для всей ОС | Context Mode (индекс+поиск, 9 MCP-инструментов); ego-lite (браузер-рантайм со Spaces); SA OS Wiki-Brain/Project Graph как аналоги |
 
 ### 5.2. Конкретные разложения (заданные примеры)
 
@@ -337,7 +335,6 @@ flowchart LR
 ```
 
 Свойства Studio [П]:
-
 1. **Создание** — форма скилла (frontmatter: name/description/precedence-правила/примеры до-после) и код-редактор atomic (TypeScript-модуль с zod-схемой входа/выхода).
 2. **Импорт** — воркер парсит GitHub-репо: распознаёт SKILL.md/скрипты/тесты; складывает кандидатов с меткой «не проверено»; лицензионный чекер ставит флаг (Elastic-2.0 у CM → «архитектура-референс, код не включать»).
 3. **Разложение** — полу-авто: LLM предлагает срез (workflow→skills→atomics), человек подтверждает — тот же слепой принцип Briefproof: решение подтверждается отдельным проходом.
@@ -352,15 +349,15 @@ flowchart LR
 
 Контекст SA OS: React 19/Vite 8/TS 6, Zustand, Dexie+sql.js+IndexedDB, Kernel→Services→Panels, EventBus, DI `registerFactory`, AssistantPanel/assistant-store/assistant-service, Wiki-Brain (Orama BM25, embeddingsService, LLMRegistry), Project Graph/Topic Graph, Projects/Tasks, agent actions/tool registry, research/debate, testing infra. **Принцип: не заменять подсистемы без доказанного преимущества.**
 
-| Компонент                            | Слой SA OS                    | Механизм интеграции                                                                                                                                                             | Замещает ли что-то                                                                                                          | Преимущество                                                          |
-| ------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Context Management Service           | новый сервис (Kernel-уровень) | `canonical-hook-normalizer`-паттерн вокруг tool registry SA OS: перехват tool-результатов → sql.js/IndexedDB FTS-таблица → резюм-блок в промпт; ctx_search как агент-инструмент | **нет** (Wiki-Brain — знания, это — контекст сессии; разные dataSet'ы)                                                      | экономия контекстного окна (измеримо: 99,4% медиана у автора [И])     |
-| Writing-Quality (Humanizer-паттерны) | декоратор ассистента          | скилл-финализатор в assistant-service: прогон перед выдачей; precedence-правила в frontmatter                                                                                   | нет                                                                                                                         | тиражируемый корпус правил качества                                   |
-| Browser Spaces                       | browser-сервис (Playwright)   | persistent context per agent; snapshot→текст как у ego; события в EventBus                                                                                                      | нет (новое)                                                                                                                 | параллельные браузерные агенты без конфликта с вкладками пользователя |
-| Persona QA Engine                    | расширение testing infra      | персон-сабагенты; trace ecr.trace/0; компиляция в Playwright; GitHub Action опционально                                                                                         | нет (новое)                                                                                                                 | тесты из поведения, replay без LLM                                    |
-| Floorplan-скрипты                    | Project Graph extension       | MIT-код сканеров как atomic-компоненты; graph.json → узлы/рёбра Project Graph; health-check — skill                                                                             | **частично пересекается с Project Graph — преимущество: rёбра HTTP-вызовов + человеческие имена; форма импорта, не замена** | верифицированный сканер 12+ языков                                    |
-| AEO-мониторинг                       | Research Cockpit job          | периодическая задача LLMRegistry-движком (Perplexity/OpenAI-адаптеры), результаты в Topic Graph как тренды                                                                      | нет                                                                                                                         | измеримая внешняя видимость                                           |
-| Requirement Verification Engine      | Projects/Tasks extension      | requirement-ledger atomic + blind-acceptance skill; статусы задач ↔ статусы требований; evidence-hash для regression                                                            | нет                                                                                                                         | evidence-based completion для Tasks                                   |
+| Компонент | Слой SA OS | Механизм интеграции | Замещает ли что-то | Преимущество |
+|---|---|---|---|---|
+| Context Management Service | новый сервис (Kernel-уровень) | `canonical-hook-normalizer`-паттерн вокруг tool registry SA OS: перехват tool-результатов → sql.js/IndexedDB FTS-таблица → резюм-блок в промпт; ctx_search как агент-инструмент | **нет** (Wiki-Brain — знания, это — контекст сессии; разные dataSet'ы) | экономия контекстного окна (измеримо: 99,4% медиана у автора [И]) |
+| Writing-Quality (Humanizer-паттерны) | декоратор ассистента | скилл-финализатор в assistant-service: прогон перед выдачей; precedence-правила в frontmatter | нет | тиражируемый корпус правил качества |
+| Browser Spaces | browser-сервис (Playwright) | persistent context per agent; snapshot→текст как у ego; события в EventBus | нет (новое) | параллельные браузерные агенты без конфликта с вкладками пользователя |
+| Persona QA Engine | расширение testing infra | персон-сабагенты; trace ecr.trace/0; компиляция в Playwright; GitHub Action опционально | нет (новое) | тесты из поведения, replay без LLM |
+| Floorplan-скрипты | Project Graph extension | MIT-код сканеров как atomic-компоненты; graph.json → узлы/рёбра Project Graph; health-check — skill | **частично пересекается с Project Graph — преимущество: rёбра HTTP-вызовов + человеческие имена; форма импорта, не замена** | верифицированный сканер 12+ языков |
+| AEO-мониторинг | Research Cockpit job | периодическая задача LLMRegistry-движком (Perplexity/OpenAI-адаптеры), результаты в Topic Graph как тренды | нет | измеримая внешняя видимость |
+| Requirement Verification Engine | Projects/Tasks extension | requirement-ledger atomic + blind-acceptance skill; статусы задач ↔ статусы требований; evidence-hash для regression | нет | evidence-based completion для Tasks |
 
 ### 6.1. Overlap-анализ с существующим SA OS [П]
 
@@ -378,16 +375,16 @@ flowchart LR
 
 ### 7.1. Роадмап (по ценности/усилию)
 
-| #   | Шаг                                                   | Слой                  | Источник-референс          | Усилие  | Ценность                               |
-| --- | ----------------------------------------------------- | --------------------- | -------------------------- | ------- | -------------------------------------- |
-| 1   | Requirement ledger + blind-acceptance skill в Tasks   | atomic+skill          | Briefproof                 | 1-2 нед | высокая: закрывает «агент сказал done» |
-| 2   | Floorplan-сканеры → Project Graph импорт              | atomic                | Floorplan (MIT, код)       | 1 нед   | высокая: карта + health-check          |
-| 3   | Persona QA engine (trace ecr.trace/0 + компилятор)    | atomic+skill+workflow | WAT (MIT)                  | 2-3 нед | высокая: CI-верификация поведения      |
-| 4   | Humanizer-слой + русифицированный корпус              | skill                 | Humanizer (MIT)            | 3-5 дн  | средняя: качество выдачи               |
-| 5   | Context Management Service (архитектура CM, свой код) | engine                | Context Mode (только идеи) | 3-4 нед | высокая, но рискованная                |
-| 6   | AEO-мониторинг как Research-задача                    | workflow              | OpenAEO (методика)         | 2-3 дн  | низкая для SA OS, нишевая              |
-| 7   | Browser Spaces через Playwright-профили               | engine                | ego-lite (модель)          | 2 нед   | средняя                                |
-| 8   | Component Studio (в т.ч. как место сборки 1-7)        | панель                | §5                         | 3-4 нед | растущая с каждым компонентом          |
+| # | Шаг | Слой | Источник-референс | Усилие | Ценность |
+|---|---|---|---|---|---|
+| 1 | Requirement ledger + blind-acceptance skill в Tasks | atomic+skill | Briefproof | 1-2 нед | высокая: закрывает «агент сказал done» |
+| 2 | Floorplan-сканеры → Project Graph импорт | atomic | Floorplan (MIT, код) | 1 нед | высокая: карта + health-check |
+| 3 | Persona QA engine (trace ecr.trace/0 + компилятор) | atomic+skill+workflow | WAT (MIT) | 2-3 нед | высокая: CI-верификация поведения |
+| 4 | Humanizer-слой + русифицированный корпус | skill | Humanizer (MIT) | 3-5 дн | средняя: качество выдачи |
+| 5 | Context Management Service (архитектура CM, свой код) | engine | Context Mode (только идеи) | 3-4 нед | высокая, но рискованная |
+| 6 | AEO-мониторинг как Research-задача | workflow | OpenAEO (методика) | 2-3 дн | низкая для SA OS, нишевая |
+| 7 | Browser Spaces через Playwright-профили | engine | ego-lite (модель) | 2 нед | средняя |
+| 8 | Component Studio (в т.ч. как место сборки 1-7) | панель | §5 | 3-4 нед | растущая с каждым компонентом |
 
 ### 7.2. Proof-of-concept эксперименты (минимально ценные) [П]
 
@@ -405,15 +402,15 @@ flowchart LR
 
 ### 8.1. Репозитории (клоны от 2026-12-14) [К]
 
-| Репо                           | Коммит/версия                 | Ключевые пути                                                                                                                                                                                                                                    |
-| ------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| mksglu/context-mode            | 8567571 (2026-12-14), v2.2.20 | `src/adapters/opencode.ts` (OpenCode-события/1.19.4), `src/core/hooks/dispatch.ts` (fail-open), `src/core/store/fts.ts` (FTS5), `src/core/tools/*.ts` (9 инструментов), `tests/0008-enforcement.test.mjs` (приватность-тест), `bench/RESULTS.md` |
-| blader/humanizer               | a7d8ee0 (2026-12-13), v5.0.0  | `SKILL.md` (precedence-правила), `README.md` (26 паттернов), `tests/edits.md` (чек-кейсы)                                                                                                                                                        |
-| citrolabs/ego-lite             | aa6659c (2026-12-08)          | `skills/ego-browser/SKILL.md`, `package/ego-browser/README.md` (CDP-мост), `plugins/ego/index.js` (OpenCode 1+2)                                                                                                                                 |
-| pierridotite/web-agent-testers | a7a4dcb (2026-12-14)          | `plugins/web-agent-testers/scripts/{wat,trace,compile,a11y,axe}.ts`, `personas.json`, `agents/web-tester.md`, `action.yml`, `PRIVACY.md`                                                                                                         |
-| haydenschmitty/floorplan       | 94f81b4 (2026-11-16), v0.11.0 | `skills/floorplan/SKILL.md`, `scripts/{scan,build,recent,plan}.mjs`, `references/blueprint.md`, `docs/how-it-works.md`                                                                                                                           |
-| open-aeo/open-aeo              | 2423657 (2026-08-18), v1.1.1  | `src/mcp/server.ts` (10 aeo_*-инструментов), `src/adapters/PerplexityApi.ts`, `src/core/citationParser.ts`, `docs/how-citation-detection-works.md`, `docs/evidence.md` (105-check study)                                                         |
-| dmitribogatenkov/briefproof    | 8c12b18 (2026-11-23), v0.12.0 | `hooks/register.tsx` (мод+панель+стадии), `skills/{build,change,adopt,check,recheck}/SKILL.md`, `skills/build/prompts/acceptance.md` (слепая приёмка), `types/index.d.ts` (статусы/Proof), `docs/failure-modes/`, `examples/case-3`              |
+| Репо | Коммит/версия | Ключевые пути |
+|---|---|---|
+| mksglu/context-mode | 8567571 (2026-12-14), v2.2.20 | `src/adapters/opencode.ts` (OpenCode-события/1.19.4), `src/core/hooks/dispatch.ts` (fail-open), `src/core/store/fts.ts` (FTS5), `src/core/tools/*.ts` (9 инструментов), `tests/0008-enforcement.test.mjs` (приватность-тест), `bench/RESULTS.md` |
+| blader/humanizer | a7d8ee0 (2026-12-13), v5.0.0 | `SKILL.md` (precedence-правила), `README.md` (26 паттернов), `tests/edits.md` (чек-кейсы) |
+| citrolabs/ego-lite | aa6659c (2026-12-08) | `skills/ego-browser/SKILL.md`, `package/ego-browser/README.md` (CDP-мост), `plugins/ego/index.js` (OpenCode 1+2) |
+| pierridotite/web-agent-testers | a7a4dcb (2026-12-14) | `plugins/web-agent-testers/scripts/{wat,trace,compile,a11y,axe}.ts`, `personas.json`, `agents/web-tester.md`, `action.yml`, `PRIVACY.md` |
+| haydenschmitty/floorplan | 94f81b4 (2026-11-16), v0.11.0 | `skills/floorplan/SKILL.md`, `scripts/{scan,build,recent,plan}.mjs`, `references/blueprint.md`, `docs/how-it-works.md` |
+| open-aeo/open-aeo | 2423657 (2026-08-18), v1.1.1 | `src/mcp/server.ts` (10 aeo_*-инструментов), `src/adapters/PerplexityApi.ts`, `src/core/citationParser.ts`, `docs/how-citation-detection-works.md`, `docs/evidence.md` (105-check study) |
+| dmitribogatenkov/briefproof | 8c12b18 (2026-11-23), v0.12.0 | `hooks/register.tsx` (мод+панель+стадии), `skills/{build,change,adopt,check,recheck}/SKILL.md`, `skills/build/prompts/acceptance.md` (слепая приёмка), `types/index.d.ts` (статусы/Proof), `docs/failure-modes/`, `examples/case-3` |
 
 ### 8.2. Внешние источники (проверены 2026-12-14)
 
@@ -440,18 +437,18 @@ flowchart LR
 
 ## 10. Рекомендации: Adopt / Adapt / Research / Reject [П]
 
-| Проект                | Вердикт                                   | Обоснование                                                                                                                                          |
-| --------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Briefproof**        | **Adopt (механизм, не код)**              | слепая приёмка+ledger — прямое решение evidence-based completion; MIT; но Claude Code-only → переносим паттерн, не плагин                            |
-| **Floorplan**         | **Adopt (код — MIT)**                     | zero-dep сканеры 12+ языков; скан graph.json → Project Graph; health-check как skill; активен                                                        |
-| **Web Agent Testers** | **Adapt**                                 | ECR-trace+компилятор — ядро Persona QA; плагин Claude Code-only → переносим скрипты+формат (MIT)                                                     |
-| **Humanizer**         | **Adapt**                                 | корпус правил MIT; только EN → русификация и интеграция как финальный декоратор ассистента                                                           |
-| **Context Mode**      | **Research/Adapt-архитектуру**            | канонизация хуков+FTS5+резюм — образец Context Management Service; **код — нельзя (Elastic-2.0)**; писать своё                                       |
-| **ego-lite**          | **Research**                              | модель Spaces ценна; браузер — проприетарный бинарь + модель доверия «агент получает мои логины» → для SA OS реализуем Spaces на Playwright-профилях |
-| **OpenAEO**           | **Reject как ПО / Research как методику** | брошен (08-2026), 2 звезды, платный API; методика замеров+105-check study переносится в Research Cockpit за 2-3 дня                                  |
+| Проект | Вердикт | Обоснование |
+|---|---|---|
+| **Briefproof** | **Adopt (механизм, не код)** | слепая приёмка+ledger — прямое решение evidence-based completion; MIT; но Claude Code-only → переносим паттерн, не плагин |
+| **Floorplan** | **Adopt (код — MIT)** | zero-dep сканеры 12+ языков; скан graph.json → Project Graph; health-check как skill; активен |
+| **Web Agent Testers** | **Adapt** | ECR-trace+компилятор — ядро Persona QA; плагин Claude Code-only → переносим скрипты+формат (MIT) |
+| **Humanizer** | **Adapt** | корпус правил MIT; только EN → русификация и интеграция как финальный декоратор ассистента |
+| **Context Mode** | **Research/Adapt-архитектуру** | канонизация хуков+FTS5+резюм — образец Context Management Service; **код — нельзя (Elastic-2.0)**; писать своё |
+| **ego-lite** | **Research** | модель Spaces ценна; браузер — проприетарный бинарь + модель доверия «агент получает мои логины» → для SA OS реализуем Spaces на Playwright-профилях |
+| **OpenAEO** | **Reject как ПО / Research как методику** | брошен (08-2026), 2 звезды, платный API; методика замеров+105-check study переносится в Research Cockpit за 2-3 дня |
 
 **Итог: не устанавливать все семь.** Запускаемые максимумы: Floorplan-скрипты, WAT-скрипты (при наличии Claude Code в контуре SA OS), Humanizer-скилл. Всё остальное — референсы механизмов, реализуемые собственным кодом в SuperAgents OS по роадмапу §7.1 через Component Studio (§5.3).
 
 ---
 
-_Отчёт: 14 разделов (резюме; 7 профилей; матрицы возможностей/Windows-OpenCode/рисков; кросс-синтез; компонентизация+Studio; SA OS интеграция+overlap; роадмап+5 PoC; источники с путями; unverif; рекомендации). Проверено по клонам 2026-12-14; звёзды/лицензии через GitHub API. Метки [К]/[И]/[Н]/[П] разделяют проверенные факты и предложения._
+*Отчёт: 14 разделов (резюме; 7 профилей; матрицы возможностей/Windows-OpenCode/рисков; кросс-синтез; компонентизация+Studio; SA OS интеграция+overlap; роадмап+5 PoC; источники с путями; unverif; рекомендации). Проверено по клонам 2026-12-14; звёзды/лицензии через GitHub API. Метки [К]/[И]/[Н]/[П] разделяют проверенные факты и предложения.*

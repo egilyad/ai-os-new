@@ -2,7 +2,7 @@
 
 # 07 — SPEC: интеграция SuperAgents OS ↔ herdr-core
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, roadmap
 
 Источники: `docs/research/sources/07_SPEC.md`
 
@@ -75,5 +75,12 @@ execute-инструменты через approval; allowlist argv на этап
 EventBus/DI/фазы, существующие AGEMS-механизмы, существующие LLM-мосты; интеграция — строго
 аддитивная фаза регистрации + опциональные панели; деградация без hc — сервис возвращает null
 (registerFactory может возвращать null — P1-11B), UI скрывает панели.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

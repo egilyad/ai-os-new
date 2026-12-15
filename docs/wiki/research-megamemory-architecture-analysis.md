@@ -2,7 +2,7 @@
 
 # MegaMemory — Architecture Analysis
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md`
 
@@ -117,5 +117,13 @@ megamemory (McpServer) ──► KnowledgeDB ──► .megamemory/knowledge.db 
 ## 7. Зрелость и история (git, 15 тегов)
 
 2026-02-05 v1.0.0 → v1.0.1 (libsql вместо better-sqlite3) → v1.1.x (web-эксплорер, semantic search в нём) → v1.2.0 (/save-memory) → v1.2.1 (merge tooling + AI resolution) → v1.3.x (timeline + stats + d3-force-визуализация вместо Cytoscape; PR #2/#4 от mikaelj: размерности эмбеддингов, JSONC) → v1.4.1 (JSONC-парсинг, «prompt wording from suggestive to mandatory») → v1.5.0 (SQLite concurrency safety для multi-process MCP, v1.6.0: Codex-цель + атомарность multi-statement writes) → **v1.6.2 (2026-05-02)**: multi-process тесты, empty parent_id, сохранение пользовательских файлов при install. Кривая развития — это история «один автор сделал ядро за неделю (февраль), затем три месяца полировал надёжность и UX» — характерный профиль качественного инструмента-одноцелевика.
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -2,7 +2,7 @@
 
 # Group E — Generative Agents / SWE-agent / OWL
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/research_group_E.md`
 
@@ -100,5 +100,12 @@ A CAMEL-based multi-agent framework optimized for the **GAIA benchmark** (69.09,
 **3. ACI observation-truncation-with-elision + command blocklist policy (SWE-agent `TemplateConfig.next_step_truncated_observation_template`, `ToolFilterConfig`).** Impact H, Effort L. Two cheap, high-value safety/context features for our Web-Worker sandboxed code execution: (a) when a tool's stdout exceeds a cap, clip it and append a NOTE telling the agent how many chars were elided and to redirect/grep instead of dumping; (b) a blocklist + `block_unless_regex` policy (`vim`, `emacs`, `tail -f`, interactive pagers, bare `bash`/`su`) that blocks unsafe/interactive commands before they reach the sandbox. Both are pure templating/policy layers over what we already run — near-zero new infrastructure, immediate payoff for long-running agent sessions that today blow the context window or hang on interactive commands.
 
 *Runner-up:* OWL's **task-type → model-class auto-routing** (`_judge_if_reasoning_task`) — Impact H, Effort M — a small classifier picking a reasoning vs default model per task, adding a model-class dimension to our routing. Build alongside #1 if routing work is scheduled.
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

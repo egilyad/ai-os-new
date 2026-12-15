@@ -2,7 +2,7 @@
 
 # Obsidian × SuperAgents OS — Архитектурное исследование интеграции
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/obsidian-superagents-integration-research.md`
 
@@ -825,5 +825,12 @@ sequenceDiagram
 - Advanced URI plugin, Dataview, Bases, Canvas, Templates, Properties, Tasks, Git — official plugin directory `https://obsidian.md/plugins`
 
 > Примечание о достоверности: разделы §2.4 (MCP-серверы Obsidian), §3.1 (OpenCode MCP/Plugin SDK), §4 (OpenCode интеграция), §11 Phase 0–2 — основаны на прочитанной официальной документации. Разделы §5.1–5.3, §6.6, §13.3 (внутреннее устройство Assistant/Wiki-Brain/AGEMS Tasks в SuperAgents OS) содержат элементы [HYP] и требуют подтверждения по списку §13.3 перед началом Phase 3+.
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

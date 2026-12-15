@@ -2,7 +2,7 @@
 
 # Deep Research: Freebuff / Codebuff — мультиагентная архитектура для SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/Freebuff_Codebuff_Research_SuperAgents_OS.md`
 
@@ -732,5 +732,12 @@ type AgentEvent =
 ---
 
 *Конец отчёта. Источник: https://github.com/CodebuffAI/freebuff, коммит `ca12933` (2026-12-09), лицензия Apache 2.0. Все числовые константы и `файл:строка`-ссылки — из фактического кода клонированного репозитория; утверждения о приватных частях помечены UNVERIFIED.*
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

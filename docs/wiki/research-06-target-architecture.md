@@ -2,7 +2,7 @@
 
 # 06 — TARGET ARCHITECTURE (предлагаемая)
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/06_TARGET_ARCHITECTURE.md`
 
@@ -45,5 +45,12 @@ Kernel→Services→Panels (сервисы в kernel, панели — тонк�
 DI lazy registerFactory (новая фаза регистрации), модульность (интеграция = опциональная фаза;
 отключение = отсутствие сервиса без последствий), разделение чтения/выполнения (read-only
 инструменты vs execute-инструменты с approval).
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -27,16 +27,16 @@ SuperAgents OS — крупная браузерная мультиагентн�
 
 ## 1. Сводная таблица готовности по 7 критериям
 
-| #   | Критерий                | Статус | %        | Краткое обоснование                                                                                                                                                   |
-| --- | ----------------------- | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Функциональные**      | ⚠️     | **65%**  | Основные модули (chat, debate, memory, providers, routing) реализованы и работают; builder/fleet/governance/deploy — заглушки или частично.                           |
-| 2   | **Качество кода**       | ⚠️     | **55%**  | Хорошая типизация, контракты, DI; но 421 тест на ~247 KLoC kernel (плотность ~1.7/1KLoC), 6 ReDoS-риск-мест, `as never` в сторах, O(n²) hot-paths в памяти.           |
-| 3   | **Архитектура**         | ✅     | **85%**  | Чёткие слои UI→Kernel→Infra, EventBus с Zod-схемами (564 события), 83 фазы bootstrap, 8 init-tiers, 26 DAL-репозиториев, 11/11 декораторов LLM с тестами.             |
-| 4   | **Документация (Wiki)** | ⚠️     | **50%**  | 287 статей автогенерируются, но 10+ внутренних противоречий, устаревшие числа, 101 `verified` без тестов, дубликаты (6+ групп).                                       |
-| 5   | **Безопасность**        | ❌     | **35%**  | AES-GCM + PBKDF2 600K iter — хорошо; но plaintext API-ключи в IndexedDB, fail-open KeyVault, multi-tenant IDOR, CSAM-модерация отсутствует.                           |
-| 6   | **Production-ready**    | ⚠️     | **45%**  | Docker multi-stage с hardening, nginx-unprivileged, CLI с 5 командами; но критические security-блокеры, deploy-service = stub, нет external observability.            |
-| 7   | **UX / панели**         | ⚠️     | **60%**  | 268+ панелей, 977 .tsx-компонентов, 5 route-registry файлов; но 112/185 панелей без тестов, 9 панелей без round-trip export/import, cognitive overload (268 панелей). |
-|     | **ИТОГО**               | ⚠️     | **~55%** | Зрелая research-grade платформа, требует focused-усилий для production.                                                                                               |
+| # | Критерий | Статус | % | Краткое обоснование |
+|---|---|---|---|---|
+| 1 | **Функциональные** | ⚠️ | **65%** | Основные модули (chat, debate, memory, providers, routing) реализованы и работают; builder/fleet/governance/deploy — заглушки или частично. |
+| 2 | **Качество кода** | ⚠️ | **55%** | Хорошая типизация, контракты, DI; но 421 тест на ~247 KLoC kernel (плотность ~1.7/1KLoC), 6 ReDoS-риск-мест, `as never` в сторах, O(n²) hot-paths в памяти. |
+| 3 | **Архитектура** | ✅ | **85%** | Чёткие слои UI→Kernel→Infra, EventBus с Zod-схемами (564 события), 83 фазы bootstrap, 8 init-tiers, 26 DAL-репозиториев, 11/11 декораторов LLM с тестами. |
+| 4 | **Документация (Wiki)** | ⚠️ | **50%** | 287 статей автогенерируются, но 10+ внутренних противоречий, устаревшие числа, 101 `verified` без тестов, дубликаты (6+ групп). |
+| 5 | **Безопасность** | ❌ | **35%** | AES-GCM + PBKDF2 600K iter — хорошо; но plaintext API-ключи в IndexedDB, fail-open KeyVault, multi-tenant IDOR, CSAM-модерация отсутствует. |
+| 6 | **Production-ready** | ⚠️ | **45%** | Docker multi-stage с hardening, nginx-unprivileged, CLI с 5 командами; но критические security-блокеры, deploy-service = stub, нет external observability. |
+| 7 | **UX / панели** | ⚠️ | **60%** | 268+ панелей, 977 .tsx-компонентов, 5 route-registry файлов; но 112/185 панелей без тестов, 9 панелей без round-trip export/import, cognitive overload (268 панелей). |
+| | **ИТОГО** | ⚠️ | **~55%** | Зрелая research-grade платформа, требует focused-усилий для production. |
 
 **Легенда:** ✅ готово · ⚠️ частично / есть проблемы · ❌ критичные пробелы
 
@@ -47,7 +47,6 @@ SuperAgents OS — крупная браузерная мультиагентн�
 ### 2.1. ✅ Готово к использованию (research/demo-grade)
 
 **Ядро и инфраструктура:**
-
 - `SystemKernel` (651 LoC), `SystemBootstrap` (559 LoC), `RuntimeManager` (252 LoC) — фазы `pending→kernel→services→topology→ready/degraded/failed`.
 - DI-контейнер `Container` (226 LoC): 3 типа регистрации (eager/lazy-factory/transient), circular-dep detection, factory-failure cache 5s TTL, `override()` для тестов.
 - `lazyService<T>()` Proxy-паттерн (84 + 312 = 396 lazyService-экспортов).
@@ -58,7 +57,6 @@ SuperAgents OS — крупная браузерная мультиагентн�
 - Dexie schema v43, 136 таблиц.
 
 **LLM-слой (`src/llm/`):**
-
 - 14 own-адаптеров + 27 `SUPPORTED_PROVIDERS` (5 own-классов + 5 thin-wrappers + 17 через OpenAI-compatible).
 - 11/11 декораторов с тестами (circuit-breaker, retry, rate-limit, fallback, priority-queue, semantic-router, canary-router, compress-route, logging, cost-manager, cache).
 - HTTP-клиент с SSE-парсером, timeout 120s, `parseRetryAfterHeader`.
@@ -67,7 +65,6 @@ SuperAgents OS — крупная браузерная мультиагентн�
 - 7/14 адаптеров покрыты собственными тестами (Anthropic, Gemini, OpenRouter, Mock, GeminiComputer, OpenAI-compatible, Embeddings).
 
 **Дебаты (`src/kernel/services/debate-runtime/`):**
-
 - 279 .ts-файлов, 37 978 строк, 107 тестов — крупнейший модуль системы.
 - Реализованы все 96 техник из `contracts/debate-*.ts` (bayesian-judge, best-of-n, cross-examination, concession-engine, critic-service, counterfactual-service, fact-check-service, etc.).
 - Подкаталоги `auto-debate/` и `debate-governor/` (claim-extractor, claim-graph, contradiction-detector, outcome-validator).
@@ -78,7 +75,6 @@ SuperAgents OS — крупная браузерная мультиагентн�
 **Memory engine:** 7 «магазинов» (working/episodic/semantic/procedural/emotional/social/spatial) + MemoryPalace + summarizer + MCP-server + sleep-engine. Wiki-brain: 23 файла, 7 тестов.
 
 **Серверная часть:**
-
 - `sync-server.mjs` (1286 строк): HTTP+WS, Bearer auth, rate-limit, XFF opt-in, WS maxPayload, SIGTERM drain.
 - `ws-auth.mjs` (47 строк): `timingSafeEqual`, `verifyWsUpgrade` (Sec-WebSocket-Protocol или Authorization).
 - `company-store.mjs` (1050 строк): JSON-storage с лимитами (20K cost-events, 20K issues, 5K runs, 5K approvals, 10K activity), atomic write (tmp+rename).
@@ -132,35 +128,35 @@ SuperAgents OS — крупная браузерная мультиагентн�
 
 ### 3.1. Числовые расхождения
 
-| Wiki-утверждение                                                                                           | Файл Wiki                    | Фактически в коде                                                                                                        | Расхождение                                                  |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| «Всего материалов: **286**»                                                                                | `docs/wiki/README.md`        | **287** `.md` в `docs/wiki/`                                                                                             | +1                                                           |
-| «434 документа в `docs/**`»                                                                                | `docs-inventory.md`          | **427** (рекурсивный подсчёт)                                                                                            | -7                                                           |
-| «**9 стратегий роутинга**» (`broadcast/performance/reliability/latency/auto/race/cost/free_first/content`) | `comp-routing.md`            | **7** в `src/kernel/services/router-types.ts`: `broadcast, performance, reliability, latency, race, free_first, content` | -2 (`auto`, `cost` отсутствуют)                              |
-| «**486 unit/компонентных тестов**»                                                                         | `dev-tests-catalog.md`       | **623** файла `*.test.ts(x)` в `src/`                                                                                    | +137                                                         |
-| «**19 rivals-подкаталогов**»                                                                               | `deferred-works-features.md` | **17** каталогов `rivals2 … rivals20` (без `rivals8` и `rivals17`)                                                       | -2                                                           |
-| «**28 ролей**»                                                                                             | `dev-system-map.md`          | 29 строк `id:` в коде                                                                                                    | +1                                                           |
-| «**≈1000 файлов**» в проекте                                                                               | `audit-overview.md`          | **несколько тысяч** (только kernel = 1837 .ts, components = 977 .tsx)                                                    | значительное                                                 |
-| «panels 78%»                                                                                               | `dev-status-testing.md`      | **73/185 ≈ 39%** по `coverage-matrix.md`                                                                                 | расхождение методик                                          |
-| «**546 событий** в 70 разделах»                                                                            | `dev-event-catalog.md`       | ~564 по `grep event(` в `event-registry.ts`                                                                              | +18 (генератор не пересчитан)                                |
-| «**136 таблиц** Dexie, версия 43»                                                                          | `comp-persistence.md`        | ✅ подтверждено: `version(43)` в `dexie-schema.ts`                                                                       | без расхождения (но тест миграций отстаёт: проверяет до v35) |
+| Wiki-утверждение | Файл Wiki | Фактически в коде | Расхождение |
+|---|---|---|---|
+| «Всего материалов: **286**» | `docs/wiki/README.md` | **287** `.md` в `docs/wiki/` | +1 |
+| «434 документа в `docs/**`» | `docs-inventory.md` | **427** (рекурсивный подсчёт) | -7 |
+| «**9 стратегий роутинга**» (`broadcast/performance/reliability/latency/auto/race/cost/free_first/content`) | `comp-routing.md` | **7** в `src/kernel/services/router-types.ts`: `broadcast, performance, reliability, latency, race, free_first, content` | -2 (`auto`, `cost` отсутствуют) |
+| «**486 unit/компонентных тестов**» | `dev-tests-catalog.md` | **623** файла `*.test.ts(x)` в `src/` | +137 |
+| «**19 rivals-подкаталогов**» | `deferred-works-features.md` | **17** каталогов `rivals2 … rivals20` (без `rivals8` и `rivals17`) | -2 |
+| «**28 ролей**» | `dev-system-map.md` | 29 строк `id:` в коде | +1 |
+| «**≈1000 файлов**» в проекте | `audit-overview.md` | **несколько тысяч** (только kernel = 1837 .ts, components = 977 .tsx) | значительное |
+| «panels 78%» | `dev-status-testing.md` | **73/185 ≈ 39%** по `coverage-matrix.md` | расхождение методик |
+| «**546 событий** в 70 разделах» | `dev-event-catalog.md` | ~564 по `grep event(` в `event-registry.ts` | +18 (генератор не пересчитан) |
+| «**136 таблиц** Dexie, версия 43» | `comp-persistence.md` | ✅ подтверждено: `version(43)` в `dexie-schema.ts` | без расхождения (но тест миграций отстаёт: проверяет до v35) |
 
 ### 3.2. Функциональные расхождения
 
-| Что утверждается в Wiki                                   | Файл Wiki                                                                        | Фактически в коде                                                                                                                                                                                       | Подтверждение                                        |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `KeyStateStore` персистит состояние                       | `comp-key-management.md` (verified)                                              | Чтение идёт по ключу `keystore_store_states` (~строка 72), а запись — по `keystate_store_states` (~строки 148/164). Состояние **не перезагружается**                                                    | Прямо зафиксировано в самом `comp-key-management.md` |
-| HealthSla — полноценный сервис в DI-графе                 | `dev-service-map.md` (verified)                                                  | `health-sla-service.ts` содержит `@deprecated MOCK — simulated backend`                                                                                                                                 | Прямо зафиксировано в `comp-overview.md`             |
-| Builder — рабочая панель с деплоем конфигурации           | `panel-builder.md` (verified)                                                    | «Builder не вызывает killer-сервисы (crystal/synthesis/lens/time-machine)»                                                                                                                              | Прямо зафиксировано в `deferred-works-features.md`   |
-| Fleet — управление парком агентов                         | `panel-fleet.md` (verified)                                                      | «Флот — только проекция, реальной супервизии агентов нет»                                                                                                                                               | Прямо зафиксировано в `comp-fleet-governance.md`     |
-| Plaintext-ключи в IndexedDB — «by design» для single-user | `comp-security-crypto.md`, `comp-config.md`, `panel-providers.md` (все verified) | «**KeyVault fail-open + deviceKey в plaintext (localStorage) — шифрование ключей обесценивается**»                                                                                                      | Прямо зафиксировано в `dev-status-critical.md`       |
-| GovernanceService проверяет политики                      | `panel-governance.md` (needs-check — единственная честная)                       | «`GovernanceService.evaluate` по умолчанию **fail-open** (`allow`), capability-проверка fail-closed»                                                                                                    | Прямо зафиксировано в `comp-fleet-governance.md`     |
-| `audit-index.md` и `audit-methodology.md` — verified      | `audit-index.md`, `audit-methodology.md`                                         | У них **нет строки «Источники:»** — то есть не source-checked                                                                                                                                           | Прямо зафиксировано в `docs-health.md`               |
-| 8 авто-каталогов в Wiki-панели                            | `panel-wiki.md` (verified)                                                       | Фактически 9+ каталогов (coverage-matrix, i18n-catalog, libraries, adr)                                                                                                                                 | Отсутствует упоминание                               |
-| `comp-observability.md` — verified                        | `comp-observability.md`                                                          | «**Тестов нет** для `metrics-service`, `monitoring-service`, `timeline-service`, `trace-service`, `admin-service`, `causal-timeline-service`»                                                           | Прямо зафиксировано в самом `comp-observability.md`  |
-| `comp-key-management.md` — verified                       | `comp-key-management.md`                                                         | «Тесты есть только для `KeyVault` и `VirtualKeyService`. **Тестов нет** для `KeyService`, `KeyStateStore`, `GroupManagerService`, `SessionAffinityStore`, `RotationService`, `KeyIntelligencePipeline`» | Прямо зафиксировано в самом документе                |
-| `comp-di-container.md` — verified                         | `comp-di-container.md`                                                           | «**Нюанс:** `registerTransient` не попадает в `registrationOrder`, поэтому transient-инстансы не уничтожаются `clear()`»                                                                                | Прямо зафиксировано в самом документе                |
-| `comp-kernel-boot.md` — verified                          | `comp-kernel-boot.md`                                                            | «**Тестов нет** — для `bootstrap.ts`, `kernel.ts`, `runtime.ts` и `bootstrap-phases.ts` автотесты не найдены»                                                                                           | Прямо зафиксировано в самом документе                |
+| Что утверждается в Wiki | Файл Wiki | Фактически в коде | Подтверждение |
+|---|---|---|---|
+| `KeyStateStore` персистит состояние | `comp-key-management.md` (verified) | Чтение идёт по ключу `keystore_store_states` (~строка 72), а запись — по `keystate_store_states` (~строки 148/164). Состояние **не перезагружается** | Прямо зафиксировано в самом `comp-key-management.md` |
+| HealthSla — полноценный сервис в DI-графе | `dev-service-map.md` (verified) | `health-sla-service.ts` содержит `@deprecated MOCK — simulated backend` | Прямо зафиксировано в `comp-overview.md` |
+| Builder — рабочая панель с деплоем конфигурации | `panel-builder.md` (verified) | «Builder не вызывает killer-сервисы (crystal/synthesis/lens/time-machine)» | Прямо зафиксировано в `deferred-works-features.md` |
+| Fleet — управление парком агентов | `panel-fleet.md` (verified) | «Флот — только проекция, реальной супервизии агентов нет» | Прямо зафиксировано в `comp-fleet-governance.md` |
+| Plaintext-ключи в IndexedDB — «by design» для single-user | `comp-security-crypto.md`, `comp-config.md`, `panel-providers.md` (все verified) | «**KeyVault fail-open + deviceKey в plaintext (localStorage) — шифрование ключей обесценивается**» | Прямо зафиксировано в `dev-status-critical.md` |
+| GovernanceService проверяет политики | `panel-governance.md` (needs-check — единственная честная) | «`GovernanceService.evaluate` по умолчанию **fail-open** (`allow`), capability-проверка fail-closed» | Прямо зафиксировано в `comp-fleet-governance.md` |
+| `audit-index.md` и `audit-methodology.md` — verified | `audit-index.md`, `audit-methodology.md` | У них **нет строки «Источники:»** — то есть не source-checked | Прямо зафиксировано в `docs-health.md` |
+| 8 авто-каталогов в Wiki-панели | `panel-wiki.md` (verified) | Фактически 9+ каталогов (coverage-matrix, i18n-catalog, libraries, adr) | Отсутствует упоминание |
+| `comp-observability.md` — verified | `comp-observability.md` | «**Тестов нет** для `metrics-service`, `monitoring-service`, `timeline-service`, `trace-service`, `admin-service`, `causal-timeline-service`» | Прямо зафиксировано в самом `comp-observability.md` |
+| `comp-key-management.md` — verified | `comp-key-management.md` | «Тесты есть только для `KeyVault` и `VirtualKeyService`. **Тестов нет** для `KeyService`, `KeyStateStore`, `GroupManagerService`, `SessionAffinityStore`, `RotationService`, `KeyIntelligencePipeline`» | Прямо зафиксировано в самом документе |
+| `comp-di-container.md` — verified | `comp-di-container.md` | «**Нюанс:** `registerTransient` не попадает в `registrationOrder`, поэтому transient-инстансы не уничтожаются `clear()`» | Прямо зафиксировано в самом документе |
+| `comp-kernel-boot.md` — verified | `comp-kernel-boot.md` | «**Тестов нет** — для `bootstrap.ts`, `kernel.ts`, `runtime.ts` и `bootstrap-phases.ts` автотесты не найдены» | Прямо зафиксировано в самом документе |
 
 ### 3.3. Внутренние противоречия Wiki (10 случаев)
 
@@ -177,16 +173,16 @@ SuperAgents OS — крупная браузерная мультиагентн�
 
 ### 3.4. Упоминания фич/сервисов, не найденных в коде
 
-| Заявлено в Wiki/документации                            | Где упоминается                                               | Фактически в коде                                                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `WarmupService` (прогрев провайдеров)                   | `docs/SERVICES_RU.md`, пулы провайдеров в `dev-system-map.md` | **не существует** (поиск пуст)                                                                                  |
-| `NotificationService` как отдельный сервис              | Overview-документы                                            | `NotificationWebhookService` + событие `system:notification`                                                    |
-| `IStorageAdapter` (имя интерфейса)                      | `docs/SERVICES_RU.md`                                         | `ILocalStorageAdapter`                                                                                          |
-| `PoolSelectorService`                                   | `docs/SERVICES_RU.md`                                         | класс `KeyPoolSelector`                                                                                         |
-| `auto` стратегия роутинга                               | `comp-routing.md`                                             | отсутствует в `RoutingStrategy` типе                                                                            |
-| `cost` стратегия роутинга                               | `comp-routing.md`                                             | отсутствует в `RoutingStrategy` типе                                                                            |
-| Провайдеры `together`, `fireworks`, `mistral`, `cohere` | `dev-system-map.md` (пулы)                                    | Не имеют собственных адаптеров в `src/llm/` (вероятно, через `openai-compatible`, но явно не задокументировано) |
-| `rivals8` и `rivals17` каталоги                         | `deferred-works-features.md` (заявлено 19)                    | Пропущены в нумерации (есть 2-7, 9-16, 18-20)                                                                   |
+| Заявлено в Wiki/документации | Где упоминается | Фактически в коде |
+|---|---|---|
+| `WarmupService` (прогрев провайдеров) | `docs/SERVICES_RU.md`, пулы провайдеров в `dev-system-map.md` | **не существует** (поиск пуст) |
+| `NotificationService` как отдельный сервис | Overview-документы | `NotificationWebhookService` + событие `system:notification` |
+| `IStorageAdapter` (имя интерфейса) | `docs/SERVICES_RU.md` | `ILocalStorageAdapter` |
+| `PoolSelectorService` | `docs/SERVICES_RU.md` | класс `KeyPoolSelector` |
+| `auto` стратегия роутинга | `comp-routing.md` | отсутствует в `RoutingStrategy` типе |
+| `cost` стратегия роутинга | `comp-routing.md` | отсутствует в `RoutingStrategy` типе |
+| Провайдеры `together`, `fireworks`, `mistral`, `cohere` | `dev-system-map.md` (пулы) | Не имеют собственных адаптеров в `src/llm/` (вероятно, через `openai-compatible`, но явно не задокументировано) |
+| `rivals8` и `rivals17` каталоги | `deferred-works-features.md` (заявлено 19) | Пропущены в нумерации (есть 2-7, 9-16, 18-20) |
 
 ### 3.5. Дубликаты и пересечения статей
 
@@ -236,7 +232,6 @@ SuperAgents OS — крупная браузерная мультиагентн�
 ### 4.2. Критерий 2: Качество кода — 55% ⚠️
 
 **Сильные стороны:**
-
 - TypeScript 6.0 strict-mode, 0 errors (`tsc -b` в CI).
 - Чёткое разделение слоёв: contracts → dal → events → services → state → instances → service-registration → bootstrap.
 - Контракты (328 файлов, 18 049 строк) — TypeScript-интерфейсы для всех доменов.
@@ -450,53 +445,53 @@ SuperAgents OS — крупная браузерная мультиагентн�
 
 ### 5.1. P0 — критические правки (сделать немедленно)
 
-| #   | Что сделать                                                                                                                                                                                                                            | Где (исходник)                                                                    | Почему                                               |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 1   | Исправить число стратегий роутинга: 7, не 9. Удалить `auto` и `cost` из описания или добавить их в `RoutingStrategy` тип                                                                                                               | `src/components/WikiPanel/` → comp-routing, `src/kernel/services/router-types.ts` | Прямое расхождение с кодом, вводит в заблуждение     |
-| 2   | Согласовать «78% vs 39% панелей с тестами» — либо объяснить методику, либо привести к одному числу                                                                                                                                     | `dev-status-testing` и `coverage-matrix` в WikiPanel                              | Внутреннее противоречие                              |
-| 3   | Понизить статус `verified` → `needs-check` для comp-*.md с расхождениями или скрытыми критическими проблемами: `comp-routing`, `comp-security-crypto`, `comp-fleet-governance`, `comp-observability`, `comp-key-management`            | `src/components/WikiPanel/`                                                       | 101 verified-статья без тестов — недоверие к статусу |
-| 4   | Понизить статус `verified` → `needs-check` для panel-*.md со скрытыми ограничениями: `panel-builder`, `panel-fleet`, `panel-providers`, `panel-observability`, `panel-budget`                                                          | `src/components/WikiPanel/`                                                       | Скрытые критические проблемы                         |
-| 5   | Исправить число материалов: 286 → 287 в README, 434 → 427 в `docs-inventory`                                                                                                                                                           | `scripts/gen-wiki-docs.mjs`, `scripts/gen-docs-inventory.mjs`                     | Устаревшие числа                                     |
-| 6   | Удалить упоминания несуществующих сервисов: `WarmupService`, `NotificationService` (как отдельный), `PoolSelectorService`, `IStorageAdapter` (переименовать в `KeyPoolSelector`, `NotificationWebhookService`, `ILocalStorageAdapter`) | `docs/SERVICES_RU.md` + comp-overview в WikiPanel                                 | Фантомные сущности                                   |
-| 7   | Добавить секцию «Критические проблемы безопасности» в `comp-security-crypto` и `comp-key-management` со ссылкой на `dev-status-critical`                                                                                               | `src/components/WikiPanel/`                                                       | Устранить противоречие «by design» vs «критично»     |
+| # | Что сделать | Где (исходник) | Почему |
+|---|---|---|---|
+| 1 | Исправить число стратегий роутинга: 7, не 9. Удалить `auto` и `cost` из описания или добавить их в `RoutingStrategy` тип | `src/components/WikiPanel/` → comp-routing, `src/kernel/services/router-types.ts` | Прямое расхождение с кодом, вводит в заблуждение |
+| 2 | Согласовать «78% vs 39% панелей с тестами» — либо объяснить методику, либо привести к одному числу | `dev-status-testing` и `coverage-matrix` в WikiPanel | Внутреннее противоречие |
+| 3 | Понизить статус `verified` → `needs-check` для comp-*.md с расхождениями или скрытыми критическими проблемами: `comp-routing`, `comp-security-crypto`, `comp-fleet-governance`, `comp-observability`, `comp-key-management` | `src/components/WikiPanel/` | 101 verified-статья без тестов — недоверие к статусу |
+| 4 | Понизить статус `verified` → `needs-check` для panel-*.md со скрытыми ограничениями: `panel-builder`, `panel-fleet`, `panel-providers`, `panel-observability`, `panel-budget` | `src/components/WikiPanel/` | Скрытые критические проблемы |
+| 5 | Исправить число материалов: 286 → 287 в README, 434 → 427 в `docs-inventory` | `scripts/gen-wiki-docs.mjs`, `scripts/gen-docs-inventory.mjs` | Устаревшие числа |
+| 6 | Удалить упоминания несуществующих сервисов: `WarmupService`, `NotificationService` (как отдельный), `PoolSelectorService`, `IStorageAdapter` (переименовать в `KeyPoolSelector`, `NotificationWebhookService`, `ILocalStorageAdapter`) | `docs/SERVICES_RU.md` + comp-overview в WikiPanel | Фантомные сущности |
+| 7 | Добавить секцию «Критические проблемы безопасности» в `comp-security-crypto` и `comp-key-management` со ссылкой на `dev-status-critical` | `src/components/WikiPanel/` | Устранить противоречие «by design» vs «критично» |
 
 ### 5.2. P1 — важные правки
 
-| #   | Что сделать                                                                                                                                                                         | Где                                         | Почему               |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------- |
-| 8   | Обновить число тестов: 486 → ~623 в `dev-tests-catalog`                                                                                                                             | `scripts/gen-wiki-tests.mjs`                | Устаревшие данные    |
-| 9   | Зафиксировать 17 rivals-каталогов (а не 19), явно указать пропуск rivals8 и rivals17 в нумерации                                                                                    | `deferred-works-features` + comp-rivals-lab | Расхождение с кодом  |
-| 10  | Консолидировать 6 Research-статей: оставить `panel-research-cockpit` (основная), остальные переименовать в «Research Engine — расширения» / «отчёты» / «расширенные» как подразделы | `src/components/WikiPanel/`                 | Дубликаты            |
-| 11  | Консолидировать 5 budget-панелей → одну `panel-budget` с подразделами (в соотв. с `deferred-works` «BudgetHub 🔴 MERGE»)                                                            | `src/components/WikiPanel/`                 | Дублирование         |
-| 12  | Консолидировать 4 health-панели → одну `panel-health` (в соотв. с «HealthPanel 🟡 MERGE»)                                                                                           | `src/components/WikiPanel/`                 | Дублирование         |
-| 13  | Добавить явную маркировку `@deprecated MOCK` для `HealthSlaService` и `DeployBundleService` в `comp-observability` и `comp-fleet-governance`                                        | `src/components/WikiPanel/`                 | Скрытые mock-сервисы |
-| 14  | Добавить статьи Wiki для 8 панелей без документации: `exceptions`, `memory-center`, `nav-graph`, `defect-map`, `wiki-brain`, `architecture-map`, `plugins`, `plugin-marketplace`    | `src/components/WikiPanel/`                 | Пробелы в покрытии   |
-| 15  | Исправить опечатки в `dev-tests-catalog`: `debate-preflight.test.t` → `.test.ts`, `sse-parser.test.tss` → `.test.ts`                                                                | `scripts/gen-wiki-tests.mjs`                | Опечатки             |
-| 16  | Документировать 16 дубликатов имён событий в `dev-event-catalog` как технический долг (с планом устранения)                                                                         | `src/components/WikiPanel/`                 | Зафиксированный долг |
-| 17  | Зафиксировать баг `KeyStateStore` (чтение `keystore_store_states` vs запись `keystate_store_states`) в `comp-key-management` как открытый дефект                                    | `src/components/WikiPanel/`                 | Зафиксированный баг  |
-| 18  | Обновить «≈1000 файлов» в `audit-overview` → актуальное число (несколько тысяч)                                                                                                     | `src/components/WikiPanel/`                 | Устаревшее           |
+| # | Что сделать | Где | Почему |
+|---|---|---|---|
+| 8 | Обновить число тестов: 486 → ~623 в `dev-tests-catalog` | `scripts/gen-wiki-tests.mjs` | Устаревшие данные |
+| 9 | Зафиксировать 17 rivals-каталогов (а не 19), явно указать пропуск rivals8 и rivals17 в нумерации | `deferred-works-features` + comp-rivals-lab | Расхождение с кодом |
+| 10 | Консолидировать 6 Research-статей: оставить `panel-research-cockpit` (основная), остальные переименовать в «Research Engine — расширения» / «отчёты» / «расширенные» как подразделы | `src/components/WikiPanel/` | Дубликаты |
+| 11 | Консолидировать 5 budget-панелей → одну `panel-budget` с подразделами (в соотв. с `deferred-works` «BudgetHub 🔴 MERGE») | `src/components/WikiPanel/` | Дублирование |
+| 12 | Консолидировать 4 health-панели → одну `panel-health` (в соотв. с «HealthPanel 🟡 MERGE») | `src/components/WikiPanel/` | Дублирование |
+| 13 | Добавить явную маркировку `@deprecated MOCK` для `HealthSlaService` и `DeployBundleService` в `comp-observability` и `comp-fleet-governance` | `src/components/WikiPanel/` | Скрытые mock-сервисы |
+| 14 | Добавить статьи Wiki для 8 панелей без документации: `exceptions`, `memory-center`, `nav-graph`, `defect-map`, `wiki-brain`, `architecture-map`, `plugins`, `plugin-marketplace` | `src/components/WikiPanel/` | Пробелы в покрытии |
+| 15 | Исправить опечатки в `dev-tests-catalog`: `debate-preflight.test.t` → `.test.ts`, `sse-parser.test.tss` → `.test.ts` | `scripts/gen-wiki-tests.mjs` | Опечатки |
+| 16 | Документировать 16 дубликатов имён событий в `dev-event-catalog` как технический долг (с планом устранения) | `src/components/WikiPanel/` | Зафиксированный долг |
+| 17 | Зафиксировать баг `KeyStateStore` (чтение `keystore_store_states` vs запись `keystate_store_states`) в `comp-key-management` как открытый дефект | `src/components/WikiPanel/` | Зафиксированный баг |
+| 18 | Обновить «≈1000 файлов» в `audit-overview` → актуальное число (несколько тысяч) | `src/components/WikiPanel/` | Устаревшее |
 
 ### 5.3. P2 — желаемые правки
 
-| #   | Что сделать                                                                                                                                       | Где                                                        | Почему                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------- |
-| 19  | Консолидировать 4 debate-статьи (`comp-debate-runtime` + `comp-flow-debate` + `comp-debate-techniques` + `comp-debateplus`) → одна с подразделами | `src/components/WikiPanel/`                                | Дубликаты                    |
-| 20  | Консолидировать 6 LLM-статей (`comp-llm-pipeline` + `comp-llm-adapters` + `comp-middleware-core` + 3 decorator-статьи) → одна с подразделами      | `src/components/WikiPanel/`                                | Дубликаты                    |
-| 21  | Консолидировать 2 lenses-статьи (`panel-lenses` + `panel-lenses-crystals`) → одна                                                                 | `src/components/WikiPanel/`                                | Дубликат                     |
-| 22  | Включить результаты аудитов волн 2-8 в Wiki (сейчас изолированы в `docs/audits/waves/`) — добавить сводку в `audit-overview` и `audit-index`      | `src/components/WikiPanel/`                                | Изолированные данные         |
-| 23  | Заполнить `audit-defect-*.md` (12 файлов) реальными найденными дефектами из `docs/audits/waves/` — сейчас это чек-листы по 30-50 строк            | `src/components/WikiPanel/`                                | Чек-листы без конкретики     |
-| 24  | Заполнить `dev-status-*.md` (10 файлов) конкретными активными задачами — сейчас это «мостики» к `docs/known-issues-deferred.md`                   | `src/components/WikiPanel/`                                | Лаконичные мосты             |
-| 25  | Расширить `audit-methodology` и `audit-index` строкой «Источники:» для соответствия статусу `verified`                                            | `src/components/WikiPanel/`                                | Противоречие смыслу verified |
-| 26  | Добавить страницы для 19 `rivals<N>` каталогов с объяснением, зачем столько поколений                                                             | `src/components/WikiPanel/` + новый comp-rivals-history.md | Неясная архитектура          |
+| # | Что сделать | Где | Почему |
+|---|---|---|---|
+| 19 | Консолидировать 4 debate-статьи (`comp-debate-runtime` + `comp-flow-debate` + `comp-debate-techniques` + `comp-debateplus`) → одна с подразделами | `src/components/WikiPanel/` | Дубликаты |
+| 20 | Консолидировать 6 LLM-статей (`comp-llm-pipeline` + `comp-llm-adapters` + `comp-middleware-core` + 3 decorator-статьи) → одна с подразделами | `src/components/WikiPanel/` | Дубликаты |
+| 21 | Консолидировать 2 lenses-статьи (`panel-lenses` + `panel-lenses-crystals`) → одна | `src/components/WikiPanel/` | Дубликат |
+| 22 | Включить результаты аудитов волн 2-8 в Wiki (сейчас изолированы в `docs/audits/waves/`) — добавить сводку в `audit-overview` и `audit-index` | `src/components/WikiPanel/` | Изолированные данные |
+| 23 | Заполнить `audit-defect-*.md` (12 файлов) реальными найденными дефектами из `docs/audits/waves/` — сейчас это чек-листы по 30-50 строк | `src/components/WikiPanel/` | Чек-листы без конкретики |
+| 24 | Заполнить `dev-status-*.md` (10 файлов) конкретными активными задачами — сейчас это «мостики» к `docs/known-issues-deferred.md` | `src/components/WikiPanel/` | Лаконичные мосты |
+| 25 | Расширить `audit-methodology` и `audit-index` строкой «Источники:» для соответствия статусу `verified` | `src/components/WikiPanel/` | Противоречие смыслу verified |
+| 26 | Добавить страницы для 19 `rivals<N>` каталогов с объяснением, зачем столько поколений | `src/components/WikiPanel/` + новый comp-rivals-history.md | Неясная архитектура |
 
 ### 5.4. P3 — долгосрочные улучшения
 
-| #   | Что сделать                                                                                                                  | Зачем                                |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 27  | Внедрить автопроверку: статус `verified` присваивается только если есть co-located тест или явная manual-verification-запись | Устранить 101 verified-без-тестов    |
-| 28  | Добавить в Wiki автоматическую проверку числа файлов/тестов/сервисов против кода (через gen-скрипты)                         | Устранить устаревшие числа в будущем |
-| 29  | Рефакторинг 62 TechniquePanels → generic-панель (по `deferred-works` §5.6)                                                   | Снизить cognitive overload           |
-| 30  | Round-trip для 9 панелей с export-без-import                                                                                 | Функциональный пробел                |
+| # | Что сделать | Зачем |
+|---|---|---|
+| 27 | Внедрить автопроверку: статус `verified` присваивается только если есть co-located тест или явная manual-verification-запись | Устранить 101 verified-без-тестов |
+| 28 | Добавить в Wiki автоматическую проверку числа файлов/тестов/сервисов против кода (через gen-скрипты) | Устранить устаревшие числа в будущем |
+| 29 | Рефакторинг 62 TechniquePanels → generic-панель (по `deferred-works` §5.6) | Снизить cognitive overload |
+| 30 | Round-trip для 9 панелей с export-без-import | Функциональный пробел |
 
 ---
 
@@ -504,61 +499,61 @@ SuperAgents OS — крупная браузерная мультиагентн�
 
 ### 6.1. P0 — критические (блокируют production-релиз)
 
-| #   | Задача                                                                                                               | Затронутые файлы                                                                                        | Сложность |
-| --- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------- |
-| 1   | **Passphrase-vault UI**: реализовать `KeyVault` с passphrase, ключи в IndexedDB зашифрованы, не plaintext            | `src/kernel/services/key-management/key-vault.ts`, `src/kernel/security.ts`, новый PassphraseVaultPanel | Высокая   |
-| 2   | **Multi-tenant server-скоупинг**: убрать общий `SYNC_SECRET`, добавить per-company secret; WS cross-tenant isolation | `server/sync-server.mjs`, `server/ws-auth.mjs`, `server/company-store.mjs`                              | Высокая   |
-| 3   | **Fix KeyVault fail-open**: при ошибке vault не должен открывать доступ — fail-closed                                | `src/kernel/services/key-management/key-vault.ts`                                                       | Средняя   |
-| 4   | **CSAM-модерация изображений**: интеграция с external moderation API (Azure Content Safety, AWS Rekognition)         | Новый сервис в `src/kernel/services/moderation/`                                                        | Средняя   |
-| 5   | **CI: deploy-гейт с тестами**: `npm run test:stable` в pre-deploy step, блокировка при fail                          | `.github/workflows/`, `package.json` `scripts`                                                          | Низкая    |
-| 6   | **Fix `KeyStateStore` персист-баг**: унифицировать ключ `keystore_store_states` vs `keystate_store_states`           | `src/kernel/services/key-state-store.ts:72,148,164`                                                     | Низкая    |
-| 7   | **`GovernanceService.evaluate` fail-closed по умолчанию**                                                            | `src/kernel/services/governance-service.ts`                                                             | Низкая    |
+| # | Задача | Затронутые файлы | Сложность |
+|---|---|---|---|
+| 1 | **Passphrase-vault UI**: реализовать `KeyVault` с passphrase, ключи в IndexedDB зашифрованы, не plaintext | `src/kernel/services/key-management/key-vault.ts`, `src/kernel/security.ts`, новый PassphraseVaultPanel | Высокая |
+| 2 | **Multi-tenant server-скоупинг**: убрать общий `SYNC_SECRET`, добавить per-company secret; WS cross-tenant isolation | `server/sync-server.mjs`, `server/ws-auth.mjs`, `server/company-store.mjs` | Высокая |
+| 3 | **Fix KeyVault fail-open**: при ошибке vault не должен открывать доступ — fail-closed | `src/kernel/services/key-management/key-vault.ts` | Средняя |
+| 4 | **CSAM-модерация изображений**: интеграция с external moderation API (Azure Content Safety, AWS Rekognition) | Новый сервис в `src/kernel/services/moderation/` | Средняя |
+| 5 | **CI: deploy-гейт с тестами**: `npm run test:stable` в pre-deploy step, блокировка при fail | `.github/workflows/`, `package.json` `scripts` | Низкая |
+| 6 | **Fix `KeyStateStore` персист-баг**: унифицировать ключ `keystore_store_states` vs `keystate_store_states` | `src/kernel/services/key-state-store.ts:72,148,164` | Низкая |
+| 7 | **`GovernanceService.evaluate` fail-closed по умолчанию** | `src/kernel/services/governance-service.ts` | Низкая |
 
 ### 6.2. P1 — важные
 
-| #   | Задача                                                                                                                                                                    | Затронутые файлы                                              | Сложность |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------- |
-| 8   | **Builder интеграция с killer-сервисами**: подключить crystal/synthesis/lens/time-machine к `CognitiveBuilder`                                                            | `src/components/BuilderPanel/CognitiveBuilder.tsx`            | Высокая   |
-| 9   | **`DeployBundleService` реальная реализация**: убрать `BLOCKED-RUNTIME` stub                                                                                              | `src/kernel/services/deploy/deploy-bundle-service.ts`         | Высокая   |
-| 10  | **`HealthSlaService` реальная реализация**: убрать `@deprecated MOCK`                                                                                                     | `src/kernel/services/health-sla-service.ts`                   | Средняя   |
-| 11  | **Тесты для observability-сервисов**: `metrics-service`, `monitoring-service`, `timeline-service`, `trace-service`, `admin-service`, `causal-timeline-service`            | Новые `.test.ts` в `src/kernel/services/`                     | Средняя   |
-| 12  | **Тесты для key-management-сервисов**: `KeyService`, `KeyStateStore`, `GroupManagerService`, `SessionAffinityStore`, `RotationService`, `KeyIntelligencePipeline`         | Новые `.test.ts`                                              | Средняя   |
-| 13  | **Тесты для bootstrap**: `bootstrap.ts`, `kernel.ts`, `runtime.ts`, `bootstrap-phases.ts`                                                                                 | Новые `.test.ts`                                              | Средняя   |
-| 14  | **Fix 16 дубликатов имён событий** в `event-registry.ts`                                                                                                                  | `src/kernel/events/event-registry.ts`                         | Средняя   |
-| 15  | **Fix `registerTransient` cleanup**: transient-инстансы должны уничтожаться `clear()`                                                                                     | `src/kernel/container.ts`                                     | Низкая    |
-| 16  | **Fix race conditions (6 проблем из §4.2)**                                                                                                                               | См. `docs/known-issues-deferred.md` §2                        | Средняя   |
-| 17  | **Fix performance hot-paths (10 проблем из §4.2)**                                                                                                                        | См. `docs/known-issues-deferred.md` §4                        | Средняя   |
-| 18  | **LLM-адаптеры без тестов**: `GroqAdapter`, `NvidiaNIMAdapter`, `CloudflareAdapter`, `QwenAdapter`, `KimiAdapter`, `MiniMaxAdapter`, `DeepSeekAdapter`, `CerebrasAdapter` | Новые `.test.ts` в `src/llm/{provider}/`                      | Средняя   |
-| 19  | **Dexie migration test до v43** (сейчас проверяет до v35)                                                                                                                 | `src/kernel/services/storage/dexie-schema-versioning.test.ts` | Средняя   |
-| 20  | **Prompt-versioning: 156 unversioned «You are…»** — добавить версионирование                                                                                              | `src/kernel/services/prompt-version-service.ts` + промты      | Высокая   |
+| # | Задача | Затронутые файлы | Сложность |
+|---|---|---|---|
+| 8 | **Builder интеграция с killer-сервисами**: подключить crystal/synthesis/lens/time-machine к `CognitiveBuilder` | `src/components/BuilderPanel/CognitiveBuilder.tsx` | Высокая |
+| 9 | **`DeployBundleService` реальная реализация**: убрать `BLOCKED-RUNTIME` stub | `src/kernel/services/deploy/deploy-bundle-service.ts` | Высокая |
+| 10 | **`HealthSlaService` реальная реализация**: убрать `@deprecated MOCK` | `src/kernel/services/health-sla-service.ts` | Средняя |
+| 11 | **Тесты для observability-сервисов**: `metrics-service`, `monitoring-service`, `timeline-service`, `trace-service`, `admin-service`, `causal-timeline-service` | Новые `.test.ts` в `src/kernel/services/` | Средняя |
+| 12 | **Тесты для key-management-сервисов**: `KeyService`, `KeyStateStore`, `GroupManagerService`, `SessionAffinityStore`, `RotationService`, `KeyIntelligencePipeline` | Новые `.test.ts` | Средняя |
+| 13 | **Тесты для bootstrap**: `bootstrap.ts`, `kernel.ts`, `runtime.ts`, `bootstrap-phases.ts` | Новые `.test.ts` | Средняя |
+| 14 | **Fix 16 дубликатов имён событий** в `event-registry.ts` | `src/kernel/events/event-registry.ts` | Средняя |
+| 15 | **Fix `registerTransient` cleanup**: transient-инстансы должны уничтожаться `clear()` | `src/kernel/container.ts` | Низкая |
+| 16 | **Fix race conditions (6 проблем из §4.2)** | См. `docs/known-issues-deferred.md` §2 | Средняя |
+| 17 | **Fix performance hot-paths (10 проблем из §4.2)** | См. `docs/known-issues-deferred.md` §4 | Средняя |
+| 18 | **LLM-адаптеры без тестов**: `GroqAdapter`, `NvidiaNIMAdapter`, `CloudflareAdapter`, `QwenAdapter`, `KimiAdapter`, `MiniMaxAdapter`, `DeepSeekAdapter`, `CerebrasAdapter` | Новые `.test.ts` в `src/llm/{provider}/` | Средняя |
+| 19 | **Dexie migration test до v43** (сейчас проверяет до v35) | `src/kernel/services/storage/dexie-schema-versioning.test.ts` | Средняя |
+| 20 | **Prompt-versioning: 156 unversioned «You are…»** — добавить версионирование | `src/kernel/services/prompt-version-service.ts` + промты | Высокая |
 
 ### 6.3. P2 — желаемые
 
-| #   | Задача                                                                                          | Сложность |
-| --- | ----------------------------------------------------------------------------------------------- | --------- |
-| 21  | Включить `SemanticRouter`, `CanaryRouter`, `CompressRoute` в default-chain (с product-конфигом) | Средняя   |
-| 22  | Round-trip export/import для 9 панелей                                                          | Средняя   |
-| 23  | Реализовать отсутствующие стратегии роутинга `auto` и `cost` (или убрать из Wiki)               | Низкая    |
-| 24  | `as never` → реальный тип в AGEMS/Dexie-слое                                                    | Средняя   |
-| 25  | `as unknown as Record<string, boolean>` в feature-flag UI → типизированный доступ               | Низкая    |
-| 26  | ReDoS-риски (6 мест): использовать `regex-safe` утилиту                                         | Низкая    |
-| 27  | Singleton `ArgumentGraphService` cross-session clobber → per-session instance                   | Средняя   |
-| 28  | CacheDecorator `streamMessage` in-flight dedup                                                  | Средняя   |
-| 29  | Retrieval O(N) сканы → индексы (W8-012/013/014/015)                                             | Высокая   |
-| 30  | External secrets integration (Vault, AWS Secrets Manager) с `external-secrets-service.ts`       | Средняя   |
+| # | Задача | Сложность |
+|---|---|---|
+| 21 | Включить `SemanticRouter`, `CanaryRouter`, `CompressRoute` в default-chain (с product-конфигом) | Средняя |
+| 22 | Round-trip export/import для 9 панелей | Средняя |
+| 23 | Реализовать отсутствующие стратегии роутинга `auto` и `cost` (или убрать из Wiki) | Низкая |
+| 24 | `as never` → реальный тип в AGEMS/Dexie-слое | Средняя |
+| 25 | `as unknown as Record<string, boolean>` в feature-flag UI → типизированный доступ | Низкая |
+| 26 | ReDoS-риски (6 мест): использовать `regex-safe` утилиту | Низкая |
+| 27 | Singleton `ArgumentGraphService` cross-session clobber → per-session instance | Средняя |
+| 28 | CacheDecorator `streamMessage` in-flight dedup | Средняя |
+| 29 | Retrieval O(N) сканы → индексы (W8-012/013/014/015) | Высокая |
+| 30 | External secrets integration (Vault, AWS Secrets Manager) с `external-secrets-service.ts` | Средняя |
 
 ### 6.4. P3 — долгосрочные
 
-| #   | Задача                                                                      | Сложность |
-| --- | --------------------------------------------------------------------------- | --------- |
-| 31  | Рефакторинг 62 TechniquePanels → generic-панель                             | Высокая   |
-| 32  | Консолидация 5 budget-панелей → BudgetHub                                   | Средняя   |
-| 33  | Консолидация 4 health-панелей → HealthPanel                                 | Средняя   |
-| 34  | Консолидация 6 Research-панелей                                             | Средняя   |
-| 35  | Монолитный `dexie-schema.ts` (3764 LoC) → разбить по доменам                | Высокая   |
-| 36  | Монолитный `event-registry.ts` (2555 LoC, 564 события) → разбить по доменам | Высокая   |
-| 37  | 19 `rivals<N>` каталогов — консолидация или документирование поколений      | Средняя   |
-| 38  | Sentry/Prometheus/Grafana integration (external observability)              | Средняя   |
+| # | Задача | Сложность |
+|---|---|---|
+| 31 | Рефакторинг 62 TechniquePanels → generic-панель | Высокая |
+| 32 | Консолидация 5 budget-панелей → BudgetHub | Средняя |
+| 33 | Консолидация 4 health-панелей → HealthPanel | Средняя |
+| 34 | Консолидация 6 Research-панелей | Средняя |
+| 35 | Монолитный `dexie-schema.ts` (3764 LoC) → разбить по доменам | Высокая |
+| 36 | Монолитный `event-registry.ts` (2555 LoC, 564 события) → разбить по доменам | Высокая |
+| 37 | 19 `rivals<N>` каталогов — консолидация или документирование поколений | Средняя |
+| 38 | Sentry/Prometheus/Grafana integration (external observability) | Средняя |
 
 ---
 
@@ -566,110 +561,110 @@ SuperAgents OS — крупная браузерная мультиагентн�
 
 ### 7.1. Технические риски
 
-| #   | Риск                                                                          | Severity     | Вероятность                 | Митигация                      |
-| --- | ----------------------------------------------------------------------------- | ------------ | --------------------------- | ------------------------------ |
-| 1   | Plaintext API-ключи в IndexedDB — компрометация через XSS / физический доступ | **Critical** | Высокая                     | P0-#1: passphrase-vault        |
-| 2   | Multi-tenant IDOR — один SYNC_SECRET на все компании                          | **Critical** | Высокая (если multi-tenant) | P0-#2: server-скоупинг         |
-| 3   | KeyVault fail-open — при ошибке vault доступ открывается                      | **Critical** | Средняя                     | P0-#3: fail-closed             |
-| 4   | CSAM/image moderation отсутствует — юридическая ответственность               | **Critical** | Низкая, но катастрофическая | P0-#4: external moderation API |
-| 5   | Race conditions в DebateEngine/MemoryEngine/SchedulerService — потеря данных  | High         | Средняя                     | P1-#16: fix 6 race conditions  |
-| 6   | O(n²) hot-paths в memory write-path — деградация на больших объёмах           | High         | Высокая при scale           | P1-#17: fix 10 perf problems   |
-| 7   | `as never`/`as unknown` — обход типизации, фантомные поля в DB                | Medium       | Высокая                     | P2-#24, P2-#25                 |
-| 8   | 6 ReDoS-риск-мест с user regex                                                | Medium       | Низкая                      | P2-#26: regex-safe             |
-| 9   | CacheDecorator без in-flight dedup — кэш-промахи под нагрузкой                | Medium       | Средняя                     | P2-#28                         |
-| 10  | Bootstrap/kernel/runtime без тестов — регрессии не ловятся                    | Medium       | Средняя                     | P1-#13: тесты bootstrap        |
-| 11  | 16 дубликатов имён событий — undefined behavior при emit                      | Medium       | Низкая                      | P1-#14: fix duplicates         |
-| 12  | Dexie migration test отстаёт (v35 vs v43) — миграции не проверены             | Medium       | Низкая                      | P1-#19: test до v43            |
-| 13  | `registerTransient` не cleanup — утечка памяти при интенсивном использовании  | Low          | Средняя                     | P1-#15: fix cleanup            |
-| 14  | Prompt-versioning: 156 unversioned промтов — нет A/B/rollback                 | Low          | Высокая                     | P1-#20: версионирование        |
+| # | Риск | Severity | Вероятность | Митигация |
+|---|---|---|---|---|
+| 1 | Plaintext API-ключи в IndexedDB — компрометация через XSS / физический доступ | **Critical** | Высокая | P0-#1: passphrase-vault |
+| 2 | Multi-tenant IDOR — один SYNC_SECRET на все компании | **Critical** | Высокая (если multi-tenant) | P0-#2: server-скоупинг |
+| 3 | KeyVault fail-open — при ошибке vault доступ открывается | **Critical** | Средняя | P0-#3: fail-closed |
+| 4 | CSAM/image moderation отсутствует — юридическая ответственность | **Critical** | Низкая, но катастрофическая | P0-#4: external moderation API |
+| 5 | Race conditions в DebateEngine/MemoryEngine/SchedulerService — потеря данных | High | Средняя | P1-#16: fix 6 race conditions |
+| 6 | O(n²) hot-paths в memory write-path — деградация на больших объёмах | High | Высокая при scale | P1-#17: fix 10 perf problems |
+| 7 | `as never`/`as unknown` — обход типизации, фантомные поля в DB | Medium | Высокая | P2-#24, P2-#25 |
+| 8 | 6 ReDoS-риск-мест с user regex | Medium | Низкая | P2-#26: regex-safe |
+| 9 | CacheDecorator без in-flight dedup — кэш-промахи под нагрузкой | Medium | Средняя | P2-#28 |
+| 10 | Bootstrap/kernel/runtime без тестов — регрессии не ловятся | Medium | Средняя | P1-#13: тесты bootstrap |
+| 11 | 16 дубликатов имён событий — undefined behavior при emit | Medium | Низкая | P1-#14: fix duplicates |
+| 12 | Dexie migration test отстаёт (v35 vs v43) — миграции не проверены | Medium | Низкая | P1-#19: test до v43 |
+| 13 | `registerTransient` не cleanup — утечка памяти при интенсивном использовании | Low | Средняя | P1-#15: fix cleanup |
+| 14 | Prompt-versioning: 156 unversioned промтов — нет A/B/rollback | Low | Высокая | P1-#20: версионирование |
 
 ### 7.2. Продуктовые риски
 
-| #   | Риск                                                                                   | Severity | Митигация                                    |
-| --- | -------------------------------------------------------------------------------------- | -------- | -------------------------------------------- |
-| 1   | Cognitive overload: 268 панелей в 20-22 разделах — пользователь теряется               | High     | P3-#31-#34: консолидация                     |
-| 2   | Builder не интегрирован с killer-сервисами — маркетинговое обещание не выполняется     | High     | P1-#8: интеграция                            |
-| 3   | Fleet только projection — «управление парком» не работает                              | Medium   | Зафиксировать в Wiki как «панель наблюдения» |
-| 4   | `HealthSlaService` mock — SLA-метрики нереальные                                       | Medium   | P1-#10: реальная реализация                  |
-| 5   | `DeployBundleService` stub — нет one-click deploy                                      | Medium   | P1-#9: реализация                            |
-| 6   | 8 панелей без статьи Wiki — пользователь не находит документацию                       | Low      | P1-#14: добавить статьи                      |
-| 7   | 9 панелей с export-без-import — round-trip нарушен, данные «застревают» в export-файле | Medium   | P2-#22: round-trip                           |
-| 8   | 101 verified-статья без тестов — недоверие к статусу Wiki                              | Medium   | P3-#27: автопроверка статуса                 |
-| 9   | 10+ внутренних противоречий Wiki — пользователь не понимает, чему верить               | Medium   | P0-#2, P0-#3: согласовать                    |
-| 10  | Computer/Browser Use за kill-switch по умолчанию OFF — фича недоступна из коробки      | Low      | Документировать как opt-in                   |
+| # | Риск | Severity | Митигация |
+|---|---|---|---|
+| 1 | Cognitive overload: 268 панелей в 20-22 разделах — пользователь теряется | High | P3-#31-#34: консолидация |
+| 2 | Builder не интегрирован с killer-сервисами — маркетинговое обещание не выполняется | High | P1-#8: интеграция |
+| 3 | Fleet только projection — «управление парком» не работает | Medium | Зафиксировать в Wiki как «панель наблюдения» |
+| 4 | `HealthSlaService` mock — SLA-метрики нереальные | Medium | P1-#10: реальная реализация |
+| 5 | `DeployBundleService` stub — нет one-click deploy | Medium | P1-#9: реализация |
+| 6 | 8 панелей без статьи Wiki — пользователь не находит документацию | Low | P1-#14: добавить статьи |
+| 7 | 9 панелей с export-без-import — round-trip нарушен, данные «застревают» в export-файле | Medium | P2-#22: round-trip |
+| 8 | 101 verified-статья без тестов — недоверие к статусу Wiki | Medium | P3-#27: автопроверка статуса |
+| 9 | 10+ внутренних противоречий Wiki — пользователь не понимает, чему верить | Medium | P0-#2, P0-#3: согласовать |
+| 10 | Computer/Browser Use за kill-switch по умолчанию OFF — фича недоступна из коробки | Low | Документировать как opt-in |
 
 ### 7.3. Юридические и compliance-риски
 
-| #   | Риск                                                                                       | Severity     | Митигация                  |
-| --- | ------------------------------------------------------------------------------------------ | ------------ | -------------------------- |
-| 1   | CSAM-модерация отсутствует — юридическая ответственность при user-generated images         | **Critical** | P0-#4: external moderation |
-| 2   | Multi-tenant без isolation — GDPR/CCPA violation (cross-tenant data leak)                  | **Critical** | P0-#2: server-скоупинг     |
-| 3   | Plaintext API-ключи — нарушение «reasonable security practices» (FTC, GDPR Art. 32)        | High         | P0-#1: passphrase-vault    |
-| 4   | Dangerous-блоклист (CSAM/самоповреждение/оружие/наркотики) — есть, но без image-moderation | Medium       | P0-#4                      |
-| 5   | 156 unversioned промтов — нет audit trail для regulated industries                         | Medium       | P1-#20                     |
+| # | Риск | Severity | Митигация |
+|---|---|---|---|
+| 1 | CSAM-модерация отсутствует — юридическая ответственность при user-generated images | **Critical** | P0-#4: external moderation |
+| 2 | Multi-tenant без isolation — GDPR/CCPA violation (cross-tenant data leak) | **Critical** | P0-#2: server-скоупинг |
+| 3 | Plaintext API-ключи — нарушение «reasonable security practices» (FTC, GDPR Art. 32) | High | P0-#1: passphrase-vault |
+| 4 | Dangerous-блоклист (CSAM/самоповреждение/оружие/наркотики) — есть, но без image-moderation | Medium | P0-#4 |
+| 5 | 156 unversioned промтов — нет audit trail для regulated industries | Medium | P1-#20 |
 
 ---
 
 ## 8. Сводная карта подсистем и их готовности
 
-| Подсистема                          | Заявлено в Wiki                                                            | Реализовано в коде                                  | Готовность                                 |
-| ----------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
-| **Kernel (bootstrap, DI, runtime)** | `comp-kernel-boot` (verified), `comp-di-container` (verified)              | ✅ 651+559+252+226 LoC, 4 теста                     | 85% (без тестов bootstrap)                 |
-| **EventBus**                        | `comp-event-bus` (verified), `dev-event-catalog` (verified)                | ✅ 564 события, Zod-валидация, DLQ                  | 80% (16 дубликатов имён)                   |
-| **DAL**                             | `comp-dal-repositories` (verified)                                         | ✅ 26 репозиториев, 18 с тестами                    | 75%                                        |
-| **Persistence (Dexie)**             | `comp-persistence` (verified)                                              | ✅ v43, 136 таблиц                                  | 70% (migration test отстаёт)               |
-| **Security/Crypto**                 | `comp-security-crypto` (verified)                                          | ✅ AES-GCM 256, PBKDF2 600K                         | 50% (vault fail-open, plaintext keys)      |
-| **Key Management**                  | `comp-key-management` (verified)                                           | ✅ KeyService 1149 LoC, 13 подсервисов              | 45% (6 без тестов, персист-баг)            |
-| **Routing**                         | `comp-routing` (verified)                                                  | ✅ 7 стратегий, 12 router-* сервисов                | 65% (9 vs 7 в Wiki)                        |
-| **LLM Adapters**                    | `comp-llm-adapters` (verified), 14 comp-adapter-*                          | ✅ 14 own + 27 SUPPORTED_PROVIDERS                  | 70% (7/14 с тестами)                       |
-| **LLM Decorators**                  | 3 comp-decorator-* (verified)                                              | ✅ 11/11 с тестами                                  | 95% (3 вне default-chain)                  |
-| **LLM Pipeline**                    | `comp-llm-pipeline`, `comp-middleware-core` (verified)                     | ✅ middleware-pipeline, flyweight                   | 85%                                        |
-| **Debate Runtime**                  | `comp-debate-runtime`, `comp-flow-debate` (verified)                       | ✅ 279 файлов, 37 978 строк, 107 тестов             | 90%                                        |
-| **Debate Techniques**               | `comp-debate-techniques` (verified)                                        | ✅ 96 техник, 33 BUILTIN_STRATEGIES                 | 85%                                        |
-| **Memory**                          | `comp-memory`, `comp-flow-knowledge` (verified)                            | ✅ 7 магазинов, MemoryPalace, summarizer            | 70% (O(n²) write-path, triple-duplication) |
-| **Knowledge/RAG**                   | `comp-knowledge-rag` (verified)                                            | ✅ hybrid-retrieval, embedding-service              | 75% (O(N) scans, no batching)              |
-| **Wiki Brain**                      | — (без статьи)                                                             | ✅ 23 файла, 7 тестов                               | 75% (нет статьи)                           |
-| **Tools/MCP**                       | `comp-tools-mcp`, `comp-flow-tools` (verified)                             | ✅ ToolService 989 LoC, 10 инструментов, meriyah    | 75% (Sandbox без тестов)                   |
-| **Computer/Browser Use**            | `comp-flow-computer-use` (verified), `computer-browser-use`                | ⚠️ За kill-switch env по умолчанию OFF              | 50% (opt-in only)                          |
-| **Agents/Roles**                    | `comp-agents-roles-skills` (verified)                                      | ✅ 15 встроенных агентов, AgentService 1234 LoC     | 80%                                        |
-| **Crews/Councils**                  | `comp-crews-councils` (verified)                                           | ✅ Crew 1420 LoC, Council 1616 LoC                  | 80%                                        |
-| **Frontier/Diversity**              | `comp-frontier-diversity` (documented)                                     | ✅ agent-diversity (779 LoC)                        | 70%                                        |
-| **Rivals Lab**                      | `comp-rivals-lab` (documented), `panel-rival-labs`, `panel-rivals-catalog` | ⚠️ 17 каталогов (не 19), без 8 и 17                 | 65%                                        |
-| **Synthesis/Forum**                 | `comp-synthesis-forum` (verified)                                          | ✅ Synthesis 995 LoC, Forum 900 LoC                 | 80%                                        |
-| **Junction/Lens/Crystal**           | `comp-flow-*`, 3 panel-*                                                   | ✅ Junction 724, Lens 854, Crystal 689 LoC          | 75%                                        |
-| **Builder**                         | `panel-builder` (verified)                                                 | ❌ Не вызывает killer-сервисы                       | 30%                                        |
-| **Fleet**                           | `panel-fleet` (verified)                                                   | ❌ Только projection                                | 35%                                        |
-| **Governance**                      | `panel-governance` (needs-check)                                           | ⚠️ Fail-open по умолчанию                           | 40%                                        |
-| **Deploy**                          | —                                                                          | ❌ Stub (`BLOCKED-RUNTIME`)                         | 10%                                        |
-| **Health SLA**                      | `panel-observability` (verified)                                           | ❌ `@deprecated MOCK`                               | 15%                                        |
-| **Observability**                   | `comp-observability` (verified)                                            | ✅ 7 сервисов, без тестов                           | 55%                                        |
-| **Budget/Pricing**                  | `comp-budget-pricing`, 5 panel-* (verified)                                | ✅ BudgetService 698, PricingService                | 65% (дублирование панелей)                 |
-| **Time Travel**                     | `comp-time-travel` (verified)                                              | ✅ TimeMachineService, TemporalReplayService        | 75%                                        |
-| **Event Sourcing**                  | `comp-event-sourcing` (verified)                                           | ✅ EventRecorder (WAL, 300-event cap)               | 65% (WAL truncation)                       |
-| **Causal Debugger**                 | —                                                                          | ✅ CausalDebugger (5 компонентов)                   | 70%                                        |
-| **Chat**                            | `comp-chat`, `comp-flow-chat`, `panel-chat` (verified)                     | ✅ ChatExecutor 990, useChatStore 2727 LoC          | 85%                                        |
-| **Sessions**                        | `panel-sessions` (verified)                                                | ✅ SessionManager, session-affinity                 | 75%                                        |
-| **Channels/Groups**                 | `panel-channels`, `panel-groups`, `panel-group-chat` (verified)            | ✅ ChannelService, GroupManager                     | 75%                                        |
-| **Scheduler**                       | `panel-scheduler` (verified)                                               | ✅ SchedulerService (race-condition risk)           | 65%                                        |
-| **Tasks**                           | `panel-tasks` (verified)                                                   | ✅ TasksPanel с тестами                             | 80%                                        |
-| **SRE Agent**                       | `panel-sre` (verified)                                                     | ✅ SreAgent с journal+tools, SREAgentPanel с тестом | 85%                                        |
-| **Assistant**                       | `panel-assistant` (verified)                                               | ✅ AssistantService 6803 LoC, 9 sub-services        | 80%                                        |
-| **Director**                        | `panel-director` (verified)                                                | ✅ ConversationDirectorService, DirectorStore       | 75%                                        |
-| **Personas**                        | `panel-persona` (verified)                                                 | ✅ PersonaService 1165 LoC, marketplace             | 80%                                        |
-| **Eval/Elo**                        | `comp-eval-elo`, `panel-eval` (verified)                                   | ✅ EvalDatasetService, Elo 400 LoC                  | 75%                                        |
-| **Plugins**                         | — (без статьи)                                                             | ✅ Plugin host/loader/worker (1602 LoC, 5 тестов)   | 70% (нет статьи)                           |
-| **Integrations (n8n, Telegram)**    | `comp-messaging-integrations` (verified)                                   | ✅ n8n-service, telegram-service                    | 75%                                        |
-| **Connectors**                      | `panel-integrations` (verified)                                            | ✅ ConnectorsPanel (9 компонентов)                  | 75%                                        |
-| **MCP**                             | `panel-integrations` (verified)                                            | ✅ mcp-service, MCPPanel                            | 75%                                        |
-| **Webhooks**                        | `panel-integrations` (verified)                                            | ✅ WebhooksPanel, notification-webhook-service      | 75%                                        |
-| **Analytics**                       | `panel-analytics` (verified)                                               | ✅ AnalyticsPanel (9 компонентов)                   | 75%                                        |
-| **Wiki Panel**                      | `panel-wiki` (verified)                                                    | ✅ WikiPanel с 9+ каталогами                        | 80%                                        |
-| **Documentation Health**            | `docs-health` (verified)                                                   | ✅ DocsHealthPanel с тестом                         | 80%                                        |
-| **Sync Server**                     | —                                                                          | ✅ sync-server.mjs 1286, ws-auth, heartbeat         | 75% (multi-tenant risk)                    |
-| **CLI**                             | —                                                                          | ✅ cli/superagents.mjs 202 LoC, 5 команд            | 90%                                        |
-| **Docker**                          | —                                                                          | ✅ Multi-stage, hardening, 2 профиля                | 85%                                        |
-| **E2E Tests**                       | —                                                                          | ✅ 17 Playwright specs                              | 75%                                        |
-| **Wiki Documentation**              | (это сама Wiki)                                                            | 287 статей, 9 генераторов                           | 50% (10+ противоречий)                     |
+| Подсистема | Заявлено в Wiki | Реализовано в коде | Готовность |
+|---|---|---|---|
+| **Kernel (bootstrap, DI, runtime)** | `comp-kernel-boot` (verified), `comp-di-container` (verified) | ✅ 651+559+252+226 LoC, 4 теста | 85% (без тестов bootstrap) |
+| **EventBus** | `comp-event-bus` (verified), `dev-event-catalog` (verified) | ✅ 564 события, Zod-валидация, DLQ | 80% (16 дубликатов имён) |
+| **DAL** | `comp-dal-repositories` (verified) | ✅ 26 репозиториев, 18 с тестами | 75% |
+| **Persistence (Dexie)** | `comp-persistence` (verified) | ✅ v43, 136 таблиц | 70% (migration test отстаёт) |
+| **Security/Crypto** | `comp-security-crypto` (verified) | ✅ AES-GCM 256, PBKDF2 600K | 50% (vault fail-open, plaintext keys) |
+| **Key Management** | `comp-key-management` (verified) | ✅ KeyService 1149 LoC, 13 подсервисов | 45% (6 без тестов, персист-баг) |
+| **Routing** | `comp-routing` (verified) | ✅ 7 стратегий, 12 router-* сервисов | 65% (9 vs 7 в Wiki) |
+| **LLM Adapters** | `comp-llm-adapters` (verified), 14 comp-adapter-* | ✅ 14 own + 27 SUPPORTED_PROVIDERS | 70% (7/14 с тестами) |
+| **LLM Decorators** | 3 comp-decorator-* (verified) | ✅ 11/11 с тестами | 95% (3 вне default-chain) |
+| **LLM Pipeline** | `comp-llm-pipeline`, `comp-middleware-core` (verified) | ✅ middleware-pipeline, flyweight | 85% |
+| **Debate Runtime** | `comp-debate-runtime`, `comp-flow-debate` (verified) | ✅ 279 файлов, 37 978 строк, 107 тестов | 90% |
+| **Debate Techniques** | `comp-debate-techniques` (verified) | ✅ 96 техник, 33 BUILTIN_STRATEGIES | 85% |
+| **Memory** | `comp-memory`, `comp-flow-knowledge` (verified) | ✅ 7 магазинов, MemoryPalace, summarizer | 70% (O(n²) write-path, triple-duplication) |
+| **Knowledge/RAG** | `comp-knowledge-rag` (verified) | ✅ hybrid-retrieval, embedding-service | 75% (O(N) scans, no batching) |
+| **Wiki Brain** | — (без статьи) | ✅ 23 файла, 7 тестов | 75% (нет статьи) |
+| **Tools/MCP** | `comp-tools-mcp`, `comp-flow-tools` (verified) | ✅ ToolService 989 LoC, 10 инструментов, meriyah | 75% (Sandbox без тестов) |
+| **Computer/Browser Use** | `comp-flow-computer-use` (verified), `computer-browser-use` | ⚠️ За kill-switch env по умолчанию OFF | 50% (opt-in only) |
+| **Agents/Roles** | `comp-agents-roles-skills` (verified) | ✅ 15 встроенных агентов, AgentService 1234 LoC | 80% |
+| **Crews/Councils** | `comp-crews-councils` (verified) | ✅ Crew 1420 LoC, Council 1616 LoC | 80% |
+| **Frontier/Diversity** | `comp-frontier-diversity` (documented) | ✅ agent-diversity (779 LoC) | 70% |
+| **Rivals Lab** | `comp-rivals-lab` (documented), `panel-rival-labs`, `panel-rivals-catalog` | ⚠️ 17 каталогов (не 19), без 8 и 17 | 65% |
+| **Synthesis/Forum** | `comp-synthesis-forum` (verified) | ✅ Synthesis 995 LoC, Forum 900 LoC | 80% |
+| **Junction/Lens/Crystal** | `comp-flow-*`, 3 panel-* | ✅ Junction 724, Lens 854, Crystal 689 LoC | 75% |
+| **Builder** | `panel-builder` (verified) | ❌ Не вызывает killer-сервисы | 30% |
+| **Fleet** | `panel-fleet` (verified) | ❌ Только projection | 35% |
+| **Governance** | `panel-governance` (needs-check) | ⚠️ Fail-open по умолчанию | 40% |
+| **Deploy** | — | ❌ Stub (`BLOCKED-RUNTIME`) | 10% |
+| **Health SLA** | `panel-observability` (verified) | ❌ `@deprecated MOCK` | 15% |
+| **Observability** | `comp-observability` (verified) | ✅ 7 сервисов, без тестов | 55% |
+| **Budget/Pricing** | `comp-budget-pricing`, 5 panel-* (verified) | ✅ BudgetService 698, PricingService | 65% (дублирование панелей) |
+| **Time Travel** | `comp-time-travel` (verified) | ✅ TimeMachineService, TemporalReplayService | 75% |
+| **Event Sourcing** | `comp-event-sourcing` (verified) | ✅ EventRecorder (WAL, 300-event cap) | 65% (WAL truncation) |
+| **Causal Debugger** | — | ✅ CausalDebugger (5 компонентов) | 70% |
+| **Chat** | `comp-chat`, `comp-flow-chat`, `panel-chat` (verified) | ✅ ChatExecutor 990, useChatStore 2727 LoC | 85% |
+| **Sessions** | `panel-sessions` (verified) | ✅ SessionManager, session-affinity | 75% |
+| **Channels/Groups** | `panel-channels`, `panel-groups`, `panel-group-chat` (verified) | ✅ ChannelService, GroupManager | 75% |
+| **Scheduler** | `panel-scheduler` (verified) | ✅ SchedulerService (race-condition risk) | 65% |
+| **Tasks** | `panel-tasks` (verified) | ✅ TasksPanel с тестами | 80% |
+| **SRE Agent** | `panel-sre` (verified) | ✅ SreAgent с journal+tools, SREAgentPanel с тестом | 85% |
+| **Assistant** | `panel-assistant` (verified) | ✅ AssistantService 6803 LoC, 9 sub-services | 80% |
+| **Director** | `panel-director` (verified) | ✅ ConversationDirectorService, DirectorStore | 75% |
+| **Personas** | `panel-persona` (verified) | ✅ PersonaService 1165 LoC, marketplace | 80% |
+| **Eval/Elo** | `comp-eval-elo`, `panel-eval` (verified) | ✅ EvalDatasetService, Elo 400 LoC | 75% |
+| **Plugins** | — (без статьи) | ✅ Plugin host/loader/worker (1602 LoC, 5 тестов) | 70% (нет статьи) |
+| **Integrations (n8n, Telegram)** | `comp-messaging-integrations` (verified) | ✅ n8n-service, telegram-service | 75% |
+| **Connectors** | `panel-integrations` (verified) | ✅ ConnectorsPanel (9 компонентов) | 75% |
+| **MCP** | `panel-integrations` (verified) | ✅ mcp-service, MCPPanel | 75% |
+| **Webhooks** | `panel-integrations` (verified) | ✅ WebhooksPanel, notification-webhook-service | 75% |
+| **Analytics** | `panel-analytics` (verified) | ✅ AnalyticsPanel (9 компонентов) | 75% |
+| **Wiki Panel** | `panel-wiki` (verified) | ✅ WikiPanel с 9+ каталогами | 80% |
+| **Documentation Health** | `docs-health` (verified) | ✅ DocsHealthPanel с тестом | 80% |
+| **Sync Server** | — | ✅ sync-server.mjs 1286, ws-auth, heartbeat | 75% (multi-tenant risk) |
+| **CLI** | — | ✅ cli/superagents.mjs 202 LoC, 5 команд | 90% |
+| **Docker** | — | ✅ Multi-stage, hardening, 2 профиля | 85% |
+| **E2E Tests** | — | ✅ 17 Playwright specs | 75% |
+| **Wiki Documentation** | (это сама Wiki) | 287 статей, 9 генераторов | 50% (10+ противоречий) |
 
 ---
 
@@ -701,47 +696,47 @@ SuperAgents OS — это **технически впечатляющий про
 ## Приложение A. Источники данных для отчёта
 
 - **Код:** прямой анализ `src/kernel/` (1837 .ts, 247 755 строк), `src/llm/` (79 файлов, 12 301 строк), `src/components/` (977 .tsx, 140 категорий), `src/stores/` (53 файла, ~9000 строк), `server/` (9 файлов, 3523 строки), `cli/superagents.mjs` (202 строки).
-- **Wiki:** прямой анализ 287 `.md` файлов в `docs/wiki/` (13 разделов), включая comp-overview, dev-status-_, coverage-matrix, panels-catalog, docs-inventory, docs-health, deferred-works-features, comp-routing, comp-security-crypto, comp-key-management, comp-fleet-governance, comp-observability, comp-debate-runtime, comp-memory, comp-tools-mcp, comp-persistence, comp-kernel-boot, comp-di-container, comp-event-bus, comp-flow-chat, comp-flow-debate, comp-flow-tools, panel-_ (15+ ключевых).
+- **Wiki:** прямой анализ 287 `.md` файлов в `docs/wiki/` (13 разделов), включая comp-overview, dev-status-*, coverage-matrix, panels-catalog, docs-inventory, docs-health, deferred-works-features, comp-routing, comp-security-crypto, comp-key-management, comp-fleet-governance, comp-observability, comp-debate-runtime, comp-memory, comp-tools-mcp, comp-persistence, comp-kernel-boot, comp-di-container, comp-event-bus, comp-flow-chat, comp-flow-debate, comp-flow-tools, panel-* (15+ ключевых).
 - **Архитектурные документы:** `docs/SYSTEM_MANIFEST.md`, `docs/SYSTEM_PASSPORT.md`, `docs/STRUCTURE.md`, `docs/known-issues-deferred.md` (828 строк), `docs/audits/waves/` (24 карты/карточки).
 - **Конфигурация:** `package.json`, `Dockerfile`, `docker-compose.yml`, `.env.example`, `vitest.config.ts`, `eslint.config.js`, `.dependency-cruiser.cjs`.
 
 ## Приложение B. Сводка чисел
 
-| Метрика                        | Значение           |
-| ------------------------------ | ------------------ |
-| Версия проекта                 | 4.5.0              |
-| Всего .ts в `src/kernel/`      | 1837               |
-| Всего строк в `src/kernel/`    | 247 755            |
-| Тестов в `src/kernel/`         | 407                |
-| Тестов в `src/stores/`         | 14                 |
-| Всего .ts в `src/llm/`         | 79                 |
-| Тестов в `src/llm/`            | 27                 |
-| Всего .tsx в `src/components/` | 977                |
-| Тестов в `src/components/`     | 160                |
-| Серверных тестов               | 8                  |
-| E2E (Playwright)               | 17                 |
-| Фаз bootstrap                  | 83                 |
-| Init-tiers                     | 8                  |
-| LazyService-экспортов          | 396                |
-| Событий в EventBus             | ~564               |
-| DAL-репозиториев               | 26                 |
-| Dexie schema version           | 43                 |
-| Dexie таблиц                   | 136                |
-| LLM-адаптеров (own)            | 14                 |
-| LLM SUPPORTED_PROVIDERS        | 27                 |
-| LLM-декораторов                | 11 (все с тестами) |
-| Debate-техник                  | 96                 |
-| BUILTIN_STRATEGIES             | 33                 |
-| Rivals-каталогов               | 17 (не 19)         |
-| Встроенных агентов             | 15                 |
-| UI-панелей                     | 268+               |
-| Wiki-статей                    | 287 (не 286)       |
-| Файлов в `docs/**`             | 427 (не 434)       |
-| Тестов в `src/` всего          | 623 (не 486)       |
-| Стратегий роутинга             | 7 (не 9)           |
-| Критических security-проблем   | 4                  |
-| Файлов known-issues-deferred   | 828 строк          |
+| Метрика | Значение |
+|---|---|
+| Версия проекта | 4.5.0 |
+| Всего .ts в `src/kernel/` | 1837 |
+| Всего строк в `src/kernel/` | 247 755 |
+| Тестов в `src/kernel/` | 407 |
+| Тестов в `src/stores/` | 14 |
+| Всего .ts в `src/llm/` | 79 |
+| Тестов в `src/llm/` | 27 |
+| Всего .tsx в `src/components/` | 977 |
+| Тестов в `src/components/` | 160 |
+| Серверных тестов | 8 |
+| E2E (Playwright) | 17 |
+| Фаз bootstrap | 83 |
+| Init-tiers | 8 |
+| LazyService-экспортов | 396 |
+| Событий в EventBus | ~564 |
+| DAL-репозиториев | 26 |
+| Dexie schema version | 43 |
+| Dexie таблиц | 136 |
+| LLM-адаптеров (own) | 14 |
+| LLM SUPPORTED_PROVIDERS | 27 |
+| LLM-декораторов | 11 (все с тестами) |
+| Debate-техник | 96 |
+| BUILTIN_STRATEGIES | 33 |
+| Rivals-каталогов | 17 (не 19) |
+| Встроенных агентов | 15 |
+| UI-панелей | 268+ |
+| Wiki-статей | 287 (не 286) |
+| Файлов в `docs/**` | 427 (не 434) |
+| Тестов в `src/` всего | 623 (не 486) |
+| Стратегий роутинга | 7 (не 9) |
+| Критических security-проблем | 4 |
+| Файлов known-issues-deferred | 828 строк |
 
 ---
 
-_Отчёт подготовлен на основе анализа репозитория по состоянию на 2026-11-06. Все числа и факты проверены прямой проверкой кода и/или цитатами из Wiki-документов._
+*Отчёт подготовлен на основе анализа репозитория по состоянию на 2026-11-06. Все числа и факты проверены прямой проверкой кода и/или цитатами из Wiki-документов.*

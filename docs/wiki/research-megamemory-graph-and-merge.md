@@ -2,7 +2,7 @@
 
 # MegaMemory — Knowledge Graph & Merge Engine
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md`
 
@@ -126,5 +126,13 @@ CLI: `megamemory merge a.db b.db --into out.db [--left-label main --right-label 
 6. **Human/агент-review:** owner_verdict-гейт поверх (HITL SuperAgents OS).
 
 Детали внедрения в архитектуру OS (Dexie-таблица, EventBus-события, DI) — в [MegaMemory — Integration Roadmap для SuperAgents OS](./research-megamemory-integration-roadmap.md), Phase 2.
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

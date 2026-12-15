@@ -58,11 +58,11 @@ All VERIFIED at https://developers.google.com/notebook/docs/rate-limits (Google'
 
 Primary source VERIFIED: https://support.google.com/gemininotebook/answer/16213268 (official plans help page, "Usage Limits (Subject to Change)"):
 
-| Limit                            | Free | Plus | Pro | Ultra (20 TB) | Ultra (30 TB) |
-| -------------------------------- | ---- | ---- | --- | ------------- | ------------- |
-| Notebooks per user               | 100  | 200  | 500 | 500           | 500           |
-| Sources per notebook (non-notes) | 50   | 100  | 300 | 500           | 600           |
-| Notes sources per notebook       | 500  | 500  | 500 | 600           | 600           |
+| Limit | Free | Plus | Pro | Ultra (20 TB) | Ultra (30 TB) |
+|---|---|---|---|---|---|
+| Notebooks per user | 100 | 200 | 500 | 500 | 500 |
+| Sources per notebook (non-notes) | 50 | 100 | 300 | 500 | 600 |
+| Notes sources per notebook | 500 | 500 | 500 | 600 | 600 |
 
 - Daily quotas "reset after 24 hours", monthly after 30 days. Auto-generated artifacts (reports, flashcards, infographics, slide decks, audio/video overviews created when sources are added) "do not contribute to limits". Enterprise tiers get "5X or more notebook artifacts".
 - The same tier table (Free 100/50, Plus 200/100, Pro 500/300, Ultra 500/600) is what the **official API rate-limits page enforces** for API-created notebooks (VERIFIED: rate-limits page) — i.e., API quota is bounded by your consumer plan tier.
@@ -114,10 +114,10 @@ The npm package `notebooklm-mcp` v2.0.0 (published/modified May 2026) is describ
 - **jackc1111/antigravity-notebooklm-mcp** — 39★, and `duykhanhbv-bit/notebooklm-mcp-antigravity` 27★ — target the Antigravity/opencode IDE clients (client-support differentiation).
 - **capitalparser/notebooklm-wiki-pipeline** — 95★, "Google Drive PDFs → Obsidian wiki notes via NotebookLM MCP" — pipeline use case.
 - **alfredang/notebooklm-mcp** — 65★, "Full programmatic access to create notebooks, manage s[ources]".
-- **joeseesun/qiaomu-anything-to-notebooklm** — 6,655★, pushed Oct 2026 — Claude **Skill** (not MCP) multi-source preprocessor (WeChat articles, web pages, YouTube...) feeding NotebookLM ingestion; material difference: it solves source _collection_, not notebook _control_.
+- **joeseesun/qiaomu-anything-to-notebooklm** — 6,655★, pushed Oct 2026 — Claude **Skill** (not MCP) multi-source preprocessor (WeChat articles, web pages, YouTube...) feeding NotebookLM ingestion; material difference: it solves source *collection*, not notebook *control*.
 - **PleasePrompto/notebooklm-skill** — 7,810★ — companion Claude-Code skill of the archived MCP project.
 - **claude-world/notebooklm-skill** — 514★ — research → synthesis → content pipeline using NotebookLM for research.
-- **Not NotebookLM-clients but often confused:** MODSetter/SurfSense (17,451★, self-hosted NotebookLM _alternative_), run-llama/notebookllama (1,986★, open-source alternative), souzatharsis/podcastfy (6,888★, podcast-generation alternative), Goekdeniz-Guelmez/Local-NotebookLM (1,052★, local alternative). These don't automate Google's product and should be excluded from a "NotebookLM automation" taxonomy.
+- **Not NotebookLM-clients but often confused:** MODSetter/SurfSense (17,451★, self-hosted NotebookLM *alternative*), run-llama/notebookllama (1,986★, open-source alternative), souzatharsis/podcastfy (6,888★, podcast-generation alternative), Goekdeniz-Guelmez/Local-NotebookLM (1,052★, local alternative). These don't automate Google's product and should be excluded from a "NotebookLM automation" taxonomy.
 
 ### 3.6 patrickchugh/undocumented-notebooklm-api — status
 
@@ -142,7 +142,7 @@ Direct fetch 404'd and the GitHub API rate-limited before returning metadata. **
 
 - **PleasePrompto/notebooklm-mcp archived Sept 2026**, README explicitly warns "It may stop working when the upstream services change" (VERIFIED: README). Third-party coverage (nlmtools, Nov 28 2026) lists breakage/disclaimer language as the norm for cookie/internal-API clients (VERIFIED).
 - notebooklm-py ships a **dedicated troubleshooting doc** and warns "APIs may break — Google can change internal endpoints anytime; Rate limits apply — Heavy usage may be throttled" (VERIFIED: README).
-- The official API rate-limits page explicitly documents **429 RESOURCE_EXHAUSTED** with backoff for the _official_ API (VERIFIED) — and r/notebooklm community threads describe the API preview itself as "completely unreliable" (SEARCH-SNIPPET: https://www.reddit.com/r/notebooklm — "Notebook is completely unreliable. early access preview, personal google accounts only...").
+- The official API rate-limits page explicitly documents **429 RESOURCE_EXHAUSTED** with backoff for the *official* API (VERIFIED) — and r/notebooklm community threads describe the API preview itself as "completely unreliable" (SEARCH-SNIPPET: https://www.reddit.com/r/notebooklm — "Notebook is completely unreliable. early access preview, personal google accounts only...").
 - I could NOT retrieve specific "stopped working"/"429" GitHub issues this session (issue search API returned empty under rate limiting) — the existence of concrete breakage incidents beyond the archived-project warning is **UNVERIFIED**. Recommended citation for fragility: the archived PleasePrompto warning + notebooklm-py disclaimers + Google's Sept 14 2026 enterprise schema tightening (VERIFIED: google-cloud-radar).
 - Structured signal: Google renaming endpoints/domains (Nov 6, 2026 URL breaking change for the enterprise web app: "go/ added; lm removed starting Nov 16, 2026" — VERIFIED via release-notes fetch) shows the churn rate that unofficial clients face.
 
@@ -169,7 +169,6 @@ Direct fetch 404'd and the GitHub API rate-limited before returning metadata. **
 ## 7. Source List
 
 **Official (all VERIFIED unless noted):**
-
 1. Gemini Notebook API docs — https://developers.google.com/notebook/docs
 2. API rate limits & quotas — https://developers.google.com/notebook/docs/rate-limits
 3. Official MCP server docs — https://developers.google.com/notebook/docs/mcp
@@ -183,9 +182,22 @@ Direct fetch 404'd and the GitHub API rate-limited before returning metadata. **
 11. Plans & limits help page — https://support.google.com/gemininotebook/answer/16213268
 12. Gemini Notebook home — https://notebook.google.com · plans — https://notebook.google/plans
 
-**Ecosystem (VERIFIED via registry/API unless noted):** 13. notebooklm-py repo — https://github.com/teng-lin/notebooklm-py · PyPI — https://pypi.org/project/notebooklm-py/ · PyPI shim — https://pypi.org/project/notebooklm/ 14. PleasePrompto/notebooklm-mcp (archived) — https://github.com/PleasePrompto/notebooklm-mcp · npm — https://www.npmjs.com/package/notebooklm-mcp 15. npm registry search results (notebooklm-mcp, @roomi-fields, @pan-sec, @m4ykeldev, @arlinamid, n8n-nodes-gemini-notebook, notebooklm-sdk, notebooklm-kit, mcp-nlm, notebooklm-api-client) — https://www.npmjs.com/search?q=notebooklm 16. GitHub repos verified via search API: icebear0828/notebooklm-client, khengyun/notebooklm-mcp, paolodalprato/notebooklm-mcp-structured, moodRobotics/notebooklm-mcp-server, Pantheon-Security/notebooklm-mcp-secure, capitalparser/notebooklm-wiki-pipeline, alfredang/notebooklm-mcp, joeseesun/qiaomu-anything-to-notebooklm, PleasePrompto/notebooklm-skill, claude-world/notebooklm-skill, jackc1111/antigravity-notebooklm-mcp, duykhanhbv-bit/notebooklm-mcp-antigravity, zstmfhy/zlibrary-to-notebooklm, MODSetter/SurfSense, run-llama/notebookllama, souzatharsis/podcastfy, Goekdeniz-Guelmez/Local-NotebookLM (all at https://github.com/<owner>/<repo>) 17. patrickchugh repo 404 check — https://raw.githubusercontent.com/patrickchugh/undocumented-notebooklm-api/HEAD/README.md
+**Ecosystem (VERIFIED via registry/API unless noted):**
+13. notebooklm-py repo — https://github.com/teng-lin/notebooklm-py · PyPI — https://pypi.org/project/notebooklm-py/ · PyPI shim — https://pypi.org/project/notebooklm/
+14. PleasePrompto/notebooklm-mcp (archived) — https://github.com/PleasePrompto/notebooklm-mcp · npm — https://www.npmjs.com/package/notebooklm-mcp
+15. npm registry search results (notebooklm-mcp, @roomi-fields, @pan-sec, @m4ykeldev, @arlinamid, n8n-nodes-gemini-notebook, notebooklm-sdk, notebooklm-kit, mcp-nlm, notebooklm-api-client) — https://www.npmjs.com/search?q=notebooklm
+16. GitHub repos verified via search API: icebear0828/notebooklm-client, khengyun/notebooklm-mcp, paolodalprato/notebooklm-mcp-structured, moodRobotics/notebooklm-mcp-server, Pantheon-Security/notebooklm-mcp-secure, capitalparser/notebooklm-wiki-pipeline, alfredang/notebooklm-mcp, joeseesun/qiaomu-anything-to-notebooklm, PleasePrompto/notebooklm-skill, claude-world/notebooklm-skill, jackc1111/antigravity-notebooklm-mcp, duykhanhbv-bit/notebooklm-mcp-antigravity, zstmfhy/zlibrary-to-notebooklm, MODSetter/SurfSense, run-llama/notebookllama, souzatharsis/podcastfy, Goekdeniz-Guelmez/Local-NotebookLM (all at https://github.com/<owner>/<repo>)
+17. patrickchugh repo 404 check — https://raw.githubusercontent.com/patrickchugh/undocumented-notebooklm-api/HEAD/README.md
 
-**Analysis / third-party:** 18. nlmtools API analysis (Nov 28 2026, very detailed, matched official docs on every cross-checked point) — https://www.nlmtools.com/blog/notebooklm-api 19. Enterprise v1alpha schema change (Sept 14 2026) — https://google-cloud-radar.com/changes/2026-09-14-discoveryengine 20. Forum thread re enterprise API & Reports (Dec 2025) — https://discuss.ai.google.dev/t/is-there-notebooklm-api-endpoint-support-for-the-reports-feature/113217 21. Kortex ecosystem write-ups (SEARCH-SNIPPET) — https://www.kortex-notebooklm.com/blog/gemini-notebook-api · /blog/notebooklm-mcp · /blog/gemini-notebook-usage-limits 22. fast.io limits guide (SEARCH-SNIPPET) — https://fast.io/resources/notebooklm-limits 23. Reddit r/notebooklm threads (SEARCH-SNIPPET) — https://www.reddit.com/r/notebooklm/comments/1os69gj/what_happened_to_the_api_access · /comments/1scada8/... 24. Wikipedia Gemini Notebook (SEARCH-SNIPPET) — https://en.wikipedia.org/wiki/Gemini_Notebook 25. MCP spec 2025-06-18 — https://modelcontextprotocol.io/specification/2025-06-18/basic/index · schema — https://github.com/modelcontextprotocol/specification/blob/main/schema/2025-06-18/schema.ts
+**Analysis / third-party:**
+18. nlmtools API analysis (Nov 28 2026, very detailed, matched official docs on every cross-checked point) — https://www.nlmtools.com/blog/notebooklm-api
+19. Enterprise v1alpha schema change (Sept 14 2026) — https://google-cloud-radar.com/changes/2026-09-14-discoveryengine
+20. Forum thread re enterprise API & Reports (Dec 2025) — https://discuss.ai.google.dev/t/is-there-notebooklm-api-endpoint-support-for-the-reports-feature/113217
+21. Kortex ecosystem write-ups (SEARCH-SNIPPET) — https://www.kortex-notebooklm.com/blog/gemini-notebook-api · /blog/notebooklm-mcp · /blog/gemini-notebook-usage-limits
+22. fast.io limits guide (SEARCH-SNIPPET) — https://fast.io/resources/notebooklm-limits
+23. Reddit r/notebooklm threads (SEARCH-SNIPPET) — https://www.reddit.com/r/notebooklm/comments/1os69gj/what_happened_to_the_api_access · /comments/1scada8/...
+24. Wikipedia Gemini Notebook (SEARCH-SNIPPET) — https://en.wikipedia.org/wiki/Gemini_Notebook
+25. MCP spec 2025-06-18 — https://modelcontextprotocol.io/specification/2025-06-18/basic/index · schema — https://github.com/modelcontextprotocol/specification/blob/main/schema/2025-06-18/schema.ts
 
 ---
 

@@ -2,7 +2,7 @@
 
 # Archestra: оркестрация агентов, governance, runtime-инфраструктура и возможности интеграции для SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md`
 
@@ -344,5 +344,12 @@ flowchart LR
 `[ФАКТ]` **Исследованный checkout**: github.com/archestra-ai/archestra, HEAD `d3cc4ff` (2026-12-12 08:11 UTC), v1.5.0-rc.51, клон в /home/z/my-project/repo-archestra/archestra; LICENSE.md (AGPL-3.0 + LicenseRef-Archestra-Enterprise, правила резолюции :3-27), LICENSE_AGPL, LICENSE_ENTERPRISE, NOTICE — отсутствует; README.md (позиционирование «Secure AI Platform»); platform/CHANGELOG.md (403 релиза); platform/package.json, backend/frontend package.json (версия 1.5.0-rc.51, стек). **Документация в-repo**: docs/pages/{get-started, mcp/{index.md,servers/{adding.md,self-hosted.md}, gateway.md}, agents/{index, guardrails/index.md, runtime/index.md, skills}, admin/{identity/okta.md, entra-obo.md, scim.md, workload-identity.md, deployment/{secret-storage.md, verify-releases.md}}, insights/{logs.md, usage.md}, chat, knowledge}. **Внешнее**: archestra.ai (сайт/доки/Slack — по README-ссылкам; в этой сессии сайт не открывался, все выводы — из кода и in-repo docs); ghcr.io/archestra-ai/{sandbox-base, agent-*}; agentskills.io/specification (формат SKILL.md); openappa.com (спека guardrail-движка);extensions.agents.x-k8s.io/v1beta1 (Kubernetes Agent Sandbox API); RFC 9728 (protected resource metadata), RFC 8693 (token exchange); @a2a-js/sdk 1.1.0 (A2A-протокол); bitnami/postgresql 18.0.8 (helm). **Конкурентные строки §11** — `[НЕ ВЕРИФ.КОНКУР]` без открытия репозиторьев конкурентов в этой сессии; при необходимости могу верифицировать их код в отдельном прогоне.
 
 **Разграничение честности**: все `файл:строка` — код этой сессии `[ФАКТ]`; ограничения и признания проекта — `[ОГОВОРКА]`; сравнение конкурентов — `[НЕ ВЕРИФ.КОНКУР]`; интеграционные идеи и сценарии — `[ПРЕДЛОЖЕНИЕ]`. Бенчмарков и производственных цифр в отчёте нет — их не существует в источниках, которые я проверял. Ни один байт Archestra, OpenCode или SuperAgents OS не изменён.
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -2,7 +2,7 @@
 
 # 00 — OVERVIEW: Herdr (технологическая карточка-обзор)
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/00_OVERVIEW.md`
 
@@ -66,5 +66,12 @@ Herdr-core — это готовый **внешний runtime для терми�
 документированным, версионируемым API; SuperAgents OS не имеет ни PTY, ни управления внешними
 процессами — интеграция через адаптер (вариант C+D) закрывает реальный пробел.
 Подробнее: `05_INTEGRATION_ANALYSIS.md`, `13_IMPLEMENTATION_HANDOFF.md`.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

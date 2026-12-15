@@ -2,7 +2,7 @@
 
 # MegaMemory — MCP & Agent Interoperability
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, megamemory, memory, knowledge-graph, superagents-os
 
 Источники: `docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md`
 
@@ -77,5 +77,13 @@
 ## 6. Web-эксплорер и телеметрия (кратко)
 
 `web.ts` (791 строка, node:http, без фреймворков): GET `/` (SPA из web/index.html — 2133 строки, d3-force+Canvas), `/api/graph` (узлы+рёбра+статистика), `/api/search?q=` (семантический, тот же brute-force), `/api/stats`, `/api/events` (SSE — live-обновления при изменениях), `/api/timeline/{bounds,ticks}` + `/api/graph/at?ts=` (time-travel: граф на момент времени по timeline-аудиту). Timeline-аудит (v1.3.2) — единственный «телеметрический» слой: локальный, полный, без ротации.
+
+---
+
+## Связанные материалы
+
+- [MegaMemory: серия анализа памяти](./research-hub-megamemory.md)
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -2,7 +2,7 @@
 
 # Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph, developer-tools
 
 Источники: `docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md`
 
@@ -284,5 +284,13 @@ export interface CodeGraphEdge {
 - Альтернативы: `https://github.com/codegraphcontext/codegraphcontext` (CGC), `https://github.com/abhigyanpatwari/GitNexus`, `https://github.com/garrytan/gbrain`, `https://github.com/0xK3vin/MegaMemory` (все склонированы и идентифицированы по README/LICENSE); aider repo-map, Memgraph, GraphRAG/LightRAG — по веб-источникам.
 
 **Разграничение фактов:** всё с `файл:строка` — [ФАКТ] (код прочитан в этой сессии); $0/140K-токены/LOCOMO — [САМООЦЕНКА] из BENCHMARKS.md Graphify; ожидания по снижению токенов — [ТЕОРИЯ]; архитектура §5-7 и роадмап — [ПРЕДЛОЖЕНИЕ]. Источник численных данных о звёздах отсутствует: GitHub API был в rate-limit (HTTP 403), проверка существования — git ls-remote. Исходный код не модифицировался (соблюдено правило ТЗ).
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

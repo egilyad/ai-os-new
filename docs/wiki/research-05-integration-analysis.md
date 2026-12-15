@@ -2,7 +2,7 @@
 
 # 05 — INTEGRATION ANALYSIS: варианты A–E
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/05_INTEGRATION_ANALYSIS.md`
 
@@ -45,5 +45,12 @@ tasks-mcp-server остаётся); Сложность ★★★★; Польз�
 в kernel ai-os; первичный сценарий — терминальная инфраструктура для внешних coding-агентов в
 AGEMS-задачах. B и E отклонены. Отдельно: использовать архитектурные идеи herdr (holder-паттерн
 самовосстановления, OSC-статусы, additive-only API-дисциплина) в собственных сервисах ai-os.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

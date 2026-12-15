@@ -2,7 +2,7 @@
 
 # Second Brain Research Dashboard — глубокий технический анализ и потенциал интеграции с SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, memory, knowledge-graph
 
 Источники: `docs/research/sources/Second_Brain_Research_Dashboard_анализ.md`
 
@@ -561,5 +561,12 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 6. **Linear-issues DYN-184…228**: только IDs в `.linear_project.json`; содержание задач недоступно.
 7. **Лицензионные намерения автора** неизвестны (как и в первом отчёте); перед любым копированием кода — запросить MIT/Apache у автора (Cole Medin активен, отвечает на PR).
 8. **E2e-тесты** не запускались (нет окружения); их содержание прочитано как спецификация поведения.
+
+---
+
+## Связанные материалы
+
+- [Память, second brain и графы знаний](./research-hub-memory-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

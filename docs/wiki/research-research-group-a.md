@@ -2,7 +2,7 @@
 
 # Group A — AutoGen / CAMEL / AgentScope
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/research_group_A.md`
 
@@ -107,5 +107,12 @@ Compared against the SuperAgents OS baseline (local-first TS/React/Dexie, EventB
 3. **AutoGen Magentic-One ledger orchestrator** — `teams/_group_chat/_magentic_one/_magentic_one_orchestrator.py: MagenticOneOrchestrator` with `_facts`/`_plan`/`_n_stalls` and stall-triggered re-planning. **Impact H, Effort M.** A concrete, well-scoped upgrade to the existing supervisor: a structured single-orchestrator keeping an explicit fact + plan ledger, detecting stalls, and re-planning facts and plan mid-run. Mostly prompt engineering + a small FSM in TS layered on the supervisor's command-step trace; high payoff for long, complex consortium tasks.
 
 *Honorable mention (cheap, high value):* AutoGen's composable termination-condition algebra (`conditions/_terminations.py`) — **Impact H, Effort L** — pure-TS combinable predicates (`MaxMessage`/`TokenUsage`/`Timeout`/`Handoff`/`TextMention` with AND/OR) the baseline genuinely lacks; trivial to build, immediately useful. Excluded from the top 3 only because it is incremental rather than architecturally novel.
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -20,16 +20,16 @@
 
 ![Хронология](mermaid_ppx/pp1_timeline.png)
 
-_Рисунок 1: три ступени Perplexity за 6 недель — от persistent-агентов к общей комнате людей и машин._
+*Рисунок 1: три ступени Perplexity за 6 недель — от persistent-агентов к общей комнате людей и машин.*
 
-| Дата          | Событие                                                                                                                                                                                                                  | Уровень подтверждения                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| февраль 2026  | Запуск Perplexity Computer — агентный хост с браузером (предыстория)                                                                                                                                                     | [ДОК]                                                         |
-| 04–06.11.2026 | **Teammates**: persistent-агенты для ongoing work, Max-тариф, web; changelog 6.11 добавляет Brain в Projects, локальный Computer на Mac, Voice mode, уровень effort ultra                                                | [ДОК]                                                         |
-| 13.11.2026    | Teammates в Mac-приложении                                                                                                                                                                                               | [ДОК]                                                         |
-| 17.11.2026    | **Multiagent Effort** в Computer: lead + до 16 агентов, уровень усилий выше Ultra                                                                                                                                        | [ДОК]                                                         |
-| 24.11.2026    | Changelog-сводка: Multiagent на web/iOS/Android/Mac (Max и Enterprise Max), teammates на mobile + voice-звонки, Chrome-расширение Computer, Orchestrator/Context/Monitor API, Agent API connectors, «из чата в teammate» | [ДОК]                                                         |
-| 09.12.2026    | **Multiplayer Teammates**: несколько Teammates + люди в одном Project; «share context, hand off tasks, and review each other»                                                                                            | [ДОК] (X-анонс; help-центр от 03.12 описывает sharing-модель) |
+| Дата | Событие | Уровень подтверждения |
+|---|---|---|
+| февраль 2026 | Запуск Perplexity Computer — агентный хост с браузером (предыстория) | [ДОК] |
+| 04–06.11.2026 | **Teammates**: persistent-агенты для ongoing work, Max-тариф, web; changelog 6.11 добавляет Brain в Projects, локальный Computer на Mac, Voice mode, уровень effort ultra | [ДОК] |
+| 13.11.2026 | Teammates в Mac-приложении | [ДОК] |
+| 17.11.2026 | **Multiagent Effort** в Computer: lead + до 16 агентов, уровень усилий выше Ultra | [ДОК] |
+| 24.11.2026 | Changelog-сводка: Multiagent на web/iOS/Android/Mac (Max и Enterprise Max), teammates на mobile + voice-звонки, Chrome-расширение Computer, Orchestrator/Context/Monitor API, Agent API connectors, «из чата в teammate» | [ДОК] |
+| 09.12.2026 | **Multiplayer Teammates**: несколько Teammates + люди в одном Project; «share context, hand off tasks, and review each other» | [ДОК] (X-анонс; help-центр от 03.12 описывает sharing-модель) |
 
 Тарифы и доступ [ДОК]: Teammates — Max ($200/мес; research preview также на Enterprise Pro/Max); Multiagent — Max и Enterprise Max; Brain в Projects — бесплатно всем. Лимиты на количество teammates не опубликованы [НАБЛ].
 
@@ -37,10 +37,9 @@ _Рисунок 1: три ступени Perplexity за 6 недель — от
 
 ![Teammate vs subagent](mermaid_ppx/pp3_teammate.png)
 
-_Рисунок 2: persistent-команда против обычных subagent'ов — различия, которые делает Perplexity (левый блок) [ДОК/ВЫВОД], и типичный ephemeral-паттерн (правый блок) [ВЫВОД]._
+*Рисунок 2: persistent-команда против обычных subagent'ов — различия, которые делает Perplexity (левый блок) [ДОК/ВЫВОД], и типичный ephemeral-паттерн (правый блок) [ВЫВОД].*
 
 **Что задокументировано о Teammates:**
-
 - Определение [ДОК]: «personal agents that own ongoing work» — агент получает не промпт, а работу; сам планирует, исполняет параллельно, доводит до готовности к ревью.
 - Память [ДОК]: «project goals, task history and shared files persist across runs» — цели проекта, история задач и общие файлы переживают перезапуски; обратная связь (например, срок поставщика) учитывается в будущих задачах.
 - Проактивность [ДОК]: «watches for changes and acts without being asked» — агент сам замечает изменения (клиент перестал покупать → черновик оффера; за 72 часа до дедлайна → follow-up).
@@ -56,10 +55,9 @@ _Рисунок 2: persistent-команда против обычных subagen
 
 ![Архитектура Multiagent](mermaid_ppx/pp2_effort.png)
 
-_Рисунок 3: lead-агент декомпозирует и синтезирует; исполнители обмениваются находками напрямую и проверяют друг друга [ДОК]._
+*Рисунок 3: lead-агент декомпозирует и синтезирует; исполнители обмениваются находками напрямую и проверяют друг друга [ДОК].*
 
 Документированное поведение [ДОК, блог 17.11]:
-
 - **Lead-агент** (Claude Fable 5.2): «decomposes the prompt, selects suitable executors, maintains global context, and aggregates final outputs». Пользователь ведёт один диалог — с lead-агентом.
 - **До 16 исполнителей**: «a single task can now be handled by a team of up to 16 auxiliary AI agents» на разных frontier-моделях; по умолчанию Claude Opus 5.5, GPT-6.1 Sol, Gemini 4 Carbon; опционально Fable 5.2 и GPT-6 Astra [ДОК]. «Up to 16» — не 16 разных LLM: экземпляры могут разделять модели, размер команды масштабируется под задачу [ВЫВОД].
 - **Горизонтальная коммуникация**: агенты «explore problems in parallel, pass intermediate findings directly to one another», «information does not have to route through the coordinator at every step» — пример: агент-контракт передаёт оговорку о выручке напрямую финансовому агенту.
@@ -75,7 +73,7 @@ _Рисунок 3: lead-агент декомпозирует и синтези�
 
 ![Shared Workspace](mermaid_ppx/pp4_workspace.png)
 
-_Рисунок 4: предлагаемая архитектура общего воркспейса [ПРОЕКТ] — люди и агенты пишут в общее состояние через EventBus с версионированием и разрешением конфликтов._
+*Рисунок 4: предлагаемая архитектура общего воркспейса [ПРОЕКТ] — люди и агенты пишут в общее состояние через EventBus с версионированием и разрешением конфликтов.*
 
 **Концепция Perplexity** [ДОК]: Project — скоуп общности: teammates в одном Project «share context, files and instructions»; Brain обновляет память проекта ежедневно из разговоров и файлов; файлы — общие; приглашённые люди читают/комментируют. Управление версиями, владельцы файлов, конкурентное редактирование в документации не раскрыты [НАБЛ] — известны только внешние проявления (co-edit в Multiagent: «agents coordinate edits in shared files»).
 
@@ -94,12 +92,11 @@ _Рисунок 4: предлагаемая архитектура общего 
 
 ![Approval-контур](mermaid_ppx/pp5_approval.png)
 
-_Рисунок 5: approval-контур [ПРОЕКТ] — риск-классификация операций, асинхронные уведомления, одноразовый claim, полный аудит-трейл._
+*Рисунок 5: approval-контур [ПРОЕКТ] — риск-классификация операций, асинхронные уведомления, одноразовый claim, полный аудит-трейл.*
 
 **Что документировано у Perplexity** [ДОК]: владелец проекта сохраняет финальный sign-off; уведомление на телефон «when a teammate needs a decision»; Enterprise-админ выбирает, какие роли получают Multiagent; Take control — человек может перехватить десктоп агента. Аппрув-очереди, TTL, маршрутизация решений — не раскрыты [НАБЛ].
 
 **Дизайн для SuperAgents OS** [ПРОЕКТ], на основе уже существующего `agems-approval-service` (в ОС реализован одноразовый claim аппрува — защита от повторного использования):
-
 - **Decision router**: перед исполнением операция классифицируется по риск-классу (low → авто; medium → batch-подтверждение в конце сессии; high: внешние действия, деньги, удаление, от имени человека → явный approval). Классификация — политиками проекта, не моделью.
 - **Approval request**: `request(kind, payload, risk, requested_by_agent, expires_at)`; TTL обязателен; истёкшее = отклонённое.
 - **Claim-семантика**: approve/decline — одноразовый claim (в ОС уже есть), повторное использование требует нового запроса; агенту запрещено аппрувить собственные заявки (`requested_by != approver`).
@@ -109,17 +106,17 @@ _Рисунок 5: approval-контур [ПРОЕКТ] — риск-класс�
 
 ## 7. Инструменты и интеграции (задание 5)
 
-| Интеграция                            | Статус у Perplexity                                                                                                                                         | Модель разрешения [ДОК/НАБЛ]                                                 |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Slack                                 | подтверждён (запуск 04.11: teammates пишут коллегам; help-центр рекомендует как групповую площадку; managed-коннектор Agent API)                            | teammate добавляется в каналы; консервативная рекомендация — отдельный канал |
-| GitHub                                | подтверждён (выбор конкретных репозиториев **на каждого teammate**)                                                                                         | индивидуальные гранты per-agent                                              |
-| Gmail                                 | подтверждён на запуске (в обзорах; риск prompt injection через письма отмечен самими обозревателями)                                                        | доступ через изолированную сессию; креды скрыты от агента                    |
-| Google Calendar                       | явно не назван в ноябрьских записях; пример «check my email and calendar every morning» [НАБЛ]                                                              | н/д                                                                          |
-| Greenhouse, Salesforce                | в ноябрьских changelog отсутствуют; встречаются в раннем enterprise-маркетинге [НАБЛ, LOW]                                                                  | н/д                                                                          |
-| Google Drive, Notion, Linear, Datadog | managed-коннекторы Agent API (24.11) [ДОК]                                                                                                                  | централизованное хранение кред                                               |
-| Свой remote MCP-сервер                | да [ДОК]                                                                                                                                                    | через Agent API connectors                                                   |
-| Browser / Computer                    | изолированный cloud-десктоп на teammate; Chrome-расширение — задачи в вашем залогиненном браузере; полностью локальный режим на Mac [ДОК]                   | site-разрешения в Settings → Browser use                                     |
-| Skills / Plugins                      | Agent Plugins (пакеты skills+connectors, импорт с GitHub); Brain сам создаёт «self-improving skills» из повторяющихся сценариев и правок пользователя [ДОК] | включены по умолчанию (US Max), редактируются                                |
+| Интеграция | Статус у Perplexity | Модель разрешения [ДОК/НАБЛ] |
+|---|---|---|
+| Slack | подтверждён (запуск 04.11: teammates пишут коллегам; help-центр рекомендует как групповую площадку; managed-коннектор Agent API) | teammate добавляется в каналы; консервативная рекомендация — отдельный канал |
+| GitHub | подтверждён (выбор конкретных репозиториев **на каждого teammate**) | индивидуальные гранты per-agent |
+| Gmail | подтверждён на запуске (в обзорах; риск prompt injection через письма отмечен самими обозревателями) | доступ через изолированную сессию; креды скрыты от агента |
+| Google Calendar | явно не назван в ноябрьских записях; пример «check my email and calendar every morning» [НАБЛ] | н/д |
+| Greenhouse, Salesforce | в ноябрьских changelog отсутствуют; встречаются в раннем enterprise-маркетинге [НАБЛ, LOW] | н/д |
+| Google Drive, Notion, Linear, Datadog | managed-коннекторы Agent API (24.11) [ДОК] | централизованное хранение кред |
+| Свой remote MCP-сервер | да [ДОК] | через Agent API connectors |
+| Browser / Computer | изолированный cloud-десктоп на teammate; Chrome-расширение — задачи в вашем залогиненном браузере; полностью локальный режим на Mac [ДОК] | site-разрешения в Settings → Browser use |
+| Skills / Plugins | Agent Plugins (пакеты skills+connectors, импорт с GitHub); Brain сам создаёт «self-improving skills» из повторяющихся сценариев и правок пользователя [ДОК] | включены по умолчанию (US Max), редактируются |
 
 **Ключевой паттерн разрешений** [ВЫВОД]: инструмент не «включён глобально», а выдан конкретному teammate при его создании (шаг 2 сетапа: «connect tools»), затем уточняется грантами (какие репозитории, какие каналы). Креды centrally stored, шифрованы, агенту не показываются — инструмент исполняется от имени, но без доступа к секрету. Для ОС: `tool_grant(agent_id, tool, scope_json)` + брокер секретов, где инструмент получает маркер с правами, а не пароль.
 
@@ -127,17 +124,17 @@ _Рисунок 5: approval-контур [ПРОЕКТ] — риск-класс�
 
 Верифицировано по живым данным GitHub/PyPI/npm 13.12.2026 (сабагент-исследование; atom-фиды, registry API).
 
-| Фреймворк                           | Версия · дата                         | Лицензия                    | Статус                                                                                                                | Персист. агенты (инструкции/инструменты per-agent) | Параллельность + peer-review/синтез                                                      | Shared workspace                         | Unique-паттерн                                                       |
-| ----------------------------------- | ------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| **Perplexity Teammates/Multiagent** | 04.11–09.12.2026                      | проприетарно                | продукт                                                                                                               | да: роли+инструменты+память+изоляция               | да: до 16, горизонтальные находки, cross-check, синтез lead                              | да: Project (context/files/instructions) | product-grade persistent-команда с людьми в одной комнате            |
-| OpenAI Swarm                        | нет релизов; коммит 15.04.2026        | MIT                         | **архивирован** (→ OpenAI Agents SDK 0.27.0, 09.12.2026)                                                              | да (instructions+tools)                            | нет                                                                                      | частично (context variables)             | handoffs + routines как минимальная педагогика                       |
-| AutoGen                             | python-v0.7.5 (19.08.2025)            | CC-BY-4.0 (репо; PyPI: MIT) | **архивирован** (→ MS Agent Framework)                                                                                | да                                                 | частично (групповые чаты в осн. последовательны)                                         | частично (общий чат)                     | actor-style event-driven core                                        |
-| CrewAI                              | 1.15.52 (11.12.2026)                  | MIT                         | активен                                                                                                               | да (role/goal/backstory + tools)                   | частично (hierarchical manager)                                                          | частично (memory)                        | Crews + Flows, HITL-фидбек                                           |
-| LangGraph                           | 1.3.3 (12.12.2026; GA 1.0 — окт 2025) | MIT                         | активен                                                                                                               | частично (агент = узел графа)                      | да (fan-out/fan-in суперстепы)                                                           | да (state + checkpointing)               | durable execution, time-travel, interrupts                           |
-| CAMEL                               | 0.2.90 stable / 0.2.91a7 alpha        | Apache-2.0                  | активен                                                                                                               | да                                                 | частично (Workforce: coordinator+workers, параллельность)                                | частично (share_memory)                  | role-playing/inception prompting, общества агентов до 1M (симуляция) |
-| AgentScope                          | 2.0.13 (08.12.2026)                   | Apache-2.0                  | активен                                                                                                               | да                                                 | да (TeamPipeline: задачи раунда конкурентны, участник-участник запрещён, синтез лидером) | частично                                 | агент-сервисы с realtime voice, SOP                                  |
-| Microsoft Agent Framework           | agent-framework 1.27.0 (08.12.2026)   | MIT                         | очень активен                                                                                                         | да                                                 | да (concurrent/group workflows + графы)                                                  | да (workflow state)                      | слияние Semantic Kernel + AutoGen; A2A-протокол; checkpointing       |
-| «Neural Swarms»                     | (нет)                                 | (нет)                       | **не LLM-фреймворк**: научные работы по нейроуправлению роями дронов (aerorobotics/neural-swarm, ICRA 2020/T-RO 2021) | нет                                                | нет                                                                                      | нет                                      | в LLM-матрицу не включать                                            |
+| Фреймворк | Версия · дата | Лицензия | Статус | Персист. агенты (инструкции/инструменты per-agent) | Параллельность + peer-review/синтез | Shared workspace | Unique-паттерн |
+|---|---|---|---|---|---|---|---|
+| **Perplexity Teammates/Multiagent** | 04.11–09.12.2026 | проприетарно | продукт | да: роли+инструменты+память+изоляция | да: до 16, горизонтальные находки, cross-check, синтез lead | да: Project (context/files/instructions) | product-grade persistent-команда с людьми в одной комнате |
+| OpenAI Swarm | нет релизов; коммит 15.04.2026 | MIT | **архивирован** (→ OpenAI Agents SDK 0.27.0, 09.12.2026) | да (instructions+tools) | нет | частично (context variables) | handoffs + routines как минимальная педагогика |
+| AutoGen | python-v0.7.5 (19.08.2025) | CC-BY-4.0 (репо; PyPI: MIT) | **архивирован** (→ MS Agent Framework) | да | частично (групповые чаты в осн. последовательны) | частично (общий чат) | actor-style event-driven core |
+| CrewAI | 1.15.52 (11.12.2026) | MIT | активен | да (role/goal/backstory + tools) | частично (hierarchical manager) | частично (memory) | Crews + Flows, HITL-фидбек |
+| LangGraph | 1.3.3 (12.12.2026; GA 1.0 — окт 2025) | MIT | активен | частично (агент = узел графа) | да (fan-out/fan-in суперстепы) | да (state + checkpointing) | durable execution, time-travel, interrupts |
+| CAMEL | 0.2.90 stable / 0.2.91a7 alpha | Apache-2.0 | активен | да | частично (Workforce: coordinator+workers, параллельность) | частично (share_memory) | role-playing/inception prompting, общества агентов до 1M (симуляция) |
+| AgentScope | 2.0.13 (08.12.2026) | Apache-2.0 | активен | да | да (TeamPipeline: задачи раунда конкурентны, участник-участник запрещён, синтез лидером) | частично | агент-сервисы с realtime voice, SOP |
+| Microsoft Agent Framework | agent-framework 1.27.0 (08.12.2026) | MIT | очень активен | да | да (concurrent/group workflows + графы) | да (workflow state) | слияние Semantic Kernel + AutoGen; A2A-протокол; checkpointing |
+| «Neural Swarms» | (нет) | (нет) | **не LLM-фреймворк**: научные работы по нейроуправлению роями дронов (aerorobotics/neural-swarm, ICRA 2020/T-RO 2021) | нет | нет | нет | в LLM-матрицу не включать |
 
 **Главные развилки сравнения.** (1) **Persistent team vs временный swarm**: Perplexity и CrewAI держат персистентность ролей; Swarm/Model Council — чистая эфемерность; Multiagent Effort — гибрид: эфемерная команда внутри persistent-продукта. (2) **Поток коммуникации: иерархия vs горизонталь**: Ultra/AutoGen/CrewAI-иерархия — через менеджера; Multiagent/CAMEL-Workforce — участники обмениваются напрямую; AgentScope TeamPipeline запрещает member-to-member — противоположный выбор. (3) **Workspace как первоклассная сущность**: только Perplexity (Project с людьми/правами) и отчасти LangGraph (state+checkpoints); в фреймворках «общее» — это чат или state, а не редактируемый артефакт с версиями. (4) **Human-in-the-loop**: у фреймворков — interrupt/feedback; у Perplexity — продуктовые права (owner sign-off, admin-роли, Take control). (5) **Мультипликация моделей**: Perplexity систематично использует разнородность frontier-моделей для взаимной проверки; LangGraph/MAF позволяют, но не поощряют; это их редкое «продуктовое» преимущество.
 
@@ -160,7 +157,7 @@ _Рисунок 5: approval-контур [ПРОЕКТ] — риск-класс�
 
 ![Unified architecture](mermaid_ppx/pp6_unified.png)
 
-_Рисунок 6: предлагаемая унифицированная архитектура [ПРОЕКТ]: три нативных слоя SuperAgents OS + оркестрация + знания + человеко-контур; внешние интеграции — по краю._
+*Рисунок 6: предлагаемая унифицированная архитектура [ПРОЕКТ]: три нативных слоя SuperAgents OS + оркестрация + знания + человеко-контур; внешние интеграции — по краю.*
 
 **Нативные сервисы ОС** (внутри ядра, EventBus-связность): Agent Registry + Persistent Identity; Shared Workspace (артефакты/версии/права); Agent Messaging (каналы/handoffs); Memory Orchestrator (Chronicle-модель + интеграция Wiki-Brain/граф знаний); Execution History + Provenance; Approval/Governance (agems); EventBus как единая шина состояний.
 
@@ -174,15 +171,15 @@ _Рисунок 6: предлагаемая унифицированная ар�
 
 ![Roadmap 7 фаз](mermaid_ppx/pp7_roadmap.png)
 
-| Фаза                                        | Модули                                                 | Интерфейсы/структуры                                                           | Зависимости                           | Риски                                                 | Критерии готовности                                                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Фаза 1. Persistent Identity**             | agent-identity, agent-generator, config-revision       | `teammate(id, role, instructions[], tool_grants[])` в Dexie/SQLite             | (нет)                                 | расползание инструкций без версий                     | teammate создаётся/редактируется, версии инструкций прослеживаются, перезапуск ОС сохраняет его                                       |
-| **Фаза 2. Shared Workspace**                | новый workspace-service                                | `artefact`, `artefact_version`, `section_owner`, права                         | Dexie/SQLite, EventBus                | конфликты конкурентных правок                         | два агента правят разные секции без потери; конфликтная правка становится предложением; история версий полна                          |
-| **Фаза 3. Messaging + Handoffs**            | agent-channel, EventBus                                | `message(kind: handoff                                                         | finding                               | review_request, refs)`, события                       | фаза 1                                                                                                                                | потеря сообщений при перезапуске | handoff A→B передаёт задачу и контекст; канал логируется; человек видит переписку |
-| **Фаза 4. Multiagent Execution**            | новый effort-orchestrator, provider-router, llm-client | `effort_run(lead, plan, workers[], budget, parallel_limit)`                    | фазы 1,3; LLMRegistry                 | стоимость 16 параллельных ходов; таймауты провайдеров | задача декомпозируется, исполнители идут параллельно, бюджет исполняется, отмена останавливает всех, панель показывает статус каждого |
-| **Фаза 5. Peer Review + Synthesis**         | debate-runtime, provenance                             | `review(finding, reviewer, verdict, rationale)`, `synthesis`                   | фаза 4                                | формальность ревью (соглашательство)                  | рецензент независимо верифицирует 2+ факта; синтез цитирует источники; провенанс восстановим                                          |
-| **Фаза 6. Approval + Governance**           | agems-approval, agems-task                             | риск-классы, маршрутизация, TTL, claim, audit-log                              | фазы 2,4                              | слишком частые запросы = игнорирование                | high-risk операция без человека не исполняется; claim одноразовый; аудит-трейл полный                                                 |
-| **Фаза 7. Shared Memory + Knowledge Graph** | memory-orchestrator, Wiki-Brain, graph                 | карточки Chronicle (layer2/layer3), superseded_by, ревизии; мост карточка→wiki | фазы 1,2; пред. исследование CrossMem | дубль-накопление карточек                             | карточка переживает сессии, дедуп по material-hash работает, radar инжектит контекст перед ходом, решения видны в Wiki-Brain          |
+| Фаза | Модули | Интерфейсы/структуры | Зависимости | Риски | Критерии готовности |
+|---|---|---|---|---|---|
+| **Фаза 1. Persistent Identity** | agent-identity, agent-generator, config-revision | `teammate(id, role, instructions[], tool_grants[])` в Dexie/SQLite | (нет) | расползание инструкций без версий | teammate создаётся/редактируется, версии инструкций прослеживаются, перезапуск ОС сохраняет его |
+| **Фаза 2. Shared Workspace** | новый workspace-service | `artefact`, `artefact_version`, `section_owner`, права | Dexie/SQLite, EventBus | конфликты конкурентных правок | два агента правят разные секции без потери; конфликтная правка становится предложением; история версий полна |
+| **Фаза 3. Messaging + Handoffs** | agent-channel, EventBus | `message(kind: handoff|finding|review_request, refs)`, события | фаза 1 | потеря сообщений при перезапуске | handoff A→B передаёт задачу и контекст; канал логируется; человек видит переписку |
+| **Фаза 4. Multiagent Execution** | новый effort-orchestrator, provider-router, llm-client | `effort_run(lead, plan, workers[], budget, parallel_limit)` | фазы 1,3; LLMRegistry | стоимость 16 параллельных ходов; таймауты провайдеров | задача декомпозируется, исполнители идут параллельно, бюджет исполняется, отмена останавливает всех, панель показывает статус каждого |
+| **Фаза 5. Peer Review + Synthesis** | debate-runtime, provenance | `review(finding, reviewer, verdict, rationale)`, `synthesis` | фаза 4 | формальность ревью (соглашательство) | рецензент независимо верифицирует 2+ факта; синтез цитирует источники; провенанс восстановим |
+| **Фаза 6. Approval + Governance** | agems-approval, agems-task | риск-классы, маршрутизация, TTL, claim, audit-log | фазы 2,4 | слишком частые запросы = игнорирование | high-risk операция без человека не исполняется; claim одноразовый; аудит-трейл полный |
+| **Фаза 7. Shared Memory + Knowledge Graph** | memory-orchestrator, Wiki-Brain, graph | карточки Chronicle (layer2/layer3), superseded_by, ревизии; мост карточка→wiki | фазы 1,2; пред. исследование CrossMem | дубль-накопление карточек | карточка переживает сессии, дедуп по material-hash работает, radar инжектит контекст перед ходом, решения видны в Wiki-Brain |
 
 **Оценка последовательности**: фазы 1–3 — фундамент (идентичность+пространство+коммуникации) без LLM-нагрузки; фаза 4 — самый дорогой этап (исполнение); фазы 5–7 — надёжность и память. Каждая фаза заканчивается работающей вертикалью (создан teammate → общее пространство → передача задач → параллельный прогон → проверка → аппрув → память), а не изолированной библиотекой.
 
@@ -196,4 +193,4 @@ _Рисунок 6: предлагаемая унифицированная ар�
 6. **Честность оценок**: продукт Perplexity демонстрационно силён, но независимых бенчмарков нет; собственные метрики принимать по фазам roadmap (время до результата, доля handoff'ов без правки человека, доля пойманных peer-review ошибок).
 7. **Неподтверждённое**: форматы сообщений агентов Perplexity, механика model routing, бюджеты 16 агентов, обработка отказов исполнителя, лимиты teammates на Project, Greenhouse/Salesforce-интеграции (в проверенных changelog от 06.11 и 24.11 отсутствуют) — не закладывать в архитектуру ОС как факты.
 
-_Отчёт подготовлен 13.12.2026. Диаграммы (PNG + .mmd) — `download/mermaid_ppx/`. Уровни: [ДОК] — официальные формулировки Perplexity (через поисковые сниппеты и вторичные разборы с цитатами), [НАБЛ] — внешне наблюдаемое, [ВЫВОД] — вывод автора, [ПРОЕКТ] — предлагаемый дизайн. Внутренняя реализация Perplexity не выдумывалась; всё, что не документировано, вынесено в раздел 12.7._
+*Отчёт подготовлен 13.12.2026. Диаграммы (PNG + .mmd) — `download/mermaid_ppx/`. Уровни: [ДОК] — официальные формулировки Perplexity (через поисковые сниппеты и вторичные разборы с цитатами), [НАБЛ] — внешне наблюдаемое, [ВЫВОД] — вывод автора, [ПРОЕКТ] — предлагаемый дизайн. Внутренняя реализация Perplexity не выдумывалась; всё, что не документировано, вынесено в раздел 12.7.*

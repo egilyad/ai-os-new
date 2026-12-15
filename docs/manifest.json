@@ -70,7 +70,7 @@
     {
       "id": "research",
       "title": "Исследования и технологии",
-      "articles": 68
+      "articles": 78
     },
     {
       "id": "research-audits",
@@ -10389,7 +10389,442 @@
       "sources": [
         "docs/research/README.md"
       ],
-      "related": [],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-herdr",
+        "research-hub-kompl",
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-hub-agent-runtimes",
+        "research-hub-cognitive-components",
+        "research-hub-business-systems",
+        "research-hub-project-audits",
+        "research-hub-tools"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-knowledge-map",
+      "type": "article",
+      "slug": "research-knowledge-map",
+      "title": "Research Knowledge Map — тематическая карта исследований",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "knowledge-map",
+        "навигация"
+      ],
+      "sources": [
+        "docs/research/knowledge-map.md",
+        "docs/research/README.md"
+      ],
+      "related": [
+        "research-hub-herdr",
+        "research-hub-kompl",
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-hub-agent-runtimes",
+        "research-hub-cognitive-components",
+        "research-hub-business-systems",
+        "research-hub-project-audits",
+        "research-hub-tools"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-herdr",
+      "type": "article",
+      "slug": "research-hub-herdr",
+      "title": "Herdr: серия интеграции рантайма",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "herdr-integration"
+      ],
+      "sources": [
+        "docs/research/sources/00_OVERVIEW.md",
+        "docs/research/sources/01_SOURCE_AUDIT.md",
+        "docs/research/sources/02_CAPABILITIES.md",
+        "docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md",
+        "docs/research/sources/04_CAPABILITY_MAPPING.md",
+        "docs/research/sources/05_INTEGRATION_ANALYSIS.md",
+        "docs/research/sources/06_TARGET_ARCHITECTURE.md",
+        "docs/research/sources/07_SPEC.md",
+        "docs/research/sources/08_IMPLEMENTATION_ROADMAP.md",
+        "docs/research/sources/09_FILE_CHANGE_PLAN.md",
+        "docs/research/sources/10_TEST_PLAN.md",
+        "docs/research/sources/11_ACCEPTANCE_CRITERIA.md",
+        "docs/research/sources/12_RISKS_AND_LIMITATIONS.md",
+        "docs/research/sources/13_IMPLEMENTATION_HANDOFF.md",
+        "docs/research/sources/ARCHITECTURE.md",
+        "docs/research/sources/EXPERIMENT_LOG.md",
+        "docs/research/sources/TECHNOLOGY_GRAPH_CARD.md",
+        "docs/research/sources/REFERENCES.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-agent-runtimes",
+        "research-00-overview",
+        "research-01-source-audit",
+        "research-02-capabilities",
+        "research-03-superagents-os-audit",
+        "research-04-capability-mapping",
+        "research-05-integration-analysis",
+        "research-06-target-architecture",
+        "research-07-spec",
+        "research-08-implementation-roadmap",
+        "research-09-file-change-plan",
+        "research-10-test-plan",
+        "research-11-acceptance-criteria",
+        "research-12-risks-and-limitations",
+        "research-13-implementation-handoff",
+        "research-architecture",
+        "research-experiment-log",
+        "research-technology-graph-card",
+        "research-references"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-kompl",
+      "type": "article",
+      "slug": "research-hub-kompl",
+      "title": "KOMPL: серия анализа базы знаний",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "kompl"
+      ],
+      "sources": [
+        "docs/research/sources/KOMPL_ARCHITECTURE_ANALYSIS.md",
+        "docs/research/sources/KOMPL_EXECUTIVE_SUMMARY.md",
+        "docs/research/sources/KOMPL_FEATURE_MATRIX.md",
+        "docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md",
+        "docs/research/sources/KOMPL_KNOWLEDGE_GRAPH_ANALYSIS.md",
+        "docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md",
+        "docs/research/sources/KOMPL_TECHNICAL_FACTS.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-memory-systems",
+        "research-kompl-architecture-analysis",
+        "research-kompl-executive-summary",
+        "research-kompl-feature-matrix",
+        "research-kompl-integration-roadmap",
+        "research-kompl-knowledge-graph-analysis",
+        "research-kompl-mcp-agent-analysis",
+        "research-kompl-technical-facts"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-megamemory",
+      "type": "article",
+      "slug": "research-hub-megamemory",
+      "title": "MegaMemory: серия анализа памяти",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "megamemory"
+      ],
+      "sources": [
+        "docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md",
+        "docs/research/sources/MEGAMEMORY_COMPARISON.md",
+        "docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md",
+        "docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md",
+        "docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md",
+        "docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md",
+        "docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md",
+        "docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-memory-systems",
+        "research-megamemory-architecture-analysis",
+        "research-megamemory-comparison",
+        "research-megamemory-executive-summary",
+        "research-megamemory-graph-and-merge",
+        "research-megamemory-integration-roadmap",
+        "research-megamemory-mcp-analysis",
+        "research-megamemory-memory-model",
+        "research-megamemory-technical-facts"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-memory-systems",
+      "type": "article",
+      "slug": "research-hub-memory-systems",
+      "title": "Память, second brain и графы знаний",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "memory"
+      ],
+      "sources": [
+        "docs/research/sources/ai-os-new-information-components.md",
+        "docs/research/sources/BrainOutside_исследование_для_SuperAgents_OS.md",
+        "docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md",
+        "docs/research/sources/cognitive_components_ru (1).md",
+        "docs/research/sources/ecosystem.md",
+        "docs/research/sources/GBrain_Shared_Memory_Infrastructure_Research.md",
+        "docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
+        "docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md",
+        "docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md",
+        "docs/research/sources/MEGAMEMORY_COMPARISON.md",
+        "docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md",
+        "docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md",
+        "docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md",
+        "docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md",
+        "docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md",
+        "docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md",
+        "docs/research/sources/NotebookLM_MCP_SuperAgents_OS_отчёт.md",
+        "docs/research/sources/obsidian-superagents-integration-research.md",
+        "docs/research/sources/OpenNotebook_исследование_для_SuperAgents_OS.md",
+        "docs/research/sources/repo-jacob-bd.md",
+        "docs/research/sources/repo-rafaspaziani.md",
+        "docs/research/sources/repo-toledo.md",
+        "docs/research/sources/Report_CrossMem_Memory_RU.md",
+        "docs/research/sources/Second_Brain_Research_Dashboard_анализ.md",
+        "docs/research/sources/Second_Brain_Starter_анализ.md",
+        "docs/research/sources/TopicGraph_Roadmap.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-kompl",
+        "research-hub-megamemory",
+        "research-ai-os-new-information-components",
+        "research-brainoutside-superagents-os",
+        "research-claudecode-obsidian-telegram-integration-research-1",
+        "research-cognitive-components-ru-1",
+        "research-ecosystem",
+        "research-gbrain-shared-memory-infrastructure-research",
+        "research-graphify-for-superagents-os-and-opencode-research",
+        "research-matt-wolfe-second-brain-superagents-os",
+        "research-megamemory-architecture-analysis",
+        "research-megamemory-comparison",
+        "research-megamemory-executive-summary",
+        "research-megamemory-graph-and-merge",
+        "research-megamemory-integration-roadmap",
+        "research-megamemory-mcp-analysis",
+        "research-megamemory-memory-model",
+        "research-megamemory-technical-facts",
+        "research-notebooklm-mcp-superagents-os",
+        "research-obsidian-superagents-integration-research",
+        "research-opennotebook-superagents-os",
+        "research-repo-jacob-bd",
+        "research-repo-rafaspaziani",
+        "research-repo-toledo",
+        "research-report-crossmem-memory-ru",
+        "research-second-brain-research-dashboard",
+        "research-second-brain-starter",
+        "research-topicgraph-roadmap"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-agent-runtimes",
+      "type": "article",
+      "slug": "research-hub-agent-runtimes",
+      "title": "Агентные рантаймы и координация команд",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "agent-orchestration"
+      ],
+      "sources": [
+        "docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md",
+        "docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md",
+        "docs/research/sources/Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md",
+        "docs/research/sources/Freebuff_Codebuff_Research_SuperAgents_OS.md",
+        "docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md",
+        "docs/research/sources/Report_Perplexity_Teammates_RU.md",
+        "docs/research/sources/Report_Pydantic_AI_2.79_RU.md",
+        "docs/research/sources/research_group_A.md",
+        "docs/research/sources/research_group_B.md",
+        "docs/research/sources/research_group_C.md",
+        "docs/research/sources/research_group_D.md",
+        "docs/research/sources/research_group_E.md",
+        "docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md",
+        "docs/research/sources/Seven_Agentic_Projects_Research_RU.md",
+        "docs/research/sources/Strata_Local_Inference_Research_RU.md",
+        "docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-herdr",
+        "research-agentdesktop-superagents-os",
+        "research-agentteams-collaborative-multiagent-os-research-for-superagents-os",
+        "research-archestra-agent-orchestration-research-for-superagents-os",
+        "research-freebuff-codebuff-research-superagents-os",
+        "research-orca-parallel-agents-worktrees-integration-research",
+        "research-report-perplexity-teammates-ru",
+        "research-report-pydantic-ai-2-79-ru",
+        "research-research-group-a",
+        "research-research-group-b",
+        "research-research-group-c",
+        "research-research-group-d",
+        "research-research-group-e",
+        "research-self-evolving-multi-agent-ecosystems-research",
+        "research-seven-agentic-projects-research-ru",
+        "research-strata-local-inference-research-ru",
+        "research-subq-savant-1-4-superagents-os"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-cognitive-components",
+      "type": "article",
+      "slug": "research-hub-cognitive-components",
+      "title": "Когнитивные компоненты и методы рассуждения",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "cognitive-components"
+      ],
+      "sources": [
+        "docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md",
+        "docs/research/sources/cognitive_components_ru (1).md",
+        "docs/research/sources/d1.md",
+        "docs/research/sources/d2.md",
+        "docs/research/sources/d3.md",
+        "docs/research/sources/d4.md",
+        "docs/research/sources/Report_Pydantic_AI_2.79_RU.md",
+        "docs/research/sources/TOC_Голдратт_для_SuperAgents_OS.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-agent-runtimes",
+        "research-hub-tools",
+        "research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+        "research-cognitive-components-ru-1",
+        "research-d1",
+        "research-d2",
+        "research-d3",
+        "research-d4",
+        "research-report-pydantic-ai-2-79-ru",
+        "research-toc-superagents-os"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-business-systems",
+      "type": "article",
+      "slug": "research-hub-business-systems",
+      "title": "Бизнес-системы и продуктовые исследования",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "business-track"
+      ],
+      "sources": [
+        "docs/research/sources/OPENREACH_AUDIT_RU (1).md",
+        "docs/research/sources/Report_Marketing_OS_RU.md",
+        "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md",
+        "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_RU.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-openreach-audit-ru-1",
+        "research-report-marketing-os-ru",
+        "research-superagents-os-saas-feasibility-report-en",
+        "research-superagents-os-saas-feasibility-report-ru"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-project-audits",
+      "type": "article",
+      "slug": "research-hub-project-audits",
+      "title": "Аудиты SuperAgents OS и состояние проекта",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "project-audit"
+      ],
+      "sources": [
+        "docs/research/sources/01_SOURCE_AUDIT.md",
+        "docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md",
+        "docs/research/sources/ai-os-host-dossier.md",
+        "docs/research/sources/ai-os-new-readiness-report.md",
+        "docs/research/sources/ai-os-new-reaudit-2026-11-24.md",
+        "docs/research/sources/ai-os-new-ux-audit.md",
+        "docs/research/sources/ai-os-new_readiness_report.md",
+        "docs/research/sources/baseline_capabilities.md",
+        "docs/research/sources/gap-analysis_superagents-os.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-herdr",
+        "research-01-source-audit",
+        "research-03-superagents-os-audit",
+        "research-ai-os-host-dossier",
+        "research-ai-os-new-readiness-report",
+        "research-ai-os-new-reaudit-2026-11-24",
+        "research-ai-os-new-ux-audit",
+        "research-ai-os-new-readiness-report-2",
+        "research-baseline-capabilities",
+        "research-gap-analysis-superagents-os"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-hub-tools",
+      "type": "article",
+      "slug": "research-hub-tools",
+      "title": "Навыки, инструменты и интеграционные поверхности",
+      "section": "research",
+      "status": "documented",
+      "tags": [
+        "исследования",
+        "developer-tools"
+      ],
+      "sources": [
+        "docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md",
+        "docs/research/sources/Archify_Architecture_Intelligence_Research.md",
+        "docs/research/sources/Archify_анализ_SuperAgents_OS.md",
+        "docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md",
+        "docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
+        "docs/research/sources/matt-pocock-skills-research.md",
+        "docs/research/sources/Seven_Agentic_Projects_Research_RU.md",
+        "docs/research/sources/Shared_Skill_Libraries_глубокое_исследование.md",
+        "docs/research/sources/Strata_Local_Inference_Research_RU.md",
+        "docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md"
+      ],
+      "related": [
+        "research-knowledge-map",
+        "research-hub-agent-runtimes",
+        "research-hub-cognitive-components",
+        "research-100x-engineer-skill-research-for-opencode-and-superagents-os",
+        "research-archify-architecture-intelligence-research",
+        "research-archify-superagents-os",
+        "research-claudecode-obsidian-telegram-integration-research-1",
+        "research-graphify-for-superagents-os-and-opencode-research",
+        "research-matt-pocock-skills-research",
+        "research-seven-agentic-projects-research-ru",
+        "research-shared-skill-libraries",
+        "research-strata-local-inference-research-ru",
+        "research-subq-savant-1-4-superagents-os"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10402,12 +10837,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/00_OVERVIEW.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10420,12 +10860,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "project-audit"
       ],
       "sources": [
         "docs/research/sources/01_SOURCE_AUDIT.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10438,12 +10885,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/02_CAPABILITIES.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10456,12 +10908,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "project-audit"
       ],
       "sources": [
         "docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10474,12 +10933,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/04_CAPABILITY_MAPPING.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10492,12 +10956,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/05_INTEGRATION_ANALYSIS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10510,12 +10979,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/06_TARGET_ARCHITECTURE.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10528,12 +11002,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/07_SPEC.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10546,12 +11026,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/08_IMPLEMENTATION_ROADMAP.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10564,12 +11050,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/09_FILE_CHANGE_PLAN.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10582,12 +11074,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "cognitive-components",
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-cognitive-components",
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10600,12 +11097,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/10_TEST_PLAN.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10618,12 +11121,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/11_ACCEPTANCE_CRITERIA.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10636,12 +11145,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/12_RISKS_AND_LIMITATIONS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10654,12 +11169,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os",
+        "roadmap"
       ],
       "sources": [
         "docs/research/sources/13_IMPLEMENTATION_HANDOFF.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10672,12 +11193,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10690,12 +11214,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10708,12 +11235,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/ai-os-host-dossier.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10726,12 +11257,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/ai-os-new-information-components.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10744,12 +11279,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/ai-os-new-readiness-report.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10762,12 +11301,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/ai-os-new-reaudit-2026-11-24.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10780,12 +11323,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/ai-os-new-ux-audit.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10798,12 +11345,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/ai-os-new_readiness_report.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10816,12 +11367,14 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10834,12 +11387,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/Archestra_Agent_Orchestration_Research_for_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10852,12 +11408,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/Archify_Architecture_Intelligence_Research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10870,12 +11429,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/Archify_анализ_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10888,12 +11450,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/ARCHITECTURE.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10906,12 +11473,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/baseline_capabilities.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10924,12 +11495,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/BrainOutside_исследование_для_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10942,12 +11517,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph",
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/ClaudeCode_Obsidian_Telegram_Integration_Research (1).md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10960,12 +11541,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph",
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/cognitive_components_ru (1).md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10978,12 +11565,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/d1.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -10996,12 +11586,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/d2.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11014,12 +11607,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/d3.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11032,12 +11628,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/d4.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11050,12 +11649,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/ecosystem.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11068,12 +11671,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/EXPERIMENT_LOG.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11086,12 +11694,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/Freebuff_Codebuff_Research_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11104,12 +11715,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "project-audit",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/gap-analysis_superagents-os.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-project-audits",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11122,12 +11737,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/GBrain_Shared_Memory_Infrastructure_Research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11140,12 +11759,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph",
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11158,12 +11783,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/KOMPL_ARCHITECTURE_ANALYSIS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11176,12 +11806,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/KOMPL_EXECUTIVE_SUMMARY.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11194,12 +11829,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/KOMPL_FEATURE_MATRIX.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11212,12 +11852,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os",
+        "roadmap",
+        "integration"
       ],
       "sources": [
         "docs/research/sources/KOMPL_INTEGRATION_ROADMAP.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11230,12 +11877,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/KOMPL_KNOWLEDGE_GRAPH_ANALYSIS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11248,12 +11900,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/KOMPL_MCP_AGENT_ANALYSIS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11266,12 +11923,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "kompl",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/KOMPL_TECHNICAL_FACTS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-kompl",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11284,12 +11946,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/matt-pocock-skills-research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11302,12 +11967,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11320,12 +11989,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_ARCHITECTURE_ANALYSIS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11338,12 +12014,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_COMPARISON.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11356,12 +12039,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_EXECUTIVE_SUMMARY.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11374,12 +12064,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_GRAPH_AND_MERGE.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11392,12 +12089,21 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os",
+        "roadmap",
+        "integration"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_INTEGRATION_ROADMAP.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11410,12 +12116,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_MCP_ANALYSIS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11428,12 +12141,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_MEMORY_MODEL.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11446,12 +12166,19 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "megamemory",
+        "memory",
+        "knowledge-graph",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/MEGAMEMORY_TECHNICAL_FACTS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-megamemory",
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11464,12 +12191,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/NotebookLM_MCP_SuperAgents_OS_отчёт.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11482,12 +12213,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/obsidian-superagents-integration-research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11500,12 +12235,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/OpenNotebook_исследование_для_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11518,12 +12257,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "business-track"
       ],
       "sources": [
         "docs/research/sources/OPENREACH_AUDIT_RU (1).md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-business-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11536,12 +12278,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/Orca_Parallel_Agents_Worktrees_Integration_Research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11554,12 +12299,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/REFERENCES.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11572,12 +12322,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/repo-jacob-bd.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11590,12 +12344,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/repo-rafaspaziani.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11608,12 +12366,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/repo-toledo.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11626,12 +12388,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/Report_CrossMem_Memory_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11644,12 +12410,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "business-track"
       ],
       "sources": [
         "docs/research/sources/Report_Marketing_OS_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-business-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11662,12 +12431,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/Report_Perplexity_Teammates_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11680,12 +12452,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration",
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/Report_Pydantic_AI_2.79_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11698,12 +12475,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/research_group_A.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11716,12 +12496,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/research_group_B.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11734,12 +12517,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/research_group_C.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11752,12 +12538,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/research_group_D.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11770,12 +12559,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/research_group_E.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11788,12 +12580,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/Second_Brain_Research_Dashboard_анализ.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11806,12 +12602,16 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph"
       ],
       "sources": [
         "docs/research/sources/Second_Brain_Starter_анализ.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11824,12 +12624,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration"
       ],
       "sources": [
         "docs/research/sources/Self_Evolving_Multi_Agent_Ecosystems_Research.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11842,12 +12645,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration",
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/Seven_Agentic_Projects_Research_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11860,12 +12668,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/Shared_Skill_Libraries_глубокое_исследование.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11878,12 +12689,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration",
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/Strata_Local_Inference_Research_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11896,12 +12712,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "agent-orchestration",
+        "developer-tools"
       ],
       "sources": [
         "docs/research/sources/SubQ_Savant_1.4_анализ_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-hub-tools",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11914,12 +12735,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "roadmap",
+        "integration"
       ],
       "sources": [
         "docs/research/sources/SuperAgents_OS_Roadmap.md"
       ],
-      "related": [],
+      "related": [
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11932,12 +12756,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "business-track"
       ],
       "sources": [
         "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_EN.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-business-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11950,12 +12777,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "business-track"
       ],
       "sources": [
         "docs/research/sources/SuperAgents_OS_SaaS_Feasibility_Report_RU.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-business-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11968,12 +12798,17 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "herdr",
+        "integration",
+        "superagents-os"
       ],
       "sources": [
         "docs/research/sources/TECHNOLOGY_GRAPH_CARD.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-herdr",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -11986,12 +12821,15 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "cognitive-components"
       ],
       "sources": [
         "docs/research/sources/TOC_Голдратт_для_SuperAgents_OS.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-cognitive-components",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     },
@@ -12004,12 +12842,18 @@
       "status": "documented",
       "tags": [
         "исследования",
-        "импорт"
+        "memory",
+        "knowledge-graph",
+        "roadmap",
+        "integration"
       ],
       "sources": [
         "docs/research/sources/TopicGraph_Roadmap.md"
       ],
-      "related": [],
+      "related": [
+        "research-hub-memory-systems",
+        "research-knowledge-map"
+      ],
       "reviewed": null,
       "tests": []
     }

@@ -2,7 +2,7 @@
 
 # 100x Engineer Skill: формальная верификация, мультиагентный контроль качества и интеграция с OpenCode и SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, cognitive-components, developer-tools
 
 Источники: `docs/research/sources/100x_Engineer_Skill_Research_for_OpenCode_and_SuperAgents_OS.md`
 
@@ -306,5 +306,13 @@ interface JudgeRecord {               // 100x findings/triage → OS DebateVerdi
 - **OpenCode:** `github.com/sst/opencode` v2.5.1, commit `8847d617` (2026-12-11) — структура скиллов/агентов/сабагентов из предыдущего исследования этой же серии: `packages/core/src/skill/instructions.ts:18-34` (описания → промпт, тела по требованию), `config/plugin/skill-file.ts:11-16`, `tool/plugin/subagent.ts:17`, `schema/src/agent.ts:23-60`, `permission/policy.ts:75-134`, `mcp/client.ts`, `packages/desktop` (Electron, бандлит CLI).
 
 **Разграничение:** все `файл:строка` — [ФАКТ] (код прочитан в этой сессии); понижение собственного бенчмарка 100x, «not a sandbox», «from memory of its docs», отсутствие npm — [ОГОВОРКА] (признания проекта); ожидания бенчмарков §10 — [ТЕОРИЯ]; компоненты A–G §5, схема §8, сценарии §11 — [ПРЕДЛОЖЕНИЕ]. Внешние бенчмарки SWE-bench/Memgraph и пр. — по веб-источникам без верификации кода. Ни одна строка кода 100x, OpenCode или SuperAgents OS не изменена.
+
+---
+
+## Связанные материалы
+
+- [Когнитивные компоненты и методы рассуждения](./research-hub-cognitive-components.md)
+- [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

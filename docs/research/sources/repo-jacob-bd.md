@@ -6,7 +6,6 @@
 **Method:** full source snapshot downloaded from `codeload.github.com` tarball (HTTP 200) — every claim below was verified against actual source code unless explicitly labeled otherwise. GitHub REST API was rate-limited (HTTP 403); repo-page/release/issue metadata was taken from rendered github.com pages via WebFetch.
 
 **Verification labels used throughout:**
-
 - **VERIFIED** — I read the code/raw file myself in the extracted snapshot (`research/repo-snapshot/src/...`, branch `main`, v0.17.0).
 - **README CLAIM** — stated in README/docs, not independently confirmed in code.
 - **UNVERIFIED** — could not confirm.
@@ -15,30 +14,29 @@
 
 ## 1. Overview / Metadata
 
-| Field                    | Value                                                                                                                                                                                 | Source                                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Name / PyPI package      | `notebooklm-mcp-cli` (project renamed "Gemini Notebook" after Google rebrand of NotebookLM)                                                                                           | VERIFIED (pyproject.toml, README)                                                              |
-| Version (source)         | 0.17.0                                                                                                                                                                                | VERIFIED (`pyproject.toml` line 7; `src/notebooklm_tools/__init__.py: __version__ = "0.17.0"`) |
-| Latest GitHub release    | v0.17.0 "Studio comics", released 2026-12-09 (day of investigation)                                                                                                                   | VERIFIED (releases page via WebFetch; CHANGELOG `[0.17.0] - 2026-12-08`)                       |
-| Stars / Forks / Watching | 6.7k / 1.0k / 45                                                                                                                                                                      | UNVERIFIED (rendered repo page via WebFetch; API rate-limited 403)                             |
-| Commits                  | 1,045 on `main`                                                                                                                                                                       | UNVERIFIED (repo page)                                                                         |
-| License                  | MIT                                                                                                                                                                                   | VERIFIED (LICENSE file, pyproject `license = "MIT"`)                                           |
-| Language / runtime       | Python, `requires-python = ">=3.11"` (classifiers list 3.11/3.12/3.13)                                                                                                                | VERIFIED (pyproject.toml)                                                                      |
-| Open issues              | 0 open issues, 5 open PRs (as of 2026-12-09)                                                                                                                                          | UNVERIFIED (issues page via WebFetch)                                                          |
-| Release cadence          | 10+ releases Nov 2 – Dec 9 2026 (v0.15.9 → v0.17.0); releases list spans 18 pages                                                                                                     | VERIFIED (CHANGELOG.md + releases page)                                                        |
-| Author                   | Jacob Ben-David (self-described non-developer building with AI assistants — README "Vibe Coding Alert")                                                                               | VERIFIED (README, pyproject authors)                                                           |
-| Contributors             | 17+ credited contributors (Le Anh Tuan HTTP transport, Tony Hansmann setup/doctor, Fabiana Furtado batch/cross/pipelines PR #90, security hardening by Amy-Ra-lph PRs #205-207, etc.) | VERIFIED (README credits section; CHANGELOG credit entries with issue/PR numbers)              |
-| Repo tree size           | 430 files                                                                                                                                                                             | VERIFIED (tarball listing)                                                                     |
-| Tests                    | 201 test files, 2,428 test functions                                                                                                                                                  | VERIFIED (`find tests -name "*.py"` + grep count)                                              |
-| Description              | "Programmatic access to Gemini Notebook — via command-line interface (CLI), Model Context Protocol (MCP) server" + AI agent skills                                                    | VERIFIED (README + repo About)                                                                 |
-| Buy Me A Coffee          | linked in README (buymeacoffee.com/jacobbd)                                                                                                                                           | VERIFIED (README)                                                                              |
+| Field | Value | Source |
+|---|---|---|
+| Name / PyPI package | `notebooklm-mcp-cli` (project renamed "Gemini Notebook" after Google rebrand of NotebookLM) | VERIFIED (pyproject.toml, README) |
+| Version (source) | 0.17.0 | VERIFIED (`pyproject.toml` line 7; `src/notebooklm_tools/__init__.py: __version__ = "0.17.0"`) |
+| Latest GitHub release | v0.17.0 "Studio comics", released 2026-12-09 (day of investigation) | VERIFIED (releases page via WebFetch; CHANGELOG `[0.17.0] - 2026-12-08`) |
+| Stars / Forks / Watching | 6.7k / 1.0k / 45 | UNVERIFIED (rendered repo page via WebFetch; API rate-limited 403) |
+| Commits | 1,045 on `main` | UNVERIFIED (repo page) |
+| License | MIT | VERIFIED (LICENSE file, pyproject `license = "MIT"`) |
+| Language / runtime | Python, `requires-python = ">=3.11"` (classifiers list 3.11/3.12/3.13) | VERIFIED (pyproject.toml) |
+| Open issues | 0 open issues, 5 open PRs (as of 2026-12-09) | UNVERIFIED (issues page via WebFetch) |
+| Release cadence | 10+ releases Nov 2 – Dec 9 2026 (v0.15.9 → v0.17.0); releases list spans 18 pages | VERIFIED (CHANGELOG.md + releases page) |
+| Author | Jacob Ben-David (self-described non-developer building with AI assistants — README "Vibe Coding Alert") | VERIFIED (README, pyproject authors) |
+| Contributors | 17+ credited contributors (Le Anh Tuan HTTP transport, Tony Hansmann setup/doctor, Fabiana Furtado batch/cross/pipelines PR #90, security hardening by Amy-Ra-lph PRs #205-207, etc.) | VERIFIED (README credits section; CHANGELOG credit entries with issue/PR numbers) |
+| Repo tree size | 430 files | VERIFIED (tarball listing) |
+| Tests | 201 test files, 2,428 test functions | VERIFIED (`find tests -name "*.py"` + grep count) |
+| Description | "Programmatic access to Gemini Notebook — via command-line interface (CLI), Model Context Protocol (MCP) server" + AI agent skills | VERIFIED (README + repo About) |
+| Buy Me A Coffee | linked in README (buymeacoffee.com/jacobbd) | VERIFIED (README) |
 
 **PyPI badges in README** (img.shields.io/pypi/v/notebooklm-mcp-cli etc.): README CLAIM — I did not query PyPI directly.
 
 ### Core positioning statement (verbatim, README lines 167-175)
 
 > This MCP and CLI use **internal APIs** that:
->
 > - Are undocumented and may change without notice
 > - Require cookie extraction from your browser (I have a tool for that!)
 > - May not be aligned with Google's Terms of Service
@@ -121,63 +119,63 @@ Schemas are generated from Python type hints on the decorated functions (FastMCP
 
 ### 3.3 Full tool list — 55 tools (VERIFIED by extracting every `@logged_tool()`/`@unlogged_tool()` function across `mcp/tools/*.py`; count matches README's "55 tools")
 
-| #   | Tool                     | Module                  | Key inputs (abridged)                                                                                                                                                     | Verified |
-| --- | ------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 1   | `notebook_list`          | notebooks.py            | max_results=100                                                                                                                                                           | VERIFIED |
-| 2   | `notebook_get`           | notebooks.py            | notebook_id                                                                                                                                                               | VERIFIED |
-| 3   | `notebook_describe`      | notebooks.py            | notebook_id (AI summary + suggested topics)                                                                                                                               | VERIFIED |
-| 4   | `notebook_create`        | notebooks.py            | title=""                                                                                                                                                                  | VERIFIED |
-| 5   | `notebook_rename`        | notebooks.py            | notebook_id, new_title                                                                                                                                                    | VERIFIED |
-| 6   | `notebook_delete`        | notebooks.py            | notebook_id, confirm=False (irreversible)                                                                                                                                 | VERIFIED |
-| 7   | `source_add`             | sources.py              | notebook_id, source_type=url\|text\|drive\|file, url/urls/text/document_id/file_path, wait…                                                                               | VERIFIED |
-| 8   | `source_list_drive`      | sources.py              | notebook_id, skip_freshness                                                                                                                                               | VERIFIED |
-| 9   | `source_sync_drive`      | sources.py              | source_ids, confirm                                                                                                                                                       | VERIFIED |
-| 10  | `source_rename`          | sources.py              | notebook_id, source_id, new_title                                                                                                                                         | VERIFIED |
-| 11  | `source_delete`          | sources.py              | source_id(s), confirm                                                                                                                                                     | VERIFIED |
-| 12  | `source_describe`        | sources.py              | source_id (AI guide: summary + keywords)                                                                                                                                  | VERIFIED |
-| 13  | `source_get_content`     | sources.py              | source_id, wait (raw source fulltext)                                                                                                                                     | VERIFIED |
-| 14  | `source_search`          | native_source_search.py | notebook_id, query, source_ids, max_results=8, snippet_chars=900 — **unlogged (privacy)**, experimental `ASU5Oe`                                                          | VERIFIED |
-| 15  | `notebook_query`         | chat.py                 | notebook_id, query, source_ids, conversation_id, new_conversation, timeout                                                                                                | VERIFIED |
-| 16  | `chat_configure`         | chat.py                 | goal=default\|custom\|learning_guide, custom_prompt, response_length                                                                                                      | VERIFIED |
-| 17  | `notebook_query_start`   | chat.py                 | async query start → query_id                                                                                                                                              | VERIFIED |
-| 18  | `notebook_query_status`  | chat.py                 | query_id                                                                                                                                                                  | VERIFIED |
-| 19  | `chat_list`              | chats.py                | notebook_id, limit=20                                                                                                                                                     | VERIFIED |
-| 20  | `chat_get`               | chats.py                | notebook_id, conversation_id                                                                                                                                              | VERIFIED |
-| 21  | `chat_export`            | chats.py                | notebook_id, conversation_id, format=md                                                                                                                                   | VERIFIED |
-| 22  | `chat_save_to_note`      | chats.py                | notebook_id, conversation_id, turn, title                                                                                                                                 | VERIFIED |
-| 23  | `chat_delete`            | chats.py                | notebook_id, confirm                                                                                                                                                      | VERIFIED |
-| 24  | `studio_create`          | studio.py               | notebook_id, artifact_type=audio\|video\|report\|flashcards\|infographic\|slide_deck\|data_table\|data_table_xlsx\|interactive_report\|comic, + per-type options, confirm | VERIFIED |
-| 25  | `studio_status`          | studio.py               | notebook_id, action, artifact_id, include_details, limit, offset, artifact_type filter                                                                                    | VERIFIED |
-| 26  | `studio_revise`          | studio.py               | slide_instructions / comic page add/delete/reorder (creates new artifact)                                                                                                 | VERIFIED |
-| 27  | `studio_delete`          | studio.py               | notebook_id, artifact_id, confirm                                                                                                                                         | VERIFIED |
-| 28  | `report`                 | studio.py               | interactive reports: action=get\|elements\|generate, plan validation, wait_for                                                                                            | VERIFIED |
-| 29  | `download_artifact`      | downloads.py            | notebook_id, artifact_type, output_path, artifact_id, output_format, slide_deck_format, wait                                                                              | VERIFIED |
-| 30  | `download_all_artifacts` | downloads.py            | notebook_id (None = all notebooks), output_dir, artifact_types filter                                                                                                     | VERIFIED |
-| 31  | `export_artifact`        | exports.py              | notebook_id, artifact_id, export_type=docs\|sheets                                                                                                                        | VERIFIED |
-| 32  | `research_start`         | research.py             | query, source=web\|drive, mode=fast\|deep, notebook_id, title                                                                                                             | VERIFIED |
-| 33  | `research_status`        | research.py             | notebook_id, poll_interval=30, max_wait=900, task_id, auto_import                                                                                                         | VERIFIED |
-| 34  | `research_import`        | research.py             | notebook_id, task_id, source_indices, cited_only                                                                                                                          | VERIFIED |
-| 35  | `note`                   | notes.py                | action=create\|list\|update\|delete                                                                                                                                       | VERIFIED |
-| 36  | `label`                  | labels.py               | action=auto\|list\|reorganize\|create\|rename\|set_emoji\|move_source\|delete (server-side source labels)                                                                 | VERIFIED |
-| 37  | `collection_list`        | collections.py          | — (home-page groups)                                                                                                                                                      | VERIFIED |
-| 38  | `collection_create`      | collections.py          | name, notebook_ids                                                                                                                                                        | VERIFIED |
-| 39  | `collection_edit`        | collections.py          | collection_id, name, notebook_ids                                                                                                                                         | VERIFIED |
-| 40  | `collection_set_emoji`   | collections.py          | collection_id, emoji                                                                                                                                                      | VERIFIED |
-| 41  | `collection_delete`      | collections.py          | collection_id, confirm                                                                                                                                                    | VERIFIED |
-| 42  | `notebook_share_status`  | sharing.py              | notebook_id                                                                                                                                                               | VERIFIED |
-| 43  | `notebook_share_public`  | sharing.py              | notebook_id, is_public=True                                                                                                                                               | VERIFIED |
-| 44  | `notebook_share_invite`  | sharing.py              | notebook_id, email, role=viewer\|editor                                                                                                                                   | VERIFIED |
-| 45  | `notebook_share_batch`   | sharing.py              | notebook_id, recipients, confirm                                                                                                                                          | VERIFIED |
-| 46  | `batch`                  | batch.py                | action=query\|add_source\|create\|delete\|studio, notebook_names/tags                                                                                                     | VERIFIED |
-| 47  | `cross_notebook_query`   | cross_notebook.py       | query, notebook_names, tags, all, max_concurrent                                                                                                                          | VERIFIED |
-| 48  | `pipeline`               | pipeline.py             | action=run\|list\|create, pipeline_name, steps, variables                                                                                                                 | VERIFIED |
-| 49  | `tag`                    | smart_select.py         | action=add\|list\|select, tags, query (local tags.json)                                                                                                                   | VERIFIED |
-| 50  | `alias`                  | aliases.py              | action=list\|get\|set\|delete (local short names for notebook IDs)                                                                                                        | VERIFIED |
-| 51  | `refresh_auth`           | auth.py                 | profile=None                                                                                                                                                              | VERIFIED |
-| 52  | `save_auth_tokens`       | auth.py                 | cookies, csrf_token, session_id, request_body/url (manual fallback)                                                                                                       | VERIFIED |
-| 53  | `profile`                | profiles.py             | action=list\|status\|switch, make_default (multi-account)                                                                                                                 | VERIFIED |
-| 54  | `usage_get`              | usage.py                | profile — remaining compute allowance                                                                                                                                     | VERIFIED |
-| 55  | `server_info`            | server.py               | — (version, active profile, storage modes)                                                                                                                                | VERIFIED |
+| # | Tool | Module | Key inputs (abridged) | Verified |
+|---|---|---|---|---|
+| 1 | `notebook_list` | notebooks.py | max_results=100 | VERIFIED |
+| 2 | `notebook_get` | notebooks.py | notebook_id | VERIFIED |
+| 3 | `notebook_describe` | notebooks.py | notebook_id (AI summary + suggested topics) | VERIFIED |
+| 4 | `notebook_create` | notebooks.py | title="" | VERIFIED |
+| 5 | `notebook_rename` | notebooks.py | notebook_id, new_title | VERIFIED |
+| 6 | `notebook_delete` | notebooks.py | notebook_id, confirm=False (irreversible) | VERIFIED |
+| 7 | `source_add` | sources.py | notebook_id, source_type=url\|text\|drive\|file, url/urls/text/document_id/file_path, wait… | VERIFIED |
+| 8 | `source_list_drive` | sources.py | notebook_id, skip_freshness | VERIFIED |
+| 9 | `source_sync_drive` | sources.py | source_ids, confirm | VERIFIED |
+| 10 | `source_rename` | sources.py | notebook_id, source_id, new_title | VERIFIED |
+| 11 | `source_delete` | sources.py | source_id(s), confirm | VERIFIED |
+| 12 | `source_describe` | sources.py | source_id (AI guide: summary + keywords) | VERIFIED |
+| 13 | `source_get_content` | sources.py | source_id, wait (raw source fulltext) | VERIFIED |
+| 14 | `source_search` | native_source_search.py | notebook_id, query, source_ids, max_results=8, snippet_chars=900 — **unlogged (privacy)**, experimental `ASU5Oe` | VERIFIED |
+| 15 | `notebook_query` | chat.py | notebook_id, query, source_ids, conversation_id, new_conversation, timeout | VERIFIED |
+| 16 | `chat_configure` | chat.py | goal=default\|custom\|learning_guide, custom_prompt, response_length | VERIFIED |
+| 17 | `notebook_query_start` | chat.py | async query start → query_id | VERIFIED |
+| 18 | `notebook_query_status` | chat.py | query_id | VERIFIED |
+| 19 | `chat_list` | chats.py | notebook_id, limit=20 | VERIFIED |
+| 20 | `chat_get` | chats.py | notebook_id, conversation_id | VERIFIED |
+| 21 | `chat_export` | chats.py | notebook_id, conversation_id, format=md | VERIFIED |
+| 22 | `chat_save_to_note` | chats.py | notebook_id, conversation_id, turn, title | VERIFIED |
+| 23 | `chat_delete` | chats.py | notebook_id, confirm | VERIFIED |
+| 24 | `studio_create` | studio.py | notebook_id, artifact_type=audio\|video\|report\|flashcards\|infographic\|slide_deck\|data_table\|data_table_xlsx\|interactive_report\|comic, + per-type options, confirm | VERIFIED |
+| 25 | `studio_status` | studio.py | notebook_id, action, artifact_id, include_details, limit, offset, artifact_type filter | VERIFIED |
+| 26 | `studio_revise` | studio.py | slide_instructions / comic page add/delete/reorder (creates new artifact) | VERIFIED |
+| 27 | `studio_delete` | studio.py | notebook_id, artifact_id, confirm | VERIFIED |
+| 28 | `report` | studio.py | interactive reports: action=get\|elements\|generate, plan validation, wait_for | VERIFIED |
+| 29 | `download_artifact` | downloads.py | notebook_id, artifact_type, output_path, artifact_id, output_format, slide_deck_format, wait | VERIFIED |
+| 30 | `download_all_artifacts` | downloads.py | notebook_id (None = all notebooks), output_dir, artifact_types filter | VERIFIED |
+| 31 | `export_artifact` | exports.py | notebook_id, artifact_id, export_type=docs\|sheets | VERIFIED |
+| 32 | `research_start` | research.py | query, source=web\|drive, mode=fast\|deep, notebook_id, title | VERIFIED |
+| 33 | `research_status` | research.py | notebook_id, poll_interval=30, max_wait=900, task_id, auto_import | VERIFIED |
+| 34 | `research_import` | research.py | notebook_id, task_id, source_indices, cited_only | VERIFIED |
+| 35 | `note` | notes.py | action=create\|list\|update\|delete | VERIFIED |
+| 36 | `label` | labels.py | action=auto\|list\|reorganize\|create\|rename\|set_emoji\|move_source\|delete (server-side source labels) | VERIFIED |
+| 37 | `collection_list` | collections.py | — (home-page groups) | VERIFIED |
+| 38 | `collection_create` | collections.py | name, notebook_ids | VERIFIED |
+| 39 | `collection_edit` | collections.py | collection_id, name, notebook_ids | VERIFIED |
+| 40 | `collection_set_emoji` | collections.py | collection_id, emoji | VERIFIED |
+| 41 | `collection_delete` | collections.py | collection_id, confirm | VERIFIED |
+| 42 | `notebook_share_status` | sharing.py | notebook_id | VERIFIED |
+| 43 | `notebook_share_public` | sharing.py | notebook_id, is_public=True | VERIFIED |
+| 44 | `notebook_share_invite` | sharing.py | notebook_id, email, role=viewer\|editor | VERIFIED |
+| 45 | `notebook_share_batch` | sharing.py | notebook_id, recipients, confirm | VERIFIED |
+| 46 | `batch` | batch.py | action=query\|add_source\|create\|delete\|studio, notebook_names/tags | VERIFIED |
+| 47 | `cross_notebook_query` | cross_notebook.py | query, notebook_names, tags, all, max_concurrent | VERIFIED |
+| 48 | `pipeline` | pipeline.py | action=run\|list\|create, pipeline_name, steps, variables | VERIFIED |
+| 49 | `tag` | smart_select.py | action=add\|list\|select, tags, query (local tags.json) | VERIFIED |
+| 50 | `alias` | aliases.py | action=list\|get\|set\|delete (local short names for notebook IDs) | VERIFIED |
+| 51 | `refresh_auth` | auth.py | profile=None | VERIFIED |
+| 52 | `save_auth_tokens` | auth.py | cookies, csrf_token, session_id, request_body/url (manual fallback) | VERIFIED |
+| 53 | `profile` | profiles.py | action=list\|status\|switch, make_default (multi-account) | VERIFIED |
+| 54 | `usage_get` | usage.py | profile — remaining compute allowance | VERIFIED |
+| 55 | `server_info` | server.py | — (version, active profile, storage modes) | VERIFIED |
 
 ### 3.4 Selective tool exposure (VERIFIED, `mcp/tool_groups.py`)
 
@@ -352,44 +350,44 @@ Three steps: (1) register intent via RPC `o4cbdc` with params `[[[filename]], no
 
 ## 6. Capabilities Matrix
 
-| Capability                                                      | Supported?              | Mechanism (all VERIFIED unless noted)                                                                                                                                                                                                              |
-| --------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| List/get/create/rename/delete notebooks                         | Yes                     | RPCs `wXbhsf`/`rLM1Ne`/`CCqFvf`/`s0tc2d`/`WWINqb`; describe via `VfAZjd` AI summary                                                                                                                                                                |
-| Add URL source                                                  | Yes                     | `izAoDd` (v1) with `ozz5Z` v2 fallback (issue #121 rollout); YouTube handled as URL source                                                                                                                                                         |
-| Add text source                                                 | Yes                     | `izAoDd` pasted-text params                                                                                                                                                                                                                        |
-| Add Google Drive source                                         | Yes                     | `izAoDd` with Drive document_id; freshness check `yR9Yof`, sync `FLmJqe`                                                                                                                                                                           |
-| Add local file (PDF/DOCX/EPUB/audio/video/image, 43 extensions) | Yes                     | 3-step resumable upload (§5.4); `SUPPORTED_FILE_EXTENSIONS` frozenset in `core/constants.py:154-232` enforces the 43-entry "official admission contract"                                                                                           |
-| Delete/rename sources (bulk too)                                | Yes                     | `tGMBJ` (single + batched list), `b7Wfje`                                                                                                                                                                                                          |
-| Raw source fulltext                                             | Yes                     | `source_get_content` (contributed by @davidszp per README)                                                                                                                                                                                         |
-| Native passage search                                           | Yes (experimental)      | `source_search` via RPC `ASU5Oe`; marked experimental in docs/native-source-search-experimental.md; unlogged tool                                                                                                                                  |
-| Query/chat with citations                                       | Yes                     | `GenerateFreeFormStreamed` streaming; conversation persists to web UI; configurable chat persona/length (`chat_configure`)                                                                                                                         |
-| Async query                                                     | Yes                     | `notebook_query_start`/`notebook_query_status` with query_id                                                                                                                                                                                       |
-| Chat session management                                         | Yes                     | `hPTbtc` list, `khqZz` turns (continuation tokens, v0.17.0), `J7Gthc` delete; export to md/json; save chat/turn as note                                                                                                                            |
-| Audio Overviews                                                 | Yes                     | `R7cb6c` with type 1; formats deep_dive/brief/critique/debate; lengths short/default/long; download WAV/MP3 formats (extended formats PR #82)                                                                                                      |
-| Video Overviews                                                 | Yes                     | type 3; formats explainer/brief/cinematic/short; styles classic/whiteboard/kawaii/anime/watercolor/retro_print/heritage/paper_craft/auto                                                                                                           |
-| Reports (briefing doc, study guide, blog, custom)               | Yes                     | type 2                                                                                                                                                                                                                                             |
-| Flashcards / Quizzes                                            | Yes                     | type 4; difficulties easy/medium/hard; HTML fetched via `v9rmvd`; JSON/MD export                                                                                                                                                                   |
-| Infographics                                                    | Yes                     | type 7; 3 orientations, 3 detail levels, 11 styles (README demo: "all 10 infographic styles")                                                                                                                                                      |
-| Slide decks                                                     | Yes                     | type 8; detailed_deck/presenter_slides; revise per-slide via `KmcKPe`                                                                                                                                                                              |
-| Data tables (+ XLSX)                                            | Yes                     | types 9/10; chat fallback when Studio rejects (v0.16.10 fix)                                                                                                                                                                                       |
-| Interactive reports                                             | Yes                     | type 11 — embeds mind maps/quizzes/flashcards/slides/infographics; `report` tool reads & generates elements with plan validation; options block at index 34 instead of 7 (`constants.py:526-529`)                                                  |
-| Comics (PDF)                                                    | Yes — NEW v0.17.0       | type 12; styles default/watercolor/kawaii/fantasy; one_page/medium/long; portrait/landscape; page-level revise; generation 2-15 min; "rolled out per Google account" (README CLAIM for rollout)                                                    |
-| Mind maps                                                       | Yes                     | `yyryJe` generate, `CYK0Xb` save, `cFji9` list, `AH0mwd` delete                                                                                                                                                                                    |
-| Notes                                                           | Yes                     | create/list/update/delete; share RPC IDs with mind maps                                                                                                                                                                                            |
-| Labels (source organization)                                    | Yes                     | `agX4Bc`/`le8sX`/`GyzE7e`; auto-labeling + reorganize                                                                                                                                                                                              |
-| Collections (home-page groups)                                  | Yes                     | `core/collections.py` (5 tools, incl. emoji)                                                                                                                                                                                                       |
-| Research (web/Drive discovery)                                  | Yes                     | fast `Ljjv0c` / deep `QA9ei`; poll `e3bVqc`; import `LBwxtb`, incl. cited-only import (PR #188)                                                                                                                                                    |
-| Sharing                                                         | Yes                     | public link toggle + invite editor/viewer + batch invite (`QDyure`, `JFMDGd`)                                                                                                                                                                      |
-| Export to Docs/Sheets                                           | Yes                     | `Krh3pd`                                                                                                                                                                                                                                           |
-| Downloads                                                       | Yes                     | audio, video, infographic, slide deck (pdf/pptx), comic, quiz, flashcards (json/md), data table, report, mind map; `download_all_artifacts` across one or all notebooks                                                                            |
-| Batch operations                                                | Yes                     | client-side fan-out (`services/batch.py`): batch_query, batch_add_source, batch_create, batch_delete, batch_studio; ThreadPoolExecutor with max_concurrent; comics refused in batch (v0.17.0)                                                      |
-| Cross-notebook query                                            | Yes — client-side       | `services/cross_notebook.py`: resolves targets by names/tags/all, then runs one `notebook_query` per notebook concurrently and aggregates answers/citations. NOT a single server-side RPC.                                                         |
-| Pipelines                                                       | Yes — local             | `services/pipeline.py`: YAML/JSON step definitions in `~/.notebooklm-mcp-cli/pipelines/`; built-ins `ingest-and-podcast`, `research-and-report`, `multi-format`; variable substitution; path-traversal guarded (`test_pipeline_path_traversal.py`) |
-| Tags / smart select                                             | Yes — local             | `~/.notebooklm-mcp-cli/tags.json` with FileLock (NOT server-side)                                                                                                                                                                                  |
-| Usage metering                                                  | Yes                     | RPC `EylDcb` — compute-based rolling (~5h) window + weekly cap replacing fixed daily quotas since 2026-09-02 (docs/API_REFERENCE.md with captured responses)                                                                                       |
-| Multi-account                                                   | Yes                     | profiles + `profile` MCP tool + isolated browser sessions                                                                                                                                                                                          |
-| Enterprise                                                      | Experimental            | configurable base URL/project/location (README + code paths verified)                                                                                                                                                                              |
-| Remote MCP (web/mobile)                                         | Documented, discouraged | docs/REMOTE_MCP.md: feasibility, security, auth limitations; loopback-bind guard in code                                                                                                                                                           |
+| Capability | Supported? | Mechanism (all VERIFIED unless noted) |
+|---|---|---|
+| List/get/create/rename/delete notebooks | Yes | RPCs `wXbhsf`/`rLM1Ne`/`CCqFvf`/`s0tc2d`/`WWINqb`; describe via `VfAZjd` AI summary |
+| Add URL source | Yes | `izAoDd` (v1) with `ozz5Z` v2 fallback (issue #121 rollout); YouTube handled as URL source |
+| Add text source | Yes | `izAoDd` pasted-text params |
+| Add Google Drive source | Yes | `izAoDd` with Drive document_id; freshness check `yR9Yof`, sync `FLmJqe` |
+| Add local file (PDF/DOCX/EPUB/audio/video/image, 43 extensions) | Yes | 3-step resumable upload (§5.4); `SUPPORTED_FILE_EXTENSIONS` frozenset in `core/constants.py:154-232` enforces the 43-entry "official admission contract" |
+| Delete/rename sources (bulk too) | Yes | `tGMBJ` (single + batched list), `b7Wfje` |
+| Raw source fulltext | Yes | `source_get_content` (contributed by @davidszp per README) |
+| Native passage search | Yes (experimental) | `source_search` via RPC `ASU5Oe`; marked experimental in docs/native-source-search-experimental.md; unlogged tool |
+| Query/chat with citations | Yes | `GenerateFreeFormStreamed` streaming; conversation persists to web UI; configurable chat persona/length (`chat_configure`) |
+| Async query | Yes | `notebook_query_start`/`notebook_query_status` with query_id |
+| Chat session management | Yes | `hPTbtc` list, `khqZz` turns (continuation tokens, v0.17.0), `J7Gthc` delete; export to md/json; save chat/turn as note |
+| Audio Overviews | Yes | `R7cb6c` with type 1; formats deep_dive/brief/critique/debate; lengths short/default/long; download WAV/MP3 formats (extended formats PR #82) |
+| Video Overviews | Yes | type 3; formats explainer/brief/cinematic/short; styles classic/whiteboard/kawaii/anime/watercolor/retro_print/heritage/paper_craft/auto |
+| Reports (briefing doc, study guide, blog, custom) | Yes | type 2 |
+| Flashcards / Quizzes | Yes | type 4; difficulties easy/medium/hard; HTML fetched via `v9rmvd`; JSON/MD export |
+| Infographics | Yes | type 7; 3 orientations, 3 detail levels, 11 styles (README demo: "all 10 infographic styles") |
+| Slide decks | Yes | type 8; detailed_deck/presenter_slides; revise per-slide via `KmcKPe` |
+| Data tables (+ XLSX) | Yes | types 9/10; chat fallback when Studio rejects (v0.16.10 fix) |
+| Interactive reports | Yes | type 11 — embeds mind maps/quizzes/flashcards/slides/infographics; `report` tool reads & generates elements with plan validation; options block at index 34 instead of 7 (`constants.py:526-529`) |
+| Comics (PDF) | Yes — NEW v0.17.0 | type 12; styles default/watercolor/kawaii/fantasy; one_page/medium/long; portrait/landscape; page-level revise; generation 2-15 min; "rolled out per Google account" (README CLAIM for rollout) |
+| Mind maps | Yes | `yyryJe` generate, `CYK0Xb` save, `cFji9` list, `AH0mwd` delete |
+| Notes | Yes | create/list/update/delete; share RPC IDs with mind maps |
+| Labels (source organization) | Yes | `agX4Bc`/`le8sX`/`GyzE7e`; auto-labeling + reorganize |
+| Collections (home-page groups) | Yes | `core/collections.py` (5 tools, incl. emoji) |
+| Research (web/Drive discovery) | Yes | fast `Ljjv0c` / deep `QA9ei`; poll `e3bVqc`; import `LBwxtb`, incl. cited-only import (PR #188) |
+| Sharing | Yes | public link toggle + invite editor/viewer + batch invite (`QDyure`, `JFMDGd`) |
+| Export to Docs/Sheets | Yes | `Krh3pd` |
+| Downloads | Yes | audio, video, infographic, slide deck (pdf/pptx), comic, quiz, flashcards (json/md), data table, report, mind map; `download_all_artifacts` across one or all notebooks |
+| Batch operations | Yes | client-side fan-out (`services/batch.py`): batch_query, batch_add_source, batch_create, batch_delete, batch_studio; ThreadPoolExecutor with max_concurrent; comics refused in batch (v0.17.0) |
+| Cross-notebook query | Yes — client-side | `services/cross_notebook.py`: resolves targets by names/tags/all, then runs one `notebook_query` per notebook concurrently and aggregates answers/citations. NOT a single server-side RPC. |
+| Pipelines | Yes — local | `services/pipeline.py`: YAML/JSON step definitions in `~/.notebooklm-mcp-cli/pipelines/`; built-ins `ingest-and-podcast`, `research-and-report`, `multi-format`; variable substitution; path-traversal guarded (`test_pipeline_path_traversal.py`) |
+| Tags / smart select | Yes — local | `~/.notebooklm-mcp-cli/tags.json` with FileLock (NOT server-side) |
+| Usage metering | Yes | RPC `EylDcb` — compute-based rolling (~5h) window + weekly cap replacing fixed daily quotas since 2026-09-02 (docs/API_REFERENCE.md with captured responses) |
+| Multi-account | Yes | profiles + `profile` MCP tool + isolated browser sessions |
+| Enterprise | Experimental | configurable base URL/project/location (README + code paths verified) |
+| Remote MCP (web/mobile) | Documented, discouraged | docs/REMOTE_MCP.md: feasibility, security, auth limitations; loopback-bind guard in code |
 
 ---
 
@@ -462,32 +460,31 @@ So: **citations do link back to source text**, and the answer's in-text markers 
 
 ### 10.2 Key files (paths relative to repo root)
 
-| File                                                                                                                | Role                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `pyproject.toml`                                                                                                    | deps, entry points, version 0.17.0                                                              |
-| `src/notebooklm_tools/core/base.py`                                                                                 | BaseClient: batchexecute URL, 60+ RPC IDs, request builder, 3-layer auth recovery, retry policy |
-| `src/notebooklm_tools/core/client.py`                                                                               | NotebookLMClient + 12 mixins                                                                    |
-| `src/notebooklm_tools/core/constants.py`                                                                            | every integer enum for studio/audio/video/comic/label/share codes                               |
-| `src/notebooklm_tools/core/conversation.py`                                                                         | streaming query, citation extraction, conversation cache                                        |
-| `src/notebooklm_tools/core/sources.py`                                                                              | URL/text/Drive/file sources, resumable upload                                                   |
-| `src/notebooklm_tools/core/studio.py`                                                                               | all artifact creation/poll/revise/delete                                                        |
-| `src/notebooklm_tools/core/auth.py`                                                                                 | REQUIRED_COOKIES, CSRF/session regexes, profiles, AuthManager                                   |
-| `src/notebooklm_tools/core/credential_store.py`                                                                     | AES-256-GCM + keyring protected storage                                                         |
-| `src/notebooklm_tools/utils/cdp.py`                                                                                 | raw CDP login/headless auth (~2,300 lines)                                                      |
-| `src/notebooklm_tools/utils/firefox.py`                                                                             | cookies.sqlite-based Firefox login                                                              |
-| `src/notebooklm_tools/mcp/server.py`                                                                                | FastMCP server, transports, security guard                                                      |
-| `src/notebooklm_tools/mcp/tools/*.py`                                                                               | 55 tools                                                                                        |
-| `src/notebooklm_tools/mcp/tool_groups.py`                                                                           | env-based tool gating, 14 groups                                                                |
-| `src/notebooklm_tools/services/cross_notebook.py`, `pipeline.py`, `batch.py`, `smart_select.py`, `source_search.py` | fan-out/automation services                                                                     |
-| `desktop-extension/manifest.json`, `run_server.py`                                                                  | Claude Desktop .mcpb                                                                            |
-| `docs/API_REFERENCE.md`                                                                                             | reverse-engineering bible with captured request/response payloads                               |
-| `docs/KNOWN_ISSUES.md`                                                                                              | fragility catalogue                                                                             |
-| `CHANGELOG.md`                                                                                                      | release history                                                                                 |
+| File | Role |
+|---|---|
+| `pyproject.toml` | deps, entry points, version 0.17.0 |
+| `src/notebooklm_tools/core/base.py` | BaseClient: batchexecute URL, 60+ RPC IDs, request builder, 3-layer auth recovery, retry policy |
+| `src/notebooklm_tools/core/client.py` | NotebookLMClient + 12 mixins |
+| `src/notebooklm_tools/core/constants.py` | every integer enum for studio/audio/video/comic/label/share codes |
+| `src/notebooklm_tools/core/conversation.py` | streaming query, citation extraction, conversation cache |
+| `src/notebooklm_tools/core/sources.py` | URL/text/Drive/file sources, resumable upload |
+| `src/notebooklm_tools/core/studio.py` | all artifact creation/poll/revise/delete |
+| `src/notebooklm_tools/core/auth.py` | REQUIRED_COOKIES, CSRF/session regexes, profiles, AuthManager |
+| `src/notebooklm_tools/core/credential_store.py` | AES-256-GCM + keyring protected storage |
+| `src/notebooklm_tools/utils/cdp.py` | raw CDP login/headless auth (~2,300 lines) |
+| `src/notebooklm_tools/utils/firefox.py` | cookies.sqlite-based Firefox login |
+| `src/notebooklm_tools/mcp/server.py` | FastMCP server, transports, security guard |
+| `src/notebooklm_tools/mcp/tools/*.py` | 55 tools |
+| `src/notebooklm_tools/mcp/tool_groups.py` | env-based tool gating, 14 groups |
+| `src/notebooklm_tools/services/cross_notebook.py`, `pipeline.py`, `batch.py`, `smart_select.py`, `source_search.py` | fan-out/automation services |
+| `desktop-extension/manifest.json`, `run_server.py` | Claude Desktop .mcpb |
+| `docs/API_REFERENCE.md` | reverse-engineering bible with captured request/response payloads |
+| `docs/KNOWN_ISSUES.md` | fragility catalogue |
+| `CHANGELOG.md` | release history |
 
 ### 10.3 Short verbatim quotes (each ≤10 lines)
 
 1. **Endpoint** — `core/base.py:233-236`:
-
 ```python
 def _get_batchexecute_url(self) -> str:
     if self._is_enterprise():
@@ -496,19 +493,16 @@ def _get_batchexecute_url(self) -> str:
 ```
 
 2. **Streaming query endpoint** — `core/base.py:444`:
-
 ```python
 QUERY_ENDPOINT = "/_/LabsTailwindUi/data/google.internal.labs.tailwind.orchestration.v1.LabsTailwindOrchestrationService/GenerateFreeFormStreamed"
 ```
 
 3. **Auth requirements** — `core/auth.py:438`:
-
 ```python
 REQUIRED_COOKIES = ["SID", "HSID", "SSID", "APISID", "SAPISID"]
 ```
 
 4. **CSRF scraping** — `core/auth.py:378-386`:
-
 ```python
 def extract_csrf_from_page_source(html: str) -> str | None:
     """Extract CSRF token from page HTML.
@@ -518,7 +512,6 @@ def extract_csrf_from_page_source(html: str) -> str | None:
 ```
 
 5. **RPC IDs sample** — `core/base.py:262-273`:
-
 ```python
 RPC_LIST_NOTEBOOKS = "wXbhsf"
 RPC_CREATE_NOTEBOOK = "CCqFvf"
@@ -529,7 +522,6 @@ RPC_ADD_SOURCE_FILE = "o4cbdc"  # Register file for resumable upload
 ```
 
 6. **Hot-patch for rotated IDs** — `core/base.py:116-120`:
-
 ```python
 def load_rpc_overrides() -> dict[str, str]:
     """Load runtime RPC-ID overrides from NOTEBOOKLM_RPC_OVERRIDES.
@@ -537,7 +529,6 @@ def load_rpc_overrides() -> dict[str, str]:
 ```
 
 7. **MCP transports** — `mcp/server.py:139-141`:
-
 ```python
     Supports multiple transports:
     - stdio (default): For desktop apps like Claude Desktop
@@ -546,7 +537,6 @@ def load_rpc_overrides() -> dict[str, str]:
 ```
 
 8. **MCP server security guard** — `mcp/server.py:274-278`:
-
 ```python
                 print(
                     f"SECURITY ERROR: Refusing to bind to non-loopback address '{args.host}'.\n"
@@ -555,13 +545,11 @@ def load_rpc_overrides() -> dict[str, str]:
 ```
 
 9. **Protected storage** — `core/credential_store.py:3`:
-
 ```python
 Manages OS-backed encryption keys and AES-256-GCM encrypted credential files.
 ```
 
 10. **Browser-backed RPC transport** — `core/cdp_transport.py:1-6`:
-
 ```python
 """Experimental browser-backed RPC transport.
 This module keeps the CDP implementation small and opt-in. It executes the
@@ -571,7 +559,6 @@ current browser-bound cookies."""
 ```
 
 11. **Citation provenance** — `core/conversation.py:1070-1074`:
-
 ```python
         The source passages are at type_info[3] (i.e. first_elem[4][3]).
         Each passage entry: [["passage_id"], [null, null, confidence, ..., text_passages, [[["SOURCE_ID"], ...]], ...]]
@@ -581,7 +568,6 @@ current browser-bound cookies."""
 ```
 
 12. **Resumable upload provenance** — `core/sources.py:15`:
-
 ```python
 HTTP resumable upload implementation adapted from notebooklm-py.
 ```

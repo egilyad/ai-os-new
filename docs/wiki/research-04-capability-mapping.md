@@ -2,7 +2,7 @@
 
 # 04 — CAPABILITY MAPPING: Herdr ↔ SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, herdr, integration, superagents-os
 
 Источники: `docs/research/sources/04_CAPABILITY_MAPPING.md`
 
@@ -46,5 +46,12 @@
 **Итог:** пересечений, где Herdr дублирует SuperAgents OS, нет; ядро ценности — 4 «Ключевых»
 пропуска в области внешних процессов/терминалов/PTY/агентов. LLM-оркестрация у ai-os сильнее
 и остаётся своей; herdr-core не заменяет ни Debates, ни Wiki-Brain, ни LLM-мост.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

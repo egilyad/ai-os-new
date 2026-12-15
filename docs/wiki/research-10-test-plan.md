@@ -2,7 +2,7 @@
 
 # 10 — TEST PLAN
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, roadmap
 
 Источники: `docs/research/sources/10_TEST_PLAN.md`
 
@@ -34,5 +34,12 @@
 ## Не тестируем в CI
 Windows-специфика (ConPTY) — вручную на Windows-машине по чеклисту из experiments; поведение
 удалённых машин (SSH/--via) — вне этапа 1.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

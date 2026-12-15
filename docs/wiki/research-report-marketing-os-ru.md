@@ -2,7 +2,7 @@
 
 # Открытая агентная маркетинговая ОС: глубокое техническое исследование семи GitHub-проектов и архитектура интеграции на SuperAgents OS
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, business-track
 
 Источники: `docs/research/sources/Report_Marketing_OS_RU.md`
 
@@ -273,5 +273,12 @@ SuperAgents OS уже даёт: типизированный EventBus, DI-кон
 **Альтернативы (часть 8, версии на 13.12.2026):** [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI) 1.15.52 · [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) 1.3.3 · [microsoft/agent-framework](https://github.com/microsoft/agent-framework) python-1.27.0 · [agno-agi/agno](https://github.com/agno-agi/agno) 3.3.3 · [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher) v3.8.0 · [bytedance/deer-flow](https://github.com/bytedance/deer-flow) v2.2.0 · [obris-dev/openmagpie](https://github.com/obris-dev/openmagpie) v0.13.0 · [RSS-Bridge/rss-bridge](https://github.com/RSS-Bridge/rss-bridge) · [twentyhq/twenty](https://github.com/twentyhq/twenty) v2.71.2 · [espocrm/espocrm](https://github.com/espocrm/espocrm) 10.1.6 · [formbricks/formbricks](https://github.com/formbricks/formbricks) 6.2.10 · [baptisteArno/typebot.io](https://github.com/baptisteArno/typebot.io) v3.19.1 (FSL) · [umami-software/umami](https://github.com/umami-software/umami) v3.5.1 · [plausible/analytics](https://github.com/plausible/analytics) v3.2.2 · [activepieces/activepieces](https://github.com/activepieces/activepieces) 0.94.0 · [n8n-io/n8n](https://github.com/n8n-io/n8n) 1.123.106 (fair-code) · [knadh/listmonk](https://github.com/knadh/listmonk) v6.2.0 · [mautic/mautic](https://github.com/mautic/mautic) 7.3.0 · [reacherhq/check-if-email-exists](https://github.com/reacherhq/check-if-email-exists) v0.11.11 · [onyx-dot-app/onyx](https://github.com/onyx-dot-app/onyx) v5.2.0 · [mem0ai/mem0](https://github.com/mem0ai/mem0) · [langfuse/langfuse](https://github.com/langfuse/langfuse) v4.98.0 · [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) 0.127.0 · [BerriAI/litellm](https://github.com/BerriAI/litellm) v1.113.4 · [browser-use/browser-use](https://github.com/browser-use/browser-use) 1.0.12 · [microsoft/playwright](https://github.com/microsoft/playwright) v1.66.0.
 
 *Отчёт подготовлен 13 декабря 2026 г. Диаграммы (PNG + исходники .mmd) — в папке mermaid_marketing_os/. Все версии и факты уровня HIGH проверены по исходникам склонированных репозиториев; оценки помечены в тексте.*
+
+---
+
+## Связанные материалы
+
+- [Бизнес-системы и продуктовые исследования](./research-hub-business-systems.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

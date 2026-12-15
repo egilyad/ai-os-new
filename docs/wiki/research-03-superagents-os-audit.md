@@ -2,7 +2,7 @@
 
 # 03 — SUPERAGENTS OS AUDIT (ai-os-new v4.5.0, commit 1e96f3d, 2026-11-25)
 
-> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, project-audit
 
 Источники: `docs/research/sources/03_SUPERAGENTS_OS_AUDIT.md`
 
@@ -69,5 +69,13 @@ docs/arhive-research/новое/New folder/: PREP_00-02, SPEC_01-12; «исле�
 номерной префикс + индекс; language policy из docs/entity-model.json. ВНИМАНИЕ: правило AGENTS.md
 требует перегенерации wiki-артефактов после изменений в docs/ — досье сохранено ОТДЕЛЬНО
 (download/technology-research/herdr/), чтобы не задеть CI целевого репо (мы его не меняем).
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

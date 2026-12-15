@@ -4,7 +4,6 @@
 минимальные точки встраивания (существующие интерфейсы подтверждены аудитом commit 1e96f3d).
 
 ## Новые файлы
-
 ```
 src/kernel/contracts/herdr/           [NEW] типы: HerdrClient, HerdrTerminal, HerdrNotification,
                                                 HerdrMethod union (из OpenRPC v0.1.23)
@@ -19,9 +18,7 @@ src/components/TerminalsPanel/                            [NEW] панель с�
 scripts/vendor-herdr.mjs                                  [NEW] загрузка бинарника hc по SHA-256
 e2e/herdr-session-cycle.spec.ts                           [NEW] e2e по образцу opencode-task-cycle.spec.ts
 ```
-
 ## Изменения существующих (точки встраивания, подтверждённые кодом)
-
 ```
 src/kernel/service-registration/index.ts      — регистрация новой фазы (паттерн phase0…phase111)
 src/kernel/events/event-registry.ts           — реэкспорт группы herdr-событий (паттерн registry-groups/)
@@ -31,9 +28,7 @@ src/routes.tsx / route-registry-*.ts(x)       — маршрут панели Te
 package.json                                   — script "vendor:herdr"; НЕ добавлять зависимости
                                                (node-pty/xterm не нужны — весь PTY в hc)
 ```
-
 ## Что НЕ трогаем
-
 OrchestrationService, SubAgentService, debate-runtime, wiki-brain, memory, mcp-service,
 AGEMS-стейт-машина, sync-server (sidecar остаётся опциональным и выносится в server/ только если
 понадобится attach-стрим на этапе 7).

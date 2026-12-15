@@ -27,15 +27,15 @@
 
 ### 1.1. Идентификация
 
-| Параметр       | Значение                                                                                                             |
-| -------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Репозиторий    | https://github.com/coleam00/second-brain-research-dashboard                                                          |
-| Автор          | Cole Medin (52 из 53 коммитов; 1 — Rasmus Widing, merge)                                                             |
-| Сроки          | 30.01.2026 → 04.02.2026 (6 дней разработки), 53 коммита                                                              |
-| Звёзды / форки | 107 / 32; 1 watcher; описания нет («No description, website, or topics»)                                             |
-| Лицензия       | **Нет файла LICENSE** — все права сохранены                                                                          |
-| Issue-трекинг  | Linear-проект «Dynamous» (`.linear_project.json`: 44 issues DYN-184…DYN-228, все созданы)                            |
-| Тесты          | Python: 621 unit-тест в 5 файлах (~9 600 строк); Frontend: vitest (1 файл, 34 кейса variety) + 5 Playwright e2e-спек |
+| Параметр | Значение |
+|---|---|
+| Репозиторий | https://github.com/coleam00/second-brain-research-dashboard |
+| Автор | Cole Medin (52 из 53 коммитов; 1 — Rasmus Widing, merge) |
+| Сроки | 30.01.2026 → 04.02.2026 (6 дней разработки), 53 коммита |
+| Звёзды / форки | 107 / 32; 1 watcher; описания нет («No description, website, or topics») |
+| Лицензия | **Нет файла LICENSE** — все права сохранены |
+| Issue-трекинг | Linear-проект «Dynamous» (`.linear_project.json`: 44 issues DYN-184…DYN-228, все созданы) |
+| Тесты | Python: 621 unit-тест в 5 файлах (~9 600 строк); Frontend: vitest (1 файл, 34 кейса variety) + 5 Playwright e2e-спек |
 
 ### 1.2. Структура (181 файл)
 
@@ -87,12 +87,10 @@ second-brain-research-dashboard/
 **Общее состояние** (`agent/agent.py:25-54`, `DashboardState(BaseModel)`): `markdown_content`, `document_title`, `document_type`, `content_analysis`, `layout_type`, `components: list[dict]`, `status` (idle/analyzing/generating/complete/error), `progress: 0-100`, `current_step`, `activity_log[]`, `error_message`. Это состояние **синхронизируется с фронтендом** через AG-UI `StateSnapshotEvent`.
 
 **Агент и инструменты**: Pydantic AI `Agent` с system-prompt «workflow: 1) analyze_content() 2) generate_components()». Два инструмента:
-
 - `analyze_content` (agent.py:98) — вызывает `parse_markdown` + `analyze_content_with_llm`, обновляет state (progress 20→40), возвращает `StateSnapshotEvent` для синхронизации;
 - `generate_components` (agent.py:154) — итерирует `orchestrate_dashboard_with_llm()` (async generator!), **добавляет компоненты в state по одному** (progress 50→95 по 3 за компонент), возвращает финальный снапшот.
 
 **Пайплайн генерации** (`llm_orchestrator.py:1133-1183`, `orchestrate_dashboard_with_llm`):
-
 1. `parse_markdown()` — без LLM: заголовки, ссылки (regex `YOUTUBE_LINK_REGEX`, `GITHUB_LINK_REGEX`, `MARKDOWN_LINK_REGEX`), код-блоки, таблицы;
 2. `analyze_content_with_llm()` — 1-й LLM-вызов: классификация (tutorial/research/article/guide/notes/technical_doc/overview) + сущности; при сбое — `_classify_heuristic()`;
 3. `select_layout_with_llm()` — 2-й LLM-вызов: выбор layout из 7 стратегий + confidence + reasoning + alternatives; в `layout_selector.py` продублирована rule-based логика (code>5 → instructional; tables>2 → data; media>3 → media; sections>10 → reference);
@@ -127,17 +125,8 @@ second-brain-research-dashboard/
 ```json
 {
   "components": [
-    {
-      "component_type": "StatCard",
-      "priority": "high",
-      "zone": "metrics",
-      "props": {
-        "title": "AI Market",
-        "value": "$196B",
-        "trend": "up",
-        "trendValue": "+23%"
-      }
-    }
+    {"component_type": "StatCard", "priority": "high", "zone": "metrics",
+     "props": {"title": "AI Market", "value": "$196B", "trend": "up", "trendValue": "+23%"}}
   ]
 }
 ```
@@ -183,16 +172,16 @@ class A2UIComponent(BaseModel):
 
 ### 2.8. Реализованное vs концептуальное
 
-| Механизм                                 | Статус                                                                                            |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| A2UIComponent-модель + каталог + фабрики | ✅ Реализовано (бэк и фронт)                                                                      |
-| Валидатор протокола на фронте            | ✅ Реализовано (a2ui-validator.ts, тестовая страница ?validator-test)                             |
-| Variety-enforcement                      | ✅ Реализовано в двух копиях (Python prompts.py + TS variety-enforcement.ts)                      |
-| Зоны + width-хинты                       | ✅ Реализовано                                                                                    |
-| Вложенные children                       | ⚠️ Модель и рендерер готовы, пайплайн не использует                                               |
-| Обратные действия UI→агент               | ❌ Не реализовано                                                                                 |
-| Персистентность дашбордов                | ❌ Нет (refresh = потеря)                                                                         |
-| A2UI v0.8 как внешний стандарт           | ❝ Собственная спецификация; на внешние стандарты (напр. Vercel AI SDK generative UI) не ссылается |
+| Механизм | Статус |
+|---|---|
+| A2UIComponent-модель + каталог + фабрики | ✅ Реализовано (бэк и фронт) |
+| Валидатор протокола на фронте | ✅ Реализовано (a2ui-validator.ts, тестовая страница ?validator-test) |
+| Variety-enforcement | ✅ Реализовано в двух копиях (Python prompts.py + TS variety-enforcement.ts) |
+| Зоны + width-хинты | ✅ Реализовано |
+| Вложенные children | ⚠️ Модель и рендерер готовы, пайплайн не использует |
+| Обратные действия UI→агент | ❌ Не реализовано |
+| Персистентность дашбордов | ❌ Нет (refresh = потеря) |
+| A2UI v0.8 как внешний стандарт | ❝ Собственная спецификация; на внешние стандарты (напр. Vercel AI SDK generative UI) не ссылается |
 
 ---
 
@@ -201,7 +190,6 @@ class A2UIComponent(BaseModel):
 ### 3.1. Реализация протокола
 
 AG-UI — открытый протокол агент↔фронтенд-событий. Здесь он реализован тремя слоями:
-
 1. **Бэкенд**: Pydantic AI `agent.to_agui(deps=StateDeps(DashboardState()))` — встроенная интегция; `StateDeps` — механизм двунаправленного state-синка (frontend state → deps.state агента; StateSnapshotEvent агента → frontend state);
 2. **Транспорт**: SSE (`text/event-stream`), POST-ответ на запуск; `transform_sse_stream()` перекодирует имена событий в SCREAMING_SNAKE_CASE (совместимость с ожиданиями фронтенда);
 3. **Фронтенд**: `HttpAgent` из `@ag-ui/client` (создан в main.tsx) + `useAgent` из `@copilotkit/react-core/v2` (хук) — CopilotKit v2 выступает Consumer'ом AG-UI-событий и React-сторой состояния.
@@ -251,19 +239,19 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 
 ### 4.1. Каталог: 53 типа (бэкенд) / 54 рендерера (фронтенд) / 50 физических React-компонентов
 
-| Категория             | Компоненты                                                                                        | Файлы                                |
-| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| **News (4)**          | HeadlineCard, TrendIndicator, TimelineEvent, NewsTicker                                           | `frontend/src/components/A2UI/News/` |
-| **Media (4)**         | VideoCard, ImageCard, PlaylistCard, PodcastCard                                                   | `A2UI/Media/`                        |
-| **Data (6)**          | StatCard, MetricRow, ProgressRing, ComparisonBar, DataTable, MiniChart                            | `A2UI/Data/`                         |
-| **Lists (4)**         | RankedItem, ChecklistItem, ProConItem, BulletPoint                                                | `A2UI/Lists/`                        |
-| **Resources (4)**     | LinkCard, ToolCard, BookCard, RepoCard                                                            | `A2UI/Resources/`                    |
-| **People (4)**        | ProfileCard, CompanyCard, QuoteCard, ExpertTip                                                    | `A2UI/People/`                       |
-| **Summary (4)**       | TLDR, KeyTakeaways, ExecutiveSummary, TableOfContents                                             | `A2UI/Summary/`                      |
-| **Comparison (4)**    | ComparisonTable, VsCard, FeatureMatrix, PricingTable                                              | `A2UI/Comparison/`                   |
-| **Instructional (4)** | StepCard, CodeBlock, CalloutCard, CommandCard                                                     | `A2UI/Instructional/`                |
-| **Layout (7)**        | Section, Grid, Columns, Tabs, Accordion, Carousel, Sidebar                                        | `A2UI/Layout/`                       |
-| **Tags (8)**          | TagCloud, CategoryBadge, DifficultyBadge, PriorityBadge, StatusIndicator, Tag, Badge, CategoryTag | `A2UI/Tags/` + инлайн в каталоге     |
+| Категория | Компоненты | Файлы |
+|---|---|---|
+| **News (4)** | HeadlineCard, TrendIndicator, TimelineEvent, NewsTicker | `frontend/src/components/A2UI/News/` |
+| **Media (4)** | VideoCard, ImageCard, PlaylistCard, PodcastCard | `A2UI/Media/` |
+| **Data (6)** | StatCard, MetricRow, ProgressRing, ComparisonBar, DataTable, MiniChart | `A2UI/Data/` |
+| **Lists (4)** | RankedItem, ChecklistItem, ProConItem, BulletPoint | `A2UI/Lists/` |
+| **Resources (4)** | LinkCard, ToolCard, BookCard, RepoCard | `A2UI/Resources/` |
+| **People (4)** | ProfileCard, CompanyCard, QuoteCard, ExpertTip | `A2UI/People/` |
+| **Summary (4)** | TLDR, KeyTakeaways, ExecutiveSummary, TableOfContents | `A2UI/Summary/` |
+| **Comparison (4)** | ComparisonTable, VsCard, FeatureMatrix, PricingTable | `A2UI/Comparison/` |
+| **Instructional (4)** | StepCard, CodeBlock, CalloutCard, CommandCard | `A2UI/Instructional/` |
+| **Layout (7)** | Section, Grid, Columns, Tabs, Accordion, Carousel, Sidebar | `A2UI/Layout/` |
+| **Tags (8)** | TagCloud, CategoryBadge, DifficultyBadge, PriorityBadge, StatusIndicator, Tag, Badge, CategoryTag | `A2UI/Tags/` + инлайн в каталоге |
 
 Плюс fallback-рендереры инлайн: Tag, Badge, CategoryTag, StatusIndicator, PriorityBadge (в `a2ui-catalog.tsx:139-196`).
 
@@ -302,7 +290,6 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 - **Инсайты** → QuoteCard, ExpertTip, CalloutCard, HeadlineCard (sentiment-окраска).
 
 **Применимость к нашим подсистемам:**
-
 - **Project Graph / Topic Graph** — ❌ не поддерживается напрямую (нет рёбер/графа); но карточные компоненты (RepoCard, ProfileCard, LinkCard) переиспользуемы как ноды-визитки. Для графа нужен свой компонент (у них его нет).
 - **WikiBrain** — частично: TLDR/KeyTakeaways/TagCloud хороши для карточек заметок и облака тегов; полноценная навигация по базе — вне скоупа проекта.
 - **Research Cockpit** — ✅ максимальное совпадение: весь паттерн «документ → структурированный интерактивный дашборд» и есть Research Cockpit в миниатюре. TimelineEvent + activity_log + progress — готовая схема «прогресс исследования».
@@ -312,20 +299,20 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 
 ## 6. Сравнение с SuperAgents OS
 
-| Аспект             | SuperAgents OS                                      | Second Brain Research Dashboard                                        | Вывод                                           |
-| ------------------ | --------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------- |
-| Стек               | React 19 + Vite + TS (близок: у них Vite 5, TS 5.9) | React 19 + Vite 5 + TS 5.9                                             | ✅ совместимы                                   |
-| Архитектура        | Kernel → Services → Panels; DI lazy registerFactory | Монолит App.tsx + хук + каталог                                        | Наша сильнее                                    |
-| Состояние          | Zustand (+ Dexie персистентность)                   | CopilotKit-стор агента (RAM, без персистентности)                      | Наша сильнее                                    |
-| События            | EventBus (единственная шина)                        | SSE AG-UI-события (HTTP-транспорт)                                     | Эквивалент по роли; у нас нет сетевой прослойки |
-| Данные             | Dexie/IndexedDB/sql.js                              | Нет персистентного слоя вообще                                         | Наша сильнее                                    |
-| LLM                | LLMRegistry                                         | OpenRouter через httpx; 3 профильных вызова                            | Наша сильнее (registry vs хардкод)              |
-| Поиск              | Orama BM25 + embeddings                             | Нет (вход один документ)                                               | Наша сильнее                                    |
-| Генеративный UI    | **Нет**                                             | ✅ A2UI: каталог 53 типов, 3-стадийный LLM-пайплайн, variety, fallback | **Их уникальная capability**                    |
-| Агентный UI-статус | Частично (AssistantPanel)                           | progress/activity_log/события в реальном времени                       | Дополнение                                      |
-| Markdown → дашборд | **Нет**                                             | ✅ полный конвейер с классификацией и layout-выбором                   | **Их уникальная capability**                    |
-| Мультиагентность   | Дебаты, синтез, workflows                           | Один агент с 2 инструментами                                           | Наша сильнее                                    |
-| Тесты              | (нет данных)                                        | 621 Python + 34 vitest + e2e                                           | Образцовая дисциплина для 6-дневного проекта    |
+| Аспект | SuperAgents OS | Second Brain Research Dashboard | Вывод |
+|---|---|---|---|
+| Стек | React 19 + Vite + TS (близок: у них Vite 5, TS 5.9) | React 19 + Vite 5 + TS 5.9 | ✅ совместимы |
+| Архитектура | Kernel → Services → Panels; DI lazy registerFactory | Монолит App.tsx + хук + каталог | Наша сильнее |
+| Состояние | Zustand (+ Dexie персистентность) | CopilotKit-стор агента (RAM, без персистентности) | Наша сильнее |
+| События | EventBus (единственная шина) | SSE AG-UI-события (HTTP-транспорт) | Эквивалент по роли; у нас нет сетевой прослойки |
+| Данные | Dexie/IndexedDB/sql.js | Нет персистентного слоя вообще | Наша сильнее |
+| LLM | LLMRegistry | OpenRouter через httpx; 3 профильных вызова | Наша сильнее (registry vs хардкод) |
+| Поиск | Orama BM25 + embeddings | Нет (вход один документ) | Наша сильнее |
+| Генеративный UI | **Нет** | ✅ A2UI: каталог 53 типов, 3-стадийный LLM-пайплайн, variety, fallback | **Их уникальная capability** |
+| Агентный UI-статус | Частично (AssistantPanel) | progress/activity_log/события в реальном времени | Дополнение |
+| Markdown → дашборд | **Нет** | ✅ полный конвейер с классификацией и layout-выбором | **Их уникальная capability** |
+| Мультиагентность | Дебаты, синтез, workflows | Один агент с 2 инструментами | Наша сильнее |
+| Тесты | (нет данных) | 621 Python + 34 vitest + e2e | Образцовая дисциплина для 6-дневного проекта |
 
 ### Итоги по шести пунктам
 
@@ -432,17 +419,17 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 
 ## 8. Безопасность и надёжность
 
-| Аспект                    | Реализация в проекте                                                                                                                                                                                                                  | Оценка                 | Что брать нам                                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
-| Валидация агентного UI    | Pydantic-модель + закрытый каталог 53 типов + `validate_component_props` + фронтовый валидатор (11 классов ошибок)                                                                                                                    | ✅ Сильная             | Полный конвейер; у нас добавить JSON-Schema на props per-type (у них только partial)           |
-| Allowlist компонентов     | `VALID_COMPONENT_TYPES` — LLM не может вывести тип вне каталога                                                                                                                                                                       | ✅ Сильная             | Да, как основа                                                                                 |
-| Untrusted data            | `is_valid_external_url()` — отсечение относительных путей/localhost; URL в href только http(s)                                                                                                                                        | ⚠️ Частично            | Санитайзинг URL-пропсов; у нас добавить проверку схемы + rel=noopener                          |
-| XSS                       | **Ни одного `dangerouslySetInnerHTML`** в кодовой базе (проверено grep); всё через React-пропсы; react-markdown для Source-view                                                                                                       | ✅ Сильная             | Подтверждённый паттерн «никогда не рендерить LLM-HTML»                                         |
-| Разрешения / действия     | Интерактивность локальная; внешних действий нет; `abortRun()` — единственный контроль                                                                                                                                                 | ⚠️ Слабо (им не нужно) | Для Д6 — свой контур: allowlist действий + подтверждение опасных                               |
-| Ресурсы                   | Лимит 30k симв. контекста; `max_tokens=16000`; глобальный счётчик ID; **нет лимита количества компонентов/глубины дерева на рантайме** (глубина проверяется валидатором на фронте, но рендер не защищён от аномально больших списков) | ⚠️ Средне              | Хардкапы: maxComponents (у них LLM-правило 15-25 — мягкое), maxDepth, maxProps                 |
-| Отказоустойчивость стрима | Fallback-карточки на Unknown; recovery обрезанного JSON; эвристический контур; **но**: нет retry, нет реконнекта SSE, статус error не проставляется структурно                                                                        | ⚠️ Средне              | Их recovery-парсер + fallback-семантика; добавить retry с экспонентой                          |
-| Приватность               | Ключи только в .env; но весь документ уходит в OpenRouter (внешний API); CORS `*`                                                                                                                                                     | ⚠️                     | У нас LLMRegistry может маршрутизировать на локальные модели — преимущество нашей архитектуры  |
-| Лицензия                  | **Нет LICENSE**                                                                                                                                                                                                                       | ❌                     | Код не копировать; паттерны/алгоритмы/промпты — реализовывать самостоятельно с атрибуцией идеи |
+| Аспект | Реализация в проекте | Оценка | Что брать нам |
+|---|---|---|---|
+| Валидация агентного UI | Pydantic-модель + закрытый каталог 53 типов + `validate_component_props` + фронтовый валидатор (11 классов ошибок) | ✅ Сильная | Полный конвейер; у нас добавить JSON-Schema на props per-type (у них только partial) |
+| Allowlist компонентов | `VALID_COMPONENT_TYPES` — LLM не может вывести тип вне каталога | ✅ Сильная | Да, как основа |
+| Untrusted data | `is_valid_external_url()` — отсечение относительных путей/localhost; URL в href только http(s) | ⚠️ Частично | Санитайзинг URL-пропсов; у нас добавить проверку схемы + rel=noopener |
+| XSS | **Ни одного `dangerouslySetInnerHTML`** в кодовой базе (проверено grep); всё через React-пропсы; react-markdown для Source-view | ✅ Сильная | Подтверждённый паттерн «никогда не рендерить LLM-HTML» |
+| Разрешения / действия | Интерактивность локальная; внешних действий нет; `abortRun()` — единственный контроль | ⚠️ Слабо (им не нужно) | Для Д6 — свой контур: allowlist действий + подтверждение опасных |
+| Ресурсы | Лимит 30k симв. контекста; `max_tokens=16000`; глобальный счётчик ID; **нет лимита количества компонентов/глубины дерева на рантайме** (глубина проверяется валидатором на фронте, но рендер не защищён от аномально больших списков) | ⚠️ Средне | Хардкапы: maxComponents (у них LLM-правило 15-25 — мягкое), maxDepth, maxProps |
+| Отказоустойчивость стрима | Fallback-карточки на Unknown; recovery обрезанного JSON; эвристический контур; **но**: нет retry, нет реконнекта SSE, статус error не проставляется структурно | ⚠️ Средне | Их recovery-парсер + fallback-семантика; добавить retry с экспонентой |
+| Приватность | Ключи только в .env; но весь документ уходит в OpenRouter (внешний API); CORS `*` | ⚠️ | У нас LLMRegistry может маршрутизировать на локальные модели — преимущество нашей архитектуры |
+| Лицензия | **Нет LICENSE** | ❌ | Код не копировать; паттерны/алгоритмы/промпты — реализовывать самостоятельно с атрибуцией идеи |
 
 **Безопасно принимать**: закрытый каталог, конвейер валидации, variety-enforcement, fallback-карточки, recovery-парсер JSON, отсутствие dangerouslySetInnerHTML, URL-санитайзер. **Требует доработки**: лимиты ресурсов, канал UI→агент (Д6), обработка ошибок стрима. **Не принимать**: CORS `*`, отправку сырого контента во внешние API без опции локальной модели.
 
@@ -517,24 +504,23 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 
 ### G. Дорожная карта интеграции
 
-| Приоритет  | Интеграция                                                                               | Сложность       | Зависимости        |
-| ---------- | ---------------------------------------------------------------------------------------- | --------------- | ------------------ |
-| **P0**     | Д1: A2UI-слой (каталог+валидатор+рендерер+15 компонентов)                                | средняя         | —                  |
-| **P0**     | Д2: Пайплайн research→дашборд на LLMRegistry + EventBus-стрим                            | средняя         | Д1                 |
-| **P1**     | Д3: Variety-enforcement (+тесты)                                                         | низкая          | Д1                 |
-| **P1**     | Д4: Агентный статус-стрим (progress/activity)                                            | низкая          | —                  |
-| **P1**     | Д5: Персистентные дашборды в Dexie как панели                                            | средняя         | Д1, Д2             |
-| **P2**     | Д6: Канал действий UI→агент (EventBus-контур)                                            | средняя-высокая | Д1 (+безопасность) |
-| **P2**     | Д7: Эвристический fallback-контур (без LLM)                                              | средняя         | Д1, Д2             |
-| **Reject** | CopilotKit; SSE/AG-UI транспорт; отдельная LLM-стадия layout; зашивка зон; framer-motion | —               | —                  |
+| Приоритет | Интеграция | Сложность | Зависимости |
+|---|---|---|---|
+| **P0** | Д1: A2UI-слой (каталог+валидатор+рендерер+15 компонентов) | средняя | — |
+| **P0** | Д2: Пайплайн research→дашборд на LLMRegistry + EventBus-стрим | средняя | Д1 |
+| **P1** | Д3: Variety-enforcement (+тесты) | низкая | Д1 |
+| **P1** | Д4: Агентный статус-стрим (progress/activity) | низкая | — |
+| **P1** | Д5: Персистентные дашборды в Dexie как панели | средняя | Д1, Д2 |
+| **P2** | Д6: Канал действий UI→агент (EventBus-контур) | средняя-высокая | Д1 (+безопасность) |
+| **P2** | Д7: Эвристический fallback-контур (без LLM) | средняя | Д1, Д2 |
+| **Reject** | CopilotKit; SSE/AG-UI транспорт; отдельная LLM-стадия layout; зашивка зон; framer-motion | — | — |
 
 Рекомендуемый порядок: **Д1 → Д3 (быстрый выигрыш, вместе с тестами) → Д4 → Д2 → Д5 → Д7 → Д6**.
 
 ### H. Спецификация для имплементации в OpenCode Desktop
 
 **Этап 1 — A2UI-ядро (Д1).** Создать `src/a2ui/`:
-
-- `types.ts`: `A2UISpec {id, type: \`a2ui.${string}\`, props: Record<string, unknown>, children?: A2UISpec[], layout?: {width?: 'full'|'half'|'third'|'quarter'}, zone?: string, actions?: {topic: string, payload?: unknown}[]}`— модели по`frontend/docs/A2UI_PROTOCOL.md`и`a2ui-catalog.tsx:32-49`;
+- `types.ts`: `A2UISpec {id, type: \`a2ui.${string}\`, props: Record<string, unknown>, children?: A2UISpec[], layout?: {width?: 'full'|'half'|'third'|'quarter'}, zone?: string, actions?: {topic: string, payload?: unknown}[]}` — модели по `frontend/docs/A2UI_PROTOCOL.md` и `a2ui-catalog.tsx:32-49`;
 - `validator.ts`: порт `frontend/src/utils/a2ui-validator.ts` (функции `validateA2UIComponent`, `validateA2UIComponents`, `formatValidationResult`; 11 типов ошибок из `ValidationErrorType`);
 - `catalog.ts`: `registerA2UIComponent(type, renderer, meta)`; регистрация в DI через `registerFactory('a2ui.catalog')`; `meta` включает обязательные пропсы (расширить их `validate_component_props`, a2ui_generator.py:425) и дефолтные zone/width (по `COMPONENT_DEFAULT_ZONES/WIDTHS`, llm_orchestrator.py:74-184);
 - `A2UIHost.tsx`: рекурсивный рендер по образцу `A2UIRenderer.tsx:43-146` (Unknown-карточка, layout-обёртка,children) + публикация `a2ui:missing-component` в EventBus;
@@ -543,7 +529,6 @@ React-стор (CopilotKit): применяет снапшоты/дельты �
 **Этап 2 — компоненты.** Порядок портирования (по ценности для Research Cockpit): DataTable(sortable), StatCard, KeyTakeaways, CalloutCard, CodeBlock(copyable), TimelineEvent, ComparisonTable, FeatureMatrix, MetricRow, TrendIndicator, TLDR, QuoteCard, LinkCard, RepoCard, TagCloud, StatusIndicator. Каждый — на компонентах SuperAgents OS; пропсы — по их интерфейсам (`A2UI/Data/StatCard.tsx` и т.д., пути в §4.1); толерантность к alias-пропсам (label||title, change/changeType→trend) сохранить.
 
 **Этап 3 — компилятор дашбордов (Д2).** Сервис `DashboardCompilerService` (DI): `compile(source: {markdown | debateLog | researchResult}): AsyncGenerator<A2UISpec>`:
-
 1. `parseMarkdown()` — TS-порт `content_analyzer.py:98-205` (regex-функции; YouTube/GitHub-паттерны взять дословно: строки 67-95);
 2. LLM-анализ — LLMRegistry-профиль `dashboard-analysis`; промпт — адаптация `prompts.py:573` (format_content_analysis_prompt), выход JSON {document_type, entities, confidence};
 3. LLM-компоненты — профиль `dashboard-components`, temperature 0.4, промпт — адаптация `format_component_selection_prompt` (prompts.py:634) + правила из system-prompt `llm_orchestrator.py:419-427` (покрытие всех секций, ≥6 типов, 15-25 компонентов); контекст — до 30k;

@@ -25,15 +25,15 @@
 
 ### 2.1 Точная идентификация
 
-| Атрибут     | Значение                                        | Доказательство                                              |
-| ----------- | ----------------------------------------------- | ----------------------------------------------------------- |
-| Репозиторий | `github.com/stablyai/orca`                      | клон от 2026-12-10                                          |
-| Версия      | 1.4.214                                         | `package.json:2-4` (`"name":"orca"`, `"version":"1.4.214"`) |
-| Слоган      | «Next-gen IDE for parallel agentic development» | `package.json:4` description                                |
-| Лицензия    | MIT                                             | `LICENSE`, badge `README.md:8`                              |
-| Сайт        | orca.dev; docs в repo `docs/site/content/docs/` | поиск 2026-12-10                                            |
-| Бинарники   | `orca`, `orca-dev` → `./out/cli/index.js`       | `package.json:7-10`                                         |
-| Node        | 24 (engine), pnpm 12.18.0                       | `package.json:424-427`                                      |
+| Атрибут | Значение | Доказательство |
+|---|---|---|
+| Репозиторий | `github.com/stablyai/orca` | клон от 2026-12-10 |
+| Версия | 1.4.214 | `package.json:2-4` (`"name":"orca"`, `"version":"1.4.214"`) |
+| Слоган | «Next-gen IDE for parallel agentic development» | `package.json:4` description |
+| Лицензия | MIT | `LICENSE`, badge `README.md:8` |
+| Сайт | orca.dev; docs в repo `docs/site/content/docs/` | поиск 2026-12-10 |
+| Бинарники | `orca`, `orca-dev` → `./out/cli/index.js` | `package.json:7-10` |
+| Node | 24 (engine), pnpm 12.18.0 | `package.json:424-427` |
 
 **Не путать с:** GNOME Orca (скринридер), Orca DEX (Solana), Orca Samba-форк, wakii-dev/wakii (форк с ADE-описанием Orca в README — это переименование того же проекта, не отдельная система).
 
@@ -49,7 +49,6 @@
 ### 2.3 Концепция: Chat-or-Terminal duality
 
 Orca запускает ~44 agent-CLI (`src/shared/agent-launch/catalog/tui-agent.ts:1-48`: claude, claude-agent-teams, codex, **opencode, opencode2**, gemini, grok, droid, kimi, qwen-code, zcode и др.) в трёх режимах:
-
 1. **TUI в PTY** — «как есть», в настоящем терминале; статус читается из потока (OSC 7501 + hooks);
 2. **Structured Chat** — через нативные транспорты: Claude через `claude-agent-sdk` stream-json (`src/main/claude/claude-stream-json-connection.ts:37,107-132`), Codex через `codex app-server` JSON-RPC (`src/main/codex/app-server/codex-app-server-relay.ts:231`), ~20 агентов через **ACP (Agent Client Protocol)** stdio JSON-RPC (`src/main/acp/transport/acp-json-rpc-peer.ts`);
 3. **Managed CLI** — собственные копии агентных CLI для хостов без пользовательских (`MANAGED_AGENT_CLI_IDS` `src/main/managed-agent-cli/managed-agent-cli-registry.ts:29-45`; `OPENCODE_MINIMUM_VERSIONS` в `src/main/acp/launch/acp-minimum-versions.ts`).
@@ -96,7 +95,6 @@ Orca рассматривает OpenCode как **агента первого к
 ### 3.2 Проверенные экспериментом механики (скрипты `scripts/worktree_lab*.sh`)
 
 **[LAB-1] Сценарий A — четыре агента (Wiki-Brain, Graph Engine, AssistantPanel, tests).** Четыре worktree от одного base-коммита, четыре ветки `agent/*`, правки **разных файлов** у трёх агентов и **одного и того же** `src/app.ts` у двух:
-
 - Все 4 `worktree add` прошли мгновенно; параллельные коммиты — без единого конфликта (index изолирован).
 - **Интеграция (E-1):** последовательный merge `agent/wiki-brain` и `agent/graph-engine` в main — clean; но `agent/assistant-panel`, правивший тот же файл, что и wiki-brain (обе правки — append в конец) — **реальный CONFLICT (content) в `src/app.ts`**. Вывод: изоляция работы ≠ изоляция интеграции; конфликт при merge неизбежен, когда две ветки трогают одни и те же строки. Merge-конфликт **останавливает** серию: пока `MERGE_HEAD` не закрыт, следующий `git merge` падает («Merging is not possible because you have unmerged files»).
 - Разрешение: перезапись файла → `git add` → commit «resolve conflict» — обычный путь; после этого история main содержит все изменения («проверка: все 4 изменения вошли в main» — grep подтвердил).
@@ -112,7 +110,6 @@ Orca рассматривает OpenCode как **агента первого к
 ### 3.3 Сценарий «A/B/C/D» из ТЗ: полный жизненный цикл
 
 Постановка: главный план (OrchestratorService в SuperAgents OS уже умеет иерархическое планирование) раскладывает эпик на 4 задачи → `Task Isolation` создаёт пары: `{taskId_A, branch agent/wiki-brain, ../wt-wiki-brain}` и т.д.:
-
 - **D (тесты)** может стартовать от base, если его задача — анализ, а не правки; или зависит (`deps[]`) от A/B/C.
 - Каждый агент коммитится в свою ветку; `Agent Activity Monitor` следит за: жив ли процесс, staleness (`rev-list --count HEAD..main`), числом коммитов, диффом.
 - **Завершение → Integration:** (1) собрать `merge_ready` от всех; (2) прогнать тесты каждой ветки (sidecar); (3) merge в топологическом порядке зависимостей (сначала независимые, потом зависимые с rebase); (4) конфликты — не авто-фикс, а **очередь на ревью**: генерация diff-конфликтов + делегирование агенту-интегратору (или человеку) через существующий механизм approvals SuperAgents OS; (5) защита: `main`/`master` — protected (паттерн `verified-merged-branch-guard.ts:31-44`), force-push/push --force запрещены политикой (уже есть в `opencode.jsonc:21-23`: `git reset --hard*`, `git clean*`, `git push --force*` → deny).
@@ -139,23 +136,23 @@ Orca рассматривает OpenCode как **агента первого к
 
 ### 4.2 Сравнительная таблица
 
-| Функция                           | Orca (доказательство)                                                    | SuperAgents OS (доказательство)                                          | Возможность интеграции                                                    |
-| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Параллельные агенты               | ✅ любое число PTY; Coordinator `MAX_CONCURRENT=4` (`coordinator.ts:37`) | 🟡 LLM-агенты: 3/16; внешние CLI — нет                                   | **[ПРЕДЛОЖЕНИЕ]** сайдкар-менеджер процессов                              |
-| Изолированное workspace на задачу | ✅ worktree per task, двухфазный lock (`worktree-preparation-add.ts:84`) | ❌ общий VFS; FSAA read-only                                             | **[ПРЕДЛОЖЕНИЕ]** WorktreeManager в сайдкаре (Phase 1)                    |
-| Git-операции                      | ✅ add/remove/list/config, `-c checkout.workers=4`, gitlink-recovery     | ❌ git отсутствует полностью                                             | isomorphic-git в браузере невозможен для clone; **simple-git в сайдкаре** |
-| Терминалы                         | ✅ xterm + Rust PTY + daemon-выживание                                   | ❌ нет                                                                   | ❌ в браузере; 🟡 через внешние терминалы (Phase 3, OpenCode CLI)         |
-| Привязка задача→агент→ветка→папка | ✅ dispatch_context + WorktreeMeta.instanceId                            | 🟡 claim/release row-locks, но без веток/папок                           | **[ПРЕДЛОЖЕНИЕ]** расширить AgemsTask + dispatch-контракт                 |
-| Статус/health агентов             | ✅ 4 канала (hooks/OSC/headless/transcripts)                             | 🟡 только внутренние `tool:execution:*`                                  | MVP: exit-code + heartbeat, без PTY-парсинга                              |
-| Оркестрация задач                 | ✅ DAG `deps[]`, gates, escalations, circuit breaker 3                   | ✅ уже сильнее для LLM-задач (topologies, debate); DAG на AGEMS нет → 🟡 | ➕ добавить `dependsOn[]` в AgemsTask (дёшево)                            |
-| Декомпозиция                      | 🟡 не реализована в коде (`coordinator.ts:152` throw)                    | ✅ OrchestratorService (level-by-level планы)                            | наш сильнее; Orca-транспорт не нужен                                      |
-| Merge/конфликты                   | 🟡 merge_ready + human review UI + diffComments; авто-merge нет          | ❌ нет git → нет merge                                                   | Phase 5: integration-manager (sidecar git + approvals)                    |
-| Recovery после крэша              | ✅ daemon + handover + trash + recovery-commit                           | 🟡 sweeper вернёт таск в PENDING; работа VFS-агента теряется             | worktree сохраняет работу [LAB-1 D]                                       |
-| Удаление с защитой                | ✅ trash-rename, 2-слот очередь, proof-of-orphan                         | ❌                                                                       | паттерн в Phase 1                                                         |
-| Защита main                       | ✅ isProtectedDefaultBranch fail-closed                                  | 🟡 policy в opencode.jsonc (для OpenCode)                                | расширить на sidecar-исполнение                                           |
-| Мобильность/мониторинг            | ✅ WS RPC 6768, fleet-projection                                         | ❌ (web-панели достаточно)                                               | ⛔ вне MVP                                                                |
-| SQLite-хранение оркестрации       | ✅ node:sqlite WAL                                                       | 🟡 Dexie (браузер) + tasks.json (сервер)                                 | ⛔ не дублировать: AGEMS = единый источник                                |
-| Знания/дебаты/графы               | ❌                                                                       | ✅ Wiki-Brain, Debate 33 стратегии, Project/Topic Graph                  | наш фундамент для «осмысленного» dispatch                                 |
+| Функция | Orca (доказательство) | SuperAgents OS (доказательство) | Возможность интеграции |
+|---|---|---|---|
+| Параллельные агенты | ✅ любое число PTY; Coordinator `MAX_CONCURRENT=4` (`coordinator.ts:37`) | 🟡 LLM-агенты: 3/16; внешние CLI — нет | **[ПРЕДЛОЖЕНИЕ]** сайдкар-менеджер процессов |
+| Изолированное workspace на задачу | ✅ worktree per task, двухфазный lock (`worktree-preparation-add.ts:84`) | ❌ общий VFS; FSAA read-only | **[ПРЕДЛОЖЕНИЕ]** WorktreeManager в сайдкаре (Phase 1) |
+| Git-операции | ✅ add/remove/list/config, `-c checkout.workers=4`, gitlink-recovery | ❌ git отсутствует полностью | isomorphic-git в браузере невозможен для clone; **simple-git в сайдкаре** |
+| Терминалы | ✅ xterm + Rust PTY + daemon-выживание | ❌ нет | ❌ в браузере; 🟡 через внешние терминалы (Phase 3, OpenCode CLI) |
+| Привязка задача→агент→ветка→папка | ✅ dispatch_context + WorktreeMeta.instanceId | 🟡 claim/release row-locks, но без веток/папок | **[ПРЕДЛОЖЕНИЕ]** расширить AgemsTask + dispatch-контракт |
+| Статус/health агентов | ✅ 4 канала (hooks/OSC/headless/transcripts) | 🟡 только внутренние `tool:execution:*` | MVP: exit-code + heartbeat, без PTY-парсинга |
+| Оркестрация задач | ✅ DAG `deps[]`, gates, escalations, circuit breaker 3 | ✅ уже сильнее для LLM-задач (topologies, debate); DAG на AGEMS нет → 🟡 | ➕ добавить `dependsOn[]` в AgemsTask (дёшево) |
+| Декомпозиция | 🟡 не реализована в коде (`coordinator.ts:152` throw) | ✅ OrchestratorService (level-by-level планы) | наш сильнее; Orca-транспорт не нужен |
+| Merge/конфликты | 🟡 merge_ready + human review UI + diffComments; авто-merge нет | ❌ нет git → нет merge | Phase 5: integration-manager (sidecar git + approvals) |
+| Recovery после крэша | ✅ daemon + handover + trash + recovery-commit | 🟡 sweeper вернёт таск в PENDING; работа VFS-агента теряется | worktree сохраняет работу [LAB-1 D] |
+| Удаление с защитой | ✅ trash-rename, 2-слот очередь, proof-of-orphan | ❌ | паттерн в Phase 1 |
+| Защита main | ✅ isProtectedDefaultBranch fail-closed | 🟡 policy в opencode.jsonc (для OpenCode) | расширить на sidecar-исполнение |
+| Мобильность/мониторинг | ✅ WS RPC 6768, fleet-projection | ❌ (web-панели достаточно) | ⛔ вне MVP |
+| SQLite-хранение оркестрации | ✅ node:sqlite WAL | 🟡 Dexie (браузер) + tasks.json (сервер) | ⛔ не дублировать: AGEMS = единый источник |
+| Знания/дебаты/графы | ❌ | ✅ Wiki-Brain, Debate 33 стратегии, Project/Topic Graph | наш фундамент для «осмысленного» dispatch |
 
 **Вывод из таблицы:** Orca и SuperAgents OS почти **не пересекаются** по сильным сторонам: Orca — «руки» (нативные процессы, git, терминалы), SuperAgents OS — «мозг» (знания, дебаты, планирование, AGEMS). Это идеальная позиция для интеграции без дублирования: не переносим Debate Engine и не создаём вторую задачу-систему — берём у Orca механику изоляции рабочих пространств и дисциплину жизненного цикла.
 
@@ -210,31 +207,23 @@ flowchart TB
 ```typescript
 // shared/contracts/worktree.ts (новый контракт, браузер + sidecar)
 export interface WorktreeSpec {
-  taskId: string; // привязка к AGEMS
+  taskId: string;            // привязка к AGEMS
   projectId: string;
-  baseRef: string; // 'main' | OID
-  name?: string; // иначе морское существо
-  includePaths?: string[]; // аналог .worktreeinclude
+  baseRef: string;           // 'main' | OID
+  name?: string;             // иначе морское существо
+  includePaths?: string[];   // аналог .worktreeinclude
 }
 export interface WorktreeState {
-  id: string;
-  path: string;
-  branch: string;
-  base: string;
-  status: 'creating' | 'ready' | 'busy' | 'dirty' | 'locked' | 'trashed';
-  instanceId: string; // как WorktreeMeta.instanceId у Orca — анти-stale-lineage
-  behindMain: number;
-  dirtyFiles: number;
-  lastCommitAt: string;
+  id: string; path: string; branch: string; base: string;
+  status: 'creating'|'ready'|'busy'|'dirty'|'locked'|'trashed';
+  instanceId: string;        // как WorktreeMeta.instanceId у Orca — анти-stale-lineage
+  behindMain: number; dirtyFiles: number; lastCommitAt: string;
 }
 export interface WorktreeManagerApi {
   create(spec: WorktreeSpec): Promise<WorktreeState>;
   list(projectId: string): Promise<WorktreeState[]>;
-  remove(
-    id: string,
-    opts: { force?: boolean; preserveBranch?: boolean },
-  ): Promise<void>;
-  lock(id: string, reason: string): Promise<void>; // git worktree lock
+  remove(id: string, opts: { force?: boolean; preserveBranch?: boolean }): Promise<void>;
+  lock(id: string, reason: string): Promise<void>;   // git worktree lock
   unlock(id: string): Promise<void>;
 }
 ```
@@ -243,20 +232,12 @@ export interface WorktreeManagerApi {
 
 ```typescript
 export interface AgentSessionApi {
-  start(req: {
-    worktreeId: string;
-    taskId: string;
-    agentId: string;
-    command: string;
-    args: string[];
-    cwd: string;
-    startupPromptEnv?: Record<string, string>;
-  }): Promise<{ sessionId: string; pid: number }>;
-  stop(sessionId: string, signal?: 'SIGTERM' | 'SIGKILL'): Promise<void>;
-  health(
-    sessionId: string,
-  ): Promise<{ alive: boolean; cpu?: number; mem?: number; uptimeMs: number }>;
-  list(projectId: string): Promise<SessionInfo[]>;
+  start(req: { worktreeId: string; taskId: string; agentId: string
+             ; command: string; args: string[]; cwd: string
+             ; startupPromptEnv?: Record<string,string> }): Promise<{ sessionId: string; pid: number }>
+  stop(sessionId: string, signal?: 'SIGTERM'|'SIGKILL'): Promise<void>
+  health(sessionId: string): Promise<{ alive: boolean; cpu?: number; mem?: number; uptimeMs: number }>
+  list(projectId: string): Promise<SessionInfo[]>
 }
 ```
 
@@ -264,13 +245,10 @@ export interface AgentSessionApi {
 
 ```typescript
 export interface IntegrationApi {
-  status(taskIds: string[]): Promise<TaskMergeStatus[]>; // behindMain, конфликт-прогноз
-  merge(
-    taskId: string,
-    opts: { noFf: boolean; strategy?: 'ort' | 'ours' | 'theirs' },
-  ): Promise<MergeResult>;
-  diffPreview(taskId: string): Promise<FileDiff[]>; // для ревью-панели
-  conflicts(taskId: string): Promise<ConflictHunk[]>; // hunks для делегирования агенту-интегратору
+  status(taskIds: string[]): Promise<TaskMergeStatus[]>   // behindMain, конфликт-прогноз
+  merge(taskId: string, opts: { noFf: boolean; strategy?: 'ort'|'ours'|'theirs' }): Promise<MergeResult>
+  diffPreview(taskId: string): Promise<FileDiff[]>       // для ревью-панели
+  conflicts(taskId: string): Promise<ConflictHunk[]>      // hunks для делегирования агенту-интегратору
 }
 ```
 
@@ -305,13 +283,11 @@ workspace:alert:stale_base    { taskId, behindMain }
 **Факты среды (первоисточник — репозиторий SuperAgents OS):** OpenCode Desktop **1.19.4 (V1)**, Electron 42.3.3, Node 24.20.0, Windows 10 Education 19045, PowerShell 5.1 (**`&&` не работает**; `cmd1; if ($?) { cmd2 }`), **AMD E-350 2×1.6 ГГц, 11.6 ГБ RAM**, C: 34.5 ГБ / D: 121 ГБ свободно; `npm run typecheck` локально виснет >180с (тяжёлое — в GitHub Actions); **bun сломан** (использовать `node ./node_modules/...` напрямую; `npm.cmd` вместо `npm.ps1`). OpenCode подключён к Mercury-3 (Inception).
 
 **Подтверждённые возможности OpenCode (док opencode.ai/docs/cli, 2026-12-10):**
-
 - **Мультиинстанс:** каждый клиент OpenCode подключается к **одному shared background server** на пользователя («owns sessions, configuration, integrations, permissions, tool execution»); `opencode --standalone` — приватный изолированный сервер; `opencode --server <url>` — подключение к конкретному серверу; `opencode run "..."` — неинтерактивный прогон для скриптов/CI; `opencode service set disabled true` — отключить общий сервис.
 - **MCP:** существующая интеграция SuperAgents OS уже работает: `opencode.jsonc` подключает `aios-tasks` MCP (`node ./cli/tasks-mcp-server.mjs` → sync-server :3001) с 8 инструментами claim/release; e2e `opencode-task-cycle.spec.ts` подтверждает полный цикл.
 - **Сессии/данные:** SQLite БД (`opencode debug paths db`), данные не удаляются при uninstall.
 
 **Выводы для архитектуры [ПРЕДЛОЖЕНИЕ на подтверждённых фактах]:**
-
 1. **Worktree per OpenCode-инстанс:** `opencode <dir>` принимает каталог проекта → можно запустить `opencode run` с cwd = конкретный worktree. Каждый `opencode run` — отдельная сессия; параллельные сессии возможны (каждая — свой процесс), **но** все подключаются к одному shared server — значит, возможны contention на permissions/интеграциях; при параллельной работе предпочтителен `--standalone` per instance (док подтверждает флаг) — **[UNVERIFIED на практике]**: требует теста на целевой машине (гипотеза: 2–3 инстанса; имена-животные в названиях worktree помогут различать сессии в UI).
 2. **Контракт задач:** не меняем `tasks-mcp-server.mjs` — он уже идеальный «worker contract» (как `orca orchestration send` у Orca, только через MCP). Добавляем **два** инструмента: `task_attach_worktree {taskId}` (записать worktreeId в таск, анти-двойного-исполнения) и `task_report_artifact {taskId, files[]}` (manifest изменений для integration).
 3. **Ограничения железа (честно):** E-350 не вытянет несколько Electron-инстансов Desktop; MVP должен опираться на **CLI `opencode run`** (легче), не на GUI Desktop; 2 одновременных процесса — разумный стартовый cap (сайдкар-конфиг `MAX_AGENT_SESSIONS=2`, расширение до 4 — только после замеров RAM).
@@ -321,7 +297,6 @@ workspace:alert:stale_base    { taskId, behindMain }
 ## 7. Сценарии использования (трассировка по реальным механизмам)
 
 ### Сценарий A — четыре параллельных агента (репетиция [LAB-1])
-
 0. Пользователь в `AssistantPanel`: «Оптимизируй Wiki-Brain, Graph Engine и AssistantPanel, проверь интеграционные тесты». `OrchestratorService` строит план → 4 AGEMS-таска (`task:created`).
 1. `WorkspaceService` (браузер) → sidecar: 4× `WorktreeManager.create({taskId, baseRef:'main'})` → `git worktree add --no-track -b agent/wiki-brain ...` (двухфазный lock, [LAB-1]: все 4 создаются за секунды) → события `worktree:created` → карточки в `WorkspacesPanel` (Nautilus, Seahorse, Dolphin, Orca… шутка названий — паттерн Orca).
 2. `AgentSessionManager.start` ×4: `opencode run --standalone "<task prompt + task-id>"` с cwd соответствующего worktree; startup-prompt содержит task-id (паттерн `OPENCODE_STARTUP_PROMPT_*` у Orca — env-передача, `opencode-pty-launch.ts:33-90`).
@@ -330,35 +305,31 @@ workspace:alert:stale_base    { taskId, behindMain }
 5. Все 4 `merge_ready` → `ChangeIntegrationManager`: merge в порядке DAG (A,B,C параллельно сделали разные файлы → [LAB-1] wiki-brain и graph-engine слились clean; assistant-panel **конфликтовал** с wiki-brain по `src/app.ts`) → событие `integration:conflict` → approval-очередь SuperAgents OS → человек (или debate-агент) выбирает разрешение → merge-коммит → `worktree:removed` (trash) → `TasksPanel` показывает COMPLETED у всех четырёх.
 
 ### Сценарий B — исследование → план → реализация → тесты
-
 Тот же конвейер, но DAG: `dependsOn`: research → {architecture, plan} → implementation → testing. Research-агенту worktree не нужен (read-only задача, t-search/t-web); implementation получает worktree; testing — worktree от **результата** implementation (base = merge-коммит). Знания research-агента автоматически попадают в Wiki-Brain (существующий `WikiIngestService`/`DebateKnowledgeSyncService`) — то, чего нет у Orca вообще.
 
 ### Сценарий C — Debate → Coding
-
 `DebateEngine` (33 стратегии, существующий) обсуждает архитектуру → `SynthesisEngineService` кристаллизует решение → новый шаг: `AGEMS`-таски создаются **из кристалла** (proposal: сервис `crystalToTasks`, ~80 строк, EventBus `synthesis:crystal:stored` уже существует — слушатель в новой фазе) → далее Сценарий A. Это уникальное преимущество SuperAgents OS: у Orca диспетчеризация текстовая, у нас — знаниевая.
 
 ### Сценарий D — восстановление после сбоя [LAB-1 D]
-
 Агент умер (процесс убит, свет, OOM). Monitor: heartbeat пропал + process-death (exit без worker_done — паттерн `worker-exit-observation.ts:17-40`). Действия: (1) worktree **не удаляется** — в нём физически сохранены все правки [LAB-1 D: `git status` показал M, recovery-commit сохранил работу]; (2) sidecar делает `git add -A && git commit -m "wip: agent crash recovery <taskId>"` в ветку агента; (3) sweeper (уже существует, 60с) возвращает таск в PENDING; (4) при перезапуске задачи агент получает **тот же worktree** (match по instanceId) и продолжает; (5) если задача отменена — worktree уходит в trash с recoverable-меткой 72ч.
 
 ### Сценарий E — интеграция изменений [LAB-1 E-1/E-2, LAB-2]
-
 1. Собрать merge_ready от всех веток. 2. Прогнать тесты каждой ветки до merge (sidecar `node` runner; на E-350 — только affected-tests, полный CI — GitHub Actions, по профилю). 3. Merge в DAG-порядке; **перед каждым merge** stale-check: behindMain > threshold → сначала `git merge main` в ветке агента [LAB-2: может дать конфликт → тоже в очередь ревью]. 4. Конфликт → `integration:conflict` + hunks; опции: авто-предложение LLM-агенту-интегратору («прими сторону B, вот причина») или человек. 5. После всех merge — smoke-тест main → `integration:merged`. 6. Force-политики: `git push --force`/`reset --hard`/`clean` — deny (уже в opencode.jsonc:21-25; добавить те же deny в sidecar-политику).
 
 ## 8. Безопасность и надёжность (паттерны Orca → наши)
 
-| Угроза                                     | Механизм (источник паттерна)                                                                                                                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Случайное удаление работы агента           | trash-rename вместо rm (`worktree-trash.ts`); dirty-worktree: remove без force запрещён git'ом [LAB-2]; UI-подтверждение + `preserveBranchOnDelete`                                        |
-| Удаление/порча main                        | `isProtectedDefaultBranch` fail-closed (`verified-merged-branch-guard.ts:31-44`); branch-delete только при verified merge (имя+полный OID); merge в main — только через IntegrationManager |
-| Двойное исполнение одной задачи            | AGEMS row-locks уже есть (`claim` 409-семантика, TTL 60с) + `task_attach_worktree` (нов. MCP-инструмент)                                                                                   |
-| Подмена отчёта воркером                    | проверка владения dispatch (паттерн `lifecycle-reconciliation.ts:173-254`): reporter ≠ owner claim → reject                                                                                |
-| Агент правит чужой worktree                | cwd принудительно свой (spawn cwd, как `adapters.mjs:211`); OpenCode permission-scoped на cwd; sidecar не принимает пути извне allowlist                                                   |
-| Скрытая поломка после merge                | обязательный тест-этап + stale-base-check перед диспетчеризацией (`stale-base-refused`, `coordinator-task-dispatch.ts:87-91`)                                                              |
-| Зомби-процессы                             | pid-таблица + kill-tree + zombie-детект (exit без статуса); за Orca — `processDeathCertified` только по OS-подтверждению                                                                   |
-| Потеря при крэше приложения SuperAgents OS | сайдкар-процессы живут своей жизнью (как daemon Orca); браузер переподключается и читает pid-таблицу + статусы из AGEMS                                                                    |
-| Журналирование                             | `taskStatusHistory` (есть) + новые события workspace:* в eventLog (аудит-цепочка уже hash-chained)                                                                                         |
-| Опасные действия                           | approvals-механизм (есть) на: force-удаление worktree, merge-conflict resolution, delete branch                                                                                            |
+| Угроза | Механизм (источник паттерна) |
+|---|---|
+| Случайное удаление работы агента | trash-rename вместо rm (`worktree-trash.ts`); dirty-worktree: remove без force запрещён git'ом [LAB-2]; UI-подтверждение + `preserveBranchOnDelete` |
+| Удаление/порча main | `isProtectedDefaultBranch` fail-closed (`verified-merged-branch-guard.ts:31-44`); branch-delete только при verified merge (имя+полный OID); merge в main — только через IntegrationManager |
+| Двойное исполнение одной задачи | AGEMS row-locks уже есть (`claim` 409-семантика, TTL 60с) + `task_attach_worktree` (нов. MCP-инструмент) |
+| Подмена отчёта воркером | проверка владения dispatch (паттерн `lifecycle-reconciliation.ts:173-254`): reporter ≠ owner claim → reject |
+| Агент правит чужой worktree | cwd принудительно свой (spawn cwd, как `adapters.mjs:211`); OpenCode permission-scoped на cwd; sidecar не принимает пути извне allowlist |
+| Скрытая поломка после merge | обязательный тест-этап + stale-base-check перед диспетчеризацией (`stale-base-refused`, `coordinator-task-dispatch.ts:87-91`) |
+| Зомби-процессы | pid-таблица + kill-tree + zombie-детект (exit без статуса); за Orca — `processDeathCertified` только по OS-подтверждению |
+| Потеря при крэше приложения SuperAgents OS | сайдкар-процессы живут своей жизнью (как daemon Orca); браузер переподключается и читает pid-таблицу + статусы из AGEMS |
+| Журналирование | `taskStatusHistory` (есть) + новые события workspace:* в eventLog (аудит-цепочка уже hash-chained) |
+| Опасные действия | approvals-механизм (есть) на: force-удаление worktree, merge-conflict resolution, delete branch |
 
 **Механизмы предотвращения потери кода (главный вопрос ТЗ §8):** (1) работа всегда коммитится в ветку агента (sidecar делает периодический `auto-commit wip` каждые N минут — паттерн «дежурного коммита»); (2) удаление — только trash; (3) dirty-worktree не удаляется без подтверждения; (4) у каждой ветки — `branch.<name>.base` в git config (трассировка происхождения, паттерн `worktree-add.ts:94-119`); (5) `WorktreeState.instanceId` отвергает коллизии при переиспользовании путей (`meta-types.ts:30` — Orca так чинит stale-lineage).
 
@@ -409,7 +380,6 @@ workspace:alert:stale_base    { taskId, behindMain }
 - **Смежные (контекст, не основа):** обзоры ADE-инструментов 2026 (aihubmix, nimbalyst, gitkraken) — только для кросс-проверки идентификации Orca.
 
 ### Разделение фактов (по требованию ТЗ)
-
 - **Подтверждённые факты:** всё с `файл:строка`; всё [LAB]; возможности OpenCode CLI по докам.
 - **Архитектурные предложения:** всё `[ПРЕДЛОЖЕНИЕ]`/Phase-план: WorktreeManager/SessionManager/IntegrationManager/Monitor, sidecar :3103, Dexie v46, MCP-расширение, crystalToTasks.
 - **Предположения [UNVERIFIED]:** стабильность 2 параллельных `opencode run --standalone` на Windows 10/E-350; семантика `--standalone` в V1.19.4; kill-tree-надёжность на Windows; WS/SSE-консьюмер в браузере SuperAgents OS.

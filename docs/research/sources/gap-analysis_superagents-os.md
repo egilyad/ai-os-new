@@ -9,16 +9,16 @@
 
 SuperAgents OS — это браузерная (local-first, IndexedDB/Dexie, сервера в рантайме нет) событийная платформа для оркестрации нескольких LLM-провайдеров и ролей агентов. Ядро — типизированный EventBus + DI-контейнер, вокруг которого построены «контуры»:
 
-| Контур                                                                                                                                                                                           | Состояние                                                                                                                                                                                  | Зрелость* |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| Дебаты моделей (debate-runtime: ~180 файлов)                                                                                                                                                     | Оркестратор раундов, adaptive speaking order, bidding, бюджет, backoff, персистентность/снапшоты, cancel                                                                                   | **~85%**  |
-| Память + RAG (memory-engine: 1 087 строк)                                                                                                                                                        | Dexie-таблица memories, BM25 ∪ vector → RRF (k=60) → rerank, Ebbinghaus-recall, консолидация «сна», PPR/HippoRAG-ассоциации                                                                | **~75%**  |
-| Wiki-brain (ingest → LLM-извлечение entities/concepts/arguments → Karpathy-страницы → отдельная Dexie-БД + Louvain-сообщества)                                                                   | Реальный LLM-конвейер (`wiki-ingest.service.ts:50`, `operations/ingest-analyze.operation.ts`)                                                                                              | **~70%**  |
-| Инструменты (parity/tool-runner: tool-loop LLM → tools → LLM; MCP-клиент JSON-RPC 2.0; workspace.list/read/search; http.fetch с SSRF-guard; JS-песочница в Web Worker на meriyah-интерпретаторе) | Работает, но JS-only и по умолчанию отключено в проде (`sandbox-service.ts:17-18`)                                                                                                         | **~60%**  |
-| Crew / Council (последовательные и советные топологии)                                                                                                                                           | Crew: topological sort, контекст-передача, HITL-гейты, но executor по умолчанию Echo; Council: фазы proposal→debate→consensus, double-blind, взвешенное голосование                        | **~55%**  |
-| Планирование (plan_and_execute)                                                                                                                                                                  | Черновик плана LLM → исполнение → синтез; replan по триггеру `ERROR:` (max 2), но **ReplanningService не зарегистрирован в DI**                                                            | **~35%**  |
-| Песочница и запуск кода                                                                                                                                                                          | JS-воркер + AST-интерпретатор, DEV-флаг; python-runner — «simulated execution» (`python-runner-service.ts:142,152`); code-sandbox — «BLOCKED-RUNTIME stub» (`code-sandbox-service.ts:138`) | **~25%**  |
-| Генерация знаний (knowledge-generator)                                                                                                                                                           | «Deterministic heuristics … production wiring can swap stage generation for real model calls» — т.е. **не подключён к LLM** (`knowledge-generator-service.ts:74-86`)                       | **~15%**  |
+| Контур | Состояние | Зрелость* |
+| --- | --- | --- |
+| Дебаты моделей (debate-runtime: ~180 файлов) | Оркестратор раундов, adaptive speaking order, bidding, бюджет, backoff, персистентность/снапшоты, cancel | **~85%** |
+| Память + RAG (memory-engine: 1 087 строк) | Dexie-таблица memories, BM25 ∪ vector → RRF (k=60) → rerank, Ebbinghaus-recall, консолидация «сна», PPR/HippoRAG-ассоциации | **~75%** |
+| Wiki-brain (ingest → LLM-извлечение entities/concepts/arguments → Karpathy-страницы → отдельная Dexie-БД + Louvain-сообщества) | Реальный LLM-конвейер (`wiki-ingest.service.ts:50`, `operations/ingest-analyze.operation.ts`) | **~70%** |
+| Инструменты (parity/tool-runner: tool-loop LLM → tools → LLM; MCP-клиент JSON-RPC 2.0; workspace.list/read/search; http.fetch с SSRF-guard; JS-песочница в Web Worker на meriyah-интерпретаторе) | Работает, но JS-only и по умолчанию отключено в проде (`sandbox-service.ts:17-18`) | **~60%** |
+| Crew / Council (последовательные и советные топологии) | Crew: topological sort, контекст-передача, HITL-гейты, но executor по умолчанию Echo; Council: фазы proposal→debate→consensus, double-blind, взвешенное голосование | **~55%** |
+| Планирование (plan_and_execute) | Черновик плана LLM → исполнение → синтез; replan по триггеру `ERROR:` (max 2), но **ReplanningService не зарегистрирован в DI** | **~35%** |
+| Песочница и запуск кода | JS-воркер + AST-интерпретатор, DEV-флаг; python-runner — «simulated execution» (`python-runner-service.ts:142,152`); code-sandbox — «BLOCKED-RUNTIME stub» (`code-sandbox-service.ts:138`) | **~25%** |
+| Генерация знаний (knowledge-generator) | «Deterministic heuristics … production wiring can swap stage generation for real model calls» — т.е. **не подключён к LLM** (`knowledge-generator-service.ts:74-86`) | **~15%** |
 
 \* Экспертная оценка готовности контура «как есть» по сравнению с работающей промышленной реализацией; выводы из кода и wiki-аудитов самого проекта.
 
@@ -86,13 +86,13 @@ SuperAgents OS — это браузерная (local-first, IndexedDB/Dexie, с
 
 ### 2.6. Прочие значимые пробелы (коротко)
 
-| Пробел                     | Что есть                                                      | Что нужно                                                                            |
-| -------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Настоящий A2A              | loopback-реестр handoff                                       | mailbox-очередь, адресность агентов, ожидание ответа                                 |
-| Долгосрочная память команд | скретчпад сессии, workflow-дистилляция (Voyager-style, есть!) | перенос «командных уроков» между проектами/сессиями                                  |
-| Мульти-модальность         | image-панели, gemini-computer                                 | генерация изображений в tool-loop агента, vision в дебатах                           |
-| Наблюдаемость миссии       | execution-trail шагов                                         | агрегированный отчёт миссии: токены, стоимость, шаги, ошибки                         |
-| Хед-лесс/headless режим    | только браузерный UI                                          | CLI-режим мультиагентных прогонов (cli/superagents.mjs уже реальный CLI — расширить) |
+| Пробел | Что есть | Что нужно |
+| --- | --- | --- |
+| Настоящий A2A | loopback-реестр handoff | mailbox-очередь, адресность агентов, ожидание ответа |
+| Долгосрочная память команд | скретчпад сессии, workflow-дистилляция (Voyager-style, есть!) | перенос «командных уроков» между проектами/сессиями |
+| Мульти-модальность | image-панели, gemini-computer | генерация изображений в tool-loop агента, vision в дебатах |
+| Наблюдаемость миссии | execution-trail шагов | агрегированный отчёт миссии: токены, стоимость, шаги, ошибки |
+| Хед-лесс/headless режим | только браузерный UI | CLI-режим мультиагентных прогонов (cli/superagents.mjs уже реальный CLI — расширить) |
 
 ![Рис. 2. Распределение критичных пробелов](chart_gaps_pie.png)
 
@@ -111,4 +111,4 @@ SuperAgents OS — это браузерная (local-first, IndexedDB/Dexie, с
 
 ---
 
-_Аудит подготовлен по коду HEAD `7f62fd6`; все утверждения проверены по файлам репозитория (пути указаны относительно корня). Оценки зрелости (%) — экспертные, основаны на реализованных возможностях каждого контура относительно промышленного эталона._
+*Аудит подготовлен по коду HEAD `7f62fd6`; все утверждения проверены по файлам репозитория (пути указаны относительно корня). Оценки зрелости (%) — экспертные, основаны на реализованных возможностях каждого контура относительно промышленного эталона.*

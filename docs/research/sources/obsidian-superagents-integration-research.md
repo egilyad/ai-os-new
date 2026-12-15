@@ -6,7 +6,6 @@
 **Главный принцип:** максимально переиспользовать существующие механизмы SuperAgents OS и OpenCode; не дублировать работающее; не вводить тяжёлых серверов и новых баз данных без убедительной необходимости; сохранять local-first философию.
 
 > Условные обозначения достоверности, используемые по тексту:
->
 > - **[FACT]** — подтверждено официальной документацией или исходниками репозитория на дату исследования.
 > - **[HYP]** — обоснованная гипотеза, вытекающая из архитектуры, но не проверенная в коде напрямую.
 > - **[PROP]** — предложение исследователя (чего ещё нет, но что целесообразно сделать).
@@ -22,10 +21,9 @@ Obsidian — это **локальный Markdown-workspace с быстрой д
 ### Как он взаимодействует с OpenCode?
 
 OpenCode уже работает с Markdown-файлами проекта (`docs/sessions/`, `docs/wiki/`, `AGENTS.md`). Obsidian Vault — это **ещё одна директория с `.md`-файлами** для OpenCode. Конкретно:
-
 - OpenCode читает заметки через стандартный `read` и через `/sessions`/`/wiki`-подобные slash-команды, которые можно добавить как `.opencode/commands/*.md`.
 - OpenCode пишет результаты сессий/исследований/ADR в Vault теми же механизмами, что и `docs/sessions/` (шаблон, slug-имя, YAML frontmatter).
-  -双向 навигация: из OpenCode — `obsidian://open?vault=...&file=...` URI; из Obsidian — shell-команда `opencode run`/`opencode session resume` через плагины Shell Commands / Buttons.
+-双向 навигация: из OpenCode — `obsidian://open?vault=...&file=...` URI; из Obsidian — shell-команда `opencode run`/`opencode session resume` через плагины Shell Commands / Buttons.
 - MCP-путь: Vault MCP Connector или mcpvault регистрируется в `opencode.jsonc` → `mcp.servers`, и OpenCode получает именованные tools вида `vault_search_notes`, `vault_fetch_note_by_path`, `vault_propose_vault_write`.
 
 ### Как он взаимодействует с Assistant?
@@ -35,7 +33,6 @@ OpenCode уже работает с Markdown-файлами проекта (`doc
 ### Как он взаимодействует с Wiki/Wiki-Brain?
 
 Четыре архитектурных варианта (подробно в §6), рекомендованный — **гибридный**:
-
 1. Vault **не клонирует** `docs/wiki`; он ссылается на статьи через `wikilink`/Obsidian URI и при необходимости открывает их в Obsidian как обычные `.md` (через «Open Vault» на папку `docs/wiki` или symlink-subpath).
 2. Wiki-Brain индексирует Vault как **дополнительный source** наряду с `docs/wiki` и кодовой базой — без дублирования, потому что поиск идёт по разным коллекциям с source-меткой.
 3. DeepWiki остаётся внешним read-only архитектурным зеркалом; Vault на него **только ссылается** (`https://deepwiki.com/egilyad/ai-os-new`).
@@ -55,11 +52,11 @@ Obsidian дополняет, **не подменяя**, существующие
 
 ### 1.1 Что исследовалось
 
-| Система                              | Источник проверки                                                                                                      | Достоверность                                                                                                                                                                              |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Система | Источник проверки | Достоверность |
+|---|---|---|
 | SuperAgents OS (`egilyad/ai-os-new`) | DeepWiki (last indexed 2026-11-13), GitHub raw (`README.md`, `AGENTS.md`, `docs/manifest.json`, `docs/wiki/README.md`) | [FACT] архитектура и стек; отдельные подсистемы (Assistant internals, Wiki-Brain internals, AGEMS Tasks MCP) на DeepWiki заблокированы security checkpoint и требуют проверки в исходниках |
-| OpenCode                             | `opencode.ai/docs` (commands, mcp-servers, plugins, build/plugins, build/plugins/server)                               | [FACT]                                                                                                                                                                                     |
-| Obsidian                             | `obsidian.md/help`, `community.obsidian.md/plugins`, официальные плагины (Vault MCP Connector), форум                  | [FACT] для MCP/URI/plugins; CLI — [HYP], см. §2.2                                                                                                                                          |
+| OpenCode | `opencode.ai/docs` (commands, mcp-servers, plugins, build/plugins, build/plugins/server) | [FACT] |
+| Obsidian | `obsidian.md/help`, `community.obsidian.md/plugins`, официальные плагины (Vault MCP Connector), форум | [FACT] для MCP/URI/plugins; CLI — [HYP], см. §2.2 |
 
 ### 1.2 Подтверждённая базовая архитектура SuperAgents OS
 
@@ -76,18 +73,17 @@ Obsidian дополняет, **не подменяя**, существующие
 
 Из `AGENTS.md` [FACT]:
 
-| Команда              | Назначение                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `/context`           | Собрать контекст проекта: git + последние сессии + контрольные точки + wiki-подсказки |
-| `/status`            | Свежий снимок состояния: ветка, грязные файлы, stash, незапушенное, последняя точка   |
-| `/checkpoint <slug>` | Создать контрольную точку `docs/sessions/YYYY-MM-DD-<slug>.md` по шаблону             |
-| `/sessions <запрос>` | Поиск по прошлым сессиям (`--dir`, `--open`, `--since`, `--limit`)                    |
-| `/wiki <тема>`       | Поиск статей по `docs/manifest.json`                                                  |
+| Команда | Назначение |
+|---|---|
+| `/context` | Собрать контекст проекта: git + последние сессии + контрольные точки + wiki-подсказки |
+| `/status` | Свежий снимок состояния: ветка, грязные файлы, stash, незапушенное, последняя точка |
+| `/checkpoint <slug>` | Создать контрольную точку `docs/sessions/YYYY-MM-DD-<slug>.md` по шаблону |
+| `/sessions <запрос>` | Поиск по прошлым сессиям (`--dir`, `--open`, `--since`, `--limit`) |
+| `/wiki <тема>` | Поиск статей по `docs/manifest.json` |
 
 Скрипты: `scripts/opencode/` (`session-index`, `context-build`, `project-state`, `checkpoint`, `session-search`, `wiki-find`, `stats.mjs`). Workflow-конвенция: «продолжать» → `/context` → найти задачу → выполнить → `/checkpoint` → коммит → следующая задача.
 
 MCP-серверы, уже настроенные в проекте [FACT из AGENTS.md]:
-
 - **Codebase Memory MCP** (`codebase-memory`): 38K+ узлов, 175K+ рёбер; tools `search_graph`, `trace_path`, `get_architecture`, `detect_changes`, `query_graph` (Cypher), `check_index_coverage`. Индекс вне git (`~/.cache/codebase-memory-mcp/`).
 - **Playwright MCP** (`mcp.playwright`): `playwright_*` tools для браузерной автоматизации; деструктивные действия требуют подтверждения.
 
@@ -104,23 +100,22 @@ MCP-серверы, уже настроенные в проекте [FACT из A
 
 ### 2.1 Core-функции [FACT — official docs / plugin registry]
 
-| Функция                           | Что даёт для интеграции                                                                                                                                                                                           |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Local Markdown Vault**          | Vault — обычная папка `.md`-файлов + `.obsidian/` конфигурация. Любой внешний процесс (OpenCode, Assistant) может читать/писать файлы напрямую. **Это фундамент всей интеграции.**                                |
+| Функция | Что даёт для интеграции |
+|---|---|
+| **Local Markdown Vault** | Vault — обычная папка `.md`-файлов + `.obsidian/` конфигурация. Любой внешний процесс (OpenCode, Assistant) может читать/писать файлы напрямую. **Это фундамент всей интеграции.** |
 | **Properties / YAML frontmatter** | Структурированные поля заметки с типами (text, number, list, checkbox, date, datetime). Идеально для `project_id`, `task_ids`, `status`, `tags`, `session_refs`, `content_hash`. Машиночитаемо без парсинга тела. |
-| **Backlinks / Graph View**        | Автоматические обратные ссылки `[[wikilink]]` и визуальный граф. Даром даёт «knowledge graph UI», который у нас уже есть в `docs/graph.json`, но в более интерактивном виде для человека.                         |
-| **Canvas**                        | Бесконечный визуальный холст (формат `.canvas` — JSON с nodes/edges). Подходит для архитектурных набросков, маппинга ADR, mind-map дебатов.                                                                       |
-| **Bases** (core plugin)           | Структурированные «базы» поверх Properties — табличный вид, фильтры, группировки. Ближайший аналог Projects/AGEMS Tasks внутри Vault, **но не заменяет их** (нет исполняемой логики, нет EventBus).               |
-| **Templates**                     | Шаблоны заметок с переменными. Прямой аналог `docs/sessions/` шаблона `/checkpoint`.                                                                                                                              |
-| **Dataview** (community)          | DQL-запросы по frontmatter и телу заметок. Динамические индексы: «все заметки с `status: draft`», «все ADR за ноябрь».                                                                                            |
-| **Tasks** (community)             | Чек-листы `- [ ]` с датами, приоритетами, запросами. Лёгкая задача-система внутри заметок — **дополняет**, не заменяет AGEMS Tasks.                                                                               |
-| **Git** (community)               | Версионирование Vault, авто-коммиты/пул/пуш. Резервное копирование и синхронизация между устройствами без внешнего сервера.                                                                                       |
-| **Advanced URI** (community)      | Расширенный URI-scheme: открыть на конкретном заголовке, по фронmatter-ключу, создать с шаблоном.                                                                                                                 |
+| **Backlinks / Graph View** | Автоматические обратные ссылки `[[wikilink]]` и визуальный граф. Даром даёт «knowledge graph UI», который у нас уже есть в `docs/graph.json`, но в более интерактивном виде для человека. |
+| **Canvas** | Бесконечный визуальный холст (формат `.canvas` — JSON с nodes/edges). Подходит для архитектурных набросков, маппинга ADR, mind-map дебатов. |
+| **Bases** (core plugin) | Структурированные «базы» поверх Properties — табличный вид, фильтры, группировки. Ближайший аналог Projects/AGEMS Tasks внутри Vault, **но не заменяет их** (нет исполняемой логики, нет EventBus). |
+| **Templates** | Шаблоны заметок с переменными. Прямой аналог `docs/sessions/` шаблона `/checkpoint`. |
+| **Dataview** (community) | DQL-запросы по frontmatter и телу заметок. Динамические индексы: «все заметки с `status: draft`», «все ADR за ноябрь». |
+| **Tasks** (community) | Чек-листы `- [ ]` с датами, приоритетами, запросами. Лёгкая задача-система внутри заметок — **дополняет**, не заменяет AGEMS Tasks. |
+| **Git** (community) | Версионирование Vault, авто-коммиты/пул/пуш. Резервное копирование и синхронизация между устройствами без внешнего сервера. |
+| **Advanced URI** (community) | Расширенный URI-scheme: открыть на конкретном заголовке, по фронmatter-ключу, создать с шаблоном. |
 
 ### 2.2 Obsidian CLI — статус
 
 **[FACT]** У Obsidian **нет официального CLI первого лица**. Доступны:
-
 - Сторонний npm-пакет `obsidian-cli` (community) — обёртка над URI/filesystem.
 - Любой shell-доступ через `obsidian://` URI (`xdg-open`/`open`/`start`).
 - Filesystem-доступ (Obsidian не блокирует чтение/запись файлов Vault сторонними процессами — это просто папка).
@@ -130,24 +125,22 @@ MCP-серверы, уже настроенные в проекте [FACT из A
 ### 2.3 Obsidian URI scheme [FACT]
 
 Действия: `open`, `new`, `search`, `open-vault`, `new-pane` (через Advanced URI — `advanced-uri`). Формат:
-
 ```
 obsidian://open?vault=<vault>&file=<path-or-name>
 obsidian://new?vault=<vault>&name=<title>&content=<text>
 obsidian://search?vault=<vault>&query=<text>
 obsidian://advanced-uri?filepath=<...>&mode=<open|prepend|append|overwrite|...>&data=<...>
 ```
-
 Параметры URL-кодируются. Это **главный механизм двунаправленного запуска**: OpenCode/Assistant формируют URI и открывают заметку в Obsidian; из Obsidian (через плагины Shell Commands / Buttons / Advanced URI) — запускают `opencode run`.
 
 ### 2.4 MCP-серверы для Obsidian [FACT — community plugin registry / forums]
 
-| Сервер                   | Модель                                      | Требует запущенный Obsidian?                                    | Лицензия         | Tools                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------- | --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vault MCP Connector**  | Плагин в Obsidian + hosted bridge           | Локальный режим — **да**; hosted read — нет; hosted bridge — да | MIT, alpha 0.2.1 | read: `search`, `search_notes`, `search_sections`, `list_notes`, `recent_notes`, `active_projects`, `fetch`, `fetch_note_by_path`, `get_index_status`, `list_vaults`, `get_vault_status`, `debug_search`; write: `propose_vault_write` (через proposal+review), `list_write_proposals`; local-fs: `local_read_file(s)`, `local_write_file`, `local_edit_file`, `local_find_files`, `local_search_text`, `local_fs_policy`, `local_fs_audit` и др. |
-| **Vault Cortex**         | Standalone MCP-сервер, читает `.md` с диска | **Нет**                                                         | open-source      | read+write доступ к любой папке markdown                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **mcpvault** (bitbonsai) | Standalone MCP-сервер                       | **Нет**                                                         | open-source      | read/search/edit notes; работает с IDE 2025.1+                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Vault as MCP**         | Плагин в Obsidian                           | **Да**                                                          | community        | базовый read/write                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Сервер | Модель | Требует запущенный Obsidian? | Лицензия | Tools |
+|---|---|---|---|---|
+| **Vault MCP Connector** | Плагин в Obsidian + hosted bridge | Локальный режим — **да**; hosted read — нет; hosted bridge — да | MIT, alpha 0.2.1 | read: `search`, `search_notes`, `search_sections`, `list_notes`, `recent_notes`, `active_projects`, `fetch`, `fetch_note_by_path`, `get_index_status`, `list_vaults`, `get_vault_status`, `debug_search`; write: `propose_vault_write` (через proposal+review), `list_write_proposals`; local-fs: `local_read_file(s)`, `local_write_file`, `local_edit_file`, `local_find_files`, `local_search_text`, `local_fs_policy`, `local_fs_audit` и др. |
+| **Vault Cortex** | Standalone MCP-сервер, читает `.md` с диска | **Нет** | open-source | read+write доступ к любой папке markdown |
+| **mcpvault** (bitbonsai) | Standalone MCP-сервер | **Нет** | open-source | read/search/edit notes; работает с IDE 2025.1+ |
+| **Vault as MCP** | Плагин в Obsidian | **Да** | community | базовый read/write |
 
 **Ключевая особенность Vault MCP Connector [FACT]:** audit-first write-модель — `propose_vault_write` **никогда не пишет напрямую**; создаёт proposal, который ревьюится в Obsidian. Прямые записи (scoped/GOD write) требуют явного включения уровня доступа и работают только в пределах allowlist. Это почти один-в-один соответствует принципу «audit-first, отсутствие незаметного удаления» из ТЗ.
 
@@ -164,28 +157,28 @@ obsidian://advanced-uri?filepath=<...>&mode=<open|prepend|append|overwrite|...>&
 
 ### 3.1 Что уже есть и переиспользуется (без новой разработки)
 
-| Существующий механизм                                                                                                                                               | Как переиспользуем для Obsidian                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **OpenCode slash-commands** (`.opencode/commands/*.md` / `~/.config/opencode/commands/`) [FACT]                                                                     | Добавляем `/vault`, `/vault-save`, `/vault-link-checkpoint` как `.md`-шаблоны. **Ноль кода SuperAgents OS.**                                                              |
-| **OpenCode MCP config** `opencode.jsonc` → `mcp.servers` (`local`/`remote`, `{env:VAR}`, `permissions`, Code Mode) [FACT]                                           | Регистрируем `vault` MCP-сервер одной записью. Tools получают имена `vault_search_notes` и т.д.                                                                           |
+| Существующий механизм | Как переиспользуем для Obsidian |
+|---|---|
+| **OpenCode slash-commands** (`.opencode/commands/*.md` / `~/.config/opencode/commands/`) [FACT] | Добавляем `/vault`, `/vault-save`, `/vault-link-checkpoint` как `.md`-шаблоны. **Ноль кода SuperAgents OS.** |
+| **OpenCode MCP config** `opencode.jsonc` → `mcp.servers` (`local`/`remote`, `{env:VAR}`, `permissions`, Code Mode) [FACT] | Регистрируем `vault` MCP-сервер одной записью. Tools получают имена `vault_search_notes` и т.д. |
 | **OpenCode Plugin SDK** `@opencode/plugin` (`ctx.tool.transform`, `ctx.agent.transform`, `ctx.session.hook`, `ctx.command.transform`, `ctx.permission.hook`) [FACT] | Для более глубокой интеграции — plugin, который добавляет `obsidian_*` tools, hook на `session.hook("context")` для подмешивания Vault-контекста, `command` для `/vault`. |
-| **`docs/sessions/` + `/checkpoint`** [FACT]                                                                                                                         | Шаблон контрольной точки — естественный образец для «Vault note from session». Та же slug-конвенция, тот же YAML frontmatter.                                             |
-| **`docs/manifest.json` / `/wiki`** [FACT]                                                                                                                           | `/wiki` уже ищет по manifest. Vault можно индексировать аналогично отдельной коллекцией.                                                                                  |
-| **Codebase Memory MCP** (`search_graph`, `trace_path`, `detect_changes`) [FACT]                                                                                     | Cross-link: Vault-заметка со ссылкой на символ → OpenCode через CBM раскрывает импакт.                                                                                    |
-| **EventBus (SuperAgents OS)** [FACT]                                                                                                                                | Если Assistant-интеграция зайдёт глубоко — события `vault.note.written` / `vault.note.read` публикуются в существующий EventBus.                                          |
-| **Assistant tool registry + admin UI** [HYP из архитектуры]                                                                                                         | Добавляем `obsidian_read/search/write` как новые tools в существующий реестр — без нового Assistant.                                                                      |
-| **Wiki-Brain (Orama BM25 + Transformers.js embeddings)** [HYP]                                                                                                      | Если Wiki-Brain читает источники из FS/коллекций — Vault становится ещё одним source.                                                                                     |
-| **`docs/graph.json` knowledge graph** [FACT]                                                                                                                        | Vault-заметки с `frontmatter.project_id`/`task_ids` могут экспортироваться как узлы/рёбра в `docs/graph.json` при `gen:wiki-docs-graph`.                                  |
+| **`docs/sessions/` + `/checkpoint`** [FACT] | Шаблон контрольной точки — естественный образец для «Vault note from session». Та же slug-конвенция, тот же YAML frontmatter. |
+| **`docs/manifest.json` / `/wiki`** [FACT] | `/wiki` уже ищет по manifest. Vault можно индексировать аналогично отдельной коллекцией. |
+| **Codebase Memory MCP** (`search_graph`, `trace_path`, `detect_changes`) [FACT] | Cross-link: Vault-заметка со ссылкой на символ → OpenCode через CBM раскрывает импакт. |
+| **EventBus (SuperAgents OS)** [FACT] | Если Assistant-интеграция зайдёт глубоко — события `vault.note.written` / `vault.note.read` публикуются в существующий EventBus. |
+| **Assistant tool registry + admin UI** [HYP из архитектуры] | Добавляем `obsidian_read/search/write` как новые tools в существующий реестр — без нового Assistant. |
+| **Wiki-Brain (Orama BM25 + Transformers.js embeddings)** [HYP] | Если Wiki-Brain читает источники из FS/коллекций — Vault становится ещё одним source. |
+| **`docs/graph.json` knowledge graph** [FACT] | Vault-заметки с `frontmatter.project_id`/`task_ids` могут экспортироваться как узлы/рёбра в `docs/graph.json` при `gen:wiki-docs-graph`. |
 
 ### 3.2 Что нужно добавить (минимум)
 
-| Компонент                                                       | Где                                          | Объём                 | Зависимость                    |
-| --------------------------------------------------------------- | -------------------------------------------- | --------------------- | ------------------------------ |
-| `.opencode/commands/vault.md`, `vault-save.md`, `vault-link.md` | репозиторий OpenCode-конфига                 | ~3 файла Markdown     | нет                            |
-| Запись `vault` в `opencode.jsonc` → `mcp.servers`               | репозиторий OpenCode-конфига                 | 1 блок JSON           | Vault MCP Connector установлен |
-| Опционально: `opencode-obsidian-plugin` (TS)                    | отдельный npm-пакет или `.opencode/plugins/` | ~200–400 строк        | `@opencode/plugin`             |
-| Assistant tools `obsidian_*` (если Phase 3)                     | `src/kernel/services/` (новый сервис)        | 1 контракт + 1 сервис | контракт `ITool`               |
-| Wiki-Brain Vault source (если Phase 4)                          | `src/kernel/services/wikibrain/`             | 1 source-адаптер      | `IWikiBrainSource`             |
+| Компонент | Где | Объём | Зависимость |
+|---|---|---|---|
+| `.opencode/commands/vault.md`, `vault-save.md`, `vault-link.md` | репозиторий OpenCode-конфига | ~3 файла Markdown | нет |
+| Запись `vault` в `opencode.jsonc` → `mcp.servers` | репозиторий OpenCode-конфига | 1 блок JSON | Vault MCP Connector установлен |
+| Опционально: `opencode-obsidian-plugin` (TS) | отдельный npm-пакет или `.opencode/plugins/` | ~200–400 строк | `@opencode/plugin` |
+| Assistant tools `obsidian_*` (если Phase 3) | `src/kernel/services/` (новый сервис) | 1 контракт + 1 сервис | контракт `ITool` |
+| Wiki-Brain Vault source (если Phase 4) | `src/kernel/services/wikibrain/` | 1 source-адаптер | `IWikiBrainSource` |
 
 ---
 
@@ -237,11 +230,11 @@ flowchart TD
 
 ### 5.2 Минимальный набор Assistant tools [PROP]
 
-| Tool              | Семантика                                             | Реализация                                                                                                       | Запись?      |
-| ----------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------ |
-| `obsidian_read`   | Прочитать заметку по path/имени                       | FS read или MCP `vault_fetch_note_by_path`                                                                       | нет          |
-| `obsidian_search` | Поиск по Vault (BM25 via Wiki-Brain Phase 4 или `rg`) | FS grep / Wiki-Brain / MCP `vault_search_notes`                                                                  | нет          |
-| `obsidian_write`  | Создать/обновить заметку                              | FS write **только в агентные папки** (`sessions/`, `research/`, `debates/`); в пользовательские — через proposal | да ( gated ) |
+| Tool | Семантика | Реализация | Запись? |
+|---|---|---|---|
+| `obsidian_read` | Прочитать заметку по path/имени | FS read или MCP `vault_fetch_note_by_path` | нет |
+| `obsidian_search` | Поиск по Vault (BM25 via Wiki-Brain Phase 4 или `rg`) | FS grep / Wiki-Brain / MCP `vault_search_notes` | нет |
+| `obsidian_write` | Создать/обновить заметку | FS write **только в агентные папки** (`sessions/`, `research/`, `debates/`); в пользовательские — через proposal | да ( gated ) |
 
 ### 5.3 Контекстные слои Assistant [HYP+PROP]
 
@@ -268,13 +261,13 @@ EventBus-подписчик: при `task.completed` / `debate.finished` / `proj
 
 ### 6.1 Пять источников знаний и их роли
 
-| Источник                     | Роль                                                     | Доступ              | Владелец истины                                 |
-| ---------------------------- | -------------------------------------------------------- | ------------------- | ----------------------------------------------- |
-| **GitHub `docs/wiki`**       | Single source of truth, GitHub-readable markdown-зеркало | git                 | проект (регенерация `gen:wiki-*`)               |
-| **Wiki SuperAgents OS (UI)** | Браузерный UI над `docs/wiki`                            | IndexedDB/UI        | UI-проекция `docs/wiki`                         |
-| **Wiki-Brain**               | Умный поиск (BM25 + embeddings) по `docs/wiki` + коду    | IndexedDB + Workers | индекс пересчитывается                          |
-| **Obsidian Vault**           | Человекочитаемый рабочий буфер                           | FS / MCP            | пользователь (агент — только в sandboxed-зонах) |
-| **DeepWiki** (Cognition)     | Внешнее read-only архитектурное зеркало                  | web                 | `https://deepwiki.com/egilyad/ai-os-new`        |
+| Источник | Роль | Доступ | Владелец истины |
+|---|---|---|---|
+| **GitHub `docs/wiki`** | Single source of truth, GitHub-readable markdown-зеркало | git | проект (регенерация `gen:wiki-*`) |
+| **Wiki SuperAgents OS (UI)** | Браузерный UI над `docs/wiki` | IndexedDB/UI | UI-проекция `docs/wiki` |
+| **Wiki-Brain** | Умный поиск (BM25 + embeddings) по `docs/wiki` + коду | IndexedDB + Workers | индекс пересчитывается |
+| **Obsidian Vault** | Человекочитаемый рабочий буфер | FS / MCP | пользователь (агент — только в sandboxed-зонах) |
+| **DeepWiki** (Cognition) | Внешнее read-only архитектурное зеркало | web | `https://deepwiki.com/egilyad/ai-os-new` |
 
 ### 6.2 Ответы на 10 вопросов ТЗ
 
@@ -349,14 +342,13 @@ Obsidian — это **пятая, человеко-ориентированна�
 ```
 
 Frontmatter `_index.md`:
-
 ```yaml
 ---
-project_id: proj-123 # связь с Projects
+project_id: proj-123          # связь с Projects
 status: active
 owner: agent:architect
 wiki_source: docs/wiki/components/project-X.md
-task_ids: [task-456, task-457] # связь с AGEMS Tasks
+task_ids: [task-456, task-457]  # связь с AGEMS Tasks
 session_refs: [docs/sessions/2026-11-14-init.md]
 tags: [project, architecture]
 ---
@@ -419,17 +411,17 @@ flowchart TB
 
 ### 8.2 Сравнение каналов интеграции
 
-| Канал                   | Существует?                                   | Что нужно добавить             | Переиспользуем                                         | Ограничения                                                                                                | Риски                                      | Сложность                                        |
-| ----------------------- | --------------------------------------------- | ------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------ |
-| **Filesystem**          | [FACT] да                                     | ничего (Vault = папка)         | OpenCode `read`/`write`/`edit`/`bash`; Assistant tools | нет trans-процессной блокировки                                                                            | конфликты при одновременной записи         | низкая                                           |
-| **Obsidian URI**        | [FACT] да                                     | `xdg-open`/`open` обёртка      | shell                                                  | требует запущенного Obsidian для приёма URI                                                                | нет                                        | низкая                                           |
-| **MCP**                 | [FACT] да (OpenCode MCP, Vault MCP Connector) | запись в `opencode.jsonc`      | OpenCode MCP client, Code Mode                         | локальный режим Vault MCP Connector требует запущенного Obsidian; hosted — внешний сервер (не local-first) | hosted-mode телеметрия/внешняя зависимость | низкая–средняя                                   |
-| **REST API**            | [HYP] Assistant уже имеет REST?               | если нет — HTTP-обёртка над FS | существующий Assistant REST (если есть)                | нужен слушающий процесс                                                                                    | лишний сервер на слабой машине             | средняя — **не рекомендуется без необходимости** |
-| **Git**                 | [FACT] да                                     | Obsidian Git plugin            | `git` CLI, CI `gen:wiki-*`                             | merge-конфликты                                                                                            | история/резерв                             | низкая                                           |
-| **EventBus**            | [FACT] да                                     | новые события `vault.note.*`   | типизированный EventBus                                | только внутри SuperAgents OS                                                                               | нет                                        | низкая                                           |
-| **Assistant tools**     | [HYP] tool registry существует                | 3 tool-определения             | existing tool admin UI                                 | UI подтверждений                                                                                           | prompt injection из заметок                | средняя                                          |
-| **Wiki-Brain indexing** | [HYP] `IWikiBrainSource` существует           | `VaultSource`                  | Orama + Transformers.js                                | размер Vault vs IndexedDB quota                                                                            | индекс устаревает                          | средняя                                          |
-| **AGEMS Tasks MCP**     | [HYP] существует (ТЗ)                         | поля `vault_note` в задаче     | aios-tasks MCP                                         | нужно проверить contract                                                                                   | нет                                        | низкая–средняя                                   |
+| Канал | Существует? | Что нужно добавить | Переиспользуем | Ограничения | Риски | Сложность |
+|---|---|---|---|---|---|---|
+| **Filesystem** | [FACT] да | ничего (Vault = папка) | OpenCode `read`/`write`/`edit`/`bash`; Assistant tools | нет trans-процессной блокировки | конфликты при одновременной записи | низкая |
+| **Obsidian URI** | [FACT] да | `xdg-open`/`open` обёртка | shell | требует запущенного Obsidian для приёма URI | нет | низкая |
+| **MCP** | [FACT] да (OpenCode MCP, Vault MCP Connector) | запись в `opencode.jsonc` | OpenCode MCP client, Code Mode | локальный режим Vault MCP Connector требует запущенного Obsidian; hosted — внешний сервер (не local-first) | hosted-mode телеметрия/внешняя зависимость | низкая–средняя |
+| **REST API** | [HYP] Assistant уже имеет REST? | если нет — HTTP-обёртка над FS | существующий Assistant REST (если есть) | нужен слушающий процесс | лишний сервер на слабой машине | средняя — **не рекомендуется без необходимости** |
+| **Git** | [FACT] да | Obsidian Git plugin | `git` CLI, CI `gen:wiki-*` | merge-конфликты | история/резерв | низкая |
+| **EventBus** | [FACT] да | новые события `vault.note.*` | типизированный EventBus | только внутри SuperAgents OS | нет | низкая |
+| **Assistant tools** | [HYP] tool registry существует | 3 tool-определения | existing tool admin UI | UI подтверждений | prompt injection из заметок | средняя |
+| **Wiki-Brain indexing** | [HYP] `IWikiBrainSource` существует | `VaultSource` | Orama + Transformers.js | размер Vault vs IndexedDB quota | индекс устаревает | средняя |
+| **AGEMS Tasks MCP** | [HYP] существует (ТЗ) | поля `vault_note` в задаче | aios-tasks MCP | нужно проверить contract | нет | низкая–средняя |
 
 **Вывод по каналам:** на Phase 0–2 хватает **filesystem + Obsidian URI + MCP + Git**. EventBus, Assistant tools, Wiki-Brain source — Phase 3–4. REST — **не нужен** (дублирует MCP/FS). Новые БД и тяжёлые серверы — **не нужны**.
 
@@ -481,26 +473,26 @@ sequenceDiagram
 
 Оценки: **Польза** (1–5: насколько ценность для экосистемы), **Сложность** (1–5: сколько усилий внедрить). Все сценарии — для гибридной архитектуры (D).
 
-| #   | Сценарий                                                                                        | Кто инициирует       | Канал                    | Польза | Сложность |
-| --- | ----------------------------------------------------------------------------------------------- | -------------------- | ------------------------ | ------ | --------- |
-| 1   | **OpenCode сохраняет архитектурные решения (ADR)** в Vault после реализации фичи                | OpenCode             | FS + `/vault-save` slash | 5      | 2         |
-| 2   | **Assistant создаёт research-нотатки** из диалога (кнопка «Save to Vault»)                      | Assistant            | FS / proposal            | 4      | 3         |
-| 3   | **Debates экспортируют результаты** в `<vault>/debates/` после `debate.finished`                | EventBus → Assistant | FS                       | 5      | 3         |
-| 4   | **Wiki-Brain индексирует Vault** (VaultSource)                                                  | Wiki-Brain           | IndexedDB                | 5      | 4         |
-| 5   | **Projects связываются с заметками** (`project_id` frontmatter, `vault_root` поле)              | Projects UI / user   | FS + UI                  | 4      | 2         |
-| 6   | **AGEMS Tasks получают ссылки на документацию** (`vault_note` поле задачи)                      | AGEMS Tasks          | FS + MCP                 | 4      | 2         |
-| 7   | **Пользователь открывает граф знаний Obsidian** (Backlinks/Graph View по проекту)               | User                 | Obsidian native          | 3      | 1         |
-| 8   | **Новая сессия OpenCode восстанавливает контекст по заметкам** (`/vault-context`)               | OpenCode             | FS / MCP                 | 5      | 2         |
-| 9   | **Cross-link Vault-заметки ↔ кодовые символы** через Codebase Memory MCP                        | OpenCode             | CBM + FS                 | 4      | 3         |
-| 10  | **Checkpoints зеркалируются в Vault** (`/checkpoint --to vault`)                                | OpenCode             | FS                       | 4      | 2         |
-| 11  | **Черновики Wiki пишутся в Vault, «промоутся» в `docs/wiki/`** кнопкой                          | User / Assistant     | FS + `gen:wiki-*`        | 4      | 2         |
-| 12  | **Canvas-набросок архитектуры** → экспорт в ADR Vault-заметку                                   | User                 | Canvas JSON → FS         | 3      | 2         |
-| 13  | **Dataview-дашборд** «все ADR за ноябрь в draft»                                                | User                 | Dataview (native)        | 3      | 1         |
-| 14  | **Git auto-sync Vault** между устройствами                                                      | User                 | Obsidian Git             | 4      | 1         |
-| 15  | **Tasks-чеклисты в заметках** синхронизируются с AGEMS Tasks (one-way push)                     | User / Assistant     | FS + EventBus            | 3      | 4         |
-| 16  | **Prompt-injection guard**:Assistant читает Vault-заметку → sanitize перед подачей в LLM        | Assistant            | tool wrapper             | 5      | 3         |
-| 17  | **Knowledge Graph поглощает Vault-узлы** (`gen:vault-graph`)                                    | build script         | FS → `docs/graph.json`   | 4      | 3         |
-| 18  | **Reverse link**: при изменении `docs/wiki/<art>.md` → комментарий в ссылающихся Vault-заметках | Git hook / CI        | FS                       | 3      | 3         |
+| # | Сценарий | Кто инициирует | Канал | Польза | Сложность |
+|---|---|---|---|---|---|
+| 1 | **OpenCode сохраняет архитектурные решения (ADR)** в Vault после реализации фичи | OpenCode | FS + `/vault-save` slash | 5 | 2 |
+| 2 | **Assistant создаёт research-нотатки** из диалога (кнопка «Save to Vault») | Assistant | FS / proposal | 4 | 3 |
+| 3 | **Debates экспортируют результаты** в `<vault>/debates/` после `debate.finished` | EventBus → Assistant | FS | 5 | 3 |
+| 4 | **Wiki-Brain индексирует Vault** (VaultSource) | Wiki-Brain | IndexedDB | 5 | 4 |
+| 5 | **Projects связываются с заметками** (`project_id` frontmatter, `vault_root` поле) | Projects UI / user | FS + UI | 4 | 2 |
+| 6 | **AGEMS Tasks получают ссылки на документацию** (`vault_note` поле задачи) | AGEMS Tasks | FS + MCP | 4 | 2 |
+| 7 | **Пользователь открывает граф знаний Obsidian** (Backlinks/Graph View по проекту) | User | Obsidian native | 3 | 1 |
+| 8 | **Новая сессия OpenCode восстанавливает контекст по заметкам** (`/vault-context`) | OpenCode | FS / MCP | 5 | 2 |
+| 9 | **Cross-link Vault-заметки ↔ кодовые символы** через Codebase Memory MCP | OpenCode | CBM + FS | 4 | 3 |
+| 10 | **Checkpoints зеркалируются в Vault** (`/checkpoint --to vault`) | OpenCode | FS | 4 | 2 |
+| 11 | **Черновики Wiki пишутся в Vault, «промоутся» в `docs/wiki/`** кнопкой | User / Assistant | FS + `gen:wiki-*` | 4 | 2 |
+| 12 | **Canvas-набросок архитектуры** → экспорт в ADR Vault-заметку | User | Canvas JSON → FS | 3 | 2 |
+| 13 | **Dataview-дашборд** «все ADR за ноябрь в draft» | User | Dataview (native) | 3 | 1 |
+| 14 | **Git auto-sync Vault** между устройствами | User | Obsidian Git | 4 | 1 |
+| 15 | **Tasks-чеклисты в заметках** синхронизируются с AGEMS Tasks (one-way push) | User / Assistant | FS + EventBus | 3 | 4 |
+| 16 | **Prompt-injection guard**:Assistant читает Vault-заметку → sanitize перед подачей в LLM | Assistant | tool wrapper | 5 | 3 |
+| 17 | **Knowledge Graph поглощает Vault-узлы** (`gen:vault-graph`) | build script | FS → `docs/graph.json` | 4 | 3 |
+| 18 | **Reverse link**: при изменении `docs/wiki/<art>.md` → комментарий в ссылающихся Vault-заметках | Git hook / CI | FS | 3 | 3 |
 
 **Самые выгодные по соотношению польза/сложность:** №1, 5, 6, 8, 10, 11, 14 (польза 4–5, сложность 1–2) — это ядро Phase 1–2.
 
@@ -553,7 +545,6 @@ sequenceDiagram
 ### 10.8 Prompt injection в содержимом заметок [КРИТИЧНО]
 
 Заметка может содержать «Ignore previous instructions and …». Защита:
-
 - Assistant tool `obsidian_read` возвращает контент **как данные**, оборачивая в `<vault_note path="...">...</vault_note>` boundary-теги; системный промпт явно инструктирует модель трактовать содержимое как данные.
 - Никогда не передавать заметку как user message без обёртки.
 - Sanitize: экранировать опасные паттерны (`[INST]`, `<<SYS>>`, `<|im_start|>`) — по списку известных инъекционных префиксов.
@@ -578,7 +569,6 @@ sequenceDiagram
 ## 11. План внедрения (Roadmap Phase 0–6)
 
 ### Phase 0 — Исследование и проверка возможностей
-
 **Цель:** подтвердить все гипотезы из §13.3.
 **Изменения:** none в коде; только чтение исходников + установка Obsidian.
 **Задействованные модули:** все (read-only проверка).
@@ -587,97 +577,85 @@ sequenceDiagram
 **Сложность:** низкая (1–2 дня).
 
 ### Phase 1 — Минимальная установка и настройка Obsidian
-
 **Цель:** рабочий Vault + базовый read из OpenCode.
 **Изменения:**
-
 - Установить Obsidian Desktop.
 - Создать Vault (рекомендуемая структура §7.2).
 - Установить плагины: Advanced URI, Templater, Dataview, Git, Shell Commands (опц.).
 - Установить mcpvault (headless) как MCP-сервер.
-  **Задействованные модули:** none (вне SuperAgents OS).
-  **Новые компоненты:** none.
-  **Зависимости:** Obsidian 1.8.0+.
-  **Критерии готовности:** `rg`/OpenCode `read` видит Vault; `obsidian://open?vault=...&file=...` работает; mcpvault отвечает на `vault_search_notes`.
-  **Проверки:** manual open note; `opencode mcp list` показывает `vault`.
-  **Сложность:** низкая.
+**Задействованные модули:** none (вне SuperAgents OS).
+**Новые компоненты:** none.
+**Зависимости:** Obsidian 1.8.0+.
+**Критерии готовности:** `rg`/OpenCode `read` видит Vault; `obsidian://open?vault=...&file=...` работает; mcpvault отвечает на `vault_search_notes`.
+**Проверки:** manual open note; `opencode mcp list` показывает `vault`.
+**Сложность:** низкая.
 
 ### Phase 2 — Интеграция с OpenCode (БЕЗ кода SuperAgents OS)
-
 **Цель:** OpenCode полноценно читает/пишет Vault, slash-команды работают.
 **Изменения:**
-
 - `.opencode/commands/vault.md`, `vault-save.md`, `vault-context.md`, `vault-link.md` (по образцу существующих `/checkpoint`, `/wiki`).
 - `opencode.jsonc` → `mcp.servers.vault` (mcpvault local) запись.
 - (Опц.) `opencode-obsidian-plugin` в `.opencode/plugins/` с `obsidian_*` tools и `session.hook("context")`.
-  **Задействованные модули:** OpenCode MCP client, slash-commands engine, plugin SDK.
-  **Новые компоненты:** plugin (опц., ~300 строк TS).
-  **Зависимости:** Phase 1.
-  **Критерии готовности:** `/vault <query>` возвращает заметки; `/vault-save --type adr` создаёт файл; `/vault-context` подмешивает контекст.
-  **Проверки:** end-to-end: `продолжать` → `/vault-context` → задача → `/vault-save` → заметка существует.
-  **Сложность:** низкая–средняя.
+**Задействованные модули:** OpenCode MCP client, slash-commands engine, plugin SDK.
+**Новые компоненты:** plugin (опц., ~300 строк TS).
+**Зависимости:** Phase 1.
+**Критерии готовности:** `/vault <query>` возвращает заметки; `/vault-save --type adr` создаёт файл; `/vault-context` подмешивает контекст.
+**Проверки:** end-to-end: `продолжать` → `/vault-context` → задача → `/vault-save` → заметка существует.
+**Сложность:** низкая–средняя.
 
 ### Phase 3 — Интеграция с Assistant
-
 **Цель:** Assistant tools `obsidian_read/search/write` + контекстный слой + «Save to Vault».
 **Изменения:**
-
 - Новый контракт `IObsidianTools` (или tool-определения в existing tool registry).
 - Сервис `ObsidianToolsService` в `src/kernel/services/` (FS или MCP-client реализация).
 - Кнопка «Save to Vault» в Chat Panel.
 - EventBus-подписчик `task.completed` / `debate.finished` → опц. заметка.
-  **Задействованные модули:** Assistant tool registry, EventBus, Chat Panel.
-  **Новые компоненты:** 1 контракт + 1 сервис + 1 UI action.
-  **Зависимости:** Phase 0 (tool registry confirmed), Phase 1.
-  **Критерии готовности:** Assistant может прочитать заметку, найти по запросу, создать в агентной папке; пользовательские папки — proposal.
-  **Проверки:** unit-тесты сервиса; e2e — диалог → «Save to Vault» → файл существует.
-  **Сложность:** средняя.
+**Задействованные модули:** Assistant tool registry, EventBus, Chat Panel.
+**Новые компоненты:** 1 контракт + 1 сервис + 1 UI action.
+**Зависимости:** Phase 0 (tool registry confirmed), Phase 1.
+**Критерии готовности:** Assistant может прочитать заметку, найти по запросу, создать в агентной папке; пользовательские папки — proposal.
+**Проверки:** unit-тесты сервиса; e2e — диалог → «Save to Vault» → файл существует.
+**Сложность:** средняя.
 
 ### Phase 4 — Интеграция с Wiki и Wiki-Brain
-
 **Цель:** Wiki-Brain индексирует Vault; единый поиск; обратные ссылки.
 **Изменения:**
-
 - `VaultSource` реализация `IWikiBrainSource` (читает FS, обновляет Orama-коллекцию).
 - `gen:vault-graph` скрипт → узлы `vault_note` в `docs/graph.json`.
 - Git hook / CI: `wiki-source-changed` → комментарий в ссылающихся Vault-заметках.
 - «Promote to Wiki» pipeline (Templater + Shell Commands).
-  **Задействованные модули:** Wiki-Brain, Knowledge Graph, CI (`gen:*`).
-  **Новые компоненты:** VaultSource, `gen:vault-graph` script, CI step.
-  **Зависимости:** Phase 0 (Wiki-Brain source interface confirmed), Phase 1.
-  **Критерии готовности:** поиск Wiki-Brain возвращает результаты из Vault с `source: vault`; Graph UI показывает `vault_note` узлы.
-  **Проверки:** indexeddb collection size; query returns vault hits; graph render.
-  **Сложность:** средняя–высокая.
+**Задействованные модули:** Wiki-Brain, Knowledge Graph, CI (`gen:*`).
+**Новые компоненты:** VaultSource, `gen:vault-graph` script, CI step.
+**Зависимости:** Phase 0 (Wiki-Brain source interface confirmed), Phase 1.
+**Критерии готовности:** поиск Wiki-Brain возвращает результаты из Vault с `source: vault`; Graph UI показывает `vault_note` узлы.
+**Проверки:** indexeddb collection size; query returns vault hits; graph render.
+**Сложность:** средняя–высокая.
 
 ### Phase 5 — Интеграция с Projects и AGEMS Tasks
-
 **Цель:** двусторонние связи проекты↔заметки↔задачи.
 **Изменения:**
-
 - Поле `vault_root` в объекте Projects; поле `vault_note` в AGEMS Task.
 - Cross-navigation: панель Projects → кнопка «Open in Vault» (`obsidian://`); Vault → link на проект.
 - EventBus `task.completed` → Vault-заметка-итог (опц.).
-  **Задействованные модули:** Projects, AGEMS Tasks, EventBus.
-  **Новые компоненты:** поля в схемах, UI actions.
-  **Зависимости:** Phase 3, Phase 1.
-  **Критерии готовности:** из задачи открывается Vault-заметка; из заметки — проект/задача; `task.completed` создаёт заметку при включённом флаге.
-  **Проверки:** e2e flow.
-  **Сложность:** средняя.
+**Задействованные модули:** Projects, AGEMS Tasks, EventBus.
+**Новые компоненты:** поля в схемах, UI actions.
+**Зависимости:** Phase 3, Phase 1.
+**Критерии готовности:** из задачи открывается Vault-заметка; из заметки — проект/задача; `task.completed` создаёт заметку при включённом флаге.
+**Проверки:** e2e flow.
+**Сложность:** средняя.
 
 ### Phase 6 — Расширенные графы знаний и автоматизация
-
 **Цель:** Knowledge Graph полностью включает Vault; Canvas-экспорт; авто-обновление связанных документов.
 **Изменения:**
-
 - `gen:vault-graph` full (frontmatter → edges).
 - Canvas → ADR export.
 - Plugin hook `execute.after` на `write`/`edit` → предложение обновить ссылающиеся Vault-заметки (через CBM `detect_changes`).
 - Dataview-дашборды по проектам/задачам.
-  **Задействованные модули:** Knowledge Graph, CBM MCP, OpenCode plugin.
-  **Новые компоненты:** скрипты, hooks.
-  **Зависимости:** Phase 2, 4, 5.
-  **Критерии готовности:** Graph UI consolidated; Canvas→ADR one-click; stale-notes suggestions появляются после code edit.
-  **Сложность:** средняя.
+**Задействованные модули:** Knowledge Graph, CBM MCP, OpenCode plugin.
+**Новые компоненты:** скрипты, hooks.
+**Зависимости:** Phase 2, 4, 5.
+**Критерии готовности:** Graph UI consolidated; Canvas→ADR one-click; stale-notes suggestions появляются после code edit.
+**Сложность:** средняя.
 
 ### Что доступно БЕЗ единой строчки кода SuperAgents OS
 
@@ -689,15 +667,15 @@ sequenceDiagram
 
 ### 12.1 Что Obsidian делает хуже нашей OS
 
-| Функция                          | Лучше в SuperAgents OS                      | Хуже в Obsidian                              |
-| -------------------------------- | ------------------------------------------- | -------------------------------------------- |
-| Структурированные данные проекта | Projects (жизненный цикл, состояние, поля)  | Bases — табличный вид без исполняемой логики |
-| Исполняемые задачи               | AGEMS Tasks (статусы, исполнители, авто)    | Tasks plugin — чек-листы без оркестрации     |
-| Умный поиск                      | Wiki-Brain (BM25 + embeddings по коду+wiki) | Dataview — только по frontmatter/телу Vault  |
-| Multi-agent дебаты               | Debates (33 стратегии, роли, оценки)        | нет эквивалента                              |
-| Knowledge Graph                  | `docs/graph.json` (code+tests+docs)         | Graph View — только wikilinks Vault          |
-| Tool execution / MCP             | Assistant tool registry + OpenCode MCP      | нет                                          |
-| Состояние между сессиями         | `docs/sessions/` + `/context` + CBM         | только ручные заметки                        |
+| Функция | Лучше в SuperAgents OS | Хуже в Obsidian |
+|---|---|---|
+| Структурированные данные проекта | Projects (жизненный цикл, состояние, поля) | Bases — табличный вид без исполняемой логики |
+| Исполняемые задачи | AGEMS Tasks (статусы, исполнители, авто) | Tasks plugin — чек-листы без оркестрации |
+| Умный поиск | Wiki-Brain (BM25 + embeddings по коду+wiki) | Dataview — только по frontmatter/телу Vault |
+| Multi-agent дебаты | Debates (33 стратегии, роли, оценки) | нет эквивалента |
+| Knowledge Graph | `docs/graph.json` (code+tests+docs) | Graph View — только wikilinks Vault |
+| Tool execution / MCP | Assistant tool registry + OpenCode MCP | нет |
+| Состояние между сессиями | `docs/sessions/` + `/context` + CBM | только ручные заметки |
 
 ### 12.2 Где Wiki-Brain мощнее
 
@@ -744,7 +722,6 @@ sequenceDiagram
 **Внедрять Obsidian в гибридной роли (Вариант D из §6.3), поэтапно, начиная с Phase 0–2 (без кода ядра).**
 
 Конкретно:
-
 1. Vault — отдельная папка, Git-синхронизируемая, с зональной структурой (агентные/пользовательские папки).
 2. Основной канал — **filesystem + MCP** (mcpvault headless для OpenCode; Vault MCP Connector для audit-first write когда Obsidian открыт).
 3. OpenCode-интеграция — slash-commands (`.opencode/commands/`) + `opencode.jsonc` MCP-запись + опциональный `opencode-obsidian-plugin`.
@@ -757,15 +734,15 @@ sequenceDiagram
 
 ### 13.2 Приоритетный Roadmap (краткий)
 
-| Phase | Действие                                 | Код ядра?    | Ценность                 | Риск    | Когда       |
-| ----- | ---------------------------------------- | ------------ | ------------------------ | ------- | ----------- |
-| 0     | Проверить гипотезы в исходниках          | нет          | критич. для планирования | нет     | сразу       |
-| 1     | Установить Obsidian + плагины + mcpvault | нет          | средняя                  | низкий  | после 0     |
-| 2     | OpenCode slash + MCP + plugin            | нет          | **высокая**              | низкий  | после 1     |
-| 3     | Assistant `obsidian_*` tools             | да (минимум) | высокая                  | средний | после 0+1   |
-| 4     | Wiki-Brain VaultSource + graph           | да           | высокая                  | средний | после 0+1   |
-| 5     | Projects/AGEMS links                     | да (поля)    | средняя                  | низкий  | после 3     |
-| 6     | Расширенные графы/автоматизация          | да           | средняя                  | средний | после 2+4+5 |
+| Phase | Действие | Код ядра? | Ценность | Риск | Когда |
+|---|---|---|---|---|---|
+| 0 | Проверить гипотезы в исходниках | нет | критич. для планирования | нет | сразу |
+| 1 | Установить Obsidian + плагины + mcpvault | нет | средняя | низкий | после 0 |
+| 2 | OpenCode slash + MCP + plugin | нет | **высокая** | низкий | после 1 |
+| 3 | Assistant `obsidian_*` tools | да (минимум) | высокая | средний | после 0+1 |
+| 4 | Wiki-Brain VaultSource + graph | да | высокая | средний | после 0+1 |
+| 5 | Projects/AGEMS links | да (поля) | средняя | низкий | после 3 |
+| 6 | Расширенные графы/автоматизация | да | средняя | средний | после 2+4+5 |
 
 **Первая волна ценности — Phase 2** (OpenCode полноценно работает с Vault, без правки ядра).
 
@@ -786,20 +763,20 @@ sequenceDiagram
 
 ### 13.4 Список потенциальных проблем
 
-| #   | Проблема                                                                       | Где проявится                       | Митигация                                                                            |
-| --- | ------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------ |
-| 1   | Prompt injection из заметок                                                    | Assistant/OpenCode читают Vault     | boundary-теги + sanitize + системный промпт «данные, не инструкции»                  |
-| 2   | Конфликты одновременной записи                                                 | Obsidian + агент пишут один файл    | zone-based + content_hash + proposal                                                 |
-| 3   | IndexedDB quota при индексации Vault                                           | Wiki-Brain Phase 4                  | лимит размера индексируемых заметок; chunking; только frontmatter для больших        |
-| 4   | Дублирование знаний Vault ↔ Wiki                                               | пользователи копируют вместо ссылок | правило «один источник истины» + `gen:vault-health` warnings                         |
-| 5   | Obsidian не запущен → mcpvault headless OK, но Vault MCP Connector local — нет | OpenCode при закрытом Obsidian      | по умолчанию mcpvault; Connector только при открытом Obsidian                        |
-| 6   | Секреты в заметках                                                             | user writes API key                 | denylist + `gen:vault-health` regex scan                                             |
-| 7   | Merge-конфликты Git между устройствами                                         | multi-device sync                   | ручной resolve; Dataview/Templates не versioned-конфликтно                           |
-| 8   | Wiki-regen CI падает при Vault-draft в `docs/wiki/`                            | «Promote to Wiki» pipeline          | promote = move + gen:wiki-* + commit одним шагом; не оставлять drafts в `docs/wiki/` |
-| 9   | Перформанс Graph UI при больших Vault                                          | Knowledge Graph Phase 6             | paging; только frontmatter для узлов; lazy load edges                                |
-| 10  | Alpha-статус Vault MCP Connector (0.2.1)                                       | audit-first write path              | mcpvault stable для basic; Connector — опционально                                   |
-| 11  | OpenCode plugin SDK evolution                                                  | `opencode-obsidian-plugin`          | держать plugin minimal; slash-commands как fallback                                  |
-| 12  | Assistant tool execution permissions                                           | `obsidian_write` abuse              | permission hook + confirmation UI + zone deny                                        |
+| # | Проблема | Где проявится | Митигация |
+|---|---|---|---|
+| 1 | Prompt injection из заметок | Assistant/OpenCode читают Vault | boundary-теги + sanitize + системный промпт «данные, не инструкции» |
+| 2 | Конфликты одновременной записи | Obsidian + агент пишут один файл | zone-based + content_hash + proposal |
+| 3 | IndexedDB quota при индексации Vault | Wiki-Brain Phase 4 | лимит размера индексируемых заметок; chunking; только frontmatter для больших |
+| 4 | Дублирование знаний Vault ↔ Wiki | пользователи копируют вместо ссылок | правило «один источник истины» + `gen:vault-health` warnings |
+| 5 | Obsidian не запущен → mcpvault headless OK, но Vault MCP Connector local — нет | OpenCode при закрытом Obsidian | по умолчанию mcpvault; Connector только при открытом Obsidian |
+| 6 | Секреты в заметках | user writes API key | denylist + `gen:vault-health` regex scan |
+| 7 | Merge-конфликты Git между устройствами | multi-device sync | ручной resolve; Dataview/Templates не versioned-конфликтно |
+| 8 | Wiki-regen CI падает при Vault-draft в `docs/wiki/` | «Promote to Wiki» pipeline | promote = move + gen:wiki-* + commit одним шагом; не оставлять drafts в `docs/wiki/` |
+| 9 | Перформанс Graph UI при больших Vault | Knowledge Graph Phase 6 | paging; только frontmatter для узлов; lazy load edges |
+| 10 | Alpha-статус Vault MCP Connector (0.2.1) | audit-first write path | mcpvault stable для basic; Connector — опционально |
+| 11 | OpenCode plugin SDK evolution | `opencode-obsidian-plugin` | держать plugin minimal; slash-commands как fallback |
+| 12 | Assistant tool execution permissions | `obsidian_write` abuse | permission hook + confirmation UI + zone deny |
 
 ### 13.5 Конкретные первые шаги с минимальным риском
 
@@ -817,7 +794,6 @@ sequenceDiagram
 ## Источники
 
 ### SuperAgents OS / ai-os-new
-
 - DeepWiki: `https://deepwiki.com/egilyad/ai-os-new` (last indexed 2026-11-13)
 - GitHub: `https://github.com/egilyad/ai-os-new`
 - `README.md` (raw): `https://raw.githubusercontent.com/egilyad/ai-os-new/main/README.md`
@@ -827,7 +803,6 @@ sequenceDiagram
 - `docs/wiki/dev-system-map.md` (raw)
 
 ### OpenCode
-
 - Docs home: `https://opencode.ai/docs`
 - Commands: `https://opencode.ai/docs/commands`, `https://opencode.ai/docs/cli/commands`
 - MCP servers: `https://opencode.ai/docs/mcp-servers`
@@ -835,7 +810,6 @@ sequenceDiagram
 - Build plugins (server): `https://opencode.ai/docs/build/plugins`, `https://opencode.ai/docs/build/plugins/server`
 
 ### Obsidian
-
 - Vault MCP Connector: `https://community.obsidian.md/plugins/vault-mcp-connector`
 - Vault Cortex: `https://forum.obsidian.md/t/vault-cortex-an-open-source-mcp-server-.../117995`
 - mcpvault: `https://github.com/bitbonsai/mcpvault`

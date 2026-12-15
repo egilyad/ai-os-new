@@ -2,7 +2,7 @@
 
 # SuperAgents OS — Baseline Capabilities (for framework comparison)
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, project-audit, superagents-os
 
 Источники: `docs/research/sources/baseline_capabilities.md`
 
@@ -73,5 +73,12 @@
 | C — Graph / lightweight swarm | LangGraph, OpenAI Swarm, Agency Swarm | langchain-ai/langgraph, openai/swarm, VRSEN/agency-swarm |
 | D — Swarm / general-purpose | Swarms, Magentic-One, AgentVerse | kyegomez/swarms, microsoft/autogen (magentic-one), MetaAgents-Group/AgentVerse |
 | E — Specialized / simulation | Generative Agents, SWE-agent, OWL | joonspk-research/generative_agents, princeton-nlp/SWE-agent, camel-ai/owl |
+
+---
+
+## Связанные материалы
+
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

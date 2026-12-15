@@ -31,18 +31,18 @@
 
 ### 2.1 Идентификация, стек, окружение
 
-| Атрибут              | Значение                                                                                                                                                                                                                                            | Доказательство                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Репозиторий          | `github.com/garrytan/gbrain`                                                                                                                                                                                                                        | клон 2026-12-10                                                                              |
-| Версия               | 0.60.832.0                                                                                                                                                                                                                                          | `VERSION`, `package.json`                                                                    |
-| Описание             | «Postgres-native personal knowledge brain with hybrid RAG search»                                                                                                                                                                                   | `package.json:4`                                                                             |
-| Лицензия             | MIT                                                                                                                                                                                                                                                 | `LICENSE`                                                                                    |
-| Рантайм              | **Bun ≥1.4.4 (required)**, `engines.bun`; TS без сборки, `bun build --compile --bytecode`                                                                                                                                                           | `package.json` engines, `src/core/bun-floor.ts:1-31`                                         |
-| Платформы бинарников | macOS Apple Silicon, Linux x86-64 glibc — **Windows нет**                                                                                                                                                                                           | `README.md:65`, `docs/INSTALL.md` («macOS or Linux»)                                         |
-| MCP SDK              | `@modelcontextprotocol/sdk 1.32.1`; transports: stdio (8 МБ буфер) + Streamable HTTP (`/mcp`, OAuth/PKCE, DCR) + Unix CLI-socket                                                                                                                    | `mcp/stdio-lifecycle.ts:29-30`, `commands/serve-http-mcp.ts:11`, `mcp/http-transport.ts:395` |
-| AI-провайдеры        | рецепты для anthropic/openai/voyage (дефолт `voyage-4`+`rerank-3-lite`)/google/groq/deepseek/mistral/moonshot/zhipu/minimax/nvidia/together/openrouter/perplexity/azure/dashscope/litellm + **ollama и llama-server (локально, keyless-семантика)** | `src/core/ai/recipes/` (`ollama.ts:16-26`)                                                   |
-| Vendor               | postgres.js 3.4.9 **запатентован внутри репо** (отменяемые транзакции, pipelining, LIFO-пул, hardened TLS)                                                                                                                                          | `vendor/README.md:1-15`, `patches/postgres@3.4.9.patch`                                      |
-| Rust                 | опциональный экспериментальный движок (off by default, `engine: 'rust'`), TLA+-проверенный                                                                                                                                                          | `rust/README.md:1-8`, `spec/tla/README.md:1-10`                                              |
+| Атрибут | Значение | Доказательство |
+|---|---|---|
+| Репозиторий | `github.com/garrytan/gbrain` | клон 2026-12-10 |
+| Версия | 0.60.832.0 | `VERSION`, `package.json` |
+| Описание | «Postgres-native personal knowledge brain with hybrid RAG search» | `package.json:4` |
+| Лицензия | MIT | `LICENSE` |
+| Рантайм | **Bun ≥1.4.4 (required)**, `engines.bun`; TS без сборки, `bun build --compile --bytecode` | `package.json` engines, `src/core/bun-floor.ts:1-31` |
+| Платформы бинарников | macOS Apple Silicon, Linux x86-64 glibc — **Windows нет** | `README.md:65`, `docs/INSTALL.md` («macOS or Linux») |
+| MCP SDK | `@modelcontextprotocol/sdk 1.32.1`; transports: stdio (8 МБ буфер) + Streamable HTTP (`/mcp`, OAuth/PKCE, DCR) + Unix CLI-socket | `mcp/stdio-lifecycle.ts:29-30`, `commands/serve-http-mcp.ts:11`, `mcp/http-transport.ts:395` |
+| AI-провайдеры | рецепты для anthropic/openai/voyage (дефолт `voyage-4`+`rerank-3-lite`)/google/groq/deepseek/mistral/moonshot/zhipu/minimax/nvidia/together/openrouter/perplexity/azure/dashscope/litellm + **ollama и llama-server (локально, keyless-семантика)** | `src/core/ai/recipes/` (`ollama.ts:16-26`) |
+| Vendor | postgres.js 3.4.9 **запатентован внутри репо** (отменяемые транзакции, pipelining, LIFO-пул, hardened TLS) | `vendor/README.md:1-15`, `patches/postgres@3.4.9.patch` |
+| Rust | опциональный экспериментальный движок (off by default, `engine: 'rust'`), TLA+-проверенный | `rust/README.md:1-8`, `spec/tla/README.md:1-10` |
 
 **Ключевой продукт-принцип:** «Markdown на диске, индекс в Postgres/PGLite» (`README:188`): Git-репозиторий с Markdown — каноничная человеческая поверхность; БД — индекс; **write-through** означает, что memory-записи публикуются как правки Markdown-файлов (а `forget` отказывает при выключенном write-through, `persistence/memory-mutations.ts:513-514`).
 
@@ -54,14 +54,14 @@
 
 ### 2.3 Что работает БЕЗ ключей, а что требует моделей (центральный вопрос ТЗ §1)
 
-| Keyless (PGLite по умолчанию, ноль LLM)                                                                                                                                                                                                     | Требует внешних моделей                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `remember` (дедуп: cosine fast-path **выключен** без эмбеддингов → `degraded_dedup: true`), `forget`, `correct`                                                                                                                             | `synthesize` — жёсткая типизированная ошибка «synthesize needs an LLM… Meanwhile recall and entity work without one» (`verbs.ts:404-413`); при непустом gather — **extractive fallback** (цитаты без LLM, `synthesis_status:'extractive_fallback'`) |
-| `recall` (факты — полностью; `question`/`query` — ранжирование keyword-only с пометкой `facts_degraded.reason=keyword_only_no_embedding_provider`)                                                                                          | векторное плечо search/query (ключ эмбеддингов ИЛИ локальный Ollama/llama-server)                                                                                                                                                                   |
-| `entity` («Entity card, zero LLM»), `context_pack`, `delta`                                                                                                                                                                                 | rerank (ключ reranker'а или self-hosted llama-server/TEI)                                                                                                                                                                                           |
-| `search`/`query` — настоящее Postgres FTS: `tsvector` (веса A/B через триггер `update_chunk_search_vector()`, `schema.sql:429-441`) + `websearch_to_tsquery` + `ts_rank`; CJK-сплиттер `gbrain_fts_input()`                                 | `extract_facts` из диалогов (без chat-модели возвращает `skipped: extraction_unavailable` + `agent_action` — инструкцию делать `remember` самому, `ops/facts.ts:77`)                                                                                |
-| `get_backlinks`, `traverse_graph` (BFS через рекурсивный CTE), `find_conflicts` (**детерминированный, zero-LLM** — «атрибуты, где 2+ значения, свежее вперёд, с цитатами page#paragraph или fact», `ops/views.ts:68-93`), `entity_timeline` | ночные фазы цикла chronicle/dream-synthesize/enrich (без ключа — no-op с warning, `autopilot.ts:603-623`); quote-верификация синтезов                                                                                                               |
-| типизация рёбер (регекс-эвристики, FRONTMATTER_LINK_MAP), дедуп людей/компаний (`--no-embed`, proof.md: 77/77 при 100% precision), trust/permissions/write-gate, git-sync + write-through, maintenance-цикл (LLM-фазы no-op)                |                                                                                                                                                                                                                                                     |
+| Keyless (PGLite по умолчанию, ноль LLM) | Требует внешних моделей |
+|---|---|
+| `remember` (дедуп: cosine fast-path **выключен** без эмбеддингов → `degraded_dedup: true`), `forget`, `correct` | `synthesize` — жёсткая типизированная ошибка «synthesize needs an LLM… Meanwhile recall and entity work without one» (`verbs.ts:404-413`); при непустом gather — **extractive fallback** (цитаты без LLM, `synthesis_status:'extractive_fallback'`) |
+| `recall` (факты — полностью; `question`/`query` — ранжирование keyword-only с пометкой `facts_degraded.reason=keyword_only_no_embedding_provider`) | векторное плечо search/query (ключ эмбеддингов ИЛИ локальный Ollama/llama-server) |
+| `entity` («Entity card, zero LLM»), `context_pack`, `delta` | rerank (ключ reranker'а или self-hosted llama-server/TEI) |
+| `search`/`query` — настоящее Postgres FTS: `tsvector` (веса A/B через триггер `update_chunk_search_vector()`, `schema.sql:429-441`) + `websearch_to_tsquery` + `ts_rank`; CJK-сплиттер `gbrain_fts_input()` | `extract_facts` из диалогов (без chat-модели возвращает `skipped: extraction_unavailable` + `agent_action` — инструкцию делать `remember` самому, `ops/facts.ts:77`) |
+| `get_backlinks`, `traverse_graph` (BFS через рекурсивный CTE), `find_conflicts` (**детерминированный, zero-LLM** — «атрибуты, где 2+ значения, свежее вперёд, с цитатами page#paragraph или fact», `ops/views.ts:68-93`), `entity_timeline` | ночные фазы цикла chronicle/dream-synthesize/enrich (без ключа — no-op с warning, `autopilot.ts:603-623`); quote-верификация синтезов |
+| типизация рёбер (регекс-эвристики, FRONTMATTER_LINK_MAP), дедуп людей/компаний (`--no-embed`, proof.md: 77/77 при 100% precision), trust/permissions/write-gate, git-sync + write-through, maintenance-цикл (LLM-фазы no-op) | |
 
 **Вывод для нас:** GBrain спроектирован так, что **вся память (запись, чтение, граф, доверие, изъятие) живёт без моделей**, а модели — только надстройка (синтез, семантика, извлечение из сырых диалогов). Это прямой ответ на ключевой вопрос ТЗ «как не привязать память к провайдеру»: протокол + индекс + граф — keyless; LLM — опциональный ускоритель каждого этапа.
 
@@ -93,39 +93,39 @@
 
 ### 3.1 Реальность SuperAgents OS: пять хранилищ, ноль общих интерфейсов [ФАКТ]
 
-| Хранилище         | Dexie-БД                                                  | Ключевая схема                                                                                                                                                                                                              | Роль                                                                                                                                          |
-| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Wiki-Brain**    | отдельная `aios-wiki-brain` (`wiki-brain-dexie.ts:14-17`) | v3: `pages ('id, &slug, [frontmatter.type], frontmatter.updatedAt, *frontmatter.tags, sha256')`, `links`, `sources (sha256-дедуп)`, `queue`, `issues`, `log`; v2 `+wikiEmbeddings`; v3 `+knowledgeUnits/knowledgeRelations` | LLM-вики: analyze (SPO-триплеты+confidence) → generate (Karpathy-паттерн) → persist; чанкер 3200/200; BM25-кириллица; reviewState frontmatter |
-| **Memory-mesh**   | главная `super_agents_os_v4`                              | `memories ('id, content, [metadata.source], [metadata.type], [metadata.timestamp]')`                                                                                                                                        | 7 типизированных сторов (episodic 10k, semantic 100k…), Orama в worker, Ebbinghaus-реранк, maxEntries 1000                                    |
-| **Project Graph** | отдельная `aios-project-graph`                            | `nodes/edges` c 15 kinds, 18 relations, `validFrom/validTo`, strength                                                                                                                                                       | проекция из событий (включая `WIKI_PAGE_WRITTEN` → `knowledge`-узел)                                                                          |
-| **Topic Graph**   | отдельная `aios-topic-graph`                              | topics/claims/concepts/relations/evidence/conflicts                                                                                                                                                                         | SimHash64-дедуп, LLM-верификация противоречий                                                                                                 |
-| **Persona/LT**    | главная                                                   | `ltMemories ('id, ownerId, tier, createdAt')` + `memoryLinks`, `sharedContexts/contextEntries`                                                                                                                              | HippoRAG-PPR ассоциативная память чата                                                                                                        |
+| Хранилище | Dexie-БД | Ключевая схема | Роль |
+|---|---|---|---|
+| **Wiki-Brain** | отдельная `aios-wiki-brain` (`wiki-brain-dexie.ts:14-17`) | v3: `pages ('id, &slug, [frontmatter.type], frontmatter.updatedAt, *frontmatter.tags, sha256')`, `links`, `sources (sha256-дедуп)`, `queue`, `issues`, `log`; v2 `+wikiEmbeddings`; v3 `+knowledgeUnits/knowledgeRelations` | LLM-вики: analyze (SPO-триплеты+confidence) → generate (Karpathy-паттерн) → persist; чанкер 3200/200; BM25-кириллица; reviewState frontmatter |
+| **Memory-mesh** | главная `super_agents_os_v4` | `memories ('id, content, [metadata.source], [metadata.type], [metadata.timestamp]')` | 7 типизированных сторов (episodic 10k, semantic 100k…), Orama в worker, Ebbinghaus-реранк, maxEntries 1000 |
+| **Project Graph** | отдельная `aios-project-graph` | `nodes/edges` c 15 kinds, 18 relations, `validFrom/validTo`, strength | проекция из событий (включая `WIKI_PAGE_WRITTEN` → `knowledge`-узел) |
+| **Topic Graph** | отдельная `aios-topic-graph` | topics/claims/concepts/relations/evidence/conflicts | SimHash64-дедуп, LLM-верификация противоречий |
+| **Persona/LT** | главная | `ltMemories ('id, ownerId, tier, createdAt')` + `memoryLinks`, `sharedContexts/contextEntries` | HippoRAG-PPR ассоциативная память чата |
 
 Разрывы: (1) **ни одного общего read-API** между БД; (2) `WikiBrainMcpServer` (`wiki-brain-mcp-server.ts:27`, инструменты wiki.search/read_page/graph_query/add_knowledge_unit) **не смонтирован ни в одной фазе** — неживой код `[UNVERIFIED как смонтированный]`; (3) гибрид на wiki **заявлен контрактом** (`wiki-query.service.ts:16` `mode:'hybrid'`), но реализация различает только semantic-only vs BM25 (`wiki-query.service.ts:31-34`); (4) `graphIn/graphOut` frontmatter-поля всегда 0; (5) assistant-контекст собирается из wiki+memory вручную с бюджетом 12 000 символов (`assistant-service.ts:312`).
 
 ### 3.2 Сравнительная таблица (ТЗ §2: реализовано / частично / отсутствует)
 
-| Возможность                   | GBrain [файл:строка]                                                               | SuperAgents OS [файл:строка]                                                                                                                                        | Что можно улучшить                                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Markdown-память + frontmatter | ✅ pages+frontmatter JSONB, git-sync, write-through в файлы                        | 🟡 wiki-pages + hand-rolled YAML; FSAA-vault export/import 30с (`wiki-vault-sync.service.ts:195`)                                                                   | перенять write-through-принцип: запись памяти = правка Markdown                                                 |
-| Полнотекстовый поиск          | ✅ Postgres tsvector+ts_rank (взвешенные A/B), CJK                                 | 🟡 самописный BM25 k1=1.2/b=0.75 с **кириллическим** токенайзером (`rag/bm25-service.ts:15,30-31`); Orama — только в worker памяти                                  | сохранить BM25 (уже хорош для RU), добавить веса полей A/B как у GBrain                                         |
-| Векторный поиск               | ✅ pgvector HNSW + потолки + fallback                                              | 🟡 **hash-384 по умолчанию** (`default-embedding-service.ts:31`), провайдерные выключены (`config-registry.ts:279-286`), косинус — полный in-memory скан            | включить провайдерные эмбеддинги опционально; хранить вектор при записи (сейчас ленивое пере-эмбеддингирование) |
-| Hybrid Search                 | ✅ RRF K=60 + бусты + hub-dampening + rerank                                       | ✅ **RRF K=60 уже есть** в RAG (`hybrid-retrieval-service.ts:47,116`), но не на wiki; reranker есть, не подключён по умолчанию (phase54:27)                         | применить существующую RRF-фузию к wiki-search — почти бесплатное улучшение                                     |
-| Типизированный граф           | ✅ link_type+assertion_tense, schema packs, wanted_links                           | 🟡 knowledgeRelations (18 типов, `types.ts:127-146`), project-graph 18 relations + validFrom/To; но wiki-links без типов (`kind: wikilink/mention/citation` только) | добавить FRONTMATTER_LINK_MAP-маппу в wiki-link-экстракцию — типизация без LLM                                  |
-| Wikilinks + backlinks         | ✅ get_backlinks, wanted_pages, basename-index                                     | 🟡 links-таблица + `linksTo`-запрос (`store.dexie.ts:90-92`) — единственный механизм; «backlink» нигде больше                                                       | облагородить: backlink-буст в ранжировании (паттерн GBrain `hybrid.ts:280-298`)                                 |
-| Временность фактов            | ✅ valid_from/until, assertion_tense past/present, known-as-of                     | 🟡 validFrom/validTo только в project-graph-рёбрах; в wiki — нет                                                                                                    | добавить валидность в knowledgeUnits                                                                            |
-| Конфликтующие факты           | ✅ find_conflicts zero-LLM + claim-conflicts фаза + correct                        | 🟡 wiki-contradiction-detector; topicConflicts; Open Question в памяти                                                                                              | объединить: детерминированный скан по (атрибут, сущность) как GBrain                                            |
-| Провенанс                     | ✅ обязательный provenance в remember; citations [slug#row]; attribution-триггеры  | 🟡 sha256 источников, provenanceNodes/Edges для синтеза, crystals originId; в memories — только source-стринг                                                       | сделать provenance **обязательным полем** пути записи памяти                                                    |
-| Trust-метки                   | ✅ 6 тиров, клампинг триггером, min_trust-пол                                      | ❌ trustScores-таблица есть, но не применяется к памяти                                                                                                             | главный перенос: решётка тиров + минимальный порог на чтение                                                    |
-| Memory Permissions            | ✅ скоупы, worldOnlyFacts, write-gate, fences                                      | ❌ namespaces — фильтры без enforcement («roleId not enforced automatically», wiki-memory-audit.ts:106)                                                             | ACL на глаголах remember/recall                                                                                 |
-| Дедуп                         | ✅ cosine fast-path + classifier; SimHash — нет                                    | 🟡 sha256 источников; SimHash64 в topic-graph (Hamming≤12); id = content-hash в памяти                                                                              | добавить дедуп на уровне фактов/единиц, не только источников                                                    |
-| Консолидация                  | ✅ цикл ~30 фаз, «Never DELETE», consolidate+consolidated_into                     | 🟡 MemoryOrchestrator.consolidateAll + LLM-сводки; wiki-decay (180 дней) — только скоринг                                                                           | перенять «mark, never delete» + ночные фазы как cron                                                            |
-| Forget/withdrawal             | ✅ fact-expiry + tombstones + 72h soft-delete + семантический ревью овернайт       | 🟡 memory.delete без истории; wiki page deleted без окна восстановления                                                                                             | tombstone + окно восстановления                                                                                 |
-| Conversation ingestion        | ✅ capture → inbox-страница; extract_facts (LLM) или agent_action-фолбэк           | 🟡 chat autoStore (каждое сообщение, importance 0.5); **агентные результаты не инжестятся автоматически**                                                           | главный разрыв: инжестия результатов агентов                                                                    |
-| Доступ внешних агентов (MCP)  | ✅ 7 глаголов + 199 инструментов, поверхности verbs/core/starter/full, --advertise | ❌ для внешних: только task-tools; memory-MCP (`memory://` resources) — только внутренний                                                                           | второй главный перенос: memory-MCP для OpenCode                                                                 |
-| Синтез с цитатами             | ✅ runThink: gather→compose, gaps, [unverified], cost                              | ✅ синтез есть (SynthesisEngineService, crystals), но без цитатной дисциплины                                                                                       | цитатная дисциплина + gaps-репорт                                                                               |
-| Параллельная запись           | ✅ Postgres: пул+RLS+lease; PGLite: single-writer + форвардинг                     | 🟡 Dexie rw-транзакции точечно; EventBus lossy; кэши по вкладкам независимы                                                                                         | outbox-паттерн вместо fire-and-forget (§7)                                                                      |
-| Бенчмарки                     | ✅ docs/proof.md: 10 побед/6 честных проигрышей, судьи kappa≥0.83                  | ❌ нет eval-суита для памяти                                                                                                                                        | перенять eval-методологию (§9)                                                                                  |
+| Возможность | GBrain [файл:строка] | SuperAgents OS [файл:строка] | Что можно улучшить |
+|---|---|---|---|
+| Markdown-память + frontmatter | ✅ pages+frontmatter JSONB, git-sync, write-through в файлы | 🟡 wiki-pages + hand-rolled YAML; FSAA-vault export/import 30с (`wiki-vault-sync.service.ts:195`) | перенять write-through-принцип: запись памяти = правка Markdown |
+| Полнотекстовый поиск | ✅ Postgres tsvector+ts_rank (взвешенные A/B), CJK | 🟡 самописный BM25 k1=1.2/b=0.75 с **кириллическим** токенайзером (`rag/bm25-service.ts:15,30-31`); Orama — только в worker памяти | сохранить BM25 (уже хорош для RU), добавить веса полей A/B как у GBrain |
+| Векторный поиск | ✅ pgvector HNSW + потолки + fallback | 🟡 **hash-384 по умолчанию** (`default-embedding-service.ts:31`), провайдерные выключены (`config-registry.ts:279-286`), косинус — полный in-memory скан | включить провайдерные эмбеддинги опционально; хранить вектор при записи (сейчас ленивое пере-эмбеддингирование) |
+| Hybrid Search | ✅ RRF K=60 + бусты + hub-dampening + rerank | ✅ **RRF K=60 уже есть** в RAG (`hybrid-retrieval-service.ts:47,116`), но не на wiki; reranker есть, не подключён по умолчанию (phase54:27) | применить существующую RRF-фузию к wiki-search — почти бесплатное улучшение |
+| Типизированный граф | ✅ link_type+assertion_tense, schema packs, wanted_links | 🟡 knowledgeRelations (18 типов, `types.ts:127-146`), project-graph 18 relations + validFrom/To; но wiki-links без типов (`kind: wikilink/mention/citation` только) | добавить FRONTMATTER_LINK_MAP-маппу в wiki-link-экстракцию — типизация без LLM |
+| Wikilinks + backlinks | ✅ get_backlinks, wanted_pages, basename-index | 🟡 links-таблица + `linksTo`-запрос (`store.dexie.ts:90-92`) — единственный механизм; «backlink» нигде больше | облагородить: backlink-буст в ранжировании (паттерн GBrain `hybrid.ts:280-298`) |
+| Временность фактов | ✅ valid_from/until, assertion_tense past/present, known-as-of | 🟡 validFrom/validTo только в project-graph-рёбрах; в wiki — нет | добавить валидность в knowledgeUnits |
+| Конфликтующие факты | ✅ find_conflicts zero-LLM + claim-conflicts фаза + correct | 🟡 wiki-contradiction-detector; topicConflicts; Open Question в памяти | объединить: детерминированный скан по (атрибут, сущность) как GBrain |
+| Провенанс | ✅ обязательный provenance в remember; citations [slug#row]; attribution-триггеры | 🟡 sha256 источников, provenanceNodes/Edges для синтеза, crystals originId; в memories — только source-стринг | сделать provenance **обязательным полем** пути записи памяти |
+| Trust-метки | ✅ 6 тиров, клампинг триггером, min_trust-пол | ❌ trustScores-таблица есть, но не применяется к памяти | главный перенос: решётка тиров + минимальный порог на чтение |
+| Memory Permissions | ✅ скоупы, worldOnlyFacts, write-gate, fences | ❌ namespaces — фильтры без enforcement («roleId not enforced automatically», wiki-memory-audit.ts:106) | ACL на глаголах remember/recall |
+| Дедуп | ✅ cosine fast-path + classifier; SimHash — нет | 🟡 sha256 источников; SimHash64 в topic-graph (Hamming≤12); id = content-hash в памяти | добавить дедуп на уровне фактов/единиц, не только источников |
+| Консолидация | ✅ цикл ~30 фаз, «Never DELETE», consolidate+consolidated_into | 🟡 MemoryOrchestrator.consolidateAll + LLM-сводки; wiki-decay (180 дней) — только скоринг | перенять «mark, never delete» + ночные фазы как cron |
+| Forget/withdrawal | ✅ fact-expiry + tombstones + 72h soft-delete + семантический ревью овернайт | 🟡 memory.delete без истории; wiki page deleted без окна восстановления | tombstone + окно восстановления |
+| Conversation ingestion | ✅ capture → inbox-страница; extract_facts (LLM) или agent_action-фолбэк | 🟡 chat autoStore (каждое сообщение, importance 0.5); **агентные результаты не инжестятся автоматически** | главный разрыв: инжестия результатов агентов |
+| Доступ внешних агентов (MCP) | ✅ 7 глаголов + 199 инструментов, поверхности verbs/core/starter/full, --advertise | ❌ для внешних: только task-tools; memory-MCP (`memory://` resources) — только внутренний | второй главный перенос: memory-MCP для OpenCode |
+| Синтез с цитатами | ✅ runThink: gather→compose, gaps, [unverified], cost | ✅ синтез есть (SynthesisEngineService, crystals), но без цитатной дисциплины | цитатная дисциплина + gaps-репорт |
+| Параллельная запись | ✅ Postgres: пул+RLS+lease; PGLite: single-writer + форвардинг | 🟡 Dexie rw-транзакции точечно; EventBus lossy; кэши по вкладкам независимы | outbox-паттерн вместо fire-and-forget (§7) |
+| Бенчмарки | ✅ docs/proof.md: 10 побед/6 честных проигрышей, судьи kappa≥0.83 | ❌ нет eval-суита для памяти | перенять eval-методологию (§9) |
 
 ### 3.3 Самые поучительные отличия
 
@@ -186,135 +186,72 @@ sequenceDiagram
 ```typescript
 // src/kernel/contracts/memory-protocol/types.ts
 export const MEMORY_PROTOCOL_VERSION = 1;
-export const VERB_NAMES = [
-  'recall',
-  'remember',
-  'entity',
-  'synthesize',
-  'forget',
-  'context_pack',
-  'delta',
-] as const;
-export type MemoryVerb = (typeof VERB_NAMES)[number];
+export const VERB_NAMES = ['recall','remember','entity','synthesize','forget','context_pack','delta'] as const;
+export type MemoryVerb = typeof VERB_NAMES[number];
 
 // Решётка доверия — перенос TRUST_TIERS (gbrain tier.ts:19-31), 6→1
-export type TrustTier =
-  | 'user_confirmed'
-  | 'operator_curated'
-  | 'tool_observed'
-  | 'agent_written'
-  | 'unknown'
-  | 'external_untrusted';
+export type TrustTier = 'user_confirmed' | 'operator_curated' | 'tool_observed'
+  | 'agent_written' | 'unknown' | 'external_untrusted';
 export const TRUST_TIER_RANK: Record<TrustTier, number> = {
-  user_confirmed: 6,
-  operator_curated: 5,
-  tool_observed: 4,
-  agent_written: 3,
-  unknown: 2,
-  external_untrusted: 1,
-};
+  user_confirmed: 6, operator_curated: 5, tool_observed: 4,
+  agent_written: 3, unknown: 2, external_untrusted: 1 };
 
-export interface MemoryActor {
-  // кто обращается — от человека до внешнего CLI
+export interface MemoryActor {          // кто обращается — от человека до внешнего CLI
   kind: 'user' | 'agent' | 'tool' | 'external';
-  id: string; // agentId / userId / clientId
+  id: string;                          // agentId / userId / clientId
   sessionId?: string;
-  model?: string; // только метаданные, НЕ ключ к хранению
+  model?: string;                      // только метаданные, НЕ ключ к хранению
 }
-export interface Provenance {
-  // обязательный (как у GBrain в remember)
-  origin: string; // 'task:T-12', 'debate:d-33', 'wiki:slug', 'git:a1b2c3'
-  cite?: { slug: string; anchor?: string }; // [slug#row]-аналог
+export interface Provenance {          // обязательный (как у GBrain в remember)
+  origin: string;                      // 'task:T-12', 'debate:d-33', 'wiki:slug', 'git:a1b2c3'
+  cite?: { slug: string; anchor?: string };  // [slug#row]-аналог
   capturedAt: string;
 }
 export interface RememberInput {
-  fact: string; // ≤ 8000 (наш MAX_CONTENT_CHARS, memory-mcp-server.ts:22)
-  provenance: Provenance; // REQUIRED — отклонять zod'ом
-  entity?: string; // canonical slug ('memory-architecture')
-  kind?: 'event' | 'preference' | 'commitment' | 'belief' | 'fact' | 'idea';
-  visibility?: 'world' | 'private';
-  replaces?: string; // factId → supersede, не delete
-  validFrom?: string;
-  validUntil?: string;
-  confidence?: number; // 0..1 — уже есть в SPO-анализе wiki
+  fact: string;                        // ≤ 8000 (наш MAX_CONTENT_CHARS, memory-mcp-server.ts:22)
+  provenance: Provenance;              // REQUIRED — отклонять zod'ом
+  entity?: string;                     // canonical slug ('memory-architecture')
+  kind?: 'event'|'preference'|'commitment'|'belief'|'fact'|'idea';
+  visibility?: 'world'|'private';
+  replaces?: string;                   // factId → supersede, не delete
+  validFrom?: string; validUntil?: string;
+  confidence?: number;                 // 0..1 — уже есть в SPO-анализе wiki
 }
-export type RememberStatus =
-  'inserted' | 'duplicate' | 'superseded' | 'degraded_dedup';
-export interface RememberResult {
-  status: RememberStatus;
-  factId: string;
-  trustTier: TrustTier;
-  degraded?: { reason: 'keyword_only_no_embedding_provider' };
-}
+export type RememberStatus = 'inserted'|'duplicate'|'superseded'|'degraded_dedup';
+export interface RememberResult { status: RememberStatus; factId: string; trustTier: TrustTier;
+  degraded?: { reason: 'keyword_only_no_embedding_provider' } }
 
 export interface RecallInput {
-  query?: string; // вопрос — ранжирование
-  entity?: string;
-  since?: string;
-  sessionId?: string;
-  minTrust?: TrustTier; // пол на чтение (default 'unknown')
-  budgetTokens?: number;
-  budgetPolicy?: 'facts_first' | 'query_first';
-  namespace?: { agentId?: string; projectId?: string }; // существующие фильтры memory-search-utils.ts:33-77
+  query?: string;                      // вопрос — ранжирование
+  entity?: string; since?: string; sessionId?: string;
+  minTrust?: TrustTier;                // пол на чтение (default 'unknown')
+  budgetTokens?: number; budgetPolicy?: 'facts_first'|'query_first';
+  namespace?: { agentId?: string; projectId?: string };  // существующие фильтры memory-search-utils.ts:33-77
 }
 export interface RecalledFact {
-  factId: string;
-  fact: string;
-  entity: string;
-  kind: string;
-  trustTier: TrustTier;
-  provenance: Provenance;
-  score: number;
-  evidence?: { slug: string; quote: string }[];
-  supersededBy?: string;
-  validUntil?: string; // temporal-семантика на чтении
+  factId: string; fact: string; entity: string; kind: string;
+  trustTier: TrustTier; provenance: Provenance;
+  score: number; evidence?: { slug: string; quote: string }[];
+  supersededBy?: string; validUntil?: string;   // temporal-семантика на чтении
 }
-export interface RecallResult {
-  facts: RecalledFact[];
-  degraded?: { reason: string }; // keyless-деградация
-  citations: { slug: string; anchor?: string }[];
-}
+export interface RecallResult { facts: RecalledFact[];
+  degraded?: { reason: string };                      // keyless-деградация
+  citations: { slug: string; anchor?: string }[] }
 
-export interface EntityCard {
-  // 'entity card, zero LLM' — из wiki-links/knowledgeUnits
-  slug: string;
-  aka: string[];
-  summary?: string;
-  openThreads: string[];
-  edges: { to: string; relation: string; tense?: 'present' | 'past' }[];
-  backlinkCount: number;
-  activeFactCount: number;
-  referencedBy: string[];
-}
+export interface EntityCard {            // 'entity card, zero LLM' — из wiki-links/knowledgeUnits
+  slug: string; aka: string[]; summary?: string;
+  openThreads: string[]; edges: { to: string; relation: string; tense?: 'present'|'past' }[];
+  backlinkCount: number; activeFactCount: number; referencedBy: string[] }
 
-export interface SynthesizeInput {
-  question: string;
-  minTrust?: TrustTier;
-  gatherBudget?: number;
-}
-export interface SynthesizeResult {
-  answer: string;
-  sources: string[];
-  citations: { slug: string; anchor?: string }[];
-  gaps: string[];
-  status: 'composed' | 'extractive_fallback'; // GBrain: fallback без LLM
-  cost?: { model: string; inputTokens: number; outputTokens: number };
-}
+export interface SynthesizeInput { question: string; minTrust?: TrustTier; gatherBudget?: number }
+export interface SynthesizeResult { answer: string; sources: string[]; citations: {slug: string; anchor?: string}[];
+  gaps: string[]; status: 'composed'|'extractive_fallback';         // GBrain: fallback без LLM
+  cost?: { model: string; inputTokens: number; outputTokens: number } }
 
-export interface ForgetInput {
-  factId: string;
-  reason: string; // координированное изъятие
-  actor: MemoryActor;
-} // GBrain-правило: actor не может забыть факт довереннее себя (memory-mutations.ts:470-480)
-export interface ContextPackInput {
-  sessionId: string;
-  actor: MemoryActor;
-  includeProfile?: boolean;
-}
-export interface DeltaInput {
-  cursor?: string;
-  since?: string;
-} // change-feed для длинных сессий
+export interface ForgetInput { factId: string; reason: string;      // координированное изъятие
+  actor: MemoryActor }                  // GBrain-правило: actor не может забыть факт довереннее себя (memory-mutations.ts:470-480)
+export interface ContextPackInput { sessionId: string; actor: MemoryActor; includeProfile?: boolean }
+export interface DeltaInput { cursor?: string; since?: string }     // change-feed для длинных сессий
 ```
 
 ### 5.3 API, MCP-инструменты и EventBus-события
@@ -324,29 +261,17 @@ export interface DeltaInput {
 export interface IMemoryGateway {
   remember(inp: RememberInput, actor: MemoryActor): Promise<RememberResult>;
   recall(inp: RecallInput, actor: MemoryActor): Promise<RecallResult>;
-  entity(
-    slug: string,
-    actor: MemoryActor,
-  ): Promise<EntityCard | { found: false; near: string[] }>;
-  synthesize(
-    inp: SynthesizeInput,
-    actor: MemoryActor,
-  ): Promise<SynthesizeResult>;
-  forget(
-    inp: ForgetInput,
-  ): Promise<{ withdrawn: boolean; tombstoneId: string }>;
-  contextPack(inp: ContextPackInput): Promise<AssembledContext>; // бюджет 12k (assistant-service.ts:312)
-  delta(
-    inp: DeltaInput,
-    actor: MemoryActor,
-  ): Promise<{ cursor: string; changes: Change[] }>;
+  entity(slug: string, actor: MemoryActor): Promise<EntityCard | { found: false; near: string[] }>;
+  synthesize(inp: SynthesizeInput, actor: MemoryActor): Promise<SynthesizeResult>;
+  forget(inp: ForgetInput): Promise<{ withdrawn: boolean; tombstoneId: string }>;
+  contextPack(inp: ContextPackInput): Promise<AssembledContext>;   // бюджет 12k (assistant-service.ts:312)
+  delta(inp: DeltaInput, actor: MemoryActor): Promise<{ cursor: string; changes: Change[] }>;
 }
 ```
 
 **MCP-инструменты** (в существующий `memory-mcp-server.ts` + новый stdio-сервер для внешних агентов, по образцу `cli/tasks-mcp-server.mjs`, чтобы OpenCode подключал его через `opencode.jsonc`): `memory.remember`, `memory.recall`, `memory.entity`, `memory.synthesize`, `memory.forget`, `memory.context_pack`, `memory.delta` — имена аналогичны существующим `memory.search/store/recall` (`memory-mcp-server.ts:87-167`), чтобы внутренние вызовы не ломались.
 
 **EventBus-события** (регистрация в существующий event-registry, группа knowledge):
-
 ```
 memory:fact:remembered   { factId, entity, trustTier, actorId }
 memory:fact:superseded   { factId, byFactId }             // «Never DELETE»
@@ -354,7 +279,6 @@ memory:fact:withdrawn    { factId, tombstoneId, reason }   // forget
 memory:conflict:found    { entity, attribute, factIds[] }   // детерминированный find_conflicts
 memory:pack:assembled    { sessionId, tokens, sources }     // телеметрия контекста
 ```
-
 Замечание о событиях: EventBus у нас lossy по контракту (`event-bus.ts:237-254`) — потому **события только уведомляют, а консистентность обеспечивается outbox-записью** (§7.3), не подписками.
 
 ## 6. Memory Graph: объединение, а не третья система (ТЗ §6)
@@ -390,21 +314,21 @@ Dexie/IndexedDB: браузерная вкладка — уже «один пр�
 
 ## 8. Memory Lifecycle: 13 этапов (ТЗ §4)
 
-| #   | Этап                    | Реализация [ПРЕДЛОЖЕНИЕ]                                                                              | Основа в коде SuperAgents OS                                                                    | Паттерн GBrain                             |
-| --- | ----------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| 1   | Ingestion               | Gateway.remember + task-completion hook (`agentExecutions` → listener) + chat autoStore + debate-sync | `wiki-ingest.service.ts:151-180`, `chat-send-message.ts:177-198`, `debate-knowledge-sync.ts:20` | capture→inbox, conversation-parser         |
-| 2   | Normalization           | zod-схемы протокола, slug-нормализация entity                                                         | `wiki-edit.service.ts` slug-валидация                                                           | pages.slug+frontmatter JSONB               |
-| 3   | Deduplication           | content-hash id + cosine fast-path при включённых эмбеддингах; `degraded_dedup:true` иначе            | `memory-engine.ts:561` computeId; sha256 источников                                             | cosine+classifier, 77/77 keyless-дедуп     |
-| 4   | Entity Extraction       | уже есть в analyze (LLM); keyless-режим: frontmatter-маппа + regex-NER                                | `ingest-analyze.operation.ts:43`                                                                | infer_entity (точное упоминание, zero LLM) |
-| 5   | Relationship Extraction | FRONTMATTER_LINK_MAP + SPO-триплеты analyze                                                           | `wiki-triplet.service.ts:50`, 18 отношений                                                      | link_type+inference.regex, schema packs    |
-| 6   | Indexing                | BM25 (уже) + вектор при записи (не лениво) + links-индексы                                            | `wiki-search-adapter.ts`                                                                        | tsvector-триггер, HNSW                     |
-| 7   | Retrieval               | RRF k=60 (перенести на wiki) + фильтры namespace                                                      | `hybrid-retrieval-service.ts:40-66`                                                             | гибрид с 6 плечами                         |
-| 8   | Recall                  | глагол recall: факты+ранжирование «cosine+term+0.1 dated»                                             | `memory-search-utils.ts:5-14` Ebbinghaus-реранк                                                 | `fact-relevance.ts:18,811`                 |
-| 9   | Synthesis               | synthesize → SynthesisEngineService + цитаты + gaps                                                   | `synthesis-engine-service.ts:49`                                                                | runThink, extractive fallback              |
-| 10  | Enrichment              | ночной цикл (cron-таска AGEMS): backlinks/orphans/lint/enrich                                         | `wiki-lint.service.ts`, AGEMS cron                                                              | minions+autopilot ~30 фаз                  |
-| 11  | Consolidation           | consolidateAll: кластер по (entity), **mark, never delete**, consolidated_into                        | `memory-orchestrator.ts:163`                                                                    | `cycle.ts:173-181`                         |
-| 12  | Correction              | correct: сохранённое правило + supersede факта; конфликты — детерминированный find_conflicts          | wiki-contradiction-detector                                                                     | `ops/correct.ts:10-19`, claim-conflicts    |
-| 13  | Forget/Withdrawal       | tombstone + окно 72ч + семантический ревью правки                                                     | — (сейчас delete)                                                                               | fact_withdrawals, soft-delete+72h          |
+| # | Этап | Реализация [ПРЕДЛОЖЕНИЕ] | Основа в коде SuperAgents OS | Паттерн GBrain |
+|---|---|---|---|---|
+| 1 | Ingestion | Gateway.remember + task-completion hook (`agentExecutions` → listener) + chat autoStore + debate-sync | `wiki-ingest.service.ts:151-180`, `chat-send-message.ts:177-198`, `debate-knowledge-sync.ts:20` | capture→inbox, conversation-parser |
+| 2 | Normalization | zod-схемы протокола, slug-нормализация entity | `wiki-edit.service.ts` slug-валидация | pages.slug+frontmatter JSONB |
+| 3 | Deduplication | content-hash id + cosine fast-path при включённых эмбеддингах; `degraded_dedup:true` иначе | `memory-engine.ts:561` computeId; sha256 источников | cosine+classifier, 77/77 keyless-дедуп |
+| 4 | Entity Extraction | уже есть в analyze (LLM); keyless-режим: frontmatter-маппа + regex-NER | `ingest-analyze.operation.ts:43` | infer_entity (точное упоминание, zero LLM) |
+| 5 | Relationship Extraction | FRONTMATTER_LINK_MAP + SPO-триплеты analyze | `wiki-triplet.service.ts:50`, 18 отношений | link_type+inference.regex, schema packs |
+| 6 | Indexing | BM25 (уже) + вектор при записи (не лениво) + links-индексы | `wiki-search-adapter.ts` | tsvector-триггер, HNSW |
+| 7 | Retrieval | RRF k=60 (перенести на wiki) + фильтры namespace | `hybrid-retrieval-service.ts:40-66` | гибрид с 6 плечами |
+| 8 | Recall | глагол recall: факты+ранжирование «cosine+term+0.1 dated» | `memory-search-utils.ts:5-14` Ebbinghaus-реранк | `fact-relevance.ts:18,811` |
+| 9 | Synthesis | synthesize → SynthesisEngineService + цитаты + gaps | `synthesis-engine-service.ts:49` | runThink, extractive fallback |
+| 10 | Enrichment | ночной цикл (cron-таска AGEMS): backlinks/orphans/lint/enrich | `wiki-lint.service.ts`, AGEMS cron | minions+autopilot ~30 фаз |
+| 11 | Consolidation | consolidateAll: кластер по (entity), **mark, never delete**, consolidated_into | `memory-orchestrator.ts:163` | `cycle.ts:173-181` |
+| 12 | Correction | correct: сохранённое правило + supersede факта; конфликты — детерминированный find_conflicts | wiki-contradiction-detector | `ops/correct.ts:10-19`, claim-conflicts |
+| 13 | Forget/Withdrawal | tombstone + окно 72ч + семантический ревью правки | — (сейчас delete) | fact_withdrawals, soft-delete+72h |
 
 **Автообновление без потери происхождения** (требование ТЗ §4): каждый этап пишет `provenance` (обязателен в API) и **никогда не мутирует исходник**: Normalization хранит rawMarkdown + sha256; Correction = `supersede` (новый факт `replaces` старый, старый живёт со `supersededBy`); Consolidation = ссылки `consolidated_into`; Forget = tombstone. Provenance-цепочка читаема рекурсивно (origin → cite) — эквивалент belief_events-леджера GBrain упрощённо.
 
@@ -418,46 +342,46 @@ Dexie/IndexedDB: браузерная вкладка — уже «один пр�
 
 Новый `e2e/memory-protocol.eval.ts` (Playwright, по образцу `opencode-task-cycle.spec.ts`) + AGEMS-таска ночного прогона; датасет — синтетический генератор (скрипт, а не ручные кейсы), метрики считаются кодом (без LLM-судей, чтобы дёшево):
 
-| Метрика (из ТЗ)              | Методика                                                                  | Целевой порог MVP              |
-| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
-| Точность извлечения          | 100 фактов → recall; precision/recall@5                                   | ≥0.8                           |
-| Изменившиеся факты           | write v1 → supersede v2 → recall: должен вернуть v2 и **не** v1           | ≥0.9 v2, ≤0.1 v1               |
-| Переименованные сущности     | entity 'X' → alias→'Y' → recall by Y + entity-card by старому имени (aka) | ≥0.7 (GBrain проигрывает тут!) |
-| Временная последовательность | 5 событий с валидностью → known-as-of-запросы на 3 даты                   | ≥0.8                           |
-| Противоречия                 | 2 факта на (entity, attr) → find_conflicts                                | 1.0 recall, 0 FP               |
-| Качество синтеза             | 20 вопросов: цитаты=[slug#anchor] проверяются кодом (quote ∈ source)      | 100% цитат валидны             |
-| Сохранение источников        | recall: provenance.origin у каждого факта                                 | 100%                           |
-| Устойчивость к дублированию  | 50 повторных remember (перефразировки) → duplicate-статусы                | ≥0.9                           |
-| Длинные диалоги              | 100-turn сессия: context_pack ≤ бюджета, delta-курсор без потерь          | ≤12k chars, 0 loss             |
-| Стоимость retrieval          | токены/latency при 1000 фактов                                            | p95 < 2s, без LLM в recall     |
-| Параллельные запросы         | 8 одновременных recall + 4 remember (worker)                              | 0 race (outbox консистентен)   |
+| Метрика (из ТЗ) | Методика | Целевой порог MVP |
+|---|---|---|
+| Точность извлечения | 100 фактов → recall; precision/recall@5 | ≥0.8 |
+| Изменившиеся факты | write v1 → supersede v2 → recall: должен вернуть v2 и **не** v1 | ≥0.9 v2, ≤0.1 v1 |
+| Переименованные сущности | entity 'X' → alias→'Y' → recall by Y + entity-card by старому имени (aka) | ≥0.7 (GBrain проигрывает тут!) |
+| Временная последовательность | 5 событий с валидностью → known-as-of-запросы на 3 даты | ≥0.8 |
+| Противоречия | 2 факта на (entity, attr) → find_conflicts | 1.0 recall, 0 FP |
+| Качество синтеза | 20 вопросов: цитаты=[slug#anchor] проверяются кодом (quote ∈ source) | 100% цитат валидны |
+| Сохранение источников | recall: provenance.origin у каждого факта | 100% |
+| Устойчивость к дублированию | 50 повторных remember (перефразировки) → duplicate-статусы | ≥0.9 |
+| Длинные диалоги | 100-turn сессия: context_pack ≤ бюджета, delta-курсор без потерь | ≤12k chars, 0 loss |
+| Стоимость retrieval | токены/latency при 1000 фактов | p95 < 2s, без LLM в recall |
+| Параллельные запросы | 8 одновременных recall + 4 remember (worker) | 0 race (outbox консистентен) |
 
 ### 9.3 Сравнение вариантов (ТЗ §8: A/B/C/D)
 
-| Критерий                  | A. Текущая Wiki-Brain              | B. GBrain как есть         | C. Wiki-Brain + механизмы GBrain | D. Гибрид (С + внешний GBrain на VPS)                                                      |
-| ------------------------- | ---------------------------------- | -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------ |
-| Модель-независимость      | частично (LLM в ingest обязателен) | ✅ keyless-ядро            | ✅ keyless-глаголы               | ✅✅                                                                                       |
-| Внешние агенты (OpenCode) | ❌                                 | ✅ (но Bun, macOS/Linux)   | ✅ через наш MCP                 | ✅✅                                                                                       |
-| Windows 10 / E-350        | ✅                                 | ❌ нет сборок              | ✅                               | 🟡 нужен VPS                                                                               |
-| Консистентность           | 🟡 lossy-события                   | ✅ single-writer+lease     | ✅ outbox                        | ✅✅                                                                                       |
-| Дубли кода/БД             | —                                  | вся параллельная вселенная | 🟡 +1 сервис, +2 таблицы         | 🟡 + целый сервер                                                                          |
-| Транспортная стоимость    | —                                  | миграция на Postgres       | без изменений                    | + сетевой хоп                                                                              |
-| Вердикт                   | база                               | не подходит как замена     | **рекомендуем (MVP+)**           | горизонт масштабирования (позже, `engine-open.ts` — GBrain сам даёт embedding-поверхность) |
+| Критерий | A. Текущая Wiki-Brain | B. GBrain как есть | C. Wiki-Brain + механизмы GBrain | D. Гибрид (С + внешний GBrain на VPS) |
+|---|---|---|---|---|
+| Модель-независимость | частично (LLM в ingest обязателен) | ✅ keyless-ядро | ✅ keyless-глаголы | ✅✅ |
+| Внешние агенты (OpenCode) | ❌ | ✅ (но Bun, macOS/Linux) | ✅ через наш MCP | ✅✅ |
+| Windows 10 / E-350 | ✅ | ❌ нет сборок | ✅ | 🟡 нужен VPS |
+| Консистентность | 🟡 lossy-события | ✅ single-writer+lease | ✅ outbox | ✅✅ |
+| Дубли кода/БД | — | вся параллельная вселенная | 🟡 +1 сервис, +2 таблицы | 🟡 + целый сервер |
+| Транспортная стоимость | — | миграция на Postgres | без изменений | + сетевой хоп |
+| Вердикт | база | не подходит как замена | **рекомендуем (MVP+)** | горизонт масштабирования (позже, `engine-open.ts` — GBrain сам даёт embedding-поверхность) |
 
 ## 10. Интеграция в SuperAgents OS: компоненты (ТЗ §9)
 
 Все компоненты — в существующем Kernel→Services→Panels; реестрация — новая фаза `phase115-memory-protocol.ts` ленивым registerFactory (как phase72/81); UI — вкладки WikiBrainPanel; ни одного нового демона, Postgres не вводим (§11 ТЗ).
 
-| Компонент                      | Ответственность                                                                          | API (сокр.)                                      | DB schema                                                                     | EventBus                            | Связи                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
-| **Memory Gateway Service**     | единая точка записи/чтения, trust-клампинг, дедуп                                        | `IMemoryGateway` (§5.3)                          | поля `trustTier,provenance` в knowledgeUnits/memories/crystals (v46 миграция) | `memory:fact:*`                     | InvocationEngine (tool-вызовы), assistant, debate, MCP              |
-| **Memory Protocol**            | контракт глаголов zod-схемами, версиирование v1                                          | `contracts/memory-protocol/types.ts`             | —                                                                             | —                                   | все                                                                 |
-| **Memory Index**               | wiki-BM25+векторы при записи, RRF на wiki                                                | `indexFact(unit)`                                | `wikiEmbeddings` (уже есть)                                                   | —                                   | WikiSearchAdapter (замена ленивого ре-эмбеддинга)                   |
-| **Memory Graph Adapter**       | типизация links (FRONTMATTER_LINK_MAP), traverse, backlinks                              | `linkTypes(slug)`, `traverse({slug,depth,asOf})` | `links.kind` → +`relation` (v46)                                              | —                                   | wiki-graph.service (Louvain), project-graph-projection (outbox)     |
-| **Agent Memory Gateway (MCP)** | stdio-MCP для внешних (OpenCode/Claude/Codex) + расширение внутреннего memory-mcp-server | 7 tools `memory.*`                               | —                                                                             | —                                   | `cli/` по образцу tasks-mcp-server.mjs; sync-server `/api/memory/*` |
-| **Ingestion Pipeline**         | task-completion→remember, extract_facts-фолбэк agent_action                              | `ingestFromTask(taskId)`                         | —                                                                             | слушает `agent:execution:completed` | agent-execution-service, taskWorkProducts                           |
-| **Evaluation Engine**          | eval-суит §9.2, отчёт в панель                                                           | `runEval(name)`                                  | `memoryEvalRuns ('++id, name, createdAt')`                                    | `memory:eval:completed`             | AGEMS RECURRING-таска                                               |
-| **Consolidation Scheduler**    | ночной цикл: lint→backlinks→consolidate→conflicts→decay                                  | `runCycle()` (cron)                              | `memoryOutbox ('++id, status, createdAt')`                                    | `memory:cycle:completed`            | task-scheduler-adapter (cron уже есть), wiki-lint/decay             |
+| Компонент | Ответственность | API (сокр.) | DB schema | EventBus | Связи |
+|---|---|---|---|---|---|
+| **Memory Gateway Service** | единая точка записи/чтения, trust-клампинг, дедуп | `IMemoryGateway` (§5.3) | поля `trustTier,provenance` в knowledgeUnits/memories/crystals (v46 миграция) | `memory:fact:*` | InvocationEngine (tool-вызовы), assistant, debate, MCP |
+| **Memory Protocol** | контракт глаголов zod-схемами, версиирование v1 | `contracts/memory-protocol/types.ts` | — | — | все |
+| **Memory Index** | wiki-BM25+векторы при записи, RRF на wiki | `indexFact(unit)` | `wikiEmbeddings` (уже есть) | — | WikiSearchAdapter (замена ленивого ре-эмбеддинга) |
+| **Memory Graph Adapter** | типизация links (FRONTMATTER_LINK_MAP), traverse, backlinks | `linkTypes(slug)`, `traverse({slug,depth,asOf})` | `links.kind` → +`relation` (v46) | — | wiki-graph.service (Louvain), project-graph-projection (outbox) |
+| **Agent Memory Gateway (MCP)** | stdio-MCP для внешних (OpenCode/Claude/Codex) + расширение внутреннего memory-mcp-server | 7 tools `memory.*` | — | — | `cli/` по образцу tasks-mcp-server.mjs; sync-server `/api/memory/*` |
+| **Ingestion Pipeline** | task-completion→remember, extract_facts-фолбэк agent_action | `ingestFromTask(taskId)` | — | слушает `agent:execution:completed` | agent-execution-service, taskWorkProducts |
+| **Evaluation Engine** | eval-суит §9.2, отчёт в панель | `runEval(name)` | `memoryEvalRuns ('++id, name, createdAt')` | `memory:eval:completed` | AGEMS RECURRING-таска |
+| **Consolidation Scheduler** | ночной цикл: lint→backlinks→consolidate→conflicts→decay | `runCycle()` (cron) | `memoryOutbox ('++id, status, createdAt')` | `memory:cycle:completed` | task-scheduler-adapter (cron уже есть), wiki-lint/decay |
 
 Точки интеграции: **Agent Engine** — tool-executor: новые инструменты `t-remember/t-recall/t-entity` (по образцу t-code/t-search, `tool-executor.ts:245`); OpenCodeAgent persona получает `t-mcp` + memory-MCP в `opencode.jsonc`; **Wiki-Brain** — Gateway пишет knowledgeUnits, не страницы-заместители; **Debate** — DebateKnowledgeSyncService переключается с memory-mesh на remember (получая provenance/trust бесплатно); **Assistant** — contextPack формализует существующий ассемблер `assistant-service.ts:160-324`.
 
@@ -481,7 +405,7 @@ Dexie/IndexedDB: браузерная вкладка — уже «один пр�
 
 ## 13. Технические риски
 
-1. **EventBus lossy** (event-bus.ts:237-254, контракт B-02/B-03) — главный риск: любой дизайн «на событиях» недопустим для консистентности; обязательный outbox (Фаза 3). _Вероятность: определённо; влияние: высокое; митигация запланирована._
+1. **EventBus lossy** (event-bus.ts:237-254, контракт B-02/B-03) — главный риск: любой дизайн «на событиях» недопустим для консистентности; обязательный outbox (Фаза 3). *Вероятность: определённо; влияние: высокое; митигация запланирована.*
 2. **Хранилище разрастётся**: знания+векторы+tombstones на слабом железе (11.6 ГБ RAM, IndexedDB-квоты). Митигация: decay-сервис уже есть (180 дней), eval-метрика стоимости, ленивые векторы только при включённом провайдере.
 3. **Enforcement доверия — новое поведение**: существующие писатели (chat autoStore importance 0.5) заполнят память unknown-тиром; нужен грейс-период с origin='legacy' и UI-инструмент повышения тира.
 4. **Кириллица**: slug-нормализация сущностей (у GBrain basename-индекс англоцентричен; у нас токенайзер уже кириллический — переносим его и в entity-резолвер).

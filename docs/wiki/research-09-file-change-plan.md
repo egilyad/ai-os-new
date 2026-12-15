@@ -2,7 +2,7 @@
 
 # 09 — FILE CHANGE PLAN (предполагаемые изменения SuperAgents OS)
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, herdr, integration, superagents-os, roadmap
 
 Источники: `docs/research/sources/09_FILE_CHANGE_PLAN.md`
 
@@ -43,5 +43,12 @@ AGEMS-стейт-машина, sync-server (sidecar остаётся опцио�
 
 ПРИМЕЧАНИЕ: точное имя последней фазы и структура route-registry на момент реализации сверить с
 актуальным кодом (аудит от 2026-11-25); ничего не выдумывать — см. 13_IMPLEMENTATION_HANDOFF.
+
+---
+
+## Связанные материалы
+
+- [Herdr: серия интеграции рантайма](./research-hub-herdr.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

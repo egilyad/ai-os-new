@@ -2,7 +2,7 @@
 
 # Group C — LangGraph / OpenAI Swarm / Agency Swarm
 
-> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Исследования и технологии** · Статус: documented · Теги: исследования, agent-orchestration
 
 Источники: `docs/research/sources/research_group_C.md`
 
@@ -95,5 +95,12 @@ Agency Swarm v2.0.0-beta (`pyproject.toml`) is an ** organisational / role-based
 2. **LangGraph HITL interrupts with typed resume** (`compile(interrupt_before/after)`, `Command(resume=)`, `Interrupt(value, id, response_schema)` — `state.py`/`types.py`). Today the supervisor emits a command-step trace but cannot declaratively pause a pipeline at a node and demand a validated human input before continuing. Adding interrupt nodes to React Flow that yield a Zod-typed resume schema, block the worker, and re-inject the human payload via `Command(resume=)` gives safe human oversight of long/risky agentic steps. Effort M: naturally layered on the existing React Flow + Zod + worker pipeline.
 
 3. **Agency Swarm OpenAPI-spec → agent tools** (`Agent._parse_schemas` / `parse_schemas` reading `schemas_folder` + `api_headers`/`api_params`, `ToolFactory.from_openapi_schema` — `agent/core.py`). Multiplies what our agents can *do*: paste any REST API's OpenAPI/JSON spec, get a set of typed, Zod-validated, callable browser tools (fetch-based). Pairs naturally with our existing provider plugin pattern. Effort M: parse the spec with a JS OpenAPI parser, emit one tool per operation, wrap in our tool registry. (Close runner-up: **MCP tool server consumption** — same capability class, slightly higher effort because it needs an MCP client in-browser.)
+
+---
+
+## Связанные материалы
+
+- [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

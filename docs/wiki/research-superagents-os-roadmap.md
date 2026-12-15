@@ -2,7 +2,7 @@
 
 # SuperAgents OS — Роадмап развития: декабрь 2026 — май 2027
 
-> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Планы и спецификации исследований** · Статус: documented · Теги: исследования, roadmap, integration
 
 Источники: `docs/research/sources/SuperAgents_OS_Roadmap.md`
 
@@ -524,5 +524,11 @@ CostManagerDecorator сейчас только логирует — должен
 - `docs/wiki/roadmap-notes.md`: https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/wiki/roadmap-notes.md
 - `CHANGELOG.md` (v4.5.0): https://raw.githubusercontent.com/egilyad/ai-os-new/main/CHANGELOG.md
 - Трекер: https://github.com/egilyad/ai-os-new/issues (0 issues, 12 PR)
+
+---
+
+## Связанные материалы
+
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)

@@ -2,7 +2,7 @@
 
 # Re-audit ai-os-new — 2026-11-24
 
-> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, импорт
+> Раздел: **Аудиты проекта** · Статус: documented · Теги: исследования, project-audit, superagents-os
 
 Источники: `docs/research/sources/ai-os-new-reaudit-2026-11-24.md`
 
@@ -119,5 +119,12 @@
 - `brain/reports/ai-os-new-deep-audit.md` — 45 находок, приоритеты P0–P2.
 - `brain/reports/ai-os-new-matrix-audit.md` — 39 классов матрицы, топ-10 и коррекции шпаргалки.
 - `brain/reports/ai-os-new-security-debt.md`, `ai-os-new-debates.md`.
+
+---
+
+## Связанные материалы
+
+- [Аудиты SuperAgents OS и состояние проекта](./research-hub-project-audits.md)
+- [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md)
 
 [← Все материалы](./README.md)
