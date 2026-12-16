@@ -164,6 +164,7 @@ export class GeminiRequestBuilder {
 
             const gc: GeminiRequestBody['generationConfig'] = {};
             if (config.temperature !== undefined) gc.temperature = config.temperature;
+            if (config.topP !== undefined) gc.topP = config.topP;
             if (config.maxOutputTokens !== undefined) gc.maxOutputTokens = config.maxOutputTokens;
             if (config.stopSequences !== undefined && config.stopSequences.length > 0) {
                 gc.stopSequences = config.stopSequences;

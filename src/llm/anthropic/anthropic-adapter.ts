@@ -53,7 +53,9 @@ const IMAGE_BYTES_LIMIT = 5 * 1024 * 1024;
 
 const ANTHROPIC_MEDIA_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
 
-export function normalizeFinishReason(reason: string | undefined): ProviderResponse['finishReason'] {
+export function normalizeFinishReason(
+    reason: string | undefined,
+): ProviderResponse['finishReason'] {
     switch (reason) {
         case 'end_turn':
         case 'stop_sequence':
@@ -84,11 +86,17 @@ function safeParseArgs(raw: string): Record<string, unknown> {
 function imageBlocks(
     inlineData: ChatMessage['inlineData'],
 ): Array<{ type: 'image'; source: { type: 'base64'; media_type: string; data: string } }> {
-    const out: Array<{ type: 'image'; source: { type: 'base64'; media_type: string; data: string } }> = [];
+    const out: Array<{
+        type: 'image';
+        source: { type: 'base64'; media_type: string; data: string };
+    }> = [];
     for (const part of inlineData ?? []) {
         const mime = part.mimeType.toLowerCase();
         if (!ANTHROPIC_MEDIA_TYPES.has(mime)) {
-            LOGGER.warn('AnthropicAdapter', `Skipping inlineData with unsupported media type: ${part.mimeType}`);
+            LOGGER.warn(
+                'AnthropicAdapter',
+                `Skipping inlineData with unsupported media type: ${part.mimeType}`,
+            );
             continue;
         }
         // H-09: скриншоты больше лимита режем на клиенте, а не роняем запрос.
@@ -110,8 +118,12 @@ export function mapTools(
     let hasComputer = false;
     for (const t of tools ?? []) {
         if (t.type === ANTHROPIC_COMPUTER_TOOL_TYPE || t.computer) {
-            const width = Math.floor(t.computer?.displayWidthPx ?? computerUse?.displayWidthPx ?? 1024);
-            const height = Math.floor(t.computer?.displayHeightPx ?? computerUse?.displayHeightPx ?? 768);
+            const width = Math.floor(
+                t.computer?.displayWidthPx ?? computerUse?.displayWidthPx ?? 1024,
+            );
+            const height = Math.floor(
+                t.computer?.displayHeightPx ?? computerUse?.displayHeightPx ?? 768,
+            );
             blocks.push({
                 type: ANTHROPIC_COMPUTER_TOOL_TYPE,
                 name: 'computer',
@@ -126,7 +138,10 @@ export function mapTools(
         blocks.push({
             name: fn.name,
             description: fn.description ?? '',
-            input_schema: (fn.parameters ?? { type: 'object', properties: {} }) as Record<string, unknown>,
+            input_schema: (fn.parameters ?? { type: 'object', properties: {} }) as Record<
+                string,
+                unknown
+            >,
         });
     }
     if (computerUse && !hasComputer) {
@@ -216,7 +231,9 @@ export function toAnthropicMessages(messages: ChatMessage[]): {
     };
 }
 
-export function extractToolCalls(content: Array<Record<string, unknown>> | undefined): ToolCall[] | undefined {
+export function extractToolCalls(
+    content: Array<Record<string, unknown>> | undefined,
+): ToolCall[] | undefined {
     if (!content) return undefined;
     const calls: ToolCall[] = [];
     for (const b of content) {
@@ -243,12 +260,20 @@ export function extractText(content: Array<Record<string, unknown>> | undefined)
 }
 
 /** Чистый парсинг non-streaming ответа `/v1/messages` (тестируемо без сети). */
-export function parseAnthropicResponse(data: Record<string, unknown>): Omit<ProviderResponse, 'latency'> {
+export function parseAnthropicResponse(
+    data: Record<string, unknown>,
+): Omit<ProviderResponse, 'latency'> {
     const content = (data.content as Array<Record<string, unknown>> | undefined) ?? [];
-    const usage = (data.usage as { input_tokens?: number; output_tokens?: number } | undefined) ?? {};
+    const usage =
+        (data.usage as { input_tokens?: number; output_tokens?: number } | undefined) ?? {};
     return {
         content: extractText(content),
         tokens: (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0),
+        usage: {
+            promptTokens: usage.input_tokens,
+            completionTokens: usage.output_tokens,
+            totalTokens: (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0),
+        },
         finishReason: normalizeFinishReason(data.stop_reason as string | undefined),
         toolCalls: extractToolCalls(content),
     };
@@ -272,7 +297,13 @@ export class AnthropicAdapter extends BaseLLMAdapter {
         // ключом (НЕ Bearer). Beta-header только у computer-клиента, чтобы
         // обычные запросы не тащили лишнего.
         // Оба клиента делят семафор/слоты и _inflight-реестр LLMHttpClient.
-        this.httpClient = new LLMHttpClient(baseUrl, baseHeaders(), 'x-api-key', 'anthropic', PROVIDER_HTTP_TIMEOUT_MS);
+        this.httpClient = new LLMHttpClient(
+            baseUrl,
+            baseHeaders(),
+            'x-api-key',
+            'anthropic',
+            PROVIDER_HTTP_TIMEOUT_MS,
+        );
         this.computerHttpClient = new LLMHttpClient(
             baseUrl,
             { ...baseHeaders(), 'anthropic-beta': ANTHROPIC_COMPUTER_BETA },
@@ -305,6 +336,7 @@ export class AnthropicAdapter extends BaseLLMAdapter {
         const toolChoice = mapToolChoice(options?.toolChoice);
         if (toolChoice) body.tool_choice = toolChoice;
         if (options?.temperature !== undefined) body.temperature = options.temperature;
+        else if (options?.topP !== undefined) body.top_p = options.topP;
         if (options?.stopSequences !== undefined && options.stopSequences.length > 0) {
             body.stop_sequences = options.stopSequences;
         }
@@ -324,7 +356,12 @@ export class AnthropicAdapter extends BaseLLMAdapter {
         signal?: AbortSignal,
     ): Promise<Omit<ProviderResponse, 'latency'>> {
         const { body, hasComputer } = this.buildBody(model, messages, false, options);
-        const { data } = await this.clientFor(hasComputer).post('/v1/messages', body, apiKey, signal);
+        const { data } = await this.clientFor(hasComputer).post(
+            '/v1/messages',
+            body,
+            apiKey,
+            signal,
+        );
         return parseAnthropicResponse(data as Record<string, unknown>);
     }
 
@@ -358,7 +395,8 @@ export class AnthropicAdapter extends BaseLLMAdapter {
                         const usage = (
                             parsed.message as { usage?: { input_tokens?: number } } | undefined
                         )?.usage;
-                        if (typeof usage?.input_tokens === 'number') inputTokens = usage.input_tokens;
+                        if (typeof usage?.input_tokens === 'number')
+                            inputTokens = usage.input_tokens;
                         return undefined;
                     }
                     if (type === 'content_block_start') {
@@ -376,7 +414,8 @@ export class AnthropicAdapter extends BaseLLMAdapter {
                     if (type === 'content_block_delta') {
                         const index = Number(parsed.index ?? 0);
                         const delta = (parsed.delta ?? {}) as Record<string, unknown>;
-                        if (delta['type'] === 'text_delta') return delta['text'] as string | undefined;
+                        if (delta['type'] === 'text_delta')
+                            return delta['text'] as string | undefined;
                         if (delta['type'] === 'input_json_delta') {
                             const entry = toolBlocks.get(index);
                             if (entry) entry.json += String(delta['partial_json'] ?? '');
@@ -387,7 +426,8 @@ export class AnthropicAdapter extends BaseLLMAdapter {
                         const delta = (parsed.delta ?? {}) as { stop_reason?: string };
                         if (delta.stop_reason) stopReason = delta.stop_reason;
                         const usage = parsed.usage as { output_tokens?: number } | undefined;
-                        if (typeof usage?.output_tokens === 'number') outputTokens = usage.output_tokens;
+                        if (typeof usage?.output_tokens === 'number')
+                            outputTokens = usage.output_tokens;
                         return undefined;
                     }
                     return undefined;

@@ -33,6 +33,7 @@ const nav: Record<string, string> = {
     'nav.section_google': 'GOOGLE AI',
     'nav.section_fleet': 'FLEET',
     'nav.section_research': 'RESEARCH',
+    'nav.stochastic_search': 'Stochastic Search',
     'nav.section_patterns': 'PATTERNS',
     'nav.section_settings': 'SETTINGS',
     'nav.overview': 'Overview',

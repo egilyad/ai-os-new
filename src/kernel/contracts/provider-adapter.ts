@@ -122,6 +122,7 @@ export interface ILLMClientChatOptions {
     onChunk?: (chunk: string, meta?: StreamMeta) => void;
     priority?: 'low' | 'normal' | 'high';
     temperature?: number;
+    topP?: number;
     maxTokens?: number;
     apiKeyOverride?: string;
     stopSequences?: string[];

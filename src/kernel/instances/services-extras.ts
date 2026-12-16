@@ -704,6 +704,13 @@ export const chatSummarizerService =
 export const bridgeKeeperService = lazyService<IBridgeKeeperService>('bridgeKeeperService');
 export const reconnectionService = lazyService<ReconnectionService>('reconnectionService');
 export const researchEngine = lazyService<IResearchEngine>('researchEngine');
+export const stochasticSearchService =
+    lazyService<import('../contracts/stochastic-search').IStochasticSearchService>(
+        'stochasticSearchService',
+    );
+export const stochasticSearchAnalysisService = lazyService<
+    import('../services/stochastic-search/stochastic-analysis-service').StochasticSearchAnalysisService
+>('stochasticSearchAnalysisService');
 export const geminiResearchService = lazyService<IGeminiResearchService>('geminiResearchService');
 export const audienceService = lazyService<IAudienceService>('audienceService');
 export const tutorialService = lazyService<ITutorialService>('tutorialService');

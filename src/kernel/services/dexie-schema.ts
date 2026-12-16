@@ -109,6 +109,21 @@ import type {
     ProjectAgentAssignment,
 } from '../types/project-types';
 import type {
+    StochasticResearchRecord,
+    StochasticRunRecord,
+    StochasticFindingRecord,
+} from '../contracts/stochastic-search';
+import type {
+    StochasticAnalysisConfigRecord,
+    StochasticEmbeddingRecord,
+    StochasticSimilarityPairRecord,
+    StochasticMergeGroupRecord,
+    StochasticContradictionRecord,
+    StochasticClusterRecord,
+    StochasticAnalysisStageRecord,
+    StochasticSynthesisRecord,
+} from '../contracts/stochastic-search-analysis';
+import type {
     AgentSkillLink,
     AgentToolLink,
     AgentResponsibility,
@@ -316,6 +331,17 @@ export class SuperAgentsDB extends Dexie {
     projectFiles!: Table<ProjectFile, [string, string]>;
     projectArtifacts!: Table<ProjectArtifact>;
     projectAssignments!: Table<ProjectAgentAssignment>;
+    stochasticResearches!: Table<StochasticResearchRecord>;
+    stochasticRuns!: Table<StochasticRunRecord>;
+    stochasticFindings!: Table<StochasticFindingRecord>;
+    stochasticAnalysisConfigs!: Table<StochasticAnalysisConfigRecord>;
+    stochasticEmbeddings!: Table<StochasticEmbeddingRecord>;
+    stochasticSimilarityPairs!: Table<StochasticSimilarityPairRecord>;
+    stochasticMergeGroups!: Table<StochasticMergeGroupRecord>;
+    stochasticContradictions!: Table<StochasticContradictionRecord>;
+    stochasticClusters!: Table<StochasticClusterRecord>;
+    stochasticAnalysisStages!: Table<StochasticAnalysisStageRecord>;
+    stochasticSyntheses!: Table<StochasticSynthesisRecord>;
 
     constructor() {
         super('super_agents_os_v4');

@@ -17,22 +17,22 @@
 
 | Тип узла | Узлов |
 | --- | --- |
-| article | 470 |
+| article | 480 |
 | audit | 25 |
-| code | 838 |
-| panel | 272 |
-| test | 254 |
+| code | 839 |
+| panel | 273 |
+| test | 255 |
 
 | Тип связи | Рёбер |
 | --- | --- |
 | audit_mention | 64 |
 | audit_test | 26 |
 | documents | 267 |
-| related | 1257 |
-| source | 1150 |
-| test | 367 |
+| related | 1598 |
+| source | 1258 |
+| test | 368 |
 
-Всего: **1859** узлов, **3131** рёбер.
+Всего: **1872** узлов, **3581** рёбер.
 
 Виды связей: `related` (статья → статья), `source` (статья → файл кода),
 `test` (статья → тест), `documents` (панель → статья), `audit_mention`
@@ -47,21 +47,21 @@
 
 | Статья | Связей |
 | --- | --- |
+| [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md) | 111 |
 | [Инструменты анализа дебатов](./panel-debate-toolkit.md) | 91 |
+| [Память, second brain и графы знаний](./research-hub-memory-systems.md) | 85 |
+| [Herdr: серия интеграции рантайма](./research-hub-herdr.md) | 60 |
+| [Агентные рантаймы и координация команд](./research-hub-agent-runtimes.md) | 55 |
 | [Каталог компонентов OS](./dev-component-catalog.md) | 48 |
 | [Диагностика и известные проблемы](./diagnostics.md) | 46 |
 | [Память: что есть и чего нет (аудит)](./memory-audit.md) | 46 |
 | [Компонент: адаптеры провайдеров LLM](./comp-llm-adapters.md) | 44 |
 | [Компонент: LLM-конвейер и декораторы](./comp-llm-pipeline.md) | 39 |
 | [Панель: Провайдеры и ключи](./panel-providers.md) | 37 |
+| [Навыки, инструменты и интеграционные поверхности](./research-hub-tools.md) | 36 |
 | [Агенты: устройство и управление](./agents.md) | 35 |
 | [Дебаты: режимы и механика](./debates.md) | 33 |
 | [Знания и память](./memory.md) | 33 |
-| [Сквозной контур: дебаты](./comp-flow-debate.md) | 32 |
-| [Компонент: роутинг и провайдеры](./comp-routing.md) | 31 |
-| [Панель: Помощник проекта](./panel-assistant.md) | 31 |
-| [Компонент: память и знания](./comp-memory.md) | 30 |
-| [Панель: Governance и безопасность](./panel-governance.md) | 30 |
 
 ## Изолированные статьи (0)
 

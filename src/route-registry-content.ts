@@ -154,7 +154,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             {
                 id: 'research-gemini',
                 labelKey: 'nav.research_gemini',
-                icon: Icons.sparkles,
+                icon: Icons.layers,
                 color: 'var(--purple)',
                 lazy: true,
                 experimental: true,
@@ -166,6 +166,13 @@ export const CONTENT_SECTIONS: NavSection[] = [
         id: 'section-research',
         labelKey: 'nav.section_research',
         items: [
+            {
+                id: 'stochastic-search',
+                labelKey: 'nav.stochastic_search',
+                icon: Icons.sparkles,
+                color: 'var(--purple)',
+                lazy: true,
+            },
             {
                 id: 'research-engine',
                 labelKey: 'nav.research_engine',

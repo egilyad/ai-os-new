@@ -30,7 +30,7 @@
 | Вики | 3 | [Панель: Wiki](./panel-wiki.md), [Вики-мозг](./panel-wiki-brain.md), [Карта архитектуры](./panel-architecture-map.md) |
 | Флот | 12 | [Панель: Флот (Fleet Console)](./panel-fleet.md), [Панели: Компании и корпоративный gateway](./panel-gateway.md), [Панель: Задачи агентов](./panel-agent-tasks.md) |
 | Google AI | 4 | [Панели: Провайдерские дополнения](./panel-providers-extra.md), [Панели: Интеграции (MCP, коннекторы, навыки, инструменты, вебхуки)](./panel-integrations.md), [Панели: Исследование (расширенное и Gemini)](./panel-research-extra.md) |
-| Исследования | 8 | [Панель: Исследовательский движок](./panel-research.md), [Deep Research](./panel-research-cockpit.md), [Панели: Исследования системы дебатов](./panel-debate-research.md) |
+| Исследования | 9 | Стохастический поиск, [Панель: Исследовательский движок](./panel-research.md), [Deep Research](./panel-research-cockpit.md) |
 | Интеграции | 1 | [Панель: Потоки (workflows)](./panel-workflows.md) |
 | Рандомс | 2 | [Панели: Файлы, редакторы, обучение, голос](./panel-files-editors.md), [Панели: Агенты — маркетплейс и протокол](./panel-agents-market.md) |
 | AI провайдеры и ключи | 14 | [Панель: Пул ключей провайдеров](./panel-pools.md), [Панель: Группы ключей](./panel-groups.md), [Панель: Заметки к ключам](./panel-key-notes.md) |
@@ -40,7 +40,7 @@
 | Лаборатория | 8 | [Панель: Датасеты оценки](./panel-eval.md), [Панели: Исследования системы дебатов](./panel-debate-research.md), [Панель: Песочница сравнения моделей](./panel-playground.md) |
 | Остальное | 11 | [Панели: Файлы, редакторы, обучение, голос](./panel-files-editors.md), [Панель: Библиотека промптов](./panel-prompt-library.md), [Панели: История, аудит, версии, деплой](./panel-history-audit.md) |
 
-Всего панелей в навигации: **272**.
+Всего панелей в навигации: **273**.
 
 ## Сквозные сценарии
 
@@ -58,7 +58,7 @@
 
 ## Визуальные материалы
 
-В вики 66 диаграмм Mermaid. Ниже — карта слоёв системы:
+В вики 67 диаграмм Mermaid. Ниже — карта слоёв системы:
 
 ```mermaid
 flowchart LR

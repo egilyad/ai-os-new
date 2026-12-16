@@ -5494,6 +5494,7 @@
       "reviewed": null,
       "tests": [
         "src/llm/gemini/gemini-adapter.test.ts",
+        "src/llm/gemini/gemini-request-builder.test.ts",
         "src/llm/gemini/gemini-stream-parser.test.ts"
       ]
     },
@@ -14867,6 +14868,16 @@
       "route": "/research-gemini",
       "component": "src/components/GeminiResearch/GeminiResearchPanel",
       "article": "panel-research-extra",
+      "status": "live"
+    },
+    {
+      "id": "panel:stochastic-search",
+      "type": "panel",
+      "panelId": "stochastic-search",
+      "section": "research",
+      "route": "/stochastic-search",
+      "component": "src/components/StochasticSearchPanel/StochasticSearchPanel",
+      "article": null,
       "status": "live"
     },
     {

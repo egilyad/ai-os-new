@@ -12,7 +12,7 @@ export interface DexieVersionDef {
 }
 
 /**
- * Версии схемы Dexie (v5..v43) — единственный источник истины.
+ * Версии схемы Dexie — единственный источник истины.
  * Регистрация в SuperAgentsDB и аудит миграций (validateMigrationChain)
  * используют один и тот же массив, исключая расхождение данных.
  */
@@ -2946,3 +2946,25 @@ export const DEXIE_VERSION_DEFS: DexieVersionDef[] = [
         },
     },
 ];
+
+// Dexie versions declare the complete schema, so retain every existing store.
+const latestDexieVersion = DEXIE_VERSION_DEFS[DEXIE_VERSION_DEFS.length - 1];
+if (latestDexieVersion) {
+    DEXIE_VERSION_DEFS.push({
+        version: latestDexieVersion.version + 1,
+        stores: {
+            ...latestDexieVersion.stores,
+            stochasticResearches: 'id, status, updatedAt',
+            stochasticRuns: 'id, researchId, status, sequence, [researchId+sequence]',
+            stochasticFindings: 'id, researchId, [researchId+analysisVersion], runId, category',
+            stochasticAnalysisConfigs: 'id, researchId, [researchId+analysisVersion]',
+            stochasticEmbeddings: 'id, researchId, [researchId+analysisVersion], findingId',
+            stochasticSimilarityPairs: 'id, researchId, [researchId+analysisVersion], decision',
+            stochasticMergeGroups: 'id, researchId, [researchId+analysisVersion]',
+            stochasticContradictions: 'id, researchId, [researchId+analysisVersion], status',
+            stochasticClusters: 'id, researchId, [researchId+analysisVersion]',
+            stochasticAnalysisStages: 'id, researchId, [researchId+analysisVersion], stage, status',
+            stochasticSyntheses: 'id, researchId, [researchId+analysisVersion], sectionId',
+        },
+    });
+}

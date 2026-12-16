@@ -125,6 +125,11 @@ export function toProviderResponse(data: GeminiResponse, latency: number): Provi
         safetyRatings,
         latency,
         tokens: extractTokenCount(data),
+        usage: {
+            promptTokens: data.usageMetadata?.promptTokenCount,
+            completionTokens: data.usageMetadata?.candidatesTokenCount,
+            totalTokens: data.usageMetadata?.totalTokenCount,
+        },
         toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
         error: blocked
             ? `Response blocked by Gemini. Reason: ${finishReason}. Check safetyRatings for details.`

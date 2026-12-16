@@ -11,7 +11,7 @@
 > Автосгенерировано `scripts/gen-docs-inventory.mjs` из отслеживаемых git-файлов `docs/**/*.md`.
 > Машиночитаемая версия — `docs/inventory.json`. Не редактировать вручную.
 
-Это Этап 1 программы документации: полный учёт существующих Markdown-файлов. Всего: **819** документов (только отслеживаемые git): `docs/**` плюс корневые `*.md`, `.superagents/**` и `src/kernel/DEPENDENCY_MAP.md`.
+Это Этап 1 программы документации: полный учёт существующих Markdown-файлов. Всего: **830** документов (только отслеживаемые git): `docs/**` плюс корневые `*.md`, `.superagents/**` и `src/kernel/DEPENDENCY_MAP.md`.
 Две генерируемые страницы-самоотчёта (`docs-health`, `docs-inventory`) исключены, чтобы числа не зависели от самих отчётов.
 
 ## По категориям
@@ -20,16 +20,16 @@
 | --- | --- |
 | audits | 25 |
 | repo | 40 |
-| top | 284 |
-| wiki | 470 |
+| top | 285 |
+| wiki | 480 |
 
 ## По языку
 
 | Язык | Документов |
 | --- | --- |
 | en | 89 |
-| mixed | 259 |
-| ru | 471 |
+| mixed | 267 |
+| ru | 474 |
 
 _Основной язык подробной документации — русский (`ru`)._
 
@@ -37,7 +37,7 @@ _Основной язык подробной документации — ру�
 
 Не найдено.
 
-## Совпадающие заголовки (105)
+## Совпадающие заголовки (106)
 
 - ««ai second brain» мэтта вулфа: архитектура и переносимые идеи для superagents os»: `docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md`, `docs/wiki/research-matt-wolfe-second-brain-superagents-os.md`
 - «00 — overview: herdr (технологическая карточка-обзор)»: `docs/research/sources/00_OVERVIEW.md`, `docs/wiki/research-00-overview.md`
@@ -59,7 +59,7 @@ _Основной язык подробной документации — ру�
 - «agentdesktop как инфраструктурный чертёж для superagents os»: `docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md`, `docs/wiki/research-agentdesktop-superagents-os.md`
 - «agentteams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с superagents os»: `docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md`, `docs/wiki/research-agentteams-collaborative-multiagent-os-research-for-superagents-os.md`
 - «ai co-founder: master build prompt»: `docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md`, `docs/wiki/research-ai-cofounder-master-prompt-v2-ru.md`
-- … +85 заголовков
+- … +86 заголовков
 
 ## Код-сущности (существующие авто-каталоги)
 

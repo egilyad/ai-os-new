@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 819,
+    "documents": 832,
     "byCategory": {
       "repo": 40,
-      "top": 284,
+      "top": 287,
       "audits": 25,
-      "wiki": 470
+      "wiki": 480
     },
     "byLanguage": {
-      "en": 89,
-      "mixed": 259,
-      "ru": 471
+      "en": 90,
+      "mixed": 267,
+      "ru": 475
     }
   },
   "duplicates": {
@@ -85,6 +85,7 @@
       "pydantic ai v2.79.0: агентные возможности, управление инструментами, durable execution и мультиагентная архитектура",
       "re-audit ai-os-new — 2026-11-24",
       "references (все проверены 2026-12-05)",
+      "research knowledge map — тематическая карта исследований",
       "second brain research dashboard — глубокий технический анализ и потенциал интеграции с superagents os",
       "second brain starter — глубокий технический анализ и потенциал интеграции с superagents os",
       "self-evolving multi-agent ecosystems и recursive intelligence: исследование для superagents os",
@@ -1504,6 +1505,14 @@
       "hash": "c0118956b1b1ecea6387d454a1bccc0e15f5f3c0"
     },
     {
+      "path": "docs/research/knowledge-map.md",
+      "category": "top",
+      "language": "ru",
+      "title": "Research Knowledge Map — тематическая карта исследований",
+      "bytes": 6788,
+      "hash": "83a0fbaed506715c7942ae391b8bdd55fd98abcb"
+    },
+    {
       "path": "docs/research/README.md",
       "category": "top",
       "language": "mixed",
@@ -2856,6 +2865,22 @@
       "hash": "0d114bd4f779b96ca7d006a76e564739d808c661"
     },
     {
+      "path": "docs/sessions/2026-12-16-stochastic-search-phase0-audit.md",
+      "category": "top",
+      "language": "en",
+      "title": "Stochastic Search — Phase 0 audit",
+      "bytes": 3272,
+      "hash": "ce6489087bbb64bf7d1f2ab6aef601b1b2bdf24b"
+    },
+    {
+      "path": "docs/sessions/2026-12-16-stochastic-search-ready.md",
+      "category": "top",
+      "language": "ru",
+      "title": "2026-12-16 — stochastic-search-ready",
+      "bytes": 3242,
+      "hash": "45bf2cc90d940e62e3b347379e628f799e8066b1"
+    },
+    {
       "path": "docs/STRUCTURE.md",
       "category": "top",
       "language": "en",
@@ -3724,8 +3749,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Матрица покрытия",
-      "bytes": 8779,
-      "hash": "6c23f7d3e185fcf942877f196d9eb4c0f74a3666"
+      "bytes": 8812,
+      "hash": "8745f2f2d6f0e7f7615d3ecd8a3f97d715243eaf"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -3796,8 +3821,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Проверки и показатели",
-      "bytes": 4075,
-      "hash": "41de5dd2141b47ce858184559e6be3760a284d3f"
+      "bytes": 4076,
+      "hash": "df5b4c4f5cecd59a1d7e3e0a8b2019e627a9c5c9"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -3924,8 +3949,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Граф знаний",
-      "bytes": 4836,
-      "hash": "1e4d1efbb1a725d2fef1b7444a2962c201b8aeb2"
+      "bytes": 4991,
+      "hash": "fcabec8ccb60b0ab5e6f230ad1a1a1ea623ecb16"
     },
     {
       "path": "docs/wiki/dev-history.md",
@@ -4013,7 +4038,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1883,
-      "hash": "4a77d780de5fd09b6aff629c1832d951e575df46"
+      "hash": "098a19cf32cf5e26f10b37faa3a2532b9466c05b"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -4212,8 +4237,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Карта документации",
-      "bytes": 98390,
-      "hash": "bd1e38ab0aed96daf906c872495eebcd5ffbdaad"
+      "bytes": 99619,
+      "hash": "ffb504b4bc928f90b2e01589f4800edae18fdd53"
     },
     {
       "path": "docs/wiki/docs-standard.md",
@@ -5464,6 +5489,86 @@
       "hash": "03d60a587638e80268046f3e4dca02595af80d9e"
     },
     {
+      "path": "docs/wiki/research-hub-agent-runtimes.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Агентные рантаймы и координация команд",
+      "bytes": 7562,
+      "hash": "034d53cfba4beaf84377545b08ae3bfd3adec91c"
+    },
+    {
+      "path": "docs/wiki/research-hub-business-systems.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Бизнес-системы и продуктовые исследования",
+      "bytes": 2896,
+      "hash": "64fb87a244f806de170d447bac8da2c352d609aa"
+    },
+    {
+      "path": "docs/wiki/research-hub-cognitive-components.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Когнитивные компоненты и методы рассуждения",
+      "bytes": 5195,
+      "hash": "021c527f9b27ce32ebf8da4cac9168605fbec56a"
+    },
+    {
+      "path": "docs/wiki/research-hub-herdr.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Herdr: серия интеграции рантайма",
+      "bytes": 5583,
+      "hash": "ecebb10d886cde9abeacd1238910277254094a86"
+    },
+    {
+      "path": "docs/wiki/research-hub-kompl.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "KOMPL: серия анализа базы знаний",
+      "bytes": 2916,
+      "hash": "2b59ec9f7e881f7041e48cf79f7ffe2666c00e8d"
+    },
+    {
+      "path": "docs/wiki/research-hub-megamemory.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "MegaMemory: серия анализа памяти",
+      "bytes": 3143,
+      "hash": "6fedcf6e3bc3c344b93ac87035c57cbff8b4dcb2"
+    },
+    {
+      "path": "docs/wiki/research-hub-memory-systems.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Память, second brain и графы знаний",
+      "bytes": 10155,
+      "hash": "48ffe6a06790207a2bb81fee6d08ebdb5f61b430"
+    },
+    {
+      "path": "docs/wiki/research-hub-project-audits.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Аудиты SuperAgents OS и состояние проекта",
+      "bytes": 3899,
+      "hash": "49e21479f6640f7fcbe98d692bbbdf03b3e864ea"
+    },
+    {
+      "path": "docs/wiki/research-hub-tools.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Навыки, инструменты и интеграционные поверхности",
+      "bytes": 6248,
+      "hash": "718a00860274ba7e60d7dc4c7529377fe8c6697b"
+    },
+    {
+      "path": "docs/wiki/research-knowledge-map.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Research Knowledge Map — тематическая карта исследований",
+      "bytes": 9538,
+      "hash": "3651eeb384db7b75ee1e701b09be3bfe3b52ea50"
+    },
+    {
       "path": "docs/wiki/research-kompl-architecture-analysis.md",
       "category": "wiki",
       "language": "mixed",
@@ -5900,8 +6005,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Возможности и сценарии",
-      "bytes": 10061,
-      "hash": "083020995f3adc1df56d4caa25c58d9a877bfc13"
+      "bytes": 10002,
+      "hash": "afbf16a8821d6b5a943e4f4e56a03e29b0745221"
     },
     {
       "path": "docs/wiki/system-audit-prompt.md",

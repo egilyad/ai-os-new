@@ -3,20 +3,20 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1870,
-    "edges": 3580,
+    "nodes": 1872,
+    "edges": 3581,
     "byType": {
       "audit": 25,
       "code": 839,
-      "test": 254,
-      "panel": 272,
+      "test": 255,
+      "panel": 273,
       "article": 480
     },
     "byKind": {
       "audit_test": 26,
       "audit_mention": 64,
       "documents": 267,
-      "test": 367,
+      "test": 368,
       "source": 1258,
       "related": 1598
     }
@@ -5413,6 +5413,11 @@
       "label": "src/llm/gemini/gemini-model-validator.ts"
     },
     {
+      "id": "file:src/llm/gemini/gemini-request-builder.test.ts",
+      "type": "test",
+      "label": "src/llm/gemini/gemini-request-builder.test.ts"
+    },
+    {
       "id": "file:src/llm/gemini/gemini-request-builder.ts",
       "type": "code",
       "label": "src/llm/gemini/gemini-request-builder.ts"
@@ -7376,6 +7381,13 @@
       "label": "steelman",
       "section": "techniques",
       "route": "/steelman"
+    },
+    {
+      "id": "panel:stochastic-search",
+      "type": "panel",
+      "label": "stochastic-search",
+      "section": "research",
+      "route": "/stochastic-search"
     },
     {
       "id": "panel:strategist",
@@ -13637,6 +13649,11 @@
       "from": "wiki:comp-adapter-gemini",
       "to": "file:src/llm/gemini/gemini-model-validator.ts",
       "kind": "source"
+    },
+    {
+      "from": "wiki:comp-adapter-gemini",
+      "to": "file:src/llm/gemini/gemini-request-builder.test.ts",
+      "kind": "test"
     },
     {
       "from": "wiki:comp-adapter-gemini",

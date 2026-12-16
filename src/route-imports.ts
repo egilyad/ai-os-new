@@ -4,6 +4,9 @@ import { PanelSkeleton } from './components/Common/Skeleton';
 import { TECHNIQUE_PANEL_COMPONENTS } from './components/TechniquePanels/technique-panels-bundle';
 
 // ── Lazy panels ───────────────────────────────────────────────────────────────
+const StochasticSearchPanelLazy = React.lazy(
+    () => import('./components/StochasticSearchPanel/StochasticSearchPanel'),
+);
 const MissionControl = React.lazy(() => import('./components/LiveCognition/MissionControl'));
 const LiveWorkspace = React.lazy(() => import('./components/LiveCognition/LiveWorkspace'));
 const ChatPanel = React.lazy(() => import('./components/ChatPanel/ChatPanel'));
@@ -160,7 +163,9 @@ const MemoryCenterPanelLazy = React.lazy(
     () => import('./components/MemoryCenterPanel/MemoryCenterPanel'),
 );
 const NavGraphPanelLazy = React.lazy(() => import('./components/NavGraphPanel/NavGraphPanel'));
-const TopicGraphPanelLazy = React.lazy(() => import('./components/TopicGraphPanel/TopicGraphPanel'));
+const TopicGraphPanelLazy = React.lazy(
+    () => import('./components/TopicGraphPanel/TopicGraphPanel'),
+);
 const GraphStudioPanelLazy = React.lazy(
     () => import('./components/GraphStudioPanel/GraphStudioPanel'),
 );
@@ -448,6 +453,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'obs-gaps': ObsGaps,
     'debate-system-research': DebateSystemResearch,
     'research-engine': ResearchHubLazy,
+    'stochastic-search': StochasticSearchPanelLazy,
     'research-cockpit': ResearchCockpitPanelLazy,
     skills: SkillsPanelLazy,
     tools: ToolsPanelLazy,

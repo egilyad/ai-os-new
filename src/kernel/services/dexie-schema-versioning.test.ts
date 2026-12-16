@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { SuperAgentsDB } from './dexie-schema';
 import { DEXIE_VERSION_DEFS } from './dexie/schema-versions';
 
-const LATEST_VERSION = 45;
+const LATEST_VERSION = 46;
 
 describe('Dexie schema versioning (P2.19 / P1-13)', () => {
     it('version declarations are in ascending order', () => {
@@ -29,7 +29,7 @@ describe('Dexie schema versioning (P2.19 / P1-13)', () => {
         }
     });
 
-    it('latest version (v43) includes all project tables', async () => {
+    it('latest version includes all project and stochastic-search tables', async () => {
         const db = new SuperAgentsDB();
         db.version(999).stores({
             projects: 'id, status, type, createdAt, updatedAt',
@@ -47,7 +47,73 @@ describe('Dexie schema versioning (P2.19 / P1-13)', () => {
         expect(db.projectFiles).toBeDefined();
         expect(db.projectArtifacts).toBeDefined();
         expect(db.projectAssignments).toBeDefined();
+        expect(db.stochasticResearches).toBeDefined();
+        expect(db.stochasticRuns).toBeDefined();
+        expect(db.stochasticFindings).toBeDefined();
+        expect(db.stochasticAnalysisConfigs).toBeDefined();
+        expect(db.stochasticEmbeddings).toBeDefined();
+        expect(db.stochasticSimilarityPairs).toBeDefined();
+        expect(db.stochasticMergeGroups).toBeDefined();
+        expect(db.stochasticContradictions).toBeDefined();
+        expect(db.stochasticClusters).toBeDefined();
+        expect(db.stochasticAnalysisStages).toBeDefined();
+        expect(db.stochasticSyntheses).toBeDefined();
 
+        await db.delete();
+    });
+
+    it('persists stochastic research and run records in Dexie', async () => {
+        const db = new SuperAgentsDB();
+        await db.open();
+        await db.stochasticResearches.add({
+            id: 'research-test',
+            title: 'Test',
+            question: 'Question',
+            provider: 'mock',
+            model: 'mock-model',
+            runCount: 1,
+            concurrency: 1,
+            temperature: 1,
+            maxTokens: 100,
+            status: 'created',
+            createdAt: 1,
+            updatedAt: 1,
+        });
+        await db.stochasticRuns.add({
+            id: 'research-test:run:1',
+            researchId: 'research-test',
+            sequence: 1,
+            status: 'queued',
+            provider: 'mock',
+            model: 'mock-model',
+            temperature: 1,
+            maxTokens: 100,
+            prompt: 'Question',
+            attemptCount: 0,
+            createdAt: 1,
+        });
+
+        expect((await db.stochasticResearches.get('research-test'))?.question).toBe('Question');
+        expect((await db.stochasticRuns.get('research-test:run:1'))?.status).toBe('queued');
+        await db.stochasticFindings.add({
+            id: 'research-test:run:1:1',
+            researchId: 'research-test',
+            analysisVersion: 1,
+            runId: 'research-test:run:1',
+            sequence: 1,
+            verbatim: 'A finding',
+            normalized: 'a finding',
+            category: 'fact',
+            qualifiers: null,
+            sourceSegment: 0,
+            sourceStart: 0,
+            sourceEnd: 9,
+            heuristic: false,
+            createdAt: 1,
+        });
+        expect((await db.stochasticFindings.get('research-test:run:1:1'))?.verbatim).toBe(
+            'A finding',
+        );
         await db.delete();
     });
 
@@ -171,6 +237,17 @@ describe('Dexie schema versioning (P2.19 / P1-13)', () => {
             'projectFiles',
             'projectArtifacts',
             'projectAssignments',
+            'stochasticResearches',
+            'stochasticRuns',
+            'stochasticFindings',
+            'stochasticAnalysisConfigs',
+            'stochasticEmbeddings',
+            'stochasticSimilarityPairs',
+            'stochasticMergeGroups',
+            'stochasticContradictions',
+            'stochasticClusters',
+            'stochasticAnalysisStages',
+            'stochasticSyntheses',
             'agentSkills',
             'agentTools',
             'agentResponsibilities',

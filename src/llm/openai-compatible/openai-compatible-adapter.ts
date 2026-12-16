@@ -84,7 +84,10 @@ export class OpenAiCompatibleAdapter extends BaseLLMAdapter {
             // Mercury spends tokens on hidden reasoning before the visible
             // answer — with a tiny budget the answer is truncated to empty
             // (content: null). Enforce a floor so responses are non-empty.
-            if (typeof body.max_completion_tokens === 'number' && body.max_completion_tokens < 256) {
+            if (
+                typeof body.max_completion_tokens === 'number' &&
+                body.max_completion_tokens < 256
+            ) {
                 body.max_completion_tokens = 256;
             }
         }
@@ -121,7 +124,7 @@ export class OpenAiCompatibleAdapter extends BaseLLMAdapter {
                 .map((p) =>
                     typeof p === 'string'
                         ? p
-                        : ((p as Record<string, unknown>)?.text as string) ?? '',
+                        : (((p as Record<string, unknown>)?.text as string) ?? ''),
                 )
                 .join('');
         }
@@ -135,6 +138,16 @@ export class OpenAiCompatibleAdapter extends BaseLLMAdapter {
         return {
             content,
             tokens: ((safe.usage as Record<string, unknown>)?.total_tokens as number) ?? 0,
+            usage: {
+                promptTokens: (safe.usage as Record<string, unknown>)?.prompt_tokens as
+                    number | undefined,
+                completionTokens: (safe.usage as Record<string, unknown>)?.completion_tokens as
+                    number | undefined,
+                totalTokens: (safe.usage as Record<string, unknown>)?.total_tokens as
+                    number | undefined,
+            },
+            systemFingerprint:
+                typeof data.system_fingerprint === 'string' ? data.system_fingerprint : undefined,
             finishReason: normalizeFinishReason(choice?.finish_reason as string | undefined),
             toolCalls: extractToolCalls(msg),
         };

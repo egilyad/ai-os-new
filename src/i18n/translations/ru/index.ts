@@ -19,6 +19,7 @@ import { governance } from './governance';
 import { workspace } from './workspace';
 import { wiki } from './wiki';
 import { plugin as pluginRu } from './plugin';
+import stochasticSearch from './stochastic-search';
 
 const ru: Record<string, string> = {
     ...nav,
@@ -42,6 +43,7 @@ const ru: Record<string, string> = {
     ...workspace,
     ...wiki,
     ...pluginRu,
+    ...stochasticSearch,
 };
 
 export { ru };

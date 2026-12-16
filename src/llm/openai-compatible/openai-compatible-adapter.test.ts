@@ -37,7 +37,11 @@ describe('openai-compatible streaming tool_calls (B-3)', () => {
             'data: [DONE]\n\n',
         ].join('');
         vi.stubGlobal('fetch', vi.fn(async () => sseResponse(events)) as unknown as typeof fetch);
-        const adapter = new OpenAiCompatibleAdapter('test-openai', 'https://api.test.local/v1', false);
+        const adapter = new OpenAiCompatibleAdapter(
+            'test-openai',
+            'https://api.test.local/v1',
+            false,
+        );
         const chunks: string[] = [];
         const metas: unknown[] = [];
         await adapter.doStreamMessage(
@@ -53,7 +57,11 @@ describe('openai-compatible streaming tool_calls (B-3)', () => {
         );
         const last = metas[metas.length - 1] as {
             finishReason?: string;
-            toolCalls?: Array<{ id: string; type: string; function: { name: string; arguments: string } }>;
+            toolCalls?: Array<{
+                id: string;
+                type: string;
+                function: { name: string; arguments: string };
+            }>;
         };
         expect(last.finishReason).toBe('TOOL_CALLS');
         expect(last.toolCalls).toHaveLength(1);
@@ -71,7 +79,11 @@ describe('openai-compatible streaming tool_calls (B-3)', () => {
             'data: [DONE]\n\n',
         ].join('');
         vi.stubGlobal('fetch', vi.fn(async () => sseResponse(events)) as unknown as typeof fetch);
-        const adapter = new OpenAiCompatibleAdapter('test-openai', 'https://api.test.local/v1', false);
+        const adapter = new OpenAiCompatibleAdapter(
+            'test-openai',
+            'https://api.test.local/v1',
+            false,
+        );
         const texts: string[] = [];
         const metas: unknown[] = [];
         await adapter.doStreamMessage(
@@ -101,7 +113,9 @@ describe('openai-compatible streaming tool_calls (B-3)', () => {
                         {
                             message: {
                                 content: '',
-                                tool_calls: [{ id: 'c1', function: { name: 'f', arguments: '{"a":1}' } }],
+                                tool_calls: [
+                                    { id: 'c1', function: { name: 'f', arguments: '{"a":1}' } },
+                                ],
                             },
                             finish_reason: 'tool_calls',
                         },
@@ -110,9 +124,51 @@ describe('openai-compatible streaming tool_calls (B-3)', () => {
                 }),
             })) as unknown as typeof fetch,
         );
-        const adapter = new OpenAiCompatibleAdapter('test-openai', 'https://api.test.local/v1', false);
-        const res = await adapter.doSendMessage([{ role: 'user', content: 'go' }], 'm', 'k', undefined, undefined);
+        const adapter = new OpenAiCompatibleAdapter(
+            'test-openai',
+            'https://api.test.local/v1',
+            false,
+        );
+        const res = await adapter.doSendMessage(
+            [{ role: 'user', content: 'go' }],
+            'm',
+            'k',
+            undefined,
+            undefined,
+        );
         expect(res.finishReason).toBe('TOOL_CALLS');
         expect(res.toolCalls?.[0]).toMatchObject({ id: 'c1', function: { name: 'f' } });
+    });
+});
+
+describe('OpenAI-compatible sampling parameters', () => {
+    it('forwards top-p to the provider request body', async () => {
+        let body: Record<string, unknown> | undefined;
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async (_url: string, init?: RequestInit) => {
+                body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+                return new Response(
+                    JSON.stringify({
+                        choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }],
+                        usage: { total_tokens: 1 },
+                    }),
+                    { status: 200 },
+                );
+            }) as unknown as typeof fetch,
+        );
+        const adapter = new OpenAiCompatibleAdapter(
+            'test-openai',
+            'https://api.test.local/v1',
+            false,
+        );
+        await adapter.doSendMessage(
+            [{ role: 'user', content: 'Question' }],
+            'model',
+            'key',
+            { topP: 0.88 },
+            undefined,
+        );
+        expect(body?.['top_p']).toBe(0.88);
     });
 });

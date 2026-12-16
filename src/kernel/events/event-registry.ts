@@ -8,6 +8,7 @@ import { EVENT_REGISTRY_GROUP_6 } from './registry-groups/event-registry-group-6
 import { EVENT_REGISTRY_GROUP_7 } from './registry-groups/event-registry-group-7-rival-parity-6-phase-k-sixth-10';
 import { EVENT_REGISTRY_GROUP_8 } from './registry-groups/event-registry-group-8-deploy-bundle-phase-57-g4';
 import { EVENT_REGISTRY_GROUP_9 } from './registry-groups/event-registry-group-9-python-runtime-roadmapp-md-p7';
+import { EVENT_REGISTRY_GROUP_10 } from './registry-groups/event-registry-group-10-stochastic-search';
 
 export const EVENT_REGISTRY = {
     ...EVENT_REGISTRY_GROUP_1,
@@ -19,6 +20,7 @@ export const EVENT_REGISTRY = {
     ...EVENT_REGISTRY_GROUP_7,
     ...EVENT_REGISTRY_GROUP_8,
     ...EVENT_REGISTRY_GROUP_9,
+    ...EVENT_REGISTRY_GROUP_10,
 } as const;
 
 type Registry = typeof EVENT_REGISTRY;

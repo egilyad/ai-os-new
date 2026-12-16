@@ -114,3 +114,6 @@ docs/audits-tips/
 .code-runner/
 
 .archify/
+
+# Exported ChatGPT conversations (local reference only)
+/conversations-md/

@@ -117,6 +117,7 @@ export interface GeminiRequestBody {
     }>;
     generationConfig?: {
         temperature?: number;
+        topP?: number;
         maxOutputTokens?: number;
         stopSequences?: string[];
         responseMimeType?: 'text/plain' | 'application/json';

@@ -46,6 +46,7 @@ export class LLMClientService implements ILLMClientService {
         const sendMessageOpts: import('../../kernel/types/llm-types').SendMessageOptions = {};
         if (options?.priority) sendMessageOpts.priority = options.priority;
         if (options?.temperature !== undefined) sendMessageOpts.temperature = options.temperature;
+        if (options?.topP !== undefined) sendMessageOpts.topP = options.topP;
         if (options?.maxTokens !== undefined) sendMessageOpts.maxOutputTokens = options.maxTokens;
         if (options?.stopSequences !== undefined)
             sendMessageOpts.stopSequences = options.stopSequences;

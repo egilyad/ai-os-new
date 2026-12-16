@@ -72,6 +72,8 @@ export interface ProviderResponse {
     content: string;
     latency: number;
     tokens: number;
+    usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
+    systemFingerprint?: string;
     error?: string;
     finishReason?:
         | 'STOP'
@@ -124,6 +126,7 @@ export interface Tool {
 
 export interface SendMessageOptions {
     temperature?: number;
+    topP?: number;
     maxOutputTokens?: number;
     stopSequences?: string[];
     tools?: Tool[];

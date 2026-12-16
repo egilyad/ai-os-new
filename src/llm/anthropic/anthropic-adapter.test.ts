@@ -33,7 +33,13 @@ describe('anthropic message mapping', () => {
             {
                 role: 'assistant',
                 content: '',
-                toolCalls: [{ id: 'tu_1', type: 'function', function: { name: 'get_weather', arguments: '{"city":"x"}' } }],
+                toolCalls: [
+                    {
+                        id: 'tu_1',
+                        type: 'function',
+                        function: { name: 'get_weather', arguments: '{"city":"x"}' },
+                    },
+                ],
             },
             { role: 'tool', content: 'sunny', toolCallId: 'tu_1' },
         ]);
@@ -76,7 +82,11 @@ describe('anthropic message mapping', () => {
                 role: 'assistant',
                 content: '',
                 toolCalls: [
-                    { id: 'tu_c', type: 'computer_20250124', function: { name: 'computer', arguments: '{"action":"click"}' } },
+                    {
+                        id: 'tu_c',
+                        type: 'computer_20250124',
+                        function: { name: 'computer', arguments: '{"action":"click"}' },
+                    },
                 ],
             },
         ]);
@@ -108,16 +118,21 @@ describe('anthropic message mapping', () => {
     });
 
     it('throws a clear error when first message is not user', () => {
-        expect(() =>
-            toAnthropicMessages([{ role: 'assistant', content: 'hi' }]),
-        ).toThrow(/first non-system message must have role user/);
+        expect(() => toAnthropicMessages([{ role: 'assistant', content: 'hi' }])).toThrow(
+            /first non-system message must have role user/,
+        );
     });
 });
 
 describe('anthropic tools mapping', () => {
     it('maps function tools to name/description/input_schema', () => {
         const { blocks, hasComputer } = mapTools(
-            [{ type: 'function', function: { name: 'f', description: 'd', parameters: { type: 'object' } } }],
+            [
+                {
+                    type: 'function',
+                    function: { name: 'f', description: 'd', parameters: { type: 'object' } },
+                },
+            ],
             undefined,
         );
         expect(hasComputer).toBe(false);
@@ -127,7 +142,12 @@ describe('anthropic tools mapping', () => {
 
     it('maps computer tool with display size', () => {
         const { blocks, hasComputer } = mapTools(
-            [{ type: ANTHROPIC_COMPUTER_TOOL_TYPE, computer: { displayWidthPx: 1280, displayHeightPx: 800 } }],
+            [
+                {
+                    type: ANTHROPIC_COMPUTER_TOOL_TYPE,
+                    computer: { displayWidthPx: 1280, displayHeightPx: 800 },
+                },
+            ],
             undefined,
         );
         expect(hasComputer).toBe(true);
@@ -140,7 +160,10 @@ describe('anthropic tools mapping', () => {
     });
 
     it('injects computer tool from computerUse option', () => {
-        const { blocks, hasComputer } = mapTools([], { displayWidthPx: 1024, displayHeightPx: 768 });
+        const { blocks, hasComputer } = mapTools([], {
+            displayWidthPx: 1024,
+            displayHeightPx: 768,
+        });
         expect(hasComputer).toBe(true);
         expect(blocks[0]).toMatchObject({ type: 'computer_20250124' });
     });
@@ -155,7 +178,13 @@ describe('anthropic tools mapping', () => {
 
 describe('anthropic response parsing', () => {
     it('extractText joins text blocks', () => {
-        expect(extractText([{ type: 'text', text: 'a' }, { type: 'tool_use' }, { type: 'text', text: 'b' }])).toBe('ab');
+        expect(
+            extractText([
+                { type: 'text', text: 'a' },
+                { type: 'tool_use' },
+                { type: 'text', text: 'b' },
+            ]),
+        ).toBe('ab');
     });
 
     it('extractToolCalls types computer vs function', () => {
@@ -202,7 +231,11 @@ describe('anthropic adapter wire format', () => {
     });
 
     it('doSendMessage posts to /v1/messages with x-api-key (no Bearer)', async () => {
-        const seen: Array<{ url: string; headers: Record<string, string>; body: Record<string, unknown> }> = [];
+        const seen: Array<{
+            url: string;
+            headers: Record<string, string>;
+            body: Record<string, unknown>;
+        }> = [];
         vi.stubGlobal(
             'fetch',
             vi.fn(async (url: string, init?: RequestInit) => {
@@ -227,7 +260,7 @@ describe('anthropic adapter wire format', () => {
             [{ role: 'user', content: 'hi' }],
             'auto',
             'sk-test',
-            { maxOutputTokens: 64 },
+            { maxOutputTokens: 64, temperature: 0.4, topP: 0.85 },
             undefined,
         );
         expect(res.content).toBe('done');
@@ -239,6 +272,36 @@ describe('anthropic adapter wire format', () => {
         expect(seen[0].headers['anthropic-beta']).toBeUndefined();
         expect(seen[0].body['model']).toBe('claude-sonnet-4-20250514');
         expect(seen[0].body['max_tokens']).toBe(64);
+        expect(seen[0].body['temperature']).toBe(0.4);
+        expect(seen[0].body['top_p']).toBeUndefined();
+    });
+
+    it('uses top_p when temperature is omitted', async () => {
+        const bodies: Array<Record<string, unknown>> = [];
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async (_url: string, init?: RequestInit) => {
+                bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        content: [{ type: 'text', text: 'done' }],
+                        stop_reason: 'end_turn',
+                        usage: { input_tokens: 1, output_tokens: 1 },
+                    }),
+                };
+            }) as unknown as typeof fetch,
+        );
+        await new AnthropicAdapter().doSendMessage(
+            [{ role: 'user', content: 'hi' }],
+            'auto',
+            'key',
+            { topP: 0.9 },
+            undefined,
+        );
+        expect(bodies[0]?.['top_p']).toBe(0.9);
+        expect(bodies[0]?.['temperature']).toBeUndefined();
     });
 
     it('doSendMessage adds beta header only for computer-use', async () => {
@@ -305,7 +368,11 @@ describe('anthropic adapter wire format', () => {
         const last = metas[metas.length - 1] as {
             finishReason?: string;
             tokens?: number;
-            toolCalls?: Array<{ id: string; type: string; function: { name: string; arguments: string } }>;
+            toolCalls?: Array<{
+                id: string;
+                type: string;
+                function: { name: string; arguments: string };
+            }>;
         };
         expect(last.finishReason).toBe('TOOL_CALLS');
         expect(last.tokens).toBe(20);
