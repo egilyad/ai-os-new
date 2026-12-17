@@ -3822,7 +3822,7 @@
       "language": "ru",
       "title": "Проверки и показатели",
       "bytes": 4076,
-      "hash": "df5b4c4f5cecd59a1d7e3e0a8b2019e627a9c5c9"
+      "hash": "72809e8bfa7da8ae5301b66d05017a28a1aaa549"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -4237,8 +4237,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Карта документации",
-      "bytes": 99619,
-      "hash": "ffb504b4bc928f90b2e01589f4800edae18fdd53"
+      "bytes": 99909,
+      "hash": "347129f7bfd379da944dec28d6bb5c529d791e9f"
     },
     {
       "path": "docs/wiki/docs-standard.md",
