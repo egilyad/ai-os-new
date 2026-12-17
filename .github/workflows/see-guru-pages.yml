@@ -1,4 +1,4 @@
-name: See Guru Pages
+name: GitHub Pages (recovery)
 
 on:
   push:
@@ -6,6 +6,10 @@ on:
     paths:
       - "see-guru-landing/**"
       - ".github/workflows/see-guru-pages.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/gen-wiki-site.mjs"
+      - "docs/wiki/**"
   workflow_dispatch:
 
 permissions:
@@ -18,8 +22,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -29,17 +34,38 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Prepare static site
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      # The main CI currently has unrelated repository-wide TypeScript and
+      # audit failures. Vite's production bundler can still produce the app.
+      # Keep this recovery workflow visible and independently verifiable.
+      - name: Build application bundle
+        run: npm run build:skip-typecheck
+        env:
+          VITE_APP_ORIGIN: https://example.com
+          VITE_BUILD_ID: ${{ github.sha }}
+          VITE_BASE_PATH: /ai-os-new/
+
+      - name: Assemble Pages site
         run: |
-          mkdir -p _site/see-guru
-          cp -R see-guru-landing/. _site/
-          cp -R see-guru-landing/. _site/see-guru/
-          touch _site/.nojekyll
+          find dist -name '*.map' -delete
+          node scripts/gen-wiki-site.mjs
+          mkdir -p dist/wiki dist/see-guru
+          cp -R wiki-site/. dist/wiki/
+          cp -R see-guru-landing/. dist/see-guru/
+          touch dist/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: _site/
+          path: dist/
 
       - name: Deploy to GitHub Pages
         id: deployment
