@@ -696,6 +696,13 @@ jobs:
                   mkdir -p dist/wiki
                   cp -r wiki-site/. dist/wiki/
 
+            - name: Publish See Guru landing under /see-guru/
+              # Keep the standalone static landing alongside the application.
+              # It is served at /ai-os-new/see-guru/ with the existing Pages base path.
+              run: |
+                  mkdir -p dist/see-guru
+                  cp -r see-guru-landing/. dist/see-guru/
+
             - name: Upload Pages artifact
               uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
               with:
