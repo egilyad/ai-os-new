@@ -117,6 +117,13 @@ function mdToHtml(md) {
             out.push(`<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`);
             continue;
         }
+        // A pipe-prefixed line that is not part of a Markdown table must still
+        // consume input; otherwise the paragraph parser below can loop forever.
+        if (line.trim().startsWith('|')) {
+            out.push(`<p>${inline(line)}</p>`);
+            i++;
+            continue;
+        }
         if (/^\s*- /.test(line)) {
             const items = [];
             while (i < lines.length && /^\s*- /.test(lines[i])) items.push(lines[i++].replace(/^\s*- /, ''));
