@@ -44,7 +44,7 @@ describe('FindingExtractor', () => {
             latency: 1,
             tokens: 5,
         }));
-        const extractor = new FindingExtractor({ chat } as ILLMClientService);
+        const extractor = new FindingExtractor({ chat } as unknown as ILLMClientService);
         let thrown: unknown;
         try {
             await extractor.extract({

@@ -21,6 +21,7 @@ const research: StochasticResearchRecord = {
     maxTokens: 100,
     status: 'completed',
     createdAt: 1,
+    updatedAt: 1,
 };
 
 describe('renderRawResearchMarkdown', () => {

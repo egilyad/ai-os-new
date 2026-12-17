@@ -229,7 +229,7 @@ describe('StochasticSearchService', () => {
         const findings = new MemoryFindingStorage();
         const eventBus = { emit: vi.fn() } as unknown as IEventBus;
         const service = new StochasticSearchService(
-            { chat: llmChat } as ILLMClientService,
+            { chat: llmChat } as unknown as ILLMClientService,
             eventBus,
             storage,
             findings,
