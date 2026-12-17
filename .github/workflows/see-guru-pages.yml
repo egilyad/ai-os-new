@@ -47,7 +47,7 @@ jobs:
       # audit failures. Vite's production bundler can still produce the app.
       # Keep this recovery workflow visible and independently verifiable.
       - name: Build application bundle
-        run: npm run build:skip-typecheck
+        run: node --max-old-space-size=4096 ./node_modules/vite/bin/vite.js build
         env:
           VITE_APP_ORIGIN: https://example.com
           VITE_BUILD_ID: ${{ github.sha }}
