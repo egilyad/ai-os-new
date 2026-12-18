@@ -1,108 +1,91 @@
-# SuperAgents OS — Wiki
+<div align="center">
 
-> **Браузерная когнитивная ОС**: локально, приватно, мультиагентно. Дебаты моделей, команды агентов, память и когнитивные конвейеры — в одном приложении, все данные остаются на машине.
+# 🧠 SuperAgents OS
 
-**Язык:** **Русский** · [English](./README_EN.md)
+### Операционная система для распределённого интеллекта
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript)](https://www.typescriptlang.org)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)](https://vitejs.dev)
-[![Dexie](https://img.shields.io/badge/Dexie-4-4B8BBE?logo=indexeddb)](https://dexie.org)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+**Дебаты моделей, команды агентов, память и когнитивные конвейеры — локально в браузере, без сервера. Все данные остаются на вашей машине.**
 
----
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
+[![CI](https://github.com/egilyad/ai-os-new/actions/workflows/ci.yml/badge.svg)](https://github.com/egilyad/ai-os-new/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/egilyad/ai-os-new?style=flat&logo=github)](https://github.com/egilyad/ai-os-new/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-4.5.0-blue)](CHANGELOG.md)
 
-## Что это
+**Русский** · [English](./README_EN.md)
 
-SuperAgents OS — событийная платформа для оркестрации распределённого интеллекта. Небо́льшой чат, а операционная система: несколько LLM-провайдеров, роли агентов, память, инструменты и диагностика собраны в одном браузерном окружении. Сервера нет — всё работает локально, данные хранятся в IndexedDB.
+[🌐 Сайт](https://egilyad.github.io/ai-os-new/website/) · [🎬 Фильм](https://youtu.be/qyVvJ7oiVHc) · [📚 Вики](./docs/wiki/README.md) · [⚡ Быстрый старт](#-быстрый-старт) · [🏗 Архитектура](#-архитектура) · [🤝 Contributing](#-contributing) · [📖 Цитирование](#-цитирование)
 
-```mermaid
-flowchart TD
-    User["Пользователь"] --> UI["Панели (React UI)"]
-    UI --> Bus["EventBus (типизированные события)"]
-    Bus --> Svc["Сервисы ядра (DI)"]
-    Svc --> LLM["LLM-провайдеры"]
-    Svc --> DB["IndexedDB (Dexie)"]
-```
+</div>
 
-**Ключевые принципы:**
+> ⭐ **Если SuperAgents OS вам интересен — поставьте звезду репозиторию.** Это помогает проекту развиваться и находить новых участников.
 
-- **Local-first** — ключи и данные в IndexedDB, ничего не уходит в облако системы.
-- **Event-driven** — всё общение через типизированный EventBus, панели и сервисы развязаны.
-- **Мультистратегийная маршрутизация** — UCB1-бандит, broadcast, race, cost-optimized и др.
-- **Плагинные провайдеры** — Gemini, OpenRouter, Groq, NVIDIA, OpenAI-совместимые, кастомные.
+<details>
+<summary><b>📑 Оглавление</b></summary>
 
----
+- [Принципы дизайна](#-принципы-дизайна)
+- [Почему SuperAgents OS](#-почему-superagents-os)
+- [Что можно построить](#-что-можно-построить)
+- [Возможности](#-возможности)
+- [Быстрый старт](#-быстрый-старт)
+- [Провайдеры](#-провайдеры)
+- [Архитектура](#-архитектура)
+- [Технологический стек](#-технологический-стек)
+- [Документация и вики](#-документация-и-вики)
+- [Безопасность — честно](#-безопасность--честно)
+- [Contributing](#-contributing)
+- [Цитирование](#-цитирование)
+- [Лицензия](#-лицензия)
 
-## Карта вики
-
-Полная документация — в [docs/wiki](./docs/wiki/README.md). Это тот же материал, что и в панели «Wiki» приложения, но читается прямо на GitHub. Кроме markdown-зеркала вика собирается в статический **сайт с меню и поиском** — он публикуется на GitHub Pages под `/wiki/` (`npm run gen:wiki-site` собирает сайт локально).
-
-### Основное
-
-| Материал                                                 | О чём                               |
-| -------------------------------------------------------- | ----------------------------------- |
-| [Что такое SuperAgents OS](./docs/wiki/what-is.md)       | Философия, отличия от чат-бота      |
-| [Путь идеи](./docs/wiki/idea-path.md)                    | Как провести идею через всю систему |
-| [Возможности ОС](./docs/wiki/capabilities.md)            | Обзор функций                       |
-| [Как пользоваться панелями](./docs/wiki/panels-guide.md) | Навигация и типовой сценарий        |
-| [Архитектура](./docs/wiki/architecture.md)               | Слои, паттерны, поток данных        |
-| [След исполнения](./docs/wiki/execution-trail.md)        | Наблюдаемость шагов агентов         |
-
-### Домены
-
-| Материал                                     | О чём                                     |
-| -------------------------------------------- | ----------------------------------------- |
-| [Дебаты](./docs/wiki/debates.md)             | Форматы, стратегии, метрики качества      |
-| [Агенты](./docs/wiki/agents.md)              | Роли, персоны, топологии, консорциумы     |
-| [Память](./docs/wiki/memory.md)              | BM25 + семантика, RAG дебатов             |
-| [Память: аудит](./docs/wiki/memory-audit.md) | Что есть и чего нет против референс-стека |
-| [Провайдеры](./docs/wiki/providers.md)       | Ключи, роутер, health, бюджеты            |
-| [Диагностика](./docs/wiki/diagnostics.md)    | Логи, трейсы, здоровье, аудиты            |
-
-### Компоненты и сервисы
-
-Глубокие статьи о подсистемах (назначение, реализация, связи, проверка) — раздел «Компоненты и сервисы» в [индексе вики](./docs/wiki/README.md#компоненты-и-сервисы): [обзор](./docs/wiki/comp-overview.md), [ядро](./docs/wiki/comp-kernel-boot.md), [DI](./docs/wiki/comp-di-container.md), [шина событий](./docs/wiki/comp-event-bus.md), [транзакции](./docs/wiki/comp-transactions.md), [конфигурация](./docs/wiki/comp-config.md), [персистентность](./docs/wiki/comp-persistence.md), [шифрование](./docs/wiki/comp-security-crypto.md), [ключи](./docs/wiki/comp-key-management.md), [роутинг](./docs/wiki/comp-routing.md), [бюджет](./docs/wiki/comp-budget-pricing.md), [агенты и роли](./docs/wiki/comp-agents-roles-skills.md), [инструменты и MCP](./docs/wiki/comp-tools-mcp.md), [политики](./docs/wiki/comp-policy-security.md), [консистентность](./docs/wiki/comp-consistency.md), [дебаты](./docs/wiki/comp-debate-runtime.md), [когнитивные и топологии](./docs/wiki/comp-cognitive-orchestration.md), [память](./docs/wiki/comp-memory.md), [чат](./docs/wiki/comp-chat.md), [наблюдаемость](./docs/wiki/comp-observability.md), [советник](./docs/wiki/comp-advisor-runtime-intelligence.md), [event sourcing](./docs/wiki/comp-event-sourcing.md), [тайм-тревел](./docs/wiki/comp-time-travel.md), [задачи и расписание](./docs/wiki/comp-task-planning.md), [флот и governance](./docs/wiki/comp-fleet-governance.md), [интеграции](./docs/wiki/comp-integrations-interop.md), [рантайм провайдеров](./docs/wiki/comp-provider-runtime.md), [LLM-мост](./docs/wiki/comp-llm-bridge.md), [слой состояния](./docs/wiki/comp-state-stores.md), [сквозные сценарии](./docs/wiki/comp-scenarios.md), [сквозной контур дебатов](./docs/wiki/comp-flow-debate.md), [сквозной контур чата](./docs/wiki/comp-flow-chat.md), [сквозной контур знаний](./docs/wiki/comp-flow-knowledge.md), [сквозной контур мультиагента](./docs/wiki/comp-flow-multiagent.md), [сквозной контур инструментов](./docs/wiki/comp-flow-tools.md), [сквозной контур computer-use](./docs/wiki/comp-flow-computer-use.md), [сквозной контур восстановления сессии](./docs/wiki/comp-flow-restore.md), [сквозной контур самодиагностики](./docs/wiki/comp-flow-diagnostics.md), [экипажи и совет](./docs/wiki/comp-crews-councils.md), [фронтир и разнообразие](./docs/wiki/comp-frontier-diversity.md), [лаборатория вариантов](./docs/wiki/comp-rivals-lab.md), [знания и RAG](./docs/wiki/comp-knowledge-rag.md), [оценка и Эло](./docs/wiki/comp-eval-elo.md), [персоны и строитель](./docs/wiki/comp-persona-builder.md), [вызовы и мета-агент](./docs/wiki/comp-invocation-meta.md), [симуляция](./docs/wiki/comp-simulation-world.md), [синтез и форум](./docs/wiki/comp-synthesis-forum.md), [хранилище и таймлайн](./docs/wiki/comp-storage-timeline.md), [инструменты и способности](./docs/wiki/comp-tool-capability.md), [графы и мост событий](./docs/wiki/comp-graph-eventbridge.md), [аргументация](./docs/wiki/comp-debateplus.md), [LLM-конвейер](./docs/wiki/comp-llm-pipeline.md), [адаптеры LLM](./docs/wiki/comp-llm-adapters.md), [секреты и блокировки](./docs/wiki/comp-secrets-locks.md), [мессенджеры и интеграции](./docs/wiki/comp-messaging-integrations.md), [ядро LLM](./docs/wiki/comp-middleware-core.md), [декораторы устойчивости](./docs/wiki/comp-decorator-resilience.md), [декораторы экономии](./docs/wiki/comp-decorator-optimization.md), [декораторы маршрутизации](./docs/wiki/comp-decorator-routing.md), [Gemini](./docs/wiki/comp-adapter-gemini.md), [Anthropic](./docs/wiki/comp-adapter-anthropic.md), [Gemini Computer](./docs/wiki/comp-adapter-gemini-computer.md), [OpenAI-совместимые](./docs/wiki/comp-adapter-openai-compatible.md), [OpenRouter](./docs/wiki/comp-adapter-openrouter.md), [Groq](./docs/wiki/comp-adapter-groq.md), [NVIDIA NIM](./docs/wiki/comp-adapter-nvidia-nim.md), [Cloudflare](./docs/wiki/comp-adapter-cloudflare.md), [Mock](./docs/wiki/comp-adapter-mock.md), [утилиты сети и безопасности](./docs/wiki/comp-util-network-security.md), [утилиты эмбеддингов/RNG](./docs/wiki/comp-util-embeddings-rng.md), [наблюдение за памятью](./docs/wiki/comp-util-memory-observability.md), [анализ дебатов](./docs/wiki/comp-util-debate-analysis.md), [утилиты персиста](./docs/wiki/comp-util-persistence-helpers.md), [Data Access Layer](./docs/wiki/comp-dal-repositories.md).
-
-### Панели
-
-Гайд по каждой панели — `panel-*` в [индексе вики](./docs/wiki/README.md#панели): [Чат](./docs/wiki/panel-chat.md), [Провайдеры](./docs/wiki/panel-providers.md), [Задачи](./docs/wiki/panel-tasks.md), [Наблюдаемость](./docs/wiki/panel-observability.md), [SRE](./docs/wiki/panel-sre.md), [Governance](./docs/wiki/panel-governance.md) и ещё ~200.
-
-### История разработки
-
-Хронология аудита и починок по зонам — [zone-1](./docs/wiki/zone-1.md) … [zone-26](./docs/wiki/zone-26.md).
-
-### Состояние разработки
-
-Сводки о ходе разработки — раздел «Состояние разработки» в [индексе вики](./docs/wiki/README.md#состояние-разработки): [Завершённые задачи](./docs/wiki/dev-status-done.md), [Активная разработка](./docs/wiki/dev-status-active.md), [Критические проблемы](./docs/wiki/dev-status-critical.md), [Технический долг](./docs/wiki/dev-status-debt.md), [Отложенные баги](./docs/wiki/dev-status-bugs.md), [Состояние тестирования](./docs/wiki/dev-status-testing.md), [Документация](./docs/wiki/dev-status-docs.md), [Заблокированные задачи](./docs/wiki/dev-status-blocked.md), [Roadmaps](./docs/wiki/dev-status-roadmaps.md), [MD и другие файлы от разработки](./docs/wiki/dev-status-files.md).
-
-### Разработчикам
-
-| Руководство                                 | О чём                         |
-| ------------------------------------------- | ----------------------------- |
-| [Обзор](./docs/wiki/dev-overview.md)        | С чего начать в коде          |
-| [Структура](./docs/wiki/dev-layout.md)      | Где что лежит                 |
-| [Boot и DI](./docs/wiki/dev-boot.md)        | Контейнер, фазы инициализации |
-| [События](./docs/wiki/dev-events.md)        | EventBus и реестр событий     |
-| [Сервисы](./docs/wiki/dev-services.md)      | lazyService и баррели         |
-| [Компоненты](./docs/wiki/dev-components.md) | Анатомия панели               |
-| [Маршруты](./docs/wiki/dev-routing.md)      | Как добавить панель           |
-| [Сторы](./docs/wiki/dev-stores.md)          | Состояние и хуки              |
-| [i18n](./docs/wiki/dev-i18n.md)             | Локализация en/ru             |
-| [Тесты](./docs/wiki/dev-testing.md)         | Vitest, что гонять            |
-| [CI](./docs/wiki/dev-ci.md)                 | Гейты пайплайна               |
-| [Генераторы](./docs/wiki/dev-generators.md) | Авто-каталоги                 |
-| [Конвенции](./docs/wiki/dev-conventions.md) | Правила кода                  |
-| [Глоссарий](./docs/wiki/dev-glossary.md)    | Термины                       |
-| [Рецепты](./docs/wiki/dev-cookbook.md)      | Частые задачи                 |
-
-**Авто-каталоги (из кода):** [панели: раздел → маршрут → компонент → статья](./docs/wiki/panels-catalog.md), [компоненты](./docs/wiki/dev-component-catalog.md), [события](./docs/wiki/dev-event-catalog.md), [контракты](./docs/wiki/dev-contracts.md), [карта зависимостей ядра](./docs/wiki/dev-service-map.md), [сторы](./docs/wiki/dev-store-catalog.md), [локали](./docs/wiki/dev-i18n-catalog.md), [скрипты](./docs/wiki/dev-scripts.md), [тесты](./docs/wiki/dev-tests-catalog.md), [здоровье документации](./docs/wiki/docs-health.md), [инвентаризация документации](./docs/wiki/docs-inventory.md), [стандарт документации](./docs/wiki/docs-standard.md), [карта документации](./docs/wiki/docs-index.md), [карта системы](./docs/wiki/dev-system-map.md), [история разработки](./docs/wiki/dev-history.md), [возможности и сценарии](./docs/wiki/scenarios.md), [граф знаний](./docs/wiki/dev-graph.md), [проверки и показатели](./docs/wiki/dev-checks.md), [матрица покрытия](./docs/wiki/coverage-matrix.md).
-
-> Зеркало вики генерируется скриптом `npm run gen:wiki-docs`; CI проверяет, что оно не устарело.
+</details>
 
 ---
 
-## Быстрый старт
+## 🎨 Принципы дизайна
+
+- 🔒 **Local-first** — сервера системы нет: всё работает в браузере, данные и ключи хранятся в IndexedDB на вашей машине. Запросы уходят только выбранным LLM-провайдерам напрямую.
+- ⚡ **Event-driven** — всё общение через типизированный EventBus: панели и сервисы развязаны, ядро не импортирует UI, сервисы зависят от контрактов, а не друг от друга.
+- 🗣 **Debate-driven** — модели не просто отвечают, а спорят и проверяют друг друга: факт-чек, гейт повторов, триангуляция источников в каждом раунде.
+- 🔭 **Observable** — каждое действие агентов видно: след исполнения, трейсы, бюджеты, health-панели и time machine.
+
+## 💡 Почему SuperAgents OS
+
+Обычный чат-бот — это один диалог с одной моделью в чужом облаке: один ответ, никакой проверки, память до конца сессии. SuperAgents OS — операционная система: несколько провайдеров, команды агентов с ролями, дебаты, память и полная наблюдаемость в одном локальном приложении.
+
+| | 💬 Чат-бот | 🧠 SuperAgents OS |
+|---|---|---|
+| Модели | одна | Gemini, OpenRouter, Groq, NVIDIA, Anthropic, OpenAI-совместимые и кастомные |
+| Проверка ответа | нет | дебаты pro/con/neutral, факт-чек и триангуляция источников |
+| Память | до конца чата | гибридная BM25 + семантика, RAG прошлых дебатов, переживает перезагрузки |
+| Маршрутизация | фиксированная модель | UCB1-бандит, race, broadcast, cost-optimized, бюджеты |
+| Наблюдаемость | чёрный ящик | след исполнения, трейсы, DLQ, time machine |
+| Данные | облако провайдера | локально, IndexedDB, без сервера системы |
+
+## 🚀 Что можно построить
+
+1. **🔬 Исследовательскую арену** — сталкивайте модели в дебатах по спорному вопросу: 33 стратегии в каталоге, 75 техник качества, живой веб-поиск каждый раунд с цитируемыми источниками.
+2. **👥 Команду агентов** — 15 встроенных агентов плюс свои персоны с ролями, политиками и топологиями: экипажи, советы, консорциумы.
+3. **🧩 Когнитивный конвейер** — визуальный конструктор на React Flow: узлы, параллельные ветки, деплой топологий в один клик.
+4. **📊 Сравнение провайдеров** — race и broadcast режимы, side-by-side ответы, бюджеты и аналитика стоимости по каждому вызову.
+
+## ✨ Возможности
+
+| Область | Что внутри |
+|---|---|
+| 🗣 **Дебаты** | 3 позиции (pro/con/neutral), 33 стратегии и 75 техник в каталоге*, факт-чек, гейт повторов, триангуляция, human-in-the-loop, метрики качества |
+| 👥 **Агенты** | 15 встроенных + свои персоны, роли, политики, топологии, экипажи и советы, режимы доступа |
+| 🧠 **Память и RAG** | 7 типов памяти, BM25 (Orama) + семантика (Transformers.js), RRF-слияние, дебатный RAG |
+| 🔀 **Роутинг** | UCB1, race, broadcast, fallback-цепочки, circuit breaker, пулы ключей, бюджеты |
+| 🧩 **Конструктор** | визуальные когнитивные пайплайны на React Flow с деплоем |
+| 🛠 **Инструменты и MCP** | 10 дефолтных инструментов, MCP-клиент и встроенный MCP-сервер памяти, computer-use контур с human-approve |
+| 🔭 **Наблюдаемость** | след исполнения, трейсы, timeline, health, DLQ, аудиты, time machine |
+| 📚 **Документация** | вики из 482 статей внутри приложения и markdown-зеркало в репозитории, CI проверяет синхронность |
+
+> \* Честно: бо́льшая часть из 33 стратегий — декларативный каталог. Исполняемое ядро сегодня: 3 формата (socratic, argument_tree, constrained) и 5 топологий (roundtable, linear, judge, tree-of-thought, red-blue). Подробности — в [вики о дебатах](./docs/wiki/debates.md).
+
+## ⚡ Быстрый старт
 
 **Требуется:** Node.js ≥ 22, npm ≥ 9, современный браузер.
 
@@ -115,120 +98,156 @@ npm install
 npm run dev:shared
 ```
 
-Либо по отдельности: `npm run dev` и (во втором терминале) `npm run proxy`. Открой `http://localhost:5173`.
+Откройте `http://localhost:5173`. Либо по отдельности: `npm run dev` и во втором терминале `npm run proxy`.
 
 **Первые шаги:**
 
-1. Добавь ключ провайдера — **Провайдеры → Установленные → Добавить ключ** (начни с OpenRouter).
-2. Проверь соединение — health-check проходит автоматически, дождись зелёного статуса.
-3. Открой **Чат** и отправь сообщение.
-4. Заведи агентов — в **Ролях**, затем зарегистрируй способности.
-5. Построй конвейер в **Конструкторе** и разверни его.
+1. Добавьте ключ провайдера — **Провайдеры → Установленные → Добавить ключ** (начните с OpenRouter).
+2. Дождитесь зелёного health-статуса — проверка соединения проходит автоматически.
+3. Откройте **Чат** и отправьте сообщение.
+4. Заведите агентов в **Ролях**, затем зарегистрируйте способности.
+5. Постройте конвейер в **Конструкторе** и разверните его.
 
----
+## 🔌 Провайдеры
 
-## Возможности
+| Провайдер | Стриминг | Health-check | Обнаружение моделей |
+|---|---|---|---|
+| **Gemini** | ✅ native SSE | ✅ | ✅ |
+| **OpenRouter** | ✅ | ✅ | ✅ |
+| **Groq** | ✅ | ✅ | частично |
+| **NVIDIA NIM** | ✅ | ✅ | ✅ |
+| **Anthropic** | ✅ SSE + vision + computer-use | ✅ | — |
+| **OpenAI-совместимые** | ✅ | ✅ | частично |
+| **Cloudflare / Cerebras / Azure** | ✅ | ✅ | частично |
+| **Кастомные** | зависит | зависит | — |
 
-- **Провайдеры** — ключи в IndexedDB, стриминг, health-check, обнаружение моделей; цепочка декораторов: логирование → кэш → cost → очередь → circuit breaker → retry → rate-limit → адаптер.
-- **Чат и исполнение** — стриминг, режимы single / broadcast / race, сравнение провайдеров side-by-side, маршрутизация UCB1, память в промпте.
-- **Агенты** — персоны, топологии, задачи, роли и консорциумы.
-- **Память** — гибридный поиск BM25 + семантика (Transformers.js), RAG дебатов с сохранением чанков между перезагрузками.
-- **Конструктор** — визуальные когнитивные пайплайны (React Flow) с деплоем.
-- **Дебаты** — 3 позиции, 33 встроенные стратегии, 75 техник качества, метрики, живой поиск, проверки повторов, human-in-the-loop.
-- **След исполнения** — журнал шагов «команда супервайзеров».
-- **Телеметрия** — дашборд, трейсы, health, анимация роя, аналитика.
-- **Диагностика** — трейсы, timeline, аудиты, time machine, config history.
+Каждый вызов проходит цепочку декораторов: `логирование → кэш → cost → очередь → circuit breaker → retry → rate-limit → адаптер`.
 
-Подробности по каждой области — в соответствующих разделах вики выше.
+## 🏗 Архитектура
 
-> **Безопасность:** до создания passphrase-vault API-ключи хранятся в IndexedDB **в открытом виде** — их может прочитать любой код в этом профиле. После создания vault и разблокировки ключи шифруются at-rest (PBKDF2 + AES-GCM, fail-closed): при заблокированном vault сохранение и экспорт отклоняются. Инструмент остаётся однопользовательским и одномашинным (как ключи в `.env`); **не используй на общих машинах**, а для постоянной работы создай vault.
+Три слоя, как в настоящей ОС: **панели** — рабочий стол, **ядро** — шина событий, DI-контейнер и контракты, **инфраструктура** — адаптеры провайдеров, воркеры и IndexedDB. Внутри — сотни сервисов и панелей.
 
----
-
-## Технологии
-
-| Категория | Технология                            |
-| --------- | ------------------------------------- |
-| Язык      | TypeScript 6.x                        |
-| UI        | React 19.x                            |
-| Сборка    | Vite 8.x                              |
-| База      | Dexie.js (IndexedDB)                  |
-| Состояние | React hooks + типизированный EventBus |
-| Workflows | React Flow (@xyflow/react 12.x)       |
-| Поиск     | Orama (BM25) + Transformers.js        |
-| Воркеры   | Web Workers (memory, sandbox)         |
-| Валидация | Zod 4.x                               |
-| Диаграммы | Mermaid 12.x                          |
-| Тесты     | Vitest + React Testing Library        |
-
----
-
-## Структура проекта
+```mermaid
+flowchart TD
+    User["👤 Пользователь"] --> UI["🖥 Панели (React UI)"]
+    UI --> Bus["⚡ EventBus (типизированные события)"]
+    Bus --> Svc["🧩 Сервисы ядра (DI + контракты)"]
+    Svc --> LLM["🔌 LLM-провайдеры"]
+    Svc --> Tools["🛠 Инструменты и MCP"]
+    Svc --> DB["💾 IndexedDB (Dexie)"]
+    Svc --> Mem["🧠 Память: BM25 + семантика"]
+```
 
 ```
 src/
 ├── kernel/          # ядро: DI, контракты, сервисы, события, состояние
-│   ├── contracts/   #   123 интерфейса
-│   ├── services/    #   299 файлов в 18 подпапках
-│   ├── events/      #   реестр событий (198 схем)
-│   ├── container.ts #   DI-контейнер
-│   ├── bootstrap.ts #   фазная инициализация
-│   └── instances.ts #   lazyService-синглтоны
 ├── components/      # панели UI по секциям навигации
 ├── llm/             # адаптеры провайдеров + декораторы
-├── stores/          # состояние UI (Zustand-подобное)
+├── stores/          # состояние UI
 ├── i18n/            # локализация (en, ru)
 └── routes.tsx       # маршруты по секциям
 
-docs/wiki/           # markdown-зеркало вики (этот портал)
+docs/wiki/           # markdown-зеркало вики (482 статьи)
 ```
 
-Детальнее — [dev-layout](./docs/wiki/dev-layout.md) и [каталог компонентов](./docs/wiki/dev-component-catalog.md).
+Детальнее: [архитектура](./docs/wiki/architecture.md), [структура проекта](./docs/wiki/dev-layout.md), [System Manifest](./docs/SYSTEM_MANIFEST.md).
+
+## 🧰 Технологический стек
+
+| Категория | Технология |
+|---|---|
+| Язык | TypeScript 6.x |
+| UI | React 19.x |
+| Сборка | Vite 8.x |
+| База | Dexie.js (IndexedDB) |
+| Состояние | React hooks + типизированный EventBus |
+| Workflows | React Flow (@xyflow/react 12.x) |
+| Поиск | Orama (BM25) + Transformers.js |
+| Воркеры | Web Workers (memory, sandbox) |
+| Валидация | Zod 4.x |
+| Диаграммы | Mermaid 12.x |
+| Тесты | Vitest + React Testing Library |
+
+**Основные скрипты:** `npm run dev:shared` (всё вместе), `npm run build`, `npm run test`, `npm run lint`, `npm run typecheck`, `npm run gen:wiki-docs`, `npm run docs:health`. Полный список — в [английском README](./README_EN.md#scripts) и [вики](./docs/wiki/dev-scripts.md).
+
+## 📚 Документация и вики
+
+Полная документация — [docs/wiki](./docs/wiki/README.md): тот же материал, что в панели Wiki приложения, но читается прямо на GitHub. Также: [🌐 сайт проекта](https://egilyad.github.io/ai-os-new/website/), [🎬 промо-фильм](https://youtu.be/qyVvJ7oiVHc), [Google Sites](https://sites.google.com/view/superagents-os), [DeepWiki (EN)](https://deepwiki.com/egilyad/ai-os-new).
+
+### Основное
+
+| Материал | О чём |
+|---|---|
+| [Что такое SuperAgents OS](./docs/wiki/what-is.md) | Философия, отличия от чат-бота |
+| [Возможности ОС](./docs/wiki/capabilities.md) | Обзор функций |
+| [Архитектура](./docs/wiki/architecture.md) | Слои, паттерны, поток данных |
+| [Путь идеи](./docs/wiki/idea-path.md) | Как провести идею через всю систему |
+| [Как пользоваться панелями](./docs/wiki/panels-guide.md) | Навигация и типовой сценарий |
+| [След исполнения](./docs/wiki/execution-trail.md) | Наблюдаемость шагов агентов |
+
+### Домены
+
+| Материал | О чём |
+|---|---|
+| [Дебаты](./docs/wiki/debates.md) | Форматы, стратегии, метрики качества |
+| [Агенты](./docs/wiki/agents.md) | Роли, персоны, топологии, консорциумы |
+| [Память](./docs/wiki/memory.md) | BM25 + семантика, RAG дебатов |
+| [Провайдеры](./docs/wiki/providers.md) | Ключи, роутер, health, бюджеты |
+| [Диагностика](./docs/wiki/diagnostics.md) | Логи, трейсы, здоровье, аудиты |
+
+### Разработчикам
+
+[Обзор](./docs/wiki/dev-overview.md) · [Структура](./docs/wiki/dev-layout.md) · [Boot и DI](./docs/wiki/dev-boot.md) · [События](./docs/wiki/dev-events.md) · [Сервисы](./docs/wiki/dev-services.md) · [Компоненты](./docs/wiki/dev-components.md) · [Маршруты](./docs/wiki/dev-routing.md) · [Сторы](./docs/wiki/dev-stores.md) · [i18n](./docs/wiki/dev-i18n.md) · [Тесты](./docs/wiki/dev-testing.md) · [CI](./docs/wiki/dev-ci.md) · [Генераторы](./docs/wiki/dev-generators.md) · [Конвенции](./docs/wiki/dev-conventions.md) · [Глоссарий](./docs/wiki/dev-glossary.md) · [Рецепты](./docs/wiki/dev-cookbook.md)
+
+Глубокие статьи о подсистемах, гайды по каждой панели, история разработки и авто-каталоги — в [индексе вики](./docs/wiki/README.md). Машиночитаемые индексы: [manifest.json](./docs/manifest.json), [graph.json](./docs/graph.json), [inventory.json](./docs/inventory.json). Зеркало вики генерируется скриптом `npm run gen:wiki-docs`; CI проверяет, что оно не устарело.
+
+## 🔐 Безопасность — честно
+
+- До создания passphrase-vault API-ключи хранятся в IndexedDB **в открытом виде** — их может прочитать любой код в этом профиле браузера. После создания vault ключи шифруются at-rest (PBKDF2 + AES-GCM, fail-closed). Для постоянной работы **создайте vault**.
+- Инструмент однопользовательский и одномашинный (как ключи в `.env`): RBAC нет, **не используйте на общих машинах**.
+- Sandbox-исполнение кода включено только в DEV или при `VITE_SANDBOX_ENABLED=true`; computer-use действия требуют human-approve по политике.
+- Траты на LLM-провайдеров — на пользователе: следите за бюджетами в панели провайдеров.
+
+## 🤝 Contributing
+
+1. Форк и ветка (`git checkout -b feat/your-feature`).
+2. Следуйте стилю и паттернам кода, добавляйте тесты.
+3. `npx tsc -b --noEmit` без ошибок, `npm run lint` чисто.
+4. Откройте Pull Request.
+
+Руководства: [конвенции](./docs/wiki/dev-conventions.md), [рецепты](./docs/wiki/dev-cookbook.md), [AGENTS.md](./AGENTS.md).
+
+## 📖 Цитирование
+
+Если вы используете SuperAgents OS в исследовании или проекте, пожалуйста, сошлитесь:
+
+```bibtex
+@software{superagents_os_2026,
+  title  = {SuperAgents OS: A Browser-Based Cognitive Operating System for Distributed Intelligence},
+  author = {Gilyadov, Evgeny},
+  year   = {2026},
+  url    = {https://github.com/egilyad/ai-os-new},
+  note   = {Version 4.5.0, MIT License}
+}
+```
+
+## 📄 Лицензия
+
+[MIT](LICENSE) © 2026 SuperAgents OS
 
 ---
 
-## Скрипты
+<div align="center">
 
-| Скрипт                           | Назначение                                                  |
-| -------------------------------- | ----------------------------------------------------------- |
-| `npm run dev`                    | dev-сервер (HMR)                                            |
-| `npm run dev:shared`             | Vite + прокси + typecheck                                   |
-| `npm run build`                  | typecheck + продакшн-сборка                                 |
-| `npm run preview`                | предпросмотр сборки                                         |
-| `npm run test`                   | все тесты (Vitest)                                          |
-| `npm run test:stable`            | стабильный набор (stores, hooks, kernel, llm, tools)        |
-| `npm run test:e2e`               | e2e (Playwright)                                            |
-| `npm run lint`                   | ESLint                                                      |
-| `npm run typecheck`              | TypeScript без emit                                         |
-| `npm run gen:wiki-docs`          | пересобрать markdown-зеркало вики                           |
-| `npm run gen:wiki-manifest`      | пересобрать машиночитаемый индекс (docs/manifest.json)      |
-| `npm run gen:wiki-connections`   | пересобрать связи «панель → маршрут → компонент → тесты»    |
-| `npm run gen:wiki-panel-catalog` | пересобрать каталог панелей                                 |
-| `npm run gen:wiki-site`          | собрать статический сайт вики (для GitHub Pages)            |
-| `npm run gen:readme-maps`        | пересобрать таблицы README из кода                          |
-| `npm run docs:health`            | проверка здоровья документации (ссылки, источники, полнота) |
-| `npm run proxy`                  | CORS-прокси для инструментов                                |
+**Сделано с 🧠 для тех, кто оркестрирует интеллект, а не просто чатится с ним.**
 
-Полный список — в [английском README](./README_EN.md#scripts).
+[⭐ Поставить звезду](https://github.com/egilyad/ai-os-new) · [🌐 Сайт](https://egilyad.github.io/ai-os-new/website/) · [📚 Вики](./docs/wiki/README.md)
+
+</div>
 
 ---
 
-## Документация
-
-| Документ                                                | О чём                                                                                                 |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [Вики (RU)](./docs/wiki/README.md)                      | Вся система: панели, домены, диагностика, история, руководства                                        |
-| [manifest.json](./docs/manifest.json)                   | Машиночитаемый индекс: разделы, статьи (источники, тесты, связи), панели (маршрут, компонент, статья) |
-| [graph.json](./docs/graph.json)                         | Граф знаний: узлы (статьи, панели, код, тесты) и рёбра (связи, источники, тесты, панель→статья)       |
-| [inventory.json](./docs/inventory.json)                 | Инвентарь всех документов `docs/**` (категория, язык, размер, hash)                                   |
-| [entity-model.json](./docs/entity-model.json)           | Стандарт документации: карточка сущности, статусы, источники истины, языки                            |
-| [System Manifest](./docs/SYSTEM_MANIFEST.md)            | Принципы архитектуры                                                                                  |
-| [Event Reference](./docs/events.md)                     | Типизированные события                                                                                |
-| [DeepWiki (EN)](https://deepwiki.com/egilyad/ai-os-new) | Профессиональная техническая документация на английском (авто-генерация)                              |
-
----
-
-## Сгенерированные таблицы (из кода)
+## 📋 Сгенерированные каталоги из кода
 
 > Блоки ниже собираются из исходников скриптом `npm run gen:readme-maps` — не редактировать вручную.
 
@@ -717,26 +736,3 @@ _Сгенерировано из кода 2026-11-17, скрипт `npm run gen:
 </details>
 <!-- README-MAPS-RU:PANELS:END -->
 
----
-
-## Как читать вики
-
-- **На GitHub** — открой [docs/wiki/README.md](./docs/wiki/README.md); каждая статья это отдельный markdown-файл с диаграммами (mermaid рендерится GitHub).
-- **На сайте** — статическая вика на GitHub Pages (под `/wiki/`): меню разделов, поиск по всем статьям, mermaid. Собирается из этого же зеркала: `npm run gen:wiki-site`.
-- **Для агентов** — [docs/manifest.json](./docs/manifest.json): стабильные ID, типы, статусы, источники, тесты и связи. Копия доступна на сайте: `/wiki/manifest.json`.
-- **В приложении** — панель **Wiki**: поиск (BM25), карта ОС, покрытие документации, авто-каталоги и новости.
-
----
-
-## Contributing
-
-1. Форк и ветка (`git checkout -b feat/your-feature`).
-2. Следуй стилю и паттернам кода, добавляй тесты.
-3. `npx tsc -b --noEmit` без ошибок, `npm run lint` чисто.
-4. Открой Pull Request.
-
----
-
-## Лицензия
-
-MIT © 2026 Antigravity
