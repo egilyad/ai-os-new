@@ -66,7 +66,7 @@ function pruneEntries(): void {
             vectors.delete(entry.id);
             try {
                 if (db) {
-                    void oramaRemove(db as AnyOrama, entry.id).catch((e) => {
+                    void Promise.resolve(oramaRemove(db as AnyOrama, entry.id)).catch((e: unknown) => {
                         LOGGER.warn('MemoryWorker', 'prune remove rejected', { error: e });
                     });
                 }
@@ -179,7 +179,7 @@ async function handleMessage(event: MessageEvent): Promise<void> {
                 vectors.delete(id);
                 try {
                     if (db) {
-                        void oramaRemove(db as AnyOrama, id).catch((e) => {
+                        void Promise.resolve(oramaRemove(db as AnyOrama, id)).catch((e: unknown) => {
                             LOGGER.warn('MemoryWorker', 'remove rejected', { error: e });
                         });
                     }
