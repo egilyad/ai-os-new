@@ -204,6 +204,7 @@ describe('Сквозной запуск: задача → два агента �
             }),
             get: vi.fn(async (runId: string) => saved.get(runId) ?? null),
             list: vi.fn(async () => [...saved.values()]),
+            listFailures: vi.fn(async () => []),
         };
         const h = harness({}, history);
         const p = probe();
