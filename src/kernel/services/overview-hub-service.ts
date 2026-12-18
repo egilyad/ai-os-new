@@ -2,7 +2,7 @@ import type {
     IOverviewHubService,
     OverviewHubCard,
     OverviewHubStatus,
-} from '../../contracts/overview-hub';
+} from '../contracts/overview-hub';
 
 interface Counted {
     id: string;
