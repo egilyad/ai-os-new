@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperAgents OS — операционная система для распределённого интеллекта</title>
+<meta name="description" content="Браузерная local-first мультиагентная когнитивная ОС: дебаты моделей, команды агентов, гибридная память, умная маршрутизация провайдеров. Open source, MIT.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05070f; --bg2:#090d1d; --panel:#0b1124; --panel2:#0e1530;
+  --ink:#e8ecff; --muted:#9aa6cc; --dim:#6b76a3;
+  --blue:#3b82f6; --cyan:#22d3ee; --violet:#8b5cf6;
+  --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+  --line:rgba(120,140,255,.16); --line2:rgba(120,140,255,.3);
+  --grad:linear-gradient(92deg,var(--cyan),var(--blue) 45%,var(--violet));
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+::selection{background:rgba(99,102,241,.45)}
+a{color:var(--cyan);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.18;font-weight:600}
+h2{font-size:clamp(1.55rem,4.4vw,2.5rem);margin-bottom:14px}
+h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:clamp(1rem,2.4vw,1.13rem);max-width:46em}
+section{padding:clamp(56px,9vw,104px) 0;position:relative}
+.mono{font-family:"JetBrains Mono",monospace}
+nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(14px);background:rgba(5,7,15,.72);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:.95rem;color:var(--ink);display:flex;align-items:center;gap:10px;min-height:44px}
+.logo .dot{width:12px;height:12px;border-radius:50%;background:var(--grad);box-shadow:0 0 14px rgba(56,189,248,.9);flex:none}
+.logo small{color:var(--dim);font-weight:400;font-size:.68rem}
+.navlinks{margin-left:auto;display:flex;gap:4px;align-items:center}
+.navlinks a{color:var(--muted);font-size:.9rem;font-weight:600;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.navlinks a:hover{color:var(--ink);background:rgba(120,140,255,.1)}
+@media(max-width:760px){.navlinks a{display:none}.logo{font-size:.85rem}}
+.lang{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin-left:6px}
+.lang button{background:none;border:0;color:var(--muted);font:700 .82rem Manrope,sans-serif;padding:0 14px;min-height:38px;cursor:pointer}
+.lang button.on{background:var(--grad);color:#fff}
+.hero{min-height:100svh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
+#swarm{position:absolute;inset:0;width:100%;height:100%}
+.hero .veil{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 42%,transparent 0%,rgba(5,7,15,.55) 70%,var(--bg) 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;text-align:center}
+.badge{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line2);background:rgba(11,17,36,.7);border-radius:999px;padding:7px 16px;font-size:.85rem;color:var(--muted);font-weight:600}
+.badge b{color:var(--cyan)}
+.hero h1{font-size:clamp(1.9rem,6.2vw,4.1rem);font-weight:800;margin:26px auto 20px;max-width:17em}
+.hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:clamp(1.02rem,2.6vw,1.25rem);max-width:44em;margin:0 auto 34px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;border-radius:14px;font-weight:800;font-size:1rem;border:1px solid transparent;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 8px 34px rgba(59,130,246,.45)}
+.btn-g{background:rgba(11,17,36,.75);color:var(--ink);border-color:var(--line2)}
+.stats{display:flex;gap:clamp(18px,5vw,56px);justify-content:center;flex-wrap:wrap;margin-top:52px}
+.stat{text-align:center}
+.stat b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(1.4rem,3.6vw,2rem);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--dim);font-size:.85rem;font-weight:600}
+.grid{display:grid;gap:18px;margin-top:38px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.card h3{font-size:1.05rem;margin-bottom:10px}
+.card p{color:var(--muted);font-size:.97rem}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:16px;background:rgba(59,130,246,.13);border:1px solid var(--line2)}
+.ico svg{width:24px;height:24px;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:38px}
+@media(max-width:760px){.vs{grid-template-columns:1fr}}
+.vs .card h3{font-family:Manrope,sans-serif;font-weight:800}
+.vs ul{list-style:none;margin-top:8px}
+.vs li{padding:9px 0;border-top:1px dashed var(--line);color:var(--muted);display:flex;gap:10px;font-size:.97rem}
+.vs li:first-child{border-top:0}
+.vs .x{color:var(--red);font-weight:800}.vs .v{color:var(--green);font-weight:800}
+.vs .win{border-color:rgba(34,211,238,.45);box-shadow:0 0 0 1px rgba(34,211,238,.15),0 18px 50px rgba(34,211,238,.07)}
+.debate{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch;margin-top:38px}
+@media(max-width:760px){.debate{grid-template-columns:1fr}.debate .mid{margin:0 auto}}
+.side{border-radius:var(--r);padding:24px;border:1px solid var(--line);background:var(--panel)}
+.side.pro{border-color:rgba(52,211,153,.4)} .side.con{border-color:rgba(251,113,133,.4)}
+.side h3{font-size:.95rem;margin-bottom:12px}
+.side.pro h3{color:var(--green)} .side.con h3{color:var(--red)}
+.side p{color:var(--muted);font-size:.95rem}
+.side .tag{display:inline-block;margin-top:14px;font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.mid{display:grid;place-items:center}
+.mid .vsball{width:58px;height:58px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-family:Unbounded,sans-serif;font-weight:800;font-size:.85rem;color:#fff;box-shadow:0 0 30px rgba(139,92,246,.55)}
+.verdict{margin-top:16px;border:1px solid rgba(34,211,238,.4);background:linear-gradient(160deg,rgba(34,211,238,.09),var(--panel));border-radius:var(--r);padding:24px}
+.verdict h3{font-size:.95rem;color:var(--cyan);margin-bottom:8px}
+.verdict p{color:var(--muted);font-size:.97rem}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.chip{border:1px solid var(--line2);background:rgba(11,17,36,.8);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:.87rem;font-weight:600}
+.chip b{color:var(--ink)}
+.prov{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+@media(max-width:760px){.prov{grid-template-columns:repeat(2,1fr)}}
+.prov div{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px;text-align:center;font-weight:800;font-family:Unbounded,sans-serif;font-size:.88rem}
+.prov span{display:block;font-family:Manrope,sans-serif;font-weight:600;color:var(--dim);font-size:.8rem;margin-top:5px}
+.diagram{margin-top:38px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:26px;overflow:hidden}
+.flow{display:flex;align-items:stretch;flex-wrap:wrap;justify-content:center}
+.node{flex:1 1 130px;max-width:190px;border:1px solid var(--line2);border-radius:14px;padding:16px 12px;text-align:center;background:var(--panel2)}
+.node b{display:block;font-size:.92rem}
+.node span{color:var(--dim);font-size:.79rem;font-weight:600}
+.arrow{display:grid;place-items:center;padding:0 7px;color:var(--cyan);font-weight:800}
+@media(max-width:700px){.flow{flex-direction:column;align-items:center}.node{width:100%;max-width:320px}.arrow{transform:rotate(90deg);padding:6px 0}}
+.layers{display:grid;gap:12px}
+.layer{border:1px solid var(--line2);border-radius:14px;padding:18px 22px;background:var(--panel2);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.layer b{font-family:Unbounded,sans-serif;font-size:.85rem;min-width:170px}
+.layer span{color:var(--muted);font-size:.93rem}
+.layer.l1{border-color:rgba(34,211,238,.45)} .layer.l2{border-color:rgba(59,130,246,.5);margin:0 clamp(0px,4vw,44px)} .layer.l3{border-color:rgba(139,92,246,.5);margin:0 clamp(0px,8vw,88px)}
+.codebox{margin-top:34px;border:1px solid var(--line2);border-radius:var(--r);background:#070b18;overflow:hidden}
+.codehead{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--dim);font-size:.85rem;font-weight:700}
+.codehead i{width:11px;height:11px;border-radius:50%;background:#1e2a52;display:inline-block}
+.copybtn{margin-left:auto;background:rgba(120,140,255,.12);border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:8px 16px;min-height:38px;font:700 .85rem Manrope,sans-serif;cursor:pointer}
+.copybtn:hover{background:rgba(120,140,255,.22)}
+pre{padding:22px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-family:"JetBrains Mono",monospace;font-size:.92rem;line-height:1.75;color:#c7d2fe}
+pre .c{color:var(--dim)} pre .p{color:var(--cyan)}
+.warn{border:1px solid rgba(251,191,36,.4);background:linear-gradient(160deg,rgba(251,191,36,.07),var(--panel));border-radius:var(--r);padding:26px;margin-top:18px}
+.warn h3{color:var(--amber);font-size:1rem;margin-bottom:10px}
+.warn p{color:var(--muted);font-size:.97rem}
+.final{text-align:center;overflow:hidden}
+.final .glow{position:absolute;inset:auto 0 -220px 0;height:440px;background:radial-gradient(ellipse 55% 100% at 50% 100%,rgba(99,102,241,.35),transparent 70%);pointer-events:none}
+footer{border-top:1px solid var(--line);padding:34px 0 calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));color:var(--dim);font-size:.9rem}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--muted);font-weight:600;padding:8px 4px;display:inline-block}
+.reveal{transition:opacity .6s ease,transform .6s ease}
+.js .reveal{opacity:0;transform:translateY(22px)}
+.js .reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><span class="dot"></span>SuperAgents&nbsp;OS <small>v4.5.0</small></a>
+  <div class="navlinks">
+    <a class="hideS" href="#debates" data-i="navDebates">Дебаты</a>
+    <a class="hideS" href="#agents" data-i="navAgents">Агенты</a>
+    <a class="hideS" href="#arch" data-i="navArch">Архитектура</a>
+    <a href="#start" data-i="navStart">Быстрый старт</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="btnRu" class="on" type="button">RU</button><button id="btnEn" type="button">EN</button>
+    </div>
+  </div>
+</div></nav>
+
+<header class="hero" id="top">
+  <canvas id="swarm" aria-hidden="true"></canvas>
+  <div class="veil"></div>
+  <div class="wrap">
+    <span class="badge"><b>●</b> <span data-i="badge">Open source · MIT · работает прямо в браузере</span></span>
+    <h1><span data-i="h1a">Операционная система для</span> <span class="g" data-i="h1b">распределённого интеллекта</span></h1>
+    <p data-i="heroP">SuperAgents OS — браузерная мультиагентная когнитивная ОС: несколько LLM-провайдеров, команды агентов с ролями, дебаты с фактчеком, гибридная память и когнитивные конвейеры. Сервера нет — всё локально, данные остаются на вашей машине.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="https://github.com/egilyad/ai-os-new" target="_blank" rel="noopener">
+        <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span data-i="ctaGh">Открыть на GitHub</span></a>
+      <a class="btn btn-g" href="#start" data-i="ctaStart">Быстрый старт ↓</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>33</b><span data-i="st1">стратегии дебатов</span></div>
+      <div class="stat"><b>75</b><span data-i="st2">техник качества</span></div>
+      <div class="stat"><b>15</b><span data-i="st3">встроенных агентов</span></div>
+      <div class="stat"><b>0</b><span data-i="st4">серверов. Всё локально</span></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap reveal">
+    <h2><span data-i="vsH1">Не чат-бот.</span> <span class="g" data-i="vsH2">Операционная система.</span></h2>
+    <p class="lead" data-i="vsP">Чат-бот отвечает одним голосом и забывает контекст. SuperAgents OS оркестрирует распределённый интеллект: модели спорят, агенты работают командами, память накапливается, а каждый шаг виден в следе исполнения.</p>
+    <div class="vs">
+      <div class="card">
+        <h3 data-i="vsOldH">Обычный чат с LLM</h3>
+        <ul>
+          <li><span class="x">✕</span><span data-i="vsOld1">Одна модель — одна точка зрения, ошибки никто не ловит</span></li>
+          <li><span class="x">✕</span><span data-i="vsOld2">Контекст теряется между сессиями</span></li>
+          <li><span class="x">✕</span><span data-i="vsOld3">Непонятно, как получен ответ и сколько он стоил</span></li>
+          <li><span class="x">✕</span><span data-i="vsOld4">Данные и ключи живут на чужом сервере</span></li>
+        </ul>
+      </div>
+      <div class="card win">
+        <h3>SuperAgents OS</h3>
+        <ul>
+          <li><span class="v">✓</span><span data-i="vsNew1">Дебаты моделей: за, против и нейтральный взгляд с фактчеком</span></li>
+          <li><span class="v">✓</span><span data-i="vsNew2">Гибридная память и RAG дебатов переживают перезагрузку</span></li>
+          <li><span class="v">✓</span><span data-i="vsNew3">Полная наблюдаемость: трейсы, бюджеты, машина времени</span></li>
+          <li><span class="v">✓</span><span data-i="vsNew4">Local-first: IndexedDB на вашей машине, облака системы нет</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="debates">
+  <div class="wrap reveal">
+    <h2><span data-i="dbH1">Дебаты, которые</span> <span class="g" data-i="dbH2">проверяют сами себя</span></h2>
+    <p class="lead" data-i="dbP">Задайте вопрос — и модели займут позиции «за», «против» и нейтральную. 33 стратегии дебатов и 75 техник качества: фактчек утверждений, триангуляция источников, оценка аргументов. На выходе — не первое пришедшее в голову, а выдержавшее спор.</p>
+    <div class="debate">
+      <div class="side pro">
+        <h3 data-i="dbProH">▲ Позиция «за»</h3>
+        <p data-i="dbProP">Аргументы в пользу решения, подкреплённые источниками. Каждое утверждение проходит проверку фактов.</p>
+        <span class="tag" data-i="dbProT">фактчек ✓ · источники ✓</span>
+      </div>
+      <div class="mid"><div class="vsball">VS</div></div>
+      <div class="side con">
+        <h3 data-i="dbConH">▼ Позиция «против»</h3>
+        <p data-i="dbConP">Контраргументы, слабые места и риски. Оппонент ищет, где рассуждение ломается, — до того, как это сделает реальность.</p>
+        <span class="tag" data-i="dbConT">контраргументы · риски</span>
+      </div>
+    </div>
+    <div class="verdict">
+      <h3 data-i="dbVerdH">⚖ Синтез и вердикт</h3>
+      <p data-i="dbVerdP">Нейтральный арбитр взвешивает стороны, триангулирует источники и собирает итог с оценкой уверенности. Весь ход дебатов сохраняется в память и доступен через RAG в следующих сессиях.</p>
+    </div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="wrap reveal">
+    <h2><span data-i="agH1">Команды агентов,</span> <span class="g" data-i="agH2">а не один ассистент</span></h2>
+    <p class="lead" data-i="agP">15 встроенных агентов и собственные персоны: роли, навыки, топологии взаимодействия и политики безопасности. Собирайте экипажи под задачу — от исследовательского совета до конвейера разработки.</p>
+    <div class="grid g3">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.2.2 3.7 1.6 4.2 4"/></svg></div>
+        <h3 data-i="ag1H">Роли и персоны</h3><p data-i="ag1P">Исследователь, критик, архитектор, редактор — у каждого агента своя роль, характер и набор навыков. Свои персоны создаются в конструкторе.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.2 7.2 10.4 16M16.8 7.2 13.6 16M7.4 6h9.2"/></svg></div>
+        <h3 data-i="ag2H">Топологии</h3><p data-i="ag2P">Звезда, цепочка, совет, иерархия: агенты общаются по заданной схеме, а не хаотично. Консорциумы объединяют несколько команд.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div>
+        <h3 data-i="ag3H">Политики и одобрение</h3><p data-i="ag3P">Инструменты, MCP и computer-use работают под контролем: опасные действия требуют подтверждения человека.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap reveal">
+    <h2><span data-i="memH1">Память, которая</span> <span class="g" data-i="memH2">не забывает</span></h2>
+    <p class="lead" data-i="memP">Гибридный поиск BM25 + семантика находит и по точным словам, и по смыслу. RAG дебатов подтягивает прошлые споры и выводы в новый контекст — и всё это переживает перезагрузку браузера, потому что живёт в IndexedDB.</p>
+    <div class="chips">
+      <span class="chip"><b>BM25</b> · <span data-i="memC1">лексический поиск</span></span>
+      <span class="chip"><b data-i="memC2">Семантика</b> · embeddings</span>
+      <span class="chip"><b>RAG</b> · <span data-i="memC3">память дебатов</span></span>
+      <span class="chip"><b>IndexedDB</b> · <span data-i="memC4">локальное хранение</span></span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <h2><span data-i="prH1">Любой провайдер.</span> <span class="g" data-i="prH2">Умная маршрутизация.</span></h2>
+    <p class="lead" data-i="prP">Подключите свои ключи — система сама выберет модель под задачу: UCB1-бандит учится на результатах, race берёт самый быстрый ответ, broadcast спрашивает всех, cost-optimized экономит бюджет. Health-checks и лимиты расходов встроены.</p>
+    <div class="prov">
+      <div>Gemini<span>Google</span></div>
+      <div>OpenRouter<span data-i="prAgg">агрегатор моделей</span></div>
+      <div>Groq<span data-i="prFast">быстрый инференс</span></div>
+      <div>NVIDIA<span>NIM</span></div>
+      <div>Anthropic<span>Claude</span></div>
+      <div>OpenAI<span data-i="prCompat">совместимые API</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip"><b>UCB1</b> bandit</span>
+      <span class="chip"><b>Race</b> · <span data-i="prC2">кто быстрее</span></span>
+      <span class="chip"><b>Broadcast</b> · <span data-i="prC3">спросить всех</span></span>
+      <span class="chip"><b>Cost-optimized</b></span>
+      <span class="chip" data-i="prC5">Health-checks и бюджеты</span>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap reveal">
+    <h2><span data-i="plH1">Визуальные</span> <span class="g" data-i="plH2">когнитивные конвейеры</span></h2>
+    <p class="lead" data-i="plP">Собирайте цепочки мышления на холсте React Flow: узлы-агенты, дебаты, память и инструменты соединяются в пайплайн, который можно запускать, наблюдать и переиспользовать.</p>
+    <div class="diagram"><div class="flow">
+      <div class="node"><b data-i="plN1">Вопрос</b><span data-i="plN1s">вход идеи</span></div><div class="arrow">→</div>
+      <div class="node"><b data-i="plN2">Дебаты</b><span>pro / con / neutral</span></div><div class="arrow">→</div>
+      <div class="node"><b data-i="plN3">Память</b><span>BM25 + RAG</span></div><div class="arrow">→</div>
+      <div class="node"><b data-i="plN4">Команда агентов</b><span data-i="plN4s">роли и топология</span></div><div class="arrow">→</div>
+      <div class="node"><b data-i="plN5">Синтез</b><span data-i="plN5s">итог и след</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <h2><span data-i="obH1">Полная</span> <span class="g" data-i="obH2">наблюдаемость</span></h2>
+    <p class="lead" data-i="obP">Никакой магии чёрного ящика: сотни сервисов и панелей диагностики показывают, что система делает прямо сейчас и что делала вчера.</p>
+    <div class="grid g2">
+      <div class="card"><h3 data-i="ob1H">След исполнения</h3><p data-i="ob1P">Каждый шаг агента, вызов модели и инструмента записан: входы, выходы, длительность, стоимость.</p></div>
+      <div class="card"><h3 data-i="ob2H">Трейсы и DLQ</h3><p data-i="ob2P">Распределённые трейсы событий и очередь мёртвых писем: упавшие задачи не теряются, а разбираются.</p></div>
+      <div class="card"><h3 data-i="ob3H">Машина времени</h3><p data-i="ob3P">Event sourcing позволяет откатить состояние системы к любому моменту и посмотреть, как она туда пришла.</p></div>
+      <div class="card"><h3 data-i="ob4H">Диагностика и аудиты</h3><p data-i="ob4P">Здоровье провайдеров, бюджеты, аудиты памяти и самодиагностика — встроены, а не прикручены сбоку.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap reveal">
+    <h2><span data-i="secH1">Local-first —</span> <span class="g" data-i="secH2">и честно о безопасности</span></h2>
+    <p class="lead" data-i="secP">Сервера у системы нет: приложение работает в браузере, данные и ключи хранятся в IndexedDB на вашей машине. Ничего не уходит в «облако SuperAgents» — его не существует.</p>
+    <div class="warn">
+      <h3 data-i="secWH">⚠ Честное предупреждение</h3>
+      <p data-i="secWP">API-ключи лежат в IndexedDB браузера. Есть опциональное хранилище с парольной фразой (PBKDF2 + AES-GCM), но это инструмент для одного пользователя: не используйте его на общих и чужих машинах и относитесь к профилю браузера как к сейфу с ключами.</p>
+    </div>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="wrap reveal">
+    <h2><span data-i="arH1">Архитектура:</span> <span class="g" data-i="arH2">события и ядро</span></h2>
+    <p class="lead" data-i="arP">Событийная платформа на TypeScript, React и Vite: панели общаются с сервисами только через типизированный EventBus, зависимости собирает DI-контейнер.</p>
+    <div class="diagram"><div class="layers">
+      <div class="layer l1"><b data-i="arL1">Панели (React UI)</b><span data-i="arL1s">сотни панелей: чат, дебаты, агенты, диагностика, вики</span></div>
+      <div class="layer l2"><b>EventBus + DI-ядро</b><span data-i="arL2s">типизированные события, сервисы ядра, маршрутизация, политики</span></div>
+      <div class="layer l3"><b data-i="arL3">Инфраструктура</b><span data-i="arL3s">LLM-провайдеры · IndexedDB (Dexie) · инструменты и MCP</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="alt" id="start">
+  <div class="wrap reveal">
+    <h2><span data-i="qsH1">Быстрый</span> <span class="g" data-i="qsH2">старт</span></h2>
+    <p class="lead" data-i="qsP">Нужны Node.js ≥ 22 и современный браузер. Клонируйте репозиторий, установите зависимости — и система поднимется локально.</p>
+    <div class="codebox">
+      <div class="codehead"><i></i><i></i><i></i><span class="mono">terminal</span>
+        <button class="copybtn" id="copyBtn" type="button" data-i="copy">Копировать</button></div>
+      <pre><span class="p">$</span> git clone https://github.com/egilyad/ai-os-new
+<span class="p">$</span> cd ai-os-new
+<span class="p">$</span> npm install
+<span class="p">$</span> npm run dev:shared
+<span class="c" data-i="qsComment"># открыть http://localhost:5173</span></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3 data-i="doc1H">📚 Вики проекта</h3><p data-i="doc1P">Полная документация: философия, дебаты, агенты, память, провайдеры, архитектура и гайды по панелям — прямо в репозитории.</p>
+        <p style="margin-top:14px"><a href="https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/README.md" target="_blank" rel="noopener" data-i="doc1L">Читать вики →</a></p></div>
+      <div class="card"><h3>DeepWiki</h3><p data-i="doc2P">Автоматически сгенерированная карта кодовой базы: подсистемы, связи и объяснения по исходникам.</p>
+        <p style="margin-top:14px"><a href="https://deepwiki.com/egilyad/ai-os-new" target="_blank" rel="noopener" data-i="doc2L">Открыть DeepWiki →</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="glow"></div>
+  <div class="wrap reveal">
+    <h2><span data-i="finH1">Распределённый интеллект</span><br><span class="g" data-i="finH2">на вашей машине</span></h2>
+    <p class="lead" style="margin:0 auto 32px" data-i="finP">Открытый код, лицензия MIT, ноль серверов. Клонируйте, подключите свои ключи — и дайте моделям поспорить.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="https://github.com/egilyad/ai-os-new" target="_blank" rel="noopener" data-i="finBtn">⭐ Star на GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>SuperAgents OS v4.5.0 · MIT · <span data-i="foot">сделано в открытую на GitHub</span></span>
+  <span>
+    <a href="https://github.com/egilyad/ai-os-new" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/README.md" target="_blank" rel="noopener" data-i="footWiki">Вики</a> ·
+    <a href="https://deepwiki.com/egilyad/ai-os-new" target="_blank" rel="noopener">DeepWiki</a>
+  </span>
+</div></footer>
+
+<script>
+var EN = {
+  navDebates:"Debates", navAgents:"Agents", navArch:"Architecture", navStart:"Quick start",
+  badge:"Open source · MIT · runs right in your browser",
+  h1a:"An operating system for", h1b:"distributed intelligence",
+  heroP:"SuperAgents OS is a browser-based multi-agent cognitive OS: several LLM providers, agent crews with roles, fact-checked debates, hybrid memory and cognitive pipelines. There is no server — everything is local, and your data stays on your machine.",
+  ctaGh:"Open on GitHub", ctaStart:"Quick start ↓",
+  st1:"debate strategies", st2:"quality techniques", st3:"built-in agents", st4:"servers. All local",
+  vsH1:"Not a chatbot.", vsH2:"An operating system.",
+  vsP:"A chatbot answers in one voice and forgets the context. SuperAgents OS orchestrates distributed intelligence: models argue, agents work in crews, memory accumulates, and every step is visible in the execution trail.",
+  vsOldH:"A regular LLM chat",
+  vsOld1:"One model — one point of view, nobody catches its mistakes",
+  vsOld2:"Context is lost between sessions",
+  vsOld3:"No idea how the answer was produced or what it cost",
+  vsOld4:"Your data and keys live on someone else's server",
+  vsNew1:"Model debates: pro, con and neutral views with fact-checking",
+  vsNew2:"Hybrid memory and debate RAG survive reloads",
+  vsNew3:"Full observability: traces, budgets, a time machine",
+  vsNew4:"Local-first: IndexedDB on your machine, no system cloud",
+  dbH1:"Debates that", dbH2:"fact-check themselves",
+  dbP:"Ask a question and models take pro, con and neutral positions. 33 debate strategies and 75 quality techniques: claim fact-checking, source triangulation, argument scoring. The result is not the first idea that came to mind — it is the one that survived the argument.",
+  dbProH:"▲ The pro side", dbProP:"Arguments for the decision, backed by sources. Every claim passes a fact check.", dbProT:"fact-check ✓ · sources ✓",
+  dbConH:"▼ The con side", dbConP:"Counter-arguments, weak spots and risks. The opponent looks for where the reasoning breaks — before reality does.", dbConT:"counter-arguments · risks",
+  dbVerdH:"⚖ Synthesis and verdict",
+  dbVerdP:"A neutral arbiter weighs both sides, triangulates sources and assembles the outcome with a confidence estimate. The whole debate is saved to memory and available via RAG in later sessions.",
+  agH1:"Agent crews,", agH2:"not a single assistant",
+  agP:"15 built-in agents plus your own personas: roles, skills, interaction topologies and safety policies. Assemble crews for the task — from a research council to a development pipeline.",
+  ag1H:"Roles and personas", ag1P:"Researcher, critic, architect, editor — each agent has its own role, character and skill set. Build custom personas in the constructor.",
+  ag2H:"Topologies", ag2P:"Star, chain, council, hierarchy: agents communicate in a defined scheme, not chaotically. Consortiums unite several crews.",
+  ag3H:"Policies and approval", ag3P:"Tools, MCP and computer-use run under control: dangerous actions require human approval.",
+  memH1:"Memory that", memH2:"doesn't forget",
+  memP:"Hybrid BM25 + semantic search finds by exact words and by meaning. Debate RAG pulls past arguments and conclusions into new context — and all of it survives a browser reload, because it lives in IndexedDB.",
+  memC1:"lexical search", memC2:"Semantic", memC3:"debate memory", memC4:"local storage",
+  prH1:"Any provider.", prH2:"Smart routing.",
+  prP:"Plug in your own keys and the system picks the model for the task: a UCB1 bandit learns from results, race takes the fastest answer, broadcast asks everyone, cost-optimized saves the budget. Health checks and spend limits are built in.",
+  prAgg:"model aggregator", prFast:"fast inference", prCompat:"compatible APIs",
+  prC2:"fastest wins", prC3:"ask everyone", prC5:"Health checks and budgets",
+  plH1:"Visual", plH2:"cognitive pipelines",
+  plP:"Build chains of thought on a React Flow canvas: agent nodes, debates, memory and tools connect into a pipeline you can run, observe and reuse.",
+  plN1:"Question", plN1s:"idea input", plN2:"Debate", plN3:"Memory", plN4:"Agent crew", plN4s:"roles & topology", plN5:"Synthesis", plN5s:"outcome & trail",
+  obH1:"Full", obH2:"observability",
+  obP:"No black-box magic: hundreds of services and diagnostic panels show what the system is doing right now and what it did yesterday.",
+  ob1H:"Execution trail", ob1P:"Every agent step, model call and tool invocation is recorded: inputs, outputs, duration, cost.",
+  ob2H:"Traces and DLQ", ob2P:"Distributed event traces and a dead-letter queue: failed tasks are not lost, they get triaged.",
+  ob3H:"Time machine", ob3P:"Event sourcing lets you roll the system state back to any moment and see how it got there.",
+  ob4H:"Diagnostics and audits", ob4P:"Provider health, budgets, memory audits and self-diagnostics — built in, not bolted on.",
+  secH1:"Local-first —", secH2:"and honest about security",
+  secP:"The system has no server: the app runs in your browser, data and keys are stored in IndexedDB on your machine. Nothing goes to a “SuperAgents cloud” — it does not exist.",
+  secWH:"⚠ An honest warning",
+  secWP:"API keys sit in the browser's IndexedDB. There is an optional passphrase vault (PBKDF2 + AES-GCM), but this is a single-user tool: do not use it on shared or borrowed machines, and treat your browser profile as the safe that holds the keys.",
+  arH1:"Architecture:", arH2:"events and a kernel",
+  arP:"An event-driven platform on TypeScript, React and Vite: panels talk to services only through a typed EventBus, and a DI container wires the dependencies.",
+  arL1:"Panels (React UI)", arL1s:"hundreds of panels: chat, debates, agents, diagnostics, wiki",
+  arL2s:"typed events, kernel services, routing, policies",
+  arL3:"Infrastructure", arL3s:"LLM providers · IndexedDB (Dexie) · tools and MCP",
+  qsH1:"Quick", qsH2:"start",
+  qsP:"You need Node.js ≥ 22 and a modern browser. Clone the repository, install dependencies — and the system comes up locally.",
+  copy:"Copy", qsComment:"# open http://localhost:5173",
+  doc1H:"📚 Project wiki", doc1P:"Full documentation: philosophy, debates, agents, memory, providers, architecture and panel guides — right in the repository.", doc1L:"Read the wiki →",
+  doc2P:"An automatically generated map of the codebase: subsystems, connections and source-level explanations.", doc2L:"Open DeepWiki →",
+  finH1:"Distributed intelligence", finH2:"on your own machine",
+  finP:"Open source, MIT license, zero servers. Clone it, plug in your keys — and let the models argue.",
+  finBtn:"⭐ Star on GitHub",
+  foot:"built in the open on GitHub", footWiki:"Wiki"
+};
+var RU = {};
+document.querySelectorAll("[data-i]").forEach(function(el){ RU[el.getAttribute("data-i")] = el.textContent; });
+function setLang(lang){
+  var dict = lang === "en" ? EN : RU;
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k = el.getAttribute("data-i");
+    if (dict[k] !== undefined) el.textContent = dict[k];
+  });
+  document.documentElement.lang = lang;
+  document.title = lang === "en"
+    ? "SuperAgents OS — an operating system for distributed intelligence"
+    : "SuperAgents OS — операционная система для распределённого интеллекта";
+  document.getElementById("btnRu").classList.toggle("on", lang === "ru");
+  document.getElementById("btnEn").classList.toggle("on", lang === "en");
+}
+document.getElementById("btnRu").addEventListener("click", function(){ setLang("ru"); });
+document.getElementById("btnEn").addEventListener("click", function(){ setLang("en"); });
+
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var btn = this;
+  var text = "git clone https://github.com/egilyad/ai-os-new\ncd ai-os-new\nnpm install\nnpm run dev:shared\n# http://localhost:5173";
+  function done(){ btn.textContent = document.documentElement.lang === "en" ? "Copied ✓" : "Скопировано ✓";
+    setTimeout(function(){ btn.textContent = document.documentElement.lang === "en" ? "Copy" : "Копировать"; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(done);
+  } else { done(); }
+});
+
+document.documentElement.classList.add("js");
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+}, {threshold: .08});
+document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+setTimeout(function(){ document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); }); }, 2500);
+
+(function(){
+  var cv = document.getElementById("swarm"), ctx = cv.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W, H, nodes = [], mouse = {x:-9999, y:-9999};
+  var COLORS = ["34,211,238","59,130,246","139,92,246","232,121,249"];
+  function resize(){
+    var r = cv.parentElement.getBoundingClientRect();
+    W = cv.width = Math.max(320, r.width); H = cv.height = Math.max(320, r.height);
+    var n = Math.min(110, Math.max(45, Math.floor(W * H / 16000)));
+    nodes = [];
+    for (var i = 0; i < n; i++){
+      nodes.push({ x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-.5)*.45, vy: (Math.random()-.5)*.45,
+        r: 1.4 + Math.random()*2.4, c: COLORS[i % COLORS.length],
+        hub: Math.random() < .08 });
+    }
+  }
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    var i, j, a, b, dx, dy, d;
+    for (i = 0; i < nodes.length; i++){
+      a = nodes[i];
+      dx = a.x - mouse.x; dy = a.y - mouse.y; d = dx*dx + dy*dy;
+      if (d < 16000 && d > 1){ var f = 26 / d; a.vx += dx * f * .02; a.vy += dy * f * .02; }
+      a.vx *= .985; a.vy *= .985;
+      if (Math.abs(a.vx) < .12) a.vx += (Math.random()-.5)*.03;
+      if (Math.abs(a.vy) < .12) a.vy += (Math.random()-.5)*.03;
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > W) a.vx *= -1;
+      if (a.y < 0 || a.y > H) a.vy *= -1;
+      a.x = Math.max(0, Math.min(W, a.x)); a.y = Math.max(0, Math.min(H, a.y));
+    }
+    for (i = 0; i < nodes.length; i++){
+      for (j = i+1; j < nodes.length; j++){
+        a = nodes[i]; b = nodes[j];
+        dx = a.x-b.x; dy = a.y-b.y; d = dx*dx + dy*dy;
+        if (d < 19000){
+          ctx.strokeStyle = "rgba(96,130,255," + (0.20 * (1 - d/19000)).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        }
+      }
+    }
+    for (i = 0; i < nodes.length; i++){
+      a = nodes[i];
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.hub ? a.r*2.1 : a.r, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(" + a.c + "," + (a.hub ? .95 : .75) + ")";
+      if (a.hub){ ctx.shadowColor = "rgba(" + a.c + ",.9)"; ctx.shadowBlur = 16; } else ctx.shadowBlur = 0;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  cv.parentElement.addEventListener("pointermove", function(e){
+    var r = cv.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  });
+  cv.parentElement.addEventListener("pointerleave", function(){ mouse.x = -9999; mouse.y = -9999; });
+  window.addEventListener("resize", function(){ resize(); if (reduced) frame(); });
+  resize(); frame();
+})();
+</script>
+</body>
+</html>
