@@ -1,184 +1,272 @@
-# SuperAgents OS
+<div align="center">
 
-> **Browser-based cognitive orchestration system** — local-first, privacy-preserving, multi-agent runtime environment.
+# 🧠 SuperAgents OS
 
-**Language:** English · [Русский](./README.md) — русская вики-версия (портал документации).
+### An operating system for distributed intelligence
 
-SuperAgents OS is an event-driven platform for orchestrating distributed intelligence. It brings together multiple LLM providers, agent roles, memory systems, and cognitive pipelines into a unified browser-based operating system — all data stays on your machine.
+**Model debates, agent crews, memory and cognitive pipelines — locally in your browser, no server. All data stays on your machine.**
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript)](https://www.typescriptlang.org)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)](https://vitejs.dev)
-[![Dexie](https://img.shields.io/badge/Dexie-4-4B8BBE?logo=indexeddb)](https://dexie.org)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
+[![CI](https://github.com/egilyad/ai-os-new/actions/workflows/ci.yml/badge.svg)](https://github.com/egilyad/ai-os-new/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/egilyad/ai-os-new?style=flat&logo=github)](https://github.com/egilyad/ai-os-new/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-4.5.0-blue)](CHANGELOG.md)
 
----
+[Русский](./README.md) · **English**
 
-## Table of Contents
+[🌐 Website](https://egilyad.github.io/ai-os-new/website/) · [🎬 Film](https://youtu.be/qyVvJ7oiVHc) · [📚 Wiki](./docs/wiki/README.md) · [⚡ Quick Start](#-quick-start) · [🏗 Architecture](#-architecture) · [🤝 Contributing](#-contributing) · [📖 Citation](#-citation)
 
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Features](#features)
-  - [Provider Management](#provider-management)
-  - [Chat & Execution](#chat--execution)
-  - [Agent System](#agent-system)
-  - [Memory Mesh](#memory-mesh)
-  - [Cognitive Builder](#cognitive-builder)
-  - [Debate Arena](#debate-arena)
-  - [Execution Trail](#execution-trail-team-supervision)
-  - [Telemetry & Monitoring](#telemetry--monitoring)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Project Structure](#project-structure)
-- [Configuration](#configuration)
-- [Scripts](#scripts)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
-- [License](#license)
+</div>
 
----
+> ⭐ **If you find SuperAgents OS interesting, please star the repository.** It helps the project grow and find new contributors.
 
-## Overview
+<details>
+<summary><b>📑 Table of Contents</b></summary>
 
-SuperAgents OS reimagines the browser as an AI operating system. Every component — routing, memory, tool execution, agent orchestration — runs locally in your browser via Web Workers and IndexedDB. No server, no cloud dependency.
+- [Design Principles](#-design-principles)
+- [Why SuperAgents OS](#-why-superagents-os)
+- [What Can You Build](#-what-can-you-build)
+- [Features](#-features)
+- [Quick Start](#-quick-start)
+- [Providers](#-providers)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Documentation & Wiki](#-documentation--wiki)
+- [Security — Honestly](#-security--honestly)
+- [Scripts](#-scripts)
+- [Contributing](#-contributing)
+- [Citation](#-citation)
+- [License](#-license)
 
-**Key principles:**
-
-- **Local-first**: API keys stored locally in IndexedDB, never leave your browser
-- **Event-driven**: All communication flows through a typed EventBus — panels and services are decoupled
-- **Multi-strategy routing**: UCB1 bandit, broadcast, race, cost-optimized, and more
-- **Pluggable providers**: Gemini, OpenRouter, Groq, NVIDIA, OpenAI-compatible, and custom endpoints
+</details>
 
 ---
 
-## Architecture
+## 🎨 Design Principles
+
+- 🔒 **Local-first** — there is no system server: everything runs in the browser, data and keys live in IndexedDB on your machine. Requests go only to the LLM providers you choose, directly.
+- ⚡ **Event-driven** — all communication flows through a typed EventBus: panels and services are decoupled, the kernel never imports UI, services depend on contracts, not on each other.
+- 🗣 **Debate-driven** — models don't just answer, they argue and check each other: fact-checking, a repetition gate and source triangulation in every round.
+- 🔭 **Observable** — every agent action is visible: execution trail, traces, budgets, health panels and a time machine.
+
+## 💡 Why SuperAgents OS
+
+A regular chatbot is one dialogue with one model in someone else's cloud: a single answer, no verification, memory that dies with the session. SuperAgents OS is an operating system: multiple providers, agent crews with roles, debates, memory and full observability in one local application.
+
+| | 💬 Chatbot | 🧠 SuperAgents OS |
+|---|---|---|
+| Models | one | Gemini, OpenRouter, Groq, NVIDIA, Anthropic, OpenAI-compatible and custom |
+| Answer verification | none | pro/con/neutral debates, fact-checking, source triangulation |
+| Memory | until the chat ends | hybrid BM25 + semantic, debate RAG, survives reloads |
+| Routing | fixed model | UCB1 bandit, race, broadcast, cost-optimized, budgets |
+| Observability | black box | execution trail, traces, DLQ, time machine |
+| Data | provider cloud | local, IndexedDB, no system server |
+
+## 🚀 What Can You Build
+
+1. **🔬 A research arena** — pit models against each other on a contested question: 33 strategies in the catalog, 75 quality techniques, live web research every round with cited sources.
+2. **👥 An agent crew** — 15 built-in agents plus your own personas with roles, policies and topologies: crews, councils, consortia.
+3. **🧩 A cognitive pipeline** — a visual React Flow builder: nodes, parallel branches, one-click topology deployment.
+4. **📊 A provider benchmark** — race and broadcast modes, side-by-side answers, budgets and per-call cost analytics.
+
+## ✨ Features
+
+| Area | What's inside |
+|---|---|
+| 🗣 **Debates** | 3 positions (pro/con/neutral), 33 strategies and 75 techniques in the catalog*, fact-checking, repetition gate, triangulation, human-in-the-loop, quality metrics |
+| 👥 **Agents** | 15 built-in + custom personas, roles, policies, topologies, crews and councils, access modes |
+| 🧠 **Memory & RAG** | 7 memory types, BM25 (Orama) + semantic (Transformers.js), RRF fusion, debate RAG |
+| 🔀 **Routing** | UCB1, race, broadcast, fallback chains, circuit breaker, key pools, budgets |
+| 🧩 **Builder** | visual cognitive pipelines on React Flow with deployment |
+| 🛠 **Tools & MCP** | 10 default tools, MCP client plus a built-in memory MCP server, computer-use loop with human approval |
+| 🔭 **Observability** | execution trail, traces, timeline, health, DLQ, audits, time machine |
+| 📚 **Documentation** | a 482-article wiki inside the app plus a markdown mirror in the repo, kept in sync by CI |
+
+> \* Honestly: most of the 33 strategies are a declarative catalog. Today's executable core is 3 formats (socratic, argument_tree, constrained) and 5 topologies (roundtable, linear, judge, tree-of-thought, red-blue). See the [debates wiki](./docs/wiki/debates.md).
+
+## ⚡ Quick Start
+
+**Prerequisites:** Node.js ≥ 22, npm ≥ 9, a modern browser.
+
+```bash
+git clone https://github.com/egilyad/ai-os-new
+cd ai-os-new
+npm install
+
+# dev server + proxy + typecheck together
+npm run dev:shared
+```
+
+Open `http://localhost:5173`. Or separately: `npm run dev` and `npm run proxy` in a second terminal.
+
+**First steps:**
+
+1. Add a provider key — **Providers → Installed → Add Key** (start with OpenRouter).
+2. Wait for the green health status — the connection check runs automatically.
+3. Open **Chat** and send a message.
+4. Create agents in **Roles**, then register capabilities.
+5. Build a pipeline in the **Builder** and deploy it.
+
+## 🔌 Providers
+
+| Provider | Streaming | Health check | Model discovery |
+|---|---|---|---|
+| **Gemini** | ✅ native SSE | ✅ | ✅ |
+| **OpenRouter** | ✅ | ✅ | ✅ |
+| **Groq** | ✅ | ✅ | partial |
+| **NVIDIA NIM** | ✅ | ✅ | ✅ |
+| **Anthropic** | ✅ SSE + vision + computer-use | ✅ | — |
+| **OpenAI-compatible** | ✅ | ✅ | partial |
+| **Cloudflare / Cerebras / Azure** | ✅ | ✅ | partial |
+| **Custom** | depends | depends | — |
+
+Every call passes a decorator chain: `logging → cache → cost → queue → circuit breaker → retry → rate-limit → adapter`.
+
+## 🏗 Architecture
+
+Three layers, like a real OS: **panels** are the desktop, the **kernel** is the event bus, DI container and contracts, **infrastructure** is provider adapters, workers and IndexedDB. Hundreds of services and panels live inside.
+
+```mermaid
+flowchart TD
+    User["👤 User"] --> UI["🖥 Panels (React UI)"]
+    UI --> Bus["⚡ EventBus (typed events)"]
+    Bus --> Svc["🧩 Kernel services (DI + contracts)"]
+    Svc --> LLM["🔌 LLM providers"]
+    Svc --> Tools["🛠 Tools & MCP"]
+    Svc --> DB["💾 IndexedDB (Dexie)"]
+    Svc --> Mem["🧠 Memory: BM25 + semantic"]
+```
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                      UI Layer                        │
-│  React components, Zustand stores                    │
-│  (imports services + contracts only)                 │
-└────────────────────────┬────────────────────────────┘
-                          │ EventBus
-┌────────────────────────▼────────────────────────────┐
-│                   Kernel Layer                        │
-│  SystemKernel  EventBus  Container  Bootstrap        │
-│  KeyService  RouterService  MemoryService            │
-│  RotationService  AdvisorService  ToolService        │
-│  Contracts (96+)  Events (216+)  State  Types        │
-└────────────────────────┬────────────────────────────┘
-                         │
-┌────────────────────────▼────────────────────────────┐
-│               Infrastructure Layer                    │
-│  LLM adapters (OpenRouter, Gemini, Groq, NVIDIA)     │
-│  Web Workers (memory.worker, sandbox.worker)         │
-│  Dexie (IndexedDB) — sessions, keys, memory, traces  │
-└─────────────────────────────────────────────────────┘
+src/
+├── kernel/          # kernel: DI, contracts, services, events, state
+├── components/      # UI panels by navigation section
+├── llm/             # provider adapters + decorators
+├── stores/          # UI state
+├── i18n/            # localization (en, ru)
+└── routes.tsx       # routes by section
+
+docs/wiki/           # markdown wiki mirror (482 articles)
 ```
 
-The system is built on three design patterns:
+More: [architecture](./docs/wiki/architecture.md), [project layout](./docs/wiki/dev-layout.md), [System Manifest](./docs/SYSTEM_MANIFEST.md).
 
-1. **Reducer pattern** (like Redux) — `SystemKernel` processes all mutations through a pure `reduce()` function
-2. **Event sourcing** — every action is an event on the `EventBus`; state is derived from event history
-3. **Service-oriented architecture** — each domain has an isolated service with its own persistence
+## 🧰 Tech Stack
+
+| Category | Technology |
+|---|---|
+| Language | TypeScript 6.x |
+| UI | React 19.x |
+| Build | Vite 8.x |
+| Database | Dexie.js (IndexedDB) |
+| State | React hooks + typed EventBus |
+| Workflows | React Flow (@xyflow/react 12.x) |
+| Search | Orama (BM25) + Transformers.js |
+| Workers | Web Workers (memory, sandbox) |
+| Validation | Zod 4.x |
+| Diagrams | Mermaid 12.x |
+| Testing | Vitest + React Testing Library |
+
+## 📚 Documentation & Wiki
+
+Full documentation lives in [docs/wiki](./docs/wiki/README.md) — the same material as the in-app Wiki panel, readable straight on GitHub. Also: [🌐 project website](https://egilyad.github.io/ai-os-new/website/), [🎬 promo film](https://youtu.be/qyVvJ7oiVHc), [Google Sites](https://sites.google.com/view/superagents-os), [DeepWiki (EN)](https://deepwiki.com/egilyad/ai-os-new).
+
+### Essentials
+
+| Document | About |
+|---|---|
+| [What is SuperAgents OS](./docs/wiki/what-is.md) | Philosophy, how it differs from a chatbot |
+| [Capabilities](./docs/wiki/capabilities.md) | Feature overview |
+| [Architecture](./docs/wiki/architecture.md) | Layers, patterns, data flow |
+| [Idea path](./docs/wiki/idea-path.md) | How to run an idea through the whole system |
+| [Using the panels](./docs/wiki/panels-guide.md) | Navigation and a typical scenario |
+| [Execution trail](./docs/wiki/execution-trail.md) | Observability of agent steps |
+
+### Domains
+
+| Document | About |
+|---|---|
+| [Debates](./docs/wiki/debates.md) | Formats, strategies, quality metrics |
+| [Agents](./docs/wiki/agents.md) | Roles, personas, topologies, consortia |
+| [Memory](./docs/wiki/memory.md) | BM25 + semantics, debate RAG |
+| [Providers](./docs/wiki/providers.md) | Keys, router, health, budgets |
+| [Diagnostics](./docs/wiki/diagnostics.md) | Logs, traces, health, audits |
+
+### For developers
+
+[Overview](./docs/wiki/dev-overview.md) · [Layout](./docs/wiki/dev-layout.md) · [Boot & DI](./docs/wiki/dev-boot.md) · [Events](./docs/wiki/dev-events.md) · [Services](./docs/wiki/dev-services.md) · [Components](./docs/wiki/dev-components.md) · [Routing](./docs/wiki/dev-routing.md) · [Stores](./docs/wiki/dev-stores.md) · [i18n](./docs/wiki/dev-i18n.md) · [Testing](./docs/wiki/dev-testing.md) · [CI](./docs/wiki/dev-ci.md) · [Generators](./docs/wiki/dev-generators.md) · [Conventions](./docs/wiki/dev-conventions.md) · [Glossary](./docs/wiki/dev-glossary.md) · [Cookbook](./docs/wiki/dev-cookbook.md)
+
+In-depth subsystem articles, per-panel guides, development history and auto-catalogs are in the [wiki index](./docs/wiki/README.md). Machine-readable indexes: [manifest.json](./docs/manifest.json), [graph.json](./docs/graph.json), [inventory.json](./docs/inventory.json). The wiki mirror is generated by `npm run gen:wiki-docs`; CI verifies it is not stale.
+
+## 🔐 Security — Honestly
+
+- Until you create a passphrase vault, API keys are stored in IndexedDB **in plaintext** — any code in this browser profile can read them. After vault creation, keys are encrypted at rest (PBKDF2 + AES-GCM, fail-closed). For regular use, **create the vault**.
+- This is a single-user, single-machine tool (like keys in a `.env` file): no RBAC, **do not use it on shared machines**.
+- Sandbox code execution is enabled only in DEV or with `VITE_SANDBOX_ENABLED=true`; computer-use actions require human approval by policy.
+- LLM provider spend is on you: watch the budgets in the providers panel.
+
+## 🧾 Scripts
+
+| Script | Description |
+|---|---|
+| `npm run dev` | development server (HMR) |
+| `npm run dev:shared` | Vite + proxy + typecheck together |
+| `npm run build` | typecheck + production build |
+| `npm run preview` | preview the production build |
+| `npm run test` | all tests (Vitest) |
+| `npm run test:stable` | stable subset (stores, hooks, kernel, llm, tools) |
+| `npm run test:e2e` | e2e (Playwright) |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript without emit |
+| `npm run gen:wiki-docs` | regenerate the markdown wiki mirror |
+| `npm run gen:readme-maps` | regenerate the README catalogs from code |
+| `npm run docs:health` | documentation health check |
+| `npm run proxy` | CORS proxy for tools |
+
+## 🤝 Contributing
+
+1. Fork and branch (`git checkout -b feat/your-feature`).
+2. Follow the code style and patterns, add tests.
+3. `npx tsc -b --noEmit` clean, `npm run lint` clean.
+4. Open a Pull Request.
+
+Guides: [conventions](./docs/wiki/dev-conventions.md), [cookbook](./docs/wiki/dev-cookbook.md), [AGENTS.md](./AGENTS.md).
+
+## 📖 Citation
+
+If you use SuperAgents OS in research or a project, please cite:
+
+```bibtex
+@software{superagents_os_2026,
+  title  = {SuperAgents OS: A Browser-Based Cognitive Operating System for Distributed Intelligence},
+  author = {Gilyadov, Evgeny},
+  year   = {2026},
+  url    = {https://github.com/egilyad/ai-os-new},
+  note   = {Version 4.5.0, MIT License}
+}
+```
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 SuperAgents OS
 
 ---
 
-## Features
+<div align="center">
 
-### Provider Management
+**Built with 🧠 for those who orchestrate intelligence instead of just chatting with it.**
 
-Connect any LLM provider through API keys. Keys are stored in IndexedDB (browser storage) and never leave your machine.
+[⭐ Star the repo](https://github.com/egilyad/ai-os-new) · [🌐 Website](https://egilyad.github.io/ai-os-new/website/) · [📚 Wiki](./docs/wiki/README.md)
 
-> **⚠️ Security note:** API keys are currently stored **in plaintext** in browser storage — they can be read by any code running in this browser profile. Treat this as a single-user, single-machine tool (equivalent to keeping keys in a `.env` file) and **do not use it on shared machines**.
+</div>
 
-**Supported providers:**
+---
 
-| Provider                                           | Streaming                            | Health Check | Model Discovery |
-| -------------------------------------------------- | ------------------------------------ | ------------ | --------------- |
-| **Gemini**                                         | ✅ (native SSE)                      | ✅           | ✅              |
-| **OpenRouter**                                     | ✅                                   | ✅           | ✅              |
-| **Groq** (via OpenAI-compatible)                   | ✅                                   | ✅           | Partial         |
-| **NVIDIA NIM**                                     | ✅                                   | ✅           | ✅              |
-| **OpenAI**                                         | ✅                                   | ✅           | ✅              |
-| **Cerebras** (via OpenAI-compatible)               | ✅                                   | ✅           | Partial         |
-| **Cloudflare** (via OpenAI-compatible)             | ✅                                   | ✅           | Partial         |
-| **Azure** (via OpenAI-compatible, user-configured) | ✅                                   | ✅           | —               |
-| **Anthropic**                                      | ✅ (SSE + vision, computer-use loop) | ✅           | —               |
-| **Custom**                                         | Depends                              | Depends      | —               |
+## 📋 Generated catalogs from code
 
-Each provider adapter wraps the vendor API through a decorator chain:
-
-```
-Request → Logging → Cache → CostManager → PriorityQueue → CircuitBreaker → Retry → RateLimit → Adapter
-```
-
-### Chat & Execution
-
-- **Streaming responses** from any connected provider
-- **Multi-provider execution modes**: single, broadcast (all), race (fastest wins)
-- **Split-view comparison** — see multiple provider responses side-by-side
-- **Smart routing**: UCB1 multi-armed bandit balances latency, cost, and reliability
-- **Memory-enhanced prompts**: automatic retrieval of relevant past conversations
-
-### Agent System
-
-Define agent personas with system prompts, temperature, and model selection.
-
-| Feature              | Status         |
-| -------------------- | -------------- |
-| CRUD roles           | ✅ Full        |
-| Spawn from template  | ✅ 10 presets  |
-| Bulk pause/resume    | ✅             |
-| Skills registration  | ✅             |
-| Topology integration | ✅             |
-| Observability tab    | ⏳ Placeholder |
-
-### Memory Mesh
-
-Hybrid search combining keyword and semantic retrieval:
-
-- **BM25 full-text search** via Orama (runs in Web Worker)
-- **Semantic search** via Transformers.js (`all-MiniLM-L6-v2`, 384-dim embeddings)
-- **Cosine similarity** scoring for semantic results
-- **Hybrid mode**: auto-selects between BM25 and embeddings based on query
-- **Automatic storage**: every cognitive step is logged and indexed
-- **Debate RAG**: round arguments indexed every round, chunks persisted across reloads
-
-### Cognitive Builder
-
-Visual workflow builder for creating multi-node cognitive pipelines using React Flow.
-
-| Feature               | Status |
-| --------------------- | ------ |
-| Visual node editor    | ✅     |
-| Deploy to engine      | ✅     |
-| Save/Load workflow    | ✅     |
-| Drag-and-drop palette | ⏳     |
-| Undo/redo             | ⏳     |
-
-### Debate Arena
-
-Multi-agent debate system with configurable strategies and comprehensive metrics:
-
-- **3 positions**: Pro, Con, Neutral
-- **33 built-in strategies** (full tables below): Round-robin, Moderated, Free-for-all, Socratic Method, Argument Tree, Constrained Debates, …
-- **25 agent workforce**: Distinct roles, prompts, temperatures, tools, models
-- **Debate temperature slider**: Pure Logic → Balanced → Pure Emotion tone control
-- **Structural graph metrics**: Depth, branching, orphan rate, challenge/refinement density
-- **Constraint compliance scoring**: 6 constraint types (facts-only, emotional, data-driven, etc.)
-- **Post-debate interpretation**: Disagreement timeline, trajectory changers, constraint correlation, insights
-- **Activity heatmap**: Per-agent activity levels, most-discussed arguments
-- **Round timeline**: Visual round-by-round progression with intensity bars
-- **Quality metrics**: Depth (lexical diversity, topic breadth), Originality (self/cross-repetition), Usefulness (relevance, evidence, structure)
-- **Convergence scoring**: Semantic similarity (Transformers.js) with Jaccard fallback
-- **Human-in-the-loop**: Inject arguments mid-debate
-- **Circuit breaker** for LLM calls
-- **Rich answers**: Markdown rendering — links (incl. bare URLs), images with graceful fallback, code highlight + run, tables, Mermaid diagrams
-- **Live web research**: Grounded search once per round, shared by all participants, cited as clickable sources
-- **Repetition gate & outcome validator**: Cross-agent duplicate detection with pre-prompt warning; synthesis groundedness + contradiction-consistency checks
-- **Source credibility & triangulation**: Tiered source scoring, real-URL citation plumbing, never-invent-URLs rule
-- **Recoverable history**: Failed/cancelled debates persist with arguments; fact-check joins work across id namespaces; reload-verified snapshots
+> The blocks below are generated from sources by `npm run gen:readme-maps` — do not hand-edit.
 
 <!-- README-MAPS:STRATEGIES:BEGIN -->
 
@@ -319,149 +407,6 @@ _Generated from code on 2026-11-17 by `node scripts/gen-readme-maps.mjs` — do 
 
 </details>
 <!-- README-MAPS:TECHNIQUES:END -->
-
-### Execution Trail (team supervision)
-
-Durable record of what agents actually did — the foundation for a manager that diagnoses from facts, not messages:
-
-- **Tool journal**: Every tool call (ToolService, ToolRunner, computer-use loop) lands in one persistent KV trail — success, error, and denied outcomes with run linkage (`runId`/`taskId`/`agentId`)
-- **Real ProjectRun chain**: Run row first (`startRun`), tool names stored on completion, stale running runs failed loudly after 5 min (zombie sweep)
-- **Memory that works**: Synthesis steps conclude reasoning chains (persona memory alive), snapshots prune only the saved copy, debate RAG index fed every round and persisted
-
-### Telemetry & Monitoring
-
-| Panel         | Purpose                                                  |
-| ------------- | -------------------------------------------------------- |
-| **Dashboard** | Aggregate metrics, cost tracking, provider health        |
-| **Traces**    | Cognitive trace viewer with DecisionGraph and Microscope |
-| **Health**    | Per-provider latency, error rates, throughput            |
-| **Hive**      | Animated topology visualization of active agents         |
-| **Analytics** | Historical performance charts                            |
-
----
-
-## Tech Stack
-
-| Category         | Technology                                         |
-| ---------------- | -------------------------------------------------- |
-| **Language**     | TypeScript 6.x                                     |
-| **UI Framework** | React 19.x                                         |
-| **Build Tool**   | Vite 8.x                                           |
-| **Database**     | Dexie.js (IndexedDB wrapper)                       |
-| **State**        | React hooks + EventBus (custom typed event system) |
-| **Workflows**    | React Flow (@xyflow/react 12.x)                    |
-| **Search**       | Orama (BM25) + Transformers.js (embeddings)        |
-| **Workers**      | Web Workers (memory, sandbox execution)            |
-| **Animation**    | Framer Motion 12.x                                 |
-| **Icons**        | Lucide React                                       |
-| **Validation**   | Zod 4.x                                            |
-| **Diagrams**     | Mermaid 12.x (rendered from fenced code blocks)    |
-| **Testing**      | Vitest + React Testing Library                     |
-| **Charts**       | Custom SVG + Recharts                              |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** ≥ 22.0.0
-- **npm** ≥ 9.x
-- A modern browser (Chrome, Firefox, Edge, Safari)
-
-### Quick Start
-
-```bash
-# Clone the repository
-git clone https://github.com/egilyad/ai-os-new
-cd ai-os-new
-
-# Install dependencies
-npm install
-
-# Start everything (dev server + proxy + typecheck)
-npm run dev:shared
-```
-
-Or for separate terminals:
-
-```bash
-# Terminal 1: Dev server
-npm run dev
-
-# Terminal 2: Proxy for sandboxed tool execution
-npm run proxy
-```
-
-Open `http://localhost:5173` in your browser.
-
-### First Steps
-
-1. **Add a provider key** — Navigate to **Providers → Installed → Add Key**. Start with OpenRouter (free tier available).
-2. **Test the connection** — The system automatically runs a health check; verify green status.
-3. **Start chatting** — Open **Chat** panel, select your provider, and send a message.
-4. **Explore agents** — Go to **Roles** to create agent personas, then **Skills** to register capabilities.
-5. **Build a workflow** — Use **Builder** to connect cognitive nodes visually and deploy.
-
----
-
-## Project Structure
-
-```
-src/
-├── kernel/              # Kernel (DI, contracts, services, events, state)
-│   ├── contracts/       # 123 contract interfaces (IKeyVault, IProviderAdapter, etc.)
-│   ├── services/        # 299 files across 18 subdirs (key-management, provider-runtime,
-│   │                   #   debate-runtime, debate-governor, agent-diversity,
-│   │                   #   routing-policy, rotation, cognitive-intelligence,
-│   │                   #   event-sourcing, advisor, runtime-intelligence,
-│   │                   #   storage, memory, research-adapters, debate-interpreter, etc.)
-│   ├── events/          # Event registry: 198 registered schemas (event-registry.ts)
-│   ├── types/           # Zod schemas, domain types
-│   ├── state/           # State shapes + defaults
-│   ├── utils/           # Kernel utilities
-│   ├── bootstrap.ts     # Phase-based init (System→Kernel→Database→Topology→Services)
-│   ├── container.ts     # DI container
-│   ├── event-bus.ts     # Typed EventBus with onSafe<K>() Zod validation
-│   ├── kernel.ts        # Reducer-pattern state machine
-│   ├── runtime.ts       # LifecycleManager (init→start→destroy LIFO)
-│   ├── transaction.ts   # TransactionContext (deferred persistence/emission)
-│   ├── instances.ts     # 126 lazyService singleton exports
-│   └── DEPENDENCY_MAP.md
-├── components/          # 145 UI panels across 9 nav sections
-│   ├── ChatPanel/       # Chat interface with streaming
-│   ├── BuilderPanel/    # Visual cognitive workflow editor
-│   ├── AgentsPanel/     # Agent role management + consortia
-│   ├── ProviderManager/ # API key management suite
-│   ├── DebatePanel/     # Multi-agent debate visualization + runtime
-│   ├── DebateLive/      # Circular live debate view
-│   ├── RolesPanel/      # Unified role registry (610+ roles, 37 consilia)
-│   ├── MemoryPanel/     # Memory palace (7-store architecture)
-│   ├── ResearchPanel/   # Research engine (23+ API sources)
-│   ├── Editors/         # TipTap, Monaco, DSL Canvas, JSON Schema editors
-│   └── ... (Cache, Webhooks, Budget, Rotations, Health, DocsHealth,
-│           Traces, Analytics, Audience, Guardians, Deploy, Workflows,
-│           Prompts, Security, GoogleStudio, GeminiLive, EvalDatasets,
-│           CustomMetrics, Aquarium, Ecosystem, etc.)
-├── kernel/workers/      # Web Workers (2 files)
-│   ├── memory.worker.ts   # Web Worker: BM25 + semantic search
-│   └── sandbox.worker.ts  # Web Worker: AST-based code validation
-├── llm/                 # LLM provider adapters (7 adapters, 25 supported names, 11 decorators)
-│   ├── gemini/          # Gemini adapter + Google GenAI SDK integration
-│   ├── openai-compatible/ # OpenAI-compatible (Groq, Cerebras, Cloudflare, etc.)
-│   ├── openrouter/      # OpenRouter adapter
-│   ├── nvidia/          # NVIDIA NIM adapter
-│   └── decorators/      # Circuit Breaker, Cache, Retry, Fallback, Rate Limiter, etc.
-├── stores/              # React state stores
-│   ├── useChatStore.ts  # Chat sessions & messages
-│   ├── useKeyStore.ts   # API key management (StorageAdapter-backed)
-│   └── debateLiveStore.ts # Live debate streaming state
-├── types/               # Re-exports from kernel/types/
-├── i18n/                # Internationalization (en.ts, ru.ts, I18nProvider)
-├── styles/              # CSSProperties constants (common.ts — 302 constants)
-├── routes.tsx            # ~70 routes across 9 nav sections
-└── tests/               # Test setup and config
-```
 
 <!-- README-MAPS:PANELS:BEGIN -->
 
@@ -808,184 +753,3 @@ _Generated from code on 2026-11-17 by `node scripts/gen-readme-maps.mjs` — do 
 </details>
 <!-- README-MAPS:PANELS:END -->
 
----
-
-## Configuration
-
-### Environment Variables
-
-Create `.env` in the project root:
-
-See `.env.example` for all available variables. Provider proxy targets default in `vite.config.ts` and can be overridden via `VITE_PROXY_*` env vars.
-
-### Tool Execution Proxy
-
-A lightweight CORS proxy is required for sandboxed tool execution (configured via `VITE_PROXY_URL` in `.env`):
-
-```bash
-npm run proxy
-```
-
-### SLA Configuration
-
-Adjust routing behavior in **Settings → SLA Mode**:
-
-| Mode             | Behavior                                                           |
-| ---------------- | ------------------------------------------------------------------ |
-| **LOW_LATENCY**  | Prioritize lowest latency                                          |
-| **ECONOMY**      | Prioritize cheapest provider                                       |
-| **BALANCED**     | Equal weight to latency, cost, reliability                         |
-| **HIGH_QUALITY** | Prioritize highest success rate                                    |
-| **FREE_FIRST**   | Use free-tier models until quota exhausted, then fall back to paid |
-
----
-
-## Scripts
-
-| Script                          | Description                                                                  |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                   | Start development server (HMR)                                               |
-| `npm run build`                 | TypeScript check + production build                                          |
-| `npm run preview`               | Preview production build                                                     |
-| `npm run test`                  | Run all tests (Vitest)                                                       |
-| `npm run test:ui`               | Run tests with UI dashboard                                                  |
-| `npm run test:e2e`              | Run Playwright e2e tests                                                     |
-| `npm run test:stable`           | Stable subset (stores, hooks, kernel, llm, tools)                            |
-| `npm run test:server`           | Gateway/sidecar contract tests (node:test)                                   |
-| `npm run lint`                  | ESLint check                                                                 |
-| `npm run typecheck`             | TypeScript check (no emit)                                                   |
-| `npm run lint:staged`           | Lint staged files                                                            |
-| `npm run check:circular-kernel` | Check circular deps in kernel                                                |
-| `npm run check:deps`            | Check unused/missing dependencies                                            |
-| `npm run proxy`                 | Start CORS proxy server                                                      |
-| `npm run build:skip-typecheck`  | Vite build WITHOUT typecheck (prints warning — use only for quick iteration) |
-| `npm run sourcemaps:upload`     | Upload hidden sourcemaps to Sentry/Datadog (no-op without credentials)       |
-| `npm run check:deps:graph`      | Generate dependency graph SVG                                                |
-| `npm run dev:shared`            | Runs Vite + sync-server together                                             |
-| `npm run fix:unused`            | Remove unused exports                                                        |
-| `npm run gen:wiki-docs`         | Regenerate the markdown Wiki mirror under `docs/wiki`                        |
-| `npm run gen:wiki-manifest`     | Regenerate the machine-readable index (`docs/manifest.json`)                 |
-| `npm run gen:wiki-connections`  | Regenerate panel → route → component → tests links                           |
-| `npm run prepare`               | Install husky hooks                                                          |
-| `npm run sync-server`           | Start collaboration sync server                                              |
-| `npm run test:watch`            | Watch mode tests                                                             |
-| `npm run typecheck:watch`       | Watch mode type checking                                                     |
-
----
-
-## Documentation
-
-| Document                                                   | Description                                                                                                                    |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [System Manifest](./docs/SYSTEM_MANIFEST.md)               | Architecture principles and design decisions                                                                                   |
-| [Full Registry (RU)](./docs/ПОЛНЫЙ_РЕЕСТР.md)              | Complete system passport: 246 entries across all layers                                                                        |
-| [Services Catalog (RU)](./docs/SERVICES_RU.md)             | All 277 DI services with purpose, events, lifecycle                                                                            |
-| [UI Layer (RU)](./docs/07-ui-layer_RU.md)                  | All 145 panels with categories, event maps                                                                                     |
-| [Event Reference](./docs/events.md)                        | 141+ typed events with payloads and Zod schemas                                                                                |
-| [Cognitive Runtime Spec](./docs/COGNITIVE_RUNTIME_SPEC.md) | Event data and runtime specification                                                                                           |
-| [Architecture (RU)](./docs/01-system-architecture_RU.md)   | System architecture overview                                                                                                   |
-| [Debt Report](./docs/DEBT_REPORT.md)                       | Technical debt assessment                                                                                                      |
-| [Wiki (RU)](./docs/wiki/README.md)                         | Full system wiki: panels, agents, debates, memory, providers, diagnostics, history, dev guides                                 |
-| [manifest.json](./docs/manifest.json)                      | Machine-readable index: sections, articles (sources/tests/related), panels (route/component/article)                           |
-| [graph.json](./docs/graph.json)                            | Knowledge graph: nodes (articles, panels, code, tests) and edges (related, sources, tests, panel→article)                      |
-| [inventory.json](./docs/inventory.json)                    | Inventory of all `docs/**` documents (category, language, size, hash)                                                          |
-| [entity-model.json](./docs/entity-model.json)              | Documentation standard: entity card, statuses, sources of truth, languages                                                     |
-| Wiki site (GitHub Pages)                                   | Static wiki with section menu, search and mermaid, built from the same mirror and served at `/wiki/` (`npm run gen:wiki-site`) |
-| [DeepWiki (EN)](https://deepwiki.com/egilyad/ai-os-new)    | Professional technical documentation in English (auto-generated)                                                               |
-
-### Wiki map
-
-The full documentation lives in [docs/wiki](./docs/wiki/README.md) — the same material as the in-app **Wiki** panel, readable straight on GitHub. The mirror is also built into a static site with a section menu and search, published on GitHub Pages at `/wiki/` (`npm run gen:wiki-site` builds it locally).
-
-#### Essentials
-
-| Document                                          | About                                       |
-| ------------------------------------------------- | ------------------------------------------- |
-| [What is SuperAgents OS](./docs/wiki/what-is.md)  | Philosophy, how it differs from a chatbot   |
-| [Idea path](./docs/wiki/idea-path.md)             | How to run an idea through the whole system |
-| [Capabilities](./docs/wiki/capabilities.md)       | Feature overview                            |
-| [Using the panels](./docs/wiki/panels-guide.md)   | Navigation and a typical scenario           |
-| [Architecture](./docs/wiki/architecture.md)       | Layers, patterns, data flow                 |
-| [Execution trail](./docs/wiki/execution-trail.md) | Observability of agent steps                |
-
-#### Domains
-
-| Document                                    | About                                  |
-| ------------------------------------------- | -------------------------------------- |
-| [Debates](./docs/wiki/debates.md)           | Formats, strategies, quality metrics   |
-| [Agents](./docs/wiki/agents.md)             | Roles, personas, topologies, consortia |
-| [Memory](./docs/wiki/memory.md)             | BM25 + semantics, debate RAG           |
-| [Memory audit](./docs/wiki/memory-audit.md) | What exists vs a reference stack       |
-| [Providers](./docs/wiki/providers.md)       | Keys, router, health, budgets          |
-| [Diagnostics](./docs/wiki/diagnostics.md)   | Logs, traces, health, audits           |
-
-#### Components and services
-
-In-depth articles on the subsystems (purpose, implementation, links, checks) — the "Components and services" section in the [wiki index](./docs/wiki/README.md#компоненты-и-сервисы): [overview](./docs/wiki/comp-overview.md), [kernel boot](./docs/wiki/comp-kernel-boot.md), [DI](./docs/wiki/comp-di-container.md), [event bus](./docs/wiki/comp-event-bus.md), [transactions](./docs/wiki/comp-transactions.md), [config](./docs/wiki/comp-config.md), [persistence](./docs/wiki/comp-persistence.md), [encryption](./docs/wiki/comp-security-crypto.md), [keys](./docs/wiki/comp-key-management.md), [routing](./docs/wiki/comp-routing.md), [budget](./docs/wiki/comp-budget-pricing.md), [agents and roles](./docs/wiki/comp-agents-roles-skills.md), [tools and MCP](./docs/wiki/comp-tools-mcp.md), [policy](./docs/wiki/comp-policy-security.md), [consistency](./docs/wiki/comp-consistency.md), [debates](./docs/wiki/comp-debate-runtime.md), [cognitive and topologies](./docs/wiki/comp-cognitive-orchestration.md), [memory](./docs/wiki/comp-memory.md), [chat](./docs/wiki/comp-chat.md), [observability](./docs/wiki/comp-observability.md), [advisor](./docs/wiki/comp-advisor-runtime-intelligence.md), [event sourcing](./docs/wiki/comp-event-sourcing.md), [time travel](./docs/wiki/comp-time-travel.md), [tasks and schedule](./docs/wiki/comp-task-planning.md), [fleet and governance](./docs/wiki/comp-fleet-governance.md), [integrations](./docs/wiki/comp-integrations-interop.md), [provider runtime](./docs/wiki/comp-provider-runtime.md), [LLM bridge](./docs/wiki/comp-llm-bridge.md), [state stores](./docs/wiki/comp-state-stores.md), [end-to-end scenarios](./docs/wiki/comp-scenarios.md), [debate flow](./docs/wiki/comp-flow-debate.md), [chat flow](./docs/wiki/comp-flow-chat.md), [knowledge flow](./docs/wiki/comp-flow-knowledge.md), [multi-agent flow](./docs/wiki/comp-flow-multiagent.md), [tools flow](./docs/wiki/comp-flow-tools.md), [computer-use flow](./docs/wiki/comp-flow-computer-use.md), [session restore flow](./docs/wiki/comp-flow-restore.md), [self-diagnostics flow](./docs/wiki/comp-flow-diagnostics.md), [crews and council](./docs/wiki/comp-crews-councils.md), [frontier and diversity](./docs/wiki/comp-frontier-diversity.md), [rivals lab](./docs/wiki/comp-rivals-lab.md), [knowledge and RAG](./docs/wiki/comp-knowledge-rag.md), [eval and Elo](./docs/wiki/comp-eval-elo.md), [personas and builder](./docs/wiki/comp-persona-builder.md), [invocation and meta-agent](./docs/wiki/comp-invocation-meta.md), [simulation](./docs/wiki/comp-simulation-world.md), [synthesis and forum](./docs/wiki/comp-synthesis-forum.md), [storage and timeline](./docs/wiki/comp-storage-timeline.md), [tools and capabilities](./docs/wiki/comp-tool-capability.md), [graphs and event bridge](./docs/wiki/comp-graph-eventbridge.md), [argumentation](./docs/wiki/comp-debateplus.md), [LLM pipeline](./docs/wiki/comp-llm-pipeline.md), [LLM adapters](./docs/wiki/comp-llm-adapters.md), [secrets and locks](./docs/wiki/comp-secrets-locks.md), [messaging and integrations](./docs/wiki/comp-messaging-integrations.md), [LLM core](./docs/wiki/comp-middleware-core.md), [resilience decorators](./docs/wiki/comp-decorator-resilience.md), [optimization decorators](./docs/wiki/comp-decorator-optimization.md), [routing decorators](./docs/wiki/comp-decorator-routing.md), [Gemini](./docs/wiki/comp-adapter-gemini.md), [Anthropic](./docs/wiki/comp-adapter-anthropic.md), [Gemini Computer](./docs/wiki/comp-adapter-gemini-computer.md), [OpenAI-compatible](./docs/wiki/comp-adapter-openai-compatible.md), [OpenRouter](./docs/wiki/comp-adapter-openrouter.md), [Groq](./docs/wiki/comp-adapter-groq.md), [NVIDIA NIM](./docs/wiki/comp-adapter-nvidia-nim.md), [Cloudflare](./docs/wiki/comp-adapter-cloudflare.md), [Mock](./docs/wiki/comp-adapter-mock.md), [network and security utils](./docs/wiki/comp-util-network-security.md), [embedding/RNG utils](./docs/wiki/comp-util-embeddings-rng.md), [memory observability](./docs/wiki/comp-util-memory-observability.md), [debate analysis](./docs/wiki/comp-util-debate-analysis.md), [persistence helpers](./docs/wiki/comp-util-persistence-helpers.md), [Data Access Layer](./docs/wiki/comp-dal-repositories.md).
-
-#### Panels
-
-A guide per panel — `panel-*` in the [wiki index](./docs/wiki/README.md#панели): [Chat](./docs/wiki/panel-chat.md), [Providers](./docs/wiki/panel-providers.md), [Tasks](./docs/wiki/panel-tasks.md), [Observability](./docs/wiki/panel-observability.md), [SRE](./docs/wiki/panel-sre.md), [Governance](./docs/wiki/panel-governance.md) and ~200 more.
-
-#### Development history
-
-The audit and fix chronology by zone — [zone-1](./docs/wiki/zone-1.md) … [zone-26](./docs/wiki/zone-26.md).
-
-#### Development status
-
-Development progress summaries — the "Development status" section in the [wiki index](./docs/wiki/README.md#состояние-разработки): [Completed tasks](./docs/wiki/dev-status-done.md), [Active development](./docs/wiki/dev-status-active.md), [Critical issues](./docs/wiki/dev-status-critical.md), [Technical debt](./docs/wiki/dev-status-debt.md), [Deferred bugs](./docs/wiki/dev-status-bugs.md), [Testing status](./docs/wiki/dev-status-testing.md), [Documentation](./docs/wiki/dev-status-docs.md), [Blocked tasks](./docs/wiki/dev-status-blocked.md), [Roadmaps](./docs/wiki/dev-status-roadmaps.md), [MD and other development files](./docs/wiki/dev-status-files.md).
-
-#### For developers
-
-| Guide                                         | About                            |
-| --------------------------------------------- | -------------------------------- |
-| [Overview](./docs/wiki/dev-overview.md)       | Where to start in the code       |
-| [Layout](./docs/wiki/dev-layout.md)           | What lives where                 |
-| [Boot and DI](./docs/wiki/dev-boot.md)        | Container, initialization phases |
-| [Events](./docs/wiki/dev-events.md)           | EventBus and the event registry  |
-| [Services](./docs/wiki/dev-services.md)       | lazyService and barrels          |
-| [Components](./docs/wiki/dev-components.md)   | Anatomy of a panel               |
-| [Routing](./docs/wiki/dev-routing.md)         | How to add a panel               |
-| [Stores](./docs/wiki/dev-stores.md)           | State and hooks                  |
-| [i18n](./docs/wiki/dev-i18n.md)               | Localization en/ru               |
-| [Testing](./docs/wiki/dev-testing.md)         | Vitest, what to run              |
-| [CI](./docs/wiki/dev-ci.md)                   | Pipeline gates                   |
-| [Generators](./docs/wiki/dev-generators.md)   | Auto-catalogs                    |
-| [Conventions](./docs/wiki/dev-conventions.md) | Code rules                       |
-| [Glossary](./docs/wiki/dev-glossary.md)       | Terms                            |
-| [Cookbook](./docs/wiki/dev-cookbook.md)       | Common tasks                     |
-
-**Auto-catalogs (from code):** [panels: section → route → component → article](./docs/wiki/panels-catalog.md), [components](./docs/wiki/dev-component-catalog.md), [events](./docs/wiki/dev-event-catalog.md), [contracts](./docs/wiki/dev-contracts.md), [core service map](./docs/wiki/dev-service-map.md), [stores](./docs/wiki/dev-store-catalog.md), [locales](./docs/wiki/dev-i18n-catalog.md), [scripts](./docs/wiki/dev-scripts.md), [tests](./docs/wiki/dev-tests-catalog.md), [documentation health](./docs/wiki/docs-health.md), [documentation inventory](./docs/wiki/docs-inventory.md), [documentation standard](./docs/wiki/docs-standard.md), [documentation map](./docs/wiki/docs-index.md), [system map](./docs/wiki/dev-system-map.md), [development history](./docs/wiki/dev-history.md), [capabilities & scenarios](./docs/wiki/scenarios.md), [knowledge graph](./docs/wiki/dev-graph.md), [checks & metrics](./docs/wiki/dev-checks.md), [coverage matrix](./docs/wiki/coverage-matrix.md).
-
-> The wiki mirror is generated by `npm run gen:wiki-docs`; CI checks it is not stale.
-
----
-
-## Contributing
-
-Contributions are welcome! The project is in active development.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feat/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feat/amazing-feature`)
-5. Open a Pull Request
-
-### Guidelines
-
-- Follow existing code style and patterns
-- Add tests for new functionality
-- Ensure TypeScript strict mode passes (`npx tsc -b --noEmit`)
-- Update documentation as needed
-
----
-
-## License
-
-MIT © 2026 Antigravity
-
----
-
-<p align="center">
-  <i>Built with TypeScript, React, and 🧠</i>
-</p>
