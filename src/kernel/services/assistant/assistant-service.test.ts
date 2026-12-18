@@ -93,7 +93,7 @@ describe('AssistantService', () => {
             events,
             agentId: 'assistant',
             vetoGate: {
-                check: (output: string, surface: string) =>
+                check: (output: string, surface: 'assistant' | 'chat') =>
                     output.includes('Гарантирую') && surface === 'assistant'
                         ? [
                               {

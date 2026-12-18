@@ -82,7 +82,7 @@ describe('NotificationInboxService', () => {
         const db = fakeDb();
         const svc = new NotificationInboxService({
             eventBus: fakeBus(),
-            database: db,
+            database: db as never,
             now: () => 1000,
         });
         svc.push({ message: 'persisted', type: 'warning' });

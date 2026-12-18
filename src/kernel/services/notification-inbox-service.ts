@@ -2,7 +2,7 @@ import type {
     INotificationInboxService,
     InboxItem,
     InboxType,
-} from '../../contracts/notification-inbox';
+} from '../contracts/notification-inbox';
 import { EVENTS } from '../events/event-names';
 import { rootLogger } from './logger-service';
 

@@ -42,7 +42,7 @@ function record(runId: string, finishedAt: number): RunHistoryRecord {
 describe('RunHistoryService', () => {
     it('сохраняет запись по runId и возвращает её через get/list', async () => {
         const db = fakeDatabase();
-        const service = new RunHistoryService({ database: db });
+        const service = new RunHistoryService({ database: db as never });
         await service.save(record('run-1', 100));
 
         const loaded = await service.get('run-1');
