@@ -96,7 +96,8 @@ const BatchProcessingPanel: React.FC = () => {
     };
 
     const handleCancel = () => {
-        batchProcessorService.cancelJob();
+        if (!runningJobId) return;
+        batchProcessorService.cancelJob(runningJobId);
         setRunningJobId(null);
     };
 
