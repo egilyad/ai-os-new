@@ -58,7 +58,7 @@ function fakeDeps(getResult: RunHistoryRecord | null = record()) {
 describe('RunProvenanceLinkService', () => {
     it('строит рёбра утверждение → источник по типу provenance', async () => {
         const deps = fakeDeps();
-        const svc = new RunProvenanceLinkService(deps);
+        const svc = new RunProvenanceLinkService(deps as never);
         const result = await svc.link('run-1', 'project-1');
 
         expect(result).toEqual({ linked: 2, failures: 1 });
