@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "see-guru-landing/**"
+      - "see-guru-media-hub/**"
       - ".github/workflows/see-guru-pages.yml"
       - "package.json"
       - "package-lock.json"
@@ -60,6 +61,8 @@ jobs:
           mkdir -p dist/wiki dist/see-guru
           cp -R wiki-site/. dist/wiki/
           cp -R see-guru-landing/. dist/see-guru/
+          mkdir -p dist/see-guru-media-hub
+          cp -R see-guru-media-hub/. dist/see-guru-media-hub/
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
