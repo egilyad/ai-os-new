@@ -5,13 +5,33 @@ import { Puzzle } from 'lucide-react';
 import type { RouteMeta, NavSection } from './types/routing';
 import { pluginHost } from './kernel/instances';
 import { pluginPanelPath } from './plugin-panels';
+import { listComponentPassports } from './component-registry/selectors';
 
 export type { RouteMeta, NavSection };
+
+const COMPONENT_PASSPORT_SECTION: NavSection = {
+    id: 'section-component-passports',
+    labelKey: 'nav.section_components' as RouteMeta['labelKey'],
+    items: listComponentPassports()
+        .filter((passport) => passport.statuses.menu === 'planned')
+        .map((passport) => ({
+            id: `component-${passport.id}`,
+            path: `/components/${passport.id}`,
+            componentId: passport.id,
+            labelKey: 'nav.overview' as RouteMeta['labelKey'],
+            label: passport.name,
+            icon: <Puzzle size={16} />,
+            color: 'var(--accent)',
+            lazy: true,
+            status: 'planned' as const,
+        })),
+};
 
 export const NAV_SECTIONS: NavSection[] = [
     ...CORE_SECTIONS,
     ...SYSTEM_SECTIONS,
     ...CONTENT_SECTIONS,
+    COMPONENT_PASSPORT_SECTION,
 ];
 
 /**
