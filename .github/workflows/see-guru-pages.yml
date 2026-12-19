@@ -6,6 +6,7 @@ on:
     paths:
       - "see-guru-landing/**"
       - "see-guru-media-hub/**"
+      - "speak-english-gulf/**"
       - ".github/workflows/see-guru-pages.yml"
       - "package.json"
       - "package-lock.json"
@@ -63,6 +64,8 @@ jobs:
           cp -R see-guru-landing/. dist/see-guru/
           mkdir -p dist/see-guru-media-hub
           cp -R see-guru-media-hub/. dist/see-guru-media-hub/
+          mkdir -p dist/speak-english-gulf
+          cp -R speak-english-gulf/. dist/speak-english-gulf/
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
