@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" role="img" aria-labelledby="title desc">
+<title id="title">See Guru — English opens more</title><desc id="desc">Modern adult English learning campaign banner in navy, blue, cyan and coral.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101F3D"/><stop offset="1" stop-color="#173F82"/></linearGradient><linearGradient id="orb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28D8D0"/><stop offset="1" stop-color="#2674FF"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="18"/></filter></defs>
+<rect width="1200" height="628" rx="28" fill="url(#bg)"/>
+<circle cx="930" cy="280" r="220" fill="#2879FF" opacity=".2" filter="url(#glow)"/>
+<circle cx="930" cy="280" r="178" fill="none" stroke="#43DAD2" stroke-width="2" opacity=".45"/>
+<circle cx="930" cy="280" r="132" fill="none" stroke="#75A9FF" stroke-width="2" stroke-dasharray="8 12" opacity=".8"/>
+<path d="M770 285c70-105 190-150 310-100M795 390c90 65 190 70 290 10" fill="none" stroke="#2AD6D0" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<g transform="translate(900 250)"><circle r="88" fill="url(#orb)"/><path d="M-42-23h84a16 16 0 0 1 16 16v35a16 16 0 0 1-16 16H7l-28 23v-23h-21a16 16 0 0 1-16-16V-7a16 16 0 0 1 16-16z" fill="#fff"/><circle cx="-18" cy="10" r="6" fill="#236BFF"/><circle cy="10" r="6" fill="#236BFF"/><circle cx="18" cy="10" r="6" fill="#236BFF"/></g>
+<g fill="#FF9678"><circle cx="1080" cy="120" r="11"/><circle cx="755" cy="450" r="7"/><circle cx="1050" cy="470" r="6"/></g>
+<g font-family="Inter,Arial,sans-serif"><text x="76" y="90" fill="#8CEBE5" font-size="21" font-weight="700" letter-spacing="5">SEE GURU</text><text x="76" y="225" fill="#fff" font-size="68" font-weight="800">Английский</text><text x="76" y="302" fill="#fff" font-size="68" font-weight="800">открывает</text><text x="76" y="379" fill="#55E0D7" font-size="76" font-weight="800">больше.</text><text x="80" y="438" fill="#DCE8FF" font-size="25">Живые индивидуальные уроки</text><text x="80" y="474" fill="#DCE8FF" font-size="25">для взрослых — онлайн.</text><rect x="76" y="520" width="280" height="62" rx="31" fill="#FF9678"/><text x="216" y="560" fill="#102342" font-size="22" font-weight="800" text-anchor="middle">3 бесплатных урока</text></g>
+</svg>
