@@ -333,13 +333,13 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
-      panelPath: 'src/components/AgentsPanel/AgentAvatar.tsx',
       servicePaths: ['src/kernel/services/agent-avatar-service.ts'],
     },
     tags: ['agents', 'presence', 'identity', 'availability'],
     notes: [
       'Avatar and identity/status foundation exists; a complete presence lifecycle is not confirmed.',
       'Current implementation references are evidence of adjacent building blocks, not proof of the full system.',
+      'Existing UI building block: src/components/AgentsPanel/AgentAvatar.tsx (not registered here as a standalone panel).'
     ],
   },
 };
