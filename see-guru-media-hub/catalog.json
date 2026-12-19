@@ -1,0 +1,19 @@
+{
+  "name": "See Guru Media Hub",
+  "version": 1,
+  "items": [
+    {
+      "id": "articles",
+      "type": "collection",
+      "title": "Многоязычные статьи",
+      "url": "../seeguru-articles/",
+      "status": "published"
+    }
+  ],
+  "planned_types": [
+    "image",
+    "video",
+    "social-post",
+    "campaign"
+  ]
+}
