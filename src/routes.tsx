@@ -7,6 +7,7 @@ import ExperimentalBadge from './components/Common/ExperimentalBadge';
 import { NAV_SECTIONS } from './route-registry';
 import { PANEL_COMPONENTS, PanelLoader } from './route-imports';
 import { getPluginPanelRoutes, PluginPanelRouteElement } from './plugin-panels';
+import ComponentInfoPage from './components/ComponentRegistry/ComponentInfoPage';
 const DashboardPanel = React.lazy(() => import('./components/DashboardPanel/DashboardPanel'));
 const ProviderManager = React.lazy(() => import('./components/ProviderManager/ProviderManager'));
 const GroupsPanel = React.lazy(() => import('./components/GroupsPanel/GroupsPanel'));
@@ -221,10 +222,10 @@ export const AppRoutes: React.FC = () => {
                     .filter((item) => item.id !== 'dashboard')
                     .map((item) => {
                         const Component = PANEL_COMPONENTS[item.id];
-                        if (!Component) return null;
+                        if (!Component && !item.componentId) return null;
                         const routePath = item.path ?? `/${item.id}`;
                         const badge = item.experimental ? <ExperimentalBadge /> : null;
-                        const wrapped = item.lazy ? (
+                        const wrapped = Component ? (item.lazy ? (
                             <PanelLoader name={item.id}>
                                 <Component />
                             </PanelLoader>
@@ -232,6 +233,10 @@ export const AppRoutes: React.FC = () => {
                             <ErrorBoundary name={item.id} variant="panel">
                                 <Component />
                             </ErrorBoundary>
+                        )) : (
+                            <PanelLoader name={item.id}>
+                                <ComponentInfoPage componentId={item.componentId!} />
+                            </PanelLoader>
                         );
                         return (
                             <Route
