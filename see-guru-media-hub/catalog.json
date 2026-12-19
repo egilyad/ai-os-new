@@ -39,6 +39,34 @@
       "status": "draft",
       "referral_url": "{{REFERRAL_URL}}",
       "rights": "copy-draft"
+    },
+    {
+      "id": "sg-article-ru-adults-01",
+      "type": "article",
+      "title": "Английский для взрослых: как начать говорить увереннее",
+      "file": "articles/ru-english-for-adults.md",
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-editorial-copy",
+      "campaign": "content-01"
+    },
+    {
+      "id": "sg-video-ru-adults-01",
+      "type": "video",
+      "title": "Английский открывает больше — короткий ролик",
+      "file": null,
+      "download_url": "https://www.aiscienceslab.com/mcp_video_maker/files/33e15c95007cc3eda2af5492f962d5d6.mp4",
+      "format": "MP4 1080x1920",
+      "duration_seconds": 27,
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "social-video",
+      "status": "draft",
+      "expires_in_minutes": 60,
+      "rights": "original-generated-text-video",
+      "campaign": "content-01"
     }
   ],
   "planned_types": [
