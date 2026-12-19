@@ -334,7 +334,7 @@ export class SuperAgentsDB extends Dexie {
     projectAssignments!: Table<ProjectAgentAssignment>;
     componentRegistryRecords!: Table<ComponentPassport>;
     componentRegistryHistory!: Table<ComponentRegistryHistoryEntry>;
-    componentRegistryRelations!: Table<{ id: string; sourceId: string; targetId: string; relationType: string; description?: string }>;
+    componentRegistryRelations!: Table<{ id: string; sourceId: string; targetId: string; relationType: string; description?: string; createdAt: number }>;
     stochasticResearches!: Table<StochasticResearchRecord>;
     stochasticRuns!: Table<StochasticRunRecord>;
     stochasticFindings!: Table<StochasticFindingRecord>;
