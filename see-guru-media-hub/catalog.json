@@ -124,6 +124,76 @@
       "expires_in_minutes": 60,
       "rights": "original-generated-text-video",
       "campaign": "work-01"
+    },
+    {
+      "id": "sg-article-en-work-01",
+      "type": "article",
+      "title": "English for Work: Interviews and Meetings",
+      "file": "articles/en-english-for-work.md",
+      "language": "en",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-article-he-work-01",
+      "type": "article",
+      "title": "אנגלית לעבודה: ראיונות ופגישות",
+      "file": "articles/he-english-for-work.md",
+      "language": "he",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-article-es-work-01",
+      "type": "article",
+      "title": "Inglés para el trabajo: entrevistas y reuniones",
+      "file": "articles/es-english-for-work.md",
+      "language": "es",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-article-fr-work-01",
+      "type": "article",
+      "title": "L’anglais au travail : entretiens et réunions",
+      "file": "articles/fr-english-for-work.md",
+      "language": "fr",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-subtitles-work-01-localization-pack",
+      "type": "subtitle-copy-pack",
+      "title": "Campaign 02 — subtitle localization drafts (5 languages, 3 videos)",
+      "file": "videos/subtitles/work-campaign-subtitle-copy-pack.md",
+      "languages": [
+        "ru",
+        "en",
+        "he",
+        "es",
+        "fr"
+      ],
+      "audience": "adults-18-plus",
+      "purpose": "social-video-subtitles",
+      "status": "draft-needs-transcript-and-timecodes",
+      "source_videos": [
+        "sg-video-ru-interview-01",
+        "sg-video-ru-meetings-01",
+        "sg-video-ru-career-01"
+      ],
+      "rights": "original-localized-caption-drafts"
     }
   ],
   "planned_types": [
