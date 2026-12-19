@@ -8,6 +8,37 @@
       "title": "Многоязычные статьи",
       "url": "../seeguru-articles/",
       "status": "published"
+    },
+    {
+      "id": "sg-campaign-01-master-ru",
+      "type": "image",
+      "title": "Кампания 01 — главный баннер (RU)",
+      "file": "assets/sg-campaign-01-master-ru.svg",
+      "format": "SVG 1200x628",
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "referral-advertising",
+      "status": "draft",
+      "rights": "original-generated-vector-art",
+      "campaign": "campaign-01"
+    },
+    {
+      "id": "sg-campaign-01-copy-pack",
+      "type": "campaign",
+      "title": "Campaign Kit 01 — five languages",
+      "file": "campaigns/campaign-01.md",
+      "languages": [
+        "ru",
+        "en",
+        "he",
+        "es",
+        "fr"
+      ],
+      "audience": "adults-18-plus",
+      "purpose": "referral-advertising",
+      "status": "draft",
+      "referral_url": "{{REFERRAL_URL}}",
+      "rights": "copy-draft"
     }
   ],
   "planned_types": [
