@@ -55,7 +55,7 @@ export class ComponentRegistryService {
     const db=getDexieDb();
     const [source,target]=await Promise.all([db.componentRegistryRecords.get(sourceId),db.componentRegistryRecords.get(targetId)]);
     if(!source||!target) throw Error('Both components must exist before linking them');
-    const existing=await db.componentRegistryRelations.where('[sourceId+targetId+relationType]').equals([sourceId,targetId,relationType]).first();
+    const existing=await db.componentRegistryRelations.where('sourceId').equals(sourceId).filter(item=>item.targetId===targetId&&item.relationType===relationType).first();
     if(existing) return existing as ComponentRelation;
     const relation:ComponentRelation={id:crypto.randomUUID(),sourceId,targetId,relationType,description:description?.trim()||undefined,createdAt:Date.now()};
     const h:ComponentRegistryHistoryEntry={id:crypto.randomUUID(),componentId:sourceId,action:'relation-added',details:relationType+' → '+targetId,createdAt:relation.createdAt};
