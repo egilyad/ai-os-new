@@ -13,7 +13,7 @@ const COMPONENT_PASSPORT_SECTION: NavSection = {
     id: 'section-component-passports',
     labelKey: 'nav.section_components' as RouteMeta['labelKey'],
     items: listComponentPassports()
-        .filter((passport) => passport.statuses.menu === 'planned')
+        .filter((passport) => passport.statuses.menu !== 'hidden')
         .map((passport) => ({
             id: `component-${passport.id}`,
             path: `/components/${passport.id}`,
@@ -23,7 +23,7 @@ const COMPONENT_PASSPORT_SECTION: NavSection = {
             icon: <Puzzle size={16} />,
             color: 'var(--accent)',
             lazy: true,
-            status: 'planned' as const,
+            status: passport.statuses.menu === 'planned' ? 'planned' as const : 'live' as const,
         })),
 };
 
