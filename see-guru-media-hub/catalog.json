@@ -194,6 +194,18 @@
         "sg-video-ru-career-01"
       ],
       "rights": "original-localized-caption-drafts"
+    },
+    {
+      "id": "sg-article-ru-travel-01",
+      "type": "article",
+      "title": "Английский для путешествий: аэропорт, отель и поездка",
+      "file": "articles/ru-english-for-travel.md",
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-editorial-copy",
+      "campaign": "travel-01"
     }
   ],
   "planned_types": [
