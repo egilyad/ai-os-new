@@ -206,6 +206,72 @@
       "status": "draft",
       "rights": "original-editorial-copy",
       "campaign": "travel-01"
+    },
+    {
+      "id": "sg-article-en-travel-01",
+      "type": "article",
+      "title": "English for Travel: Airport, Hotel and Trip Phrases",
+      "file": "articles/en-english-for-travel.md",
+      "language": "en",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "travel-01"
+    },
+    {
+      "id": "sg-article-he-travel-01",
+      "type": "article",
+      "title": "אנגלית לנסיעות: שדה התעופה, המלון והטיול",
+      "file": "articles/he-english-for-travel.md",
+      "language": "he",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "travel-01"
+    },
+    {
+      "id": "sg-article-es-travel-01",
+      "type": "article",
+      "title": "Inglés para viajar: aeropuerto, hotel y viaje",
+      "file": "articles/es-english-for-travel.md",
+      "language": "es",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "travel-01"
+    },
+    {
+      "id": "sg-article-fr-travel-01",
+      "type": "article",
+      "title": "L’anglais en voyage : aéroport, hôtel et séjour",
+      "file": "articles/fr-english-for-travel.md",
+      "language": "fr",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "travel-01"
+    },
+    {
+      "id": "sg-video-scripts-travel-01",
+      "type": "video-script-pack",
+      "title": "Travel Campaign 01 — three short-video scripts in five languages",
+      "file": "videos/scripts/travel-campaign-01-scripts.md",
+      "languages": [
+        "ru",
+        "en",
+        "he",
+        "es",
+        "fr"
+      ],
+      "audience": "adults-18-plus",
+      "purpose": "short-video-production",
+      "status": "draft",
+      "rights": "original-localized-script-copy",
+      "campaign": "travel-01"
     }
   ],
   "planned_types": [
