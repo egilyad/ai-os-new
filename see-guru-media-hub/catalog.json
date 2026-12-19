@@ -67,6 +67,63 @@
       "expires_in_minutes": 60,
       "rights": "original-generated-text-video",
       "campaign": "content-01"
+    },
+    {
+      "id": "sg-article-ru-work-01",
+      "type": "article",
+      "title": "Английский для работы: собеседования и деловые встречи",
+      "file": "articles/ru-english-for-work.md",
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-editorial-copy",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-video-ru-interview-01",
+      "type": "video",
+      "title": "Собеседование на английском",
+      "download_url": "https://www.aiscienceslab.com/mcp_video_maker/files/585dd8928982d3acf8782b5eee6878f5.mp4",
+      "format": "MP4 1080x1920",
+      "duration_seconds": 33,
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "social-video",
+      "status": "draft",
+      "expires_in_minutes": 60,
+      "rights": "original-generated-text-video",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-video-ru-meetings-01",
+      "type": "video",
+      "title": "Увереннее на деловых встречах",
+      "download_url": "https://www.aiscienceslab.com/mcp_video_maker/files/22d203975dce086421f83eb74bb51bd4.mp4",
+      "format": "MP4 1080x1920",
+      "duration_seconds": 32.6,
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "social-video",
+      "status": "draft",
+      "expires_in_minutes": 60,
+      "rights": "original-generated-text-video",
+      "campaign": "work-01"
+    },
+    {
+      "id": "sg-video-ru-career-01",
+      "type": "video",
+      "title": "Английский для международной карьеры",
+      "download_url": "https://www.aiscienceslab.com/mcp_video_maker/files/c48be8432368015c5b69eb430df1f199.mp4",
+      "format": "MP4 1080x1920",
+      "duration_seconds": 27.9,
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "social-video",
+      "status": "draft",
+      "expires_in_minutes": 60,
+      "rights": "original-generated-text-video",
+      "campaign": "work-01"
     }
   ],
   "planned_types": [
