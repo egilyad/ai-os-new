@@ -326,6 +326,66 @@
       "download_link_expires_in_minutes": 60,
       "rights": "original-generated-text-video",
       "campaign": "travel-01"
+    },
+    {
+      "id": "sg-article-ru-shopping-01",
+      "type": "article",
+      "title": "Английский для покупок: магазины, размеры и оплата",
+      "file": "articles/ru-english-for-shopping.md",
+      "language": "ru",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-editorial-copy",
+      "campaign": "shopping-01"
+    },
+    {
+      "id": "sg-article-en-shopping-01",
+      "type": "article",
+      "title": "English for Shopping: Useful Phrases for Stores and Payments",
+      "file": "articles/en-english-for-shopping.md",
+      "language": "en",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "shopping-01"
+    },
+    {
+      "id": "sg-article-he-shopping-01",
+      "type": "article",
+      "title": "אנגלית לקניות: ביטויים שימושיים בחנויות ובתשלום",
+      "file": "articles/he-english-for-shopping.md",
+      "language": "he",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "shopping-01"
+    },
+    {
+      "id": "sg-article-es-shopping-01",
+      "type": "article",
+      "title": "Inglés para ir de compras: frases útiles en tiendas",
+      "file": "articles/es-english-for-shopping.md",
+      "language": "es",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "shopping-01"
+    },
+    {
+      "id": "sg-article-fr-shopping-01",
+      "type": "article",
+      "title": "L’anglais pour faire du shopping : expressions utiles en magasin",
+      "file": "articles/fr-english-for-shopping.md",
+      "language": "fr",
+      "audience": "adults-18-plus",
+      "purpose": "educational-content",
+      "status": "draft",
+      "rights": "original-localized-editorial-copy",
+      "campaign": "shopping-01"
     }
   ],
   "planned_types": [
