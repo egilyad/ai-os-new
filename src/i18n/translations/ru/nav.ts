@@ -370,5 +370,6 @@ const nav: Record<string, string> = {
     'nav.skip_to_content': 'К содержимому',
     'nav.start_debate': 'Начать дебаты',
     'nav.assistant': 'Помощник',
+    'nav.component_registry': 'Реестр компонентов',
 };
 export { nav };

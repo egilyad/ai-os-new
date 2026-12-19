@@ -86,6 +86,9 @@ const DependencyMapPanel = React.lazy(() => import('./components/DependencyMapPa
 const ServiceRegistryPanel = React.lazy(
     () => import('./components/ServiceRegistryPanel/ServiceRegistryPanel'),
 );
+const ComponentRegistryPanelLazy = React.lazy(
+    () => import('./components/ComponentRegistryPanel/ComponentRegistryPanel'),
+);
 const GuardiansPanel = React.lazy(() => import('./components/GuardiansPanel'));
 const ModelComparePanel = React.lazy(() => import('./components/ModelComparePanel'));
 const PromptLibraryPanel = React.lazy(() => import('./components/PromptLibraryPanel'));
@@ -461,6 +464,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     webhooks: WebhooksPanel,
     rotations: RotationsPanel,
     'service-registry': ServiceRegistryPanel,
+    'component-registry': ComponentRegistryPanelLazy,
     'google-studio': GoogleStudioPanelLazy,
     'google-cache': GoogleCachePanelLazy,
     'gemini-live': GeminiLivePanelLazy,

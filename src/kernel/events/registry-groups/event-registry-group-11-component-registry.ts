@@ -1,0 +1,2 @@
+import {z} from 'zod';const event=(name:string,schema:z.ZodType)=>({name,schema} as const);
+export const EVENT_REGISTRY_GROUP_11={COMPONENT_REGISTRY_UPDATED:event('component-registry:updated',z.object({componentId:z.string()}))} as const;

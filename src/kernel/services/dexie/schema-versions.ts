@@ -2954,6 +2954,9 @@ if (latestDexieVersion) {
         version: latestDexieVersion.version + 1,
         stores: {
             ...latestDexieVersion.stores,
+            componentRegistryRecords: 'id, status, category, updatedAt',
+            componentRegistryHistory: 'id, componentId, createdAt',
+            componentRegistryRelations: 'id, sourceId, targetId, relationType',
             stochasticResearches: 'id, status, updatedAt',
             stochasticRuns: 'id, researchId, status, sequence, [researchId+sequence]',
             stochasticFindings: 'id, researchId, [researchId+analysisVersion], runId, category',

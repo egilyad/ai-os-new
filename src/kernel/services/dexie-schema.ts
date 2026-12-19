@@ -155,6 +155,7 @@ import type {
     DebateOverride,
     SessionLink,
 } from '../contracts/session-manager';
+import type { ComponentPassport, ComponentRegistryHistoryEntry } from '../contracts/component-registry';
 import { DEXIE_VERSION_DEFS } from './dexie/schema-versions';
 import { installValidationHooks } from './dexie/schema-hooks';
 import { validateMigrationChain } from './dexie/migration-guard';
@@ -331,6 +332,9 @@ export class SuperAgentsDB extends Dexie {
     projectFiles!: Table<ProjectFile, [string, string]>;
     projectArtifacts!: Table<ProjectArtifact>;
     projectAssignments!: Table<ProjectAgentAssignment>;
+    componentRegistryRecords!: Table<ComponentPassport>;
+    componentRegistryHistory!: Table<ComponentRegistryHistoryEntry>;
+    componentRegistryRelations!: Table<{ id: string; sourceId: string; targetId: string; relationType: string; description?: string }>;
     stochasticResearches!: Table<StochasticResearchRecord>;
     stochasticRuns!: Table<StochasticRunRecord>;
     stochasticFindings!: Table<StochasticFindingRecord>;

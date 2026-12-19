@@ -1,0 +1,4 @@
+export const COMPONENT_STATUSES=['IDEA','RESEARCH','SPEC READY','PLANNED','IN DEVELOPMENT','IMPLEMENTED','INTEGRATED','BLOCKED','DEPRECATED','ARCHIVED'] as const;
+export type ComponentStatus=(typeof COMPONENT_STATUSES)[number];
+export interface ComponentPassport {id:string;name:string;description:string;category:string;status:ComponentStatus;priority:'low'|'normal'|'high'|'critical';version:string;specificationUrl?:string;wikiUrl?:string;implementationFiles:string[];dependencies:string[];tags:string[];notes?:string;createdAt:number;updatedAt:number}
+export interface ComponentRegistryHistoryEntry {id:string;componentId:string;action:'created'|'updated'|'status-changed';fromStatus?:ComponentStatus;toStatus?:ComponentStatus;details?:string;createdAt:number}
