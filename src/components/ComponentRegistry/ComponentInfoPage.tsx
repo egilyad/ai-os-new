@@ -1,0 +1,218 @@
+import React from 'react';
+import { getComponentPassport } from '../../component-registry/selectors';
+import type { ComponentPassport, ComponentStatusSet } from '../../component-registry/types';
+
+interface ComponentInfoPageProps {
+    componentId: string;
+}
+
+const STATUS_LABELS: Record<keyof ComponentStatusSet, string> = {
+    documentation: 'Documentation',
+    repositoryAudit: 'Repository audit',
+    implementation: 'Implementation',
+    menu: 'Menu',
+};
+
+function StatusList({ statuses }: { statuses: ComponentStatusSet }) {
+    return (
+        <div
+            style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: '0.75rem',
+            }}
+        >
+            {(Object.keys(STATUS_LABELS) as Array<keyof ComponentStatusSet>).map((key) => (
+                <div
+                    key={key}
+                    style={{
+                        padding: '0.85rem 1rem',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: 10,
+                        background: 'var(--surface-secondary, rgba(255,255,255,0.025))',
+                    }}
+                >
+                    <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginBottom: 6 }}>
+                        {STATUS_LABELS[key]}
+                    </div>
+                    <div style={{ color: 'var(--slate-100)', fontWeight: 650, fontSize: '0.9rem' }}>
+                        {statuses[key].replaceAll('-', ' ')}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function Section({
+    title,
+    children,
+}: {
+    title: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <section style={{ marginTop: '1.5rem' }}>
+            <h2
+                style={{
+                    margin: '0 0 0.75rem',
+                    color: 'var(--slate-200)',
+                    fontSize: '1rem',
+                    fontWeight: 700,
+                }}
+            >
+                {title}
+            </h2>
+            {children}
+        </section>
+    );
+}
+
+function ImplementationReferences({ passport }: { passport: ComponentPassport }) {
+    const entries = Object.entries(passport.implementation).filter(([, value]) =>
+        Array.isArray(value) ? value.length > 0 : Boolean(value),
+    );
+
+    if (entries.length === 0) return <p style={{ color: 'var(--slate-500)' }}>No confirmed implementation references.</p>;
+
+    return (
+        <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--slate-300)' }}>
+            {entries.flatMap(([key, value]) => {
+                const values = Array.isArray(value) ? value : [value];
+                return values.map((entry, index) => (
+                    <li key={`${key}-${index}`} style={{ margin: '0.35rem 0' }}>
+                        <span style={{ color: 'var(--slate-500)' }}>{key}: </span>
+                        <code>{String(entry)}</code>
+                    </li>
+                ));
+            })}
+        </ul>
+    );
+}
+
+/** Read-only universal passport view for registered and planned components. */
+export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentId }) => {
+    const passport = getComponentPassport(componentId);
+
+    if (!passport) {
+        return (
+            <main style={{ padding: '1.5rem', color: 'var(--slate-300)' }}>
+                <h1 style={{ marginTop: 0, fontSize: '1.25rem' }}>Component passport not found</h1>
+                <p>There is no registered component with ID <code>{componentId}</code>.</p>
+            </main>
+        );
+    }
+
+    return (
+        <main
+            data-testid="component-info-page"
+            data-component-id={passport.id}
+            style={{
+                maxWidth: 1040,
+                margin: '0 auto',
+                padding: '1.5rem',
+                color: 'var(--slate-200)',
+            }}
+        >
+            <header>
+                <div
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        marginBottom: '0.5rem',
+                        color: 'var(--slate-500)',
+                        fontSize: '0.75rem',
+                    }}
+                >
+                    <span>{passport.category.replaceAll('-', ' ')}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{passport.lifecycle}</span>
+                </div>
+                <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.6rem', color: 'var(--slate-50)' }}>
+                    {passport.name}
+                </h1>
+                <p style={{ margin: 0, color: 'var(--slate-400)', lineHeight: 1.6 }}>
+                    {passport.summary}
+                </p>
+            </header>
+
+            <Section title="Component purpose">
+                <p style={{ margin: 0, lineHeight: 1.7, color: 'var(--slate-300)' }}>
+                    {passport.purpose}
+                </p>
+            </Section>
+
+            <Section title="Status">
+                <StatusList statuses={passport.statuses} />
+            </Section>
+
+            <Section title="Documentation">
+                {passport.documents.length === 0 ? (
+                    <p style={{ color: 'var(--slate-500)' }}>No documents registered.</p>
+                ) : (
+                    <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                        {passport.documents.map((document) => (
+                            <li key={document.id} style={{ margin: '0.65rem 0' }}>
+                                <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
+                                    {document.externalUrl ? (
+                                        <a href={document.externalUrl} target="_blank" rel="noreferrer">
+                                            {document.title}
+                                        </a>
+                                    ) : (
+                                        document.title
+                                    )}
+                                </div>
+                                <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
+                                    {document.kind.replaceAll('-', ' ')} · {document.status}
+                                    {document.version ? ` · ${document.version}` : ''}
+                                </div>
+                                {document.notes && (
+                                    <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
+                                        {document.notes}
+                                    </p>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Section>
+
+            <Section title="Relationships">
+                {passport.relations.length === 0 ? (
+                    <p style={{ color: 'var(--slate-500)' }}>No component relationships registered.</p>
+                ) : (
+                    <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                        {passport.relations.map((relation, index) => {
+                            const target = getComponentPassport(relation.targetId);
+                            return (
+                                <li key={`${relation.targetId}-${index}`} style={{ margin: '0.4rem 0' }}>
+                                    <strong>{target?.name ?? relation.targetId}</strong>
+                                    <span style={{ color: 'var(--slate-500)' }}> — {relation.kind}</span>
+                                    {relation.reason && <div style={{ color: 'var(--slate-400)', fontSize: '0.85rem' }}>{relation.reason}</div>}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </Section>
+
+            <Section title="Implementation references">
+                <ImplementationReferences passport={passport} />
+            </Section>
+
+            {passport.notes && passport.notes.length > 0 && (
+                <Section title="Notes">
+                    <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--slate-400)' }}>
+                        {passport.notes.map((note, index) => (
+                            <li key={index} style={{ margin: '0.4rem 0', lineHeight: 1.5 }}>{note}</li>
+                        ))}
+                    </ul>
+                </Section>
+            )}
+        </main>
+    );
+};
+
+export default ComponentInfoPage;
