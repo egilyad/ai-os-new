@@ -6,11 +6,12 @@ describe('initial Component Registry inventory', () => {
     it('contains all 20 source attachments across the registered passports', () => {
         const passports = listComponentPassports();
         const sourceDocuments = passports.flatMap((passport) =>
-            passport.documents.filter((doc) => Boolean(doc.wikiSlug)),
+            passport.documents.filter((doc) => Boolean(doc.wikiSlug) && doc.id !== 'ai-graph-builder-wiki'),
         );
         const sourceFiles = new Set(sourceDocuments.map((doc) => doc.title));
 
         expect(passports).toHaveLength(8);
+        expect(passports.find((item) => item.id === 'ai-graph-builder')?.documents.some((doc) => doc.id === 'ai-graph-builder-wiki' && doc.wikiSlug === 'panel-ai-graph-builder')).toBe(true);
         expect(sourceFiles.size).toBe(20);
         expect(
             passports
