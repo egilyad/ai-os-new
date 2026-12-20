@@ -64,6 +64,35 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         return getDexieDb().roleRuns.get(runId);
     }
 
+    /**
+     * Atomic compare-and-set: only one worker can move a planned/failed slot
+     * into running. A concurrent worker receives undefined and must not call LLM.
+     */
+    async claimRun(runId: string, startedAt: string): Promise<RoleRunRecord | undefined> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.roleRuns, async () => {
+            const current = await db.roleRuns.get(runId);
+            if (!current || (current.status !== 'planned' && current.status !== 'failed')) {
+                return undefined;
+            }
+            await db.roleRuns.update(runId, {
+                status: 'running',
+                startedAt,
+                finishedAt: undefined,
+                durationMs: undefined,
+                errorText: undefined,
+            });
+            return {
+                ...current,
+                status: 'running',
+                startedAt,
+                finishedAt: undefined,
+                durationMs: undefined,
+                errorText: undefined,
+            };
+        });
+    }
+
     async listRuns(experimentId: string): Promise<RoleRunRecord[]> {
         return getDexieDb().roleRuns
             .where('experimentId')
