@@ -16,7 +16,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
     tags: ['VisualMind', 'Component Registry', 'SES', 'engineering-spec', 'source-document'],
     freshness: 'documented',
     sources: ['STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md (Gmail attachment)'],
-    related: ['component-spec-role-stochastic-search', 'component-development-map'],
+    related: ['component-spec-role-stochastic-search', 'research-library-index'],
     body: `## Назначение страницы
 
 Карточка-указатель на первоисточник Stochastic Exclusion Search (SES). Полный текст ТЗ не переписывается в Wiki: первоисточник остаётся авторитетной версией.
@@ -52,7 +52,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
     tags: ['VisualMind', 'Component Registry', 'roles', 'stochastic-search', 'engineering-spec'],
     freshness: 'documented',
     sources: ['ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md (Gmail attachment)'],
-    related: ['component-spec-ses', 'roles-for-agents', 'component-development-map'],
+    related: ['component-spec-ses', 'roles-for-agents', 'research-library-index'],
     body: `## Назначение страницы
 
 Карточка-указатель на оригинальное инженерное ТЗ Role Stochastic Search. Это отдельная возможность поиска, использующая существующую ролевую инфраструктуру; она не заменяет библиотеку ролей.
@@ -86,7 +86,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
       'CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md (Gmail attachment)',
       'CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md (Gmail attachment)',
     ],
-    related: ['panel-debate-toolkit', 'component-development-map'],
+    related: ['panel-debate-toolkit', 'research-library-index'],
     body: `## Назначение страницы
 
 Единая точка входа для двух исходных документов Concept Blending. Они имеют разные функции и не должны сливаться в один статус.
@@ -132,7 +132,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
       'KGD_EK_OPEN_QUESTIONS.md',
       'KGD_EK_COVERAGE_AND_COMPLETENESS.md',
     ],
-    related: ['component-development-map', 'memory', 'panel-knowledge'],
+    related: ['research-library-index', 'memory', 'panel-knowledge'],
     body: `## Назначение страницы
 
 Общий индекс 12 документов пакета KGD + EK. Эти файлы описывают связанную систему и регистрируются здесь один раз, хотя используются двумя паспортами.
@@ -180,7 +180,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
       'QUESTION_GRID_COVERAGE_RESEARCH_RU.md',
       'TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md',
     ],
-    related: ['research-topicgraph-roadmap', 'component-development-map'],
+    related: ['research-topicgraph-roadmap', 'research-library-index'],
     body: `## Назначение страницы
 
 Индекс трёх исходных материалов Topic Research System. Они описывают предпроектную концепцию и анализ, а не завершённое инженерное ТЗ.
@@ -209,7 +209,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
     tags: ['VisualMind', 'Component Registry', 'Agent Presence', 'research'],
     freshness: 'documented',
     sources: ['AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md (Gmail attachment)'],
-    related: ['agents', 'panel-fleet', 'component-development-map'],
+    related: ['agents', 'panel-fleet', 'research-library-index'],
     body: `## Назначение страницы
 
 Карточка-указатель на исследование Agent Presence System.
