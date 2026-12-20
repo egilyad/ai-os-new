@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, FilePlus2, FolderPlus, Network, Plus, Refres
 import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph } from '../../kernel/contracts/graph/types';
+import type { AutoExpandPreview } from '../../kernel/contracts/graph-builder';
 import GraphCanvas from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
 
@@ -50,6 +51,8 @@ export const AIGraphBuilderPanel: React.FC = () => {
     const [error, setError] = useState('');
     const [autoExpanding, setAutoExpanding] = useState(false);
     const [autoProgress, setAutoProgress] = useState('');
+    const [autoPreview, setAutoPreview] = useState<AutoExpandPreview | null>(null);
+    const [autoUndoToken, setAutoUndoToken] = useState<string | null>(null);
     const autoExpandController = useRef<AbortController | null>(null);
 
     const selectedNode = graph?.nodes[selectedNodeId] ?? null;
@@ -101,19 +104,19 @@ export const AIGraphBuilderPanel: React.FC = () => {
         const controller = new AbortController();
         autoExpandController.current = controller;
         setAutoExpanding(true);
-        setAutoProgress('Preparing branch analysis…');
+        setAutoProgress('Preparing a preview…');
+        setAutoPreview(null);
         setError('');
         try {
-            const result = await graphBuilderService.autoExpand(graph.id, {
+            const preview = await graphBuilderService.previewAutoExpand(graph.id, {
                 maxSteps: 5, maxDepth: 3, maxChildrenPerStep: 3, signal: controller.signal,
-                onStep: (step) => setAutoProgress('Step ' + step.step + ': ' + step.nodeTitle + ' · added ' + step.added + ' topic(s)'),
             });
-            const latest = await graphBuilderService.get(graph.id);
-            if (latest) {
-                setGraph(latest);
-                setGraphs((current) => current.map((item) => item.id === latest.id ? latest : item));
+            if (!controller.signal.aborted) {
+                setAutoPreview(preview);
+                setAutoProgress('Preview ready · ' + preview.nodesProposed + ' topic(s) across ' + preview.stepsPlanned + ' step(s). Nothing has been saved.');
+            } else {
+                setAutoProgress('Preview cancelled · no changes saved.');
             }
-            setAutoProgress(result.stopped ? 'Stopped · ' + result.nodesAdded + ' topic(s) added' : 'Finished · ' + result.nodesAdded + ' topic(s) added in ' + result.stepsCompleted + ' step(s)');
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -122,9 +125,46 @@ export const AIGraphBuilderPanel: React.FC = () => {
         }
     };
 
+    const acceptAutoExpandPreview = async () => {
+        if (!autoPreview || saving) return;
+        setSaving(true);
+        setError('');
+        try {
+            const result = await graphBuilderService.acceptAutoExpand(autoPreview);
+            setGraph(result.graph);
+            setGraphs((current) => current.map((item) => item.id === result.graph.id ? result.graph : item));
+            setAutoUndoToken(result.undoToken);
+            setAutoPreview(null);
+            setAutoProgress('Accepted · ' + result.nodesAdded + ' topic(s) added. You can undo this batch.');
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const undoAutoExpand = async () => {
+        if (!graph || !autoUndoToken || saving) return;
+        setSaving(true);
+        setError('');
+        try {
+            const updated = await graphBuilderService.undoAutoExpand(graph.id, autoUndoToken);
+            if (updated) {
+                setGraph(updated);
+                setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
+            }
+            setAutoUndoToken(null);
+            setAutoProgress('Last Auto-Expand batch undone.');
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const stopAutoExpand = () => {
         autoExpandController.current?.abort();
-        setAutoProgress('Stopping after the current provider response…');
+        setAutoProgress('Stopping preview generation…');
     };
 
     useEffect(() => () => autoExpandController.current?.abort(), []);
@@ -383,13 +423,35 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                     </div>
                                     <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
                                     <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
-                                        <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || !graph}>
+                                        <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || !graph || Boolean(autoPreview)}>
                                             <Sparkles size={14} /> Auto-Expand
                                         </button>
                                         {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>Stop</button>}
+                                        {autoUndoToken && <button type="button" style={buttonStyle} onClick={() => void undoAutoExpand()} disabled={saving}>Undo last</button>}}
                                     </div>
                                 </div>
                                 {autoProgress && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{autoProgress}</div>}
+                                {autoPreview && (
+                                    <div aria-label="Auto-Expand preview" style={{ border: '1px solid var(--border-default)', borderRadius: 9, padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                                            <strong style={{ fontSize: 13 }}>Proposed changes · {autoPreview.nodesProposed} topics</strong>
+                                            <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Graph version {autoPreview.baseVersion}</span>
+                                        </div>
+                                        {autoPreview.proposals.map((proposal, index) => (
+                                            <div key={proposal.parentNodeId + '-' + index} style={{ fontSize: 12 }}>
+                                                <strong>{proposal.parentTitle}</strong>
+                                                {proposal.rationale && <span style={{ color: 'var(--text-secondary)' }}> — {proposal.rationale}</span>}
+                                                <ul style={{ margin: '5px 0 4px', paddingLeft: 20 }}>
+                                                    {proposal.children.map((child, childIndex) => <li key={childIndex}>{child.title}{child.content ? <span style={{ color: 'var(--text-tertiary)' }}> — {child.content}</span> : null}</li>)}
+                                                </ul>
+                                            </div>
+                                        ))}
+                                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                            <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void acceptAutoExpandPreview()} disabled={saving || autoPreview.nodesProposed === 0}>Accept all</button>
+                                            <button type="button" style={buttonStyle} onClick={() => { setAutoPreview(null); setAutoProgress('Preview discarded · no changes saved.'); }}>Discard</button>
+                                        </div>
+                                    </div>
+                                )}
                                 <GraphCanvas
                                     graph={graph}
                                     selectedNodeId={selectedNodeId}
