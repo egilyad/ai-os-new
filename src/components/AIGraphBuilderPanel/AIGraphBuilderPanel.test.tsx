@@ -323,4 +323,42 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[state.graphs[0].rootId].children).toHaveLength(0));
     });
 
+    it('downloads JSON and Markdown exports for the selected graph', async () => {
+        render(<AIGraphBuilderPanel />);
+        await createNewGraph();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Export JSON' }));
+        await waitFor(() => expect(graphBuilderService.exportJSON).toHaveBeenCalledWith('graph-test'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Export Markdown' }));
+        await waitFor(() => expect(graphBuilderService.exportMarkdown).toHaveBeenCalledWith('graph-test'));
+    });
+
+    it('requests PNG export and renders a downloadable image snapshot', async () => {
+        const createObjectURL = vi.fn(() => 'blob:graph-export');
+        const revokeObjectURL = vi.fn();
+        vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
+        vi.stubGlobal('Image', class {
+            onload: (() => void) | null = null;
+            onerror: (() => void) | null = null;
+            set src(_value: string) { this.onload?.(); }
+        });
+        const context = { fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() };
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
+        vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+            callback(new Blob(['png'], { type: 'image/png' }));
+        });
+        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+        render(<AIGraphBuilderPanel />);
+        await createNewGraph();
+        fireEvent.click(screen.getByRole('button', { name: 'Export PNG' }));
+
+        await waitFor(() => expect(graphBuilderService.requestExport).toHaveBeenCalledWith('graph-test', 'png'));
+        await waitFor(() => expect(click).toHaveBeenCalled());
+        expect(createObjectURL).toHaveBeenCalled();
+        expect(context.drawImage).toHaveBeenCalled();
+        expect(revokeObjectURL).toHaveBeenCalled();
+    });
+
 });
