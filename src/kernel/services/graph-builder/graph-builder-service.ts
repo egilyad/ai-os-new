@@ -549,8 +549,8 @@ export class GraphBuilderService implements IGraphBuilderService {
                 return;
             }
             visited.add(nodeId);
-            lines.push(indent + '- **' + node.title.replace(/\\*/g, '\\\\*') + '**');
-            if (node.content?.trim()) lines.push(indent + '  ' + node.content.trim().replace(/\\n/g, '\\n' + indent + '  '));
+            lines.push(indent + '- **' + node.title.replace(/\*/g, '\\*') + '**');
+            if (node.content?.trim()) lines.push(indent + '  ' + node.content.trim().replace(/\n/g, '\n' + indent + '  '));
             if (node.metadata?.sourceRef) lines.push(indent + '  - Source: ' + node.metadata.sourceRef);
             for (const childId of node.children) render(childId, depth + 1);
         };
@@ -559,7 +559,7 @@ export class GraphBuilderService implements IGraphBuilderService {
         for (const node of Object.values(graph.nodes)) {
             if (!visited.has(node.id)) render(node.id, 0);
         }
-        return lines.join('\\n').trimEnd() + '\\n';
+        return lines.join('\n').trimEnd() + '\n';
     }
 
     async delete(id: string): Promise<boolean> {
