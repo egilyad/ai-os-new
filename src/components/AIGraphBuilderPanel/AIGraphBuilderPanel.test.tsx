@@ -221,7 +221,7 @@ describe('AIGraphBuilderPanel', () => {
         expect(await screen.findByLabelText('Source evidence')).toBeTruthy();
         expect(screen.getByText('A directly supported statement.')).toBeTruthy();
         expect(screen.getByText('Text offsets: 0–31')).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Open source' })).toHaveAttribute('href', 'https://example.com/evidence');
+        expect(screen.getByRole('link', { name: 'Open source' }).getAttribute('href')).toBe('https://example.com/evidence');
     });
 
     it('shows saved graph versions and restores an earlier snapshot', async () => {
