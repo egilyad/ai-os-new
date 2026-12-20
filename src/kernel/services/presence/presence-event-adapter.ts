@@ -20,6 +20,7 @@ export class PresenceEventAdapter {
     private knownAgentIds = new Set<string>();
     private eventRevision = 0;
     private reconciliationPromise: Promise<void> | null = null;
+    private resumeUnsubscribe: (() => void) | null = null;
 
     constructor(
         private readonly bus: IEventBus,
@@ -35,6 +36,7 @@ export class PresenceEventAdapter {
             assigneeId: string;
             status: 'running' | 'awaiting_human';
         }>>,
+        private readonly subscribeToResume?: (listener: () => void) => () => void,
     ) {}
 
     /** Lifecycle hook: hydrate authoritative agent state, then subscribe to live events. */
@@ -186,6 +188,11 @@ export class PresenceEventAdapter {
 
     start(): void {
         if (this.unsubscribers.length) return;
+        if (this.subscribeToResume && !this.resumeUnsubscribe) {
+            this.resumeUnsubscribe = this.subscribeToResume(() => {
+                void this.reconcile();
+            });
+        }
         const taskKey = (crewId: string, taskId: string) => JSON.stringify([crewId, taskId]);
         const send = (signal: PresenceSignal) => {
             this.eventRevision++;
@@ -321,6 +328,8 @@ export class PresenceEventAdapter {
     stop(): void {
         for (const unsubscribe of this.unsubscribers) unsubscribe();
         this.unsubscribers = [];
+        this.resumeUnsubscribe?.();
+        this.resumeUnsubscribe = null;
         this.taskOwners.clear();
         this.debateAgents.clear();
     }
