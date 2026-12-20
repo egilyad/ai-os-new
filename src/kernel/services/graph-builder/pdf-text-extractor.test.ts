@@ -126,4 +126,17 @@ describe('extractGraphPdfPages', () => {
         expect(mocked.pageMocks[0].cleanup).toHaveBeenCalledOnce();
         expect(mocked.loadingTask.destroy).toHaveBeenCalledOnce();
     });
+
+    it('rejects cancellation during the final page instead of returning a partial snapshot', async () => {
+        const controller = new AbortController();
+        const mocked = mockPdf([[{ str: 'Only page' }]]);
+        mocked.pageMocks[0].getTextContent.mockImplementationOnce(async () => {
+            controller.abort();
+            return { items: [{ str: 'Only page' }] };
+        });
+        await expect(extractGraphPdfPages('JVBERi0xLjQ=', controller.signal))
+            .rejects.toMatchObject({ name: 'AbortError' });
+        expect(mocked.pageMocks[0].cleanup).toHaveBeenCalledOnce();
+        expect(mocked.loadingTask.destroy).toHaveBeenCalledOnce();
+    });
 });
