@@ -707,7 +707,7 @@ export class GraphBuilderService implements IGraphBuilderService {
             for (const evidence of node.metadata?.evidence ?? []) {
                 lines.push(indent + '  - Evidence: “' + evidence.quote.replace(/\n/g, ' ') + '”');
                 lines.push(indent + '    - Source: ' + evidence.sourceRef);
-                lines.push(indent + '    - Text offsets: ' + evidence.locator.startOffset + '–' + evidence.locator.endOffset);
+                lines.push(indent + '    - ' + (evidence.locator.kind === 'pdf_page' ? 'PDF page ' + evidence.locator.pageNumber + ' offsets: ' : 'Text offsets: ') + evidence.locator.startOffset + '–' + evidence.locator.endOffset);
             }
             for (const childId of node.children) render(childId, depth + 1);
         };
