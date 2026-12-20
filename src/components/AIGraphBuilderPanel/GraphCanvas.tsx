@@ -69,16 +69,39 @@ export function buildGraphCanvasElements(
         }
     }
 
-    const nodes: GraphCanvasNode[] = Object.values(graph.nodes).filter((node) =>
-        visited.has(node.id) && !hiddenIds.has(node.id)).map((node) => {
+    const visibleNodes = Object.values(graph.nodes).filter((node) =>
+        visited.has(node.id) && !hiddenIds.has(node.id));
+    const countsByDepth = new Map<number, number>();
+    for (const node of visibleNodes) {
+        const depth = depthById.get(node.id) ?? 0;
+        countsByDepth.set(depth, (countsByDepth.get(depth) ?? 0) + 1);
+    }
+
+    const nodes: GraphCanvasNode[] = visibleNodes.map((node) => {
         const depth = depthById.get(node.id) ?? 0;
         const row = rowsByDepth.get(depth) ?? 0;
         rowsByDepth.set(depth, row + 1);
         const selected = node.id === selectedNodeId;
+        const radialAngle = (row / Math.max(1, countsByDepth.get(depth) ?? 1)) * Math.PI * 2;
+        const computedPosition = graph.layout === 'radial'
+            ? (depth === 0 ? { x: 0, y: 0 } : { x: Math.cos(radialAngle) * depth * 250, y: Math.sin(radialAngle) * depth * 250 })
+            : graph.layout === 'force'
+                ? (depth === 0 ? { x: 0, y: 0 } : {
+                    x: Math.cos((row + depth * 0.618) * 2.399) * (170 + depth * 90),
+                    y: Math.sin((row + depth * 0.618) * 2.399) * (170 + depth * 90),
+                })
+                : { x: depth * 260, y: row * 132 };
+        const visualStyle = graph.style === 'sticky'
+            ? { background: 'var(--bg-secondary)', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.12)' }
+            : graph.style === 'editorial'
+                ? { background: 'var(--bg-elevated)', borderRadius: 2, borderLeft: '4px solid var(--accent)', fontFamily: 'Georgia, serif' }
+                : graph.style === 'outline'
+                    ? { background: 'transparent', borderRadius: 4, borderStyle: 'dashed' }
+                    : { background: 'var(--bg-elevated)', borderRadius: 10 };
         return {
             id: node.id,
             type: 'default',
-            position: node.position ?? { x: depth * 260, y: row * 132 },
+            position: node.position ?? computedPosition,
             data: { label: node.title },
             selected,
             style: {
@@ -86,10 +109,11 @@ export function buildGraphCanvasElements(
                 padding: 10,
                 borderRadius: 10,
                 border: selected ? '2px solid var(--accent)' : '1px solid var(--border-default)',
-                background: 'var(--bg-elevated)',
                 color: 'var(--text-primary)',
                 fontSize: 13,
                 fontWeight: selected ? 650 : 500,
+                ...visualStyle,
+                ...(node.style?.color ? { color: node.style.color } : {}),
             },
         };
     });
