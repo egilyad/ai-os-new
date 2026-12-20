@@ -126,7 +126,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'active',
     statuses: {
       documentation: 'draft',
-      repositoryAudit: 'blocked',
+      repositoryAudit: 'completed',
       implementation: 'partially-implemented',
       menu: 'visible',
     },
@@ -158,11 +158,17 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     implementation: {
       panelId: 'concept-blender',
       panelPath: 'src/components/ConceptBlenderPanel/ConceptBlenderPanel.tsx',
+      servicePaths: ['src/kernel/services/debate-runtime/concept-blender.ts'],
+      contractPaths: ['src/kernel/contracts/debate-blending.ts'],
+      testPaths: ['src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx'],
     },
     tags: ['concepts', 'creativity', 'blending'],
     notes: [
-      'Panel presence is confirmed; complete specification-level parity and test coverage are not yet verified.',
-      'The panel ID and service/test references must be checked against the current route and service registries before adding further links.',
+      'Repository audit completed. The existing panel and ConceptBlender service are a debate-deadlock helper, not the complete standalone Concept Blending operation described by the implementation spec.',
+      'Current implementation uses deterministic keyword triggers and a fixed CONCEPT_PAIRS catalogue; it does not perform LLM-driven conceptual integration or structured input-space/projection/composition/completion/elaboration/unblending.',
+      'The current UI consumes live debate arguments and has no direct multi-concept + goal input workflow, session persistence, checkpoint/resume, candidate comparison, judge/evaluation, or MD/JSON export in the inspected component.',
+      'The attached repository-audit document is a historical pre-access report; this current audit supersedes its "source unavailable" limitation without rewriting the original attachment.',
+      'Preserve the existing debate helper and panel. Build the standalone component as a distinct capability/service, reusing shared OS ports only after adapter contracts are verified.',
     ],
   },
 
