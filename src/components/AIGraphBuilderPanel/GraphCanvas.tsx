@@ -3,6 +3,7 @@ import {
     Background,
     Controls,
     MiniMap,
+    Panel,
     ReactFlow,
     useEdgesState,
     useNodesState,
@@ -20,6 +21,19 @@ export interface GraphCanvasElements {
     edges: Edge[];
 }
 
+function isDescendantOf(graph: KnowledgeGraph, nodeId: string, ancestorId: string): boolean {
+    const visited = new Set<string>();
+    const queue = [...(graph.nodes[ancestorId]?.children ?? [])];
+    while (queue.length > 0) {
+        const currentId = queue.shift()!;
+        if (currentId === nodeId) return true;
+        if (visited.has(currentId)) continue;
+        visited.add(currentId);
+        queue.push(...(graph.nodes[currentId]?.children ?? []));
+    }
+    return false;
+}
+
 /** Convert the persisted knowledge graph into stable React Flow elements. */
 export function buildGraphCanvasElements(
     graph: KnowledgeGraph,
@@ -27,22 +41,38 @@ export function buildGraphCanvasElements(
 ): GraphCanvasElements {
     const rowsByDepth = new Map<number, number>();
     const depthById = new Map<string, number>();
-    const queue: Array<{ id: string; depth: number }> = [{ id: graph.rootId, depth: 0 }];
     const visited = new Set<string>();
+    const roots = [graph.rootId, ...Object.values(graph.nodes)
+        .filter((node) => node.id !== graph.rootId && (!node.parentId || !graph.nodes[node.parentId]))
+        .map((node) => node.id)];
 
-    while (queue.length > 0) {
-        const current = queue.shift()!;
-        if (visited.has(current.id) || !graph.nodes[current.id]) continue;
-        visited.add(current.id);
-        depthById.set(current.id, current.depth);
-        for (const childId of graph.nodes[current.id]!.children) {
-            if (!visited.has(childId) && graph.nodes[childId]) {
-                queue.push({ id: childId, depth: current.depth + 1 });
+    for (const rootId of roots) {
+        const queue: Array<{ id: string; depth: number }> = [{ id: rootId, depth: 0 }];
+        while (queue.length > 0) {
+            const current = queue.shift()!;
+            if (visited.has(current.id) || !graph.nodes[current.id]) continue;
+            visited.add(current.id);
+            depthById.set(current.id, current.depth);
+            const currentNode = graph.nodes[current.id]!;
+            if (currentNode.style?.collapsed) continue;
+            for (const childId of currentNode.children) {
+                if (!visited.has(childId) && graph.nodes[childId]) {
+                    queue.push({ id: childId, depth: current.depth + 1 });
+                }
             }
         }
     }
+    // Keep malformed/cyclic leftovers visible instead of silently dropping data.
+    for (const node of Object.values(graph.nodes)) {
+        if (!visited.has(node.id)) {
+            visited.add(node.id);
+            depthById.set(node.id, 0);
+        }
+    }
 
-    const nodes: GraphCanvasNode[] = Object.values(graph.nodes).map((node) => {
+    const nodes: GraphCanvasNode[] = Object.values(graph.nodes).filter((node) => visited.has(node.id) &&
+        !(Object.values(graph.nodes).some((ancestor) => ancestor.style?.collapsed && ancestor.id !== node.id &&
+            isDescendantOf(graph, node.id, ancestor.id)))).map((node) => {
         const depth = depthById.get(node.id) ?? 0;
         const row = rowsByDepth.get(depth) ?? 0;
         rowsByDepth.set(depth, row + 1);
@@ -67,7 +97,7 @@ export function buildGraphCanvasElements(
     });
 
     const edges: Edge[] = graph.edges
-        .filter((edge) => Boolean(graph.nodes[edge.source] && graph.nodes[edge.target]))
+        .filter((edge) => Boolean(nodes.some((node) => node.id === edge.source) && nodes.some((node) => node.id === edge.target)))
         .map((edge) => ({
             id: edge.id,
             source: edge.source,
@@ -87,6 +117,7 @@ interface GraphCanvasProps {
     selectedNodeId?: string;
     onSelectNode: (nodeId: string) => void;
     onNodePositionChange: (nodeId: string, position: { x: number; y: number }) => void;
+    onNodeCollapseChange: (nodeId: string, collapsed: boolean) => void;
 }
 
 export const GraphCanvas: React.FC<GraphCanvasProps> = ({
@@ -94,6 +125,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     selectedNodeId,
     onSelectNode,
     onNodePositionChange,
+    onNodeCollapseChange,
 }) => {
     const elements = useMemo(
         () => buildGraphCanvasElements(graph, selectedNodeId),
@@ -142,6 +174,28 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                     nodeColor={(node) => node.id === selectedNodeId ? 'var(--accent)' : 'var(--border-strong)'}
                     maskColor="rgba(0, 0, 0, 0.12)"
                 />
+                <Panel position="top-right">
+                    {selectedNodeId && graph.nodes[selectedNodeId]?.children.some((id) => graph.nodes[id]) && (
+                        <button
+                            type="button"
+                            onClick={() => onNodeCollapseChange(
+                                selectedNodeId,
+                                !graph.nodes[selectedNodeId]?.style?.collapsed,
+                            )}
+                            style={{
+                                border: '1px solid var(--border-default)',
+                                borderRadius: 7,
+                                padding: '6px 9px',
+                                background: 'var(--bg-elevated)',
+                                color: 'var(--text-primary)',
+                                cursor: 'pointer',
+                                fontSize: 12,
+                            }}
+                        >
+                            {graph.nodes[selectedNodeId]?.style?.collapsed ? 'Expand branch' : 'Collapse branch'}
+                        </button>
+                    )}
+                </Panel>
                 <Controls />
             </ReactFlow>
         </div>
