@@ -14,6 +14,19 @@ const { snapshots } = vi.hoisted(() => ({
     }>,
 }));
 
+vi.mock('../../kernel/services/agent-identity', () => ({
+    UNKNOWN_AGENT_LABEL: 'Unknown Agent',
+    resolveAgentIdentity: (id: string) => ({
+        id,
+        displayName: id === 'agent-alpha' ? 'Alpha' : 'Beta',
+        baseRole: id === 'agent-alpha' ? 'Researcher' : '',
+        specializations: [],
+        lensIds: [],
+        lensNames: [],
+        avatar: { emoji: '🧭', color: '#64748b' },
+    }),
+}));
+
 vi.mock('../../kernel/instances/services-core', () => ({
     presenceStore: {
         subscribe: () => () => {},
@@ -60,10 +73,11 @@ describe('PresencePanel', () => {
         render(<PresencePanel />);
         expect(screen.getByText('2 agents')).toBeDefined();
         expect(screen.getByText('1 active')).toBeDefined();
-        expect(screen.getByText('agent-alpha')).toBeDefined();
+        expect(screen.getByText('Alpha')).toBeDefined();
+        expect(screen.getByText('Researcher')).toBeDefined();
         expect(screen.getByText('Working')).toBeDefined();
         expect(screen.getByText('Executing task')).toBeDefined();
-        expect(screen.getByText('agent-beta')).toBeDefined();
+        expect(screen.getByText('Beta')).toBeDefined();
         expect(screen.getByText('Idle')).toBeDefined();
     });
 });
