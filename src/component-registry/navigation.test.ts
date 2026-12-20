@@ -7,6 +7,7 @@ describe('Component Registry navigation integration', () => {
 
         expect(section).toBeDefined();
         expect(section?.items).toHaveLength(7);
+        expect(section?.items.every((item) => item.status === 'live')).toBe(true);
         expect(section?.items.map((item) => item.componentId)).toEqual([
             'stochastic-exclusion-search',
             'role-stochastic-search',
