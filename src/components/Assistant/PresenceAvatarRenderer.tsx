@@ -13,7 +13,7 @@ export const PresenceAvatarRenderer: React.FC<PresenceAvatarRendererProps> = ({
     size = 54,
     label = 'Agent presence',
 }) => {
-    const eyesClosed = state === 'offline' || state === 'sleeping';
+    const eyesClosed = state === 'offline';
     const mouthPath =
         state === 'speaking' ? 'M25 40 Q32 50 39 40' :
         state === 'diagnosing' ? 'M25 43 Q32 37 39 43' :
