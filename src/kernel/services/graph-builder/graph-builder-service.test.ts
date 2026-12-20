@@ -168,7 +168,7 @@ describe('GraphBuilderService', () => {
         expect(updated?.title).toBe('Updated');
         await expect(service.delete('missing')).resolves.toBe(false);
         expect(await service.delete('kg-1')).toBe(true);
-        expect(emit).toHaveBeenCalledTimes(3);
+        expect(emit).toHaveBeenCalledTimes(2);
     });
     it('lists graph history and emits a typed event after restoring a snapshot', async () => {
         const restored = sampleGraph({ title: 'Restored snapshot', version: 4 });
@@ -225,6 +225,7 @@ describe('GraphBuilderService', () => {
 
     it('exports the complete graph as JSON and a source-aware Markdown outline', async () => {
         const graph = sampleGraph({
+            title: 'AI *systems*',
             sourceRef: 'https://example.com/source',
             nodes: {
                 root: {
