@@ -15,6 +15,17 @@ describe('ComponentInfoPage', () => {
         expect(screen.getByText('KGD_EK_ARCHITECTURE.md')).toBeTruthy();
     });
 
+    it('groups source materials into research, audit, preparation, planning and testing sections', () => {
+        render(<ComponentInfoPage componentId="knowledge-gap-discovery" />);
+
+        expect(screen.getByRole('heading', { name: 'Материалы компонента' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Аудит репозитория' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Подготовка и архитектура' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'План реализации' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Тестирование' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'KGD_EK_ARCHITECTURE.md' })).toBeTruthy();
+    });
+
     it('shows a safe not-found state for an unknown component ID', () => {
         render(<ComponentInfoPage componentId="unknown-component" />);
 
