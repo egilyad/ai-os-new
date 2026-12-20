@@ -161,7 +161,7 @@ describe('DexieRoleExperimentStore', () => {
         await store.finishRun(attempt.runId, {
             status: 'succeeded', answer: 'result', finishedAt: attempt.finishedAt,
         }, attempt);
-        expect(db.transaction).toHaveBeenCalledWith('rw', db.roleRuns, db.roleRunAttempts, expect.any(Function));
+        expect(db.transaction).toHaveBeenCalledWith('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, expect.any(Function));
         expect(await store.getRun(attempt.runId)).toMatchObject({ status: 'succeeded', answer: 'result' });
         expect(await store.listAttempts(attempt.runId)).toMatchObject([{ attemptId: 'attempt-1', status: 'succeeded' }]);
         await expect(store.finishRun(attempt.runId, { status: 'succeeded' }, attempt)).rejects.toThrow('not running');
@@ -288,7 +288,32 @@ describe('DexieRoleExperimentStore', () => {
         expect(await store.requestStop('exp-1')).toBe(true);
         expect((await store.getExperiment('exp-1'))?.status).toBe('stopping');
         await store.finalizeExperiment('exp-1', 'completed');
+        expect((await store.getExperiment('exp-1'))?.status).toBe('stopping');
+        expect(await store.resumeStoppedExperiment('exp-1')).toBe(false);
+        expect(await store.recoverAbandonedRun('exp-1:slot:1', 'wrong', experiment.createdAt, 'bad')).toBe(false);
+        expect(await store.recoverAbandonedRun('exp-1:slot:1', 'worker', experiment.createdAt, 'recovery')).toBe(true);
         expect((await store.getExperiment('exp-1'))?.status).toBe('stopped');
+    });
+
+    it('settles stopping only after the last active claim finishes', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
+        const a = run();
+        const b = run({ runId: 'exp-1:slot:2', slotSeq: 2 });
+        await store.createRuns([a, b]);
+        await store.claimRun(a.runId, experiment.createdAt, 'a');
+        await store.claimRun(b.runId, experiment.createdAt, 'b');
+        await store.requestStop('exp-1');
+        const finish = async (r: RoleRunRecord, token: string) => store.finishRun(r.runId,
+            { status: 'succeeded', answer: 'saved' }, {
+                attemptId: token, claimToken: token, runId: r.runId, slotSeq: r.slotSeq,
+                attemptNo: 1, startedAt: experiment.createdAt, status: 'succeeded', answer: 'saved',
+            });
+        await finish(a, 'a');
+        expect((await store.getExperiment('exp-1'))?.status).toBe('stopping');
+        await finish(b, 'b');
+        expect((await store.getExperiment('exp-1'))?.status).toBe('stopped');
+        expect(await store.resumeStoppedExperiment('exp-1')).toBe(true);
     });
 
 });
