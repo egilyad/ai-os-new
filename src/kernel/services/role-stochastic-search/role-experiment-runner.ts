@@ -198,8 +198,9 @@ export class RoleExperimentRunner {
         const attemptId = this.createId();
         await this.deps.store.updateExperiment(run.experimentId, { status: 'running' });
 
+        let response: Awaited<ReturnType<StochasticRunExecutor['execute']>>;
         try {
-            const response = await this.deps.executor.execute({
+            response = await this.deps.executor.execute({
                 messages,
                 provider: run.providerId,
                 model: run.modelId,
@@ -215,28 +216,6 @@ export class RoleExperimentRunner {
                 },
             });
 
-            const finishedAt = iso(this.now);
-            const updated: RoleRunRecord = {
-                ...run,
-                status: 'succeeded',
-                startedAt,
-                finishedAt,
-                durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
-                answer: response.content,
-                usage: response.usage,
-            };
-            const attempt: RoleRunAttempt = {
-                attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
-                status: 'succeeded', answer: response.content,
-            };
-            await this.deps.store.finishRun(runId, {
-                status: updated.status,
-                finishedAt: updated.finishedAt,
-                durationMs: updated.durationMs,
-                answer: updated.answer,
-                usage: updated.usage,
-            }, attempt);
-            return updated;
         } catch (error) {
             const finishedAt = iso(this.now);
             const errorText = error instanceof Error ? error.message : String(error);
@@ -252,5 +231,28 @@ export class RoleExperimentRunner {
             });
             throw error;
         }
+
+        const finishedAt = iso(this.now);
+        const updated: RoleRunRecord = {
+            ...run,
+            status: 'succeeded',
+            startedAt,
+            finishedAt,
+            durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
+            answer: response.content,
+            usage: response.usage,
+        };
+        const attempt: RoleRunAttempt = {
+            attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
+            status: 'succeeded', answer: response.content,
+        };
+        await this.deps.store.finishRun(runId, {
+            status: updated.status,
+            finishedAt: updated.finishedAt,
+            durationMs: updated.durationMs,
+            answer: updated.answer,
+            usage: updated.usage,
+        }, attempt);
+        return updated;
     }
 }
