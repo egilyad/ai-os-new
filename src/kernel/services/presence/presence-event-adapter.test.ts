@@ -76,7 +76,7 @@ describe('PresenceEventAdapter', () => {
         time++;
         emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 's1', agentId: 'a' });
         expect(machine.getSnapshot('a')?.state).toBe('thinking');
-        time++;
+        time += 600;
         emit(EVENTS.DEBATE_AGENT_RESPONDED, { sessionId: 's1', agentId: 'a', content: 'done' });
         expect(machine.getSnapshot('a')?.state).toBe('observing_debate');
         time += 3000;
