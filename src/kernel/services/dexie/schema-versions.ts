@@ -2965,6 +2965,9 @@ if (latestDexieVersion) {
             stochasticClusters: 'id, researchId, [researchId+analysisVersion]',
             stochasticAnalysisStages: 'id, researchId, [researchId+analysisVersion], stage, status',
             stochasticSyntheses: 'id, researchId, [researchId+analysisVersion], sectionId',
+            roleExperiments: 'experimentId, status, createdAt',
+            roleRuns: 'runId, experimentId, [experimentId+slotSeq], status, roleId',
+            roleRunAttempts: 'attemptId, runId, [runId+attemptNo], slotSeq, status',
         },
     });
 }
