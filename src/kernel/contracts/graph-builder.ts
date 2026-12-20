@@ -4,6 +4,7 @@ import type {
     CreateKnowledgeGraphInput,
     KnowledgeGraph,
     KnowledgeGraphFilter,
+    KnowledgeGraphVersion,
 } from './graph/types';
 import type { KnowledgeGraphLayout, KnowledgeGraphStyle } from './graph/types';
 
