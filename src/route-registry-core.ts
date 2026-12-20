@@ -33,6 +33,13 @@ export const CORE_SECTIONS: NavSection[] = [
                 color: '#a855f7',
             },
             {
+                id: 'ai-graph-builder',
+                labelKey: 'nav.ai_graph_builder',
+                icon: Icons.gitBranch,
+                color: 'var(--purple)',
+                lazy: true,
+            },
+            {
                 id: 'topic-graph',
                 labelKey: 'nav.topic_graph',
                 icon: Icons.gitBranch,
