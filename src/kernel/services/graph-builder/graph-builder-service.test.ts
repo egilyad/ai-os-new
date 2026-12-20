@@ -68,6 +68,8 @@ describe('GraphBuilderService', () => {
                 rows = rows.filter((row) => row.id !== id);
                 return rows.length !== before;
             }),
+            listVersions: vi.fn(async () => []),
+            restoreVersion: vi.fn(async () => undefined),
         };
         service = new GraphBuilderService({
             repository: repository as never,
