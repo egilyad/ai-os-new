@@ -10,15 +10,15 @@
 - Added persisted Layout controls: Hierarchical, Radial, Force and Manual.
 - Updated React Flow element projection so style and layout choices affect the canvas. Manual drag saves coordinates and switches the graph to Manual layout.
 - Added GraphBuilderService JSON and Markdown export methods.
+- Added a PNG snapshot exporter that projects the current graph into an SVG image and rasterizes it to PNG in the browser; it preserves node positions, edges, selection and the selected visual style. PNG export is announced through the typed export-request event.
 - JSON export preserves the complete graph object, including source provenance.
 - Markdown export renders a cycle-safe outline, node notes and graph/node source references. Disconnected nodes are retained rather than silently omitted.
 - Added typed `graph-builder:export:requested` events for JSON and Markdown.
-- Added service tests for JSON/Markdown output, source references and missing-graph errors; added canvas tests for visual styles/layouts and panel tests for persisted style/layout controls.
+- Added service tests for JSON/Markdown output, source references, missing-graph errors and PNG export requests; added canvas tests for visual styles/layouts and panel tests for persisted style/layout controls.
 - Fixed an extra JSX closing brace in the Auto-Expand toolbar discovered during P6 audit.
 
 ## Remaining P6 scope
 
-- PNG canvas snapshot export.
 - Memory Mesh indexing hook for graph/node content.
 - Graph history / last-20 versions and restore.
 - Source merge into existing graphs and richer citation locations.
@@ -36,7 +36,7 @@
 
 ## Current P6 boundary
 
-PNG snapshot export, graph history/restore, source merge, richer citation locations and the dedicated Wiki article remain open.
+Graph history/restore, source merge, richer citation locations and the dedicated Wiki article remain open.
 
 ## Verification
 
