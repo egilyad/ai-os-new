@@ -274,7 +274,12 @@ describe('PresenceEventAdapter', () => {
         emit(EVENTS.RUNTIME_READY, { timestamp: 9852 });
         expect(taskLoads).toBe(4);
 
-        resolveOld([]);
+        resolveOld([{
+            crewId: 'crew-old',
+            taskId: 'task-old',
+            assigneeId: 'agent-restarted',
+            status: 'running',
+        }]);
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(machine.getSnapshot('agent-restarted')?.state).toBe('idle');
         adapter.destroy();
