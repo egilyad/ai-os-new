@@ -249,7 +249,7 @@ Commit с исправлением тестового импорта: `9d816d800
 
 ## 8. Следующая последовательность
 
-1. **KGD/EK E1 — подготовка начата:** см. [E1 Pilot Preflight](../knowledge-enrichment/E1_PREFLIGHT.md). Offline fixtures и bounded pilot-only HTTPS fetcher реализованы; CI #2 прошёл (Python compile + 14/14 тестов). Перед live runs подтвердить no-cost LLM, независимый judge (или зафиксировать деградацию), real provider embeddings, живую search/fetch reachability и объём ручной разметки; reference tree из 20 критериев ожидает экспертной проверки. Платные API не использовать без отдельного разрешения. E2 остаётся NO-GO до принятия E1.
+1. **KGD/EK E1 — подготовка начата:** см. [E1 Pilot Preflight](../knowledge-enrichment/E1_PREFLIGHT.md). Offline fixtures и bounded pilot-only HTTPS fetcher реализованы; reference tree содержит 20 критериев с source line locators; CI #3 прошёл (Python compile + 14/14 тестов). Перед live runs подтвердить no-cost LLM, независимый judge (или зафиксировать деградацию), real provider embeddings, живую search/fetch reachability и объём ручной разметки; reference tree ожидает экспертной проверки. Платные API не использовать без отдельного разрешения. E2 остаётся NO-GO до принятия E1.
 2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
 3. Для Agent Presence сначала получить CI и выполнить targeted/full test verification на текущем HEAD; затем проверить mobile performance, reduced-motion и accessibility. Не добавлять новые Presence слои до подтверждения baseline.
 4. Отдельно закрыть execution integration gap для Role Stochastic Search.
