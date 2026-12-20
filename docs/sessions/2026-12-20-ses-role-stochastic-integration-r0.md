@@ -58,7 +58,7 @@ The following files were read from the audited branch. Blob SHAs identify the ex
 
 The existing `StochasticSearchService.runResearch()` sends the same `research.question` as the only user message for every run. It has no system-instruction or per-run prompt parameter. Its run loop creates independent workers and permits concurrency 1–10; SES requires a sequential feedback loop in which run k+1 depends on accepted results from run k. Setting concurrency to 1 does not add the missing accepted-history prompt construction or novelty gate.
 
-The existing rate limiter is private to each `StochasticSearchService` instance. A separate SES/RSS runner that copies the limiter would create duplicated logic and independent per-instance accounting. The specification's references to a reusable p-queue/p-retry/StochasticRunner are not present in the inspected implementation.
+At the original R0 audit point, the rate limiter was private to each `StochasticSearchService` instance. The follow-up extraction in §3.4 now centralizes RPM/TPM reservations in a shared `ProviderCapacityGate`. The specification's references to a reusable p-queue/p-retry/StochasticRunner are still not present in the inspected implementation.
 
 The existing `StochasticSearchAnalysisService` loads `stochasticResearches`, `stochasticRuns`, and related analysis records directly. Its analysis storage is keyed by `researchId` and `analysisVersion`. It is not yet a generic analysis service over arbitrary component-owned run tables. Writing SES/RSS rows into Stochastic Search tables merely to satisfy this coupling would blur component ownership and is not recommended.
 
@@ -163,7 +163,7 @@ Tests cover the N=10/k=4 3/3/2/2 example, baseline append, sequential quotas, se
 ### SES
 
 1. Replace `LLMRegistry` references with `ILLMClientService` / `llmClientService`.
-2. Replace assumptions about an existing reusable `StochasticRunner`, p-queue and p-retry with the actual SS implementation: fixed-question worker loop, concurrency 1–10, private RPM/TPM limiter, AbortController, resume/stop. Decide whether to extract a shared request executor/capacity gate.
+2. Replace assumptions about an existing reusable `StochasticRunner`, p-queue and p-retry with the actual SS implementation: fixed-question worker loop, concurrency 1–10, shared `ProviderCapacityGate` (extracted after R0), AbortController, resume/stop. A generic dynamic-message executor and retry policy remain separate design work.
 3. Replace the proposed `SESStore extends Dexie` with repositories over the existing `getDexieDb()` and next central schema migration.
 4. Make generic analysis reuse an explicit prerequisite; the current analysis service is not storage-agnostic.
 5. Keep SES's sequential accepted-history loop separate from SS's independent repeated-question worker loop.
