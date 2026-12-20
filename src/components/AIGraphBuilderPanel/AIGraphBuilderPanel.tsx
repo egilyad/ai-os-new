@@ -62,6 +62,10 @@ export const AIGraphBuilderPanel: React.FC = () => {
         setError('');
         try {
             const items = await graphBuilderService.list();
+            if (preferredId) {
+                setAutoPreview(null);
+                setAutoUndoToken(null);
+            }
             setGraphs(items);
             const next = items.find((item) => item.id === preferredId) ?? items[0] ?? null;
             setGraph(next);
@@ -389,6 +393,8 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             onChange={(event) => {
                                 const next = graphOptions.find((item) => item.id === event.target.value) ?? null;
                                 setGraph(next);
+                                setAutoPreview(null);
+                                setAutoUndoToken(null);
                                 setSelectedNodeId(next?.rootId ?? '');
                                 setExpanded(next ? new Set([next.rootId]) : new Set());
                             }}
