@@ -86,6 +86,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             return {
                 ...current,
                 status: 'running',
+                claimToken,
                 startedAt,
                 finishedAt: undefined,
                 durationMs: undefined,
