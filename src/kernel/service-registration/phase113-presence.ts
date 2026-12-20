@@ -13,19 +13,22 @@ export const registerPhase113: Phase = ({ register }, ctx) => {
         const machine = container.get<PresenceStateMachine>('presenceStateMachine');
         const store = container.get<PresenceStore>('presenceStore');
         const agentService = container.get<AgentService>('agentService');
-        return new PresenceEventAdapter(
+        const adapter = new PresenceEventAdapter(
             container.get<IEventBus>('eventBus'),
             machine,
             Date.now,
             (transition) => store.set(machine.getSnapshot(transition.agentId), transition.agentId),
             (snapshots) => store.replaceAll(snapshots),
             async () => {
-                // AgentService.init() is shared with all other consumers. The
-                // lifecycle manager calls this only after resolving dependencies.
+                // AgentService.init() is shared with all other consumers.
                 await agentService.init();
                 return agentService.getAgents();
             },
         );
+        // Merely resolving a lazy service does not enroll it in lifecycle.
+        // Register explicitly so bootstrap runs init() and shutdown runs destroy().
+        ctx.registerWithLifecycle('presenceEventAdapter', adapter);
+        return adapter;
     });
 
     // Resolve once during service registration so the lifecycle manager owns
