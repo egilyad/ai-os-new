@@ -1,5 +1,6 @@
-import type { ScheduleMode, ScheduleSnapshot } from '../services/role-stochastic-search/role-schedule-planner';
+export type ScheduleMode = 'round_robin' | 'balanced_interleaved' | 'sequential' | 'random_seeded';
 
+export interface ScheduleSlot {\n    slotSeq: number;\n    roleId: string | null;\n}\n\n
 export interface RoleExperimentConfig {
     agentId: string;
     modelId: string;
@@ -24,6 +25,18 @@ export interface RoleExperimentConfig {
     budget: {
         maxTotalTokens: number;
     };
+}
+
+export interface ScheduleSnapshot {
+    slots: readonly ScheduleSlot[];
+    builtFrom: Readonly<{
+        roleIds: readonly string[];
+        totalRuns: number;
+        scheduleMode: ScheduleMode;
+        repeatsPerRole?: readonly number[];
+        randomSeed?: number;
+    }>;
+    configHash: string;
 }
 
 export class RoleExperimentConfigError extends Error {
