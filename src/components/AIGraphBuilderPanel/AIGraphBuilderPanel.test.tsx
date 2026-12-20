@@ -52,6 +52,8 @@ vi.mock('../../kernel/instances/services-extras', () => ({
             return graph;
         }),
         generateFromPrompt: vi.fn(),
+        exportJSON: vi.fn(async () => '{"title":"export"}'),
+        exportMarkdown: vi.fn(async () => '# export'),
         generateFromSource: vi.fn(async (input: any) => {
             const timestamp = Date.now();
             const rootId = 'source-root';
@@ -179,6 +181,15 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].title).toBe('Research branch'));
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
+    it('persists graph style and layout selections', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        fireEvent.change(await screen.findByRole('combobox', { name: 'Graph style' }), { target: { value: 'sticky' } });
+        await waitFor(() => expect(state.graphs[0].style).toBe('sticky'));
+        fireEvent.change(screen.getByRole('combobox', { name: 'Graph layout' }), { target: { value: 'radial' } });
+        await waitFor(() => expect(state.graphs[0].layout).toBe('radial'));
+    });
+
     it('previews auto-expand changes before accepting and supports undo', async () => {
         render(<AIGraphBuilderPanel />);
         fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
