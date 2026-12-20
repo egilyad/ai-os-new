@@ -290,7 +290,7 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 1. AgentIdentity остаётся единственным источником имени, роли, модели, provider и avatar override. CharacterIdentityRegistry, если понадобится, хранит только appearance profiles.
 2. AgentAvatarService — helper, а не Presence registry. Custom avatar Map локален экземпляру; resolver создаёт helper при fallback.
 3. CharacterService из rivals2 — импорт persona/voice и клиентские адаптеры, не система визуального присутствия.
-4. До текущей ветки не было AgentPresenceService, AnimationStateManager, CharacterSceneManager, AvatarRenderer, presenceStore или PresencePanel. Ветка добавляет PresenceStore, SVG Avatar Renderer и отдельную PresencePanel; PresencePanel читает runtime snapshots, показывает состояние/причину/время обновления и отдельный счётчик активных агентов.
+4. До текущей ветки не было AgentPresenceService, AnimationStateManager, CharacterSceneManager, AvatarRenderer, presenceStore или PresencePanel. Ветка добавляет PresenceStore, SVG Avatar Renderer и отдельную PresencePanel; PresencePanel читает runtime snapshots, показывает canonical AgentIdentity metadata, состояние/причину/время обновления, счётчики и фильтры All/Active/Idle/Offline с empty state для фильтра без совпадений.
 5. EventBus уже имеет десять групп и hot streaming events. Presence должен слушать coarse-grained события, коалесцировать обновления и не менять producers.
 6. В текущей main Dexie-схеме версия v45; старое предложение v47 не следует переносить без проверки актуальной migration chain.
 7. Для v1 достаточно SVG/CSS/framer-motion без новых 3D-зависимостей. VRM/3D и lip-sync остаются будущими этапами.
@@ -322,6 +322,6 @@ EventBus adapter подключён к DI Phase 113 и подписываетс�
 ## Связь с Component Registry
 
 - Паспорт: \`agent-presence-system\`
-- Следующий шаг: подтвердить CI, проверить route/nav + component tests и связать карточки с AgentIdentity metadata; существующие Assistant и Agents панели сохраняются.`,
+- Следующий шаг: подтвердить CI и component tests; добавить отдельный журнал переходов Presence и appearance profiles; существующие Assistant и Agents панели сохраняются.`,
   },
 ];
