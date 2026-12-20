@@ -749,13 +749,13 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       panelPath: 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx',
       contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts'],
       servicePaths: ['src/kernel/services/graph-builder/graph-builder-service.ts', 'src/kernel/dal/graph-builder-repository.ts'],
-      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx', 'src/components/AIGraphBuilderPanel/GraphCanvas.test.ts'],
+      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/kernel/services/graph-builder/graph-builder-tools.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx', 'src/components/AIGraphBuilderPanel/GraphCanvas.test.ts'],
     },
     tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
     notes: [
-      'P0 adds KnowledgeGraph contracts, a dedicated knowledgeGraphs Dexie table and GraphBuilderRepository. P1 adds GraphBuilderService CRUD, optional prompt-to-graph generation through the configured LLM provider, lifecycle events and lazy DI registration. P2 adds the Outline-first editor panel and React Flow canvas with node selection and persisted manual positions.',
+      'P0 adds KnowledgeGraph contracts, a dedicated knowledgeGraphs Dexie table and GraphBuilderRepository. P1 adds GraphBuilderService CRUD, optional prompt-to-graph generation through the configured LLM provider, lifecycle events and lazy DI registration. P2 adds the Outline-first editor panel and React Flow canvas with node selection and persisted manual positions. P3 adds a graph-scoped chat sidebar backed by the shared tool loop and bounded add/expand/update/delete/reorganize/read tools; mutations persist through GraphBuilderService.',
       'The existing GraphRepository and graphs table belong to workflow/topology runtime and must remain separate.',
-      'Next batch: visual Canvas and graph interaction. Chat tool-calling, auto-expand and source ingestion remain later stages.',
+      'Next batches: richer tool workflows, source ingestion, and graph history/export. The initial P3 tool set is deliberately bounded and does not mutate workflow GraphService records.',
     ],
   },
 };
