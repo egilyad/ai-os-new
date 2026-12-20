@@ -42,66 +42,79 @@ const makeRun = (slotSeq: number): RoleRunRecord => ({
     manualRerun: false,
 });
 
-describe('DexieRoleExperimentStore with real IndexedDB', () => {
-    let db: SuperAgentsDB;
+describe('DexieRoleExperimentStore with independent IndexedDB connections', () => {
+    let dbA: SuperAgentsDB;
+    let dbB: SuperAgentsDB;
+
+    const onConnection = <T>(db: SuperAgentsDB, operation: () => Promise<T>): Promise<T> => {
+        // getDexieDb() is resolved synchronously at the beginning of each store method.
+        state.db = db;
+        return operation();
+    };
 
     beforeEach(async () => {
-        db = new SuperAgentsDB();
-        state.db = db;
-        await db.open();
+        dbA = new SuperAgentsDB();
+        dbB = new SuperAgentsDB();
+        state.db = dbA;
+        await dbA.open();
+        await dbB.open();
         await Promise.all([
-            db.roleExperiments.clear(),
-            db.roleRuns.clear(),
-            db.roleRunAttempts.clear(),
+            dbA.roleExperiments.clear(),
+            dbA.roleRuns.clear(),
+            dbA.roleRunAttempts.clear(),
         ]);
     });
 
     afterEach(async () => {
         state.db = null;
-        db.close();
-        await db.delete();
+        dbA.close();
+        dbB.close();
+        await dbA.delete();
     });
 
-    it('atomically grants a run claim to only one concurrent store caller', async () => {
+    it('atomically grants a run claim to only one independent connection', async () => {
         const firstStore = new DexieRoleExperimentStore();
         const secondStore = new DexieRoleExperimentStore();
-        await firstStore.createExperimentPlan(experiment, [makeRun(1)]);
+        await onConnection(dbA, () => firstStore.createExperimentPlan(experiment, [makeRun(1)]));
 
-        const claims = await Promise.all([
-            firstStore.claimRun('indexeddb-exp:slot:1', '2026-12-20T10:00:00.000Z', 'claim-a'),
-            secondStore.claimRun('indexeddb-exp:slot:1', '2026-12-20T10:00:01.000Z', 'claim-b'),
-        ]);
+        const claimA = onConnection(dbA, () =>
+            firstStore.claimRun('indexeddb-exp:slot:1', '2026-12-20T10:00:00.000Z', 'claim-a'));
+        const claimB = onConnection(dbB, () =>
+            secondStore.claimRun('indexeddb-exp:slot:1', '2026-12-20T10:00:01.000Z', 'claim-b'));
+        const claims = await Promise.all([claimA, claimB]);
 
         expect(claims.filter(Boolean)).toHaveLength(1);
         expect(claims.filter((claim) => claim === undefined)).toHaveLength(1);
-        const persisted = await firstStore.getRun('indexeddb-exp:slot:1');
+        const persisted = await onConnection(dbB, () => secondStore.getRun('indexeddb-exp:slot:1'));
         expect(persisted?.status).toBe('running');
         expect(['claim-a', 'claim-b']).toContain(persisted?.claimToken);
     });
 
-    it('allows only one concurrent resume transition and preserves it in IndexedDB', async () => {
+    it('allows only one resume transition across independent connections', async () => {
         const firstStore = new DexieRoleExperimentStore();
         const secondStore = new DexieRoleExperimentStore();
-        await firstStore.createExperiment({ ...experiment, status: 'stopped' });
+        await onConnection(dbA, () => firstStore.createExperiment({ ...experiment, status: 'stopped' }));
 
-        const results = await Promise.all([
-            firstStore.resumeStoppedExperiment(experiment.experimentId),
-            secondStore.resumeStoppedExperiment(experiment.experimentId),
-        ]);
+        const resumeA = onConnection(dbA, () => firstStore.resumeStoppedExperiment(experiment.experimentId));
+        const resumeB = onConnection(dbB, () => secondStore.resumeStoppedExperiment(experiment.experimentId));
+        const results = await Promise.all([resumeA, resumeB]);
 
         expect(results.filter(Boolean)).toHaveLength(1);
         expect(results.filter((result) => !result)).toHaveLength(1);
-        expect((await firstStore.getExperiment(experiment.experimentId))?.status).toBe('created');
+        const persisted = await onConnection(dbB, () => secondStore.getExperiment(experiment.experimentId));
+        expect(persisted?.status).toBe('created');
     });
 
-    it('persists stop intent and blocks claims from another store instance', async () => {
+    it('persists stop intent across connections and blocks a later claim', async () => {
         const firstStore = new DexieRoleExperimentStore();
         const secondStore = new DexieRoleExperimentStore();
-        await firstStore.createExperimentPlan(experiment, [makeRun(1), makeRun(2)]);
+        await onConnection(dbA, () => firstStore.createExperimentPlan(experiment, [makeRun(1), makeRun(2)]));
 
-        expect(await firstStore.requestStop(experiment.experimentId)).toBe(true);
-        expect(await secondStore.claimRun('indexeddb-exp:slot:1', experiment.createdAt, 'late-claim'))
+        expect(await onConnection(dbA, () => firstStore.requestStop(experiment.experimentId))).toBe(true);
+        expect(await onConnection(dbB, () =>
+            secondStore.claimRun('indexeddb-exp:slot:1', experiment.createdAt, 'late-claim')))
             .toBeUndefined();
-        expect((await secondStore.getExperiment(experiment.experimentId))?.status).toBe('stopped');
+        const persisted = await onConnection(dbB, () => secondStore.getExperiment(experiment.experimentId));
+        expect(persisted?.status).toBe('stopped');
     });
 });
