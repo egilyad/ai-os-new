@@ -73,6 +73,11 @@ describe('PresenceEventAdapter', () => {
         emit(EVENTS.AGENT_LIFECYCLE_CHANGE, { id: 'a', from: 'terminated', to: 'initializing' });
         expect(machine.getSnapshot('a')?.state).toBe('waking');
 
+        // Runtime initialization completes before debate work begins.
+        time++;
+        emit(EVENTS.AGENT_LIFECYCLE_CHANGE, { id: 'a', from: 'initializing', to: 'ready' });
+        expect(machine.getSnapshot('a')?.state).toBe('idle');
+
         time++;
         emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 's1', agentId: 'a' });
         expect(machine.getSnapshot('a')?.state).toBe('thinking');
