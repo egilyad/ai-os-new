@@ -770,7 +770,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                     ) : graphVersions.map((item) => (
                                         <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12 }}>
                                             <span>v{item.version} · {item.snapshot.title} · {new Date(item.createdAt).toLocaleString()}</span>
-                                            <button type="button" style={buttonStyle} onClick={() => void restoreGraphVersion(item.version)} disabled={saving || item.version === graph.version}>Restore</button>
+                                            <button type="button" aria-label={'Restore version ' + item.version} style={buttonStyle} onClick={() => void restoreGraphVersion(item.version)} disabled={saving || item.version === graph.version}>Restore</button>
                                         </div>
                                     ))}
                                 </div>
