@@ -4874,3 +4874,21 @@
   .presence-panel__header { flex-direction: column; }
   .presence-panel__grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.presence-card__avatar-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+.presence-card__identity-avatar {
+  position: absolute;
+  right: -0.15rem;
+  bottom: -0.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-card, var(--bg-main));
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.presence-card__identity-meta { color: var(--text-muted); font-size: 0.7rem; overflow-wrap: anywhere; }
