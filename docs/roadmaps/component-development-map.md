@@ -199,7 +199,7 @@
 
 PR: [#57 — Component Registry core and passport navigation](https://github.com/egilyad/ai-os-new/pull/57)  
 Commit с исправлением тестового импорта: `9d816d800d4e553ade4e32f78c1ea8b94bdad09c`  
-Последний завершённый CI на коммите `941a693`: [run #2158](https://github.com/egilyad/ai-os-new/actions/runs/50559003360). Следующий CI на коммите `58e7eeb`: [run #2160](https://github.com/egilyad/ai-os-new/actions/runs/50559485298) — был `in_progress` на момент последней проверки.
+Последний завершённый CI на коммите `b350385`: [run #2162](https://github.com/egilyad/ai-os-new/actions/runs/50559534527) — TypeScript и Security Audit failed; Wiki Sync, ESLint, tests/build были skipped. В TypeScript-логе обнаружены синтаксические ошибки в новой Wiki-статье TRS; исправление внесено отдельным коммитом `07a4391`. [Skill checks #153](https://github.com/egilyad/ai-os-new/actions/runs/50559534859) на `b350385` прошёл. CI #2166 на `7dcb69d` был `in_progress` на момент проверки; он не включает последующее исправление `07a4391`.
 
 Результат:
 - Type-check & Lint: failed на TypeScript; ESLint, Wiki sync и Documentation health пропущены из-за раннего отказа type-check.
@@ -214,7 +214,7 @@ Commit с исправлением тестового импорта: `9d816d800
 2. **Общий:** Security Audit блокируется high-severity advisory в зависимостях; исправление требует отдельной оценки обновлений и совместимости.
 3. **Concept Blending:** аудит завершён; существующий debate helper не покрывает standalone implementation spec.
 4. **KGD/EK:** E0 закрыт; E1 pilot остаётся обязательным гейтом до E2.
-5. **TRS:** PRE-SPEC нельзя повышать до инженерного ТЗ без аудита и согласования состава.
+5. **TRS:** R0 завершён; PRE-SPEC остаётся исследовательским документом. Перед R1 требуется отдельное инженерное ТЗ и пилот A/B/C/D.
 6. **Agent Presence:** проверить реальные пути/контракты avatar service и отдельно спроектировать presence lifecycle.
 
 ## 7. Правила синхронизации Wiki и Registry
@@ -232,13 +232,13 @@ Commit с исправлением тестового импорта: `9d816d800
 1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
 2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
 3. Продолжить E0-аудит Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
-3. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
-4. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
-5. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
-6. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
-7. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
-8. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
-9. **E0 выполнено:** KGD/EK и TRS имеют отдельные audit reports; паспорта отражают completed repositoryAudit без повышения implementation status.
+4. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
+5. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
+6. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
+7. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
+8. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
+9. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
+10. **E0 выполнено:** KGD/EK и TRS имеют отдельные audit reports; паспорта отражают completed repositoryAudit без повышения implementation status.
 
 ---
 
