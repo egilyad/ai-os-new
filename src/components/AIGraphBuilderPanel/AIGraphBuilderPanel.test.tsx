@@ -237,7 +237,7 @@ describe('AIGraphBuilderPanel', () => {
         state.graphs = [graph];
         render(<AIGraphBuilderPanel />);
         expect(await screen.findByLabelText('Source evidence')).toBeTruthy();
-        expect(screen.getByText('A directly supported statement.')).toBeTruthy();
+        expect(screen.getAllByText('A directly supported statement.')).toHaveLength(2);
         expect(screen.getByText('Text offsets: 0–31')).toBeTruthy();
         expect(screen.getByRole('link', { name: 'Open source' }).getAttribute('href')).toBe('https://example.com/evidence');
     });
