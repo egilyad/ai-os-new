@@ -271,4 +271,17 @@ describe('RoleExperimentRunner', () => {
         )).rejects.toThrow('not executable');
         expect(state.executor.execute).not.toHaveBeenCalled();
     });
+    it('stops scheduling after durable stop without aborting an in-flight provider', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            await state.runner.requestStop(experiment.experimentId);
+            return { content: 'late result', latency: 1, tokens: 1 };
+        });
+        const summary = await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(summary).toEqual({ succeeded: 1, failed: 0, cancelled: 0, notStarted: 1 });
+        expect(state.executor.execute).toHaveBeenCalledOnce();
+        expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('stopped');
+    });
+
 });
