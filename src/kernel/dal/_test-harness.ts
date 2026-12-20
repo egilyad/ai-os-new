@@ -418,6 +418,7 @@ export async function createTestDb(): Promise<TestDb> {
             dexie!.councilVotes.clear(),
             dexie!.graphs.clear(),
             dexie!.knowledgeGraphs.clear(),
+            dexie!.knowledgeGraphVersions.clear(),
             dexie!.graphRuns.clear(),
             dexie!.graphCheckpoints.clear(),
             dexie!.graphDecisions.clear(),
