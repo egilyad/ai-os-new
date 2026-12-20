@@ -113,6 +113,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
         'src/kernel/services/stochastic-search/provider-capacity-gate.test.ts',
         'src/kernel/services/stochastic-search/stochastic-run-executor.test.ts',
+        'src/kernel/services/stochastic-search/stochastic-search-service.test.ts',
       ],
     },
     tags: ['roles', 'stochastic-search'],
