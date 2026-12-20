@@ -15,7 +15,8 @@ Allow a URL, YouTube, PDF or image source to be generated directly into the curr
 - Every imported node retains its source kind and source reference in metadata.
 - A typed `graph-builder:source:merged` EventBus event reports destination, source, version and imported node count.
 - The panel adds a **Merge into current graph** option. When unchecked, source import keeps the existing create-new-graph behavior.
-- Service test covers ID remapping, subtree attachment, mixed source type, event emission and the absence of a second graph create.
+- Service tests cover ID remapping, subtree attachment, mixed source type, event emission, absence of a second graph create, and rejection of a missing target before extraction/provider use.
+- Panel test covers selecting **Merge into current graph** and forwarding the active graph ID.
 
 ## Explicit boundaries
 
@@ -24,5 +25,6 @@ This batch does not yet implement exact quote/page/paragraph citation spans or a
 ## Verification
 
 - Source and test changes are committed to the feature branch.
+- Added `.github/workflows/ai-graph-builder-tests.yml` for the five focused Graph Builder suites. It is committed, but GitHub currently reports no push or pull-request run for this head; the new workflow is not yet observed executing.
 - TypeScript/Vitest/CI have not yet been run or confirmed. Do not mark this batch verified until those checks execute.
 - PR #57 remains draft and unmerged.
