@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, FilePlus2, FolderPlus, Network, Plus, Refres
 import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph } from '../../kernel/contracts/graph/types';
-import type { AutoExpandPreview } from '../../kernel/contracts/graph-builder';
+import type { AutoExpandPreview, GraphSourceKind } from '../../kernel/contracts/graph-builder';
 import GraphCanvas from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
 
@@ -53,6 +53,10 @@ export const AIGraphBuilderPanel: React.FC = () => {
     const [autoProgress, setAutoProgress] = useState('');
     const [autoPreview, setAutoPreview] = useState<AutoExpandPreview | null>(null);
     const [autoUndoToken, setAutoUndoToken] = useState<string | null>(null);
+    const [sourceKind, setSourceKind] = useState<GraphSourceKind>('url');
+    const [sourceUrl, setSourceUrl] = useState('');
+    const [sourceFile, setSourceFile] = useState<File | null>(null);
+    const [sourceBusy, setSourceBusy] = useState(false);
     const autoExpandController = useRef<AbortController | null>(null);
 
     const selectedNode = graph?.nodes[selectedNodeId] ?? null;
@@ -102,6 +106,45 @@ export const AIGraphBuilderPanel: React.FC = () => {
             setSaving(false);
         }
     }, [graph]);
+
+    const importSource = async () => {
+        if (sourceBusy || saving) return;
+        setSourceBusy(true);
+        setError('');
+        try {
+            let input: Parameters<typeof graphBuilderService.generateFromSource>[0];
+            if (sourceKind === 'url' || sourceKind === 'youtube') {
+                if (!sourceUrl.trim()) throw new Error('Enter a source URL.');
+                input = { kind: sourceKind, sourceRef: sourceUrl.trim(), url: sourceUrl.trim() };
+            } else {
+                if (!sourceFile) throw new Error('Choose a PDF or image file.');
+                if (sourceFile.size > 20 * 1024 * 1024) throw new Error('The source file exceeds the 20 MB limit.');
+                const mimeType = sourceFile.type || (sourceFile.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
+                const dataUrl = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read source file.'));
+                    reader.onerror = () => reject(new Error('Could not read source file.'));
+                    reader.readAsDataURL(sourceFile);
+                });
+                const dataB64 = dataUrl.split(',')[1];
+                if (!dataB64) throw new Error('The selected file did not produce readable data.');
+                input = { kind: sourceKind, sourceRef: sourceFile.name, title: sourceFile.name, mimeType, dataB64 };
+            }
+            const created = await graphBuilderService.generateFromSource(input);
+            setGraph(created);
+            setGraphs((current) => [created, ...current.filter((item) => item.id !== created.id)]);
+            setSelectedNodeId(created.rootId);
+            setExpanded(new Set([created.rootId]));
+            setAutoPreview(null);
+            setAutoUndoToken(null);
+            setSourceUrl('');
+            setSourceFile(null);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setSourceBusy(false);
+        }
+    };
 
     const startAutoExpand = async () => {
         if (!graph || autoExpanding || saving) return;
@@ -364,6 +407,29 @@ export const AIGraphBuilderPanel: React.FC = () => {
                     <button type="button" style={buttonStyle} onClick={() => void createBlankGraph()} disabled={saving}><FilePlus2 size={14} /> New graph</button>
                 </div>
             </header>
+
+            <section aria-label="Create graph from source" style={{ ...panelCard, padding: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
+                <strong style={{ fontSize: 13 }}>Create graph from source</strong>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <select aria-label="Source type" value={sourceKind} onChange={(event) => { setSourceKind(event.target.value as GraphSourceKind); setSourceFile(null); }} style={{ ...inputStyle, width: 'auto', minWidth: 130 }}>
+                        <option value="url">Web page URL</option>
+                        <option value="youtube">YouTube video</option>
+                        <option value="pdf">PDF document</option>
+                        <option value="image">Image</option>
+                    </select>
+                    {(sourceKind === 'url' || sourceKind === 'youtube') ? (
+                        <input aria-label="Source URL" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder={sourceKind === 'youtube' ? 'https://www.youtube.com/watch?v=…' : 'https://example.com/article'} style={{ ...inputStyle, flex: '1 1 280px' }} />
+                    ) : (
+                        <input aria-label="Source file" type="file" accept={sourceKind === 'pdf' ? '.pdf,application/pdf' : 'image/png,image/jpeg,image/webp,image/gif'} onChange={(event) => setSourceFile(event.target.files?.[0] ?? null)} style={{ ...inputStyle, flex: '1 1 280px' }} />
+                    )}
+                    <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void importSource()} disabled={sourceBusy || saving || ((sourceKind === 'url' || sourceKind === 'youtube') ? !sourceUrl.trim() : !sourceFile)}>
+                        <FilePlus2 size={14} /> {sourceBusy ? 'Importing…' : 'Build graph'}
+                    </button>
+                </div>
+                <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
+                    URL and YouTube extraction use the configured Browser Use sidecar. PDF and image analysis use the Gemini multimodal provider. Maximum file size: 20 MB.
+                </span>
+            </section>
 
             <div style={{ ...panelCard, padding: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 <Sparkles size={17} color="var(--accent)" />
