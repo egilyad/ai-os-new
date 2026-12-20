@@ -1,6 +1,7 @@
 import type { IEventBus } from '../../types/interfaces';
 import { GraphSourceInputSchema, type IGraphBuilderService, type GenerateGraphOptions, type GraphSourceInput, type AutoExpandOptions, type AutoExpandResult, type AutoExpandPreview, type AutoExpandProposal, type AutoExpandAcceptResult } from '../../contracts/graph-builder';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
+import type { IMemoryEngine } from '../../contracts/memory';
 import type { GraphBuilderRepository } from '../../dal/graph-builder-repository';
 import {
     CreateKnowledgeGraphInputSchema,
@@ -34,6 +35,7 @@ export class GraphBuilderService implements IGraphBuilderService {
             repository: GraphBuilderRepository;
             eventBus: IEventBus;
             llm?: ILLMClientService;
+            memory?: IMemoryEngine;
             sourceBrowser?: {
                 execute(task: string, opts?: { maxSteps?: number; signal?: AbortSignal }): Promise<{ ok: boolean; stdout: string }>;
             };
@@ -524,6 +526,58 @@ export class GraphBuilderService implements IGraphBuilderService {
             });
         }
         return { graphId: id, stepsCompleted, nodesAdded, stopped: status === 'stopped' };
+    }
+
+    async indexInMemory(id: string): Promise<{ graphId: string; indexed: number; version: number }> {
+        if (!this.deps.memory) throw new Error('GraphBuilder: Memory Mesh service is unavailable.');
+        const graph = await this.get(id);
+        if (!graph) throw new Error('GraphBuilder: graph not found.');
+        const timestamp = (this.deps.now ?? Date.now)();
+        const entries = Object.values(graph.nodes).map((node) => {
+            const path: string[] = [];
+            let current: KnowledgeGraph['nodes'][string] | undefined = node;
+            const seen = new Set<string>();
+            while (current && !seen.has(current.id)) {
+                seen.add(current.id);
+                path.unshift(current.title);
+                current = current.parentId ? graph.nodes[current.parentId] : undefined;
+            }
+            const sourceRef = node.metadata?.sourceRef ?? graph.sourceRef;
+            const content = [
+                'Knowledge graph: ' + graph.title,
+                'Node: ' + node.title,
+                'Path: ' + path.join(' > '),
+                node.content?.trim() ? 'Notes: ' + node.content.trim() : '',
+                sourceRef ? 'Source: ' + sourceRef : '',
+            ].filter(Boolean).join('\n');
+            return {
+                content,
+                metadata: {
+                    source: 'fact',
+                    type: 'knowledge_graph_node',
+                    collection: 'rag_sources' as const,
+                    timestamp,
+                    importance: node.id === graph.rootId ? 0.75 : 0.65,
+                    tags: {
+                        labels: ['graph-builder', 'graph:' + graph.id, 'node:' + node.id, 'graph-version:' + graph.version],
+                        category: 'knowledge_graph',
+                        domain: 'ai_graph_builder',
+                    },
+                    ...(node.parentId ? { parentId: node.parentId } : {}),
+                    ...(node.children.length ? { childrenIds: node.children } : {}),
+                },
+            };
+        });
+        await this.deps.memory.storeBatch(entries);
+        const indexed = this.deps.memory.getMemories().filter((entry) =>
+            entry.metadata.type === 'knowledge_graph_node' &&
+            entry.metadata.tags?.labels.includes('graph:' + graph.id) &&
+            entry.metadata.tags?.labels.includes('graph-version:' + graph.version),
+        ).length;
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_MEMORY_INDEXED, {
+            graphId: graph.id, version: graph.version, nodesIndexed: indexed,
+        });
+        return { graphId: graph.id, indexed, version: graph.version };
     }
 
     async exportJSON(id: string): Promise<string> {
