@@ -209,6 +209,21 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].title).toBe('Research branch'));
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
+    it('shows exact source evidence in the selected node inspector', async () => {
+        const graph = {
+            id: 'evidence-graph', title: 'Evidence graph', rootId: 'root',
+            nodes: { root: { id: 'root', parentId: null, title: 'Evidence graph', children: [], metadata: { source: 'url', sourceRef: 'https://example.com/evidence', evidence: [{ id: 'ev-1', sourceId: 'source-1', sourceRef: 'https://example.com/evidence', quote: 'A directly supported statement.', locator: { kind: 'text', startOffset: 0, endOffset: 31 } }] } } },
+            edges: [], sources: [{ id: 'source-1', kind: 'url', sourceRef: 'https://example.com/evidence', capturedAt: 1, extractedText: 'A directly supported statement.' }],
+            style: 'classic', layout: 'hierarchical', sourceType: 'url', version: 1, createdAt: 1, updatedAt: 1,
+        };
+        state.graphs = [graph];
+        render(<AIGraphBuilderPanel />);
+        expect(await screen.findByLabelText('Source evidence')).toBeTruthy();
+        expect(screen.getByText('A directly supported statement.')).toBeTruthy();
+        expect(screen.getByText('Text offsets: 0–31')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Open source' })).toHaveAttribute('href', 'https://example.com/evidence');
+    });
+
     it('shows saved graph versions and restores an earlier snapshot', async () => {
         const current = {
             id: 'history-graph', title: 'Current graph', rootId: 'root',
