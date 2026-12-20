@@ -1,4 +1,5 @@
 import type { IEventBus } from '../../types/interfaces';
+import type { IGraphBuilderService, GenerateGraphOptions } from '../../contracts/graph-builder';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { GraphBuilderRepository } from '../../dal/graph-builder-repository';
 import {
@@ -12,12 +13,6 @@ import {
 } from '../../contracts/graph/types';
 import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
-
-export interface GenerateGraphOptions {
-    style?: KnowledgeGraphStyle;
-    layout?: KnowledgeGraphLayout;
-    tags?: string[];
-}
 
 export interface IGraphBuilderService {
     create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
@@ -45,6 +40,10 @@ export class GraphBuilderService implements IGraphBuilderService {
             createId?: (prefix: string) => string;
         },
     ) {}
+
+    async init(): Promise<void> {}
+
+    async destroy(): Promise<void> {}
 
     async create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph> {
         const parsed = CreateKnowledgeGraphInputSchema.parse(input);
