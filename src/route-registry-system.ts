@@ -14,8 +14,7 @@ export const SYSTEM_SECTIONS: NavSection[] = [
             },
             {
                 id: 'presence',
-                labelKey: 'nav.agents',
-                label: 'Presence',
+                labelKey: 'nav.presence',
                 icon: Icons.activity,
                 color: 'var(--success)',
                 lazy: true,
