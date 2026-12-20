@@ -64,7 +64,11 @@ export type FrozenRoleExperimentConfig = Readonly<
 export function validateRoleExperimentConfig(config: RoleExperimentConfig): void {
     const issues: string[] = [];
     const roleCount = Array.isArray(config.roleIds) ? config.roleIds.length : 0;
-    if (!['round_robin', 'balanced_interleaved', 'sequential', 'random_seeded'].includes(config.scheduleMode)) {
+    if (
+        !['round_robin', 'balanced_interleaved', 'sequential', 'random_seeded'].includes(
+            config.scheduleMode,
+        )
+    ) {
         issues.push('scheduleMode is not supported.');
     }
     const required = [
@@ -165,7 +169,9 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
     if (issues.length) throw new RoleExperimentConfigError(issues);
 }
 
-export function freezeRoleExperimentConfig(config: RoleExperimentConfig): FrozenRoleExperimentConfig {
+export function freezeRoleExperimentConfig(
+    config: RoleExperimentConfig,
+): FrozenRoleExperimentConfig {
     validateRoleExperimentConfig(config);
     return Object.freeze({
         ...config,
