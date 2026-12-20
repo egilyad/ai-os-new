@@ -257,6 +257,63 @@ describe('GraphBuilderService', () => {
         expect(Object.keys((await service.get('kg-1'))!.nodes)).toHaveLength(2);
     });
 
+
+    it('ingests a URL through the read-only browser extractor and records provenance', async () => {
+        const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Example article\\nKey idea: graph systems preserve provenance.' })) };
+        const llm = {
+            chat: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'Graph systems', rootId: 'root',
+                    nodes: { root: { id: 'root', parentId: null, title: 'Graph systems', children: ['provenance'] }, provenance: { id: 'provenance', parentId: 'root', title: 'Provenance', children: [] } },
+                    edges: [{ id: 'e1', source: 'root', target: 'provenance', type: 'hierarchy' }],
+                }),
+                latency: 1, tokens: 10,
+            })),
+        };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never, sourceBrowser: browser });
+        const graph = await service.generateFromSource({ kind: 'url', url: 'https://example.com/article', sourceRef: 'https://example.com/article' });
+        expect(browser.execute).toHaveBeenCalledOnce();
+        expect(llm.chat).toHaveBeenCalledOnce();
+        expect(graph.sourceType).toBe('url');
+        expect(graph.sourceRef).toBe('https://example.com/article');
+        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', createdBy: 'ai' });
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
+    });
+
+    it('ingests PDF bytes through the configured Gemini multimodal adapter', async () => {
+        const llm = {
+            chat: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'PDF concepts', rootId: 'root',
+                    nodes: { root: { id: 'root', parentId: null, title: 'PDF concepts', children: [] } },
+                    edges: [],
+                }),
+                latency: 1, tokens: 10,
+            })),
+        };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        const graph = await service.generateFromSource({
+            kind: 'pdf', sourceRef: 'research.pdf', title: 'Research PDF',
+            mimeType: 'application/pdf', dataB64: 'JVBERi0xLjQ=',
+        });
+        expect(llm.chat).toHaveBeenCalledWith(
+            expect.arrayContaining([expect.objectContaining({ inlineData: [{ mimeType: 'application/pdf', data: 'JVBERi0xLjQ=' }] })]),
+            expect.objectContaining({ provider: 'gemini', responseFormat: { type: 'json_object' } }),
+        );
+        expect(graph.sourceType).toBe('pdf');
+        expect(graph.nodes.root.metadata).toMatchObject({ source: 'pdf', createdBy: 'ai' });
+    });
+
+    it('rejects private URLs and invalid image MIME types before invoking extractors', async () => {
+        const browser = { execute: vi.fn() };
+        const llm = { chat: vi.fn() };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never, sourceBrowser: browser });
+        await expect(service.generateFromSource({ kind: 'url', sourceRef: 'https://127.0.0.1/admin', url: 'https://127.0.0.1/admin' })).rejects.toThrow('public HTTPS');
+        await expect(service.generateFromSource({ kind: 'image', sourceRef: 'photo.bmp', mimeType: 'image/bmp', dataB64: 'YWJj' })).rejects.toThrow('supported image types');
+        expect(browser.execute).not.toHaveBeenCalled();
+        expect(llm.chat).not.toHaveBeenCalled();
+    });
+
     it('stops auto-expand before making an LLM call when its signal is aborted', async () => {
         rows.push(sampleGraph());
         const controller = new AbortController();
