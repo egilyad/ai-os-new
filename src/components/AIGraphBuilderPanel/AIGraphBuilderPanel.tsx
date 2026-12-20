@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n/useTranslation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, FilePlus2, FolderPlus, Network, Plus, RefreshCw, Save, Sparkles, Trash2 } from 'lucide-react';
 import { graphBuilderService } from '../../kernel/instances/services-extras';
@@ -40,6 +41,7 @@ const panelCard: React.CSSProperties = {
 };
 
 export const AIGraphBuilderPanel: React.FC = () => {
+    const { t } = useTranslation();
     const [graphs, setGraphs] = useState<KnowledgeGraph[]>([]);
     const [graph, setGraph] = useState<KnowledgeGraph | null>(null);
     const [selectedNodeId, setSelectedNodeId] = useState('');
@@ -540,7 +542,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                 >
                     <button
                         type="button"
-                        aria-label={isExpanded ? 'Collapse branch' : 'Expand branch'}
+                        aria-label={isExpanded ? t(isExpanded ? 'graphBuilder.collapseBranch' : 'graphBuilder.expandBranch')}
                         disabled={!hasChildren}
                         onClick={(event) => {
                             event.stopPropagation();
@@ -558,7 +560,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, fontSize: 13 }}>{node.title}</span>
                     <button
                         type="button"
-                        title="Add child topic"
+                        title={t('graphBuilder.addChildTopic')}
                         aria-label={`Add child to ${node.title}`}
                         onClick={(event) => {
                             event.stopPropagation();
@@ -579,34 +581,34 @@ export const AIGraphBuilderPanel: React.FC = () => {
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <h1 style={{ margin: 0, fontSize: 22, display: 'flex', alignItems: 'center', gap: 9 }}><Network size={21} /> AI Graph Builder</h1>
-                    <p style={{ margin: '5px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>Build knowledge graphs in an outline and a visual canvas.</p>
+                    <p style={{ margin: '5px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>{t('graphBuilder.subtitle')}</p>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button type="button" style={buttonStyle} onClick={() => void loadGraphs()} disabled={loading || saving}><RefreshCw size={14} /> Refresh</button>
-                    <button type="button" style={buttonStyle} onClick={() => void createBlankGraph()} disabled={saving}><FilePlus2 size={14} /> New graph</button>
+                    <button type="button" style={buttonStyle} onClick={() => void loadGraphs()} disabled={loading || saving}><RefreshCw size={14} /> {t('graphBuilder.refresh')}</button>
+                    <button type="button" style={buttonStyle} onClick={() => void createBlankGraph()} disabled={saving}><FilePlus2 size={14} /> {t('graphBuilder.newGraph')}</button>
                 </div>
             </header>
 
-            <section aria-label="Create graph from source" style={{ ...panelCard, padding: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
-                <strong style={{ fontSize: 13 }}>Create graph from source</strong>
+            <section aria-label={t('graphBuilder.sourceTitle')} style={{ ...panelCard, padding: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
+                <strong style={{ fontSize: 13 }}>{t('graphBuilder.sourceTitle')}</strong>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <select aria-label="Source type" value={sourceKind} onChange={(event) => { setSourceKind(event.target.value as GraphSourceKind); setSourceFile(null); }} style={{ ...inputStyle, width: 'auto', minWidth: 130 }}>
-                        <option value="url">Web page URL</option>
-                        <option value="youtube">YouTube video</option>
-                        <option value="pdf">PDF document</option>
-                        <option value="image">Image</option>
+                    <select aria-label={t('graphBuilder.sourceType')} value={sourceKind} onChange={(event) => { setSourceKind(event.target.value as GraphSourceKind); setSourceFile(null); }} style={{ ...inputStyle, width: 'auto', minWidth: 130 }}>
+                        <option value="url">{t('graphBuilder.sourceUrl')}</option>
+                        <option value="youtube">{t('graphBuilder.sourceYoutube')}</option>
+                        <option value="pdf">{t('graphBuilder.sourcePdf')}</option>
+                        <option value="image">{t('graphBuilder.sourceImage')}</option>
                     </select>
                     {(sourceKind === 'url' || sourceKind === 'youtube') ? (
-                        <input aria-label="Source URL" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder={sourceKind === 'youtube' ? 'https://www.youtube.com/watch?v=…' : 'https://example.com/article'} style={{ ...inputStyle, flex: '1 1 280px' }} />
+                        <input aria-label={t('graphBuilder.sourceUrlLabel')} value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder={sourceKind === 'youtube' ? 'https://www.youtube.com/watch?v=…' : 'https://example.com/article'} style={{ ...inputStyle, flex: '1 1 280px' }} />
                     ) : (
-                        <input aria-label="Source file" type="file" accept={sourceKind === 'pdf' ? '.pdf,application/pdf' : 'image/png,image/jpeg,image/webp,image/gif'} onChange={(event) => setSourceFile(event.target.files?.[0] ?? null)} style={{ ...inputStyle, flex: '1 1 280px' }} />
+                        <input aria-label={t('graphBuilder.sourceFile')} type="file" accept={sourceKind === 'pdf' ? '.pdf,application/pdf' : 'image/png,image/jpeg,image/webp,image/gif'} onChange={(event) => setSourceFile(event.target.files?.[0] ?? null)} style={{ ...inputStyle, flex: '1 1 280px' }} />
                     )}
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--text-secondary)' }}>
                         <input type="checkbox" checked={mergeSourceIntoCurrent} onChange={(event) => setMergeSourceIntoCurrent(event.target.checked)} disabled={!graph || sourceBusy || saving} />
                         Merge into current graph
                     </label>
                     <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void importSource()} disabled={sourceBusy || saving || ((sourceKind === 'url' || sourceKind === 'youtube') ? !sourceUrl.trim() : !sourceFile)}>
-                        <FilePlus2 size={14} /> {sourceBusy ? 'Importing…' : 'Build graph'}
+                        <FilePlus2 size={14} /> {sourceBusy ? t('graphBuilder.importing') : t('graphBuilder.buildGraph')}
                     </button>
                 </div>
                 <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
@@ -617,27 +619,27 @@ export const AIGraphBuilderPanel: React.FC = () => {
             <div style={{ ...panelCard, padding: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 <Sparkles size={17} color="var(--accent)" />
                 <input
-                    aria-label="Describe a graph to generate"
+                    aria-label={t('graphBuilder.describeGraph')}
                     value={prompt}
                     onChange={(event) => setPrompt(event.target.value)}
                     onKeyDown={(event) => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) void generateGraph(); }}
-                    placeholder="Describe a topic or system to turn into a graph…"
+                    placeholder={t('graphBuilder.promptPlaceholder')}
                     style={{ ...inputStyle, flex: '1 1 300px' }}
                 />
                 <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void generateGraph()} disabled={saving || !prompt.trim()}>
-                    <Sparkles size={14} /> Generate
+                    <Sparkles size={14} /> {t('graphBuilder.generate')}
                 </button>
             </div>
 
             {error && <div role="alert" style={{ padding: 11, borderRadius: 8, border: '1px solid var(--error)', color: 'var(--error)', fontSize: 13 }}>{error}</div>}
             {loading ? (
-                <div style={{ ...panelCard, padding: 24, color: 'var(--text-secondary)' }}>Loading knowledge graphs…</div>
+                <div style={{ ...panelCard, padding: 24, color: 'var(--text-secondary)' }}>{t('graphBuilder.loading')}</div>
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 0.9fr) minmax(280px, 1.4fr)', gap: 14, alignItems: 'start' }}>
                     <aside style={{ ...panelCard, padding: 12 }}>
-                        <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 7 }}>Knowledge graph</label>
+                        <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 7 }}>{t('graphBuilder.selectGraph')}</label>
                         <select
-                            aria-label="Select knowledge graph"
+                            aria-label={t('graphBuilder.selectGraph')}
                             value={graph?.id ?? ''}
                             onChange={(event) => {
                                 const next = graphOptions.find((item) => item.id === event.target.value) ?? null;
@@ -649,16 +651,16 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             }}
                             style={inputStyle}
                         >
-                            <option value="">No graph selected</option>
+                            <option value="">{t('graphBuilder.noGraph')}</option>
                             {graphOptions.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
                         </select>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 2px 8px' }}>
-                            <strong style={{ fontSize: 13 }}>Outline</strong>
-                            <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{graph ? Object.keys(graph.nodes).length : 0} nodes</span>
+                            <strong style={{ fontSize: 13 }}>{t('graphBuilder.outline')}</strong>
+                            <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{graph ? Object.keys(graph.nodes).length : 0} {t('graphBuilder.nodes')}</span>
                         </div>
-                        {graph ? <div role="tree" aria-label="Knowledge graph outline">{renderNode(graph.rootId)}</div> : (
+                        {graph ? <div role="tree" aria-label={t('graphBuilder.graphOutline')}>{renderNode(graph.rootId)}</div> : (
                             <div style={{ padding: '22px 8px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
-                                No graphs yet. Create one or generate it from a prompt.
+                                {t('graphBuilder.noGraphs')}
                             </div>
                         )}
                         {graph && (
@@ -670,48 +672,48 @@ export const AIGraphBuilderPanel: React.FC = () => {
 
                     <main style={{ ...panelCard, padding: 16, minHeight: 260, display: 'flex', flexDirection: 'column', gap: 14 }}>
                         {graph && (
-                            <section aria-label="Visual graph editor" style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                            <section aria-label={t('graphBuilder.visualEditor')} style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                                     <div>
-                                        <strong style={{ fontSize: 14 }}>Canvas</strong>
-                                        <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Select a node or drag it to save its position.</div>
+                                        <strong style={{ fontSize: 14 }}>{t('graphBuilder.canvas')}</strong>
+                                        <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{t('graphBuilder.canvasHint')}</div>
                                     </div>
                                     <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
                                     <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
                                         <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Style
                                             <select aria-label="Graph style" value={graph.style} onChange={(event) => void updateGraphView({ style: event.target.value as KnowledgeGraphStyle })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
-                                                <option value="classic">Classic</option>
-                                                <option value="outline">Outline</option>
-                                                <option value="sticky">Sticky</option>
-                                                <option value="editorial">Editorial</option>
+                                                <option value="classic">{t('graphBuilder.styleClassic')}</option>
+                                                <option value="outline">{t('graphBuilder.styleOutline')}</option>
+                                                <option value="sticky">{t('graphBuilder.styleSticky')}</option>
+                                                <option value="editorial">{t('graphBuilder.styleEditorial')}</option>
                                             </select>
                                         </label>
                                         <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Layout
                                             <select aria-label="Graph layout" value={graph.layout} onChange={(event) => void updateGraphView({ layout: event.target.value as KnowledgeGraphLayout })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
-                                                <option value="hierarchical">Hierarchical</option>
-                                                <option value="radial">Radial</option>
-                                                <option value="force">Force-inspired</option>
-                                                <option value="manual">Manual</option>
+                                                <option value="hierarchical">{t('graphBuilder.layoutHierarchical')}</option>
+                                                <option value="radial">{t('graphBuilder.layoutRadial')}</option>
+                                                <option value="force">{t('graphBuilder.layoutForce')}</option>
+                                                <option value="manual">{t('graphBuilder.layoutManual')}</option>
                                             </select>
                                         </label>
-                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('json')} disabled={saving}>Export JSON</button>
-                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('markdown')} disabled={saving}>Export Markdown</button>
-                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphPng()} disabled={saving}>Export PNG</button>
-                                        <button type="button" style={buttonStyle} onClick={() => void indexGraphInMemory()} disabled={saving || memoryIndexing}>{memoryIndexing ? 'Indexing…' : 'Index to Memory'}</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('json')} disabled={saving}>{t('graphBuilder.exportJson')}</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('markdown')} disabled={saving}>{t('graphBuilder.exportMarkdown')}</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphPng()} disabled={saving}>{t('graphBuilder.exportPng')}</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void indexGraphInMemory()} disabled={saving || memoryIndexing}>{memoryIndexing ? t('graphBuilder.indexing') : t('graphBuilder.indexMemory')}</button>
                                         <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || Boolean(autoPreview)}>
                                             <Sparkles size={14} /> Auto-Expand
                                         </button>
-                                        {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>Stop</button>}
-                                        {autoUndoToken && <button type="button" style={buttonStyle} onClick={() => void undoAutoExpand()} disabled={saving}>Undo last</button>}
+                                        {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>{t('graphBuilder.stop')}</button>}
+                                        {autoUndoToken && <button type="button" style={buttonStyle} onClick={() => void undoAutoExpand()} disabled={saving}>{t('graphBuilder.undoLast')}</button>}
                                     </div>
                                 </div>
                                 {autoProgress && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{autoProgress}</div>}
                                 {memoryStatus && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{memoryStatus}</div>}
                                 {autoPreview && (
-                                    <div role="region" aria-label="Auto-Expand preview" style={{ border: '1px solid var(--border-default)', borderRadius: 9, padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
+                                    <div role="region" aria-label={t('graphBuilder.autoPreview')} style={{ border: '1px solid var(--border-default)', borderRadius: 9, padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                                            <strong style={{ fontSize: 13 }}>Proposed changes · {autoPreview.nodesProposed} topics</strong>
-                                            <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Graph version {autoPreview.baseVersion}</span>
+                                            <strong style={{ fontSize: 13 }}>{t('graphBuilder.proposedChanges')} · {autoPreview.nodesProposed} {t('graphBuilder.topics')}</strong>
+                                            <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{t('graphBuilder.graphVersion')} {autoPreview.baseVersion}</span>
                                         </div>
                                         {autoPreview.proposals.map((proposal, index) => (
                                             <div key={proposal.parentNodeId + '-' + index} style={{ fontSize: 12 }}>
@@ -723,8 +725,8 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                             </div>
                                         ))}
                                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                                            <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void acceptAutoExpandPreview()} disabled={saving || autoPreview.nodesProposed === 0}>Accept all</button>
-                                            <button type="button" style={buttonStyle} onClick={() => { setAutoPreview(null); setAutoProgress('Preview discarded · no changes saved.'); }}>Discard</button>
+                                            <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void acceptAutoExpandPreview()} disabled={saving || autoPreview.nodesProposed === 0}>{t('graphBuilder.acceptAll')}</button>
+                                            <button type="button" style={buttonStyle} onClick={() => { setAutoPreview(null); setAutoProgress(t('graphBuilder.previewDiscarded')); }}>{t('graphBuilder.discard')}</button>
                                         </div>
                                     </div>
                                 )}
@@ -748,16 +750,16 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             <>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginBottom: 14 }}>
                                     <div>
-                                        <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>NODE DETAILS</div>
+                                        <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{t('graphBuilder.nodeDetails')}</div>
                                         <h2 style={{ margin: '4px 0 0', fontSize: 17 }}>{selectedNode.title}</h2>
                                     </div>
-                                    <button type="button" style={buttonStyle} onClick={() => void addChild(selectedNode.id)} disabled={saving}><FolderPlus size={14} /> Add child</button>
+                                    <button type="button" style={buttonStyle} onClick={() => void addChild(selectedNode.id)} disabled={saving}><FolderPlus size={14} /> {t('graphBuilder.addChild')}</button>
                                 </div>
-                                <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>Title</label>
-                                <input aria-label="Node title" value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} style={inputStyle} />
+                                <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>{t('graphBuilder.title')}</label>
+                                <input aria-label={t('graphBuilder.nodeTitle')} value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} style={inputStyle} />
                                 {selectedNode.metadata?.evidence?.length ? (
-                                    <section aria-label="Source evidence" style={{ marginTop: 14, padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
-                                        <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Source evidence</h3>
+                                    <section aria-label={t('graphBuilder.sourceEvidence')} style={{ marginTop: 14, padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+                                        <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>{t('graphBuilder.sourceEvidence')}</h3>
                                         {selectedNode.metadata.evidence.map((item) => {
                                             const sourceSnapshot = graph.sources?.find((source) => source.id === item.sourceId);
                                             const locator = item.locator;
@@ -773,22 +775,22 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                                     <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? 'PDF page ' + item.locator.pageNumber + ' · page offsets: ' : 'Text offsets: '}{item.locator.startOffset}–{item.locator.endOffset}</div>
                                                     {sourceContext && (
                                                         <details style={{ marginTop: 6 }}>
-                                                            <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-secondary)' }}>Show source context</summary>
+                                                            <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-secondary)' }}>{t('graphBuilder.showSourceContext')}</summary>
                                                             <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 220, overflow: 'auto', margin: '6px 0', padding: 8, borderRadius: 6, background: 'var(--bg-secondary)', fontSize: 11 }}>{sourceContext}</pre>
                                                         </details>
                                                     )}
-                                                    <a href={item.sourceRef} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }}>Open source</a>
+                                                    <a href={item.sourceRef} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }}>{t('graphBuilder.openSource')}</a>
                                                 </div>
                                             );
                                         })}
                                     </section>
                                 ) : null}
-                                <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', margin: '13px 0 6px' }}>Notes</label>
-                                <textarea aria-label="Node notes" value={draftContent} onChange={(event) => setDraftContent(event.target.value)} rows={9} style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }} />
+                                <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', margin: '13px 0 6px' }}>{t('graphBuilder.notes')}</label>
+                                <textarea aria-label={t('graphBuilder.nodeNotes')} value={draftContent} onChange={(event) => setDraftContent(event.target.value)} rows={9} style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }} />
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 12 }}>
                                     <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>ID: {selectedNode.id}</span>
                                     <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void saveSelectedNode()} disabled={saving || !draftTitle.trim()}>
-                                        <Save size={14} /> {saving ? 'Saving…' : 'Save node'}
+                                        <Save size={14} /> {saving ? t('graphBuilder.saving') : t('graphBuilder.save')}
                                     </button>
                                 </div>
                             </>
@@ -798,15 +800,15 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             </div>
                         )}
                         {graph && (
-                            <details aria-label="Graph version history" style={{ border: '1px solid var(--border-subtle)', borderRadius: 9, padding: 10 }}>
-                                <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Version history · {graphVersions.length} / 20</summary>
+                            <details aria-label={t('graphBuilder.graphHistory')} style={{ border: '1px solid var(--border-subtle)', borderRadius: 9, padding: 10 }}>
+                                <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>{t('graphBuilder.versionHistory')} · {graphVersions.length} / 20</summary>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 10 }}>
                                     {graphVersions.length === 0 ? (
-                                        <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>No saved versions yet.</span>
+                                        <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>{t('graphBuilder.noVersions')}</span>
                                     ) : graphVersions.map((item) => (
                                         <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12 }}>
                                             <span>v{item.version} · {item.snapshot.title} · {new Date(item.createdAt).toLocaleString()}</span>
-                                            <button type="button" aria-label={'Restore version ' + item.version} style={buttonStyle} onClick={() => void restoreGraphVersion(item.version)} disabled={saving || item.version === graph.version}>Restore</button>
+                                            <button type="button" aria-label={t('graphBuilder.restoreVersion') + ' ' + item.version} style={buttonStyle} onClick={() => void restoreGraphVersion(item.version)} disabled={saving || item.version === graph.version}>{t('graphBuilder.restore')}</button>
                                         </div>
                                     ))}
                                 </div>
@@ -832,7 +834,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                     </main>
                 </div>
             )}
-            <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{saving ? 'Saving changes…' : graph ? `Version ${graph.version} · Updated ${new Date(graph.updatedAt).toLocaleString()}` : 'Local-first storage · IndexedDB'}</div>
+            <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{saving ? 'Saving changes…' : graph ? `Version ${graph.version} · Updated ${new Date(graph.updatedAt).toLocaleString()}` : t('graphBuilder.localStorage')}</div>
         </section>
     );
 };
