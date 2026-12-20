@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { ILifecycle } from './lifecycle';
 import type {
     CreateKnowledgeGraphInput,
@@ -24,6 +25,22 @@ export interface GraphSourceInput {
     dataB64?: string;
     signal?: AbortSignal;
 }
+
+export const GraphSourceInputSchema = z.object({
+    kind: z.enum(['youtube', 'url', 'pdf', 'image']),
+    sourceRef: z.string().trim().min(1).max(2048),
+    title: z.string().trim().max(200).optional(),
+    url: z.string().url().max(2048).optional(),
+    mimeType: z.string().max(100).optional(),
+    dataB64: z.string().max(28_000_000).optional(),
+}).superRefine((input, ctx) => {
+    if ((input.kind === 'url' || input.kind === 'youtube') && !input.url) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['url'], message: 'URL sources require a valid URL.' });
+    }
+    if ((input.kind === 'pdf' || input.kind === 'image') && (!input.mimeType || !input.dataB64)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['dataB64'], message: 'File sources require a MIME type and base64 payload.' });
+    }
+});
 
 export interface AutoExpandOptions {
     maxSteps?: number;
