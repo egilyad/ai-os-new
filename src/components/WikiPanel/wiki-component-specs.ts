@@ -1,0 +1,235 @@
+import type { WikiArticle } from './wiki-types';
+
+const SOURCE_MAIL = 'https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900';
+
+/**
+ * Index cards for the VisualMind / Component Registry source pack.
+ * The original Markdown attachments remain the authoritative documents in Gmail.
+ * These Wiki pages provide stable in-app navigation and preserve source filenames;
+ * they are not substitutes for, or rewritten copies of, the original specifications.
+ */
+export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
+  {
+    slug: 'component-spec-ses',
+    title: 'Stochastic Exclusion Search — исходное ТЗ',
+    section: 'research-plans',
+    tags: ['VisualMind', 'Component Registry', 'SES', 'engineering-spec', 'source-document'],
+    freshness: 'documented',
+    sources: ['STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md (Gmail attachment)'],
+    related: ['component-spec-role-stochastic-search', 'component-development-map'],
+    body: `## Назначение страницы
+
+Карточка-указатель на первоисточник Stochastic Exclusion Search (SES). Полный текст ТЗ не переписывается в Wiki: первоисточник остаётся авторитетной версией.
+
+## Исходный документ
+
+- **Файл:** `STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md`
+- **Тип:** исследование концепции + инженерное ТЗ
+- **Версия:** 1.0
+- **Язык:** русский
+- **Дата документа:** 2026-12-17
+
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+
+## Границы доказательств
+
+Документ содержит собственные метки доказательности ([ФАКТ], [SS-Spec]/[RSS-Spec], [AU], [ПРЕДЛОЖЕНИЕ], [ГИПОТЕЗА]). Их смысл следует читать в оригинальном файле. Наличие ТЗ не доказывает реализацию SES в репозитории.
+
+## Связь с Component Registry
+
+- Паспорт: `stochastic-exclusion-search`
+- Следующий шаг: аудит существующего Stochastic Search и сопоставление с полным ТЗ.
+- Связанный источник: [[component-spec-role-stochastic-search]].
+
+## Важно
+
+Эта Wiki-страница — навигационный указатель, а не сокращённая инженерная спецификация. Решения о реализации принимаются по оригинальному вложению.`,
+  },
+  {
+    slug: 'component-spec-role-stochastic-search',
+    title: 'Role Stochastic Search — исходное ТЗ',
+    section: 'research-plans',
+    tags: ['VisualMind', 'Component Registry', 'roles', 'stochastic-search', 'engineering-spec'],
+    freshness: 'documented',
+    sources: ['ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md (Gmail attachment)'],
+    related: ['component-spec-ses', 'roles-for-agents', 'component-development-map'],
+    body: `## Назначение страницы
+
+Карточка-указатель на оригинальное инженерное ТЗ Role Stochastic Search. Это отдельная возможность поиска, использующая существующую ролевую инфраструктуру; она не заменяет библиотеку ролей.
+
+## Исходный документ
+
+- **Файл:** `ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md`
+- **Тип:** инженерное ТЗ
+- **Версия:** 1.0
+- **Язык:** русский
+
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+
+## Связь с Component Registry
+
+- Паспорт: `role-stochastic-search`
+- Смежная инфраструктура: существующая система ролей.
+- Следующий шаг: аудит реальных role contracts и сопоставление их с требованиями ТЗ.
+
+## Важно
+
+Полный текст и его требования находятся в оригинальном вложении. Wiki не утверждает, что функциональность уже реализована.`,
+  },
+  {
+    slug: 'component-spec-concept-blending',
+    title: 'Concept Blending — исходные документы',
+    section: 'research-plans',
+    tags: ['VisualMind', 'Component Registry', 'Concept Blending', 'audit', 'implementation-spec'],
+    freshness: 'documented',
+    sources: [
+      'CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md (Gmail attachment)',
+      'CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md (Gmail attachment)',
+    ],
+    related: ['panel-debate-toolkit', 'component-development-map'],
+    body: `## Назначение страницы
+
+Единая точка входа для двух исходных документов Concept Blending. Они имеют разные функции и не должны сливаться в один статус.
+
+## Исходные документы
+
+1. **`CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md`** — implementation spec v1.0-draft.
+2. **`CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md`** — audit-документ v1.0.
+
+[Открыть письмо с обоими оригинальными вложениями в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+
+## Критическое ограничение аудита
+
+В приложенном audit-документе прямо указано, что аудит исходного кода не был проведён. Поэтому он не подтверждает текущую реализацию. Нужен отдельный актуальный аудит репозитория.
+
+## Связь с Component Registry
+
+- Паспорт: `concept-blending`
+- Известная точка интеграции в паспорте: `ConceptBlenderPanel`.
+- Не создавать дублирующие панель или сервис до проверки реализации и контрактов.
+
+## Важно
+
+Оригинальные файлы являются первоисточниками. Эта страница только связывает их с паспортом и статусами.`,
+  },
+  {
+    slug: 'component-spec-kgd-ek',
+    title: 'Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ',
+    section: 'research-plans',
+    tags: ['VisualMind', 'Component Registry', 'KGD', 'EK', 'shared-specification'],
+    freshness: 'documented',
+    sources: [
+      'KNOWLEDGE_GAP_DISCOVERY_ENRICHED_KNOWLEDGE_ENGINEERING_SPEC_RU.md',
+      'KGD_EK_ARCHITECTURE.md',
+      'KGD_EK_DATA_MODEL.md',
+      'KGD_EK_IMPLEMENTATION_SPEC.md',
+      'KGD_EK_EVENTS_AND_CONTRACTS.md',
+      'KGD_EK_UI_SPEC.md',
+      'KGD_EK_EXECUTION_PLAN.md',
+      'KGD_EK_FILE_TREE.md',
+      'KGD_EK_REPOSITORY_INTEGRATION.md',
+      'KGD_EK_TESTING_SPEC.md',
+      'KGD_EK_OPEN_QUESTIONS.md',
+      'KGD_EK_COVERAGE_AND_COMPLETENESS.md',
+    ],
+    related: ['component-development-map', 'memory', 'panel-knowledge'],
+    body: `## Назначение страницы
+
+Общий индекс 12 документов пакета KGD + EK. Эти файлы описывают связанную систему и регистрируются здесь один раз, хотя используются двумя паспортами.
+
+## Исходные документы
+
+- `KNOWLEDGE_GAP_DISCOVERY_ENRICHED_KNOWLEDGE_ENGINEERING_SPEC_RU.md` — родительское инженерное ТЗ.
+- `KGD_EK_ARCHITECTURE.md` — архитектура.
+- `KGD_EK_DATA_MODEL.md` — модель данных.
+- `KGD_EK_IMPLEMENTATION_SPEC.md` — спецификация реализации.
+- `KGD_EK_EVENTS_AND_CONTRACTS.md` — события и контракты.
+- `KGD_EK_UI_SPEC.md` — UI-спецификация.
+- `KGD_EK_EXECUTION_PLAN.md` — план фаз E0–E5.
+- `KGD_EK_FILE_TREE.md` — дерево файлов.
+- `KGD_EK_REPOSITORY_INTEGRATION.md` — интеграция с репозиторием.
+- `KGD_EK_TESTING_SPEC.md` — тестирование.
+- `KGD_EK_OPEN_QUESTIONS.md` — открытые вопросы AU-Q.
+- `KGD_EK_COVERAGE_AND_COMPLETENESS.md` — Coverage vs Completeness.
+
+[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+
+## Разделение ответственности
+
+- **KGD** — диагностика и валидация пробелов в существующем корпусе знаний.
+- **EK** — направленное обогащение только одобренных пробелов с сохранением provenance.
+- Между обнаружением пробела и записью обогащённого знания сохраняется approval gate.
+
+## Паспорта
+
+- `knowledge-gap-discovery`
+- `enriched-knowledge`
+
+## Последовательность
+
+Соблюдать исходный execution plan: E0 → E1 → E2 → E3 → E4 → E5. До реализации требуется E0-аудит репозитория и разбор AU-Q. Эта Wiki-страница не заменяет ни один из 12 файлов и не меняет их статусы.`,
+  },
+  {
+    slug: 'component-spec-topic-research-system',
+    title: 'Topic Research System — исходный пакет исследований',
+    section: 'research-plans',
+    tags: ['VisualMind', 'Component Registry', 'Topic Research', 'PRE-SPEC', 'audit'],
+    freshness: 'documented',
+    sources: [
+      'TOPIC_PROFILER_REPOSITORY_AUDIT_RU.md',
+      'QUESTION_GRID_COVERAGE_RESEARCH_RU.md',
+      'TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md',
+    ],
+    related: ['research-topicgraph-roadmap', 'component-development-map'],
+    body: `## Назначение страницы
+
+Индекс трёх исходных материалов Topic Research System. Они описывают предпроектную концепцию и анализ, а не завершённое инженерное ТЗ.
+
+## Исходные документы
+
+1. `TOPIC_PROFILER_REPOSITORY_AUDIT_RU.md` — аудит Topic Profiler / Question Grid Runner / Coverage Matrix.
+2. `QUESTION_GRID_COVERAGE_RESEARCH_RU.md` — исследование концепций.
+3. `TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md` — PRE-SPEC.
+
+[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+
+## Статус и ограничение
+
+Сохранять статус PRE-SPEC. Не повышать до implementation-ready без проверки реального кода, уточнения границ компонентов и согласования инженерного ТЗ. Аудит проектного корпуса не равен аудиту исходного кода.
+
+## Связь с Component Registry
+
+- Паспорт: `topic-research-system`
+- Отличать Topic Research workflow от Topic Graph: граф тем — смежная инфраструктура, а не доказательство наличия полного исследовательского процесса.`,
+  },
+  {
+    slug: 'component-spec-agent-presence',
+    title: 'Agent Presence System — исходное исследование',
+    section: 'research-plans',
+    tags: ['VisualMind', 'Component Registry', 'Agent Presence', 'research'],
+    freshness: 'documented',
+    sources: ['AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md (Gmail attachment)'],
+    related: ['agents', 'panel-fleet', 'component-development-map'],
+    body: `## Назначение страницы
+
+Карточка-указатель на исследование Agent Presence System.
+
+## Исходный документ
+
+- **Файл:** `AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md`
+- **Тип:** техническое исследование и предпроектная архитектура
+- **Версия:** 1.0
+- **Язык:** русский
+
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+
+## Границы реализации
+
+Исследование не является доказательством существования готовой Presence System. Avatar/identity/status-функции могут быть строительными блоками, но жизненный цикл присутствия, события и контракты требуют отдельной проверки.
+
+## Связь с Component Registry
+
+- Паспорт: `agent-presence-system`
+- Следующий шаг: сопоставить исследование с реальными avatar service и UI-компонентами, затем определить недостающие контракты.`,
+  },
+];
