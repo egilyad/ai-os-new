@@ -50,3 +50,17 @@ describe('Component Registry navigation integration', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(paths).size).toBe(paths.length);
   });
+
+
+describe('AI Graph Builder Knowledge navigation', () => {
+    it('exposes the real graph builder panel beside Knowledge in the primary navigation', () => {
+        const section = NAV_SECTIONS.find((item) => item.id === 'section-dashboard');
+        const item = section?.items.find((entry) => entry.id === 'ai-graph-builder');
+
+        expect(item).toMatchObject({
+            id: 'ai-graph-builder',
+            labelKey: 'nav.ai_graph_builder',
+            lazy: true,
+        });
+    });
+});
