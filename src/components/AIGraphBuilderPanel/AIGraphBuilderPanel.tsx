@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, FilePlus2, FolderPlus, Network, Plus, RefreshCw, Save, Sparkles, Trash2 } from 'lucide-react';
 import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
@@ -48,6 +48,9 @@ export const AIGraphBuilderPanel: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const [autoExpanding, setAutoExpanding] = useState(false);
+    const [autoProgress, setAutoProgress] = useState('');
+    const autoExpandController = useRef<AbortController | null>(null);
 
     const selectedNode = graph?.nodes[selectedNodeId] ?? null;
 
@@ -93,6 +96,38 @@ export const AIGraphBuilderPanel: React.FC = () => {
         }
     }, [graph]);
 
+    const startAutoExpand = async () => {
+        if (!graph || autoExpanding || saving) return;
+        const controller = new AbortController();
+        autoExpandController.current = controller;
+        setAutoExpanding(true);
+        setAutoProgress('Preparing branch analysis…');
+        setError('');
+        try {
+            const result = await graphBuilderService.autoExpand(graph.id, {
+                maxSteps: 5, maxDepth: 3, maxChildrenPerStep: 3, signal: controller.signal,
+                onStep: (step) => setAutoProgress('Step ' + step.step + ': ' + step.nodeTitle + ' · added ' + step.added + ' topic(s)'),
+            });
+            const latest = await graphBuilderService.get(graph.id);
+            if (latest) {
+                setGraph(latest);
+                setGraphs((current) => current.map((item) => item.id === latest.id ? latest : item));
+            }
+            setAutoProgress(result.stopped ? 'Stopped · ' + result.nodesAdded + ' topic(s) added' : 'Finished · ' + result.nodesAdded + ' topic(s) added in ' + result.stepsCompleted + ' step(s)');
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            autoExpandController.current = null;
+            setAutoExpanding(false);
+        }
+    };
+
+    const stopAutoExpand = () => {
+        autoExpandController.current?.abort();
+        setAutoProgress('Stopping after the current provider response…');
+    };
+
+    useEffect(() => () => autoExpandController.current?.abort(), []);
     const createBlankGraph = async () => {
         setSaving(true);
         setError('');
@@ -347,7 +382,14 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Select a node or drag it to save its position.</div>
                                     </div>
                                     <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
+                                    <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
+                                        <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || !graph}>
+                                            <Sparkles size={14} /> Auto-Expand
+                                        </button>
+                                        {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>Stop</button>}
+                                    </div>
                                 </div>
+                                {autoProgress && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{autoProgress}</div>}
                                 <GraphCanvas
                                     graph={graph}
                                     selectedNodeId={selectedNodeId}
