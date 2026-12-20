@@ -66,6 +66,7 @@ jobs:
           npx vitest run \
             src/kernel/dal/graph-builder-repository.test.ts \
             src/kernel/services/graph-builder/graph-builder-service.test.ts \
+            src/kernel/services/graph-builder/pdf-text-extractor.test.ts \
             src/kernel/services/graph-builder/graph-builder-tools.test.ts \
             src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx \
             src/components/AIGraphBuilderPanel/GraphCanvas.test.ts \
