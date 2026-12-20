@@ -189,15 +189,20 @@ export class GraphBuilderService implements IGraphBuilderService {
                         role: 'system',
                         content: 'You are expanding one branch of a knowledge graph. Return only JSON: {"rationale":"short reason","children":[{"title":"...","content":"..."}]}. Add distinct, useful subtopics, avoid repetition, and return an empty children array if this branch does not need expansion. Do not include IDs.',
                     },
-                    { role: 'user', content: 'Graph: ' + graph.title + '\\nTarget node: ' + target.title + '\\nExisting graph outline: ' + JSON.stringify(Object.values(graph.nodes).map((node) => ({ title: node.title, parentId: node.parentId }))) + '\\nAdd at most ' + maxChildren + ' children.' },
+                    { role: 'user', content: 'Graph: ' + graph.title + '\nTarget node: ' + target.title + '\nExisting graph outline: ' + JSON.stringify(Object.values(graph.nodes).map((node) => ({ title: node.title, parentId: node.parentId }))) + '\nAdd at most ' + maxChildren + ' children.' },
                 ], { temperature: 0.25, maxTokens: 900, responseFormat: { type: 'json_object' }, signal: options.signal });
                 if (options.signal?.aborted) { status = 'stopped'; break; }
                 if (response.error) throw new Error(response.error);
                 const generated = parseModelJson(response.content) as Record<string, unknown>;
                 if (!Array.isArray(generated.children)) throw new Error('GraphBuilder: auto-expand response must contain a children array.');
                 const children = generated.children.slice(0, maxChildren).filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item));
-                const nodes = { ...graph.nodes };
-                const edges = [...graph.edges];
+                // Re-read after the provider round-trip so concurrent edits from the chat/UI are not overwritten.
+                const latestGraph = await this.get(id);
+                if (!latestGraph) throw new Error('GraphBuilder: graph was deleted during auto-expand.');
+                const latestTarget = latestGraph.nodes[target.id];
+                if (!latestTarget) throw new Error('GraphBuilder: target node was removed during auto-expand.');
+                const nodes = { ...latestGraph.nodes };
+                const edges = [...latestGraph.edges];
                 const childIds: string[] = [];
                 for (const child of children) {
                     if (typeof child.title !== 'string' || !child.title.trim()) continue;
@@ -211,7 +216,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                     edges.push({ id: (this.deps.createId ?? genId)('edge'), source: target.id, target: childId, type: 'hierarchy' });
                 }
                 if (childIds.length) {
-                    nodes[target.id] = { ...target, children: [...target.children, ...childIds] };
+                    nodes[target.id] = { ...latestTarget, children: [...latestTarget.children, ...childIds] };
                     const updated = await this.update(id, { nodes, edges });
                     if (!updated) throw new Error('GraphBuilder: graph disappeared while saving auto-expand step.');
                     nodesAdded += childIds.length;
@@ -222,7 +227,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                 options.onStep?.(progress);
                 this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_STEP, {
                     runId, graphId: id, step: stepsCompleted, nodeId: target.id, added: childIds.length,
-                    nodeCount: Object.keys((await this.get(id))?.nodes ?? graph.nodes).length,
+                    nodeCount: Object.keys((await this.get(id))?.nodes ?? latestGraph.nodes).length,
                 });
             }
             if (options.signal?.aborted) status = 'stopped';
