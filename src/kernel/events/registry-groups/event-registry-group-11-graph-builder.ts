@@ -26,6 +26,18 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'graph-builder:generation:completed',
         z.object({ requestId: z.string(), graphId: z.string(), nodeCount: z.number() }),
     ),
+    GRAPH_BUILDER_AUTO_EXPAND_STARTED: event(
+        'graph-builder:auto-expand:started',
+        z.object({ runId: z.string(), graphId: z.string(), maxSteps: z.number(), maxDepth: z.number() }),
+    ),
+    GRAPH_BUILDER_AUTO_EXPAND_STEP: event(
+        'graph-builder:auto-expand:step',
+        z.object({ runId: z.string(), graphId: z.string(), step: z.number(), nodeId: z.string(), added: z.number(), nodeCount: z.number() }),
+    ),
+    GRAPH_BUILDER_AUTO_EXPAND_FINISHED: event(
+        'graph-builder:auto-expand:finished',
+        z.object({ runId: z.string(), graphId: z.string(), status: z.enum(['completed', 'stopped', 'failed']), stepsCompleted: z.number(), nodesAdded: z.number(), reason: z.string().optional() }),
+    ),
     GRAPH_BUILDER_GENERATION_FAILED: event(
         'graph-builder:generation:failed',
         z.object({ requestId: z.string(), reason: z.string() }),
