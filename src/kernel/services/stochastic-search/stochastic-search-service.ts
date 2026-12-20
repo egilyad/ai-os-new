@@ -47,7 +47,6 @@ export class StochasticSearchService implements IStochasticSearchService {
             active.stopRequested = true;
             for (const controller of active.controllers) controller.abort();
         }
-        this.rateWindows.clear();
     }
 
     listResearches(): Promise<StochasticResearchRecord[]> {
