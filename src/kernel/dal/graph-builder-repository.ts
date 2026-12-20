@@ -1,4 +1,4 @@
-import type { DatabaseService } from '../services/database-service';
+import type { SuperAgentsDB } from '../services/dexie-schema';
 import {
     KnowledgeGraphSchema,
     type KnowledgeGraph,
@@ -9,7 +9,7 @@ import {
  * Kept separate from GraphRepository, which owns workflow/topology graphs.
  */
 export class GraphBuilderRepository {
-    constructor(private readonly db: DatabaseService) {}
+    constructor(private readonly db: SuperAgentsDB) {}
 
     async create(graph: KnowledgeGraph): Promise<KnowledgeGraph> {
         const validated = KnowledgeGraphSchema.parse(graph);
