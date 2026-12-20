@@ -47,6 +47,7 @@ jobs:
             src/kernel/services/presence/presence-state-machine.test.ts \
             src/kernel/services/presence/presence-event-adapter.test.ts \
             src/kernel/services/presence/presence-store.test.ts \
+            src/kernel/services/presence/presence-transition-store.test.ts \
             src/components/PresencePanel/PresencePanel.test.tsx \
             src/components/Assistant/AssistantPanel.test.tsx \
             --pool=forks --no-coverage
