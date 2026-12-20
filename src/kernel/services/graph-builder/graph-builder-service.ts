@@ -153,10 +153,13 @@ export class GraphBuilderService implements IGraphBuilderService {
         if (input.kind === 'url' || input.kind === 'youtube') {
             let parsed: URL;
             try { parsed = new URL(input.url ?? sourceRef); } catch { throw new Error('GraphBuilder: a valid source URL is required.'); }
-            if (parsed.protocol !== 'https:' || /^(localhost|.*\.local|metadata\.google\.internal)$/i.test(parsed.hostname) ||
-                /^(127\.|10\.|192\.168\.|169\.254\.)/.test(parsed.hostname) ||
-                /^172\.(1[6-9]|2\d|3[01])\./.test(parsed.hostname) || parsed.hostname === '::1') {
-                throw new Error('GraphBuilder: source URL must be a public HTTPS address.');
+            const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+            const ipLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':');
+            const localHostname = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+                hostname.endsWith('.local') || hostname.endsWith('.internal') ||
+                hostname.endsWith('.test') || hostname === 'metadata.google.internal' || !hostname.includes('.');
+            if (parsed.protocol !== 'https:' || parsed.username || parsed.password || ipLiteral || localHostname) {
+                throw new Error('GraphBuilder: source URL must be a public HTTPS address without embedded credentials or IP literals.');
             }
             if (input.kind === 'youtube' && !/(^|\.)((youtube\.com)|(youtu\.be)|(youtube-nocookie\.com))$/i.test(parsed.hostname)) {
                 throw new Error('GraphBuilder: YouTube source must use a YouTube URL.');
