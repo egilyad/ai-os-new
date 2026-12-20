@@ -15,7 +15,8 @@ export interface IRoleExperimentStore {
     ): Promise<void>;
     createRuns(records: RoleRunRecord[]): Promise<void>;
     getRun(runId: string): Promise<RoleRunRecord | undefined>;
-    claimRun(runId: string, startedAt: string): Promise<RoleRunRecord | undefined>;
+    claimRun(runId: string, startedAt: string, claimToken: string): Promise<RoleRunRecord | undefined>;
+    recoverAbandonedRun(runId: string, expectedClaimToken: string | undefined, recoveredAt: string, attemptId: string): Promise<boolean>;
     listRuns(experimentId: string): Promise<RoleRunRecord[]>;
     updateRun(runId: string, changes: Partial<RoleRunRecord>): Promise<void>;
     finishRun(runId: string, changes: Partial<RoleRunRecord>, attempt: RoleRunAttempt): Promise<void>;
