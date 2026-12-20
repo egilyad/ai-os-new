@@ -108,6 +108,13 @@ vi.mock('../../kernel/instances/services-extras', () => ({
 
 import AIGraphBuilderPanel from './AIGraphBuilderPanel';
 
+async function createNewGraph() {
+    const button = await screen.findByRole('button', { name: /New graph/ });
+    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getAllByText('New knowledge graph').length).toBeGreaterThan(0));
+}
+
 describe('AIGraphBuilderPanel', () => {
     beforeEach(() => {
         state.graphs = [];
@@ -147,8 +154,7 @@ describe('AIGraphBuilderPanel', () => {
 
     it('can request that an imported source be merged into the active graph', async () => {
         render(<AIGraphBuilderPanel />);
-        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
-        await waitFor(() => expect(screen.getAllByText('New knowledge graph').length).toBeGreaterThan(0));
+        await createNewGraph();
         fireEvent.change(screen.getByRole('textbox', { name: 'Source URL' }), {
             target: { value: 'https://example.com/second-source' },
         });
@@ -183,7 +189,7 @@ describe('AIGraphBuilderPanel', () => {
         const input = vi.mocked(graphBuilderService.generateFromSource).mock.calls[0][0];
         expect(input).toMatchObject({ kind: 'pdf', sourceRef: 'research.pdf', mimeType: 'application/pdf' });
         expect(input.dataB64).toBeTruthy();
-        expect(screen.getByText('Imported source graph')).toBeTruthy();
+        expect(screen.getAllByText('Imported source graph').length).toBeGreaterThan(0);
     });
 
     it('imports an image file using its detected MIME type', async () => {
@@ -200,7 +206,7 @@ describe('AIGraphBuilderPanel', () => {
 
     it('adds a child node and saves edits to the selected node', async () => {
         render(<AIGraphBuilderPanel />);
-        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        await createNewGraph();
 
         const addChild = await screen.findByRole('button', { name: 'Add child to New knowledge graph' });
         fireEvent.click(addChild);
@@ -254,15 +260,15 @@ describe('AIGraphBuilderPanel', () => {
 
     it('offers explicit indexing of the selected graph into Memory Mesh', async () => {
         render(<AIGraphBuilderPanel />);
-        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
-        fireEvent.click(screen.getByRole('button', { name: 'Index to Memory' }));
+        await createNewGraph();
+        fireEvent.click(await screen.findByRole('button', { name: 'Index to Memory' }));
         await waitFor(() => expect(screen.getByText(/Memory Mesh · indexed 1 of 1 nodes/)).toBeTruthy());
         expect(graphBuilderService.indexInMemory).toHaveBeenCalledWith('graph-test');
     });
 
     it('persists graph style and layout selections', async () => {
         render(<AIGraphBuilderPanel />);
-        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        await createNewGraph();
         fireEvent.change(await screen.findByRole('combobox', { name: 'Graph style' }), { target: { value: 'sticky' } });
         await waitFor(() => expect(state.graphs[0].style).toBe('sticky'));
         fireEvent.change(screen.getByRole('combobox', { name: 'Graph layout' }), { target: { value: 'radial' } });
@@ -271,7 +277,7 @@ describe('AIGraphBuilderPanel', () => {
 
     it('previews auto-expand changes before accepting and supports undo', async () => {
         render(<AIGraphBuilderPanel />);
-        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        await createNewGraph();
         fireEvent.click(await screen.findByRole('button', { name: /Auto-Expand/ }));
         expect(await screen.findByLabelText('Auto-Expand preview')).toBeTruthy();
         expect(screen.getByText('Planning')).toBeTruthy();
