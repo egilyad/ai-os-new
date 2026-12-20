@@ -27,7 +27,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 - **Язык:** русский
 - **Дата документа:** 2026-12-17
 
-[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/u/0/#all/1a290a506ea209ea)
 
 ## Границы доказательств
 
@@ -68,7 +68,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 - **Версия:** 1.0
 - **Язык:** русский
 
-[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/u/0/#all/1a290a506ea209ea)
 
 ## Проверенный baseline репозитория
 
@@ -106,7 +106,7 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 1. **\`CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md\`** — implementation spec v1.0-draft.
 2. **\`CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md\`** — audit-документ v1.0.
 
-[Открыть письмо с обоими оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
+[Открыть письмо с обоими оригинальными вложениями в Gmail](https://mail.google.com/mail/u/0/#all/1a290a506ea209ea)
 
 ## Критическое ограничение аудита
 
@@ -170,7 +170,7 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 - \`KGD_EK_OPEN_QUESTIONS.md\` — открытые вопросы AU-Q.
 - \`KGD_EK_COVERAGE_AND_COMPLETENESS.md\` — Coverage vs Completeness.
 
-[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/u/0/#all/1a290a506ea209ea)
 
 ## Разделение ответственности
 
@@ -229,7 +229,7 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 2. \`QUESTION_GRID_COVERAGE_RESEARCH_RU.md\` — исследование концепций.
 3. \`TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md\` — PRE-SPEC.
 
-[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/u/0/#all/1a290a506ea209ea)
 
 ## Результат R0-аудита кода (2026-12-20)
 
@@ -273,7 +273,7 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 - **Версия:** 1.0
 - **Язык:** русский
 
-[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/u/0/#all/1a290a506ea209ea)
 
 ## Результат R0-аудита кода (2026-12-20)
 
