@@ -19,6 +19,7 @@ export class PresenceEventAdapter {
     private roleAgentIds = new Map<string, string>();
     private knownAgentIds = new Set<string>();
     private eventRevision = 0;
+    private reconciliationPromise: Promise<void> | null = null;
 
     constructor(
         private readonly bus: IEventBus,
@@ -66,6 +67,40 @@ export class PresenceEventAdapter {
         this.lifecycleGeneration++;
         this.stop();
         this.initPromise = null;
+    }
+
+    /**
+     * Reconcile durable runtime snapshots without polling. Concurrent triggers
+     * share one read; a snapshot is discarded if live events arrive mid-read.
+     */
+    async reconcile(): Promise<void> {
+        if (!this.loadAgents || this.destroyed) return;
+        if (this.reconciliationPromise) return this.reconciliationPromise;
+
+        const generation = this.lifecycleGeneration;
+        const revision = this.eventRevision;
+        const pending = Promise.all([
+            this.loadAgents(),
+            this.loadRoleAgentIds?.() ?? Promise.resolve(this.roleAgentIds),
+            this.loadActiveTasks?.() ?? Promise.resolve([]),
+        ]).then(([agents, roleAgentIds, activeTasks]) => {
+            if (
+                !this.destroyed &&
+                generation === this.lifecycleGeneration &&
+                revision === this.eventRevision
+            ) {
+                this.roleAgentIds = new Map(roleAgentIds);
+                this.hydrateAgents(agents);
+                this.hydrateActiveTasks(activeTasks);
+            }
+        });
+
+        this.reconciliationPromise = pending;
+        try {
+            await pending;
+        } finally {
+            if (this.reconciliationPromise === pending) this.reconciliationPromise = null;
+        }
     }
 
     /**
@@ -180,24 +215,7 @@ export class PresenceEventAdapter {
             // start. Refresh here because AgentService.getAgents() can be empty
             // during the earlier service-init tier.
             this.bus.on(EVENTS.RUNTIME_READY, () => {
-                if (!this.loadAgents) return;
-                const generation = this.lifecycleGeneration;
-                const revision = this.eventRevision;
-                void Promise.all([
-                    this.loadAgents(),
-                    this.loadRoleAgentIds?.() ?? Promise.resolve(this.roleAgentIds),
-                    this.loadActiveTasks?.() ?? Promise.resolve([]),
-                ]).then(([agents, roleAgentIds, activeTasks]) => {
-                    if (
-                        !this.destroyed &&
-                        generation === this.lifecycleGeneration &&
-                        revision === this.eventRevision
-                    ) {
-                        this.roleAgentIds = new Map(roleAgentIds);
-                        this.hydrateAgents(agents);
-                        this.hydrateActiveTasks(activeTasks);
-                    }
-                });
+                void this.reconcile();
             }),
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
                 if (!assigneeId) return;
