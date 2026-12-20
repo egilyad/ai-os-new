@@ -150,6 +150,7 @@ describe('DexieRoleExperimentStore', () => {
 
     it('writes the terminal run and attempt in the same transaction', async () => {
         const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         const attempt = {
@@ -168,6 +169,7 @@ describe('DexieRoleExperimentStore', () => {
 
     it('rejects a completion for another slot', async () => {
         const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         await expect(store.finishRun('exp-1:slot:1', { status: 'failed' }, {
@@ -180,6 +182,7 @@ describe('DexieRoleExperimentStore', () => {
 
     it('claims a run once and rejects a second concurrent claim', async () => {
         const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
         await store.createRuns([run()]);
         const first = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         const second = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:01.000Z', 'claim-2');
@@ -206,6 +209,7 @@ describe('DexieRoleExperimentStore', () => {
         const id = 'exp-1:slot:1';
         const start = '2026-12-20T10:00:00.000Z';
         const end = '2026-12-20T10:01:00.000Z';
+        await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun(id, start, 'old');
         expect(await store.recoverAbandonedRun(id, 'other', end, 'recovery')).toBe(false);
@@ -224,6 +228,7 @@ describe('DexieRoleExperimentStore', () => {
 
     it('allows an explicitly failed run to be claimed again for retry', async () => {
         const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         await store.updateRun('exp-1:slot:1', { status: 'failed', errorText: 'temporary' });
