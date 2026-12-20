@@ -1,6 +1,11 @@
 export type ScheduleMode = 'round_robin' | 'balanced_interleaved' | 'sequential' | 'random_seeded';
 
-export interface ScheduleSlot {\n    slotSeq: number;\n    roleId: string | null;\n}\n\n
+export interface ScheduleSlot {
+    slotSeq: number;
+    roleId: string | null;
+}
+
+
 export interface RoleExperimentConfig {
     agentId: string;
     modelId: string;
