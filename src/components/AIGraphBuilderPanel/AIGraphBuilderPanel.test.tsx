@@ -122,6 +122,19 @@ describe('AIGraphBuilderPanel', () => {
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
     });
 
+    it('selects YouTube mode and sends the video URL as a source', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.change(screen.getByRole('combobox', { name: 'Source type' }), { target: { value: 'youtube' } });
+        fireEvent.change(screen.getByRole('textbox', { name: 'Source URL' }), {
+            target: { value: 'https://youtu.be/abc123' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
+        await waitFor(() => expect(graphBuilderService.generateFromSource).toHaveBeenCalledOnce());
+        expect(vi.mocked(graphBuilderService.generateFromSource).mock.calls[0][0]).toMatchObject({
+            kind: 'youtube', sourceRef: 'https://youtu.be/abc123', url: 'https://youtu.be/abc123',
+        });
+    });
+
     it('imports a PDF file and forwards its bytes to source ingestion', async () => {
         render(<AIGraphBuilderPanel />);
         fireEvent.change(screen.getByRole('combobox', { name: 'Source type' }), { target: { value: 'pdf' } });
