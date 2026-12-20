@@ -34,7 +34,6 @@ export const GRAPH_BUILDER_TOOLS = [
     },
 ] as const;
 
-type ToolName = typeof GRAPH_BUILDER_TOOLS[number]['name'];
 type ToolArgs = Record<string, unknown>;
 
 function requiredString(args: ToolArgs, key: string): string {
