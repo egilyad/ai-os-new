@@ -235,6 +235,7 @@ const ProviderManagerLazy = React.lazy(
 );
 const AgentsPanelLazy = React.lazy(() => import('./components/AgentsPanel/AgentsPanel'));
 const PresencePanelLazy = React.lazy(() => import('./components/PresencePanel/PresencePanel'));
+const AIGraphBuilderPanelLazy = React.lazy(() => import('./components/AIGraphBuilderPanel/AIGraphBuilderPanel'));
 const AssistantPanelLazy = React.lazy(() => import('./components/Assistant/AssistantPanel'));
 const ToolsPanelLazy = React.lazy(() => import('./components/ToolsPanel/ToolsPanel'));
 const ConnectorsPanelLazy = React.lazy(
@@ -387,6 +388,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     topics: TopicSuggesterPanel,
     agents: AgentsPanelLazy,
     presence: PresencePanelLazy,
+    'component-ai-graph-builder': AIGraphBuilderPanelLazy,
     assistant: AssistantPanelLazy,
     roles: RolesPanelLazy,
     'roles-consortia': RolesConsortiaPanel,
