@@ -704,6 +704,11 @@ export class GraphBuilderService implements IGraphBuilderService {
             lines.push(indent + '- **' + node.title.replace(/\*/g, '\\*') + '**');
             if (node.content?.trim()) lines.push(indent + '  ' + node.content.trim().replace(/\n/g, '\n' + indent + '  '));
             if (node.metadata?.sourceRef) lines.push(indent + '  - Source: ' + node.metadata.sourceRef);
+            for (const evidence of node.metadata?.evidence ?? []) {
+                lines.push(indent + '  - Evidence: “' + evidence.quote.replace(/\n/g, ' ') + '”');
+                lines.push(indent + '    - Source: ' + evidence.sourceRef);
+                lines.push(indent + '    - Text offsets: ' + evidence.locator.startOffset + '–' + evidence.locator.endOffset);
+            }
             for (const childId of node.children) render(childId, depth + 1);
         };
         render(graph.rootId, 0);
