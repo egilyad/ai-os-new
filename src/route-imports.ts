@@ -389,6 +389,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     agents: AgentsPanelLazy,
     presence: PresencePanelLazy,
     'component-ai-graph-builder': AIGraphBuilderPanelLazy,
+    'ai-graph-builder': AIGraphBuilderPanelLazy,
     assistant: AssistantPanelLazy,
     roles: RolesPanelLazy,
     'roles-consortia': RolesConsortiaPanel,
