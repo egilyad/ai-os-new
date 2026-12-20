@@ -30,6 +30,10 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
     const attempts = new Map<string, RoleRunAttempt[]>();
     const store: IRoleExperimentStore = {
         createExperiment: async (record) => { experiments.set(record.experimentId, record); },
+        createExperimentPlan: async (record, plannedRuns) => {
+            experiments.set(record.experimentId, record);
+            for (const run of plannedRuns) runs.set(run.runId, run);
+        },
         getExperiment: async (id) => experiments.get(id),
         listExperiments: async () => [...experiments.values()],
         updateExperiment: async (id, changes) => {
