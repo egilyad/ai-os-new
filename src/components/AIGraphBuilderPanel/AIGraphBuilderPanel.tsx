@@ -4,7 +4,7 @@ import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph, KnowledgeGraphLayout, KnowledgeGraphStyle } from '../../kernel/contracts/graph/types';
 import type { AutoExpandPreview, GraphSourceKind } from '../../kernel/contracts/graph-builder';
-import GraphCanvas from './GraphCanvas';
+import GraphCanvas, { buildGraphCanvasElements } from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
 
 const buttonStyle: React.CSSProperties = {
@@ -392,6 +392,83 @@ export const AIGraphBuilderPanel: React.FC = () => {
         }
     };
 
+    const downloadGraphPng = async () => {
+        if (!graph || saving) return;
+        setError('');
+        let svgUrl = '';
+        try {
+            await graphBuilderService.requestExport(graph.id, 'png');
+            const elements = buildGraphCanvasElements(graph, selectedNodeId);
+            const nodeById = new Map(elements.nodes.map((node) => [node.id, node]));
+            const padding = 48;
+            const nodeWidth = 190;
+            const nodeHeight = 68;
+            const minX = Math.min(...elements.nodes.map((node) => node.position.x), 0);
+            const minY = Math.min(...elements.nodes.map((node) => node.position.y), 0);
+            const maxX = Math.max(...elements.nodes.map((node) => node.position.x + nodeWidth), nodeWidth);
+            const maxY = Math.max(...elements.nodes.map((node) => node.position.y + nodeHeight), nodeHeight);
+            const width = Math.max(640, Math.ceil(maxX - minX + padding * 2));
+            const height = Math.max(420, Math.ceil(maxY - minY + padding * 2));
+            const esc = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+            })[char] ?? char);
+            const fill = graph.style === 'sticky' ? '#fff4c2' : graph.style === 'outline' ? '#f8fafc' : '#ffffff';
+            const font = graph.style === 'editorial' ? 'Georgia, serif' : 'Arial, sans-serif';
+            const edgeSvg = elements.edges.map((edge) => {
+                const source = nodeById.get(edge.source);
+                const target = nodeById.get(edge.target);
+                if (!source || !target) return '';
+                const x1 = source.position.x - minX + padding + nodeWidth / 2;
+                const y1 = source.position.y - minY + padding + nodeHeight / 2;
+                const x2 = target.position.x - minX + padding + nodeWidth / 2;
+                const y2 = target.position.y - minY + padding + nodeHeight / 2;
+                return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#94a3b8" stroke-width="2" />';
+            }).join('');
+            const nodeSvg = elements.nodes.map((node) => {
+                const x = node.position.x - minX + padding;
+                const y = node.position.y - minY + padding;
+                const label = esc(String(node.data.label));
+                const stroke = node.selected ? '#6366f1' : '#94a3b8';
+                const radius = graph.style === 'sticky' ? 4 : graph.style === 'editorial' ? 2 : 10;
+                const border = graph.style === 'outline' ? '5 4' : '';
+                return '<g><rect x="' + x + '" y="' + y + '" width="' + nodeWidth + '" height="' + nodeHeight + '" rx="' + radius + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (node.selected ? 3 : 1.5) + '"' + (border ? ' stroke-dasharray="' + border + '"' : '') + '/><text x="' + (x + 12) + '" y="' + (y + 38) + '" fill="#1f2937" font-family="' + font + '" font-size="14">' + label + '</text></g>';
+            }).join('');
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '"><rect width="100%" height="100%" fill="#ffffff"/>' + edgeSvg + nodeSvg + '</svg>';
+            const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+            svgUrl = URL.createObjectURL(svgBlob);
+            const image = new Image();
+            await new Promise<void>((resolve, reject) => {
+                image.onload = () => resolve();
+                image.onerror = () => reject(new Error('Could not render the graph snapshot.'));
+                image.src = svgUrl;
+            });
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('Canvas rendering is unavailable in this browser.');
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, width, height);
+            context.drawImage(image, 0, 0);
+            const pngBlob = await new Promise<Blob>((resolve, reject) => {
+                canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not encode PNG snapshot.')), 'image/png');
+            });
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const anchor = document.createElement('a');
+            const safeTitle = graph.title.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'knowledge-graph';
+            anchor.href = pngUrl;
+            anchor.download = safeTitle + '.png';
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(pngUrl);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            if (svgUrl) URL.revokeObjectURL(svgUrl);
+        }
+    };
+
     const graphOptions = useMemo(() => [...graphs].sort((a, b) => b.updatedAt - a.updatedAt), [graphs]);
 
     const renderNode = (nodeId: string, depth = 0, ancestors = new Set<string>()): React.ReactNode => {
@@ -576,6 +653,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         </label>
                                         <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('json')} disabled={saving}>Export JSON</button>
                                         <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('markdown')} disabled={saving}>Export Markdown</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphPng()} disabled={saving}>Export PNG</button>
                                         <button type="button" style={buttonStyle} onClick={() => void indexGraphInMemory()} disabled={saving || memoryIndexing}>{memoryIndexing ? 'Indexing…' : 'Index to Memory'}</button>
                                         <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || Boolean(autoPreview)}>
                                             <Sparkles size={14} /> Auto-Expand
