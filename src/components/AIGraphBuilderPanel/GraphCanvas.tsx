@@ -21,19 +21,6 @@ export interface GraphCanvasElements {
     edges: Edge[];
 }
 
-function isDescendantOf(graph: KnowledgeGraph, nodeId: string, ancestorId: string): boolean {
-    const visited = new Set<string>();
-    const queue = [...(graph.nodes[ancestorId]?.children ?? [])];
-    while (queue.length > 0) {
-        const currentId = queue.shift()!;
-        if (currentId === nodeId) return true;
-        if (visited.has(currentId)) continue;
-        visited.add(currentId);
-        queue.push(...(graph.nodes[currentId]?.children ?? []));
-    }
-    return false;
-}
-
 /** Convert the persisted knowledge graph into stable React Flow elements. */
 export function buildGraphCanvasElements(
     graph: KnowledgeGraph,
@@ -70,9 +57,20 @@ export function buildGraphCanvasElements(
         }
     }
 
-    const nodes: GraphCanvasNode[] = Object.values(graph.nodes).filter((node) => visited.has(node.id) &&
-        !(Object.values(graph.nodes).some((ancestor) => ancestor.style?.collapsed && ancestor.id !== node.id &&
-            isDescendantOf(graph, node.id, ancestor.id)))).map((node) => {
+    const hiddenIds = new Set<string>();
+    for (const ancestor of Object.values(graph.nodes)) {
+        if (!ancestor.style?.collapsed) continue;
+        const descendants = [...ancestor.children];
+        while (descendants.length > 0) {
+            const descendantId = descendants.pop()!;
+            if (hiddenIds.has(descendantId)) continue;
+            hiddenIds.add(descendantId);
+            descendants.push(...(graph.nodes[descendantId]?.children ?? []));
+        }
+    }
+
+    const nodes: GraphCanvasNode[] = Object.values(graph.nodes).filter((node) =>
+        visited.has(node.id) && !hiddenIds.has(node.id)).map((node) => {
         const depth = depthById.get(node.id) ?? 0;
         const row = rowsByDepth.get(depth) ?? 0;
         rowsByDepth.set(depth, row + 1);
