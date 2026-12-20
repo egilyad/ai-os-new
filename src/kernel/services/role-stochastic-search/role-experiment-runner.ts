@@ -128,6 +128,18 @@ export class RoleExperimentRunner {
         return record;
     }
 
+    /** Inspect persisted running slots; this does not imply that their workers are dead. */
+    async listRecoveryCandidates(experimentId: string): Promise<RoleRunRecord[]> {
+        return (await this.deps.store.listRuns(experimentId)).filter((run) => run.status === 'running');
+    }
+
+    /** Call only after explicitly establishing that the previous worker is abandoned.
+     * Recovery never invokes the provider or automatically retries the slot.
+     */
+    async recoverAbandonedRun(runId: string, expectedClaimToken: string | undefined): Promise<boolean> {
+        return this.deps.store.recoverAbandonedRun(runId, expectedClaimToken, iso(this.now), this.createId());
+    }
+
     async executeExperiment(experimentId: string, signal: AbortSignal): Promise<{
         succeeded: number;
         failed: number;
