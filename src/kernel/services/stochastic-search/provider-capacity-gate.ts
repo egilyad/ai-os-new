@@ -91,15 +91,18 @@ export class ProviderCapacityGate {
             }
 
             await new Promise<void>((resolve, reject) => {
+                const timer = setTimeout(
+                    () => {
+                        signal.removeEventListener('abort', abort);
+                        resolve();
+                    },
+                    Math.max(10, waitMs),
+                );
                 const abort = () => {
                     clearTimeout(timer);
                     signal.removeEventListener('abort', abort);
                     reject(new DOMException('Rate limited request was aborted', 'AbortError'));
                 };
-                const timer = setTimeout(() => {
-                    signal.removeEventListener('abort', abort);
-                    resolve();
-                }, Math.max(10, waitMs));
                 signal.addEventListener('abort', abort, { once: true });
                 if (signal.aborted) abort();
             });
