@@ -12,6 +12,19 @@ export interface GenerateGraphOptions {
     tags?: string[];
 }
 
+export type GraphSourceKind = 'youtube' | 'url' | 'pdf' | 'image';
+
+export interface GraphSourceInput {
+    kind: GraphSourceKind;
+    sourceRef: string;
+    title?: string;
+    url?: string;
+    mimeType?: string;
+    /** Raw base64 payload without a data: URL prefix. Used for PDF/image sources. */
+    dataB64?: string;
+    signal?: AbortSignal;
+}
+
 export interface AutoExpandOptions {
     maxSteps?: number;
     maxDepth?: number;
@@ -51,6 +64,7 @@ export interface AutoExpandAcceptResult {
 export interface IGraphBuilderService extends ILifecycle {
     create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
     generateFromPrompt(prompt: string, options?: GenerateGraphOptions): Promise<KnowledgeGraph>;
+    generateFromSource(input: GraphSourceInput): Promise<KnowledgeGraph>;
     get(id: string): Promise<KnowledgeGraph | undefined>;
     list(filter?: KnowledgeGraphFilter): Promise<KnowledgeGraph[]>;
     update(id: string, changes: Partial<KnowledgeGraph>): Promise<KnowledgeGraph | undefined>;
