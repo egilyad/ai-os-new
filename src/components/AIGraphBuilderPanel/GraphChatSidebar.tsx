@@ -3,6 +3,7 @@ import { Bot, Send, Wrench } from 'lucide-react';
 import { lazyService } from '../../kernel/service-helper';
 import type { ILLMClientService } from '../../kernel/contracts/provider-adapter';
 import type { KnowledgeGraph } from '../../kernel/contracts/graph/types';
+import type { AutoExpandPreview } from '../../kernel/contracts/graph-builder';
 import { runToolLoop, type ToolLoopMessage, type ToolLoopToolCallInfo } from '../../kernel/services/tool-loop/tool-loop';
 import type { ChatMessage } from '../../kernel/types/llm-types';
 import { graphBuilderService } from '../../kernel/instances/services-extras';
@@ -18,10 +19,11 @@ interface ChatEntry {
 interface GraphChatSidebarProps {
     graph: KnowledgeGraph;
     onGraphChange: (graph: KnowledgeGraph) => void;
+    onAutoExpandPreview?: (preview: AutoExpandPreview) => void;
     disabled?: boolean;
 }
 
-export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGraphChange, disabled }) => {
+export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGraphChange, onAutoExpandPreview, disabled }) => {
     const [entries, setEntries] = useState<ChatEntry[]>([]);
     const [input, setInput] = useState('');
     const [busy, setBusy] = useState(false);
@@ -41,6 +43,7 @@ export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGra
             const context = Object.values(currentGraph.nodes)
                 .map((node) => ({ id: node.id, parentId: node.parentId, title: node.title, content: node.content?.slice(0, 240) }))
                 .slice(0, 120);
+            let activeGraph = currentGraph;
             const history: ToolLoopMessage[] = [
                 {
                     role: 'system',
@@ -94,10 +97,18 @@ export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGra
                     totalToolLimit: 8,
                     sameToolLimit: 3,
                     runTool: async (name, args) => {
-                        const latest = await graphBuilderService.get(graph.id);
+                        const latest = await graphBuilderService.get(activeGraph.id);
                         if (!latest) throw new Error('The active graph no longer exists.');
                         const result = await executeGraphBuilderTool(latest, name, args, (changes) =>
-                            graphBuilderService.update(graph.id, changes));
+                            graphBuilderService.update(activeGraph.id, changes), {
+                                createGraph: (input) => graphBuilderService.create(input),
+                                previewAutoExpand: async (options) => {
+                                    const preview = await graphBuilderService.previewAutoExpand(activeGraph.id, options);
+                                    onAutoExpandPreview?.(preview);
+                                    return preview;
+                                },
+                            });
+                        activeGraph = result.graph;
                         onGraphChange(result.graph);
                         return result.message;
                     },
