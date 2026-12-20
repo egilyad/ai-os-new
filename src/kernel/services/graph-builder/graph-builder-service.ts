@@ -226,6 +226,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                     metadata: {
                         ...(node.metadata && typeof node.metadata === 'object' ? node.metadata : {}),
                         source: input.kind,
+                        sourceRef,
                         createdBy: 'ai',
                     },
                 },
