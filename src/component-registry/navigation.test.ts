@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NAV_SECTIONS } from '../route-registry';
+import { listComponentPassports } from './selectors';
 
 describe('Component Registry navigation integration', () => {
     it('creates one navigation entry per registered passport', () => {
@@ -30,3 +31,21 @@ describe('Component Registry navigation integration', () => {
         }
     });
 });
+
+
+  it('uses each passport name as its visible sidebar label', () => {
+    const section = NAV_SECTIONS.find((item) => item.id === 'section-component-passports');
+    const passports = listComponentPassports();
+
+    expect(section?.items.map((item) => item.label)).toEqual(passports.map((passport) => passport.name));
+    expect(section?.items.every((item) => item.lazy === true)).toBe(true);
+  });
+
+  it('does not collide with any existing sidebar route or navigation ID', () => {
+    const allItems = NAV_SECTIONS.flatMap((section) => section.items);
+    const ids = allItems.map((item) => item.id);
+    const paths = allItems.map((item) => item.path ?? `/${item.id}`);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
