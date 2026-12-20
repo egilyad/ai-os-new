@@ -108,9 +108,13 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/stochastic-search/provider-capacity-gate.ts',
         'src/kernel/services/stochastic-search/stochastic-run-executor.ts',
       ],
-      contractPaths: [\n        'src/kernel/contracts/stochastic-analysis-source.ts',\n        'src/kernel/contracts/role-stochastic-search.ts',\n      ],
+      contractPaths: [
+        'src/kernel/contracts/stochastic-analysis-source.ts',
+        'src/kernel/contracts/role-stochastic-search.ts',
+      ],
       testPaths: [
-        'src/kernel/services/role-service.lifecycle.test.ts',\n        'src/kernel/contracts/role-stochastic-search.test.ts',
+        'src/kernel/services/role-service.lifecycle.test.ts',
+        'src/kernel/contracts/role-stochastic-search.test.ts',
         'src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts',
         'src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts',
         'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
