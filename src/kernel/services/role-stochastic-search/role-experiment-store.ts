@@ -48,6 +48,29 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         await table.update(experimentId, changes);
     }
 
+    /** Persist stop intent before signalling local workers. */
+    async requestStop(experimentId: string): Promise<boolean> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.roleExperiments, async () => {
+            const current = await db.roleExperiments.get(experimentId);
+            if (!current || !['created', 'running'].includes(current.status)) return false;
+            await db.roleExperiments.update(experimentId, { status: current.status === 'created' ? 'stopped' : 'stopping' });
+            return true;
+        });
+    }
+
+    /** A stop request wins over a concurrent normal completion. */
+    async finalizeExperiment(experimentId: string, status: 'stopped' | 'completed' | 'completed_with_errors'): Promise<void> {
+        const db = getDexieDb();
+        await db.transaction('rw', db.roleExperiments, async () => {
+            const current = await db.roleExperiments.get(experimentId);
+            if (!current || !['created', 'running', 'stopping'].includes(current.status)) return;
+            await db.roleExperiments.update(experimentId, {
+                status: current.status === 'stopping' ? 'stopped' : status,
+            });
+        });
+    }
+
     /** Explicit resume gate; does not change any run or invoke a provider. */
     async resumeStoppedExperiment(experimentId: string): Promise<boolean> {
         const db = getDexieDb();
@@ -81,11 +104,14 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
      */
     async claimRun(runId: string, startedAt: string, claimToken: string): Promise<RoleRunRecord | undefined> {
         const db = getDexieDb();
-        return db.transaction('rw', db.roleRuns, async () => {
+        return db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
             const current = await db.roleRuns.get(runId);
+            const experiment = current && await db.roleExperiments.get(current.experimentId);
+            if (!experiment || !['created', 'running', 'completed_with_errors', 'completed'].includes(experiment.status)) return undefined;
             if (!current || (current.status !== 'planned' && current.status !== 'failed')) {
                 return undefined;
             }
+            if (experiment.status === 'created') await db.roleExperiments.update(current.experimentId, { status: 'running' });
             await db.roleRuns.update(runId, {
                 status: 'running',
                 claimToken,
