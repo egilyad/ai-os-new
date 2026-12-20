@@ -74,7 +74,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'proposed',
     statuses: {
       documentation: 'draft',
-      repositoryAudit: 'not-started',
+      repositoryAudit: 'completed',
       implementation: 'planned',
       menu: 'planned',
     },
@@ -92,11 +92,27 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       }
     ],
     relations: [],
-    implementation: {},
+    implementation: {
+      servicePaths: [
+        'src/kernel/services/role-service.ts',
+        'src/kernel/services/role-version-service.ts',
+        'src/kernel/services/unified-role-service.ts',
+      ],
+      contractPaths: [
+        'src/kernel/types/role-types.ts',
+        'src/kernel/contracts/storage/roles-store.ts',
+        'src/kernel/contracts/unified-role.ts',
+        'src/kernel/contracts/agent-runtime.ts',
+      ],
+    },
     tags: ['roles', 'stochastic-search'],
     notes: [
-      'Existing role infrastructure should be reused; do not create a duplicate role library.',
-      'The final panel-versus-feature placement remains subject to specification review.',
+      'Repository audit completed: RoleService owns the editable role list and reads/writes through RolesStore; Role records contain id, systemPrompt, baseTemperature, metadata, and optional metadata.version.',
+      'RoleVersionService stores up to 50 historical role snapshots per role in localStorage; RoleService records a version snapshot on update.',
+      'RolesPanel is a separate existing UI and must remain intact. Role Stochastic Search is a distinct experiment component, not a second role library or a replacement for RolesPanel.',
+      'UnifiedRoleRegistry is a separate abstraction whose ROLE_DEFINITIONS fallback is currently empty; do not assume it is the canonical source for the existing RolesPanel role set.',
+      'Execution integration remains an open audit point: AgentService.resolveAgent currently reads systemPrompt/prompt and roleName from topology node config; AgentRuntime.buildSystemPrompt uses cfg.role text. A direct RoleService.getRole(roleId) -> agent LLM prompt bridge was not confirmed in the inspected execution path.',
+      'Next: trace the real agent execution path and design a read-only role snapshot/applier that uses the existing RoleService without mutating global agent state.',
     ],
   },
 
