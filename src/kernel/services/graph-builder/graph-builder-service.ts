@@ -582,17 +582,23 @@ export class GraphBuilderService implements IGraphBuilderService {
         return { graphId: graph.id, indexed, version: graph.version };
     }
 
+    async requestExport(id: string, format: 'json' | 'markdown' | 'png'): Promise<void> {
+        const graph = await this.get(id);
+        if (!graph) throw new Error('GraphBuilder: graph not found.');
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_EXPORT_REQUESTED, { graphId: id, format });
+    }
+
     async exportJSON(id: string): Promise<string> {
         const graph = await this.get(id);
         if (!graph) throw new Error('GraphBuilder: graph not found.');
-        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_EXPORT_REQUESTED, { graphId: id, format: 'json' });
+        await this.requestExport(id, 'json');
         return JSON.stringify(graph, null, 2);
     }
 
     async exportMarkdown(id: string): Promise<string> {
         const graph = await this.get(id);
         if (!graph) throw new Error('GraphBuilder: graph not found.');
-        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_EXPORT_REQUESTED, { graphId: id, format: 'markdown' });
+        await this.requestExport(id, 'markdown');
         const lines = ['# ' + graph.title, ''];
         if (graph.sourceRef) lines.push('Source: ' + graph.sourceRef, '');
         const visited = new Set<string>();
