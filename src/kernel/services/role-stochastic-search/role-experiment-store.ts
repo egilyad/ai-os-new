@@ -68,7 +68,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
      * Atomic compare-and-set: only one worker can move a planned/failed slot
      * into running. A concurrent worker receives undefined and must not call LLM.
      */
-    async claimRun(runId: string, startedAt: string): Promise<RoleRunRecord | undefined> {
+    async claimRun(runId: string, startedAt: string, claimToken: string): Promise<RoleRunRecord | undefined> {
         const db = getDexieDb();
         return db.transaction('rw', db.roleRuns, async () => {
             const current = await db.roleRuns.get(runId);
@@ -77,6 +77,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             }
             await db.roleRuns.update(runId, {
                 status: 'running',
+                claimToken,
                 startedAt,
                 finishedAt: undefined,
                 durationMs: undefined,
@@ -129,6 +130,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         await db.transaction('rw', db.roleRuns, db.roleRunAttempts, async () => {
             const current = await db.roleRuns.get(runId);
             if (!current || current.status !== 'running') throw new Error(`Role run is not running: ${runId}`);
+            if (current.claimToken !== attempt.claimToken) throw new Error('Role run claim no longer owned.');
             if (attempt.runId !== runId || attempt.slotSeq !== current.slotSeq ||
                 !['succeeded', 'failed', 'cancelled'].includes(attempt.status) ||
                 changes.status !== attempt.status) throw new Error('Invalid role run completion.');
@@ -136,6 +138,31 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             if (Object.keys(changes).some((key) => !allowed.has(key))) throw new Error('Invalid completion fields.');
             await db.roleRunAttempts.add(attempt);
             await db.roleRuns.update(runId, changes);
+        });
+    }
+
+    /** Explicit recovery only: caller must establish that the worker is abandoned.
+     * No provider call is made. A late completion is rejected by the claim check.
+     */
+    async recoverAbandonedRun(runId: string, expectedClaimToken: string | undefined, recoveredAt: string, attemptId: string): Promise<boolean> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.roleRuns, db.roleRunAttempts, async () => {
+            const run = await db.roleRuns.get(runId);
+            if (!run || run.status !== 'running' || run.claimToken !== expectedClaimToken) return false;
+            const attempts = await db.roleRunAttempts.where('runId').equals(runId).toArray();
+            const attemptNo = Math.max(0, ...attempts.map((a) => a.attemptNo)) + 1;
+            const startedAt = run.startedAt ?? recoveredAt;
+            const errorText = 'Execution interrupted; explicitly recovered. Provider outcome unknown.';
+            await db.roleRunAttempts.add({
+                attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt: recoveredAt,
+                claimToken: expectedClaimToken, status: 'failed', errorText,
+            });
+            await db.roleRuns.update(runId, {
+                status: 'failed', finishedAt: recoveredAt, errorText,
+                durationMs: Math.max(0, Date.parse(recoveredAt) - Date.parse(startedAt)),
+                retryCount: run.retryCount + 1, claimToken: undefined,
+            });
+            return true;
         });
     }
 
