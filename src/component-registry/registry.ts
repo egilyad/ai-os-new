@@ -182,7 +182,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'proposed',
     statuses: {
       documentation: 'draft',
-      repositoryAudit: 'not-started',
+      repositoryAudit: 'completed',
       implementation: 'planned',
       menu: 'planned',
     },
@@ -327,11 +327,30 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         reason: 'KGD identifies and validates gaps that EK may subsequently enrich.',
       },
     ],
-    implementation: {},
+    implementation: {
+      servicePaths: [
+        'src/kernel/services/stochastic-search/finding-extractor.ts',
+        'src/kernel/services/debate-runtime/debate-governor/claim-extractor.ts',
+        'src/kernel/services/obs-gaps-service.ts',
+        'src/kernel/services/embedding-service.ts',
+      ],
+      contractPaths: [
+        'src/kernel/contracts/stochastic-search.ts',
+        'src/kernel/contracts/obs-gaps.ts',
+        'src/kernel/contracts/embedding.ts',
+      ],
+      testPaths: [
+        'src/kernel/services/stochastic-search/finding-extractor.test.ts',
+        'src/kernel/services/embedding-service.test.ts',
+      ],
+    },
     tags: ['knowledge', 'coverage', 'gap-analysis'],
     notes: [
-      'Do not equate existing KnowledgePanel or generic coverage documentation with an operational KGD implementation.',
-      'Keep KGD read/diagnostic responsibilities separate from EK enrichment writes.',
+      'E0 audit completed: no standalone KGD corpus snapshot, CoverageMap, ClaimsExtractor, GapDetector, CrossCheckVerifier, GapClassifier or KGD store exists. The listed paths are adjacent building blocks only, not KGD implementation.',
+      'StochasticRunRecord has queued/running/completed/failed states but no accepted/rejected state. Do not call selected completed runs accepted without a separate explicit user selection/approval.',
+      'Knowledge Generator is a deterministic hypothesis/evidence/peer-review/crystallization cycle, not corpus gap diagnosis. ObsGapsService measures service instrumentation coverage, not knowledge coverage.',
+      'KGD must remain read-only over an immutable CorpusRef snapshot; EK owns the separate enrichment write path.',
+      'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. E1 pilot is conditional on real embeddings and analyst/judge model availability.',
     ],
   },
 
@@ -345,7 +364,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'proposed',
     statuses: {
       documentation: 'draft',
-      repositoryAudit: 'not-started',
+      repositoryAudit: 'completed',
       implementation: 'planned',
       menu: 'planned',
     },
@@ -479,11 +498,36 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         reason: 'EK consumes approved gaps discovered and validated by KGD.',
       },
     ],
-    implementation: {},
+    implementation: {
+      servicePaths: [
+        'src/kernel/services/research-adapters/source-adapter-registry.ts',
+        'src/kernel/services/research-adapters/source-adapters.ts',
+        'src/kernel/services/wiki-brain/wiki-query.service.ts',
+        'src/kernel/services/wiki-brain/wiki-research.service.ts',
+        'src/kernel/services/knowledge-generator/knowledge-generator-service.ts',
+        'src/kernel/services/crystal-vault/crystal-vault-service.ts',
+      ],
+      contractPaths: [
+        'src/kernel/contracts/research-adapter.ts',
+        'src/kernel/contracts/research-engine.ts',
+        'src/kernel/contracts/wiki-brain/wiki-query.service.ts',
+        'src/kernel/contracts/knowledge-generator.ts',
+        'src/kernel/contracts/knowledge-crystal.ts',
+      ],
+      testPaths: [
+        'src/kernel/services/wiki-brain/wiki-query.service.test.ts',
+        'src/kernel/services/wiki-brain/wiki-ingest.service.test.ts',
+        'src/kernel/services/knowledge-generator/knowledge-generator-service.test.ts',
+        'src/kernel/services/crystal-vault/crystal-vault-service.test.ts',
+      ],
+    },
     tags: ['knowledge', 'retrieval', 'enrichment'],
     notes: [
-      'Do not implement as a generic web search or an automatic unreviewed corpus writer.',
-      'The shared orchestration contract and exact approval boundary must be checked against all source documents.',
+      'E0 audit completed: no EK gap-query, approval-gated retrieval, five-category EnrichmentService, source trust dossier, syndication clustering, or provenance-chain store exists. Listed paths are adjacent building blocks only.',
+      'Research source adapters expose search() but no common fetch() contract. WikiResearchService searches the Wiki from a question; it is not gapId-directed enrichment.',
+      'Knowledge Generator and Crystal Vault are not EK: the former uses deterministic placeholder evidence/reviews; the latter stores versioned crystals, not EK findings/materials.',
+      'Preserve source approval, immutable originals, append-only findings and full corpus→gap→query→material→finding provenance. Never auto-write enrichment into Wiki Brain.',
+      'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. Add a distinct Knowledge Enrichment panel later; keep KnowledgePanel and KnowledgeGenPanel intact.',
     ],
   },
 
