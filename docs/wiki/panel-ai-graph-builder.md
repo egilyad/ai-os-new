@@ -91,7 +91,7 @@ JSON export сохраняет весь граф. Markdown export формиру
 - Нет совместного real-time редактирования и облачной синхронизации.
 - Нет отдельного OCR-движка; изображения анализируются через Gemini vision.
 - История ограничена 20 снимками на граф.
-- Пять focused Graph Builder suites прошли в GitHub Actions: 59/59 тестов (run #48). Общий `typecheck:fast` всё ещё показывает ошибки в других модулях репозитория; в файлах Graph Builder, затронутых P7c1, диагностик не осталось.
+- На P7c1 пять focused Graph Builder suites прошли: 59/59 тестов (run #48). На P7c2 шесть suites прошли: 65/65 тестов (GitHub Actions run #64), включая пять тестов PDF extractor. `npm ci --legacy-peer-deps` прошёл с PDF.js и обновлённым lockfile. Общий `typecheck:fast` по-прежнему показывает существующие ошибки в других модулях репозитория; в файлах Graph Builder, затронутых P7c2, диагностик не осталось.
 
 ## Где смотреть
 
