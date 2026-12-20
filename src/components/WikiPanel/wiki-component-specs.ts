@@ -313,7 +313,7 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 
 Файлы: src/kernel/contracts/presence.ts, src/kernel/services/presence/presence-state-machine.ts, src/kernel/services/presence/presence-state-machine.test.ts. Дизайн: docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md.
 
-CI ещё должен подтвердить TypeScript и unit tests. Добавлен lifecycle-managed read-only EventBus adapter: task lifecycle/HITL, tool approvals, agent lifecycle/restart и debate agent/session events. `phase113-presence.ts` регистрирует state machine и adapter в Kernel; lifecycle manager управляет start/stop. Добавлены adapter tests. PresenceStore, runtime-state hydration, SVG renderer, Dexie appearance profiles и PresencePanel пока не созданы; CI проверки последнего коммита ещё выполняются.
+CI ещё должен подтвердить TypeScript и unit tests. Добавлен lifecycle-managed read-only EventBus adapter: task lifecycle/HITL, tool approvals, agent lifecycle/restart и debate agent/session events. \`phase113-presence.ts\` регистрирует state machine и adapter в Kernel; lifecycle manager управляет start/stop. Добавлены adapter tests. PresenceStore, runtime-state hydration, SVG renderer, Dexie appearance profiles и PresencePanel пока не созданы; CI проверки последнего коммита ещё выполняются.
 
 ## Границы реализации
 
