@@ -67,21 +67,30 @@ export class RoleSnapshotBuilder {
             );
         }
 
+        // Copy every mutable source field before awaiting Web Crypto so a
+        // concurrent role edit cannot produce a mixed-version snapshot.
         const exactRolePrompt = role.systemPrompt ?? '';
+        const roleIdSnapshot = role.id;
+        const roleNameSnapshot = role.name;
+        const roleMetadataVersion = role.metadata.version;
+        const roleBaseTemperature = role.baseTemperature;
+        const agentIdSnapshot = agent.id;
+        const agentNameSnapshot = agent.name;
+        const agentSystemPromptSnapshot = agent.systemPrompt ?? '';
         const rolePromptHash = await sha256(exactRolePrompt);
 
         return Object.freeze({
-            agentId: agent.id,
-            agentName: agent.name,
-            agentSystemPrompt: agent.systemPrompt ?? '',
+            agentId: agentIdSnapshot,
+            agentName: agentNameSnapshot,
+            agentSystemPrompt: agentSystemPromptSnapshot,
             provider,
             model,
-            roleId: role.id,
-            roleName: role.name,
+            roleId: roleIdSnapshot,
+            roleName: roleNameSnapshot,
             roleSystemPrompt: exactRolePrompt,
             rolePromptHash,
-            roleMetadataVersion: role.metadata.version,
-            roleBaseTemperature: role.baseTemperature,
+            roleMetadataVersion,
+            roleBaseTemperature,
             capturedAt: (this.deps.now ?? Date.now)(),
         });
     }
