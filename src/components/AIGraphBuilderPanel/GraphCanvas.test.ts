@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import type { KnowledgeGraph } from '../../kernel/contracts/graph/types';
+import { buildGraphCanvasElements } from './GraphCanvas';
+
+const graph: KnowledgeGraph = {
+    id: 'g1',
+    title: 'Test graph',
+    rootId: 'root',
+    nodes: {
+        root: { id: 'root', parentId: null, title: 'Root', children: ['child'] },
+        child: { id: 'child', parentId: 'root', title: 'Child', children: [] },
+        detached: { id: 'detached', parentId: null, title: 'Detached', children: [], position: { x: 40, y: 90 } },
+    },
+    edges: [
+        { id: 'e1', source: 'root', target: 'child', type: 'hierarchy' },
+        { id: 'orphan-edge', source: 'missing', target: 'child' },
+    ],
+    style: 'classic',
+    layout: 'hierarchical',
+    sourceType: 'prompt',
+    version: 1,
+    createdAt: 1,
+    updatedAt: 1,
+};
+
+describe('buildGraphCanvasElements', () => {
+    it('maps knowledge nodes and valid edges into React Flow elements', () => {
+        const result = buildGraphCanvasElements(graph);
+        expect(result.nodes).toHaveLength(3);
+        expect(result.edges).toHaveLength(1);
+        expect(result.nodes.find((node) => node.id === 'root')?.position).toEqual({ x: 0, y: 0 });
+        expect(result.nodes.find((node) => node.id === 'child')?.position).toEqual({ x: 260, y: 0 });
+    });
+
+    it('preserves manual positions and marks the selected node', () => {
+        const result = buildGraphCanvasElements(graph, 'detached');
+        const detached = result.nodes.find((node) => node.id === 'detached');
+        expect(detached?.position).toEqual({ x: 40, y: 90 });
+        expect(detached?.selected).toBe(true);
+    });
+});
