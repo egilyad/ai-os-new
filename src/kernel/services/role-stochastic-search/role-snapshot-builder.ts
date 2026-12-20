@@ -1,0 +1,111 @@
+import type { IAgentResolver } from '../../contracts/conversation/agent-resolver';
+import type { Role } from '../../types/role-types';
+import type { RoleService } from '../role-service';
+
+export interface RoleExecutionSnapshot {
+    readonly agentId: string;
+    readonly agentName: string;
+    readonly agentSystemPrompt: string;
+    readonly provider: string;
+    readonly model: string;
+    readonly roleId: string;
+    readonly roleName: string;
+    readonly roleSystemPrompt: string;
+    readonly rolePromptHash: string;
+    readonly roleMetadataVersion?: string;
+    readonly roleBaseTemperature?: number;
+    readonly capturedAt: number;
+}
+
+export interface RoleExperimentMessage {
+    readonly role: 'system' | 'user';
+    readonly content: string;
+}
+
+export interface RoleSnapshotBuilderDeps {
+    roleService: Pick<RoleService, 'whenReady' | 'getRole'>;
+    agentResolver: IAgentResolver;
+    now?: () => number;
+}
+
+async function sha256(value: string): Promise<string> {
+    const bytes = new TextEncoder().encode(value);
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Captures the exact role and agent instructions for one experimental slot.
+ * The builder is read-only: it never mutates Role records or agent topology.
+ */
+export class RoleSnapshotBuilder {
+    constructor(private readonly deps: RoleSnapshotBuilderDeps) {}
+
+    async build(agentId: string, roleId: string): Promise<RoleExecutionSnapshot> {
+        await this.deps.roleService.whenReady();
+
+        const agent = this.deps.agentResolver.resolveAgent(agentId);
+        if (!agent) {
+            throw new Error(`Agent "${agentId}" could not be resolved from the active topology.`);
+        }
+
+        const role: Role | undefined = this.deps.roleService.getRole(roleId);
+        if (!role) {
+            throw new Error(`Role "${roleId}" does not exist in RoleService.`);
+        }
+
+        const roleSystemPrompt = role.systemPrompt?.trim() ?? '';
+        if (!roleSystemPrompt) {
+            throw new Error(`Role "${roleId}" has no system prompt and cannot be used in an experiment.`);
+        }
+
+        const provider = agent.provider?.trim() ?? '';
+        const model = agent.model?.trim() ?? '';
+        if (!provider || !model) {
+            throw new Error(
+                `Agent "${agentId}" must have an explicit provider and model for a controlled role experiment.`,
+            );
+        }
+
+        const exactRolePrompt = role.systemPrompt ?? '';
+        const rolePromptHash = await sha256(exactRolePrompt);
+
+        return Object.freeze({
+            agentId: agent.id,
+            agentName: agent.name,
+            agentSystemPrompt: agent.systemPrompt ?? '',
+            provider,
+            model,
+            roleId: role.id,
+            roleName: role.name,
+            roleSystemPrompt: exactRolePrompt,
+            rolePromptHash,
+            roleMetadataVersion: role.metadata.version,
+            roleBaseTemperature: role.baseTemperature,
+            capturedAt: (this.deps.now ?? Date.now)(),
+        });
+    }
+}
+
+/**
+ * Builds a per-run message pair from an immutable slot snapshot.
+ * The original query is passed through byte-for-byte; no global agent or role
+ * configuration is changed and role permissions are deliberately ignored.
+ */
+export class RoleApplier {
+    apply(snapshot: RoleExecutionSnapshot, originalQuery: string): readonly RoleExperimentMessage[] {
+        const systemParts = [
+            snapshot.agentSystemPrompt,
+            [
+                `Experiment role instruction — ${snapshot.roleName} (${snapshot.roleId})`,
+                'This instruction changes the perspective for this experiment only. It does not grant permissions or tool access.',
+                snapshot.roleSystemPrompt,
+            ].join('\n'),
+        ].filter((part) => part.length > 0);
+
+        return Object.freeze([
+            Object.freeze({ role: 'system' as const, content: systemParts.join('\n\n') }),
+            Object.freeze({ role: 'user' as const, content: originalQuery }),
+        ]);
+    }
+}
