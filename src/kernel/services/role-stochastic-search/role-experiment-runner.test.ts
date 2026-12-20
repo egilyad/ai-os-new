@@ -40,6 +40,17 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
             const current = experiments.get(id);
             if (current) experiments.set(id, { ...current, ...changes });
         },
+        requestStop: async (id) => {
+            const current = experiments.get(id);
+            if (!current || !['created', 'running'].includes(current.status)) return false;
+            experiments.set(id, { ...current, status: current.status === 'created' ? 'stopped' : 'stopping' });
+            return true;
+        },
+        finalizeExperiment: async (id, status) => {
+            const current = experiments.get(id);
+            if (current && ['created', 'running', 'stopping'].includes(current.status))
+                experiments.set(id, { ...current, status: current.status === 'stopping' ? 'stopped' : status });
+        },
         resumeStoppedExperiment: async (id) => {
             const current = experiments.get(id);
             if (!current || current.status !== 'stopped') return false;
@@ -50,7 +61,10 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
         getRun: async (id) => runs.get(id),
         claimRun: async (id, startedAt, claimToken) => {
             const current = runs.get(id);
+            const experiment = current && experiments.get(current.experimentId);
+            if (!experiment || !['created', 'running', 'completed', 'completed_with_errors'].includes(experiment.status)) return undefined;
             if (!current || (current.status !== 'planned' && current.status !== 'failed')) return undefined;
+            if (experiment.status === 'created') experiments.set(experiment.experimentId, { ...experiment, status: 'running' });
             const claimed = { ...current, status: 'running' as const, claimToken, startedAt, finishedAt: undefined, errorText: undefined };
             runs.set(id, claimed);
             return claimed;
