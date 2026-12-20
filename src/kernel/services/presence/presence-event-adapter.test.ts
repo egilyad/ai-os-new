@@ -58,4 +58,31 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshot('a')?.state).toBe('idle');
         adapter.stop();
     });
+    it('maps agent lifecycle and debate activity without leaking sessions', () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let time = 2000;
+        const adapter = new PresenceEventAdapter(bus, machine, () => time);
+        adapter.start();
+        emit(EVENTS.AGENT_LIFECYCLE_CHANGE, { id: 'a', from: 'ready', to: 'degraded' });
+        expect(machine.getSnapshot('a')?.state).toBe('diagnosing');
+        time++;
+        emit(EVENTS.AGENT_LIFECYCLE_CHANGE, { id: 'a', from: 'degraded', to: 'terminated' });
+        expect(machine.getSnapshot('a')?.state).toBe('offline');
+        time++;
+        emit(EVENTS.AGENT_LIFECYCLE_CHANGE, { id: 'a', from: 'terminated', to: 'initializing' });
+        expect(machine.getSnapshot('a')?.state).toBe('waking');
+
+        time++;
+        emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 's1', agentId: 'a' });
+        expect(machine.getSnapshot('a')?.state).toBe('thinking');
+        time++;
+        emit(EVENTS.DEBATE_AGENT_RESPONDED, { sessionId: 's1', agentId: 'a', content: 'done' });
+        expect(machine.getSnapshot('a')?.state).toBe('observing_debate');
+        time += 3000;
+        emit(EVENTS.DEBATE_SESSION_COMPLETED, { sessionId: 's1' });
+        expect(machine.getSnapshot('a')?.state).toBe('idle');
+        adapter.stop();
+    });
+
 });
