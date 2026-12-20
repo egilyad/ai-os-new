@@ -8,8 +8,6 @@ import {
     type CreateKnowledgeGraphInput,
     type KnowledgeGraph,
     type KnowledgeGraphFilter,
-    type KnowledgeGraphLayout,
-    type KnowledgeGraphStyle,
 } from '../../contracts/graph/types';
 import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
