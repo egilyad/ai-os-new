@@ -248,7 +248,10 @@ describe('PresenceEventAdapter', () => {
             () => {},
             () => {},
             async () => [{ id: 'canonical-agent', status: 'ready' }],
-            async () => new Map([['role-123', 'canonical-agent']]),
+            async () => new Map([
+                ['role-123', 'canonical-agent'],
+                ['role-stale', 'deleted-agent'],
+            ]),
         );
 
         await adapter.init();
@@ -267,6 +270,13 @@ describe('PresenceEventAdapter', () => {
             assigneeId: 'role-without-agent-link',
         });
         expect(machine.getSnapshot('role-without-agent-link')).toBeUndefined();
+
+        emit(EVENTS.TASK_STARTED, {
+            crewId: 'crew-1',
+            taskId: 'stale-role-task',
+            assigneeId: 'role-stale',
+        });
+        expect(machine.getSnapshot('deleted-agent')).toBeUndefined();
 
         time += 3000;
         emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-1', taskId: 'task-1' });
