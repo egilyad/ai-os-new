@@ -125,6 +125,16 @@ export class PresenceEventAdapter {
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
                 if (!assigneeId) return;
                 const key = taskKey(crewId, taskId);
+                const previousOwner = this.taskOwners.get(key);
+                if (previousOwner && previousOwner !== assigneeId) {
+                    const previousBase = {
+                        agentId: previousOwner,
+                        occurredAt: this.now(),
+                        sourceEvent: EVENTS.TASK_STARTED,
+                    };
+                    send({ ...previousBase, kind: 'end', activityId: 'task:' + key });
+                    send({ ...previousBase, kind: 'end', activityId: 'hitl:' + key });
+                }
                 this.taskOwners.set(key, assigneeId);
                 const base = { agentId: assigneeId, occurredAt: this.now(), sourceEvent: EVENTS.TASK_STARTED };
                 send({ ...base, kind: 'end', activityId: 'hitl:' + key });
