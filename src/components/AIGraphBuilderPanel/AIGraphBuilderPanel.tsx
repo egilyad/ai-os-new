@@ -4,6 +4,7 @@ import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph, KnowledgeGraphLayout, KnowledgeGraphStyle } from '../../kernel/contracts/graph/types';
 import type { AutoExpandPreview, GraphSourceKind } from '../../kernel/contracts/graph-builder';
+import type { KnowledgeGraphVersion } from '../../kernel/contracts/graph/types';
 import GraphCanvas, { buildGraphCanvasElements } from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
 
@@ -59,6 +60,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
     const [sourceBusy, setSourceBusy] = useState(false);
     const [memoryIndexing, setMemoryIndexing] = useState(false);
     const [memoryStatus, setMemoryStatus] = useState('');
+    const [graphVersions, setGraphVersions] = useState<KnowledgeGraphVersion[]>([]);
     const autoExpandController = useRef<AbortController | null>(null);
 
     const selectedNode = graph?.nodes[selectedNodeId] ?? null;
@@ -92,6 +94,20 @@ export const AIGraphBuilderPanel: React.FC = () => {
         setDraftTitle(selectedNode?.title ?? '');
         setDraftContent(selectedNode?.content ?? '');
     }, [selectedNodeId, graph?.id, selectedNode?.title, selectedNode?.content]);
+
+    useEffect(() => {
+        if (!graph) {
+            setGraphVersions([]);
+            return;
+        }
+        let active = true;
+        void graphBuilderService.listVersions(graph.id).then((versions) => {
+            if (active) setGraphVersions(versions);
+        }).catch((cause) => {
+            if (active) setError(cause instanceof Error ? cause.message : String(cause));
+        });
+        return () => { active = false; };
+    }, [graph?.id, graph?.version]);
 
     const persistNodes = useCallback(async (nodes: Record<string, GraphNode>) => {
         if (!graph) return;
@@ -348,6 +364,25 @@ export const AIGraphBuilderPanel: React.FC = () => {
             if (!updated) throw new Error('The selected graph no longer exists.');
             setGraph(updated);
             setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const restoreGraphVersion = async (version: number) => {
+        if (!graph || saving) return;
+        setSaving(true);
+        setError('');
+        try {
+            const restored = await graphBuilderService.restoreVersion(graph.id, version);
+            if (!restored) throw new Error('The selected graph version is no longer available.');
+            setGraph(restored);
+            setGraphs((current) => current.map((item) => item.id === restored.id ? restored : item));
+            setAutoPreview(null);
+            setAutoUndoToken(null);
+            setAutoProgress('Restored graph version ' + version + ' as new version ' + restored.version + '.');
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -725,6 +760,21 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             <div style={{ minHeight: 230, display: 'grid', placeItems: 'center', textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
                                 Select a node in the outline to edit its title and notes.
                             </div>
+                        )}
+                        {graph && (
+                            <details aria-label="Graph version history" style={{ border: '1px solid var(--border-subtle)', borderRadius: 9, padding: 10 }}>
+                                <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Version history · {graphVersions.length} / 20</summary>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 10 }}>
+                                    {graphVersions.length === 0 ? (
+                                        <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>No saved versions yet.</span>
+                                    ) : graphVersions.map((item) => (
+                                        <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12 }}>
+                                            <span>v{item.version} · {item.snapshot.title} · {new Date(item.createdAt).toLocaleString()}</span>
+                                            <button type="button" style={buttonStyle} onClick={() => void restoreGraphVersion(item.version)} disabled={saving || item.version === graph.version}>Restore</button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </details>
                         )}
                         {graph && (
                             <GraphChatSidebar
