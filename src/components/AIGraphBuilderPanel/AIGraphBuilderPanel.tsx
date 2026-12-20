@@ -6,7 +6,7 @@ import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph, KnowledgeGraphLayout, KnowledgeGraphStyle } from '../../kernel/contracts/graph/types';
 import type { AutoExpandPreview, GraphSourceKind } from '../../kernel/contracts/graph-builder';
 import type { KnowledgeGraphVersion } from '../../kernel/contracts/graph/types';
-import GraphCanvas, { buildGraphCanvasElements } from './GraphCanvas';
+import GraphCanvas, { buildGraphExportSvg } from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
 
 const buttonStyle: React.CSSProperties = {
@@ -438,43 +438,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
         let svgUrl = '';
         try {
             await graphBuilderService.requestExport(graph.id, 'png');
-            const elements = buildGraphCanvasElements(graph, selectedNodeId);
-            const nodeById = new Map(elements.nodes.map((node) => [node.id, node]));
-            const padding = 48;
-            const nodeWidth = 190;
-            const nodeHeight = 68;
-            const minX = elements.nodes.reduce((value, node) => Math.min(value, node.position.x), 0);
-            const minY = elements.nodes.reduce((value, node) => Math.min(value, node.position.y), 0);
-            const maxX = elements.nodes.reduce((value, node) => Math.max(value, node.position.x + nodeWidth), nodeWidth);
-            const maxY = elements.nodes.reduce((value, node) => Math.max(value, node.position.y + nodeHeight), nodeHeight);
-            const width = Math.max(640, Math.ceil(maxX - minX + padding * 2));
-            const height = Math.max(420, Math.ceil(maxY - minY + padding * 2));
-            const xmlEntities: Record<string, string> = {
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
-            };
-            const esc = (value: string) => value.replace(/[&<>"']/g, (char) => xmlEntities[char] ?? char);
-            const fill = graph.style === 'sticky' ? '#fff4c2' : graph.style === 'outline' ? '#f8fafc' : '#ffffff';
-            const font = graph.style === 'editorial' ? 'Georgia, serif' : 'Arial, sans-serif';
-            const edgeSvg = elements.edges.map((edge) => {
-                const source = nodeById.get(edge.source);
-                const target = nodeById.get(edge.target);
-                if (!source || !target) return '';
-                const x1 = source.position.x - minX + padding + nodeWidth / 2;
-                const y1 = source.position.y - minY + padding + nodeHeight / 2;
-                const x2 = target.position.x - minX + padding + nodeWidth / 2;
-                const y2 = target.position.y - minY + padding + nodeHeight / 2;
-                return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#94a3b8" stroke-width="2" />';
-            }).join('');
-            const nodeSvg = elements.nodes.map((node) => {
-                const x = node.position.x - minX + padding;
-                const y = node.position.y - minY + padding;
-                const label = esc(String(node.data.label));
-                const stroke = node.selected ? '#6366f1' : '#94a3b8';
-                const radius = graph.style === 'sticky' ? 4 : graph.style === 'editorial' ? 2 : 10;
-                const border = graph.style === 'outline' ? '5 4' : '';
-                return '<g><rect x="' + x + '" y="' + y + '" width="' + nodeWidth + '" height="' + nodeHeight + '" rx="' + radius + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (node.selected ? 3 : 1.5) + '"' + (border ? ' stroke-dasharray="' + border + '"' : '') + '/><text x="' + (x + 12) + '" y="' + (y + 38) + '" fill="#1f2937" font-family="' + font + '" font-size="14">' + label + '</text></g>';
-            }).join('');
-            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '"><rect width="100%" height="100%" fill="#ffffff"/>' + edgeSvg + nodeSvg + '</svg>';
+            const svg = buildGraphExportSvg(graph, selectedNodeId);
             const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
             svgUrl = URL.createObjectURL(svgBlob);
             const image = new Image();
