@@ -85,6 +85,20 @@ Added `src/kernel/services/stochastic-search/stochastic-run-executor.ts` and foc
 
 **Remaining shared seam:** the generic analysis dataset port is still not implemented. Each component retains its own orchestration, persistence, retry policy and cancellation lifecycle.
 
+### 3.5 Follow-up implementation: analysis source metadata reader
+
+Added:
+
+- `src/kernel/contracts/stochastic-analysis-source.ts`
+- `src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts`
+- `src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts`
+
+`StochasticSearchAnalysisService` now receives an `IStochasticAnalysisSourceReader` and no longer directly reads `stochasticResearches` in its synthesis, deduplication and contradiction paths. The default `DexieStochasticAnalysisSourceReader` projects the existing SS record into the minimal analysis context `{ id, provider, model }`. A future Role Experiment reader can provide the same context from its own `RoleExperiment` store without inserting a synthetic Stochastic Search research row.
+
+**Important boundary:** this extracts only the analysis source metadata read. The current analysis/finding storage contracts and records are still SS-shaped and backed by the existing SS analysis tables. Reusing the complete pipeline with component-owned Role/SES datasets still requires a dataset/finding storage adapter or a normalized analysis storage port. This step must not be represented as complete generic analysis reuse.
+
+The adapter test is included in `test:stable` and `test:coverage`; execution remains unverified.
+
 ## 4. Role Stochastic Search integration findings
 
 ### 4.1 Canonical role source
