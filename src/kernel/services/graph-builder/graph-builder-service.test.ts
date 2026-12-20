@@ -276,7 +276,7 @@ describe('GraphBuilderService', () => {
         expect(llm.chat).toHaveBeenCalledOnce();
         expect(graph.sourceType).toBe('url');
         expect(graph.sourceRef).toBe('https://example.com/article');
-        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', createdBy: 'ai' });
+        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', sourceRef: 'https://example.com/article', createdBy: 'ai' });
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
     });
 
@@ -301,7 +301,7 @@ describe('GraphBuilderService', () => {
             expect.objectContaining({ provider: 'gemini', responseFormat: { type: 'json_object' } }),
         );
         expect(graph.sourceType).toBe('pdf');
-        expect(graph.nodes.root.metadata).toMatchObject({ source: 'pdf', createdBy: 'ai' });
+        expect(graph.nodes.root.metadata).toMatchObject({ source: 'pdf', sourceRef: 'research.pdf', createdBy: 'ai' });
     });
 
 
