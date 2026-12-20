@@ -37,7 +37,18 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         status: 'draft',
         isPrimary: true,
         notes: 'Исследование концепции и инженерное ТЗ. Исходник — вложение Gmail; Wiki-указатель component-spec-ses подтверждён.',
-      }
+      },
+      {
+        id: 'ses-repository-integration-audit',
+        kind: 'repository-audit',
+        title: 'SES + Role Stochastic Search — repository integration audit (R0)',
+        externalUrl: 'https://github.com/egilyad/ai-os-new/blob/feat/component-registry-core/docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md',
+        language: 'ru',
+        version: 'R0 · 2026-12-20',
+        status: 'spec-ready',
+        isPrimary: false,
+        notes: 'Проверены реальные provider, runner, Dexie, analysis и DI seams. Отчёт общий для SES и Role Stochastic Search.',
+      },
     ],
     relations: [],
     implementation: {
@@ -58,9 +69,9 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     tags: ['stochastic-search', 'novelty', 'exclusion'],
     notes: [
       'Repository audit completed for the adjacent Stochastic Search baseline. These references are reusable infrastructure, not an SES implementation.',
-      'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, rate limiting, resume/stop, and post-run similarity/deduplication analysis.',
-      'SES-specific accepted-history exclusions, sequential prompt feedback, in-run novelty gate, SES stop rules, policy epochs, and SES experiment tables/events were not found in the audited paths.',
-      'Next: map SES contracts onto the existing service/storage/event infrastructure without creating a second provider scheduler or parallel search stack.',
+      'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, private per-instance rate limiting, resume/stop, immutable answer hashes and post-run analysis.',
+      'R0 integration audit: actual provider boundary is ILLMClientService/llmClientService; runResearch uses a fixed question and cannot accept SES feedback prompts. SS analysis is coupled to stochastic Dexie tables; define a generic analysis dataset port before sharing it. Current SS schema is v46.',
+      'Next: define the shared request-capacity gate and generic analysis dataset seam, then implement SES as its own sequential accepted-history loop. Full details are in the linked R0 integration audit.',
     ],
   },
 
@@ -88,8 +99,19 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         version: '1.0',
         status: 'draft',
         isPrimary: true,
-        notes: 'Инженерное ТЗ. Требует аудита execution bridge существующей системы ролей; Wiki-указатель component-spec-role-stochastic-search подтверждён.',
-      }
+        notes: 'Инженерное ТЗ. Wiki-указатель component-spec-role-stochastic-search подтверждён.',
+      },
+      {
+        id: 'role-stochastic-search-integration-audit',
+        kind: 'repository-audit',
+        title: 'SES + Role Stochastic Search — repository integration audit (R0)',
+        externalUrl: 'https://github.com/egilyad/ai-os-new/blob/feat/component-registry-core/docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md',
+        language: 'ru',
+        version: 'R0 · 2026-12-20',
+        status: 'spec-ready',
+        isPrimary: false,
+        notes: 'Подтверждено отсутствие автоматического RoleService → system-prompt bridge; зафиксированы RoleService readiness/versioning и безопасный per-run RoleApplier contract.',
+      },
     ],
     relations: [],
     implementation: {
@@ -108,11 +130,12 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     tags: ['roles', 'stochastic-search'],
     notes: [
       'Repository audit completed: RoleService owns the editable role list and reads/writes through RolesStore; Role records contain id, systemPrompt, baseTemperature, metadata, and optional metadata.version.',
-      'RoleVersionService stores up to 50 historical role snapshots per role in localStorage; RoleService records a version snapshot on update.',
+      'RoleVersionService stores up to 50 historical role snapshots per role in localStorage; RoleService records a version snapshot on update, but not on initial addRole.',
       'RolesPanel is a separate existing UI and must remain intact. Role Stochastic Search is a distinct experiment component, not a second role library or a replacement for RolesPanel.',
       'UnifiedRoleRegistry is a separate abstraction whose ROLE_DEFINITIONS fallback is currently empty; do not assume it is the canonical source for the existing RolesPanel role set.',
-      'Execution integration remains an open audit point: AgentService.resolveAgent currently reads systemPrompt/prompt and roleName from topology node config; AgentRuntime.buildSystemPrompt uses cfg.role text. A direct RoleService.getRole(roleId) -> agent LLM prompt bridge was not confirmed in the inspected execution path.',
-      'Next: trace the real agent execution path and design a read-only role snapshot/applier that uses the existing RoleService without mutating global agent state.',
+      'R0 execution audit: AgentService.resolveAgent reads topology systemPrompt/prompt plus skills; ChatExecutionEngine uses that systemPrompt. Neither inspected path injects RoleService.getRole(roleId).systemPrompt automatically.',
+      'RoleService.init() is fire-and-forget in Phase 4 and does not share an in-flight readiness promise; add an explicit readiness contract before the experiment reads roles. Freeze prompt text + SHA-256 as the authoritative drift detector.',
+      'Next: add immutable RoleSnapshotBuilder/RoleApplier with per-run system messages, explicit provider/model, fixed generation settings and no global topology mutation. v1 remains text-only and does not inherit role permissions/tools.',
     ],
   },
 
