@@ -17,6 +17,7 @@ export class PresenceEventAdapter {
     private destroyed = false;
     private lifecycleGeneration = 0;
     private roleAgentIds = new Map<string, string>();
+    private knownAgentIds = new Set<string>();
 
     constructor(
         private readonly bus: IEventBus,
@@ -73,6 +74,7 @@ export class PresenceEventAdapter {
      */
     hydrateAgents(agents: ReadonlyArray<{ id: string; status: string }>): void {
         this.machine.clearAll();
+        this.knownAgentIds = new Set(agents.map((agent) => agent.id).filter(Boolean));
         const now = this.now();
         for (const agent of agents) {
             if (!agent.id) continue;
@@ -112,8 +114,12 @@ export class PresenceEventAdapter {
         this.taskOwners.clear();
         const occurredAt = this.now();
         for (const task of tasks) {
-            const agentId = this.roleAgentIds.get(task.assigneeId) ?? task.assigneeId;
+            const mappedAgentId = this.roleAgentIds.get(task.assigneeId);
+            const agentId = mappedAgentId ?? task.assigneeId;
             if (!agentId) continue;
+            if (this.knownAgentIds.size > 0 && !mappedAgentId && !this.knownAgentIds.has(agentId)) {
+                continue;
+            }
             const key = JSON.stringify([task.crewId, task.taskId]);
             this.taskOwners.set(key, agentId);
             const base = {
@@ -193,7 +199,13 @@ export class PresenceEventAdapter {
                 // CrewService emits AgentRole.id as assigneeId. Resolve it to
                 // the linked canonical agentId when the role has one; direct
                 // agent IDs from other producers remain supported.
-                const resolvedAgentId = this.roleAgentIds.get(assigneeId) ?? assigneeId;
+                const mappedAgentId = this.roleAgentIds.get(assigneeId);
+                const resolvedAgentId = mappedAgentId ?? assigneeId;
+                if (
+                    this.knownAgentIds.size > 0 &&
+                    !mappedAgentId &&
+                    !this.knownAgentIds.has(resolvedAgentId)
+                ) return;
                 const key = taskKey(crewId, taskId);
                 const previousOwner = this.taskOwners.get(key);
                 if (previousOwner && previousOwner !== resolvedAgentId) {
