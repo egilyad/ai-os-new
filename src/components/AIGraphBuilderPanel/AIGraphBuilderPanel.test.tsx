@@ -137,6 +137,21 @@ describe('AIGraphBuilderPanel', () => {
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
     });
 
+    it('can request that an imported source be merged into the active graph', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        await waitFor(() => expect(screen.getAllByText('New knowledge graph').length).toBeGreaterThan(0));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Source URL' }), {
+            target: { value: 'https://example.com/second-source' },
+        });
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Merge into current graph' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
+        await waitFor(() => expect(graphBuilderService.generateFromSource).toHaveBeenCalledOnce());
+        expect(vi.mocked(graphBuilderService.generateFromSource).mock.calls[0][0]).toMatchObject({
+            kind: 'url', sourceRef: 'https://example.com/second-source', targetGraphId: 'graph-test',
+        });
+    });
+
     it('selects YouTube mode and sends the video URL as a source', async () => {
         render(<AIGraphBuilderPanel />);
         fireEvent.change(screen.getByRole('combobox', { name: 'Source type' }), { target: { value: 'youtube' } });
