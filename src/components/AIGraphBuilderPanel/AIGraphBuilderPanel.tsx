@@ -542,7 +542,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                 >
                     <button
                         type="button"
-                        aria-label={isExpanded ? t(isExpanded ? 'graphBuilder.collapseBranch' : 'graphBuilder.expandBranch')}
+                        aria-label={t(isExpanded ? 'graphBuilder.collapseBranch' : 'graphBuilder.expandBranch')}
                         disabled={!hasChildren}
                         onClick={(event) => {
                             event.stopPropagation();
