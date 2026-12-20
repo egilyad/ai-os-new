@@ -287,7 +287,9 @@ export class GraphBuilderService implements IGraphBuilderService {
                     };
                 }
                 const mergedRootId = idMap.get(generatedGraphInput.rootId)!;
-                mergedNodes[target.rootId] = { ...mergedNodes[target.rootId], children: [...mergedNodes[target.rootId].children, mergedRootId] };
+                const targetRoot = mergedNodes[target.rootId];
+                if (!targetRoot) throw new Error('GraphBuilder: merge target root node was not found.');
+                mergedNodes[target.rootId] = { ...targetRoot, children: [...targetRoot.children, mergedRootId] };
                 const incomingEdges: CreateKnowledgeGraphInput['edges'] = generatedGraphInput.edges
                     .filter((edge) => idMap.has(edge.source) && idMap.has(edge.target))
                     .map((edge) => ({
@@ -402,6 +404,7 @@ export class GraphBuilderService implements IGraphBuilderService {
             simulatedNodes[target.id] = { ...target, children: virtualIds };
             virtualIds.forEach((virtualId, index) => {
                 const child = children[index];
+                if (!child) return;
                 simulatedNodes[virtualId] = {
                     id: virtualId, parentId: target.id, title: child.title, children: [],
                     ...(child.content ? { content: child.content } : {}),
