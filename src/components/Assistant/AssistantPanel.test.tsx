@@ -24,6 +24,10 @@ vi.mock('../../kernel/instances/services-core', () => ({
     projectKnowledgeService: { setCorpusProvider: vi.fn() },
     assistantActionRegistry: { attachUiActions: vi.fn() },
     capabilityTrustService: { list: () => [] },
+    presenceStore: {
+        subscribe: () => () => {},
+        getSnapshot: () => [],
+    },
     keyService: { getKeys: () => [], checkHealth: async () => ({ id: 'k', status: 'ok' }) },
     mcpService: { getServers: () => [] },
     skillService: { getSkills: () => [] },
@@ -102,7 +106,7 @@ describe('AssistantPanel', () => {
     it('shows an error face when the last turn failed', () => {
         useAssistantStore.setState({ messages: [], busy: false, error: 'Нет ключа' });
         const { container } = renderPanel();
-        expect(container.querySelector('.assistant-face--error')).not.toBeNull();
+        expect(container.querySelector('.presence-avatar--diagnosing')).not.toBeNull();
         expect(screen.getByText(/Не получилось — причина ниже/)).toBeDefined();
     });
 
