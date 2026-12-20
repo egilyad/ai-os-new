@@ -24,7 +24,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'draft',
       repositoryAudit: 'completed',
       implementation: 'planned',
-      menu: 'planned',
+      menu: 'visible',
     },
     documents: [
       {
@@ -76,7 +76,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'draft',
       repositoryAudit: 'completed',
       implementation: 'planned',
-      menu: 'planned',
+      menu: 'visible',
     },
     documents: [
       {
@@ -184,7 +184,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'draft',
       repositoryAudit: 'completed',
       implementation: 'planned',
-      menu: 'planned',
+      menu: 'visible',
     },
     documents: [
       {
@@ -366,7 +366,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'draft',
       repositoryAudit: 'completed',
       implementation: 'planned',
-      menu: 'planned',
+      menu: 'visible',
     },
     documents: [
       {
@@ -543,7 +543,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'research',
       repositoryAudit: 'completed',
       implementation: 'planned',
-      menu: 'planned',
+      menu: 'visible',
     },
     documents: [
       {
@@ -627,7 +627,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'research',
       repositoryAudit: 'completed',
       implementation: 'partially-implemented',
-      menu: 'planned',
+      menu: 'visible',
     },
     documents: [
       {
