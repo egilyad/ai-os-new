@@ -545,6 +545,8 @@ export class GraphBuilderService implements IGraphBuilderService {
             const sourceRef = node.metadata?.sourceRef ?? graph.sourceRef;
             const content = [
                 'Knowledge graph: ' + graph.title,
+                'Graph ID: ' + graph.id,
+                'Node ID: ' + node.id,
                 'Node: ' + node.title,
                 'Path: ' + path.join(' > '),
                 node.content?.trim() ? 'Notes: ' + node.content.trim() : '',
