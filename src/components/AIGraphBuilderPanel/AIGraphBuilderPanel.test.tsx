@@ -54,6 +54,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
         generateFromPrompt: vi.fn(),
         exportJSON: vi.fn(async () => '{"title":"export"}'),
         exportMarkdown: vi.fn(async () => '# export'),
+        requestExport: vi.fn(async () => {}),
         indexInMemory: vi.fn(async (id: string) => ({ graphId: id, indexed: 1, version: 1 })),
         generateFromSource: vi.fn(async (input: any) => {
             const timestamp = Date.now();
