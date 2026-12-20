@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
+import { useTranslation } from '../../i18n/useTranslation';
 import {
     Background,
     Controls,
@@ -155,6 +156,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     onNodePositionChange,
     onNodeCollapseChange,
 }) => {
+    const { t } = useTranslation();
     const elements = useMemo(
         () => buildGraphCanvasElements(graph, selectedNodeId),
         [graph, selectedNodeId],
@@ -169,7 +171,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
     return (
         <div
-            aria-label="Knowledge graph canvas"
+            aria-label={t('graphBuilder.visualEditor')}
             style={{
                 width: '100%',
                 height: 'min(62vh, 620px)',
@@ -222,7 +224,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                                 fontSize: 12,
                             }}
                         >
-                            {graph.nodes[selectedNodeId]?.style?.collapsed ? 'Expand branch' : 'Collapse branch'}
+                            {graph.nodes[selectedNodeId]?.style?.collapsed ? t('graphBuilder.expandBranch') : t('graphBuilder.collapseBranch')}
                         </button>
                     )}
                 </Panel>
