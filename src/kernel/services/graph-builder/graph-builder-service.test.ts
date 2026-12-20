@@ -408,7 +408,7 @@ describe('GraphBuilderService', () => {
         const importedRootId = merged.nodes.root.children[1];
         expect(merged.nodes[importedRootId]).toMatchObject({ title: 'Imported research', parentId: 'root', metadata: { source: 'url', sourceRef: 'https://example.com/research' } });
         const importedChildId = merged.nodes[importedRootId].children[0];
-        expect(merged.nodes[importedChildId].metadata?.evidence?.[0]).toMatchObject({ quote: 'Source material about graph provenance.', sourceRef: 'https://example.com/research', locator: { kind: 'text', startOffset: 0, endOffset: 40 } });
+        expect(merged.nodes[importedChildId].metadata?.evidence?.[0]).toMatchObject({ quote: 'Source material about graph provenance.', sourceRef: 'https://example.com/research', locator: { kind: 'text', startOffset: 0, endOffset: 39 } });
         expect(merged.sources?.[0].extractedText).toBe('Source material about graph provenance.');
         expect(repository.create).not.toHaveBeenCalled();
         expect(repository.update).toHaveBeenCalledOnce();
