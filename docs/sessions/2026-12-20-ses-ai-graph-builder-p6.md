@@ -24,6 +24,20 @@
 - Source merge into existing graphs and richer citation locations.
 - Dedicated AI Graph Builder Wiki article and final i18n/polish audit.
 
+
+## P6b — Memory Mesh indexing hook
+
+- Injected the existing `IMemoryEngine` into GraphBuilderService through phase114; no second memory store or new backend was introduced.
+- Added explicit `indexInMemory(graphId)` operation and a panel action. Indexing is user-triggered, not an automatic background job.
+- Each graph node is indexed into the existing `rag_sources` collection with its graph/node IDs, graph version, hierarchy path, notes and best available source reference in the content/tags.
+- Stable graph/node/version tags make the indexed snapshot discoverable and repeat indexing of unchanged content idempotent through MemoryService's existing content identity.
+- Added typed `graph-builder:memory:indexed` event and service/panel tests.
+- The UI reports the number of matching entries actually visible in MemoryService after the batch completes; if Memory is disabled by configuration, the count can be zero.
+
+## Current P6 boundary
+
+PNG snapshot export, graph history/restore, source merge, richer citation locations and the dedicated Wiki article remain open.
+
 ## Verification
 
 The service, panel and canvas tests are included in `test:stable`. TypeScript and Vitest have not been run in this environment. No passing CI status is claimed.
