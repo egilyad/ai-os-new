@@ -2968,6 +2968,7 @@ if (latestDexieVersion) {
             roleExperiments: 'experimentId, status, createdAt',
             roleRuns: 'runId, experimentId, [experimentId+slotSeq], status, roleId',
             roleRunAttempts: 'attemptId, runId, [runId+attemptNo], slotSeq, status',
+            knowledgeGraphs: 'id, title, updatedAt, sourceType, *tags',
         },
     });
 }
