@@ -71,6 +71,8 @@ export type ComponentDocumentKind =
   | 'events-contracts'
   | 'ui-spec'
   | 'execution-plan'
+  | 'file-tree'
+  | 'repository-integration'
   | 'testing-spec'
   | 'open-questions'
   | 'other';
