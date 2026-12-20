@@ -22,7 +22,7 @@ function parseModelJson(content: string): unknown {
 /** User-owned knowledge graph operations. Separate from workflow GraphService. */
 type AutoExpandUndoRecord = {
     graphId: string;
-    nodeIds: string[];
+    generatedNodes: Record<string, KnowledgeGraph['nodes'][string]>;
     edgeIds: string[];
     parentNodeIds: string[];
 };
@@ -180,7 +180,7 @@ export class GraphBuilderService implements IGraphBuilderService {
         for (let step = 0; step < maxSteps; step += 1) {
             if (options.signal?.aborted) break;
             const candidates = Object.values(simulatedNodes)
-                .filter((node) => !expanded.has(node.id) && node.children.length === 0 && depthOf(node.id) < maxDepth)
+                .filter((node) => Boolean(initial.nodes[node.id]) && !expanded.has(node.id) && node.children.length === 0 && depthOf(node.id) < maxDepth)
                 .sort((a, b) => depthOf(a.id) - depthOf(b.id));
             const target = candidates[0];
             if (!target) break;
@@ -234,7 +234,7 @@ export class GraphBuilderService implements IGraphBuilderService {
         }
         const nodes = { ...current.nodes };
         const edges = [...current.edges];
-        const nodeIds: string[] = [];
+        const generatedNodes: Record<string, KnowledgeGraph['nodes'][string]> = {};
         const edgeIds: string[] = [];
         const parentNodeIds = new Set<string>();
         for (const proposal of preview.proposals) {
@@ -245,14 +245,15 @@ export class GraphBuilderService implements IGraphBuilderService {
                 if (!child.title.trim()) continue;
                 const nodeId = (this.deps.createId ?? genId)('node');
                 const edgeId = (this.deps.createId ?? genId)('edge');
-                nodeIds.push(nodeId);
                 edgeIds.push(edgeId);
                 childIds.push(nodeId);
-                nodes[nodeId] = {
+                const generatedNode: KnowledgeGraph['nodes'][string] = {
                     id: nodeId, parentId: parent.id, title: child.title.trim(), children: [],
                     ...(child.content ? { content: child.content } : {}),
                     metadata: { source: 'auto', createdBy: 'ai' },
                 };
+                generatedNodes[nodeId] = generatedNode;
+                nodes[nodeId] = generatedNode;
                 edges.push({ id: edgeId, source: parent.id, target: nodeId, type: 'hierarchy' });
             }
             if (childIds.length) {
@@ -263,8 +264,8 @@ export class GraphBuilderService implements IGraphBuilderService {
         const updated = await this.update(current.id, { nodes, edges });
         if (!updated) throw new Error('GraphBuilder: graph disappeared while accepting preview.');
         const undoToken = (this.deps.createId ?? genId)('auto-expand-undo');
-        this.autoExpandUndo.set(undoToken, { graphId: current.id, nodeIds, edgeIds, parentNodeIds: [...parentNodeIds] });
-        return { graph: updated, undoToken, nodesAdded: nodeIds.length };
+        this.autoExpandUndo.set(undoToken, { graphId: current.id, generatedNodes, edgeIds, parentNodeIds: [...parentNodeIds] });
+        return { graph: updated, undoToken, nodesAdded: Object.keys(generatedNodes).length };
     }
 
     async undoAutoExpand(graphId: string, undoToken: string): Promise<KnowledgeGraph | undefined> {
@@ -272,10 +273,11 @@ export class GraphBuilderService implements IGraphBuilderService {
         if (!record || record.graphId !== graphId) throw new Error('GraphBuilder: undo token is invalid or already used.');
         const current = await this.get(graphId);
         if (!current) return undefined;
-        const removable = new Set(record.nodeIds.filter((nodeId) => {
-            const node = current.nodes[nodeId];
-            return Boolean(node && node.metadata?.source === 'auto' && node.metadata?.createdBy === 'ai' && node.children.length === 0);
-        }));
+        const removable = new Set(Object.entries(record.generatedNodes).filter(([nodeId, original]) => {
+            const currentNode = current.nodes[nodeId];
+            // Preserve any generated node that has since been edited or expanded.
+            return Boolean(currentNode && currentNode.children.length === 0 && JSON.stringify(currentNode) === JSON.stringify(original));
+        }).map(([nodeId]) => nodeId));
         const nodes = { ...current.nodes };
         for (const nodeId of removable) delete nodes[nodeId];
         for (const parentId of record.parentNodeIds) {
