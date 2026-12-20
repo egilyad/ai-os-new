@@ -32,8 +32,10 @@ export class PresenceEventAdapter {
         this.initPromise = (async () => {
             if (this.loadAgents) {
                 const agents = await this.loadAgents();
+                if (this.destroyed) return;
                 this.hydrateAgents(agents);
             }
+            if (this.destroyed) return;
             this.start();
         })();
         return this.initPromise;
