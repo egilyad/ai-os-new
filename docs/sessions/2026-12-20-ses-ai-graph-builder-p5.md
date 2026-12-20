@@ -30,6 +30,15 @@
 - No OCR engine was added; image understanding relies on Gemini vision. This matches the v1 exclusion of a separate OCR engine.
 - The panel currently creates a new graph from a source; attaching additional sources to an existing graph and source-library management remain follow-up work.
 
-## Verification
 
-Tests have been authored and included in the existing graph-builder test paths. TypeScript, Vitest and GitHub Actions have not been executed/confirmed for this batch.
+## P5 follow-up — Node-level provenance and panel coverage
+
+- Extended the GraphNode metadata schema with an optional `sourceRef` (maximum 2,048 characters).
+- Source-generated nodes now carry both `metadata.source` and `metadata.sourceRef`, in addition to graph-level `sourceType` and `sourceRef`.
+- Added assertions for per-node URL and PDF provenance.
+- Expanded panel tests to cover URL, YouTube, PDF and image selection and import payload construction.
+- These tests are included through the existing Graph Builder service and panel entries in `test:stable`.
+
+## Verification status
+
+The code and documentation are committed to the feature branch. TypeScript and Vitest have not been run here; no passing test or CI status is claimed.
