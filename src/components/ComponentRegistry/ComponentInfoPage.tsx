@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { resolveWikiArticleHref } from '../../component-registry/wiki-link-resolver';
 import { getComponentPassport } from '../../component-registry/selectors';
 import type { ComponentPassport, ComponentStatusSet } from '../../component-registry/types';
 
@@ -156,7 +158,11 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                         {passport.documents.map((document) => (
                             <li key={document.id} style={{ margin: '0.65rem 0' }}>
                                 <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
-                                    {document.externalUrl ? (
+                                    {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug) ? (
+                                        <Link to={resolveWikiArticleHref(document.wikiSlug)!}>
+                                            {document.title}
+                                        </Link>
+                                    ) : document.externalUrl ? (
                                         <a href={document.externalUrl} target="_blank" rel="noreferrer">
                                             {document.title}
                                         </a>
@@ -167,7 +173,15 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                                 <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
                                     {document.kind.replaceAll('-', ' ')} · {document.status}
                                     {document.version ? ` · ${document.version}` : ''}
+                                    {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug)
+                                        ? ' · Wiki link confirmed'
+                                        : ' · Wiki link pending'}
                                 </div>
+                                {!document.wikiSlug && !document.externalUrl && (
+                                    <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-500)', fontSize: '0.78rem' }}>
+                                        Точная статья Wiki пока не привязана; название исходного файла сохранено.
+                                    </p>
+                                )}
                                 {document.notes && (
                                     <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
                                         {document.notes}
