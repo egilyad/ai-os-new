@@ -273,14 +273,19 @@ describe('RoleExperimentRunner', () => {
     });
     it('stops scheduling after durable stop without aborting an in-flight provider', async () => {
         const state = setup();
-        const experiment = await state.runner.createExperiment(config());
+        const input = config();
+        input.totalRuns = 4;
+        const experiment = await state.runner.createExperiment(input);
+        const getRun = vi.spyOn(state.store, 'getRun');
         (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
             await state.runner.requestStop(experiment.experimentId);
             return { content: 'late result', latency: 1, tokens: 1 };
         });
         const summary = await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
-        expect(summary).toEqual({ succeeded: 1, failed: 0, cancelled: 0, notStarted: 1 });
+        expect(summary).toEqual({ succeeded: 1, failed: 0, cancelled: 0, notStarted: 3 });
         expect(state.executor.execute).toHaveBeenCalledOnce();
+        // The scheduler observes the persisted stop before even inspecting slot 2.
+        expect(getRun).toHaveBeenCalledOnce();
         expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('stopped');
     });
 
