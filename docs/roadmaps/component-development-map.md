@@ -1,7 +1,7 @@
 # Component Development Map — VisualMind / SuperAgents OS
 
 **Дата среза:** 2026-12-20  
-**Основа:** Component Registry PR #57, исходный пакет из 20 Markdown-вложений Gmail, CI run #2142.  
+**Основа:** Component Registry PR #57, исходный пакет из 20 Markdown-вложений Gmail, аудит репозитория по каждому проверенному компоненту.  
 **Статус карты:** initial baseline; статусы не означают, что компонент уже реализован или принят.
 
 ## 1. Назначение
@@ -21,9 +21,9 @@
 |---|---|---:|---|---|---|---|
 | `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | Завершён: baseline SS проверен | Запланирована | Запланировано | Сопоставить контракты SES с подтверждённой SS-инфраструктурой; спроектировать минимальный delta без второго scheduler/storage |
 | `role-stochastic-search` | Role Stochastic Search | 1 | Завершён: RoleService и versioning проверены | Запланирована | Запланировано | Проследить фактический путь применения roleId к prompt агента; спроектировать read-only snapshot/applier |
-| `concept-blending` | Concept Blending | 2 | Заблокирован: нужен свежий аудит | Частично реализован | Видим | Сопоставить существующий ConceptBlenderPanel с implementation spec и закрыть AU-вопросы |
-| `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Не начат | Запланирована | Запланировано | Выполнить E0-аудит репозитория по execution plan |
-| `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Не начат | Запланирована | Запланировано | Сначала подтвердить контракты KGD и approval gate; затем планировать E0/E1 |
+| `concept-blending` | Concept Blending | 2 | Завершён: текущий debate helper проверен | Частично реализован | Видим | Сохранить debate helper; спроектировать отдельную standalone-операцию по implementation spec |
+| `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | E1 pilot: проверить precision/recall, ловушки полноты и доступность analyst/judge + real embeddings |
+| `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | После E1/E2: реализовать gap-directed search+fetch, enrichment categories, trust и provenance |
 | `topic-research-system` | Topic Research System (TRS) | 3 | Не начат | Запланирована | Запланировано | Сохранить статус PRE-SPEC: TP, QGR и Coverage Matrix — составные концепции, не готовое инженерное ТЗ |
 | `agent-presence-system` | Agent Presence System | 1 | Не начат в паспорте | Запланирована | Запланировано | Разобрать исследование и проверить реальные avatar/presence building blocks; не считать avatar service готовой Presence System |
 
@@ -123,6 +123,36 @@
 
 **Архитектурное решение:** не удалять и не переименовывать существующий debate helper. Он остаётся отдельным инструментом разрешения тупиков в дебатах. Standalone Concept Blending из исходного ТЗ — отдельная capability с собственным сервисом и UI, использующая общую инфраструктуру OS через проверенные адаптеры. Нельзя считать наличие старого ConceptBlender доказательством реализации нового компонента.
 
+## 3.4. Четвёртый аудит: Knowledge Gap Discovery + Enriched Knowledge
+
+**Статус:** E0 завершён для обоих паспортов. Самостоятельная KGD/EK-система в репозитории не обнаружена; подтверждены только смежные механизмы.
+
+**KGD — найденные строительные блоки:**
+- `FindingExtractor`: `src/kernel/services/stochastic-search/finding-extractor.ts` — verbatim/normalized findings с source offsets.
+- Debate claim extraction/graph: `src/kernel/services/debate-runtime/debate-governor/claim-extractor.ts`, `claim-graph.ts`, `contradiction-detector.ts`.
+- `EmbeddingService`: `src/kernel/services/embedding-service.ts`; реальные provider vectors через opt-in `ProviderEmbeddingService`.
+- `ObsGapsService`: `src/kernel/services/obs-gaps-service.ts` — это покрытие instrumentation сервисов, а не пробелы знаний.
+- `KnowledgeGeneratorService`: `src/kernel/services/knowledge-generator/knowledge-generator-service.ts` — детерминированный цикл гипотезы/свидетельств/peer review/crystallization, не corpus diagnosis.
+
+**EK — найденные строительные блоки:**
+- Внешний поиск: `src/kernel/services/research-adapters/source-adapter-registry.ts` и `source-adapters.ts`.
+- Внутренний Wiki: `src/kernel/services/wiki-brain/wiki-query.service.ts`, `wiki-research.service.ts`.
+- Knowledge storage: `src/kernel/services/crystal-vault/crystal-vault-service.ts`.
+- Источники и claims: `src/kernel/contracts/research-engine.ts`.
+
+**Ключевые расхождения с исходным ТЗ:**
+1. `ISourceAdapter` имеет `search()`, но не общий `fetch()`; EK нужен отдельный safe-fetch слой.
+2. Stochastic runs не имеют accepted/rejected статуса; завершённый прогон не становится accepted автоматически.
+3. Provider embeddings включаются конфигурацией; offline hash vectors не годятся для production semantic validation.
+4. `LLMClientService` позволяет выбирать provider/model и AbortSignal, но LLMRegistry и model knowledgeCutoff не найдены. Наличие двух подходящих моделей для analyst/judge нужно подтвердить в E1.
+5. Главная Dexie-схема — v45; Wiki Brain изолирован в отдельной Dexie DB v3. Предпочтительный путь — новая версия основной БД после проверки миграций.
+6. EventBus, typed Zod event registry и lazy DI уже есть. Добавлять нужно только KGD/EK события и сервисные фабрики.
+7. KnowledgePanel и KnowledgeGenPanel уже существуют и остаются отдельными. KGD/EK потребуют третью панель на E5.
+
+**AU-Q:** Q1/Q2, Q4/Q5, Q9/Q10/Q11 подтверждены; Q3/Q6/Q7/Q8/Q13/Q16/Q17/Q19/Q20 частично подтверждены; Q6a/Q8a/Q12/Q14a/Q18/Q22/Q23 требуют runtime/конфигурационной проверки или специализированного решения. Полная таблица — `docs/knowledge-enrichment/E0_AUDIT_REPORT.md`.
+
+**Go/No-Go:** E0 — completed; E1 — conditional GO; E2–E5 — NO-GO до прохождения предыдущих gates. В E1 обязательны пилотные корпуса-ловушки, ручная разметка и проверка analyst/judge/real embeddings. До успешного E1 нельзя начинать production KGD-код.
+
 ## 4. Зависимости и границы ответственности
 
 | Откуда | Связь | Куда | Уровень уверенности / ограничение |
@@ -139,7 +169,7 @@
 
 PR: [#57 — Component Registry core and passport navigation](https://github.com/egilyad/ai-os-new/pull/57)  
 Commit с исправлением тестового импорта: `9d816d800d4e553ade4e32f78c1ea8b94bdad09c`  
-CI: [run #2142](https://github.com/egilyad/ai-os-new/actions/runs/50557819717)
+Последний завершённый CI на коммите `941a693`: [run #2158](https://github.com/egilyad/ai-os-new/actions/runs/50559003360). Следующий CI на коммите `58e7eeb`: [run #2160](https://github.com/egilyad/ai-os-new/actions/runs/50559485298) — был `in_progress` на момент последней проверки.
 
 Результат:
 - Type-check & Lint: failed на TypeScript; ESLint, Wiki sync и Documentation health пропущены из-за раннего отказа type-check.
@@ -152,8 +182,8 @@ CI: [run #2142](https://github.com/egilyad/ai-os-new/actions/runs/50557819717)
 
 1. **Общий:** полный CI блокируется существующими TypeScript-ошибками вне изменённых файлов PR #57.
 2. **Общий:** Security Audit блокируется high-severity advisory в зависимостях; исправление требует отдельной оценки обновлений и совместимости.
-3. **Concept Blending:** нужен новый аудит текущего репозитория; приложенный audit-файл — протокол и программа будущего аудита, а не положительный результат.
-4. **KGD/EK:** сначала фаза E0 и закрытие AU-Q, затем строго последовательные E0 → E1 → E2 → E3 → E4 → E5.
+3. **Concept Blending:** аудит завершён; существующий debate helper не покрывает standalone implementation spec.
+4. **KGD/EK:** E0 закрыт; E1 pilot остаётся обязательным гейтом до E2.
 5. **TRS:** PRE-SPEC нельзя повышать до инженерного ТЗ без аудита и согласования состава.
 6. **Agent Presence:** проверить реальные пути/контракты avatar service и отдельно спроектировать presence lifecycle.
 
@@ -169,9 +199,10 @@ CI: [run #2142](https://github.com/egilyad/ai-os-new/actions/runs/50557819717)
 
 ## 8. Следующая последовательность
 
-1. Продолжить аудит оставшихся компонентов: KGD/EK, TRS и Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
-2. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
-3. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
+1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
+2. Продолжить E0-аудит оставшихся компонентов: Topic Research System и Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
+3. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
+4. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
 4. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
 5. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
 6. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
