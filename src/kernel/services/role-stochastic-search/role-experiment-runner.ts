@@ -190,7 +190,8 @@ export class RoleExperimentRunner {
         }
 
         const startedAt = iso(this.now);
-        const run = await this.deps.store.claimRun(runId, startedAt);
+        const claimToken = this.createId();
+        const run = await this.deps.store.claimRun(runId, startedAt, claimToken);
         if (!run) {
             const latest = await this.deps.store.getRun(runId);
             if (latest?.status === 'succeeded') return latest;
@@ -229,7 +230,7 @@ export class RoleExperimentRunner {
                 errorText,
                 retryCount: run.retryCount + 1,
             }, {
-                attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
+                attemptId, claimToken, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
                 status: signal.aborted ? 'cancelled' : 'failed', errorText,
             });
             throw error;
@@ -246,7 +247,7 @@ export class RoleExperimentRunner {
             usage: response.usage,
         };
         const attempt: RoleRunAttempt = {
-            attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
+            attemptId, claimToken, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
             status: 'succeeded', answer: response.content,
         };
         await this.deps.store.finishRun(runId, {
