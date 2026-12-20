@@ -27,6 +27,24 @@ describe('ComponentInfoPage', () => {
         expect(screen.getByRole('link', { name: 'KGD_EK_ARCHITECTURE.md' })).toBeTruthy();
     });
 
+
+    it('shows the full planned material structure even when a component has missing documents', () => {
+        render(<ComponentInfoPage componentId="stochastic-exclusion-search" />);
+
+        for (const heading of [
+            'Исследование',
+            'Аудит репозитория',
+            'Подготовка и архитектура',
+            'Техническое задание',
+            'План реализации',
+            'Тестирование',
+            'Открытые вопросы',
+        ]) {
+            expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
+        }
+        expect(screen.getAllByText('Материалы этого раздела пока не зарегистрированы.').length).toBeGreaterThan(0);
+    });
+
     it('shows a safe not-found state for an unknown component ID', () => {
         render(<ComponentInfoPage componentId="unknown-component" />);
 
