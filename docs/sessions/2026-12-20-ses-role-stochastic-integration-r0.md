@@ -107,6 +107,21 @@ For the Role Stochastic Search experiment, build a per-slot prompt without mutat
 - Treat the role as a cognitive instruction for this experiment, not as an authorization grant. Do not copy role permissions/capabilities into the agent or expand tool access. v1 should be text-only unless a separate tool-execution/security design is explicitly approved.
 - Keep the normal Roles panel and the agent's topology config unchanged.
 
+### 4.5 Follow-up implementation: RoleSnapshotBuilder and RoleApplier
+
+Added after the R0 audit:
+
+- `src/kernel/services/role-stochastic-search/role-snapshot-builder.ts`
+- `src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts`
+
+The builder waits for `RoleService.whenReady()`, resolves the selected agent through the existing `IAgentResolver`, resolves the role through `RoleService.getRole()`, requires non-empty role instructions and explicit provider/model, and copies the exact agent/role prompt inputs into a frozen slot snapshot. It records the exact role prompt SHA-256, optional metadata version/base temperature, and capture time. It does not mutate the Role record or topology.
+
+The applier produces a frozen system/user message pair for a single run. It preserves the user query unchanged and labels the selected role instruction as an experiment-only perspective, explicitly not a permissions/tool grant. No role permissions/capabilities are copied into the request.
+
+The snapshot contract tests cover readiness ordering, frozen snapshot values/hash, missing role/prompt, missing explicit provider/model, exact query pass-through, and immutable message output. Both lifecycle and snapshot tests are included in `test:stable` and `test:coverage`.
+
+**Boundary:** this is a pure contract/helper layer, not yet wired to a Role Stochastic Search runner, persistence, resume, slot scheduling, drift policy, or UI. The tests have been authored but not executed in this environment; no passing result is claimed.
+
 ### 4.4 Readiness and versioning blockers
 
 - Phase 4 calls `void roleService.init()`; `RoleService.init()` sets `_initialized = true` before awaiting `load()`. A second caller during the initial load returns immediately rather than awaiting the in-flight load. Add an idempotent shared readiness promise (`whenReady()` or equivalent) and tests before an experiment service reads the role list.
@@ -152,4 +167,4 @@ For the Role Stochastic Search experiment, build a per-slot prompt without mutat
 | 6 | Implement RSS R1 generation | k=2 roles × r≥2 slots; frozen prompt hashes, drift handling, independent attempts and resume tests |
 | 7 | Add SES/RSS component-owned Dexie stores in central schema migration | Migration chain validation and storage round-trip tests pass |
 
-**Follow-up implementation:** RoleService readiness fix and lifecycle tests were added after the R0 audit; see `src/kernel/services/role-service.ts` and `src/kernel/services/role-service.lifecycle.test.ts`. The test has not yet been executed in this environment. The rest of this report remains an integration design artifact; SES/RSS runner implementation has not started. PR #57 remains Draft; no merge was performed.
+**Follow-up implementation:** RoleService readiness fix, lifecycle tests, and the pure RoleSnapshotBuilder/RoleApplier contract were added after the R0 audit. See `src/kernel/services/role-service.ts`, `src/kernel/services/role-service.lifecycle.test.ts`, and `src/kernel/services/role-stochastic-search/`. These tests have not yet been executed in this environment. RSS runner/persistence/resume/scheduling/UI and SES runner implementation have not started. PR #57 remains Draft; no merge was performed.
