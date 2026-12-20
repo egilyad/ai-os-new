@@ -140,6 +140,13 @@ export class RoleExperimentRunner {
         return this.deps.store.recoverAbandonedRun(runId, expectedClaimToken, iso(this.now), this.createId());
     }
 
+    /** Persist stop intent across tabs. Abort the local controller separately
+     * to interrupt local in-flight requests; remote requests may still finish.
+     */
+    async requestStop(experimentId: string): Promise<boolean> {
+        return this.deps.store.requestStop(experimentId);
+    }
+
     /** Resume only planned slots. Failed/cancelled slots are never retried implicitly. */
     async resumeExperiment(experimentId: string, signal: AbortSignal) {
         if (signal.aborted) throw new Error('Resume was aborted before execution.');
@@ -166,7 +173,7 @@ export class RoleExperimentRunner {
     }> {
         const experiment = await this.deps.store.getExperiment(experimentId);
         if (!experiment) throw new Error(`Role experiment not found: ${experimentId}`);
-        if (experiment.status === 'stopped' || experiment.status === 'cancelled') {
+        if (['stopping', 'stopped', 'cancelled', 'paused_role_drift'].includes(experiment.status)) {
             throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
         }
         const runs = await this.deps.store.listRuns(experimentId);
@@ -201,7 +208,7 @@ export class RoleExperimentRunner {
               : failed > 0
                 ? 'completed_with_errors'
                 : 'completed';
-        await this.deps.store.updateExperiment(experimentId, { status });
+        await this.deps.store.finalizeExperiment(experimentId, status);
         return { succeeded, failed, cancelled, notStarted };
     }
 
@@ -215,7 +222,7 @@ export class RoleExperimentRunner {
 
         const experiment = await this.deps.store.getExperiment(existing.experimentId);
         if (!experiment) throw new Error(`Role experiment not found: ${existing.experimentId}`);
-        if (experiment.status === 'stopped' || experiment.status === 'cancelled') {
+        if (['stopping', 'stopped', 'cancelled', 'paused_role_drift'].includes(experiment.status)) {
             throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
         }
 
@@ -230,7 +237,6 @@ export class RoleExperimentRunner {
         const messages = JSON.parse(run.promptSent) as AdapterMessage[];
         const attemptNo = (await this.deps.store.listAttempts(runId)).length + 1;
         const attemptId = this.createId();
-        await this.deps.store.updateExperiment(run.experimentId, { status: 'running' });
 
         let response: Awaited<ReturnType<StochasticRunExecutor['execute']>>;
         try {
