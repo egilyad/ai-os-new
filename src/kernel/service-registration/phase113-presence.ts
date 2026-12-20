@@ -25,9 +25,6 @@ export const registerPhase113: Phase = ({ register }, ctx) => {
                 return agentService.getAgents();
             },
         );
-        // Merely resolving a lazy service does not enroll it in lifecycle.
-        // Register explicitly so bootstrap runs init() and shutdown runs destroy().
-        ctx.registerWithLifecycle('presenceEventAdapter', adapter);
         return adapter;
     });
 
