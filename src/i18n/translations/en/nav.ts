@@ -472,5 +472,9 @@ const nav: Record<string, string> = {
     'graphBuilder.savingChanges': "Saving changes…",
     'graphBuilder.versionUpdated': "Version {version} · Updated {date}",
     'graphBuilder.chatPreviewReady': "Chat prepared a preview · {count} topic(s). Nothing has been saved; review and accept below.",
+    'graphBuilder.edges': "edges",
+    'graphBuilder.pdfPage': "PDF page {page}",
+    'graphBuilder.pageOffsets': "page offsets",
+    'graphBuilder.textOffsets': "Text offsets",
 };
 export { nav };
