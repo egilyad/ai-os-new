@@ -118,7 +118,7 @@ import type {
     RoleRunRecord,
     RoleRunAttempt,
 } from '../contracts/role-stochastic-search';
-import type { KnowledgeGraph } from '../contracts/graph/types';
+import type { KnowledgeGraph, KnowledgeGraphVersion } from '../contracts/graph/types';
 import type {
     StochasticAnalysisConfigRecord,
     StochasticEmbeddingRecord,
@@ -352,6 +352,7 @@ export class SuperAgentsDB extends Dexie {
     roleRuns!: Table<RoleRunRecord>;
     roleRunAttempts!: Table<RoleRunAttempt>;
     knowledgeGraphs!: Table<KnowledgeGraph>;
+    knowledgeGraphVersions!: Table<KnowledgeGraphVersion>;
 
     constructor() {
         super('super_agents_os_v4');
