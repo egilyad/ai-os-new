@@ -143,7 +143,7 @@ describe('AIGraphBuilderPanel', () => {
 
         await waitFor(() => expect(screen.getAllByText('New knowledge graph').length).toBeGreaterThan(0));
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
-        expect(screen.getByLabelText('Knowledge graph canvas')).toBeTruthy();
+        expect(screen.getByLabelText('Visual graph editor')).toBeTruthy();
     });
 
     it('creates a graph from a URL source through the source controls', async () => {
