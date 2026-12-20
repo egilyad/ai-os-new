@@ -758,13 +758,28 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                 {selectedNode.metadata?.evidence?.length ? (
                                     <section aria-label="Source evidence" style={{ marginTop: 14, padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
                                         <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Source evidence</h3>
-                                        {selectedNode.metadata.evidence.map((item) => (
-                                            <div key={item.id} style={{ marginBottom: 10 }}>
-                                                <blockquote style={{ margin: '0 0 6px', paddingLeft: 10, borderLeft: '3px solid var(--accent)', fontSize: 12, lineHeight: 1.5 }}>{item.quote}</blockquote>
-                                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? 'PDF page ' + item.locator.pageNumber + ' · page offsets: ' : 'Text offsets: '}{item.locator.startOffset}–{item.locator.endOffset}</div>
-                                                <a href={item.sourceRef} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }}>Open source</a>
-                                            </div>
-                                        ))}
+                                        {selectedNode.metadata.evidence.map((item) => {
+                                            const sourceSnapshot = graph.sources?.find((source) => source.id === item.sourceId);
+                                            const evidenceText = item.locator.kind === 'pdf_page'
+                                                ? sourceSnapshot?.pages?.find((page) => page.pageNumber === item.locator.pageNumber)?.text
+                                                : sourceSnapshot?.extractedText;
+                                            const contextStart = Math.max(0, item.locator.startOffset - 160);
+                                            const contextEnd = Math.min(evidenceText?.length ?? 0, item.locator.endOffset + 160);
+                                            const sourceContext = evidenceText?.slice(contextStart, contextEnd) ?? '';
+                                            return (
+                                                <div key={item.id} style={{ marginBottom: 10 }}>
+                                                    <blockquote style={{ margin: '0 0 6px', paddingLeft: 10, borderLeft: '3px solid var(--accent)', fontSize: 12, lineHeight: 1.5 }}>{item.quote}</blockquote>
+                                                    <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? 'PDF page ' + item.locator.pageNumber + ' · page offsets: ' : 'Text offsets: '}{item.locator.startOffset}–{item.locator.endOffset}</div>
+                                                    {sourceContext && (
+                                                        <details style={{ marginTop: 6 }}>
+                                                            <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-secondary)' }}>Show source context</summary>
+                                                            <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 220, overflow: 'auto', margin: '6px 0', padding: 8, borderRadius: 6, background: 'var(--bg-secondary)', fontSize: 11 }}>{sourceContext}</pre>
+                                                        </details>
+                                                    )}
+                                                    <a href={item.sourceRef} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }}>Open source</a>
+                                                </div>
+                                            );
+                                        })}
                                     </section>
                                 ) : null}
                                 <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', margin: '13px 0 6px' }}>Notes</label>
