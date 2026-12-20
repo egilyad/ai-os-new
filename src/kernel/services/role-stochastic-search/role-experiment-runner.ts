@@ -141,7 +141,6 @@ export class RoleExperimentRunner {
         }
         const runs = await this.deps.store.listRuns(experimentId);
         let cursor = 0;
-        const errors: unknown[] = [];
         const worker = async () => {
             while (!signal.aborted) {
                 const index = cursor++;
@@ -150,7 +149,6 @@ export class RoleExperimentRunner {
                 try {
                     await this.executeRun(run.runId, signal);
                 } catch (error) {
-                    errors.push(error);
                     if (signal.aborted) return;
                 }
             }
