@@ -5,7 +5,7 @@ import type { PresenceSnapshot } from '../../contracts/presence';
  * authority; this store publishes immutable snapshots and owns no timers.
  */
 export class PresenceStore {
-    private snapshots: readonly PresenceSnapshot[] = [];
+    private snapshots: readonly PresenceSnapshot[] = Object.freeze([]);
     private listeners = new Set<() => void>();
 
     getSnapshot = (): readonly PresenceSnapshot[] => this.snapshots;
@@ -34,7 +34,7 @@ export class PresenceStore {
 
     clear(): void {
         if (this.snapshots.length === 0) return;
-        this.snapshots = [];
+        this.snapshots = Object.freeze([]);
         this.notify();
     }
 
