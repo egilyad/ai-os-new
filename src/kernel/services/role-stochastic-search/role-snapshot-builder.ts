@@ -41,7 +41,11 @@ async function sha256(value: string): Promise<string> {
 export class RoleSnapshotBuilder {
     constructor(private readonly deps: RoleSnapshotBuilderDeps) {}
 
-    async build(agentId: string, roleId: string): Promise<RoleExecutionSnapshot> {
+    async build(
+        agentId: string,
+        roleId: string,
+        executionTarget?: { provider?: string; model?: string },
+    ): Promise<RoleExecutionSnapshot> {
         await this.deps.roleService.whenReady();
 
         const agent = this.deps.agentResolver.resolveAgent(agentId);
@@ -59,8 +63,8 @@ export class RoleSnapshotBuilder {
             throw new Error(`Role "${roleId}" has no system prompt and cannot be used in an experiment.`);
         }
 
-        const provider = agent.provider?.trim() ?? '';
-        const model = agent.model?.trim() ?? '';
+        const provider = executionTarget?.provider?.trim() || agent.provider?.trim() || '';
+        const model = executionTarget?.model?.trim() || agent.model?.trim() || '';
         if (!provider || !model) {
             throw new Error(
                 `Agent "${agentId}" must have an explicit provider and model for a controlled role experiment.`,
