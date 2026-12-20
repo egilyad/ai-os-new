@@ -25,7 +25,7 @@
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | E1 pilot: проверить precision/recall, ловушки полноты и доступность analyst/judge + real embeddings |
 | `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | После E1/E2: реализовать gap-directed search+fetch, enrichment categories, trust и provenance |
 | `topic-research-system` | Topic Research System (TRS) | 3 | Завершён: R0 audit report создан | Запланирована | Запланировано | Превратить PRE-SPEC в инженерное ТЗ; не начинать R1 до фиксации контрактов и acceptance tests |
-| `agent-presence-system` | Agent Presence System | 1 | Завершён: R0 audit report создан | Частично: R1 pure state machine | Запланировано | После CI: EventBus adapter + normalized event map; затем SVG prototype |
+| `agent-presence-system` | Agent Presence System | 1 | Завершён: R0 audit report создан | Частично: R1 state machine + EventBus adapter + phase113 | Запланировано | Проверить CI, затем восстановление runtime state и Presence Store |
 
 ## 3. Инвентарь исходного пакета — 20 документов
 
@@ -193,7 +193,7 @@
 - Avatars: `src/kernel/services/agent-avatar-service.ts`, `src/components/AgentsPanel/AgentAvatar.tsx`, `src/components/RolesPanel/ProceduralAvatar.tsx`.
 - Assistant face: `src/components/Assistant/AssistantPanel.tsx:32-47,213-263` и CSS в `src/styles/panels.css:4415-4705` — idle/listening/thinking/speaking/error, blink/talk/thinking ring.
 - Event streams: AgentService, CrewService, Debate, Research, Assistant, ToolApproval; LiveActivityStream уже отображает lifecycle/activity.
-- DI/EventBus: ten typed event groups; latest service phase 112; no Presence phase/group/panel.
+- DI/EventBus: ten typed event groups; latest service phase 113 now registers Presence state machine and adapter; no Presence panel yet.
 
 **Архитектурные поправки к исходному исследованию:**
 1. AgentIdentity уже canonical. CharacterIdentityRegistry не должна дублировать имя/роль/provider/model; если нужна, это appearance profile registry keyed by agentId.
@@ -208,7 +208,7 @@
 
 Full report: `docs/agent-presence-system/R0_AUDIT_REPORT.md`.
 
-**R1 progress:** added `src/kernel/contracts/presence.ts`, `src/kernel/services/presence/presence-state-machine.ts`, and `presence-state-machine.test.ts`; canonicalized the source's “16 states” mismatch to exactly 16 logical states. Pure machine supports per-agent activity leases, priority arbitration, min-hold, pulse TTL, stale/duplicate suppression and authoritative replace. EventBus adapter, PresenceStore, renderer, persistence and panel remain out of scope until this baseline passes CI.
+**R1 progress:** added `src/kernel/contracts/presence.ts`, pure `presence-state-machine.ts` and tests. Added lifecycle-managed read-only `presence-event-adapter.ts` with verified mappings for task start/completion/failure/HITL, tool approvals, agent lifecycle/restart and debate agent/session events. Added `phase113-presence.ts` and registered it in Kernel. Adapter tests cover task/approval and agent/debate flows; CI verification for the latest commit is pending. Next: validate the CI results, then add authoritative runtime-state hydration and a Presence Store. No UI or producer changes yet. Canonicalized the source's “16 states” mismatch to exactly 16 logical states. Pure machine supports per-agent activity leases, priority arbitration, min-hold, pulse TTL, stale/duplicate suppression and authoritative replace. EventBus adapter, PresenceStore, renderer, persistence and panel remain out of scope until this baseline passes CI.
 
 Design record: `docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md`.
 
