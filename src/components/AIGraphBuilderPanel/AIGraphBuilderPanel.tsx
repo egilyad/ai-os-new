@@ -683,7 +683,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                             <select aria-label="Graph layout" value={graph.layout} onChange={(event) => void updateGraphView({ layout: event.target.value as KnowledgeGraphLayout })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
                                                 <option value="hierarchical">Hierarchical</option>
                                                 <option value="radial">Radial</option>
-                                                <option value="force">Force</option>
+                                                <option value="force">Force-inspired</option>
                                                 <option value="manual">Manual</option>
                                             </select>
                                         </label>
