@@ -753,7 +753,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     },
     tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
     notes: [
-      'P0 adds KnowledgeGraph contracts, a dedicated knowledgeGraphs Dexie table and GraphBuilderRepository. P1 adds GraphBuilderService CRUD, optional prompt-to-graph generation through the configured LLM provider, lifecycle events and lazy DI registration. P2 adds the Outline-first editor panel, graph selection, prompt generation, node editing and child creation.',
+      'P0 adds KnowledgeGraph contracts, a dedicated knowledgeGraphs Dexie table and GraphBuilderRepository. P1 adds GraphBuilderService CRUD, optional prompt-to-graph generation through the configured LLM provider, lifecycle events and lazy DI registration. P2 adds the Outline-first editor panel and React Flow canvas with node selection and persisted manual positions.',
       'The existing GraphRepository and graphs table belong to workflow/topology runtime and must remain separate.',
       'Next batch: visual Canvas and graph interaction. Chat tool-calling, auto-expand and source ingestion remain later stages.',
     ],
