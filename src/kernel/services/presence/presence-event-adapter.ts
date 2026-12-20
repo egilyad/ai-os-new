@@ -67,6 +67,7 @@ export class PresenceEventAdapter {
         this.lifecycleGeneration++;
         this.stop();
         this.initPromise = null;
+        this.reconciliationPromise = null;
     }
 
     /**
