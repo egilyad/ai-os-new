@@ -266,3 +266,12 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 - It checks competing claim calls, competing stopped-experiment resume calls, and durable stop intent blocking a later claim across those connections.
 - This exercises IndexedDB transaction serialization across independent Dexie connections in the test runtime. It is stronger than two Store objects sharing one Dexie instance, but it is **not** a browser multi-tab test or a separate-process test.
 - TypeScript/Vitest have still not been run in this environment. Treat the suite as authored, not passed; CI execution remains the validation gate.
+
+
+### Stale-worker fencing verification (2026-12-20)
+
+- Tightened claim ownership: a new claim requires a non-empty token, and completion now requires both the persisted owner token and the completing attempt token to be non-empty and exactly equal. Missing-token records cannot complete through the equality of two undefined values.
+- Added an independent-connection IndexedDB scenario: worker A claims, explicit recovery records its unknown outcome and clears ownership, worker B reclaims with a different token, and A's late completion is rejected. B's completion is then committed.
+- The test asserts that the stale answer and attempt are not persisted and that the current owner's answer remains authoritative.
+- Added a negative test for a running record with no owner token.
+- These tests are authored but not executed here; TypeScript/Vitest and CI remain required validation.
