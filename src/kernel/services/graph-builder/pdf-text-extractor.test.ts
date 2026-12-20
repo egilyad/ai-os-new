@@ -83,6 +83,21 @@ describe('extractGraphPdfPages', () => {
         expect(pdfjs.getDocument).not.toHaveBeenCalled();
     });
 
+    it('cleans up when cancellation occurs during PDF loader initialization', async () => {
+        const controller = new AbortController();
+        const loadingTask = {
+            promise: Promise.resolve({ numPages: 1, getPage: vi.fn() }),
+            destroy: vi.fn(async () => undefined),
+        };
+        pdfjs.getDocument.mockImplementationOnce(() => {
+            controller.abort();
+            return loadingTask;
+        });
+
+        await expect(extractGraphPdfPages('JVBERi0xLjQ=', controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+        expect(loadingTask.destroy).toHaveBeenCalledOnce();
+    });
+
     it('rejects invalid base64 payloads', async () => {
         await expect(extractGraphPdfPages('not base64!')).rejects.toThrow('valid base64');
         expect(pdfjs.getDocument).not.toHaveBeenCalled();
