@@ -287,9 +287,9 @@ describe('AIGraphBuilderPanel', () => {
         expect(screen.getByText('Planning')).toBeTruthy();
         expect(state.graphs[0].nodes[state.graphs[0].rootId].children).toEqual([]);
         fireEvent.click(screen.getByRole('button', { name: 'Accept all' }));
-        await waitFor(() => expect(state.graphs[0].nodes.root.children).toHaveLength(2));
+        await waitFor(() => expect(state.graphs[0].nodes[state.graphs[0].rootId].children).toHaveLength(2));
         fireEvent.click(screen.getByRole('button', { name: 'Undo last' }));
-        await waitFor(() => expect(state.graphs[0].nodes.root.children).toHaveLength(0));
+        await waitFor(() => expect(state.graphs[0].nodes[state.graphs[0].rootId].children).toHaveLength(0));
     });
 
 });
