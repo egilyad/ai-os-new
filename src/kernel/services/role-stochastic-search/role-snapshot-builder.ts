@@ -43,7 +43,7 @@ export class RoleSnapshotBuilder {
 
     async build(
         agentId: string,
-        roleId: string,
+        roleId: string | null,
         executionTarget?: { provider?: string; model?: string },
     ): Promise<RoleExecutionSnapshot> {
         await this.deps.roleService.whenReady();
