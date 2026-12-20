@@ -711,3 +711,36 @@ jobs:
             - name: Deploy to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+    presence-focused-tests:
+        name: Presence Focused Tests
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+              with:
+                  persist-credentials: false
+
+            - name: Setup Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+              with:
+                  node-version: '22'
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci --legacy-peer-deps
+
+            - name: Run focused Presence tests
+              env:
+                  NODE_OPTIONS: --max-old-space-size=4096
+              run: |
+                  npx vitest run \
+                    src/kernel/services/presence/presence-state-machine.test.ts \
+                    src/kernel/services/presence/presence-event-adapter.test.ts \
+                    src/kernel/services/presence/presence-store.test.ts \
+                    src/kernel/services/presence/presence-transition-store.test.ts \
+                    src/components/PresencePanel/PresencePanel.test.tsx \
+                    src/components/Assistant/AssistantPanel.test.tsx \
+                    --pool=forks --no-coverage
