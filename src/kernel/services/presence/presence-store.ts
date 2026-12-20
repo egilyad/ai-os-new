@@ -16,17 +16,19 @@ export class PresenceStore {
     };
 
     replaceAll(snapshots: readonly PresenceSnapshot[]): void {
-        this.snapshots = snapshots
-            .map((snapshot) => ({ ...snapshot }))
-            .sort((a, b) => a.agentId.localeCompare(b.agentId));
+        this.snapshots = Object.freeze(
+            snapshots
+                .map((snapshot) => Object.freeze({ ...snapshot }))
+                .sort((a, b) => a.agentId.localeCompare(b.agentId)),
+        );
         this.notify();
     }
 
     set(snapshot: PresenceSnapshot | undefined, agentId: string): void {
         const next = this.snapshots.filter((item) => item.agentId !== agentId);
-        if (snapshot) next.push({ ...snapshot });
+        if (snapshot) next.push(Object.freeze({ ...snapshot }));
         next.sort((a, b) => a.agentId.localeCompare(b.agentId));
-        this.snapshots = next;
+        this.snapshots = Object.freeze(next);
         this.notify();
     }
 
