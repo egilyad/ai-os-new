@@ -120,6 +120,32 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshot('assistant')?.state).toBe('working_laptop');
     });
 
+    it('does not subscribe after destroy while initial hydration is pending', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let resolveAgents!: (agents: ReadonlyArray<{ id: string; status: string }>) => void;
+        const pendingAgents = new Promise<ReadonlyArray<{ id: string; status: string }>>((resolve) => {
+            resolveAgents = resolve;
+        });
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 8000,
+            () => {},
+            () => {},
+            () => pendingAgents,
+        );
+
+        const initialization = adapter.init();
+        adapter.destroy();
+        resolveAgents([{ id: 'late-agent', status: 'ready' }]);
+        await initialization;
+
+        expect(machine.getSnapshots()).toHaveLength(0);
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 't', assigneeId: 'late-agent' });
+        expect(machine.getSnapshots()).toHaveLength(0);
+    });
+
     it('re-hydrates after runtime readiness when topology mounts after service init', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
