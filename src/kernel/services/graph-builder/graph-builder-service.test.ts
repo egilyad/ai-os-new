@@ -412,6 +412,18 @@ describe('GraphBuilderService', () => {
         }));
     });
 
+    it('rejects a missing merge target before extracting or generating source content', async () => {
+        const browser = { execute: vi.fn() };
+        const llm = { chat: vi.fn() };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never, sourceBrowser: browser });
+        await expect(service.generateFromSource({
+            kind: 'url', url: 'https://example.com/research', sourceRef: 'https://example.com/research', targetGraphId: 'missing-graph',
+        })).rejects.toThrow('merge target graph was not found');
+        expect(browser.execute).not.toHaveBeenCalled();
+        expect(llm.chat).not.toHaveBeenCalled();
+        expect(repository.create).not.toHaveBeenCalled();
+    });
+
     it('ingests PDF bytes through the configured Gemini multimodal adapter', async () => {
         const llm = {
             chat: vi.fn(async () => ({
