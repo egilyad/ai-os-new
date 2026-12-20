@@ -79,6 +79,59 @@ describe('GraphBuilderService', () => {
         });
     });
 
+    it('validates PDF page evidence against the exact persisted page snapshot', () => {
+        const pageText = 'This page contains a verifiable statement about graph provenance.';
+        const quote = 'verifiable statement about graph provenance.';
+        const startOffset = pageText.indexOf(quote);
+        const graph = sampleGraph({
+            sources: [{
+                id: 'pdf-source',
+                kind: 'pdf',
+                sourceRef: 'research.pdf',
+                capturedAt: 1,
+                pages: [{ pageNumber: 3, text: pageText }],
+            }],
+            nodes: {
+                root: {
+                    id: 'root', parentId: null, title: 'AI systems', children: ['agents'],
+                    metadata: {
+                        source: 'pdf',
+                        sourceRef: 'research.pdf',
+                        evidence: [{
+                            id: 'pdf-evidence',
+                            sourceId: 'pdf-source',
+                            sourceRef: 'research.pdf',
+                            quote,
+                            locator: { kind: 'pdf_page', pageNumber: 3, startOffset, endOffset: startOffset + quote.length },
+                        }],
+                    },
+                },
+                agents: { id: 'agents', parentId: 'root', title: 'Agents', children: [] },
+            },
+        });
+
+        expect(KnowledgeGraphSchema.parse(graph).nodes.root.metadata?.evidence?.[0].locator).toEqual({
+            kind: 'pdf_page', pageNumber: 3, startOffset, endOffset: startOffset + quote.length,
+        });
+        expect(() => KnowledgeGraphSchema.parse({
+            ...graph,
+            sources: [{ ...graph.sources![0], pages: [{ pageNumber: 4, text: pageText }] }],
+        })).toThrow();
+    });
+
+    it('rejects duplicate PDF page numbers and page snapshots on non-PDF sources', () => {
+        const base = sampleGraph();
+        const pdfSource = {
+            id: 'pdf-source', kind: 'pdf' as const, sourceRef: 'research.pdf', capturedAt: 1,
+            pages: [{ pageNumber: 1, text: 'One.' }, { pageNumber: 1, text: 'Duplicate.' }],
+        };
+        expect(() => KnowledgeGraphSchema.parse({ ...base, sources: [pdfSource] })).toThrow();
+        expect(() => KnowledgeGraphSchema.parse({
+            ...base,
+            sources: [{ ...pdfSource, kind: 'url' as const, pages: [{ pageNumber: 1, text: 'One.' }] }],
+        })).toThrow();
+    });
+
     it('creates validated graphs and emits a created event', async () => {
         const graph = await service.create({
             title: 'AI systems',
