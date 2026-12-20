@@ -128,29 +128,76 @@ export class RoleExperimentRunner {
         return record;
     }
 
+    async executeExperiment(experimentId: string, signal: AbortSignal): Promise<{
+        succeeded: number;
+        failed: number;
+        cancelled: number;
+        notStarted: number;
+    }> {
+        const experiment = await this.deps.store.getExperiment(experimentId);
+        if (!experiment) throw new Error(`Role experiment not found: ${experimentId}`);
+        if (experiment.status === 'stopped' || experiment.status === 'cancelled') {
+            throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
+        }
+        const runs = await this.deps.store.listRuns(experimentId);
+        let cursor = 0;
+        const errors: unknown[] = [];
+        const worker = async () => {
+            while (!signal.aborted) {
+                const index = cursor++;
+                if (index >= runs.length) return;
+                const run = runs[index];
+                try {
+                    await this.executeRun(run.runId, signal);
+                } catch (error) {
+                    errors.push(error);
+                    if (signal.aborted) return;
+                }
+            }
+        };
+        const workerCount = Math.min(experiment.config.runner.concurrency, runs.length);
+        await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+        const finalRuns = await this.deps.store.listRuns(experimentId);
+        const succeeded = finalRuns.filter((run) => run.status === 'succeeded').length;
+        const failed = finalRuns.filter((run) => run.status === 'failed').length;
+        const cancelled = finalRuns.filter((run) => run.status === 'cancelled').length;
+        const notStarted = finalRuns.filter((run) => run.status === 'planned').length;
+        const status = signal.aborted
+            ? 'stopped'
+            : notStarted > 0 || cancelled > 0
+              ? 'stopped'
+              : failed > 0
+                ? 'completed_with_errors'
+                : 'completed';
+        await this.deps.store.updateExperiment(experimentId, { status });
+        return { succeeded, failed, cancelled, notStarted };
+    }
+
     async executeRun(runId: string, signal: AbortSignal): Promise<RoleRunRecord> {
-        const run = await this.deps.store.getRun(runId);
-        if (!run) throw new Error(`Role run not found: ${runId}`);
-        if (run.status === 'succeeded') return run;
-        if (run.status === 'running') throw new Error(`Role run is already running: ${runId}`);
-        if (run.status === 'cancelled') throw new Error(`Cancelled role run cannot be resumed: ${runId}`);
+        const existing = await this.deps.store.getRun(runId);
+        if (!existing) throw new Error(`Role run not found: ${runId}`);
+        if (existing.status === 'succeeded') return existing;
+        if (existing.status === 'running') throw new Error(`Role run is already running: ${runId}`);
+        if (existing.status === 'cancelled') throw new Error(`Cancelled role run cannot be resumed: ${runId}`);
         if (signal.aborted) throw new Error('Role run was aborted before execution.');
 
-        const experiment = await this.deps.store.getExperiment(run.experimentId);
-        if (!experiment) throw new Error(`Role experiment not found: ${run.experimentId}`);
+        const experiment = await this.deps.store.getExperiment(existing.experimentId);
+        if (!experiment) throw new Error(`Role experiment not found: ${existing.experimentId}`);
         if (experiment.status === 'stopped' || experiment.status === 'cancelled') {
             throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
         }
 
-        const messages = JSON.parse(run.promptSent) as AdapterMessage[];
         const startedAt = iso(this.now);
+        const run = await this.deps.store.claimRun(runId, startedAt);
+        if (!run) {
+            const latest = await this.deps.store.getRun(runId);
+            if (latest?.status === 'succeeded') return latest;
+            throw new Error(`Role run could not be claimed (status: ${latest?.status ?? 'missing'}): ${runId}`);
+        }
+        const messages = JSON.parse(run.promptSent) as AdapterMessage[];
         const attemptNo = (await this.deps.store.listAttempts(runId)).length + 1;
         const attemptId = this.createId();
-        await this.deps.store.updateRun(runId, {
-            status: 'running',
-            startedAt,
-            errorText: undefined,
-        });
         await this.deps.store.updateExperiment(run.experimentId, { status: 'running' });
 
         try {
