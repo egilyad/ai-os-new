@@ -81,7 +81,9 @@ Added `src/kernel/services/stochastic-search/provider-capacity-gate.ts` and focu
 
 The focused tests cover shared RPM reservations, TPM reservations, over-limit rejection, abort while waiting, and provider/model isolation. The test is included in `test:stable` and `test:coverage`; execution remains unverified.
 
-**Remaining shared seam:** this does not yet provide a generic message executor or generic analysis dataset port. The capacity gate reserves estimated capacity only; each component still owns its prompt construction, provider call, orchestration, persistence and cancellation lifecycle.
+Added `src/kernel/services/stochastic-search/stochastic-run-executor.ts` and focused tests. Phase 112 registers a singleton executor built from `ILLMClientService` + the shared capacity gate; `StochasticSearchService` now routes its provider calls through this executor. The executor accepts arbitrary message arrays, explicit provider/model, estimated tokens, RPM/TPM, AbortSignal and generation/cache options, then returns the provider response or throws provider errors. This is the dynamic-message seam required by SES/RSS without imposing SS prompt semantics. Its tests are included in the stable/coverage suites but remain unexecuted.
+
+**Remaining shared seam:** the generic analysis dataset port is still not implemented. Each component retains its own orchestration, persistence, retry policy and cancellation lifecycle.
 
 ## 4. Role Stochastic Search integration findings
 
