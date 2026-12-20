@@ -125,7 +125,6 @@ export class AgentService implements IAgentResolver {
     }
 
     destroy() {
-        this._initialized = false;
         this.initPromise = null;
         this.unsubs.forEach((u) => u());
         if (this.persistDebounceTimer) {
