@@ -123,15 +123,8 @@ export class RoleExperimentRunner {
             analysisVersion: 1,
         };
 
-        // Experiment and its complete immutable run plan are committed together.
-        await this.deps.store.createExperiment(record);
-        try {
-            await this.deps.store.createRuns(runs);
-        } catch (error) {
-            // Do not leave a seemingly runnable experiment with a partial plan.
-            await this.deps.store.updateExperiment(experimentId, { status: 'failed' });
-            throw error;
-        }
+        // The experiment and its complete slot plan are one Dexie transaction.
+        await this.deps.store.createExperimentPlan(record, runs);
         return record;
     }
 
