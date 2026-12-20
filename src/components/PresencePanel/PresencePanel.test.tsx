@@ -1,0 +1,69 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+
+const { snapshots } = vi.hoisted(() => ({
+    snapshots: [] as Array<{
+        agentId: string;
+        state: 'idle' | 'working_laptop' | 'awaiting_approval' | 'offline';
+        priority: number;
+        enteredAt: number;
+        lastEventAt: number;
+        sourceEvent: string;
+        minHoldUntil: number;
+        reason?: string;
+    }>,
+}));
+
+vi.mock('../../kernel/instances/services-core', () => ({
+    presenceStore: {
+        subscribe: () => () => {},
+        getSnapshot: () => snapshots,
+    },
+}));
+
+import PresencePanel from './PresencePanel';
+
+describe('PresencePanel', () => {
+    afterEach(() => {
+        cleanup();
+        snapshots.length = 0;
+    });
+
+    it('shows an empty state before runtime snapshots are available', () => {
+        render(<PresencePanel />);
+        expect(screen.getByText('No presence snapshots yet')).toBeDefined();
+    });
+
+    it('renders independent agent cards and active count from the shared store', () => {
+        snapshots.push(
+            {
+                agentId: 'agent-alpha',
+                state: 'working_laptop',
+                priority: 6,
+                enteredAt: 1000,
+                lastEventAt: 2000,
+                sourceEvent: 'task:started',
+                minHoldUntil: 3000,
+                reason: 'Executing task',
+            },
+            {
+                agentId: 'agent-beta',
+                state: 'idle',
+                priority: 1,
+                enteredAt: 1000,
+                lastEventAt: 1500,
+                sourceEvent: 'runtime:hydration',
+                minHoldUntil: 1000,
+            },
+        );
+
+        render(<PresencePanel />);
+        expect(screen.getByText('2 agents')).toBeDefined();
+        expect(screen.getByText('1 active')).toBeDefined();
+        expect(screen.getByText('agent-alpha')).toBeDefined();
+        expect(screen.getByText('Working')).toBeDefined();
+        expect(screen.getByText('Executing task')).toBeDefined();
+        expect(screen.getByText('agent-beta')).toBeDefined();
+        expect(screen.getByText('Idle')).toBeDefined();
+    });
+});
