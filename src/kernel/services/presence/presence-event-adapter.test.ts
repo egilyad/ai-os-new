@@ -260,6 +260,13 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshot('canonical-agent')?.state).toBe('working_laptop');
         expect(machine.getSnapshot('role-123')).toBeUndefined();
 
+        emit(EVENTS.TASK_STARTED, {
+            crewId: 'crew-1',
+            taskId: 'unlinked-role-task',
+            assigneeId: 'role-without-agent-link',
+        });
+        expect(machine.getSnapshot('role-without-agent-link')).toBeUndefined();
+
         emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-1', taskId: 'task-1' });
         expect(machine.getSnapshot('canonical-agent')?.state).toBe('idle');
         adapter.destroy();
