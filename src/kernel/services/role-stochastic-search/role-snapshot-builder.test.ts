@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { IAgentResolver } from '../../contracts/conversation/agent-resolver';
+import type { Role } from '../../types/role-types';
+import { RoleApplier, RoleSnapshotBuilder } from './role-snapshot-builder';
+
+function makeRole(overrides: Partial<Role> = {}): Role {
+    return {
+        id: 'role-critic',
+        name: 'Critical Auditor',
+        description: 'Find weaknesses.',
+        systemPrompt: 'Inspect assumptions and identify edge cases.',
+        baseTemperature: 0.1,
+        capabilities: ['tools:execute'],
+        permissions: ['tools:execute'],
+        metadata: { category: 'analytical', created: 1, updated: 2, version: '3' },
+        ...overrides,
+    };
+}
+
+function makeBuilder(role: Role | undefined = makeRole()) {
+    const whenReady = vi.fn(async () => undefined);
+    const getRole = vi.fn(() => role);
+    const resolveAgent = vi.fn(() => ({
+        id: 'agent-a',
+        name: 'Agent A',
+        role: 'Researcher',
+        systemPrompt: 'Base agent instruction.',
+        provider: 'openai',
+        model: 'gpt-test',
+    }));
+    const builder = new RoleSnapshotBuilder({
+        roleService: { whenReady, getRole },
+        agentResolver: { resolveAgent } as unknown as IAgentResolver,
+        now: () => 1234,
+    });
+    return { builder, whenReady, getRole, resolveAgent };
+}
+
+describe('RoleSnapshotBuilder', () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('waits for RoleService readiness and freezes exact role and agent instructions', async () => {
+        const role = makeRole();
+        const { builder, whenReady, getRole, resolveAgent } = makeBuilder(role);
+
+        const snapshot = await builder.build('agent-a', 'role-critic');
+
+        expect(whenReady).toHaveBeenCalledOnce();
+        expect(getRole).toHaveBeenCalledWith('role-critic');
+        expect(resolveAgent).toHaveBeenCalledWith('agent-a');
+        expect(snapshot).toMatchObject({
+            agentId: 'agent-a',
+            agentName: 'Agent A',
+            agentSystemPrompt: 'Base agent instruction.',
+            provider: 'openai',
+            model: 'gpt-test',
+            roleId: 'role-critic',
+            roleName: 'Critical Auditor',
+            roleSystemPrompt: role.systemPrompt,
+            roleMetadataVersion: '3',
+            roleBaseTemperature: 0.1,
+            capturedAt: 1234,
+        });
+        expect(snapshot.rolePromptHash).toMatch(/^[a-f0-9]{64}$/);
+        expect(Object.isFrozen(snapshot)).toBe(true);
+        expect(role.systemPrompt).toBe('Inspect assumptions and identify edge cases.');
+        expect(role.permissions).toEqual(['tools:execute']);
+    });
+
+    it('rejects missing roles and empty role instructions', async () => {
+        await expect(makeBuilder(undefined).builder.build('agent-a', 'missing')).rejects.toThrow(
+            'does not exist',
+        );
+        await expect(
+            makeBuilder(makeRole({ systemPrompt: '   ' })).builder.build('agent-a', 'role-critic'),
+        ).rejects.toThrow('no system prompt');
+    });
+
+    it('requires an explicit provider and model for controlled experiments', async () => {
+        const { builder } = makeBuilder();
+        const resolver = {
+            resolveAgent: () => ({
+                id: 'agent-a',
+                name: 'Agent A',
+                role: 'Researcher',
+                provider: 'openai',
+            }),
+        } as unknown as IAgentResolver;
+        const incomplete = new RoleSnapshotBuilder({
+            roleService: {
+                whenReady: async () => undefined,
+                getRole: () => makeRole(),
+            },
+            agentResolver: resolver,
+        });
+
+        await expect(incomplete.build('agent-a', 'role-critic')).rejects.toThrow(
+            'explicit provider and model',
+        );
+        expect(builder).toBeDefined();
+    });
+
+    it('applies role instructions per run without changing the original query', async () => {
+        const { builder } = makeBuilder();
+        const snapshot = await builder.build('agent-a', 'role-critic');
+        const query = '  Keep this query exactly as supplied.  ';
+        const messages = new RoleApplier().apply(snapshot, query);
+
+        expect(messages).toHaveLength(2);
+        expect(messages[0].role).toBe('system');
+        expect(messages[0].content).toContain('Base agent instruction.');
+        expect(messages[0].content).toContain('Inspect assumptions and identify edge cases.');
+        expect(messages[0].content).toContain('does not grant permissions');
+        expect(messages[1]).toEqual({ role: 'user', content: query });
+        expect(Object.isFrozen(messages)).toBe(true);
+        expect(Object.isFrozen(messages[0])).toBe(true);
+    });
+});
