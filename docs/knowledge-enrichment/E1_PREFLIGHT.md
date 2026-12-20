@@ -90,13 +90,14 @@ The first deterministic slice is implemented outside `src/`:
 - `scripts/kgd_pilot/trap_corpora.py`: 100 synthetic multi-agent records across four covered aspects, with six intentionally absent directions; plus a vector-database trap with six covered aspects and ten omitted directions.
 - `scripts/kgd_pilot/reference_trees.py`: 20 reference criteria and 20 control questions, with explicit provenance to three independent vendor documentation sources (NVIDIA, DigitalOcean and MongoDB).
 - `scripts/kgd_pilot/stats.py`: precision/recall, Wilson interval, paired differences, Jaccard similarity and the trap-confidence guard.
+- `scripts/kgd_pilot/safe_fetch.py`: pilot-only HTTPS fetcher with public-IP DNS validation, IP-pinned TLS connection, revalidated redirects, no credentials/cookies/proxy, text-only responses, 2 MiB default cap and 15-second timeout.
 - `scripts/kgd_pilot/labeling_template.csv`: label schema; the example row is illustrative and must not be counted.
-- `scripts/kgd_pilot/tests/test_pilot_fixtures.py`: eight deterministic tests.
+- `scripts/kgd_pilot/tests/test_pilot_fixtures.py` and `test_safe_fetch.py`: fourteen deterministic tests.
 - `.github/workflows/kgd-ek-pilot.yml`: isolated Python 3.11 workflow; no dependencies, API calls or secrets.
 
-**CI run #1** (`50672428573`) passed:
+**CI run #1** (`50672428573`) passed the first fixture slice (8/8 tests). **CI run #2** (`50672533531`) passed after adding the bounded fetch helper:
 - Python compile: PASS.
-- Offline tests: **8/8 PASS**.
+- Offline tests: **14/14 PASS**, including URL validation, private-IP rejection, redirect revalidation, HTML script stripping and response-size/content-type limits.
 
 This verifies the fixture shape and statistical helper behavior only. The 100 multi-agent records are synthetic notes, not 100 independently collected publications. The vector-database reference tree is a bounded candidate gold set; expert review is still required before scoring live KGD outputs.
 
@@ -108,7 +109,7 @@ This verifies the fixture shape and statistical helper behavior only. The 100 mu
 | P2 — independent no-cost judge | Not verified; degraded same-model mode must be explicit |
 | P3 — real provider embeddings | Not verified in local runtime |
 | P4 — live no-key search | Adapter code exists; live reachability not verified |
-| P5 — bounded page fetch | Pilot helper not yet implemented |
+| P5 — bounded page fetch | Helper implemented and unit-tested; live network reachability still unverified |
 | P6 — reference tree | 20 criteria / 20 questions drafted from three sources; expert review pending |
 | P7 — manual labelling feasibility | Not yet decided |
 
