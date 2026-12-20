@@ -20,7 +20,7 @@
 | Component ID | Компонент | Документы из исходного пакета | Аудит репозитория | Реализация по текущему паспорту | Меню | Следующий шаг |
 |---|---|---:|---|---|---|---|
 | `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | Завершён: baseline SS проверен | Запланирована | Запланировано | Сопоставить контракты SES с подтверждённой SS-инфраструктурой; спроектировать минимальный delta без второго scheduler/storage |
-| `role-stochastic-search` | Role Stochastic Search | 1 | Не начат | Запланирована | Запланировано | Проверить существующую систему ролей; не создавать вторую библиотеку ролей |
+| `role-stochastic-search` | Role Stochastic Search | 1 | Завершён: RoleService и versioning проверены | Запланирована | Запланировано | Проследить фактический путь применения roleId к prompt агента; спроектировать read-only snapshot/applier |
 | `concept-blending` | Concept Blending | 2 | Заблокирован: нужен свежий аудит | Частично реализован | Видим | Сопоставить существующий ConceptBlenderPanel с implementation spec и закрыть AU-вопросы |
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Не начат | Запланирована | Запланировано | Выполнить E0-аудит репозитория по execution plan |
 | `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Не начат | Запланирована | Запланировано | Сначала подтвердить контракты KGD и approval gate; затем планировать E0/E1 |
@@ -86,6 +86,27 @@
 
 **Решение аудита:** переиспользовать LLM adapter, rate limiter, AbortController, Dexie, append-only run-storage pattern, EventBus/DI, embedding и similarity infrastructure, Markdown export. SES должен добавить последовательный цикл с concurrency=1 и новые доменные контракты/хранилища только там, где их требует ТЗ. Не превращать существующий Stochastic Search в дублирующий сервис и не считать пост-анализ эквивалентом novelty gate.
 
+## 3.2. Второй аудит: Role Stochastic Search
+
+**Статус:** аудит существующей ролевой инфраструктуры завершён; интеграция роли в фактический путь исполнения агента требует отдельного подтверждения.
+
+Подтверждённые файлы:
+- Ролевой сервис: `src/kernel/services/role-service.ts`.
+- Контракт роли: `src/kernel/types/role-types.ts`.
+- Хранилище ролей: `src/kernel/contracts/storage/roles-store.ts`.
+- UI существующей системы ролей: `src/components/RolesPanel/RolesPanel.tsx`, `src/components/RolesPanel/RoleLibrary.tsx`.
+- История версий: `src/kernel/services/role-version-service.ts`.
+- Отдельный registry abstraction: `src/kernel/services/unified-role-service.ts`, `src/kernel/contracts/unified-role.ts`.
+- Agent execution references: `src/kernel/services/agent-service.ts`, `src/kernel/services/agent-runtime/agent-runtime.ts`, `src/kernel/contracts/agent-runtime.ts`.
+
+**Что подтверждено:** RoleService загружает роли через RolesStore; при пустом store записывает DEFAULT_ROLES. Роль содержит `id`, `name`, `systemPrompt`, `baseTemperature`, capabilities/permissions и metadata. RolesPanel читает тот же RoleService и реагирует на `ROLES_UPDATED`. RoleVersionService сохраняет до 50 исторических снимков роли в localStorage; RoleService записывает snapshot при изменении роли.
+
+**Важная граница:** в репозитории есть отдельный UnifiedRoleRegistry, но его ROLE_DEFINITIONS сейчас заменён пустым массивом fallback. Его нельзя автоматически принимать за источник истины существующей RolesPanel-библиотеки. Каноническая текущая система для UI — RoleService + RolesStore.
+
+**Незакрытый execution-вопрос:** проверенный `AgentService.resolveAgent` получает systemPrompt/prompt и roleName из topology node config; `AgentRuntime.buildSystemPrompt` использует строку `cfg.role`. В просмотренном пути не подтверждён прямой вызов `RoleService.getRole(roleId)`, который переносил бы полный текст инструкции выбранной роли в LLM system prompt. У RoleService есть `getRoleForNode`, но само по себе это не доказывает подключение метода к runtime.
+
+**Решение аудита:** Role Stochastic Search должен читать роли через существующий RoleService, сохранять собственный snapshot выбранных role instructions и version/hash на старте эксперимента, а применение роли выполнять через явно проверенный адаптер к реальному agent execution path. Не создавать вторую библиотеку ролей и не менять глобальную конфигурацию агента между слотами.
+
 ## 4. Зависимости и границы ответственности
 
 | Откуда | Связь | Куда | Уровень уверенности / ограничение |
@@ -132,7 +153,7 @@ CI: [run #2142](https://github.com/egilyad/ai-os-new/actions/runs/50557819717)
 
 ## 8. Следующая последовательность
 
-1. Продолжить аудит оставшихся компонентов: Role Stochastic Search, Concept Blending, KGD/EK, TRS и Agent Presence.
+1. Продолжить аудит оставшихся компонентов: Concept Blending, KGD/EK, TRS и Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
 2. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
 3. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
 4. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
