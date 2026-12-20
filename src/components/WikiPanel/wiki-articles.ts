@@ -20,6 +20,7 @@ import { MEMORY_AUDIT_ARTICLES } from './wiki-memory-audit';
 import { ASSISTANT_ARTICLES } from './wiki-assistant';
 import { SYSTEM_AUDIT_PROMPT_ARTICLE } from './wiki-system-audit-prompt';
 import { GRAPH_WORKBENCH_ARTICLE } from './wiki-graph-workbench';
+import { AI_GRAPH_BUILDER_ARTICLE } from './wiki-ai-graph-builder';
 import { RESEARCH_DEEP_ARTICLE } from './wiki-research-deep';
 import { RESEARCH_MULTIAGENT_ARTICLE } from './wiki-research-multiagent';
 import { RESEARCH_INDEX_ARTICLE } from './wiki-research-index';
@@ -5009,6 +5010,7 @@ Health-панели провайдеров, трейсы и timeline, DLQ (dead-
 export const WIKI_ARTICLES: WikiArticle[] = [
     SYSTEM_AUDIT_PROMPT_ARTICLE,
     GRAPH_WORKBENCH_ARTICLE,
+    AI_GRAPH_BUILDER_ARTICLE,
     RESEARCH_DEEP_ARTICLE,
     RESEARCH_MULTIAGENT_ARTICLE,
     RESEARCH_INDEX_ARTICLE,
