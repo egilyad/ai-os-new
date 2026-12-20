@@ -39,7 +39,10 @@ describe('ProviderCapacityGate', () => {
         const gate = new ProviderCapacityGate();
         const controller = new AbortController();
 
-        await gate.reserve({ ...request, requestsPerMinute: 10, estimatedTokens: 60 }, controller.signal);
+        await gate.reserve(
+            { ...request, requestsPerMinute: 10, estimatedTokens: 60 },
+            controller.signal,
+        );
         let secondReserved = false;
         const second = gate
             .reserve({ ...request, requestsPerMinute: 10, estimatedTokens: 50 }, controller.signal)
