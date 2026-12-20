@@ -1,0 +1,21 @@
+import type {
+    RoleExperimentRecord,
+    RoleRunRecord,
+    RoleRunAttempt,
+} from './role-stochastic-search';
+
+export interface IRoleExperimentStore {
+    createExperiment(record: RoleExperimentRecord): Promise<void>;
+    getExperiment(experimentId: string): Promise<RoleExperimentRecord | undefined>;
+    listExperiments(): Promise<RoleExperimentRecord[]>;
+    updateExperiment(
+        experimentId: string,
+        changes: Partial<Pick<RoleExperimentRecord, 'status' | 'roleDriftDecisions' | 'analysisVersion'>>,
+    ): Promise<void>;
+    createRuns(records: RoleRunRecord[]): Promise<void>;
+    getRun(runId: string): Promise<RoleRunRecord | undefined>;
+    listRuns(experimentId: string): Promise<RoleRunRecord[]>;
+    updateRun(runId: string, changes: Partial<RoleRunRecord>): Promise<void>;
+    createAttempt(record: RoleRunAttempt): Promise<void>;
+    listAttempts(runId: string): Promise<RoleRunAttempt[]>;
+}
