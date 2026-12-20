@@ -5,7 +5,7 @@ This directory is reserved for the E1 experiment. It is intentionally outside `s
 ## Current contents
 
 - `trap_corpora.py` — deterministic synthetic traps: 100 records across four well-covered multi-agent aspects, plus a six-aspect vector-database corpus with ten intentionally omitted directions.
-- `reference_trees.py` — a 20-criterion vector-database reference tree and 20 control questions, grounded in three separate vendor documentation sources.
+- `reference_trees.py` — a 20-criterion vector-database reference tree and 20 control questions, grounded in three separate vendor documentation sources; every criterion records exact source IDs and line ranges.
 - `labeling_template.csv` — schema for manual real/phantom/presentation-only and discovery-direction labels. The single example row is illustrative and must not be counted.
 - `stats.py` — dependency-free precision/recall, Wilson interval, paired difference, Jaccard and trap-guard helpers.
 - `safe_fetch.py` — pilot-only public HTTPS text fetch with DNS/IP validation, pinned connection, manual redirect validation, size/time limits and no script execution.
