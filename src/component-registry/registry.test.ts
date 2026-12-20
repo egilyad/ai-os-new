@@ -10,7 +10,7 @@ describe('initial Component Registry inventory', () => {
         );
         const sourceFiles = new Set(sourceDocuments.map((doc) => doc.title));
 
-        expect(passports).toHaveLength(7);
+        expect(passports).toHaveLength(8);
         expect(sourceFiles.size).toBe(20);
         expect(
             passports
