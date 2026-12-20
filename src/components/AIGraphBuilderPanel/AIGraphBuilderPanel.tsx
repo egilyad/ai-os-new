@@ -55,7 +55,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
         try {
             const items = await graphBuilderService.list();
             setGraphs(items);
-            const next = items.find((item) => item.id === (preferredId ?? graph?.id)) ?? items[0] ?? null;
+            const next = items.find((item) => item.id === preferredId) ?? items[0] ?? null;
             setGraph(next);
             setSelectedNodeId(next?.rootId ?? '');
             setExpanded(next ? new Set([next.rootId]) : new Set());
@@ -64,11 +64,11 @@ export const AIGraphBuilderPanel: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    }, [graph?.id]);
+    }, []);
 
     useEffect(() => {
         void loadGraphs();
-    }, []);
+    }, [loadGraphs]);
 
     useEffect(() => {
         setDraftTitle(selectedNode?.title ?? '');
@@ -181,7 +181,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
     };
 
     const deleteCurrentGraph = async () => {
-        if (!graph) return;
+        if (!graph || !window.confirm(`Delete “${graph.title}” and all its nodes?`)) return;
         setSaving(true);
         setError('');
         try {
