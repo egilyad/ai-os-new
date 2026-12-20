@@ -230,6 +230,8 @@ export type RoleRunStatus = 'planned' | 'running' | 'succeeded' | 'failed' | 'ca
 
 export interface RoleRunRecord {
     runId: string;
+    /** Fences completion from an abandoned worker. */
+    claimToken?: string;
     experimentId: string;
     slotSeq: number;
     roleId: string | null;
@@ -260,6 +262,7 @@ export interface RoleRunRecord {
 }
 
 export interface RoleRunAttempt {
+    claimToken?: string;
     attemptId: string;
     runId: string;
     slotSeq: number;
