@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import ComponentInfoPage from './ComponentInfoPage';
+import { listComponentPassports } from '../../component-registry/selectors';
 
 describe('ComponentInfoPage', () => {
     it('renders the passport identity, purpose, independent statuses, and documents', () => {
@@ -33,3 +34,15 @@ describe('ComponentInfoPage', () => {
         expect(screen.getByText(/unknown-component/)).toBeTruthy();
     });
 });
+
+
+  it('opens a distinct passport workspace for every registered component', () => {
+    for (const passport of listComponentPassports()) {
+      const { container, unmount } = render(<ComponentInfoPage componentId={passport.id} />);
+      const page = container.querySelector('[data-testid="component-info-page"]');
+
+      expect(page?.getAttribute('data-component-id')).toBe(passport.id);
+      expect(screen.getByRole('heading', { name: passport.name })).toBeTruthy();
+      unmount();
+    }
+  });
