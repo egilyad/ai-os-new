@@ -140,9 +140,12 @@ export async function createTestDb(): Promise<TestDb> {
         },
         get graphs() {
             return dexie!.graphs;
-        }
+        },
         get knowledgeGraphs() {
             return dexie!.knowledgeGraphs;
+        },
+        get knowledgeGraphVersions() {
+            return dexie!.knowledgeGraphVersions;
         },
         get graphRuns() {
             return dexie!.graphRuns;
