@@ -147,6 +147,36 @@ describe('DexieRoleExperimentStore', () => {
             .rejects.toThrow('immutable: query');
     });
 
+    it('writes the terminal run and attempt in the same transaction', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        const attempt = {
+            attemptId: 'attempt-1', runId: 'exp-1:slot:1', slotSeq: 1, attemptNo: 1,
+            startedAt: '2026-12-20T10:00:00.000Z', finishedAt: '2026-12-20T10:00:01.000Z',
+            status: 'succeeded' as const, answer: 'result',
+        };
+        await store.finishRun(attempt.runId, {
+            status: 'succeeded', answer: 'result', finishedAt: attempt.finishedAt,
+        }, attempt);
+        expect(db.transaction).toHaveBeenCalledWith('rw', db.roleRuns, db.roleRunAttempts, expect.any(Function));
+        expect(await store.getRun(attempt.runId)).toMatchObject({ status: 'succeeded', answer: 'result' });
+        expect(await store.listAttempts(attempt.runId)).toMatchObject([{ attemptId: 'attempt-1', status: 'succeeded' }]);
+        await expect(store.finishRun(attempt.runId, { status: 'succeeded' }, attempt)).rejects.toThrow('not running');
+    });
+
+    it('rejects a completion for another slot', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        await expect(store.finishRun('exp-1:slot:1', { status: 'failed' }, {
+            attemptId: 'attempt-1', runId: 'exp-1:slot:1', slotSeq: 2, attemptNo: 1,
+            startedAt: '2026-12-20T10:00:00.000Z', status: 'failed',
+        })).rejects.toThrow('Invalid role run completion');
+        expect(await store.getRun('exp-1:slot:1')).toMatchObject({ status: 'running' });
+        expect(await store.listAttempts('exp-1:slot:1')).toHaveLength(0);
+    });
+
     it('claims a run once and rejects a second concurrent claim', async () => {
         const store = new DexieRoleExperimentStore();
         await store.createRuns([run()]);
