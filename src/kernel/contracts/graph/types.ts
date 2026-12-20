@@ -24,6 +24,7 @@ export const GraphNodeSchema = z.object({
     }).optional(),
     metadata: z.object({
         source: GraphNodeSourceSchema.optional(),
+        sourceRef: z.string().max(2048).optional(),
         confidence: z.number().min(0).max(1).optional(),
         tags: z.array(z.string()).optional(),
         images: z.array(z.string()).optional(),
