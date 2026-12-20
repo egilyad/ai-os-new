@@ -270,4 +270,25 @@ describe('DexieRoleExperimentStore', () => {
             { attemptNo: 2 },
         ]);
     });
+    it('persists stop intent and rejects subsequent claims', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
+        await store.createRuns([run()]);
+        expect(await store.requestStop('exp-1')).toBe(true);
+        expect((await store.getExperiment('exp-1'))?.status).toBe('stopped');
+        expect(await store.claimRun('exp-1:slot:1', experiment.createdAt, 'late')).toBeUndefined();
+        expect(await store.requestStop('exp-1')).toBe(false);
+    });
+
+    it('preserves stop intent when a worker completes concurrently', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
+        await store.createRuns([run()]);
+        await store.claimRun('exp-1:slot:1', experiment.createdAt, 'worker');
+        expect(await store.requestStop('exp-1')).toBe(true);
+        expect((await store.getExperiment('exp-1'))?.status).toBe('stopping');
+        await store.finalizeExperiment('exp-1', 'completed');
+        expect((await store.getExperiment('exp-1'))?.status).toBe('stopped');
+    });
+
 });
