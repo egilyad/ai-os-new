@@ -499,7 +499,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                             <Sparkles size={14} /> Auto-Expand
                                         </button>
                                         {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>Stop</button>}
-                                        {autoUndoToken && <button type="button" style={buttonStyle} onClick={() => void undoAutoExpand()} disabled={saving}>Undo last</button>}}
+                                        {autoUndoToken && <button type="button" style={buttonStyle} onClick={() => void undoAutoExpand()} disabled={saving}>Undo last</button>}
                                     </div>
                                 </div>
                                 {autoProgress && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{autoProgress}</div>}
