@@ -261,6 +261,59 @@ describe('RoleExperimentRunner', () => {
         expect(state.executor.execute).toHaveBeenCalledOnce();
     });
 
+    it('prevents duplicate provider calls when two tabs launch the same experiment', async () => {
+        const state = setup();
+        const input = config();
+        input.totalRuns = 6;
+        input.runner.concurrency = 2;
+        const experiment = await state.runner.createExperiment(input);
+        let active = 0;
+        let maximum = 0;
+        (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            active += 1;
+            maximum = Math.max(maximum, active);
+            await Promise.resolve();
+            await Promise.resolve();
+            active -= 1;
+            return { content: 'shared launch result', latency: 1, tokens: 1 };
+        });
+
+        const secondRunner = new RoleExperimentRunner({
+            store: state.store,
+            snapshotBuilder: {} as RoleSnapshotBuilder,
+            executor: state.executor,
+        });
+        const results = await Promise.all([
+            state.runner.executeExperiment(experiment.experimentId, new AbortController().signal),
+            secondRunner.executeExperiment(experiment.experimentId, new AbortController().signal),
+        ]);
+
+        expect(results).toHaveLength(2);
+        expect(state.executor.execute).toHaveBeenCalledTimes(6);
+        expect((await state.store.listRuns(experiment.experimentId)).every((run) => run.status === 'succeeded')).toBe(true);
+        expect(maximum).toBeLessThanOrEqual(4);
+    });
+
+    it('allows only one concurrent resume transition for a stopped experiment', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        await state.store.updateExperiment(experiment.experimentId, { status: 'stopped' });
+        const secondRunner = new RoleExperimentRunner({
+            store: state.store,
+            snapshotBuilder: {} as RoleSnapshotBuilder,
+            executor: state.executor,
+        });
+
+        const outcomes = await Promise.allSettled([
+            state.runner.resumeExperiment(experiment.experimentId, new AbortController().signal),
+            secondRunner.resumeExperiment(experiment.experimentId, new AbortController().signal),
+        ]);
+
+        expect(outcomes.filter((outcome) => outcome.status === 'fulfilled')).toHaveLength(1);
+        expect(outcomes.filter((outcome) => outcome.status === 'rejected')).toHaveLength(1);
+        expect(state.executor.execute).toHaveBeenCalledTimes(2);
+    });
+
     it('does not call the provider when an experiment is stopped', async () => {
         const state = setup();
         const experiment = await state.runner.createExperiment(config());
