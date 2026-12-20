@@ -107,6 +107,23 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
     if (!graph.nodes[graph.rootId]) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['rootId'], message: 'Root node must exist in nodes.' });
     }
+    const sources = new Map((graph.sources ?? []).map((source) => [source.id, source]));
+    for (const [nodeId, node] of Object.entries(graph.nodes)) {
+        for (const [evidenceIndex, evidence] of (node.metadata?.evidence ?? []).entries()) {
+            const source = sources.get(evidence.sourceId);
+            if (!source) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'sourceId'], message: 'Evidence must reference a source snapshot in this graph.' });
+                continue;
+            }
+            if (source.sourceRef !== evidence.sourceRef) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'sourceRef'], message: 'Evidence sourceRef must match its source snapshot.' });
+            }
+            if (!source.extractedText || evidence.locator.endOffset > source.extractedText.length ||
+                source.extractedText.slice(evidence.locator.startOffset, evidence.locator.endOffset) !== evidence.quote) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'Evidence quote and offsets must match the persisted extracted-text snapshot.' });
+            }
+        }
+    }
 });
 
 export type GraphNodeSource = z.infer<typeof GraphNodeSourceSchema>;
