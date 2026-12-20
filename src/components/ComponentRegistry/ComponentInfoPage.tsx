@@ -165,49 +165,59 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                         { title: 'Другие материалы', kinds: ['other'] },
                     ];
                     const assigned = new Set(groups.flatMap((group) => group.kinds));
-                    const visibleGroups = [
-                        ...groups,
-                        { title: 'Дополнительные материалы', kinds: passport.documents.filter((document) => !assigned.has(document.kind)).map((document) => document.kind) },
-                    ].map((group) => ({
+                    const grouped = groups.map((group) => ({
                         ...group,
                         documents: passport.documents.filter((document) => group.kinds.includes(document.kind)),
-                    })).filter((group) => group.documents.length > 0);
+                    }));
+                    const additionalDocuments = passport.documents.filter((document) => !assigned.has(document.kind));
+                    const visibleGroups = [
+                        ...grouped,
+                        ...(additionalDocuments.length > 0
+                            ? [{ title: 'Дополнительные материалы', kinds: [], documents: additionalDocuments }]
+                            : []),
+                    ];
 
                     return visibleGroups.map((group) => (
                         <div key={group.title} style={{ marginTop: '1rem' }}>
                             <h3 style={{ margin: '0 0 0.5rem', color: 'var(--slate-300)', fontSize: '0.9rem' }}>
                                 {group.title}
                             </h3>
-                            <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
-                                {group.documents.map((document) => (
-                                    <li key={document.id} style={{ margin: '0.65rem 0' }}>
-                                        <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
-                                            {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug) ? (
-                                                <Link to={resolveWikiArticleHref(document.wikiSlug)!}>{document.title}</Link>
-                                            ) : document.externalUrl ? (
-                                                <a href={document.externalUrl} target="_blank" rel="noreferrer">{document.title}</a>
-                                            ) : document.title}
-                                        </div>
-                                        <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
-                                            {document.kind.replaceAll('-', ' ')} · {document.status}
-                                            {document.version ? ` · ${document.version}` : ''}
-                                            {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug)
-                                                ? ' · Wiki-страница привязана'
-                                                : ' · Wiki-ссылка не подтверждена'}
-                                        </div>
-                                        {!document.wikiSlug && !document.externalUrl && (
-                                            <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-500)', fontSize: '0.78rem' }}>
-                                                Ссылка на первоисточник пока не зарегистрирована.
-                                            </p>
-                                        )}
-                                        {document.notes && (
-                                            <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
-                                                {document.notes}
-                                            </p>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
+                            {group.documents.length === 0 ? (
+                                <p style={{ margin: 0, color: 'var(--slate-500)', fontSize: '0.82rem' }}>
+                                    Материалы этого раздела пока не зарегистрированы.
+                                </p>
+                            ) : (
+                                <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                                    {group.documents.map((document) => (
+                                        <li key={document.id} style={{ margin: '0.65rem 0' }}>
+                                            <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
+                                                {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug) ? (
+                                                    <Link to={resolveWikiArticleHref(document.wikiSlug)!}>{document.title}</Link>
+                                                ) : document.externalUrl ? (
+                                                    <a href={document.externalUrl} target="_blank" rel="noreferrer">{document.title}</a>
+                                                ) : document.title}
+                                            </div>
+                                            <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
+                                                {document.kind.replaceAll('-', ' ')} · {document.status}
+                                                {document.version ? ` · ${document.version}` : ''}
+                                                {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug)
+                                                    ? ' · Wiki-страница привязана'
+                                                    : ' · Wiki-ссылка не подтверждена'}
+                                            </div>
+                                            {!document.wikiSlug && !document.externalUrl && (
+                                                <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-500)', fontSize: '0.78rem' }}>
+                                                    Ссылка на первоисточник пока не зарегистрирована.
+                                                </p>
+                                            )}
+                                            {document.notes && (
+                                                <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
+                                                    {document.notes}
+                                                </p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </div>
                     ));
                 })()}
