@@ -32,11 +32,14 @@
 - Each graph node is indexed into the existing `rag_sources` collection with its graph/node IDs, graph version, hierarchy path, notes and best available source reference in the content/tags.
 - Stable graph/node/version tags make the indexed snapshot discoverable and repeat indexing of unchanged content idempotent through MemoryService's existing content identity.
 - Added typed `graph-builder:memory:indexed` event and service/panel tests.
+- Added a dedicated Dexie `knowledgeGraphVersions` table. Graph create/update/restore and history pruning run in one Dexie transaction; each graph retains the latest 20 snapshots.
+- Added repository/service history listing and restore operations. Restore creates a new version instead of rewriting history; deleting a graph also deletes its snapshots.
+- Added a Version history section to the panel, with snapshot title/date and a Restore action.
 - The UI reports the number of matching entries actually visible in MemoryService after the batch completes; if Memory is disabled by configuration, the count can be zero.
 
 ## Current P6 boundary
 
-Graph history/restore, source merge, richer citation locations and the dedicated Wiki article remain open.
+Source merge, richer citation locations and the dedicated Wiki article remain open.
 
 ## Verification
 
