@@ -19,7 +19,7 @@
 
 | Component ID | Компонент | Документы из исходного пакета | Аудит репозитория | Реализация по текущему паспорту | Меню | Следующий шаг |
 |---|---|---:|---|---|---|---|
-| `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | Не начат | Запланирована | Запланировано | Сверить полное ТЗ с существующим Stochastic Search; определить, что уже есть и что новое |
+| `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | Завершён: baseline SS проверен | Запланирована | Запланировано | Сопоставить контракты SES с подтверждённой SS-инфраструктурой; спроектировать минимальный delta без второго scheduler/storage |
 | `role-stochastic-search` | Role Stochastic Search | 1 | Не начат | Запланирована | Запланировано | Проверить существующую систему ролей; не создавать вторую библиотеку ролей |
 | `concept-blending` | Concept Blending | 2 | Заблокирован: нужен свежий аудит | Частично реализован | Видим | Сопоставить существующий ConceptBlenderPanel с implementation spec и закрыть AU-вопросы |
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Не начат | Запланирована | Запланировано | Выполнить E0-аудит репозитория по execution plan |
@@ -62,6 +62,29 @@
 
 ### Agent Presence System (1)
 - `AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md` — техническое исследование и предпроектная архитектура.
+
+## 3.1. Первый аудит: Stochastic Exclusion Search
+
+**Статус:** аудит смежной Stochastic Search-инфраструктуры завершён; реализация SES не подтверждена.
+
+Подтверждённые файлы:
+- Панель: `src/components/StochasticSearchPanel/StochasticSearchPanel.tsx`.
+- Оркестратор: `src/kernel/services/stochastic-search/stochastic-search-service.ts`.
+- Пост-анализ: `src/kernel/services/stochastic-search/stochastic-analysis-service.ts`.
+- Контракты: `src/kernel/contracts/stochastic-search.ts`, `src/kernel/contracts/stochastic-search-analysis.ts`.
+- Хранилище: `src/kernel/services/stochastic-search/stochastic-search-storage.ts`, `src/kernel/services/stochastic-search/stochastic-finding-storage.ts`.
+- Dexie: `src/kernel/services/dexie-schema.ts`, `src/kernel/services/dexie/schema-versions.ts`.
+- EventBus: `src/kernel/events/registry-groups/event-registry-group-10-stochastic-search.ts`.
+- DI/lazy services: `src/kernel/instances/services-extras.ts`.
+- Тесты: `src/kernel/services/stochastic-search/stochastic-search-service.test.ts`, `src/kernel/services/stochastic-search/stochastic-analysis-service.test.ts`.
+
+**Что уже есть:** повторные запуски одного вопроса; настройка provider/model/temperature/topP/maxTokens; concurrency 1–10; RPM/TPM; AbortController; stop/resume; persisted run records; answer hash; extraction findings; embeddings, cosine similarity, deduplication/merge review, contradictions, clusters, synthesis; отдельные Dexie stores и событие обновления.
+
+**Ключевое отличие от SES по исходному ТЗ:** текущий сервис заранее создаёт одинаковые run-записи и отправляет один и тот же вопрос каждому запуску. Worker pool допускает параллельное выполнение. Нет подтверждённого feedback loop, где следующий prompt строится из accepted-ответов предыдущих запусков. Пост-анализ похожести выполняется отдельно после генерации и не является NoveltyGate.
+
+**Не обнаружены в проверенных SES/SS путях:** ExclusionHistory/ExclusionBuilder; exact/semantic/concept/hybrid in-run gate; accepted-only exclusion digest cascade; SES D1/D2/D3 stop rules; policy epochs; SES baseline arms; SES-specific experiment/run/exclusion/vector/concept/judge/metrics tables; SES-specific lifecycle events.
+
+**Решение аудита:** переиспользовать LLM adapter, rate limiter, AbortController, Dexie, append-only run-storage pattern, EventBus/DI, embedding и similarity infrastructure, Markdown export. SES должен добавить последовательный цикл с concurrency=1 и новые доменные контракты/хранилища только там, где их требует ТЗ. Не превращать существующий Stochastic Search в дублирующий сервис и не считать пост-анализ эквивалентом novelty gate.
 
 ## 4. Зависимости и границы ответственности
 
@@ -109,12 +132,14 @@ CI: [run #2142](https://github.com/egilyad/ai-os-new/actions/runs/50557819717)
 
 ## 8. Следующая последовательность
 
-1. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
-2. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
-3. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
-4. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 записей документов в паспортах получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
-5. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
-6. Следующий содержательный этап: аудиты репозитория по каждому компоненту и расширение карты фактическими путями сервисов, контрактов, тестов и зависимостей.
+1. Продолжить аудит оставшихся компонентов: Role Stochastic Search, Concept Blending, KGD/EK, TRS и Agent Presence.
+2. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
+3. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
+4. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
+5. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
+6. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
+7. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
+8. Продолжить компонентные аудиты, начиная с Role Stochastic Search.
 
 ---
 
