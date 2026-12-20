@@ -20,7 +20,7 @@
 | Component ID | Компонент | Документы из исходного пакета | Аудит репозитория | Реализация по текущему паспорту | Меню | Следующий шаг |
 |---|---|---:|---|---|---|---|
 | `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | R0 integration audit completed | SES not implemented; SS provides provider, embeddings, storage and analysis building blocks | Видим | Define shared request-capacity gate and generic analysis dataset seam; keep SES sequential accepted-history loop separate |
-| `role-stochastic-search` | Role Stochastic Search | 1 | R0 integration audit completed | R1 foundation: RoleService readiness, immutable snapshots/applier, schedule planner, shared executor/capacity gate, isolated Dexie experiment/run/attempt storage; runner and analysis pipeline remain incomplete | Видим | Implement RolesReader and RoleExperimentRunner; then stop/resume/retry and role-drift handling |
+| `role-stochastic-search` | Role Stochastic Search | 1 | R0 integration audit completed | R1 foundation: RoleService readiness, immutable snapshots/applier, schedule planner, shared executor/capacity gate, isolated Dexie experiment/run/attempt storage; runner and analysis pipeline remain incomplete | Видим | Implement RoleExperimentRunner with frozen role snapshots; then stop/resume/retry and role-drift handling |
 | `concept-blending` | Concept Blending | 2 | Завершён: текущий debate helper проверен | Частично: debate helper; standalone workflow не реализован | Видим | Спроектировать отдельную standalone-операцию, сохранив debate helper |
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 исходников пакета (11 общих + 1 KGD-only) | Завершён: E0 report создан | Не реализован; есть смежные extraction/claims/embedding blocks | Видим | Провести E1 pilot и подтвердить real embeddings + analyst/judge |
 | `enriched-knowledge` | Enriched Knowledge (EK) | 11 общих документов KGD+EK | Завершён: E0 report создан | Не реализован; есть search/Wiki/knowledge adapters, но общий fetch не подтверждён | Видим | Закрыть KGD E1 и safe-fetch/provenance contract; обогащать только approved gaps |
@@ -341,6 +341,8 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Защита от перезаписи исходного query, материализованного prompt и уже сохранённого ответа.
 - Тесты хранения добавлены в `test:stable` и `test:coverage`; они написаны, но ещё не исполнены.
 
-**Не реализовано:** RolesReader, RoleExperimentRunner, атомарная запись результата вместе с попыткой, stop/resume/retry, role drift pause/decision, Role Search analysis/finding storage.
+**Дополнительно реализовано:** read-only `RoleServiceReader` и контракт `IRolesReader`; адаптер ждёт RoleService readiness, сохраняет точный текст инструкции, версию и SHA-256 hash, возвращает undefined для удалённой роли и не меняет библиотеку ролей.
+
+**Не реализовано:** RoleExperimentRunner, атомарная запись результата вместе с попыткой, stop/resume/retry, role drift pause/decision, Role Search analysis/finding storage.
 
 **Следующий шаг:** проверить типы/миграцию и реализовать RolesReader + Runner поверх этих портов. До этого не считать R1 execution pipeline готовым.
