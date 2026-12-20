@@ -101,10 +101,15 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
-      servicePaths: [\n        'src/kernel/services/role-stochastic-search/role-snapshot-builder.ts',\n        'src/kernel/services/role-stochastic-search/role-schedule-planner.ts',\n        'src/kernel/services/stochastic-search/provider-capacity-gate.ts',\n      ],
+      servicePaths: [
+        'src/kernel/services/role-stochastic-search/role-snapshot-builder.ts',
+        'src/kernel/services/role-stochastic-search/role-schedule-planner.ts',
+        'src/kernel/services/stochastic-search/provider-capacity-gate.ts',
+      ],
       testPaths: [
         'src/kernel/services/role-service.lifecycle.test.ts',
-        'src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts',\n        'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
+        'src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts',
+        'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
       ],
     },
     tags: ['roles', 'stochastic-search'],
