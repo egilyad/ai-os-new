@@ -238,6 +238,40 @@ describe('PresenceEventAdapter', () => {
         adapter.destroy();
     });
 
+    it('reconciles when the app becomes visible and removes the listener on destroy', async () => {
+        const { bus } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let taskLoads = 0;
+        let triggerResume: (() => void) | undefined;
+        let unsubscribeCount = 0;
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9900,
+            () => {},
+            () => {},
+            async () => [{ id: 'agent-resume', status: 'ready' }],
+            async () => new Map(),
+            async () => {
+                taskLoads++;
+                return [];
+            },
+            (listener) => {
+                triggerResume = listener;
+                return () => { unsubscribeCount++; };
+            },
+        );
+
+        await adapter.init();
+        expect(triggerResume).toBeTypeOf('function');
+        triggerResume?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(taskLoads).toBe(2);
+
+        adapter.destroy();
+        expect(unsubscribeCount).toBe(1);
+    });
+
     it('does not let a destroyed reconciliation block a new lifecycle', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
