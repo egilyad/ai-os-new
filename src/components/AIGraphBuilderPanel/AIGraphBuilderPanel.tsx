@@ -57,6 +57,8 @@ export const AIGraphBuilderPanel: React.FC = () => {
     const [sourceUrl, setSourceUrl] = useState('');
     const [sourceFile, setSourceFile] = useState<File | null>(null);
     const [sourceBusy, setSourceBusy] = useState(false);
+    const [memoryIndexing, setMemoryIndexing] = useState(false);
+    const [memoryStatus, setMemoryStatus] = useState('');
     const autoExpandController = useRef<AbortController | null>(null);
 
     const selectedNode = graph?.nodes[selectedNodeId] ?? null;
@@ -353,6 +355,21 @@ export const AIGraphBuilderPanel: React.FC = () => {
         }
     };
 
+    const indexGraphInMemory = async () => {
+        if (!graph || memoryIndexing || saving) return;
+        setMemoryIndexing(true);
+        setMemoryStatus('');
+        setError('');
+        try {
+            const result = await graphBuilderService.indexInMemory(graph.id);
+            setMemoryStatus('Memory Mesh · indexed ' + result.indexed + ' of ' + Object.keys(graph.nodes).length + ' nodes (graph version ' + result.version + ').');
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setMemoryIndexing(false);
+        }
+    };
+
     const downloadGraphExport = async (format: 'json' | 'markdown') => {
         if (!graph || saving) return;
         setError('');
@@ -559,6 +576,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         </label>
                                         <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('json')} disabled={saving}>Export JSON</button>
                                         <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('markdown')} disabled={saving}>Export Markdown</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void indexGraphInMemory()} disabled={saving || memoryIndexing}>{memoryIndexing ? 'Indexing…' : 'Index to Memory'}</button>
                                         <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || Boolean(autoPreview)}>
                                             <Sparkles size={14} /> Auto-Expand
                                         </button>
@@ -567,6 +585,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                     </div>
                                 </div>
                                 {autoProgress && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{autoProgress}</div>}
+                                {memoryStatus && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{memoryStatus}</div>}
                                 {autoPreview && (
                                     <div role="region" aria-label="Auto-Expand preview" style={{ border: '1px solid var(--border-default)', borderRadius: 9, padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
