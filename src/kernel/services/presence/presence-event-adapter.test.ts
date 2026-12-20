@@ -238,6 +238,42 @@ describe('PresenceEventAdapter', () => {
         adapter.destroy();
     });
 
+    it('coalesces concurrent runtime-ready reconciliation triggers', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let taskLoads = 0;
+        let resolveTasks!: (tasks: ReadonlyArray<{
+            crewId: string;
+            taskId: string;
+            assigneeId: string;
+            status: 'running' | 'awaiting_human';
+        }>) => void;
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9800,
+            () => {},
+            () => {},
+            async () => [{ id: 'agent-singleflight', status: 'ready' }],
+            async () => new Map(),
+            async () => {
+                taskLoads++;
+                if (taskLoads === 1) return [];
+                return new Promise((resolve) => { resolveTasks = resolve; });
+            },
+        );
+
+        await adapter.init();
+        emit(EVENTS.RUNTIME_READY, { timestamp: 9801 });
+        emit(EVENTS.RUNTIME_READY, { timestamp: 9802 });
+        expect(taskLoads).toBe(2);
+
+        resolveTasks([]);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(machine.getSnapshot('agent-singleflight')?.state).toBe('idle');
+        adapter.destroy();
+    });
+
     it('reconciles running and human-gated Crew tasks from durable state', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
