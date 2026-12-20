@@ -10,8 +10,18 @@ export const GraphNodeSourceSchema = z.enum([
     'auto',
 ]);
 
+export const KnowledgeGraphSourceSchema = z.object({
+    id: z.string().min(1),
+    kind: z.enum(['youtube', 'url', 'pdf', 'image']),
+    sourceRef: z.string().min(1).max(2048),
+    title: z.string().max(500).optional(),
+    capturedAt: z.number().int().nonnegative(),
+    extractedText: z.string().max(50_000).optional(),
+});
+
 export const GraphEvidenceSchema = z.object({
     id: z.string().min(1),
+    sourceId: z.string().min(1),
     sourceRef: z.string().min(1).max(2048),
     quote: z.string().min(1).max(2000),
     locator: z.object({
@@ -82,6 +92,7 @@ const KnowledgeGraphBaseSchema = z.object({
     rootId: z.string().min(1),
     nodes: z.record(z.string(), GraphNodeSchema),
     edges: z.array(GraphEdgeSchema),
+    sources: z.array(KnowledgeGraphSourceSchema).max(100).optional(),
     style: KnowledgeGraphStyleSchema,
     layout: KnowledgeGraphLayoutSchema,
     sourceType: KnowledgeGraphSourceTypeSchema,
@@ -100,6 +111,7 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
 
 export type GraphNodeSource = z.infer<typeof GraphNodeSourceSchema>;
 export type GraphEvidence = z.infer<typeof GraphEvidenceSchema>;
+export type KnowledgeGraphSource = z.infer<typeof KnowledgeGraphSourceSchema>;
 export type GraphNode = z.infer<typeof GraphNodeSchema>;
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 export type KnowledgeGraphStyle = z.infer<typeof KnowledgeGraphStyleSchema>;
