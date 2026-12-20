@@ -328,19 +328,56 @@ export class RoleService {
     private usageStats: Map<string, RoleUsageStats> = new Map();
     private unsubs: Array<() => void> = [];
     private _initialized = false;
+    private initPromise: Promise<void> | null = null;
+    private initGeneration = 0;
 
     constructor(deps: RoleServiceDeps) {
         this.deps = deps;
     }
 
-    async init() {
+    async init(): Promise<void> {
         if (this._initialized) return;
-        this._initialized = true;
+        if (this.initPromise) return this.initPromise;
+
+        const generation = ++this.initGeneration;
         this.setupListeners();
-        await this.load();
+
+        const initPromise = Promise.resolve()
+            .then(() => this.load())
+            .then(() => {
+                if (generation === this.initGeneration) {
+                    this._initialized = true;
+                }
+            })
+            .catch((error: unknown) => {
+                if (generation === this.initGeneration) {
+                    this.unsubs.forEach((unsubscribe) => unsubscribe());
+                    this.unsubs = [];
+                    this._initialized = false;
+                }
+                throw error;
+            })
+            .finally(() => {
+                if (this.initPromise === initPromise) {
+                    this.initPromise = null;
+                }
+            });
+
+        this.initPromise = initPromise;
+        return initPromise;
+    }
+
+    /**
+     * Resolves only after the initial role store load has completed.
+     * Concurrent callers share the same in-flight initialization.
+     */
+    whenReady(): Promise<void> {
+        return this.init();
     }
 
     destroy() {
+        this.initGeneration += 1;
+        this.initPromise = null;
         this._initialized = false;
         if (this.statsDebounceTimer) clearTimeout(this.statsDebounceTimer);
         this.unsubs.forEach((u) => u());
