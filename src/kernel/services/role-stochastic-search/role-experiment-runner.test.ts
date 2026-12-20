@@ -42,6 +42,13 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
         },
         createRuns: async (records) => { for (const record of records) runs.set(record.runId, record); },
         getRun: async (id) => runs.get(id),
+        claimRun: async (id, startedAt) => {
+            const current = runs.get(id);
+            if (!current || (current.status !== 'planned' && current.status !== 'failed')) return undefined;
+            const claimed = { ...current, status: 'running' as const, startedAt, finishedAt: undefined, errorText: undefined };
+            runs.set(id, claimed);
+            return claimed;
+        },
         listRuns: async (id) => [...runs.values()].filter((run) => run.experimentId === id),
         updateRun: async (id, changes) => {
             const current = runs.get(id);
@@ -125,6 +132,68 @@ describe('RoleExperimentRunner', () => {
         expect((await state.store.getRun(runId))?.retryCount).toBe(1);
         expect(state.attempts.get(runId)).toMatchObject([{ attemptNo: 1, status: 'failed' }]);
         expect((await state.store.getRun(runId))?.promptSent).toContain('Preserve my exact query');
+    });
+
+    it('never exceeds the configured concurrency while executing the experiment', async () => {
+        const state = setup();
+        const input = config();
+        input.totalRuns = 4;
+        input.runner.concurrency = 2;
+        const experiment = await state.runner.createExperiment(input);
+        let active = 0;
+        let maximum = 0;
+        (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            active += 1;
+            maximum = Math.max(maximum, active);
+            await Promise.resolve();
+            await Promise.resolve();
+            active -= 1;
+            return { content: 'parallel answer', latency: 1, tokens: 1 };
+        });
+
+        const summary = await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(maximum).toBe(2);
+        expect(summary).toEqual({ succeeded: 4, failed: 0, cancelled: 0, notStarted: 0 });
+        expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('completed');
+    });
+
+    it('atomically claims a slot so concurrent callers cannot invoke the provider twice', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        const runId = `${experiment.experimentId}:slot:1`;
+        let release!: () => void;
+        const gate = new Promise<void>((resolve) => { release = resolve; });
+        (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            await gate;
+            return { content: 'single answer', latency: 1, tokens: 1 };
+        });
+
+        const first = state.runner.executeRun(runId, new AbortController().signal);
+        await Promise.resolve();
+        const second = state.runner.executeRun(runId, new AbortController().signal);
+        await expect(second).rejects.toThrow('could not be claimed');
+        release();
+        await first;
+        expect(state.executor.execute).toHaveBeenCalledOnce();
+    });
+
+    it('stops scheduling new slots after cancellation and leaves them planned', async () => {
+        const state = setup();
+        const input = config();
+        input.totalRuns = 4;
+        input.runner.concurrency = 1;
+        const experiment = await state.runner.createExperiment(input);
+        const controller = new AbortController();
+        (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            controller.abort();
+            throw new Error('aborted');
+        });
+
+        const summary = await state.runner.executeExperiment(experiment.experimentId, controller.signal);
+        expect(state.executor.execute).toHaveBeenCalledOnce();
+        expect(summary.cancelled).toBe(1);
+        expect(summary.notStarted).toBe(3);
+        expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('stopped');
     });
 
     it('does not call the provider when an experiment is stopped', async () => {
