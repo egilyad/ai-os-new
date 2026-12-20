@@ -90,6 +90,73 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('keeps concurrent tasks, debate sessions and approvals independent', () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let time = 4000;
+        const adapter = new PresenceEventAdapter(bus, machine, () => time);
+        adapter.start();
+
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 'task-a', assigneeId: 'agent-a' });
+        time++;
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 'task-b', assigneeId: 'agent-a' });
+        time++;
+        emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 'debate-a', agentId: 'agent-a' });
+        time++;
+        emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 'debate-b', agentId: 'agent-a' });
+        time++;
+        emit(EVENTS.TOOL_APPROVAL_REQUESTED, { id: 'approval-a', agentId: 'agent-a' });
+        time++;
+        emit(EVENTS.TOOL_APPROVAL_REQUESTED, { id: 'approval-b', agentId: 'agent-a' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('awaiting_approval');
+
+        time++;
+        emit(EVENTS.TOOL_APPROVAL_RESOLVED, { id: 'approval-b', agentId: 'agent-a' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('awaiting_approval');
+
+        time++;
+        emit(EVENTS.TOOL_APPROVAL_RESOLVED, { id: 'approval-a', agentId: 'agent-a' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('thinking');
+
+        time++;
+        emit(EVENTS.DEBATE_SESSION_COMPLETED, { sessionId: 'debate-b' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('thinking');
+
+        time++;
+        emit(EVENTS.DEBATE_SESSION_COMPLETED, { sessionId: 'debate-a' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('working_laptop');
+
+        time++;
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'task-a' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('working_laptop');
+
+        time++;
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'task-b' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
+        adapter.stop();
+    });
+
+    it('releases the previous owner when a task is reassigned', () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let time = 5000;
+        const adapter = new PresenceEventAdapter(bus, machine, () => time);
+        adapter.start();
+
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 'shared-task', assigneeId: 'agent-a' });
+        time++;
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 'shared-task', assigneeId: 'agent-b' });
+
+        expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
+        expect(machine.getSnapshot('agent-b')?.state).toBe('working_laptop');
+
+        time++;
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'shared-task' });
+        expect(machine.getSnapshot('agent-b')?.state).toBe('idle');
+        expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
+        adapter.stop();
+    });
+
     it('clears tracked task and debate activities on restart and termination', () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
