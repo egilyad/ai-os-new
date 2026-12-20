@@ -242,6 +242,35 @@ describe('AIGraphBuilderPanel', () => {
         expect(screen.getByRole('link', { name: 'Open source' }).getAttribute('href')).toBe('https://example.com/evidence');
     });
 
+    it('shows PDF page number and page-relative offsets in the evidence viewer', async () => {
+        const quote = 'Verified PDF sentence.';
+        const pageText = 'Intro. ' + quote + ' Closing.';
+        const startOffset = pageText.indexOf(quote);
+        const graph = {
+            id: 'pdf-evidence-graph', title: 'PDF evidence graph', rootId: 'root',
+            nodes: {
+                root: {
+                    id: 'root', parentId: null, title: 'PDF evidence graph', children: [],
+                    metadata: {
+                        source: 'pdf', sourceRef: 'research.pdf',
+                        evidence: [{
+                            id: 'pdf-ev-1', sourceId: 'pdf-source-1', sourceRef: 'research.pdf', quote,
+                            locator: { kind: 'pdf_page', pageNumber: 4, startOffset, endOffset: startOffset + quote.length },
+                        }],
+                    },
+                },
+            },
+            edges: [],
+            sources: [{ id: 'pdf-source-1', kind: 'pdf', sourceRef: 'research.pdf', capturedAt: 1, pages: [{ pageNumber: 4, text: pageText }] }],
+            style: 'classic', layout: 'hierarchical', sourceType: 'pdf', version: 1, createdAt: 1, updatedAt: 1,
+        };
+        state.graphs = [graph];
+        render(<AIGraphBuilderPanel />);
+        expect(await screen.findByLabelText('Source evidence')).toBeTruthy();
+        expect(screen.getByText(quote)).toBeTruthy();
+        expect(screen.getByText('PDF page 4 · page offsets: ' + startOffset + '–' + (startOffset + quote.length))).toBeTruthy();
+    });
+
     it('shows saved graph versions and restores an earlier snapshot', async () => {
         const current = {
             id: 'history-graph', title: 'Current graph', rootId: 'root',
