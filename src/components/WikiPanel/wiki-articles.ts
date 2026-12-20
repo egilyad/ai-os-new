@@ -30,6 +30,7 @@ import { SKILL_EVALUATOR_ARTICLE } from './wiki-skillevaluator';
 import { BACKUP_GUIDE_ARTICLE } from './wiki-backup-guide';
 import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 import { RESEARCH_ARTICLES } from './wiki-research-imports';
+import { COMPONENT_SPEC_ARTICLES } from './wiki-component-specs';
 
 export type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 
@@ -5032,6 +5033,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     SKILL_EVALUATOR_ARTICLE,
     BACKUP_GUIDE_ARTICLE,
     ...RESEARCH_ARTICLES,
+    ...COMPONENT_SPEC_ARTICLES,
 ];
 
 export function getAllArticles(): WikiArticle[] {
