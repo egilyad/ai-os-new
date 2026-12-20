@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KnowledgeGraph } from '../../kernel/contracts/graph/types';
-import { buildGraphCanvasElements } from './GraphCanvas';
+import { buildGraphCanvasElements, buildGraphExportSvg } from './GraphCanvas';
 
 const graph: KnowledgeGraph = {
     id: 'g1',
@@ -22,6 +22,43 @@ const graph: KnowledgeGraph = {
     createdAt: 1,
     updatedAt: 1,
 };
+
+
+describe('buildGraphExportSvg', () => {
+    it('exports the canvas layout with escaped and wrapped labels and edge labels', () => {
+        const exportGraph: KnowledgeGraph = {
+            ...graph,
+            title: 'Export graph',
+            nodes: {
+                root: { ...graph.nodes.root!, title: 'Root & overview with a deliberately long title' },
+                child: { ...graph.nodes.child!, title: 'Child <branch> with a longer descriptive title' },
+                detached: graph.nodes.detached!,
+            },
+            edges: [{ id: 'labelled', source: 'root', target: 'child', type: 'hierarchy', label: 'supports & explains' }],
+        };
+        const svg = buildGraphExportSvg(exportGraph, 'child');
+        expect(svg).toContain('<svg');
+        expect(svg).toContain('Root &amp; overview');
+        expect(svg).toContain('Child &lt;branch&gt;');
+        expect(svg).toContain('<tspan');
+        expect(svg).toContain('supports &amp; explains');
+        expect(svg).toContain('stroke-width="3"');
+    });
+
+    it('uses the graph style and omits descendants hidden by collapsed branches', () => {
+        const collapsed: KnowledgeGraph = {
+            ...graph,
+            style: 'outline',
+            nodes: {
+                ...graph.nodes,
+                root: { ...graph.nodes.root!, style: { collapsed: true } },
+            },
+        };
+        const svg = buildGraphExportSvg(collapsed);
+        expect(svg).toContain('stroke-dasharray="5 4"');
+        expect(svg).not.toContain('>Child<');
+    });
+});
 
 describe('buildGraphCanvasElements', () => {
     it('maps knowledge nodes and valid edges into React Flow elements', () => {
