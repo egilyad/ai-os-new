@@ -8,10 +8,14 @@ vi.mock('../../kernel/instances/services-extras', () => ({
     graphBuilderService: {
         list: vi.fn(async () => state.graphs),
         get: vi.fn(async (id: string) => state.graphs.find((item) => item.id === id)),
-        previewAutoExpand: vi.fn(async (id: string) => ({
-            graphId: id, baseVersion: 1, stepsPlanned: 1, nodesProposed: 2,
-            proposals: [{ parentNodeId: 'root', parentTitle: 'New knowledge graph', rationale: 'test', children: [{ title: 'Planning' }, { title: 'Evaluation' }] }],
-        })),
+        previewAutoExpand: vi.fn(async (id: string) => {
+            const graph = state.graphs.find((item) => item.id === id);
+            const rootId = graph?.rootId ?? 'root';
+            return {
+                graphId: id, baseVersion: graph?.version ?? 1, stepsPlanned: 1, nodesProposed: 2,
+                proposals: [{ parentNodeId: rootId, parentTitle: graph?.nodes[rootId]?.title ?? 'New knowledge graph', rationale: 'test', children: [{ title: 'Planning' }, { title: 'Evaluation' }] }],
+            };
+        }),
         acceptAutoExpand: vi.fn(async (preview: any) => {
             const graph = state.graphs.find((item) => item.id === preview.graphId);
             const updated = {
@@ -19,7 +23,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
                 version: graph.version + 1,
                 nodes: {
                     ...graph.nodes,
-                    root: { ...graph.nodes.root, children: ['auto-1', 'auto-2'] },
+                    [graph.rootId]: { ...graph.nodes[graph.rootId], children: ['auto-1', 'auto-2'] },
                     'auto-1': { id: 'auto-1', parentId: 'root', title: 'Planning', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
                     'auto-2': { id: 'auto-2', parentId: 'root', title: 'Evaluation', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
                 },
@@ -33,7 +37,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
             const updated = {
                 ...graph,
                 version: graph.version + 1,
-                nodes: { root: { ...graph.nodes.root, children: [] } },
+                nodes: { [graph.rootId]: { ...graph.nodes[graph.rootId], children: [] } },
                 edges: [],
             };
             state.graphs[0] = updated;
@@ -148,7 +152,7 @@ describe('AIGraphBuilderPanel', () => {
             target: { value: 'https://example.com/article' },
         });
         fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
-        await waitFor(() => expect(screen.getByText('Imported source graph')).toBeTruthy());
+        await waitFor(() => expect(screen.getAllByText('Imported source graph')[0]).toBeTruthy());
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
     });
 
@@ -281,7 +285,7 @@ describe('AIGraphBuilderPanel', () => {
         fireEvent.click(await screen.findByRole('button', { name: /Auto-Expand/ }));
         expect(await screen.findByLabelText('Auto-Expand preview')).toBeTruthy();
         expect(screen.getByText('Planning')).toBeTruthy();
-        expect(state.graphs[0].nodes.root.children).toEqual([]);
+        expect(state.graphs[0].nodes[state.graphs[0].rootId].children).toEqual([]);
         fireEvent.click(screen.getByRole('button', { name: 'Accept all' }));
         await waitFor(() => expect(state.graphs[0].nodes.root.children).toHaveLength(2));
         fireEvent.click(screen.getByRole('button', { name: 'Undo last' }));
