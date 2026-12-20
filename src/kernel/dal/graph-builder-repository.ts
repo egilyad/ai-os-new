@@ -29,8 +29,7 @@ export class GraphBuilderRepository {
         if (filter.tags?.length) {
             const requiredTags = new Set(filter.tags);
             graphs = graphs.filter((graph) =>
-                filter.tags!.every((tag) => requiredTags.has(tag)) &&
-                (graph.tags ?? []).some((tag) => requiredTags.has(tag)),
+                filter.tags!.every((tag) => (graph.tags ?? []).includes(tag)),
             );
         }
         return graphs.sort((a, b) => b.updatedAt - a.updatedAt);
