@@ -386,7 +386,7 @@ describe('GraphBuilderService', () => {
                     title: 'Imported research', rootId: 'source-root',
                     nodes: {
                         'source-root': { id: 'source-root', parentId: null, title: 'Imported research', children: ['source-child'] },
-                        'source-child': { id: 'source-child', parentId: 'source-root', title: 'Evidence tracking', children: [] },
+                        'source-child': { id: 'source-child', parentId: 'source-root', title: 'Evidence tracking', children: [], evidenceQuote: 'Source material about graph provenance.' },
                     },
                     edges: [{ id: 'incoming-edge', source: 'source-root', target: 'source-child', type: 'hierarchy' }],
                 }),
@@ -407,6 +407,9 @@ describe('GraphBuilderService', () => {
         expect(Object.keys(merged.nodes)).toHaveLength(4);
         const importedRootId = merged.nodes.root.children[1];
         expect(merged.nodes[importedRootId]).toMatchObject({ title: 'Imported research', parentId: 'root', metadata: { source: 'url', sourceRef: 'https://example.com/research' } });
+        const importedChildId = merged.nodes[importedRootId].children[0];
+        expect(merged.nodes[importedChildId].metadata?.evidence?.[0]).toMatchObject({ quote: 'Source material about graph provenance.', sourceRef: 'https://example.com/research', locator: { kind: 'text', startOffset: 0, endOffset: 40 } });
+        expect(merged.sources?.[0].extractedText).toBe('Source material about graph provenance.');
         expect(repository.create).not.toHaveBeenCalled();
         expect(repository.update).toHaveBeenCalledOnce();
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
