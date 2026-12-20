@@ -2,6 +2,7 @@ import React, { useSyncExternalStore } from 'react';
 import { Activity, Users } from 'lucide-react';
 import { presenceStore } from '../../kernel/instances/services-core';
 import type { PresenceSnapshot, PresenceState } from '../../kernel/contracts/presence';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import PresenceAvatarRenderer from '../Assistant/PresenceAvatarRenderer';
 
 const STATE_LABELS: Record<PresenceState, string> = {
@@ -23,19 +24,41 @@ const STATE_LABELS: Record<PresenceState, string> = {
     diagnosing: 'Diagnosing',
 };
 
-const PresenceCard: React.FC<{ snapshot: PresenceSnapshot }> = ({ snapshot }) => (
-    <article className={`presence-card presence-card--${snapshot.state}`}>
-        <PresenceAvatarRenderer state={snapshot.state} size={64} label={`${snapshot.agentId}: ${STATE_LABELS[snapshot.state]}`} />
-        <div className="presence-card__details">
-            <strong className="presence-card__name">{snapshot.agentId}</strong>
-            <span className="presence-card__state">{STATE_LABELS[snapshot.state]}</span>
-            {snapshot.reason && <span className="presence-card__reason">{snapshot.reason}</span>}
-            <span className="presence-card__meta">
-                Updated {new Date(snapshot.lastEventAt).toLocaleTimeString()}
-            </span>
-        </div>
-    </article>
-);
+const PresenceCard: React.FC<{ snapshot: PresenceSnapshot }> = ({ snapshot }) => {
+    const identity = resolveAgentIdentity(snapshot.agentId);
+    const displayName = identity.displayName === UNKNOWN_AGENT_LABEL
+        ? snapshot.agentId
+        : identity.displayName;
+    const secondaryDetails = [identity.baseRole, identity.providerName, identity.model]
+        .filter(Boolean);
+
+    return (
+        <article className={`presence-card presence-card--${snapshot.state}`}>
+            <div className="presence-card__avatar-wrap">
+                <PresenceAvatarRenderer state={snapshot.state} size={64} label={`${displayName}: ${STATE_LABELS[snapshot.state]}`} />
+                <span
+                    className="presence-card__identity-avatar"
+                    style={{ color: identity.avatar.color }}
+                    title={identity.avatar.url ?? identity.avatar.emoji}
+                    aria-hidden="true"
+                >
+                    {identity.avatar.emoji}
+                </span>
+            </div>
+            <div className="presence-card__details">
+                <strong className="presence-card__name">{displayName}</strong>
+                {secondaryDetails.length > 0 && (
+                    <span className="presence-card__identity-meta">{secondaryDetails.join(' · ')}</span>
+                )}
+                <span className="presence-card__state">{STATE_LABELS[snapshot.state]}</span>
+                {snapshot.reason && <span className="presence-card__reason">{snapshot.reason}</span>}
+                <span className="presence-card__meta">
+                    Updated {new Date(snapshot.lastEventAt).toLocaleTimeString()}
+                </span>
+            </div>
+        </article>
+    );
+};
 
 export const PresencePanel: React.FC = () => {
     const snapshots = useSyncExternalStore(
