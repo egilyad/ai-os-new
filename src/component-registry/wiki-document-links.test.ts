@@ -26,6 +26,25 @@ describe('Component Registry Wiki document links', () => {
     ]));
   });
 
+  it('points all six source-pack Wiki articles to the verified Gmail thread', () => {
+    const sourceSlugs = [
+      'component-spec-ses',
+      'component-spec-role-stochastic-search',
+      'component-spec-concept-blending',
+      'component-spec-kgd-ek',
+      'component-spec-topic-research-system',
+      'component-spec-agent-presence',
+    ];
+    const sourceThread = 'https://mail.google.com/mail/u/0/#all/1a290a506ea209ea';
+    const articles = WIKI_ARTICLES.filter((article) => sourceSlugs.includes(article.slug));
+
+    expect(articles).toHaveLength(sourceSlugs.length);
+    for (const article of articles) {
+      expect(article.body).toContain(sourceThread);
+      expect(article.body).not.toContain('r8891524515415439900');
+    }
+  });
+
   it('keeps Wiki article slugs unique', () => {
     const slugs = WIKI_ARTICLES.map((article) => article.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
