@@ -249,7 +249,7 @@ Commit с исправлением тестового импорта: `9d816d800
 
 ## 8. Следующая последовательность
 
-1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
+1. **KGD/EK E1 — подготовка начата:** см. [E1 Pilot Preflight](../knowledge-enrichment/E1_PREFLIGHT.md). Сначала детерминированные offline fixtures; перед live runs подтвердить no-cost LLM, независимый judge (или зафиксировать деградацию), real provider embeddings, search/fetch, эталонное дерево и объём ручной разметки. Платные API не использовать без отдельного разрешения. E2 остаётся NO-GO до принятия E1.
 2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
 3. Для Agent Presence сначала получить CI и выполнить targeted/full test verification на текущем HEAD; затем проверить mobile performance, reduced-motion и accessibility. Не добавлять новые Presence слои до подтверждения baseline.
 4. Отдельно закрыть execution integration gap для Role Stochastic Search.
