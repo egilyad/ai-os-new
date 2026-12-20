@@ -72,7 +72,7 @@ describe('buildGraphCanvasElements', () => {
     });
 
     it('preserves manual positions and marks the selected node', () => {
-        const result = buildGraphCanvasElements(graph, 'detached');
+        const result = buildGraphCanvasElements({ ...graph, layout: 'manual' }, 'detached');
         const detached = result.nodes.find((node) => node.id === 'detached');
         expect(detached?.position).toEqual({ x: 40, y: 90 });
         expect(detached?.selected).toBe(true);
