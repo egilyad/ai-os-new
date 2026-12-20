@@ -48,6 +48,17 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         await table.update(experimentId, changes);
     }
 
+    /** Explicit resume gate; does not change any run or invoke a provider. */
+    async resumeStoppedExperiment(experimentId: string): Promise<boolean> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.roleExperiments, async () => {
+            const current = await db.roleExperiments.get(experimentId);
+            if (!current || current.status !== 'stopped') return false;
+            await db.roleExperiments.update(experimentId, { status: 'created' });
+            return true;
+        });
+    }
+
     async createRuns(records: RoleRunRecord[]): Promise<void> {
         if (records.length === 0) return;
         const experimentIds = new Set(records.map((record) => record.experimentId));
