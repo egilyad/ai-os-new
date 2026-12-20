@@ -345,6 +345,8 @@ KGD и EK ссылаются на 11 общих документов пакет�
 
 **Добавлен первый execution vertical slice:** `RoleExperimentRunner` замораживает конфигурацию, строит расписание, материализует все prompt snapshots и planned run records до обращения к провайдеру; `executeRun` исполняет сохранённый prompt через общий executor и сохраняет ответ/попытку. Создание эксперимента и всех planned slots выполняется одной Dexie read-write транзакцией. Тесты покрывают атомарное планирование, успешный запуск, ошибку провайдера и запрет запуска остановленного эксперимента.
 
-**Не реализовано:** ограничение фактической параллельности по concurrency, атомарная транзакция run+attempt, безопасный retry/resume, завершение эксперимента по сводному состоянию, stop controller, role drift pause/decision, Role Search analysis/finding storage.
+**Добавлен bounded worker pool:** `executeExperiment` запускает не более `config.runner.concurrency` работников, прекращает выдачу новых слотов после отмены сигнала и сводит результаты в summary; состояние эксперимента становится `completed`, `completed_with_errors` или `stopped`. `claimRun` реализует атомарный Dexie compare-and-set, поэтому два конкурирующих вызова не должны запускать один слот одновременно; неудачный слот допускается к следующей попытке.
 
-**Следующий шаг:** проверить типы и миграцию; затем добавить bounded concurrency, согласованное сохранение run+attempt, восстановление прерванных запусков и role-drift gate. До этого не считать R1 execution pipeline готовым.
+**Не реализовано:** атомарная транзакция run+attempt, восстановление «зависших» running после аварийного завершения, отдельная команда stop для уже работающего эксперимента, автоматический resume, role drift pause/decision, Role Search analysis/finding storage.
+
+**Следующий шаг:** согласованно сохранять run+attempt, добавить recovery для зависших running, затем реализовать stop/resume и role-drift gate. До этого не считать R1 execution pipeline готовым.
