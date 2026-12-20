@@ -112,9 +112,17 @@ describe('AIGraphBuilderPanel', () => {
     beforeEach(() => {
         state.graphs = [];
         vi.clearAllMocks();
+        vi.stubGlobal('ResizeObserver', class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        });
     });
 
-    afterEach(() => cleanup());
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
 
     it('creates a local graph and renders its outline', async () => {
         render(<AIGraphBuilderPanel />);
