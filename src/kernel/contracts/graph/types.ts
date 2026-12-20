@@ -96,7 +96,7 @@ export const KnowledgeGraphVersionSchema = z.object({
     id: z.string().min(1),
     graphId: z.string().min(1),
     version: z.number().int().positive(),
-    snapshot: KnowledgeGraphBaseSchema,
+    snapshot: KnowledgeGraphSchema,
     createdAt: z.number().int().nonnegative(),
 });
 
