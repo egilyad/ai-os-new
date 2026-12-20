@@ -28,7 +28,7 @@
 
 - Added a non-persistent previewAutoExpand service operation. It plans bounded breadth-first expansions against an in-memory simulated graph and returns proposals plus the source graph version.
 - Added acceptAutoExpand: it rejects stale previews, creates IDs only on acceptance, and persists the approved proposal batch in one graph update.
-- Added one-level undoAutoExpand using an exact delta token. Undo removes only generated leaf nodes and their generated hierarchy edges, and filters only those IDs from parent child lists; unrelated edits remain intact.
+- Added one-level undoAutoExpand using an exact delta token. Undo removes only generated leaf nodes that are still byte-for-byte unchanged, plus their generated hierarchy edges; manually edited or expanded generated nodes are preserved, and unrelated parent edits remain intact.
 - Updated the panel: Auto-Expand now produces a reviewable preview, with Accept all / Discard controls and Undo last after acceptance.
 - Added service tests for non-persistence before acceptance, single-batch acceptance, stale-preview rejection, and undo preserving unrelated graph edits; updated panel test for the review/accept/undo flow.
 
