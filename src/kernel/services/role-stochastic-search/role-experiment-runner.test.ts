@@ -40,6 +40,12 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
             const current = experiments.get(id);
             if (current) experiments.set(id, { ...current, ...changes });
         },
+        resumeStoppedExperiment: async (id) => {
+            const current = experiments.get(id);
+            if (!current || current.status !== 'stopped') return false;
+            experiments.set(id, { ...current, status: 'created' });
+            return true;
+        },
         createRuns: async (records) => { for (const record of records) runs.set(record.runId, record); },
         getRun: async (id) => runs.get(id),
         claimRun: async (id, startedAt, claimToken) => {
