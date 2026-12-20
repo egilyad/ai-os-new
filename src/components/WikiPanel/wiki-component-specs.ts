@@ -297,6 +297,24 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 
 Полный отчёт с путями и границами: docs/agent-presence-system/R0_AUDIT_REPORT.md.
 
+## R1 — pure state machine
+
+Добавлены canonical Presence contracts и pure per-agent state machine. Уточнён список: исходный документ называл его 16 состояниями, но фактически перечислял 20; R1 свёл его к 16 логическим состояниям, а sleeping/noticing_user/celebrating/confused оставил визуальными вариантами или короткими cues.
+
+Реализованный baseline:
+- start/end activity leases;
+- временные pulse states с TTL;
+- priority arbitration;
+- min-hold после завершения видимой активности;
+- возврат к следующей активной задаче, а не всегда к idle;
+- stale/duplicate event suppression;
+- изоляция состояния по agentId;
+- authoritative replace для offline/restore.
+
+Файлы: src/kernel/contracts/presence.ts, src/kernel/services/presence/presence-state-machine.ts, src/kernel/services/presence/presence-state-machine.test.ts. Дизайн: docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md.
+
+CI ещё должен подтвердить TypeScript и unit tests. EventBus adapter, PresenceStore, SVG renderer, Dexie appearance profiles и PresencePanel пока не созданы.
+
 ## Границы реализации
 
 Исследование остаётся предпроектным документом, а R0 закрывает аудит исходного кода. Следующий допустимый шаг — минимальный SVG-прототип с тестируемой state machine; не начинать с 3D или генеративного видео.
