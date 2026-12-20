@@ -115,7 +115,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'UnifiedRoleRegistry is a separate abstraction whose ROLE_DEFINITIONS fallback is currently empty; do not assume it is the canonical source for the existing RolesPanel role set.',
       'R0 execution audit: AgentService.resolveAgent reads topology systemPrompt/prompt plus skills; ChatExecutionEngine uses that systemPrompt. Neither inspected path injects RoleService.getRole(roleId).systemPrompt automatically.',
       'RoleService readiness blocker addressed: init() shares one in-flight promise and whenReady() awaits initial load; lifecycle tests are authored but not executed. Pure RoleSnapshotBuilder/RoleApplier now freeze agent/role prompt inputs, require explicit provider/model, hash exact role prompt with SHA-256, and build immutable per-run messages without changing topology or granting tools. Snapshot tests are authored but not executed. Runner/persistence/resume/schedule/UI remain unimplemented.',
-      'Next: add immutable RoleSnapshotBuilder/RoleApplier with per-run system messages, explicit provider/model, fixed generation settings and no global topology mutation. v1 remains text-only and does not inherit role permissions/tools.',
+      'Next: define the RSS runner contract, slot scheduling, exact prompt persistence, drift/resume policy and component-owned storage. Keep generation settings fixed across slots; v1 remains text-only and does not inherit role permissions/tools.',
     ],
   },
 
