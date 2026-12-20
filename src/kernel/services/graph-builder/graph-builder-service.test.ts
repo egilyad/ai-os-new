@@ -509,30 +509,47 @@ describe('GraphBuilderService', () => {
         expect(repository.create).not.toHaveBeenCalled();
     });
 
-    it('ingests PDF bytes through the configured Gemini multimodal adapter', async () => {
+    it('extracts page text and creates verified PDF page evidence while retaining Gemini multimodal input', async () => {
+        const pageText = 'PDF evidence must be an exact quote from the extracted page.';
+        const quote = 'an exact quote from the extracted page.';
+        const pdfExtractor = vi.fn(async () => [{ pageNumber: 2, text: pageText }]);
         const llm = {
             chat: vi.fn(async () => ({
                 content: JSON.stringify({
                     title: 'PDF concepts', rootId: 'root',
-                    nodes: { root: { id: 'root', parentId: null, title: 'PDF concepts', children: [] } },
+                    nodes: { root: { id: 'root', parentId: null, title: 'PDF concepts', children: [], evidenceQuote: quote } },
                     edges: [],
                 }),
                 latency: 1, tokens: 10,
             })),
         };
-        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        service = new GraphBuilderService({
+            repository: repository as never, eventBus: { emit } as never, llm: llm as never, pdfExtractor,
+        });
         const graph = await service.generateFromSource({
             kind: 'pdf', sourceRef: 'research.pdf', title: 'Research PDF',
             mimeType: 'application/pdf', dataB64: 'JVBERi0xLjQ=',
         });
+        expect(pdfExtractor).toHaveBeenCalledWith('JVBERi0xLjQ=', undefined);
         expect(llm.chat).toHaveBeenCalledWith(
-            expect.arrayContaining([expect.objectContaining({ inlineData: [{ mimeType: 'application/pdf', data: 'JVBERi0xLjQ=' }] })]),
+            expect.arrayContaining([expect.objectContaining({
+                inlineData: [{ mimeType: 'application/pdf', data: 'JVBERi0xLjQ=' }],
+                content: expect.stringContaining('[PDF page 2]'),
+            })]),
             expect.objectContaining({ provider: 'gemini', responseFormat: { type: 'json_object' } }),
         );
         expect(graph.sourceType).toBe('pdf');
-        expect(graph.nodes.root.metadata).toMatchObject({ source: 'pdf', sourceRef: 'research.pdf', createdBy: 'ai' });
-        expect(graph.nodes.root.metadata?.evidence).toBeUndefined();
-        expect(graph.sources?.[0]).toMatchObject({ kind: 'pdf', sourceRef: 'research.pdf' });
+        expect(graph.nodes.root.metadata).toMatchObject({
+            source: 'pdf', sourceRef: 'research.pdf', createdBy: 'ai',
+            evidence: [{
+                quote,
+                sourceRef: 'research.pdf',
+                locator: { kind: 'pdf_page', pageNumber: 2, startOffset: pageText.indexOf(quote), endOffset: pageText.indexOf(quote) + quote.length },
+            }],
+        });
+        expect(graph.sources?.[0]).toMatchObject({
+            kind: 'pdf', sourceRef: 'research.pdf', pages: [{ pageNumber: 2, text: pageText }],
+        });
         expect(graph.sources?.[0].extractedText).toBeUndefined();
     });
 
