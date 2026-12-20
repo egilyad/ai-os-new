@@ -1,10 +1,6 @@
 import { stableHash } from '../../utils/hash';
-
-export type ScheduleMode =
-    | 'round_robin'
-    | 'balanced_interleaved'
-    | 'sequential'
-    | 'random_seeded';
+import type { ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
+export type { ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
 
 export interface RoleScheduleConfig {
     roleIds: string[];
@@ -13,24 +9,6 @@ export interface RoleScheduleConfig {
     repeatsPerRole?: number[];
     randomSeed?: number;
     includeBaselineRun?: boolean;
-}
-
-export interface ScheduleSlot {
-    slotSeq: number;
-    roleId: string | null;
-}
-
-export interface ScheduleSnapshot {
-    slots: readonly ScheduleSlot[];
-    builtFrom: Readonly<{
-        roleIds: readonly string[];
-        totalRuns: number;
-        scheduleMode: ScheduleMode;
-        repeatsPerRole?: readonly number[];
-        randomSeed?: number;
-    }>;
-    /** Deterministic non-cryptographic fingerprint for resume integrity checks. */
-    configHash: string;
 }
 
 export class ScheduleValidationError extends Error {
