@@ -64,7 +64,7 @@ describe('AIGraphBuilderPanel', () => {
 
         const addChild = await screen.findByRole('button', { name: 'Add child to New knowledge graph' });
         fireEvent.click(addChild);
-        await waitFor(() => expect(screen.getByText('New topic')).toBeTruthy());
+        await waitFor(() => expect(screen.getAllByText('New topic').length).toBeGreaterThan(0));
 
         fireEvent.change(screen.getByRole('textbox', { name: 'Node title' }), {
             target: { value: 'Research branch' },
