@@ -40,11 +40,20 @@ describe('PresenceTransitionStore', () => {
         expect(store.query({ limit: 2 }).map((entry) => entry.sequence)).toEqual([2, 3]);
     });
 
-    it('returns defensive copies', () => {
+    it('returns defensive copies from append and query', () => {
         const store = new PresenceTransitionStore();
         const entry = store.append(transition());
-        (entry as { reason: string }).reason = 'mutated';
+        entry.reason = 'mutated';
+        const queried = store.query();
+        queried[0]!.reason = 'also mutated';
         expect(store.getSnapshot()[0]?.reason).toBe('Agent started thinking');
+    });
+
+    it('exposes a frozen snapshot and frozen entries', () => {
+        const store = new PresenceTransitionStore();
+        store.append(transition());
+        expect(Object.isFrozen(store.getSnapshot())).toBe(true);
+        expect(Object.isFrozen(store.getSnapshot()[0])).toBe(true);
     });
 
     it('notifies subscribers and supports unsubscribe', () => {
@@ -69,5 +78,10 @@ describe('PresenceTransitionStore', () => {
         expect(() => new PresenceTransitionStore({ capacity: 0 })).toThrow();
         const store = new PresenceTransitionStore();
         expect(() => store.query({ limit: -1 })).toThrow();
+    });
+
+    it('rejects malformed transition records', () => {
+        const store = new PresenceTransitionStore();
+        expect(() => store.append({ ...transition(), priority: 99 })).toThrow();
     });
 });
