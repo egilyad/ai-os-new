@@ -432,7 +432,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                 </div>
                                 {autoProgress && <div role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{autoProgress}</div>}
                                 {autoPreview && (
-                                    <div aria-label="Auto-Expand preview" style={{ border: '1px solid var(--border-default)', borderRadius: 9, padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
+                                    <div role="region" aria-label="Auto-Expand preview" style={{ border: '1px solid var(--border-default)', borderRadius: 9, padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                                             <strong style={{ fontSize: 13 }}>Proposed changes · {autoPreview.nodesProposed} topics</strong>
                                             <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Graph version {autoPreview.baseVersion}</span>
