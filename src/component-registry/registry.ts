@@ -22,7 +22,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'proposed',
     statuses: {
       documentation: 'draft',
-      repositoryAudit: 'not-started',
+      repositoryAudit: 'completed',
       implementation: 'planned',
       menu: 'planned',
     },
@@ -40,11 +40,27 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       }
     ],
     relations: [],
-    implementation: {},
+    implementation: {
+      panelPath: 'src/components/StochasticSearchPanel/StochasticSearchPanel.tsx',
+      servicePaths: [
+        'src/kernel/services/stochastic-search/stochastic-search-service.ts',
+        'src/kernel/services/stochastic-search/stochastic-analysis-service.ts',
+      ],
+      contractPaths: [
+        'src/kernel/contracts/stochastic-search.ts',
+        'src/kernel/contracts/stochastic-search-analysis.ts',
+      ],
+      testPaths: [
+        'src/kernel/services/stochastic-search/stochastic-search-service.test.ts',
+        'src/kernel/services/stochastic-search/stochastic-analysis-service.test.ts',
+      ],
+    },
     tags: ['stochastic-search', 'novelty', 'exclusion'],
     notes: [
-      'Existing Stochastic Search is related infrastructure, not proof that persisted-result exclusion is implemented.',
-      'Confirm the exact exclusion and novelty-gate contracts against the complete specification.',
+      'Repository audit completed for the adjacent Stochastic Search baseline. These references are reusable infrastructure, not an SES implementation.',
+      'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, rate limiting, resume/stop, and post-run similarity/deduplication analysis.',
+      'SES-specific accepted-history exclusions, sequential prompt feedback, in-run novelty gate, SES stop rules, policy epochs, and SES experiment tables/events were not found in the audited paths.',
+      'Next: map SES contracts onto the existing service/storage/event infrastructure without creating a second provider scheduler or parallel search stack.',
     ],
   },
 
