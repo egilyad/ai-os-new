@@ -238,13 +238,14 @@ export class GraphBuilderService implements IGraphBuilderService {
                     locator: { kind: 'text', startOffset: evidenceStart, endOffset: evidenceStart + evidenceQuote.length },
                 }] : [];
                 const { evidenceQuote: _untrustedEvidenceQuote, ...nodeData } = node;
+                const { evidence: _untrustedNodeEvidence, ...safeNodeMetadata } = node.metadata && typeof node.metadata === 'object' ? node.metadata as Record<string, unknown> : {};
                 return [
                 id,
                 {
                     ...nodeData,
                     id: typeof node.id === 'string' ? node.id : id,
                     metadata: {
-                        ...(node.metadata && typeof node.metadata === 'object' ? node.metadata : {}),
+                        ...safeNodeMetadata,
                         source: input.kind,
                         sourceRef,
                         ...(evidence.length ? { evidence } : {}),
