@@ -114,7 +114,6 @@ export function buildGraphCanvasElements(
             style: {
                 width: 190,
                 padding: 10,
-                borderRadius: 10,
                 border: selected ? '2px solid var(--accent)' : '1px solid var(--border-default)',
                 color: 'var(--text-primary)',
                 fontSize: 13,
@@ -193,11 +192,10 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                 minZoom={0.15}
                 maxZoom={2}
                 nodesConnectable={false}
-                nodesDeletable={false}
                 edgesFocusable={false}
                 edgesReconnectable={false}
-                edgesUpdatable={false}
                 elementsSelectable
+                deleteKeyCode={null}
             >
                 <Background color="var(--border-subtle)" gap={20} />
                 <MiniMap
