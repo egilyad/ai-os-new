@@ -1,0 +1,234 @@
+import type { IRoleExperimentStore } from '../../contracts/role-experiment-store';
+import type {
+    FrozenRoleExperimentConfig,
+    RoleExperimentConfig,
+    RoleExperimentRecord,
+    RoleRunAttempt,
+    RoleRunRecord,
+    RoleInstructionsSnapshotEntry,
+} from '../../contracts/role-stochastic-search';
+import { freezeRoleExperimentConfig } from '../../contracts/role-stochastic-search';
+import type { AdapterMessage } from '../../contracts/provider-adapter';
+import { RoleSnapshotBuilder, RoleApplier } from './role-snapshot-builder';
+import { RoleSchedulePlanner } from './role-schedule-planner';
+import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-executor';
+
+export interface RoleExperimentRunnerDeps {
+    store: IRoleExperimentStore;
+    snapshotBuilder: RoleSnapshotBuilder;
+    executor: Pick<StochasticRunExecutor, 'execute'>;
+    schedulePlanner?: RoleSchedulePlanner;
+    roleApplier?: RoleApplier;
+    now?: () => number;
+    createId?: () => string;
+}
+
+function iso(now: () => number): string {
+    return new Date(now()).toISOString();
+}
+
+function estimateTokens(value: string): number {
+    // Conservative character-based estimate; provider usage replaces this estimate
+    // in persisted run records after execution.
+    return Math.max(1, Math.ceil(value.length / 3));
+}
+
+/**
+ * First execution vertical slice for Role Stochastic Search.
+ * It freezes the experiment, materializes every scheduled prompt and persists
+ * planned slots before any provider call is made.
+ */
+export class RoleExperimentRunner {
+    private readonly planner: RoleSchedulePlanner;
+    private readonly applier: RoleApplier;
+    private readonly now: () => number;
+    private readonly createId: () => string;
+
+    constructor(private readonly deps: RoleExperimentRunnerDeps) {
+        this.planner = deps.schedulePlanner ?? new RoleSchedulePlanner();
+        this.applier = deps.roleApplier ?? new RoleApplier();
+        this.now = deps.now ?? Date.now;
+        this.createId = deps.createId ?? (() => globalThis.crypto.randomUUID());
+    }
+
+    async createExperiment(input: RoleExperimentConfig): Promise<RoleExperimentRecord> {
+        const config: FrozenRoleExperimentConfig = freezeRoleExperimentConfig(input);
+        const scheduleSnapshot = this.planner.build(config);
+        const uniqueRoleIds = [...new Set(
+            scheduleSnapshot.slots.map((slot) => slot.roleId).filter((id): id is string => id !== null),
+        )];
+
+        const roleSnapshots = new Map<string, Awaited<ReturnType<RoleSnapshotBuilder['build']>>>();
+        for (const roleId of uniqueRoleIds) {
+            roleSnapshots.set(roleId, await this.deps.snapshotBuilder.build(config.agentId, roleId, {
+                provider: config.providerId,
+                model: config.modelId,
+            }));
+        }
+        const baseline = scheduleSnapshot.slots.some((slot) => slot.roleId === null)
+            ? await this.deps.snapshotBuilder.build(config.agentId, null, {
+                  provider: config.providerId,
+                  model: config.modelId,
+              })
+            : undefined;
+
+        const roleInstructions: RoleInstructionsSnapshotEntry[] = [...roleSnapshots.values()].map(
+            (snapshot) => ({
+                roleId: snapshot.roleId!,
+                name: snapshot.roleName,
+                instruction: snapshot.roleSystemPrompt,
+                ...(snapshot.roleMetadataVersion !== undefined
+                    ? { version: snapshot.roleMetadataVersion }
+                    : {}),
+                promptHash: snapshot.rolePromptHash,
+            }),
+        );
+
+        const experimentId = this.createId();
+        const runs: RoleRunRecord[] = scheduleSnapshot.slots.map((slot) => {
+            const snapshot = slot.roleId === null ? baseline : roleSnapshots.get(slot.roleId);
+            if (!snapshot) throw new Error(`No frozen role snapshot for slot ${slot.slotSeq}.`);
+            const messages = this.applier.apply(snapshot, config.query);
+            const promptSent = JSON.stringify(messages);
+            return {
+                runId: `${experimentId}:slot:${slot.slotSeq}`,
+                experimentId,
+                slotSeq: slot.slotSeq,
+                roleId: slot.roleId,
+                roleName: snapshot.roleName,
+                ...(snapshot.roleMetadataVersion !== undefined
+                    ? { roleVersion: snapshot.roleMetadataVersion }
+                    : {}),
+                rolePromptHash: snapshot.rolePromptHash,
+                agentId: snapshot.agentId,
+                modelId: snapshot.model,
+                providerId: snapshot.provider,
+                query: config.query,
+                promptSent,
+                generationParams: { ...config.generation },
+                status: 'planned',
+                retryCount: 0,
+                manualRerun: false,
+            };
+        });
+
+        const record: RoleExperimentRecord = {
+            experimentId,
+            createdAt: iso(this.now),
+            status: 'created',
+            config,
+            scheduleSnapshot,
+            roleInstructions,
+            roleDriftDecisions: [],
+            analysisVersion: 1,
+        };
+
+        // Experiment and its complete immutable run plan are committed together.
+        await this.deps.store.createExperiment(record);
+        try {
+            await this.deps.store.createRuns(runs);
+        } catch (error) {
+            // Do not leave a seemingly runnable experiment with a partial plan.
+            await this.deps.store.updateExperiment(experimentId, { status: 'failed' });
+            throw error;
+        }
+        return record;
+    }
+
+    async executeRun(runId: string, signal: AbortSignal): Promise<RoleRunRecord> {
+        const run = await this.deps.store.getRun(runId);
+        if (!run) throw new Error(`Role run not found: ${runId}`);
+        if (run.status === 'succeeded') return run;
+        if (run.status === 'running') throw new Error(`Role run is already running: ${runId}`);
+        if (run.status === 'cancelled') throw new Error(`Cancelled role run cannot be resumed: ${runId}`);
+        if (signal.aborted) throw new Error('Role run was aborted before execution.');
+
+        const experiment = await this.deps.store.getExperiment(run.experimentId);
+        if (!experiment) throw new Error(`Role experiment not found: ${run.experimentId}`);
+        if (experiment.status === 'stopped' || experiment.status === 'cancelled') {
+            throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
+        }
+
+        const messages = JSON.parse(run.promptSent) as AdapterMessage[];
+        const startedAt = iso(this.now);
+        const attemptNo = (await this.deps.store.listAttempts(runId)).length + 1;
+        const attemptId = this.createId();
+        await this.deps.store.updateRun(runId, {
+            status: 'running',
+            startedAt,
+            errorText: undefined,
+        });
+        await this.deps.store.updateExperiment(run.experimentId, { status: 'running' });
+
+        try {
+            const response = await this.deps.executor.execute({
+                messages,
+                provider: run.providerId,
+                model: run.modelId,
+                estimatedTokens: estimateTokens(run.promptSent) + experiment.config.generation.maxOutputTokens,
+                requestsPerMinute: experiment.config.runner.rpmLimit,
+                tokensPerMinute: experiment.config.runner.tpmLimit,
+                signal,
+                options: {
+                    temperature: experiment.config.generation.temperature,
+                    topP: experiment.config.generation.topP,
+                    maxTokens: experiment.config.generation.maxOutputTokens,
+                    cacheScope: { agentId: run.agentId, role: run.roleId ?? 'baseline' },
+                },
+            });
+
+            const finishedAt = iso(this.now);
+            const updated: RoleRunRecord = {
+                ...run,
+                status: 'succeeded',
+                startedAt,
+                finishedAt,
+                durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
+                answer: response.content,
+                usage: response.usage,
+            };
+            await this.deps.store.updateRun(runId, {
+                status: updated.status,
+                startedAt: updated.startedAt,
+                finishedAt: updated.finishedAt,
+                durationMs: updated.durationMs,
+                answer: updated.answer,
+                usage: updated.usage,
+            });
+            const attempt: RoleRunAttempt = {
+                attemptId,
+                runId,
+                slotSeq: run.slotSeq,
+                attemptNo,
+                startedAt,
+                finishedAt,
+                status: 'succeeded',
+                answer: response.content,
+            };
+            await this.deps.store.createAttempt(attempt);
+            return updated;
+        } catch (error) {
+            const finishedAt = iso(this.now);
+            const errorText = error instanceof Error ? error.message : String(error);
+            await this.deps.store.updateRun(runId, {
+                status: signal.aborted ? 'cancelled' : 'failed',
+                startedAt,
+                finishedAt,
+                durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
+                errorText,
+                retryCount: run.retryCount + 1,
+            });
+            await this.deps.store.createAttempt({
+                attemptId,
+                runId,
+                slotSeq: run.slotSeq,
+                attemptNo,
+                startedAt,
+                finishedAt,
+                status: signal.aborted ? 'cancelled' : 'failed',
+                errorText,
+            });
+            throw error;
+        }
+    }
+}
