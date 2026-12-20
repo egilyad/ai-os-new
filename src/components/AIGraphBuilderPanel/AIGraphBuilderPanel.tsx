@@ -135,20 +135,20 @@ export const AIGraphBuilderPanel: React.FC = () => {
         try {
             let input: Parameters<typeof graphBuilderService.generateFromSource>[0];
             if (sourceKind === 'url' || sourceKind === 'youtube') {
-                if (!sourceUrl.trim()) throw new Error('Enter a source URL.');
+                if (!sourceUrl.trim()) throw new Error(t('graphBuilder.errorEnterUrl'));
                 input = { kind: sourceKind, sourceRef: sourceUrl.trim(), url: sourceUrl.trim() };
             } else {
-                if (!sourceFile) throw new Error('Choose a PDF or image file.');
-                if (sourceFile.size > 20 * 1024 * 1024) throw new Error('The source file exceeds the 20 MB limit.');
+                if (!sourceFile) throw new Error(t('graphBuilder.errorChooseFile'));
+                if (sourceFile.size > 20 * 1024 * 1024) throw new Error(t('graphBuilder.errorFileTooLarge'));
                 const mimeType = sourceFile.type || (sourceFile.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
                 const dataUrl = await new Promise<string>((resolve, reject) => {
                     const reader = new FileReader();
-                    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read source file.'));
-                    reader.onerror = () => reject(new Error('Could not read source file.'));
+                    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error(t('graphBuilder.errorReadFile')));
+                    reader.onerror = () => reject(new Error(t('graphBuilder.errorReadFile')));
                     reader.readAsDataURL(sourceFile);
                 });
                 const dataB64 = dataUrl.split(',')[1];
-                if (!dataB64) throw new Error('The selected file did not produce readable data.');
+                if (!dataB64) throw new Error(t('graphBuilder.errorUnreadableFile'));
                 input = { kind: sourceKind, sourceRef: sourceFile.name, title: sourceFile.name, mimeType, dataB64 };
             }
             if (mergeSourceIntoCurrent && graph) input.targetGraphId = graph.id;
@@ -174,7 +174,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
         const controller = new AbortController();
         autoExpandController.current = controller;
         setAutoExpanding(true);
-        setAutoProgress('Preparing a preview…');
+        setAutoProgress(t('graphBuilder.preparingPreview'));
         setAutoPreview(null);
         setError('');
         try {
@@ -183,9 +183,9 @@ export const AIGraphBuilderPanel: React.FC = () => {
             });
             if (!controller.signal.aborted) {
                 setAutoPreview(preview);
-                setAutoProgress('Preview ready · ' + preview.nodesProposed + ' topic(s) across ' + preview.stepsPlanned + ' step(s). Nothing has been saved.');
+                setAutoProgress(t('graphBuilder.previewReady', { nodes: preview.nodesProposed, steps: preview.stepsPlanned }));
             } else {
-                setAutoProgress('Preview cancelled · no changes saved.');
+                setAutoProgress(t('graphBuilder.previewCancelled'));
             }
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
@@ -205,7 +205,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
             setGraphs((current) => current.map((item) => item.id === result.graph.id ? result.graph : item));
             setAutoUndoToken(result.undoToken);
             setAutoPreview(null);
-            setAutoProgress('Accepted · ' + result.nodesAdded + ' topic(s) added. You can undo this batch.');
+            setAutoProgress(t('graphBuilder.accepted', { count: result.nodesAdded }));
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -224,7 +224,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                 setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
             }
             setAutoUndoToken(null);
-            setAutoProgress('Last Auto-Expand batch undone.');
+            setAutoProgress(t('graphBuilder.undoComplete'));
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -234,7 +234,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
 
     const stopAutoExpand = () => {
         autoExpandController.current?.abort();
-        setAutoProgress('Stopping preview generation…');
+        setAutoProgress(t('graphBuilder.stoppingPreview'));
     };
 
     useEffect(() => () => autoExpandController.current?.abort(), []);
@@ -387,7 +387,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
             setGraphs((current) => current.map((item) => item.id === restored.id ? restored : item));
             setAutoPreview(null);
             setAutoUndoToken(null);
-            setAutoProgress('Restored graph version ' + version + ' as new version ' + restored.version + '.');
+            setAutoProgress(t('graphBuilder.restoredVersion', { old: version, current: restored.version }));
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -402,7 +402,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
         setError('');
         try {
             const result = await graphBuilderService.indexInMemory(graph.id);
-            setMemoryStatus('Memory Mesh · indexed ' + result.indexed + ' of ' + Object.keys(graph.nodes).length + ' nodes (graph version ' + result.version + ').');
+            setMemoryStatus(t('graphBuilder.memoryIndexed', { indexed: result.indexed, total: Object.keys(graph.nodes).length, version: result.version }));
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -605,14 +605,14 @@ export const AIGraphBuilderPanel: React.FC = () => {
                     )}
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--text-secondary)' }}>
                         <input type="checkbox" checked={mergeSourceIntoCurrent} onChange={(event) => setMergeSourceIntoCurrent(event.target.checked)} disabled={!graph || sourceBusy || saving} />
-                        Merge into current graph
+                        {t('graphBuilder.mergeCurrent')}
                     </label>
                     <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void importSource()} disabled={sourceBusy || saving || ((sourceKind === 'url' || sourceKind === 'youtube') ? !sourceUrl.trim() : !sourceFile)}>
                         <FilePlus2 size={14} /> {sourceBusy ? t('graphBuilder.importing') : t('graphBuilder.buildGraph')}
                     </button>
                 </div>
                 <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                    URL and YouTube extraction require a reachable Browser Use sidecar. PDF and image analysis use the configured Gemini multimodal provider. Maximum file size: 20 MB.
+                    {t('graphBuilder.sourceHelp')}
                 </span>
             </section>
 
@@ -665,7 +665,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                         )}
                         {graph && (
                             <button type="button" style={{ ...buttonStyle, width: '100%', justifyContent: 'center', marginTop: 12 }} onClick={() => void deleteCurrentGraph()} disabled={saving}>
-                                <Trash2 size={14} /> Delete graph
+                                <Trash2 size={14} /> {t('graphBuilder.deleteGraph')}
                             </button>
                         )}
                     </aside>
@@ -680,16 +680,16 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                     </div>
                                     <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
                                     <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
-                                        <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Style
-                                            <select aria-label="Graph style" value={graph.style} onChange={(event) => void updateGraphView({ style: event.target.value as KnowledgeGraphStyle })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
+                                        <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{t('graphBuilder.style')}
+                                            <select aria-label={t('graphBuilder.style')} value={graph.style} onChange={(event) => void updateGraphView({ style: event.target.value as KnowledgeGraphStyle })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
                                                 <option value="classic">{t('graphBuilder.styleClassic')}</option>
                                                 <option value="outline">{t('graphBuilder.styleOutline')}</option>
                                                 <option value="sticky">{t('graphBuilder.styleSticky')}</option>
                                                 <option value="editorial">{t('graphBuilder.styleEditorial')}</option>
                                             </select>
                                         </label>
-                                        <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Layout
-                                            <select aria-label="Graph layout" value={graph.layout} onChange={(event) => void updateGraphView({ layout: event.target.value as KnowledgeGraphLayout })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
+                                        <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{t('graphBuilder.layout')}
+                                            <select aria-label={t('graphBuilder.layout')} value={graph.layout} onChange={(event) => void updateGraphView({ layout: event.target.value as KnowledgeGraphLayout })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
                                                 <option value="hierarchical">{t('graphBuilder.layoutHierarchical')}</option>
                                                 <option value="radial">{t('graphBuilder.layoutRadial')}</option>
                                                 <option value="force">{t('graphBuilder.layoutForce')}</option>
@@ -701,7 +701,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         <button type="button" style={buttonStyle} onClick={() => void downloadGraphPng()} disabled={saving}>{t('graphBuilder.exportPng')}</button>
                                         <button type="button" style={buttonStyle} onClick={() => void indexGraphInMemory()} disabled={saving || memoryIndexing}>{memoryIndexing ? t('graphBuilder.indexing') : t('graphBuilder.indexMemory')}</button>
                                         <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || Boolean(autoPreview)}>
-                                            <Sparkles size={14} /> Auto-Expand
+                                            <Sparkles size={14} /> {t('graphBuilder.autoExpand')}
                                         </button>
                                         {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>{t('graphBuilder.stop')}</button>}
                                         {autoUndoToken && <button type="button" style={buttonStyle} onClick={() => void undoAutoExpand()} disabled={saving}>{t('graphBuilder.undoLast')}</button>}
@@ -796,7 +796,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             </>
                         ) : (
                             <div style={{ minHeight: 230, display: 'grid', placeItems: 'center', textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
-                                Select a node in the outline to edit its title and notes.
+                                {t('graphBuilder.selectNodeHint')}
                             </div>
                         )}
                         {graph && (
@@ -827,14 +827,14 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                 onAutoExpandPreview={(preview) => {
                                     setAutoPreview(preview);
                                     setAutoUndoToken(null);
-                                    setAutoProgress('Chat prepared a preview · ' + preview.nodesProposed + ' topic(s). Nothing has been saved; review and accept below.');
+                                    setAutoProgress(t('graphBuilder.chatPreviewReady', { count: preview.nodesProposed }));
                                 }}
                             />
                         )}
                     </main>
                 </div>
             )}
-            <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{saving ? 'Saving changes…' : graph ? `Version ${graph.version} · Updated ${new Date(graph.updatedAt).toLocaleString()}` : t('graphBuilder.localStorage')}</div>
+            <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{saving ? t('graphBuilder.savingChanges') : graph ? t('graphBuilder.versionUpdated', { version: graph.version, date: new Date(graph.updatedAt).toLocaleString() }) : t('graphBuilder.localStorage')}</div>
         </section>
     );
 };
