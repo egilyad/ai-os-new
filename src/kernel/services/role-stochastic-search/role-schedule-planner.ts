@@ -72,8 +72,10 @@ function validateConfig(config: RoleScheduleConfig): void {
         throw new ScheduleValidationError('repeatsPerRole is only valid in sequential mode.');
     }
 
-    if (config.scheduleMode === 'random_seeded' &&
-        (!Number.isSafeInteger(config.randomSeed) || config.randomSeed === undefined)) {
+    if (
+        config.scheduleMode === 'random_seeded' &&
+        (typeof config.randomSeed !== 'number' || !Number.isSafeInteger(config.randomSeed))
+    ) {
         throw new ScheduleValidationError('random_seeded mode requires a safe integer randomSeed.');
     }
 }
