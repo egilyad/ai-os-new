@@ -117,4 +117,90 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
         const persisted = await onConnection(dbB, () => secondStore.getExperiment(experiment.experimentId));
         expect(persisted?.status).toBe('stopped');
     });
+    it('fences a stale worker after recovery and a new claim', async () => {
+        const firstStore = new DexieRoleExperimentStore();
+        const secondStore = new DexieRoleExperimentStore();
+        const runId = 'indexeddb-exp:slot:1';
+        await onConnection(dbA, () => firstStore.createExperimentPlan(experiment, [makeRun(1)]));
+
+        const workerA = await onConnection(dbA, () =>
+            firstStore.claimRun(runId, '2026-12-20T10:00:00.000Z', 'claim-a'));
+        expect(workerA?.claimToken).toBe('claim-a');
+
+        expect(await onConnection(dbB, () =>
+            secondStore.recoverAbandonedRun(runId, 'claim-a', '2026-12-20T10:01:00.000Z', 'recovery-a')))
+            .toBe(true);
+
+        const workerB = await onConnection(dbB, () =>
+            secondStore.claimRun(runId, '2026-12-20T10:02:00.000Z', 'claim-b'));
+        expect(workerB?.claimToken).toBe('claim-b');
+
+        const staleAttempt = {
+            attemptId: 'late-a',
+            claimToken: 'claim-a',
+            runId,
+            slotSeq: 1,
+            attemptNo: 2,
+            startedAt: '2026-12-20T10:00:00.000Z',
+            finishedAt: '2026-12-20T10:03:00.000Z',
+            status: 'succeeded' as const,
+            answer: 'stale worker answer',
+        };
+        await expect(onConnection(dbA, () => firstStore.finishRun(runId, {
+            status: 'succeeded',
+            finishedAt: staleAttempt.finishedAt,
+            answer: staleAttempt.answer,
+        }, staleAttempt))).rejects.toThrow('claim no longer owned');
+
+        const afterStaleFinish = await onConnection(dbB, () => secondStore.getRun(runId));
+        expect(afterStaleFinish?.status).toBe('running');
+        expect(afterStaleFinish?.claimToken).toBe('claim-b');
+        expect(afterStaleFinish?.answer).toBeUndefined();
+
+        const currentAttempt = {
+            ...staleAttempt,
+            attemptId: 'finish-b',
+            claimToken: 'claim-b',
+            attemptNo: 3,
+            startedAt: '2026-12-20T10:02:00.000Z',
+            answer: 'current worker answer',
+        };
+        await onConnection(dbB, () => secondStore.finishRun(runId, {
+            status: 'succeeded',
+            finishedAt: currentAttempt.finishedAt,
+            answer: currentAttempt.answer,
+        }, currentAttempt));
+
+        const persisted = await onConnection(dbA, () => firstStore.getRun(runId));
+        const attempts = await onConnection(dbA, () => firstStore.listAttempts(runId));
+        expect(persisted?.status).toBe('succeeded');
+        expect(persisted?.claimToken).toBe('claim-b');
+        expect(persisted?.answer).toBe('current worker answer');
+        expect(attempts.map((attempt) => attempt.attemptId)).toEqual(['recovery-a', 'finish-b']);
+        expect(attempts.some((attempt) => attempt.attemptId === 'late-a')).toBe(false);
+    });
+
+    it('rejects completion when a running record has no valid owner token', async () => {
+        const store = new DexieRoleExperimentStore();
+        const runId = 'indexeddb-exp:slot:1';
+        await onConnection(dbA, () => store.createExperimentPlan(experiment, [makeRun(1)]));
+        await onConnection(dbA, () => dbA.roleRuns.update(runId, { status: 'running' }));
+
+        await expect(onConnection(dbA, () => store.finishRun(runId, {
+            status: 'succeeded',
+            answer: 'must not persist',
+        }, {
+            attemptId: 'missing-owner',
+            runId,
+            slotSeq: 1,
+            attemptNo: 1,
+            startedAt: experiment.createdAt,
+            status: 'succeeded',
+            answer: 'must not persist',
+        }))).rejects.toThrow('claim no longer owned');
+
+        expect((await onConnection(dbA, () => store.getRun(runId)))?.answer).toBeUndefined();
+        expect(await onConnection(dbA, () => store.listAttempts(runId))).toHaveLength(0);
+    });
+
 });
