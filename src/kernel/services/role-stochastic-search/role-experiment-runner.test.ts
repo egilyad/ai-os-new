@@ -42,13 +42,14 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
         },
         createRuns: async (records) => { for (const record of records) runs.set(record.runId, record); },
         getRun: async (id) => runs.get(id),
-        claimRun: async (id, startedAt) => {
+        claimRun: async (id, startedAt, claimToken) => {
             const current = runs.get(id);
             if (!current || (current.status !== 'planned' && current.status !== 'failed')) return undefined;
-            const claimed = { ...current, status: 'running' as const, startedAt, finishedAt: undefined, errorText: undefined };
+            const claimed = { ...current, status: 'running' as const, claimToken, startedAt, finishedAt: undefined, errorText: undefined };
             runs.set(id, claimed);
             return claimed;
         },
+        recoverAbandonedRun: async () => false,
         listRuns: async (id) => [...runs.values()].filter((run) => run.experimentId === id),
         updateRun: async (id, changes) => {
             const current = runs.get(id);
