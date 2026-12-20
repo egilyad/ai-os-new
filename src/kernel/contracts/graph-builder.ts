@@ -89,5 +89,7 @@ export interface IGraphBuilderService extends ILifecycle {
     previewAutoExpand(id: string, options?: Omit<AutoExpandOptions, 'onStep'>): Promise<AutoExpandPreview>;
     acceptAutoExpand(preview: AutoExpandPreview): Promise<AutoExpandAcceptResult>;
     undoAutoExpand(graphId: string, undoToken: string): Promise<KnowledgeGraph | undefined>;
+    exportJSON(id: string): Promise<string>;
+    exportMarkdown(id: string): Promise<string>;
     autoExpand(id: string, options?: AutoExpandOptions): Promise<AutoExpandResult>;
 }
