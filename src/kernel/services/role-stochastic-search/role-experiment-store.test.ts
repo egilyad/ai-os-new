@@ -108,6 +108,28 @@ describe('DexieRoleExperimentStore', () => {
         expect(db.roleRuns.bulkAdd).toHaveBeenCalledOnce();
     });
 
+    it('commits the experiment and complete run plan in one Dexie transaction', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createExperimentPlan(experiment, [run()]);
+        expect(db.transaction).toHaveBeenCalledWith(
+            'rw',
+            db.roleExperiments,
+            db.roleRuns,
+            expect.any(Function),
+        );
+        expect(await store.getExperiment('exp-1')).toMatchObject({ experimentId: 'exp-1' });
+        expect(await store.getRun('exp-1:slot:1')).toMatchObject({ experimentId: 'exp-1' });
+    });
+
+    it('rejects a plan containing a run from another experiment before writing', async () => {
+        const store = new DexieRoleExperimentStore();
+        await expect(store.createExperimentPlan(
+            experiment,
+            [run({ experimentId: 'other-experiment' })],
+        )).rejects.toThrow('Every planned run must belong');
+        expect(db.roleExperiments.add).not.toHaveBeenCalled();
+    });
+
     it('rejects mixed-experiment run batches and duplicate identities', async () => {
         const store = new DexieRoleExperimentStore();
         await expect(store.createRuns([run(), run({ runId: 'other', experimentId: 'exp-2' })]))
