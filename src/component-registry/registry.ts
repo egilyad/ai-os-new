@@ -72,7 +72,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'draft',
       repositoryAudit: 'completed',
-      implementation: 'planned',
+      implementation: 'partially-implemented',
       menu: 'visible',
     },
     documents: [
@@ -100,7 +100,13 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       },
     ],
     relations: [],
-    implementation: {},
+    implementation: {
+      servicePaths: ['src/kernel/services/role-stochastic-search/role-snapshot-builder.ts'],
+      testPaths: [
+        'src/kernel/services/role-service.lifecycle.test.ts',
+        'src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts',
+      ],
+    },
     tags: ['roles', 'stochastic-search'],
     notes: [
       'Repository audit completed: RoleService owns the editable role list and reads/writes through RolesStore; Role records contain id, systemPrompt, baseTemperature, metadata, and optional metadata.version.',
