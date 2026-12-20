@@ -79,6 +79,7 @@ import type { IInvocationEngineService } from '../contracts/invocation';
 import type { ICrewService, IAgentForgeService } from '../contracts/crew';
 import type { ICouncilService } from '../contracts/council';
 import type { IGraphService } from '../contracts/graph';
+import type { IGraphBuilderService } from '../contracts/graph-builder';
 import type { ILtMemoryService, ISharedContextService } from '../contracts/persona';
 import type { PersonaRepository } from '../dal/persona-repository';
 import type {
@@ -665,6 +666,7 @@ export const collaborativeService = lazyService<CollaborativeService>('collabora
 export const debateApiService = lazyService<DebateApiService>('debateApiService');
 export const debateKnowledgeSync = lazyService<DebateKnowledgeSyncService>('debateKnowledgeSync');
 export const hypothesisService = lazyService<IHypothesisService>('hypothesisService');
+export const graphBuilderService = lazyService<IGraphBuilderService>('graphBuilderService');
 
 // ── Research Run Service (direct re-export + lazyService) ──
 export { ResearchRunService, type ResearchRun } from '../services/research-run-service';
