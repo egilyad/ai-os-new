@@ -744,12 +744,13 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
-      contractPaths: ['src/kernel/contracts/graph/types.ts'],
-      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts'],
+      contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts'],
+      servicePaths: ['src/kernel/services/graph-builder/graph-builder-service.ts', 'src/kernel/dal/graph-builder-repository.ts'],
+      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts'],
     },
     tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
     notes: [
-      'P0 currently adds the KnowledgeGraph contract, dedicated knowledgeGraphs Dexie table, and GraphBuilderRepository. It does not create a panel or route yet.',
+      'P0 adds KnowledgeGraph contracts, a dedicated knowledgeGraphs Dexie table and GraphBuilderRepository. P1 adds GraphBuilderService CRUD, optional prompt-to-graph generation through the configured LLM provider, lifecycle events and lazy DI registration. No panel or route is created yet.',
       'The existing GraphRepository and graphs table belong to workflow/topology runtime and must remain separate.',
       'Next batch: GraphService CRUD and graph lifecycle events; then Outline UI before the React Flow canvas and chat tool-calling.',
     ],
