@@ -12,6 +12,21 @@ export interface GenerateGraphOptions {
     tags?: string[];
 }
 
+export interface AutoExpandOptions {
+    maxSteps?: number;
+    maxDepth?: number;
+    maxChildrenPerStep?: number;
+    signal?: AbortSignal;
+    onStep?: (step: { step: number; nodeId: string; nodeTitle: string; added: number; rationale: string }) => void;
+}
+
+export interface AutoExpandResult {
+    graphId: string;
+    stepsCompleted: number;
+    nodesAdded: number;
+    stopped: boolean;
+}
+
 export interface IGraphBuilderService extends ILifecycle {
     create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
     generateFromPrompt(prompt: string, options?: GenerateGraphOptions): Promise<KnowledgeGraph>;
@@ -19,4 +34,5 @@ export interface IGraphBuilderService extends ILifecycle {
     list(filter?: KnowledgeGraphFilter): Promise<KnowledgeGraph[]>;
     update(id: string, changes: Partial<KnowledgeGraph>): Promise<KnowledgeGraph | undefined>;
     delete(id: string): Promise<boolean>;
+    autoExpand(id: string, options?: AutoExpandOptions): Promise<AutoExpandResult>;
 }
