@@ -6,7 +6,7 @@ const { db } = vi.hoisted(() => {
         return {
             rows,
             add: vi.fn(async (record: any) => {
-                const key = record.experimentId ?? record.runId ?? record.attemptId;
+                const key = record.attemptId ?? record.runId ?? record.experimentId;
                 if (rows.has(key)) throw new Error('ConstraintError');
                 rows.set(key, structuredClone(record));
             }),
@@ -33,6 +33,7 @@ const { db } = vi.hoisted(() => {
             })),
             where: vi.fn((field: string) => ({
                 equals: (value: unknown) => ({
+                    toArray: async () => [...rows.values()].filter((row) => row[field] === value),
                     sortBy: async (sortField: string) =>
                         [...rows.values()]
                             .filter((row) => row[field] === value)
@@ -150,9 +151,9 @@ describe('DexieRoleExperimentStore', () => {
     it('writes the terminal run and attempt in the same transaction', async () => {
         const store = new DexieRoleExperimentStore();
         await store.createRuns([run()]);
-        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         const attempt = {
-            attemptId: 'attempt-1', runId: 'exp-1:slot:1', slotSeq: 1, attemptNo: 1,
+            attemptId: 'attempt-1', claimToken: 'claim-1', runId: 'exp-1:slot:1', slotSeq: 1, attemptNo: 1,
             startedAt: '2026-12-20T10:00:00.000Z', finishedAt: '2026-12-20T10:00:01.000Z',
             status: 'succeeded' as const, answer: 'result',
         };
@@ -168,9 +169,9 @@ describe('DexieRoleExperimentStore', () => {
     it('rejects a completion for another slot', async () => {
         const store = new DexieRoleExperimentStore();
         await store.createRuns([run()]);
-        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         await expect(store.finishRun('exp-1:slot:1', { status: 'failed' }, {
-            attemptId: 'attempt-1', runId: 'exp-1:slot:1', slotSeq: 2, attemptNo: 1,
+            attemptId: 'attempt-1', claimToken: 'claim-1', runId: 'exp-1:slot:1', slotSeq: 2, attemptNo: 1,
             startedAt: '2026-12-20T10:00:00.000Z', status: 'failed',
         })).rejects.toThrow('Invalid role run completion');
         expect(await store.getRun('exp-1:slot:1')).toMatchObject({ status: 'running' });
@@ -180,8 +181,8 @@ describe('DexieRoleExperimentStore', () => {
     it('claims a run once and rejects a second concurrent claim', async () => {
         const store = new DexieRoleExperimentStore();
         await store.createRuns([run()]);
-        const first = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
-        const second = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:01.000Z');
+        const first = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
+        const second = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:01.000Z', 'claim-2');
 
         expect(first).toMatchObject({ status: 'running', startedAt: '2026-12-20T10:00:00.000Z' });
         expect(second).toBeUndefined();
@@ -191,12 +192,33 @@ describe('DexieRoleExperimentStore', () => {
         });
     });
 
+    it('recovers only the expected abandoned claim and fences late completion', async () => {
+        const store = new DexieRoleExperimentStore();
+        const id = 'exp-1:slot:1';
+        const start = '2026-12-20T10:00:00.000Z';
+        const end = '2026-12-20T10:01:00.000Z';
+        await store.createRuns([run()]);
+        await store.claimRun(id, start, 'old');
+        expect(await store.recoverAbandonedRun(id, 'other', end, 'recovery')).toBe(false);
+        expect(await store.recoverAbandonedRun(id, 'old', end, 'recovery')).toBe(true);
+        expect(await store.recoverAbandonedRun(id, 'old', end, 'duplicate')).toBe(false);
+        expect(await store.getRun(id)).toMatchObject({ status: 'failed', retryCount: 1 });
+        expect(await store.listAttempts(id)).toMatchObject([{ attemptId: 'recovery', status: 'failed', attemptNo: 1 }]);
+        await store.claimRun(id, end, 'new');
+        await expect(store.finishRun(id, { status: 'succeeded' }, {
+            attemptId: 'late', claimToken: 'old', runId: id, slotSeq: 1, attemptNo: 1,
+            startedAt: start, status: 'succeeded',
+        })).rejects.toThrow('claim no longer owned');
+        expect(await store.getRun(id)).toMatchObject({ status: 'running', claimToken: 'new' });
+        expect(await store.listAttempts(id)).toHaveLength(1);
+    });
+
     it('allows an explicitly failed run to be claimed again for retry', async () => {
         const store = new DexieRoleExperimentStore();
         await store.createRuns([run()]);
-        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
         await store.updateRun('exp-1:slot:1', { status: 'failed', errorText: 'temporary' });
-        const retry = await store.claimRun('exp-1:slot:1', '2026-12-20T10:01:00.000Z');
+        const retry = await store.claimRun('exp-1:slot:1', '2026-12-20T10:01:00.000Z', 'claim-2');
 
         expect(retry).toMatchObject({ status: 'running', startedAt: '2026-12-20T10:01:00.000Z' });
     });
