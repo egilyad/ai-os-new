@@ -36,6 +36,7 @@ export const GraphSourceInputSchema = z.object({
     url: z.string().url().max(2048).optional(),
     mimeType: z.string().max(100).optional(),
     dataB64: z.string().max(28_000_000).optional(),
+    targetGraphId: z.string().trim().min(1).optional(),
 }).superRefine((input, ctx) => {
     if ((input.kind === 'url' || input.kind === 'youtube') && !input.url) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['url'], message: 'URL sources require a valid URL.' });
