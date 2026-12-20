@@ -29,7 +29,12 @@ export async function extractGraphPdfPages(
     }
     const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
     const loadingTask = getDocument({ data: bytes, useSystemFonts: true, stopAtErrors: true });
-    const abortTask = () => { void loadingTask.destroy(); };
+    let destroyPromise: Promise<void> | undefined;
+    const destroyTask = () => {
+        destroyPromise ??= loadingTask.destroy();
+        return destroyPromise;
+    };
+    const abortTask = () => { void destroyTask(); };
     signal?.addEventListener('abort', abortTask, { once: true });
 
     try {
@@ -67,6 +72,6 @@ export async function extractGraphPdfPages(
         return pages;
     } finally {
         signal?.removeEventListener('abort', abortTask);
-        await loadingTask.destroy();
+        await destroyTask();
     }
 }
