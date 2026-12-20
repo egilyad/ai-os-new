@@ -57,7 +57,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'Repository audit completed for the adjacent Stochastic Search baseline. These references are reusable infrastructure, not an SES implementation.',
       'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, private per-instance rate limiting, resume/stop, immutable answer hashes and post-run analysis.',
       'R0 integration audit: actual provider boundary is ILLMClientService/llmClientService; runResearch uses a fixed question and cannot accept SES feedback prompts. SS analysis is coupled to stochastic Dexie tables; define a generic analysis dataset port before sharing it. Current SS schema is v46.',
-      'Next: define the shared request-capacity gate and generic analysis dataset seam, then implement SES as its own sequential accepted-history loop. Full details are in the linked R0 integration audit.',
+      'Shared RPM/TPM ProviderCapacityGate is now extracted and registered as a singleton in Phase 112; existing StochasticSearchService uses it. Next: define generic analysis dataset/message-execution seams, then implement SES as its own sequential accepted-history loop. Full details are in the linked R0 integration audit.',
     ],
   },
 
@@ -101,7 +101,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
-      servicePaths: [\n        'src/kernel/services/role-stochastic-search/role-snapshot-builder.ts',\n        'src/kernel/services/role-stochastic-search/role-schedule-planner.ts',\n      ],
+      servicePaths: [\n        'src/kernel/services/role-stochastic-search/role-snapshot-builder.ts',\n        'src/kernel/services/role-stochastic-search/role-schedule-planner.ts',\n        'src/kernel/services/stochastic-search/provider-capacity-gate.ts',\n      ],
       testPaths: [
         'src/kernel/services/role-service.lifecycle.test.ts',
         'src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts',\n        'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
@@ -114,7 +114,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'RolesPanel is a separate existing UI and must remain intact. Role Stochastic Search is a distinct experiment component, not a second role library or a replacement for RolesPanel.',
       'UnifiedRoleRegistry is a separate abstraction whose ROLE_DEFINITIONS fallback is currently empty; do not assume it is the canonical source for the existing RolesPanel role set.',
       'R0 execution audit: AgentService.resolveAgent reads topology systemPrompt/prompt plus skills; ChatExecutionEngine uses that systemPrompt. Neither inspected path injects RoleService.getRole(roleId).systemPrompt automatically.',
-      'RoleService readiness blocker addressed: init() shares one in-flight promise and whenReady() awaits initial load; lifecycle tests are authored but not executed. Pure RoleSnapshotBuilder/RoleApplier now freeze agent/role prompt inputs, require explicit provider/model, hash exact role prompt with SHA-256, and build immutable per-run messages without changing topology or granting tools. Snapshot and schedule-planner tests are authored but not executed. The planner supports round_robin, balanced_interleaved, sequential and seeded-random slots, optional baseline append, validation and deterministic resume fingerprint. Runner/persistence/resume-drift orchestration/analysis/UI remain unimplemented.',
+      'RoleService readiness blocker addressed: init() shares one in-flight promise and whenReady() awaits initial load; lifecycle tests are authored but not executed. Pure RoleSnapshotBuilder/RoleApplier now freeze agent/role prompt inputs, require explicit provider/model, hash exact role prompt with SHA-256, and build immutable per-run messages without changing topology or granting tools. Snapshot and schedule-planner tests are authored but not executed. Shared RPM/TPM ProviderCapacityGate is extracted, registered as a Phase 112 singleton and used by StochasticSearchService; its focused tests are authored but not executed. The planner supports round_robin, balanced_interleaved, sequential and seeded-random slots, optional baseline append, validation and deterministic resume fingerprint. Runner/persistence/resume-drift orchestration/analysis/UI remain unimplemented.',
       'Next: define the RSS runner contract, exact prompt persistence, drift/resume policy and component-owned storage. Keep generation settings fixed across slots; v1 remains text-only and does not inherit role permissions/tools.',
     ],
   },
