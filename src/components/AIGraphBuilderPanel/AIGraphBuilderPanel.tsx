@@ -444,9 +444,10 @@ export const AIGraphBuilderPanel: React.FC = () => {
             const maxY = elements.nodes.reduce((value, node) => Math.max(value, node.position.y + nodeHeight), nodeHeight);
             const width = Math.max(640, Math.ceil(maxX - minX + padding * 2));
             const height = Math.max(420, Math.ceil(maxY - minY + padding * 2));
-            const esc = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+            const xmlEntities: Record<string, string> = {
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
-            })[char] ?? char);
+            };
+            const esc = (value: string) => value.replace(/[&<>"']/g, (char) => xmlEntities[char] ?? char);
             const fill = graph.style === 'sticky' ? '#fff4c2' : graph.style === 'outline' ? '#f8fafc' : '#ffffff';
             const font = graph.style === 'editorial' ? 'Georgia, serif' : 'Arial, sans-serif';
             const edgeSvg = elements.edges.map((edge) => {
