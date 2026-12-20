@@ -554,6 +554,30 @@ describe('GraphBuilderService', () => {
     });
 
 
+    it('does not create PDF page evidence for a model-invented quote', async () => {
+        const pdfExtractor = vi.fn(async () => [{ pageNumber: 1, text: 'Only this exact sentence exists in the PDF text layer.' }]);
+        const llm = {
+            chat: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'PDF concepts', rootId: 'root',
+                    nodes: { root: { id: 'root', parentId: null, title: 'PDF concepts', children: [], evidenceQuote: 'This fabricated sentence is not in the PDF.' } },
+                    edges: [],
+                }),
+                latency: 1, tokens: 10,
+            })),
+        };
+        service = new GraphBuilderService({
+            repository: repository as never, eventBus: { emit } as never, llm: llm as never, pdfExtractor,
+        });
+
+        const graph = await service.generateFromSource({
+            kind: 'pdf', sourceRef: 'research.pdf', mimeType: 'application/pdf', dataB64: 'JVBERi0xLjQ=',
+        });
+
+        expect(graph.sources?.[0].pages).toEqual([{ pageNumber: 1, text: 'Only this exact sentence exists in the PDF text layer.' }]);
+        expect(graph.nodes.root.metadata?.evidence).toBeUndefined();
+    });
+
     it('ingests a YouTube transcript only when the browser extractor returns usable captions', async () => {
         const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Video title: Agent systems\\nTranscript: Agents coordinate through explicit messages.' })) };
         const llm = {
