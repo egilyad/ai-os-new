@@ -24,8 +24,8 @@
 | `concept-blending` | Concept Blending | 2 | Завершён: текущий debate helper проверен | Частично реализован | Видим | Сохранить debate helper; спроектировать отдельную standalone-операцию по implementation spec |
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | E1 pilot: проверить precision/recall, ловушки полноты и доступность analyst/judge + real embeddings |
 | `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | После E1/E2: реализовать gap-directed search+fetch, enrichment categories, trust и provenance |
-| `topic-research-system` | Topic Research System (TRS) | 3 | Не начат | Запланирована | Запланировано | Сохранить статус PRE-SPEC: TP, QGR и Coverage Matrix — составные концепции, не готовое инженерное ТЗ |
-| `agent-presence-system` | Agent Presence System | 1 | Не начат в паспорте | Запланирована | Запланировано | Разобрать исследование и проверить реальные avatar/presence building blocks; не считать avatar service готовой Presence System |
+| `topic-research-system` | Topic Research System (TRS) | 3 | Завершён: R0 audit report создан | Запланирована | Запланировано | Превратить PRE-SPEC в инженерное ТЗ; не начинать R1 до фиксации контрактов и acceptance tests |
+| `agent-presence-system` | Agent Presence System | 1 | Завершён: R0 audit report создан | Запланирована | Запланировано | R1: спроектировать pure presence state machine и event mapping; SVG prototype после тестов |
 
 ## 3. Инвентарь исходного пакета — 20 документов
 
@@ -183,6 +183,31 @@
 
 Полный отчёт: `docs/topic-research-system/R0_AUDIT_REPORT.md`.
 
+## 3.6. Шестой аудит: Agent Presence System
+
+**Статус:** R0 завершён. Полноценной Presence System нет; обнаружены identity/avatar/lifecycle/event/voice building blocks.
+
+**Что уже есть:**
+- Canonical identity: `src/kernel/services/agent-identity.ts` и `src/kernel/services/agent-service.ts` — AgentService/Topology остаются источником истины для имени, роли, provider/model и avatar override.
+- Lifecycle: `src/kernel/contracts/topology.ts` — восемь runtime states; `AgentService` держит lifecycle map и emits AGENT_LIFECYCLE_CHANGE.
+- Avatars: `src/kernel/services/agent-avatar-service.ts`, `src/components/AgentsPanel/AgentAvatar.tsx`, `src/components/RolesPanel/ProceduralAvatar.tsx`.
+- Assistant face: `src/components/Assistant/AssistantPanel.tsx:32-47,213-263` и CSS в `src/styles/panels.css:4415-4705` — idle/listening/thinking/speaking/error, blink/talk/thinking ring.
+- Event streams: AgentService, CrewService, Debate, Research, Assistant, ToolApproval; LiveActivityStream уже отображает lifecycle/activity.
+- DI/EventBus: ten typed event groups; latest service phase 112; no Presence phase/group/panel.
+
+**Архитектурные поправки к исходному исследованию:**
+1. AgentIdentity уже canonical. CharacterIdentityRegistry не должна дублировать имя/роль/provider/model; если нужна, это appearance profile registry keyed by agentId.
+2. AgentAvatarService — deterministic helper. Its custom avatar Map is instance-local; resolveAgentIdentity constructs a new helper on fallback. Topology avatar config is the persistent override seam.
+3. CharacterService в rivals2 — persona/voice importer + client adapters, не visual character/presence system.
+4. Presence must be a read-only event subscriber. Subscribe to coarse-grained task/research/debate/assistant/lifecycle events; coalesce hot chunks/cognitive traces.
+5. AssistantFace replacement is an in-panel component change; Presence management is a separate panel/menu entry. Existing Assistant and Agents panels stay intact.
+6. Current main Dexie schema is v45, not v47 as the older proposal suggested. Determine next migration version from current schema helper; do not hardcode historical version.
+7. v1 uses SVG/CSS/framer-motion with no new dependency; 3D/VRM and voice lip-sync are deferred.
+
+**R0 outcome:** GO for a bounded SVG/CSS prototype after pure state-machine contracts/tests. First define logical PresenceState, priorities/interrupts, min-hold, stale-event expiry and per-agent isolation; then wire EventBus; then replace AssistantFace behind fallback. Scene manager/appearance persistence comes later.
+
+Full report: `docs/agent-presence-system/R0_AUDIT_REPORT.md`.
+
 ## 4. Зависимости и границы ответственности
 
 | Откуда | Связь | Куда | Уровень уверенности / ограничение |
@@ -215,7 +240,7 @@ Commit с исправлением тестового импорта: `9d816d800
 3. **Concept Blending:** аудит завершён; существующий debate helper не покрывает standalone implementation spec.
 4. **KGD/EK:** E0 закрыт; E1 pilot остаётся обязательным гейтом до E2.
 5. **TRS:** R0 завершён; PRE-SPEC остаётся исследовательским документом. Перед R1 требуется отдельное инженерное ТЗ и пилот A/B/C/D.
-6. **Agent Presence:** проверить реальные пути/контракты avatar service и отдельно спроектировать presence lifecycle.
+6. **Agent Presence:** R0 закрыт; перед визуалом нужны pure presence state machine и event mapping. Не создавать второй canonical agent identity registry.
 
 ## 7. Правила синхронизации Wiki и Registry
 
@@ -231,14 +256,15 @@ Commit с исправлением тестового импорта: `9d816d800
 
 1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
 2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
-3. Продолжить E0-аудит Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
-4. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
-5. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
+3. Начать R1 Agent Presence: pure contracts/state-machine tests, затем EventBus adapter; SVG renderer после подтверждения логики.
+4. Отдельно закрыть execution integration gap для Role Stochastic Search.
+5. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
+6. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
 6. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
 7. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
 8. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
 9. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
-10. **E0 выполнено:** KGD/EK и TRS имеют отдельные audit reports; паспорта отражают completed repositoryAudit без повышения implementation status.
+10. **E0 выполнено:** KGD/EK, TRS и Agent Presence имеют отдельные audit reports; паспорта отражают completed repositoryAudit без повышения implementation status.
 
 ---
 
