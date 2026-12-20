@@ -25,6 +25,8 @@ export interface GraphSourceInput {
     /** Raw base64 payload without a data: URL prefix. Used for PDF/image sources. */
     dataB64?: string;
     signal?: AbortSignal;
+    /** Merge the generated source branch into an existing user graph instead of creating a new graph. */
+    targetGraphId?: string;
 }
 
 export const GraphSourceInputSchema = z.object({
