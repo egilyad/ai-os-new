@@ -14,6 +14,7 @@ function deferred<T>() {
 function createDeps(count: () => Promise<number>) {
     const unsubscribe = vi.fn();
     const on = vi.fn(() => unsubscribe());
+    const get = vi.fn(async () => undefined);
     const deps = {
         eventBus: {
             on,
@@ -32,7 +33,7 @@ function createDeps(count: () => Promise<number>) {
             importAll: vi.fn(async () => undefined),
         },
         keyValue: {
-            get: vi.fn(async () => undefined),
+            get,
             put: vi.fn(async () => undefined),
         },
         toolService: { getTools: vi.fn(() => []) },
@@ -42,7 +43,7 @@ function createDeps(count: () => Promise<number>) {
         },
     } as unknown as RoleServiceDeps;
 
-    return { deps, on, unsubscribe };
+    return { deps, on, unsubscribe, get };
 }
 
 describe('RoleService initialization lifecycle', () => {
@@ -89,11 +90,8 @@ describe('RoleService initialization lifecycle', () => {
 
     it('cleans up listeners and allows a retry when initialization fails', async () => {
         const count = vi.fn(async () => 1);
-        const { deps, on, unsubscribe } = createDeps(count);
-        const keyValue = deps.keyValue as unknown as { get: ReturnType<typeof vi.fn> };
-        keyValue.get
-            .mockRejectedValueOnce(new Error('temporary storage failure'))
-            .mockResolvedValueOnce(undefined);
+        const { deps, on, unsubscribe, get } = createDeps(count);
+        get.mockRejectedValueOnce(new Error('temporary storage failure')).mockResolvedValueOnce(undefined);
         const service = new RoleService(deps);
 
         await expect(service.init()).rejects.toThrow('temporary storage failure');
