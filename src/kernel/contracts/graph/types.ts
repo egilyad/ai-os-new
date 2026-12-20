@@ -61,7 +61,7 @@ export const KnowledgeGraphSourceTypeSchema = z.enum([
     'mixed',
 ]);
 
-export const KnowledgeGraphSchema = z.object({
+const KnowledgeGraphBaseSchema = z.object({
     id: z.string().min(1),
     title: z.string().min(1),
     rootId: z.string().min(1),
@@ -75,7 +75,9 @@ export const KnowledgeGraphSchema = z.object({
     createdAt: z.number().int().nonnegative(),
     updatedAt: z.number().int().nonnegative(),
     tags: z.array(z.string()).optional(),
-}).superRefine((graph, ctx) => {
+});
+
+export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph, ctx) => {
     if (!graph.nodes[graph.rootId]) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['rootId'], message: 'Root node must exist in nodes.' });
     }
@@ -89,7 +91,7 @@ export type KnowledgeGraphLayout = z.infer<typeof KnowledgeGraphLayoutSchema>;
 export type KnowledgeGraphSourceType = z.infer<typeof KnowledgeGraphSourceTypeSchema>;
 export type KnowledgeGraph = z.infer<typeof KnowledgeGraphSchema>;
 
-export const CreateKnowledgeGraphInputSchema = KnowledgeGraphSchema.omit({
+export const CreateKnowledgeGraphInputSchema = KnowledgeGraphBaseSchema.omit({
     id: true,
     version: true,
     createdAt: true,
