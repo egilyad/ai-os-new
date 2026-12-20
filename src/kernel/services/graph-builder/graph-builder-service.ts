@@ -314,15 +314,6 @@ export class GraphBuilderService implements IGraphBuilderService {
                 graph = await this.create(generatedGraphInput);
             }
 
-                rootId: typeof generated.rootId === 'string' ? generated.rootId : '',
-                nodes: nodes as CreateKnowledgeGraphInput['nodes'],
-                edges: Array.isArray(generated.edges) ? generated.edges as CreateKnowledgeGraphInput['edges'] : [],
-                style: 'classic',
-                layout: 'hierarchical',
-                sourceType: input.kind,
-                sourceRef,
-                tags: Array.isArray(generated.tags) ? generated.tags.filter((tag): tag is string => typeof tag === 'string') : [],
-            });
             this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_SOURCE_INGEST_COMPLETED, {
                 requestId, graphId: graph.id, kind: input.kind, nodeCount: Object.keys(graph.nodes).length,
             });
