@@ -16,7 +16,9 @@ export class PresenceStore {
     };
 
     replaceAll(snapshots: readonly PresenceSnapshot[]): void {
-        this.snapshots = snapshots\n            .map((snapshot) => ({ ...snapshot }))\n            .sort((a, b) => a.agentId.localeCompare(b.agentId));
+        this.snapshots = snapshots
+            .map((snapshot) => ({ ...snapshot }))
+            .sort((a, b) => a.agentId.localeCompare(b.agentId));
         this.notify();
     }
 
