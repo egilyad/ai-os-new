@@ -742,9 +742,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         notes: 'Источник — письмо Gmail с темой «# AI Graph Builder для SuperAgents OS».',
       },
     ],
-    relations: [
-      { targetId: 'graph-workbench', kind: 'related-to', reason: 'Different graph domain and user workflow; do not reuse its graph records.' },
-    ],
+    relations: [],
     implementation: {
       contractPaths: ['src/kernel/contracts/graph/types.ts'],
       testPaths: ['src/kernel/dal/graph-builder-repository.test.ts'],
