@@ -217,13 +217,21 @@ export class GraphBuilderService implements IGraphBuilderService {
                 };
             });
         }
-        return {
+        const preview: AutoExpandPreview = {
             graphId: initial.id,
             baseVersion: initial.version,
             proposals,
             stepsPlanned: proposals.length,
             nodesProposed: proposals.reduce((sum, proposal) => sum + proposal.children.length, 0),
         };
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_PREVIEWED, {
+            runId: (this.deps.createId ?? genId)('kgraph-auto-preview'),
+            graphId: preview.graphId,
+            baseVersion: preview.baseVersion,
+            stepsPlanned: preview.stepsPlanned,
+            nodesProposed: preview.nodesProposed,
+        });
+        return preview;
     }
 
     async acceptAutoExpand(preview: AutoExpandPreview): Promise<AutoExpandAcceptResult> {
@@ -265,6 +273,9 @@ export class GraphBuilderService implements IGraphBuilderService {
         if (!updated) throw new Error('GraphBuilder: graph disappeared while accepting preview.');
         const undoToken = (this.deps.createId ?? genId)('auto-expand-undo');
         this.autoExpandUndo.set(undoToken, { graphId: current.id, generatedNodes, edgeIds, parentNodeIds: [...parentNodeIds] });
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_ACCEPTED, {
+            graphId: updated.id, version: updated.version, nodesAdded: Object.keys(generatedNodes).length, undoToken,
+        });
         return { graph: updated, undoToken, nodesAdded: Object.keys(generatedNodes).length };
     }
 
@@ -286,8 +297,14 @@ export class GraphBuilderService implements IGraphBuilderService {
         }
         const edgeIds = new Set(record.edgeIds);
         const edges = current.edges.filter((edge) => !edgeIds.has(edge.id) || !removable.has(edge.target));
+        const nodesRemoved = removable.size;
         const updated = await this.update(graphId, { nodes, edges });
-        if (updated) this.autoExpandUndo.delete(undoToken);
+        if (updated) {
+            this.autoExpandUndo.delete(undoToken);
+            this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_UNDONE, {
+                graphId: updated.id, version: updated.version, nodesRemoved, undoToken,
+            });
+        }
         return updated;
     }
 
