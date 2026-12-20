@@ -760,11 +760,12 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Source evidence</h3>
                                         {selectedNode.metadata.evidence.map((item) => {
                                             const sourceSnapshot = graph.sources?.find((source) => source.id === item.sourceId);
-                                            const evidenceText = item.locator.kind === 'pdf_page'
-                                                ? sourceSnapshot?.pages?.find((page) => page.pageNumber === item.locator.pageNumber)?.text
+                                            const locator = item.locator;
+                                            const evidenceText = locator.kind === 'pdf_page'
+                                                ? sourceSnapshot?.pages?.find((page) => page.pageNumber === locator.pageNumber)?.text
                                                 : sourceSnapshot?.extractedText;
-                                            const contextStart = Math.max(0, item.locator.startOffset - 160);
-                                            const contextEnd = Math.min(evidenceText?.length ?? 0, item.locator.endOffset + 160);
+                                            const contextStart = Math.max(0, locator.startOffset - 160);
+                                            const contextEnd = Math.min(evidenceText?.length ?? 0, locator.endOffset + 160);
                                             const sourceContext = evidenceText?.slice(contextStart, contextEnd) ?? '';
                                             return (
                                                 <div key={item.id} style={{ marginBottom: 10 }}>
