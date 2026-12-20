@@ -13,6 +13,7 @@ export class PresenceEventAdapter {
     private unsubscribers: Array<() => void> = [];
     private taskOwners = new Map<string, string>();
     private debateAgents = new Map<string, Set<string>>();
+    private initPromise: Promise<void> | null = null;
 
     constructor(
         private readonly bus: IEventBus,
@@ -20,7 +21,26 @@ export class PresenceEventAdapter {
         private readonly now: () => number = Date.now,
         private readonly onTransition: (transition: PresenceTransition) => void = () => {},
         private readonly onSnapshotsChanged: (snapshots: ReturnType<PresenceStateMachine['getSnapshots']>) => void = () => {},
+        private readonly loadAgents?: () => Promise<ReadonlyArray<{ id: string; status: string }>>,
     ) {}
+
+    /** Lifecycle hook: hydrate authoritative agent state, then subscribe to live events. */
+    init(): Promise<void> {
+        if (this.initPromise) return this.initPromise;
+        this.initPromise = (async () => {
+            if (this.loadAgents) {
+                const agents = await this.loadAgents();
+                this.hydrateAgents(agents);
+            }
+            this.start();
+        })();
+        return this.initPromise;
+    }
+
+    destroy(): void {
+        this.stop();
+        this.initPromise = null;
+    }
 
     /**
      * Rebuild from AgentService's authoritative live topology after its async
