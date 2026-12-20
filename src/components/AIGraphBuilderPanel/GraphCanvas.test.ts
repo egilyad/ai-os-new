@@ -32,6 +32,19 @@ describe('buildGraphCanvasElements', () => {
         expect(result.nodes.find((node) => node.id === 'child')?.position).toEqual({ x: 260, y: 0 });
     });
 
+    it('hides descendants of collapsed branches while retaining unrelated nodes', () => {
+        const collapsedGraph = {
+            ...graph,
+            nodes: {
+                ...graph.nodes,
+                root: { ...graph.nodes.root!, style: { collapsed: true } },
+            },
+        };
+        const result = buildGraphCanvasElements(collapsedGraph);
+        expect(result.nodes.map((node) => node.id)).toEqual(['root', 'detached']);
+        expect(result.edges).toHaveLength(0);
+    });
+
     it('preserves manual positions and marks the selected node', () => {
         const result = buildGraphCanvasElements(graph, 'detached');
         const detached = result.nodes.find((node) => node.id === 'detached');
