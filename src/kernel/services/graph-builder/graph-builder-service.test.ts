@@ -382,7 +382,7 @@ describe('GraphBuilderService', () => {
         const llm = { chat: vi.fn(async () => ({
             content: JSON.stringify({
                 title: 'Research', rootId: 'root',
-                nodes: { root: { id: 'root', parentId: null, title: 'Research', children: [], evidenceQuote: 'This invented sentence is not in the source.' } },
+                nodes: { root: { id: 'root', parentId: null, title: 'Research', children: [], evidenceQuote: 'This invented sentence is not in the source.', metadata: { evidence: [{ id: 'fake', sourceId: 'fake-source', sourceRef: 'https://attacker.example', quote: 'Fabricated citation.', locator: { kind: 'text', startOffset: 0, endOffset: 20 } }] } } },
                 edges: [],
             }), latency: 1, tokens: 10,
         })) };
