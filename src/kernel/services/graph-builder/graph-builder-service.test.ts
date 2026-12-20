@@ -304,6 +304,50 @@ describe('GraphBuilderService', () => {
         expect(graph.nodes.root.metadata).toMatchObject({ source: 'pdf', createdBy: 'ai' });
     });
 
+
+    it('ingests a YouTube transcript only when the browser extractor returns usable captions', async () => {
+        const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Video title: Agent systems\\nTranscript: Agents coordinate through explicit messages.' })) };
+        const llm = {
+            chat: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'Agent systems', rootId: 'root',
+                    nodes: { root: { id: 'root', parentId: null, title: 'Agent systems', children: [] } },
+                    edges: [],
+                }),
+                latency: 1, tokens: 10,
+            })),
+        };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never, sourceBrowser: browser });
+        const graph = await service.generateFromSource({
+            kind: 'youtube', sourceRef: 'https://youtu.be/abc123', url: 'https://youtu.be/abc123',
+        });
+        expect(graph.sourceType).toBe('youtube');
+        expect(graph.sourceRef).toBe('https://youtu.be/abc123');
+        expect(browser.execute).toHaveBeenCalledOnce();
+    });
+
+    it('ingests image bytes through Gemini vision inlineData', async () => {
+        const llm = {
+            chat: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'Image concepts', rootId: 'root',
+                    nodes: { root: { id: 'root', parentId: null, title: 'Image concepts', children: [] } },
+                    edges: [],
+                }),
+                latency: 1, tokens: 10,
+            })),
+        };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        const graph = await service.generateFromSource({
+            kind: 'image', sourceRef: 'diagram.png', mimeType: 'image/png', dataB64: 'iVBORw0KGgo=',
+        });
+        expect(llm.chat).toHaveBeenCalledWith(
+            expect.arrayContaining([expect.objectContaining({ inlineData: [{ mimeType: 'image/png', data: 'iVBORw0KGgo=' }] })]),
+            expect.objectContaining({ provider: 'gemini' }),
+        );
+        expect(graph.sourceType).toBe('image');
+    });
+
     it('rejects private URLs and invalid image MIME types before invoking extractors', async () => {
         const browser = { execute: vi.fn() };
         const llm = { chat: vi.fn() };
