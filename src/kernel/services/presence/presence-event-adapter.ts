@@ -26,6 +26,12 @@ export class PresenceEventAdapter {
         private readonly onSnapshotsChanged: (snapshots: ReturnType<PresenceStateMachine['getSnapshots']>) => void = () => {},
         private readonly loadAgents?: () => Promise<ReadonlyArray<{ id: string; status: string }>>,
         private readonly loadRoleAgentIds?: () => Promise<ReadonlyMap<string, string>>,
+        private readonly loadActiveTasks?: () => Promise<ReadonlyArray<{
+            crewId: string;
+            taskId: string;
+            assigneeId: string;
+            status: 'running' | 'awaiting_human';
+        }>>,
     ) {}
 
     /** Lifecycle hook: hydrate authoritative agent state, then subscribe to live events. */
@@ -45,6 +51,9 @@ export class PresenceEventAdapter {
                 this.roleAgentIds = new Map(roleAgentIds);
             }
             if (this.destroyed || generation !== this.lifecycleGeneration) return;
+            const activeTasks = this.loadActiveTasks ? await this.loadActiveTasks() : [];
+            if (this.destroyed || generation !== this.lifecycleGeneration) return;
+            this.hydrateActiveTasks(activeTasks);
             this.start();
         })();
         return this.initPromise;
@@ -90,6 +99,50 @@ export class PresenceEventAdapter {
         this.onSnapshotsChanged(this.machine.getSnapshots());
     }
 
+    /**
+     * Restore durable Crew task leases after a lossy EventBus interval.
+     * Hydration is a snapshot, not a runtime transition, so it is not journaled.
+     */
+    private hydrateActiveTasks(tasks: ReadonlyArray<{
+        crewId: string;
+        taskId: string;
+        assigneeId: string;
+        status: 'running' | 'awaiting_human';
+    }>): void {
+        this.taskOwners.clear();
+        const occurredAt = this.now();
+        for (const task of tasks) {
+            const agentId = this.roleAgentIds.get(task.assigneeId) ?? task.assigneeId;
+            if (!agentId) continue;
+            const key = JSON.stringify([task.crewId, task.taskId]);
+            this.taskOwners.set(key, agentId);
+            const base = {
+                agentId,
+                occurredAt,
+                sourceEvent: 'presence:crew-task-hydration',
+            };
+            this.machine.apply({
+                ...base,
+                kind: 'start',
+                activityId: 'task:' + key,
+                state: 'working_laptop',
+                priority: PRESENCE_STATE_PRIORITY.working_laptop,
+                minHoldMs: 0,
+            });
+            if (task.status === 'awaiting_human') {
+                this.machine.apply({
+                    ...base,
+                    kind: 'start',
+                    activityId: 'hitl:' + key,
+                    state: 'awaiting_approval',
+                    priority: PRESENCE_STATE_PRIORITY.awaiting_approval,
+                    minHoldMs: 0,
+                });
+            }
+        }
+        this.onSnapshotsChanged(this.machine.getSnapshots());
+    }
+
     start(): void {
         if (this.unsubscribers.length) return;
         const taskKey = (crewId: string, taskId: string) => JSON.stringify([crewId, taskId]);
@@ -126,10 +179,12 @@ export class PresenceEventAdapter {
                 void Promise.all([
                     this.loadAgents(),
                     this.loadRoleAgentIds?.() ?? Promise.resolve(this.roleAgentIds),
-                ]).then(([agents, roleAgentIds]) => {
+                    this.loadActiveTasks?.() ?? Promise.resolve([]),
+                ]).then(([agents, roleAgentIds, activeTasks]) => {
                     if (!this.destroyed && generation === this.lifecycleGeneration) {
                         this.roleAgentIds = new Map(roleAgentIds);
                         this.hydrateAgents(agents);
+                        this.hydrateActiveTasks(activeTasks);
                     }
                 });
             }),
