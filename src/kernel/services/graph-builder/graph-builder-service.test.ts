@@ -234,6 +234,8 @@ describe('GraphBuilderService', () => {
         expect(markdown).toContain('**Agents**');
         expect(emit).toHaveBeenCalledWith(expect.any(String), { graphId: 'kg-1', format: 'json' });
         expect(emit).toHaveBeenCalledWith(expect.any(String), { graphId: 'kg-1', format: 'markdown' });
+        await service.requestExport('kg-1', 'png');
+        expect(emit).toHaveBeenCalledWith(expect.any(String), { graphId: 'kg-1', format: 'png' });
     });
 
     it('rejects exports for a missing graph', async () => {
