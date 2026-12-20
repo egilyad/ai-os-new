@@ -132,6 +132,8 @@ describe('PresenceEventAdapter', () => {
 
         time++;
         emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'task-b' });
+        time += 3000;
+        machine.expire(time);
         expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
         adapter.stop();
     });
@@ -152,6 +154,8 @@ describe('PresenceEventAdapter', () => {
 
         time++;
         emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'shared-task' });
+        time += 3000;
+        machine.expire(time);
         expect(machine.getSnapshot('agent-b')?.state).toBe('idle');
         expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
         adapter.stop();
