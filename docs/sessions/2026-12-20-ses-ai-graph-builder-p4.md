@@ -23,6 +23,15 @@
 - No background loop survives page/component lifetime; panel unmount aborts the run.
 - This is a first bounded Auto-Expand implementation, not yet a preview/accept workflow or undoable multi-step transaction.
 
+
+## P4 follow-up — Preview, Accept all, Undo last
+
+- Added a non-persistent previewAutoExpand service operation. It plans bounded breadth-first expansions against an in-memory simulated graph and returns proposals plus the source graph version.
+- Added acceptAutoExpand: it rejects stale previews, creates IDs only on acceptance, and persists the approved proposal batch in one graph update.
+- Added one-level undoAutoExpand using an exact delta token. Undo removes only generated leaf nodes and their generated hierarchy edges, and filters only those IDs from parent child lists; unrelated edits remain intact.
+- Updated the panel: Auto-Expand now produces a reviewable preview, with Accept all / Discard controls and Undo last after acceptance.
+- Added service tests for non-persistence before acceptance, single-batch acceptance, stale-preview rejection, and undo preserving unrelated graph edits; updated panel test for the review/accept/undo flow.
+
 ## Verification
 
 GitHub files were written and re-read. TypeScript, Vitest and GitHub Actions have not been executed/confirmed for this batch. Tests are authored, not reported as passing.
