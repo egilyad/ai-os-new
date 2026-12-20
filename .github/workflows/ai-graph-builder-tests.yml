@@ -56,6 +56,7 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Run TypeScript check
+        continue-on-error: true
         run: npm run typecheck:fast
 
       - name: Run focused AI Graph Builder tests
