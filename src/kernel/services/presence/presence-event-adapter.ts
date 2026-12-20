@@ -19,7 +19,41 @@ export class PresenceEventAdapter {
         private readonly machine: PresenceStateMachine,
         private readonly now: () => number = Date.now,
         private readonly onTransition: (transition: PresenceTransition) => void = () => {},
+        private readonly onSnapshotsChanged: (snapshots: ReturnType<PresenceStateMachine['getSnapshots']>) => void = () => {},
     ) {}
+
+    /**
+     * Rebuild from AgentService's authoritative live topology after its async
+     * initialization. This intentionally drops stale IDs and transient event
+     * activities; the EventBus subscription is started immediately afterward.
+     */
+    hydrateAgents(agents: ReadonlyArray<{ id: string; status: string }>): void {
+        this.machine.clearAll();
+        const now = this.now();
+        for (const agent of agents) {
+            if (!agent.id) continue;
+            const status = agent.status.toLowerCase();
+            const state =
+                status === 'terminated' ? 'offline' :
+                status === 'initializing' ? 'waking' :
+                status === 'busy' ? 'working_laptop' :
+                status === 'degraded' || status === 'errored' || status === 'error' ? 'diagnosing' :
+                'idle';
+            const priority = PRESENCE_STATE_PRIORITY[state];
+            this.machine.apply({
+                kind: 'replace',
+                agentId: agent.id,
+                activityId: 'runtime:hydrated',
+                state,
+                priority,
+                occurredAt: now,
+                sourceEvent: 'presence:runtime-hydration',
+                reason: status === 'paused' ? 'Agent is paused in AgentService' : `AgentService status: ${status}`,
+                minHoldMs: 0,
+            });
+        }
+        this.onSnapshotsChanged(this.machine.getSnapshots());
+    }
 
     start(): void {
         if (this.unsubscribers.length) return;
@@ -27,6 +61,7 @@ export class PresenceEventAdapter {
         const send = (signal: PresenceSignal) => {
             const transition = this.machine.apply(signal);
             if (transition) this.onTransition(transition);
+            this.onSnapshotsChanged(this.machine.getSnapshots());
         };
         const endTask = (crewId: string, taskId: string, sourceEvent: string) => {
             const key = taskKey(crewId, taskId);
