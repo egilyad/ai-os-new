@@ -180,6 +180,14 @@ export class RoleExperimentRunner {
         let cursor = 0;
         const worker = async () => {
             while (!signal.aborted) {
+                // Re-read durable lifecycle state between slots. A stop request from
+                // another tab must drain current claims without walking the remaining queue.
+                const latestExperiment = await this.deps.store.getExperiment(experimentId);
+                if (
+                    !latestExperiment ||
+                    ['stopping', 'stopped', 'cancelled', 'paused_role_drift'].includes(latestExperiment.status)
+                ) return;
+
                 const index = cursor++;
                 if (index >= runs.length) return;
                 const run = runs[index];
