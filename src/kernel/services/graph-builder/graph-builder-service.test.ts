@@ -166,6 +166,45 @@ describe('GraphBuilderService', () => {
         expect(await service.delete('kg-1')).toBe(true);
         expect(emit).toHaveBeenCalledTimes(3);
     });
+    it('indexes graph nodes into Memory Mesh with graph, node and version tags', async () => {
+        rows.push(sampleGraph({ sourceRef: 'https://example.com/ai-systems' }));
+        const memories: any[] = [];
+        const memory = {
+            storeBatch: vi.fn(async (entries: any[]) => {
+                entries.forEach((entry, index) => memories.push({ ...entry, id: 'memory-' + index }));
+            }),
+            getMemories: vi.fn(() => memories),
+        };
+        service = new GraphBuilderService({
+            repository: repository as never,
+            eventBus: { emit } as never,
+            memory: memory as never,
+        });
+        const result = await service.indexInMemory('kg-1');
+        expect(result).toEqual({ graphId: 'kg-1', indexed: 2, version: 1 });
+        expect(memory.storeBatch).toHaveBeenCalledOnce();
+        expect(memory.storeBatch.mock.calls[0][0][1]).toMatchObject({
+            content: expect.stringContaining('Path: AI systems > Agents'),
+            metadata: {
+                source: 'fact',
+                type: 'knowledge_graph_node',
+                collection: 'rag_sources',
+                tags: {
+                    labels: expect.arrayContaining(['graph-builder', 'graph:kg-1', 'node:agents', 'graph-version:1']),
+                    category: 'knowledge_graph',
+                    domain: 'ai_graph_builder',
+                },
+            },
+        });
+        expect(emit).toHaveBeenCalledWith(expect.any(String), {
+            graphId: 'kg-1', version: 1, nodesIndexed: 2,
+        });
+    });
+
+    it('requires Memory Mesh to be available before indexing', async () => {
+        await expect(service.indexInMemory('kg-1')).rejects.toThrow('Memory Mesh service is unavailable');
+    });
+
     it('exports the complete graph as JSON and a source-aware Markdown outline', async () => {
         const graph = sampleGraph({
             sourceRef: 'https://example.com/source',
