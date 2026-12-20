@@ -113,6 +113,7 @@ const nav: Record<string, string> = {
     'nav.service_registry': 'Service Registry',
     'nav.patterns': 'Patterns',
     'nav.knowledge': 'Knowledge',
+    'nav.ai_graph_builder': 'AI Graph Builder',
     'nav.topic_graph': 'Topic Graph',
     'nav.files': 'Files',
     'nav.docs': 'Documentation',
