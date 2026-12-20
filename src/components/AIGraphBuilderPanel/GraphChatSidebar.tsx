@@ -41,7 +41,7 @@ export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGra
         setEntries((current) => [...current, { role: 'user', text }]);
         try {
             const currentGraph = await graphBuilderService.get(graph.id);
-            if (!currentGraph) throw new Error('{t('graphBuilder.graphMissing')}');
+            if (!currentGraph) throw new Error(t('graphBuilder.graphMissing'));
             const context = Object.values(currentGraph.nodes)
                 .map((node) => ({ id: node.id, parentId: node.parentId, title: node.title, content: node.content?.slice(0, 240) }))
                 .slice(0, 120);
