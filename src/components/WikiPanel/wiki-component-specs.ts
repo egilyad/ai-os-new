@@ -1,6 +1,6 @@
 import type { WikiArticle } from './wiki-types';
 
-const SOURCE_MAIL = 'https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900';
+const SOURCE_MAIL = 'https://mail.google.com/mail/#all/thread-a:r8891524515415439900';
 
 /**
  * Index cards for the VisualMind / Component Registry source pack.
@@ -29,7 +29,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 - **Язык:** русский
 - **Дата документа:** 2026-12-17
 
-[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
 ## Границы доказательств
 
@@ -64,7 +64,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 - **Версия:** 1.0
 - **Язык:** русский
 
-[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
 ## Связь с Component Registry
 
@@ -96,7 +96,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 1. **`CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md`** — implementation spec v1.0-draft.
 2. **`CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md`** — audit-документ v1.0.
 
-[Открыть письмо с обоими оригинальными вложениями в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+[Открыть письмо с обоими оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
 ## Критическое ограничение аудита
 
@@ -152,7 +152,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 - `KGD_EK_OPEN_QUESTIONS.md` — открытые вопросы AU-Q.
 - `KGD_EK_COVERAGE_AND_COMPLETENESS.md` — Coverage vs Completeness.
 
-[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
 ## Разделение ответственности
 
@@ -191,7 +191,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 2. `QUESTION_GRID_COVERAGE_RESEARCH_RU.md` — исследование концепций.
 3. `TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md` — PRE-SPEC.
 
-[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
 ## Статус и ограничение
 
@@ -221,7 +221,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 - **Версия:** 1.0
 - **Язык:** русский
 
-[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/?authuser=egilyad@gmail.com#all/thread-a:r8891524515415439900)
+[Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
 ## Границы реализации
 
