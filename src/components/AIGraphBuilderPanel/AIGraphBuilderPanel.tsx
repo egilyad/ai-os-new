@@ -427,7 +427,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                     </button>
                 </div>
                 <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                    URL and YouTube extraction use the configured Browser Use sidecar. PDF and image analysis use the Gemini multimodal provider. Maximum file size: 20 MB.
+                    URL and YouTube extraction require a reachable Browser Use sidecar. PDF and image analysis use the configured Gemini multimodal provider. Maximum file size: 20 MB.
                 </span>
             </section>
 
