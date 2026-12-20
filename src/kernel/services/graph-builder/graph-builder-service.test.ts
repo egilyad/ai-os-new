@@ -213,17 +213,24 @@ describe('GraphBuilderService', () => {
         expect(accepted.graph.version).toBe(2);
         expect(Object.keys(accepted.graph.nodes)).toHaveLength(4);
 
+        const generatedId = Object.keys(accepted.graph.nodes).find((nodeId) => nodeId !== 'root' && nodeId !== 'agents')!;
+        const editedNodes = {
+            ...accepted.graph.nodes,
+            [generatedId]: { ...accepted.graph.nodes[generatedId], title: 'Manually refined topic' },
+        };
         const withUnrelatedEdit = await service.update('kg-1', {
             title: 'Renamed while keeping generated topics',
             tags: ['unrelated-edit'],
+            nodes: editedNodes,
         });
         expect(withUnrelatedEdit?.title).toBe('Renamed while keeping generated topics');
         const undone = await service.undoAutoExpand('kg-1', accepted.undoToken);
         expect(undone?.title).toBe('Renamed while keeping generated topics');
         expect(undone?.tags).toEqual(['unrelated-edit']);
-        expect(Object.keys(undone!.nodes)).toHaveLength(2);
-        expect(undone?.nodes.agents.children).toEqual([]);
-        expect(undone?.edges).toHaveLength(1);
+        expect(undone?.nodes[generatedId]?.title).toBe('Manually refined topic');
+        expect(Object.keys(undone!.nodes)).toHaveLength(3);
+        expect(undone?.nodes.agents.children).toEqual([generatedId]);
+        expect(undone?.edges).toHaveLength(2);
         await expect(service.undoAutoExpand('kg-1', accepted.undoToken)).rejects.toThrow('invalid or already used');
     });
 
