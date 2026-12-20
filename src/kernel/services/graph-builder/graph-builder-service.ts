@@ -206,7 +206,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                 children,
             };
             proposals.push(proposal);
-            // Add virtual children so later preview steps can expand them without persisting anything.
+            // Keep proposed children in the simulated outline so later calls avoid repeating topics; only original graph leaves are expansion targets in this preview.
             const virtualIds = children.map((_, index) => '__preview_' + step + '_' + index);
             simulatedNodes[target.id] = { ...target, children: virtualIds };
             virtualIds.forEach((virtualId, index) => {
