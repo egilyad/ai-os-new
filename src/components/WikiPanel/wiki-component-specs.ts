@@ -35,10 +35,16 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 Документ содержит собственные метки доказательности ([ФАКТ], [SS-Spec]/[RSS-Spec], [AU], [ПРЕДЛОЖЕНИЕ], [ГИПОТЕЗА]). Их смысл следует читать в оригинальном файле. Наличие ТЗ не доказывает реализацию SES в репозитории.
 
+## Проверенный baseline репозитория
+
+Аудит смежной инфраструктуры выполнен. Подтверждены панель StochasticSearchPanel, StochasticSearchService, отдельный пост-анализ с embeddings/cosine/deduplication, Dexie stores, EventBus и RPM/TPM + AbortController.
+
+Это не SES: текущие прогоны повторяют один и тот же вопрос и могут выполняться параллельно. В проверенных путях не обнаружены accepted-history exclusion builder, последовательная обратная связь между запусками, in-run novelty gate и SES stop rules.
+
 ## Связь с Component Registry
 
-- Паспорт: \`stochastic-exclusion-search\`
-- Следующий шаг: аудит существующего Stochastic Search и сопоставление с полным ТЗ.
+- Паспорт: stochastic-exclusion-search
+- Следующий шаг: спроектировать минимальный SES delta поверх подтверждённой SS-инфраструктуры.
 - Связанный источник: [[component-spec-role-stochastic-search]].
 
 ## Важно
@@ -66,11 +72,17 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 [Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
+## Проверенный baseline репозитория
+
+Подтверждены RoleService, RolesStore, Role с полем systemPrompt, UI RolesPanel и RoleVersionService (до 50 снимков на роль). Отдельный UnifiedRoleRegistry имеет пустой fallback-набор ролей и не должен подменять основной RoleService.
+
+Execution gap: в проверенном пути AgentService.resolveAgent читает system prompt из topology node config, а AgentRuntime строит prompt из cfg.role. Прямое применение RoleService.getRole(roleId) в LLM runtime не подтверждено.
+
 ## Связь с Component Registry
 
-- Паспорт: \`role-stochastic-search\`
+- Паспорт: role-stochastic-search
 - Смежная инфраструктура: существующая система ролей.
-- Следующий шаг: аудит реальных role contracts и сопоставление их с требованиями ТЗ.
+- Следующий шаг: проверить execution bridge и спроектировать read-only snapshot/applier без мутации глобальной конфигурации агента.
 
 ## Важно
 
