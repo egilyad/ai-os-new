@@ -42,6 +42,8 @@ describe('GraphBuilderService', () => {
         list: ReturnType<typeof vi.fn>;
         update: ReturnType<typeof vi.fn>;
         delete: ReturnType<typeof vi.fn>;
+        listVersions: ReturnType<typeof vi.fn>;
+        restoreVersion: ReturnType<typeof vi.fn>;
     };
 
     beforeEach(() => {
@@ -166,6 +168,20 @@ describe('GraphBuilderService', () => {
         expect(await service.delete('kg-1')).toBe(true);
         expect(emit).toHaveBeenCalledTimes(3);
     });
+    it('lists graph history and emits a typed event after restoring a snapshot', async () => {
+        const restored = sampleGraph({ title: 'Restored snapshot', version: 4 });
+        repository.restoreVersion.mockResolvedValue(restored);
+        repository.listVersions.mockResolvedValue([{ id: 'kg-1::v2', graphId: 'kg-1', version: 2, snapshot: sampleGraph(), createdAt: 200 }]);
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never });
+        const versions = await service.listVersions('kg-1');
+        expect(versions).toHaveLength(1);
+        const result = await service.restoreVersion('kg-1', 2);
+        expect(result?.title).toBe('Restored snapshot');
+        expect(emit).toHaveBeenCalledWith(expect.any(String), {
+            graphId: 'kg-1', version: 4, restoredFromVersion: 2,
+        });
+    });
+
     it('indexes graph nodes into Memory Mesh with graph, node and version tags', async () => {
         rows.push(sampleGraph({ sourceRef: 'https://example.com/ai-systems' }));
         const memories: any[] = [];
