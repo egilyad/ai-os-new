@@ -194,6 +194,47 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('does not let an in-flight reconciliation overwrite newer live task events', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let loadCount = 0;
+        let resolveTasks!: (tasks: ReadonlyArray<{
+            crewId: string;
+            taskId: string;
+            assigneeId: string;
+            status: 'running' | 'awaiting_human';
+        }>) => void;
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9700,
+            () => {},
+            () => {},
+            async () => [{ id: 'agent-live', status: 'ready' }],
+            async () => new Map(),
+            async () => {
+                loadCount++;
+                if (loadCount === 1) return [];
+                return new Promise((resolve) => { resolveTasks = resolve; });
+            },
+        );
+
+        await adapter.init();
+        emit(EVENTS.RUNTIME_READY, { timestamp: 9701 });
+        emit(EVENTS.TASK_STARTED, {
+            crewId: 'crew-live',
+            taskId: 'task-live',
+            assigneeId: 'agent-live',
+        });
+        resolveTasks([]);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(machine.getSnapshot('agent-live')?.state).toBe('working_laptop');
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-live', taskId: 'task-live' });
+        expect(machine.getSnapshot('agent-live')?.state).toBe('working_laptop');
+        adapter.destroy();
+    });
+
     it('reconciles running and human-gated Crew tasks from durable state', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
