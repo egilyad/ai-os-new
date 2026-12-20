@@ -10,6 +10,7 @@ import {
     type KnowledgeGraph,
     type KnowledgeGraphFilter,
     type KnowledgeGraphVersion,
+    type GraphEvidence,
 } from '../../contracts/graph/types';
 import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
