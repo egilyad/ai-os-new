@@ -25,7 +25,7 @@
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | E1 pilot: проверить precision/recall, ловушки полноты и доступность analyst/judge + real embeddings |
 | `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | После E1/E2: реализовать gap-directed search+fetch, enrichment categories, trust и provenance |
 | `topic-research-system` | Topic Research System (TRS) | 3 | Завершён: R0 audit report создан | Запланирована | Запланировано | Превратить PRE-SPEC в инженерное ТЗ; не начинать R1 до фиксации контрактов и acceptance tests |
-| `agent-presence-system` | Agent Presence System | 1 | Завершён: R0 audit report создан | Запланирована | Запланировано | R1: спроектировать pure presence state machine и event mapping; SVG prototype после тестов |
+| `agent-presence-system` | Agent Presence System | 1 | Завершён: R0 audit report создан | Частично: R1 pure state machine | Запланировано | После CI: EventBus adapter + normalized event map; затем SVG prototype |
 
 ## 3. Инвентарь исходного пакета — 20 документов
 
@@ -208,6 +208,10 @@
 
 Full report: `docs/agent-presence-system/R0_AUDIT_REPORT.md`.
 
+**R1 progress:** added `src/kernel/contracts/presence.ts`, `src/kernel/services/presence/presence-state-machine.ts`, and `presence-state-machine.test.ts`; canonicalized the source's “16 states” mismatch to exactly 16 logical states. Pure machine supports per-agent activity leases, priority arbitration, min-hold, pulse TTL, stale/duplicate suppression and authoritative replace. EventBus adapter, PresenceStore, renderer, persistence and panel remain out of scope until this baseline passes CI.
+
+Design record: `docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md`.
+
 ## 4. Зависимости и границы ответственности
 
 | Откуда | Связь | Куда | Уровень уверенности / ограничение |
@@ -256,7 +260,7 @@ Commit с исправлением тестового импорта: `9d816d800
 
 1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
 2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
-3. Начать R1 Agent Presence: pure contracts/state-machine tests, затем EventBus adapter; SVG renderer после подтверждения логики.
+3. После прохождения CI по R1 Agent Presence добавить EventBus adapter с проверенными payload schemas и normalized event map; затем pure integration tests. SVG renderer — только после этого.
 4. Отдельно закрыть execution integration gap для Role Stochastic Search.
 5. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
 6. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
@@ -264,7 +268,7 @@ Commit с исправлением тестового импорта: `9d816d800
 7. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
 8. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
 9. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
-10. **E0 выполнено:** KGD/EK, TRS и Agent Presence имеют отдельные audit reports; паспорта отражают completed repositoryAudit без повышения implementation status.
+10. **E0 выполнено:** KGD/EK, TRS и Agent Presence имеют отдельные audit reports; паспорта отражают completed repositoryAudit. Agent Presence дополнительно начал R1: pure state-machine contracts/code/tests.
 
 ---
 
