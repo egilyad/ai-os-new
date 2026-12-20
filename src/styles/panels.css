@@ -4892,3 +4892,32 @@
   line-height: 1;
 }
 .presence-card__identity-meta { color: var(--text-muted); font-size: 0.7rem; overflow-wrap: anywhere; }
+
+.presence-panel__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.presence-panel__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.presence-panel__filter:hover,
+.presence-panel__filter.is-active {
+  border-color: var(--accent-color);
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--accent-color) 9%, var(--bg-panel));
+}
+.presence-panel__filter:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
