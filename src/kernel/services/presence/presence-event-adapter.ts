@@ -18,6 +18,7 @@ export class PresenceEventAdapter {
     private lifecycleGeneration = 0;
     private roleAgentIds = new Map<string, string>();
     private knownAgentIds = new Set<string>();
+    private eventRevision = 0;
 
     constructor(
         private readonly bus: IEventBus,
@@ -151,6 +152,7 @@ export class PresenceEventAdapter {
         if (this.unsubscribers.length) return;
         const taskKey = (crewId: string, taskId: string) => JSON.stringify([crewId, taskId]);
         const send = (signal: PresenceSignal) => {
+            this.eventRevision++;
             const transition = this.machine.apply(signal);
             if (transition) this.onTransition(transition);
             this.onSnapshotsChanged(this.machine.getSnapshots());
@@ -180,12 +182,17 @@ export class PresenceEventAdapter {
             this.bus.on(EVENTS.RUNTIME_READY, () => {
                 if (!this.loadAgents) return;
                 const generation = this.lifecycleGeneration;
+                const revision = this.eventRevision;
                 void Promise.all([
                     this.loadAgents(),
                     this.loadRoleAgentIds?.() ?? Promise.resolve(this.roleAgentIds),
                     this.loadActiveTasks?.() ?? Promise.resolve([]),
                 ]).then(([agents, roleAgentIds, activeTasks]) => {
-                    if (!this.destroyed && generation === this.lifecycleGeneration) {
+                    if (
+                        !this.destroyed &&
+                        generation === this.lifecycleGeneration &&
+                        revision === this.eventRevision
+                    ) {
                         this.roleAgentIds = new Map(roleAgentIds);
                         this.hydrateAgents(agents);
                         this.hydrateActiveTasks(activeTasks);
