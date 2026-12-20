@@ -24,12 +24,12 @@ import { buildExceptionVeto } from '../ExceptionsPanel/exception-veto';
 import {
     assistantNavigationService,
     capabilityTrustService,
+    presenceStore,
 } from '../../kernel/instances/services-core';
 import { eventBus, EVENTS } from '../../kernel/instances';
 import { ensureAssistantWiring } from './assistant-wiring';
 import { useSpeech } from './use-speech';
 import PresenceAvatarRenderer from './PresenceAvatarRenderer';
-import { presenceStore } from '../../kernel/instances/services-core';
 import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
 import type { PresenceState } from '../../kernel/contracts/presence';
 
