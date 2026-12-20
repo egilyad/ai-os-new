@@ -153,6 +153,36 @@
 
 **Go/No-Go:** E0 — completed; E1 — conditional GO; E2–E5 — NO-GO до прохождения предыдущих gates. В E1 обязательны пилотные корпуса-ловушки, ручная разметка и проверка analyst/judge/real embeddings. До успешного E1 нельзя начинать production KGD-код.
 
+## 3.5. Пятый аудит: Topic Research System (TRS)
+
+**Статус:** R0-аудит кода завершён. TRS как единый TP → QGR → CM workflow не реализован; обнаружена значительная смежная основа в Topic Graph и Research Engine.
+
+**Topic Graph — сильный substrate, но не TRS:**
+- `src/kernel/services/topic-graph/topic-graph-service.ts`: ingest, LLM claim extraction, source/evidence provenance, dedup, conflicts, concepts, relations, aspect decomposition, weak-aspect question suggestions.
+- `src/kernel/contracts/topic-graph/types.ts`: TopicSource, TopicClaim, TopicEvidence, TopicConflict, TopicAspect и processing runs.
+- `src/kernel/services/topic-graph/topic-graph-dexie.ts`: отдельная БД `aios-topic-graph`, schema v2.
+- `src/components/TopicGraphPanel/TopicGraphPanel.tsx`: graph/knowledge/sources/coverage/candidates/diff views.
+- `src/kernel/service-registration/phase86-topic-graph.ts`: lazy DI; LLM + embedding adapters.
+
+**Существенная граница:** TopicGraph `decomposeAspects()` создаёт 5–10 аспектов из уже импортированных claims; `aspectQuestions()` генерирует 3–5 plain-string вопросов для слабых аспектов. Эти вопросы не являются persisted Question entities и не имеют type/priority/DAG/lifecycle/wave/budget. TopicAspect — post-hoc corpus-derived data, не полный TopicProfile.
+
+**Coverage:** TopicGraph `completeness()` считает scalar из количества concepts/sources/claims (50/30/20) и дополнительно aspect states (covered/partial/empty). Контракт прямо оговаривает, что это не настоящая coverage. Не переиспользовать scalar как полноту TRS. CM должна быть отдельной многомерной матрицей с evidence, состояниями, confidence и knownUnknowns.
+
+**Research Engine:**
+- `src/kernel/services/research-engine-service.ts` + `src/kernel/services/research-algorithms.ts`: сессия с последовательными loops; каждый loop выполняет один поисковый запрос, snippet claim extraction и deterministic synthesis.
+- Follow-up question выбирается из `newQuestions` предыдущих циклов или генерируется generic deeper-analysis fallback.
+- Нет persistent QuestionGrid, question lifecycle, dependency DAG, wave execution, per-question budget, user approval checkpoints и TRS cycle orchestrator. Сессии хранятся через BucketStorageAdapter, а не в выделенной grid-схеме.
+
+**Другие компоненты:** TopicSuggester — curated topic list; Research Cockpit/ResearchHub — агрегаторы существующих процессов. Они не заменяют TP/QGR/CM.
+
+**Архитектурное решение:** TopicGraph использовать как источник claims/evidence и graph projection; TopicAspect — только как seed corpus-derived направлений. ResearchEngine и source adapters — как канал поиска/исполнения. Создать самостоятельные TP/QGR/CM сервисы и тонкий ResearchSessionOrchestrator. TopicGraphPanel и ResearchEnginePanel сохранить; TRS позже получает отдельную панель и отдельный пункт меню.
+
+**Статус документов:** три исходных файла — audit/research/PRE-SPEC, не approved engineering spec. Предыдущий audit документ от 2026-12-17 утверждал, что код недоступен; это историческое ограничение среды подготовки, оно superseded текущим R0-аудитом, оригинал не переписывается.
+
+**Gate:** R0 — completed; R1 — NO-GO до подготовки инженерного ТЗ с contracts, storage strategy, events, DI, route/menu, test matrix и acceptance criteria. Затем обязательный пилот A/B/C/D до выбора V2/V3.
+
+Полный отчёт: `docs/topic-research-system/R0_AUDIT_REPORT.md`.
+
 ## 4. Зависимости и границы ответственности
 
 | Откуда | Связь | Куда | Уровень уверенности / ограничение |
@@ -200,14 +230,15 @@ Commit с исправлением тестового импорта: `9d816d800
 ## 8. Следующая последовательность
 
 1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
-2. Продолжить E0-аудит оставшихся компонентов: Topic Research System и Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
+2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
+3. Продолжить E0-аудит Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
 3. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
 4. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
-4. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
-5. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
-6. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
-7. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
-8. Продолжить компонентные аудиты, начиная с Role Stochastic Search.
+5. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
+6. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
+7. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
+8. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
+9. **E0 выполнено:** KGD/EK и TRS имеют отдельные audit reports; паспорта отражают completed repositoryAudit без повышения implementation status.
 
 ---
 
