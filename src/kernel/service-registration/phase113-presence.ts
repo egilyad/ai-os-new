@@ -5,19 +5,25 @@ import { AgentService } from '../services/agent-service';
 import { PresenceStateMachine } from '../services/presence/presence-state-machine';
 import { PresenceEventAdapter } from '../services/presence/presence-event-adapter';
 import { PresenceStore } from '../services/presence/presence-store';
+import { PresenceTransitionStore } from '../services/presence/presence-transition-store';
 
 export const registerPhase113: Phase = ({ register }, ctx) => {
     register('presenceStateMachine', () => new PresenceStateMachine());
     register('presenceStore', () => new PresenceStore());
+    register('presenceTransitionStore', () => new PresenceTransitionStore({ capacity: 1_000 }));
     register('presenceEventAdapter', (container) => {
         const machine = container.get<PresenceStateMachine>('presenceStateMachine');
         const store = container.get<PresenceStore>('presenceStore');
+        const transitionStore = container.get<PresenceTransitionStore>('presenceTransitionStore');
         const agentService = container.get<AgentService>('agentService');
         const adapter = new PresenceEventAdapter(
             container.get<IEventBus>('eventBus'),
             machine,
             Date.now,
-            (transition) => store.set(machine.getSnapshot(transition.agentId), transition.agentId),
+            (transition) => {
+                transitionStore.append(transition);
+                store.set(machine.getSnapshot(transition.agentId), transition.agentId);
+            },
             (snapshots) => store.replaceAll(snapshots),
             async () => {
                 // AgentService.init() is shared with all other consumers.
