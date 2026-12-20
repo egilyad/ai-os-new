@@ -74,11 +74,11 @@
 - Provider: `ILLMClientService.chat()`, DI key `llmClientService`; embedding: `IEmbeddingPort.embed()`, DI key `embeddingService`.
 - Registration: `src/kernel/service-registration/phase112-stochastic-search.ts`; canonical EventBus registry group 10.
 
-**Что фактически делает SS:** заранее создаёт run-записи с одинаковым вопросом; worker pool выполняет независимые запросы с concurrency 1–10. Внутри сервиса есть AbortController, resume/stop и private per-instance RPM/TPM limiter. Сохранённые ответы и SHA-256 защищены от перезаписи. Пост-анализ включает извлечение находок, embeddings, cosine similarity, deduplication/merge review, contradictions, clusters и synthesis.
+**Что фактически делает SS:** заранее создаёт run-записи с одинаковым вопросом; worker pool выполняет независимые запросы с concurrency 1–10. Внутри сервиса есть AbortController и resume/stop. RPM/TPM reservation logic теперь вынесена в общий `ProviderCapacityGate`, зарегистрированный singleton в Phase 112. Сохранённые ответы и SHA-256 защищены от перезаписи. Пост-анализ включает извлечение находок, embeddings, cosine similarity, deduplication/merge review, contradictions, clusters и synthesis.
 
 **Критические отличия от предположений SES-ТЗ:**
 1. `runResearch()` отправляет один и тот же `research.question` как user message; нет per-run dynamic prompt/system instruction и accepted-history feedback loop. Concurrency=1 сама по себе не реализует SES.
-2. В текущем коде не найден общий `StochasticRunner`, p-queue или p-retry. Планировщик/лимитер — внутренние части `StochasticSearchService`; лимитер private и привязан к экземпляру.
+2. В текущем коде не найден общий `StochasticRunner`, p-queue или p-retry. Оркестрация worker pool остаётся внутри `StochasticSearchService`; RPM/TPM gate уже извлечён в общий `ProviderCapacityGate`, но generic message executor ещё отсутствует.
 3. `StochasticSearchAnalysisService` и storage напрямую читают таблицы `stochasticResearches/stochasticRuns` по researchId/analysisVersion. Это не универсальный pipeline для SES-owned run records.
 4. Реальный provider API — `ILLMClientService`, не `LLMRegistry`.
 5. Текущая Dexie schema chain: определения до v45 + динамически добавленная v46 для SS. SES/RSS tables должны добавляться в общий `SuperAgentsDB` и центральную цепочку миграций; на проверенном HEAD следующая версия — v47, если до реализации схема не изменится. Не создавать отдельный `Dexie` subclass.
