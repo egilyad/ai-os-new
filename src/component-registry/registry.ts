@@ -715,4 +715,45 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'R1 baseline added: canonical 16-state Presence contracts and a pure per-agent state machine with explicit start/end/pulse/replace signals, priority arbitration, min-hold, TTL expiry, stale/duplicate suppression and isolated snapshots. Read-only EventBus adapter maps verified task/HITL, approval, lifecycle/restart and debate events. Adapter startup is now lifecycle-managed (`init`/`destroy`) and eagerly resolved during bootstrap, so it runs independently of UI mounting; hydration uses AgentService.getAgents() after its shared init promise. PresenceStore publishes immutable snapshots. Added SVG PresenceAvatarRenderer with reduced-motion support and integrated AssistantFace with the shared store while retaining local voice and assistant controls. Added a separate PresencePanel route and sidebar entry (`presence`); Agents and Assistant remain separate. Panel reads shared PresenceStore snapshots, displays agent state/reason/last update and active count; component tests cover empty and populated states. Appearance persistence and AgentIdentity display metadata remain unimplemented; current CI verification is pending.',
     ],
   },
+
+  'ai-graph-builder': {
+    id: 'ai-graph-builder',
+    name: 'AI Graph Builder',
+    summary: 'Builds and extends user-owned knowledge and mind-map graphs through an AI chat and visual canvas.',
+    purpose:
+      'Create local-first knowledge graphs from prompts and source material, then let users and AI tools evolve the graph through a dedicated graph service. This is distinct from Cognitive Builder workflow topology, Graph Workbench runtime graphs, and Knowledge Explorer semantic browsing.',
+    category: 'knowledge-engineering',
+    lifecycle: 'active',
+    statuses: {
+      documentation: 'spec-ready',
+      repositoryAudit: 'completed',
+      implementation: 'partially-implemented',
+      menu: 'planned',
+    },
+    documents: [
+      {
+        id: 'ai-graph-builder-spec-v1-1',
+        kind: 'implementation-spec',
+        title: 'AI Graph Builder для SuperAgents OS — ТЗ v1.1',
+        language: 'ru',
+        version: '1.1 · 2026-12-20',
+        status: 'spec-ready',
+        isPrimary: true,
+        notes: 'Источник — письмо Gmail с темой «# AI Graph Builder для SuperAgents OS».',
+      },
+    ],
+    relations: [
+      { targetId: 'graph-workbench', kind: 'related-to', reason: 'Different graph domain and user workflow; do not reuse its graph records.' },
+    ],
+    implementation: {
+      contractPaths: ['src/kernel/contracts/graph/types.ts'],
+      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts'],
+    },
+    tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
+    notes: [
+      'P0 currently adds the KnowledgeGraph contract, dedicated knowledgeGraphs Dexie table, and GraphBuilderRepository. It does not create a panel or route yet.',
+      'The existing GraphRepository and graphs table belong to workflow/topology runtime and must remain separate.',
+      'Next batch: GraphService CRUD and graph lifecycle events; then Outline UI before the React Flow canvas and chat tool-calling.',
+    ],
+  },
 };
