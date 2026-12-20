@@ -22,8 +22,8 @@
 | `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | Завершён: baseline SS проверен | Запланирована | Запланировано | Сопоставить контракты SES с подтверждённой SS-инфраструктурой; спроектировать минимальный delta без второго scheduler/storage |
 | `role-stochastic-search` | Role Stochastic Search | 1 | Завершён: RoleService и versioning проверены | Запланирована | Запланировано | Проследить фактический путь применения roleId к prompt агента; спроектировать read-only snapshot/applier |
 | `concept-blending` | Concept Blending | 2 | Завершён: текущий debate helper проверен | Частично реализован | Видим | Сохранить debate helper; спроектировать отдельную standalone-операцию по implementation spec |
-| `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | E1 pilot: проверить precision/recall, ловушки полноты и доступность analyst/judge + real embeddings |
-| `enriched-knowledge` | Enriched Knowledge (EK) | 12 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | После E1/E2: реализовать gap-directed search+fetch, enrichment categories, trust и provenance |
+| `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 исходников пакета (11 общих + 1 KGD-only) | Завершён: E0 report создан | Запланирована | Запланировано | E1 pilot: проверить precision/recall, ловушки полноты и доступность analyst/judge + real embeddings |
+| `enriched-knowledge` | Enriched Knowledge (EK) | 11 общих документов KGD+EK | Завершён: E0 report создан | Запланирована | Запланировано | После E1/E2: реализовать gap-directed search+fetch, enrichment categories, trust и provenance |
 | `topic-research-system` | Topic Research System (TRS) | 3 | Завершён: R0 audit report создан | Запланирована | Запланировано | Превратить PRE-SPEC в инженерное ТЗ; не начинать R1 до фиксации контрактов и acceptance tests |
 | `agent-presence-system` | Agent Presence System | 1 | Завершён: R0 audit report создан | Частично: R1 state machine + lifecycle-managed adapter/hydration + PresenceStore + SVG renderer + AssistantFace + отдельная PresencePanel; карточки используют canonical AgentIdentity (имя, роль, provider/model, avatar emoji) | Частично: отдельный Presence route/menu entry с собственным EN/RU label key | Разобрать CI-блокеры базовой ветки; фильтры All/Active/Idle/Offline добавлены; state-machine/adapter/store/PresencePanel tests включены в test:stable и test:coverage; отдельный bounded PresenceTransitionStore добавлен в PR: append-only runtime history, sequence, capacity 1000, agent filter, immutable snapshots и tests; adapter teardown race защищён при незавершённой async hydration, добавлен regression test; lifecycle generation token исключает stale hydration после destroy/restart; PresenceStore публикует frozen arrays и objects, включая empty state, добавлены regression tests; task/debate tracking очищается при terminated/initializing/AGENT_RESTARTED, runtime state заменяется на offline/waking, запоздавшие завершения не воскрешают старые активности; focused Presence CI job выполняется независимо от quality gate; результаты тестов ещё ожидаются; appearance profiles позже |
 
@@ -185,32 +185,24 @@
 
 ## 3.6. Шестой аудит: Agent Presence System
 
-**Статус:** R0 завершён. Полноценной Presence System нет; обнаружены identity/avatar/lifecycle/event/voice building blocks.
+**Статус:** R0 завершён; R1 baseline реализован в feature branch, но полный CI для текущего HEAD не подтверждён.
 
-**Что уже есть:**
-- Canonical identity: `src/kernel/services/agent-identity.ts` и `src/kernel/services/agent-service.ts` — AgentService/Topology остаются источником истины для имени, роли, provider/model и avatar override.
-- Lifecycle: `src/kernel/contracts/topology.ts` — восемь runtime states; `AgentService` держит lifecycle map и emits AGENT_LIFECYCLE_CHANGE.
-- Avatars: `src/kernel/services/agent-avatar-service.ts`, `src/components/AgentsPanel/AgentAvatar.tsx`, `src/components/RolesPanel/ProceduralAvatar.tsx`.
-- Assistant face: `src/components/Assistant/AssistantPanel.tsx:32-47,213-263` и CSS в `src/styles/panels.css:4415-4705` — idle/listening/thinking/speaking/error, blink/talk/thinking ring.
-- Event streams: AgentService, CrewService, Debate, Research, Assistant, ToolApproval; LiveActivityStream уже отображает lifecycle/activity.
-- DI/EventBus: ten typed event groups; Phase 113 registers the Presence state machine, read-only EventBus adapter and PresenceStore; hydration runs after AgentService.init() resolves. No Presence panel yet.
+**Подтверждённые основания:** canonical AgentIdentity/AgentService, runtime lifecycle, EventBus, Crew task persistence, AssistantFace и avatar helpers. Они остаются источниками и инфраструктурой; Presence не создаёт вторую систему идентичности.
 
-**Архитектурные поправки к исходному исследованию:**
-1. AgentIdentity уже canonical. CharacterIdentityRegistry не должна дублировать имя/роль/provider/model; если нужна, это appearance profile registry keyed by agentId.
-2. AgentAvatarService — deterministic helper. Its custom avatar Map is instance-local; resolveAgentIdentity constructs a new helper on fallback. Topology avatar config is the persistent override seam.
-3. CharacterService в rivals2 — persona/voice importer + client adapters, не visual character/presence system.
-4. Presence must be a read-only event subscriber. Subscribe to coarse-grained task/research/debate/assistant/lifecycle events; coalesce hot chunks/cognitive traces.
-5. AssistantFace replacement is an in-panel component change; Presence management is a separate panel/menu entry. Existing Assistant and Agents panels stay intact.
-6. Current main Dexie schema is v45, not v47 as the older proposal suggested. Determine next migration version from current schema helper; do not hardcode historical version.
-7. v1 uses SVG/CSS/framer-motion with no new dependency; 3D/VRM and voice lip-sync are deferred.
+**Реализованный Presence baseline:**
+- Pure state machine и контракты в `src/kernel/contracts/presence.ts` и `src/kernel/services/presence/presence-state-machine.ts`: per-agent activity leases, priority arbitration, min-hold, pulse TTL, stale/duplicate suppression, authoritative replace.
+- Lifecycle-managed EventBus adapter, bootstrap registration, shared PresenceStore и authoritative hydration из AgentService.
+- Crew task recovery через Dexie с разрешением roleId → canonical agentId; eventRevision/lifecycle-generation guards защищают от устаревших async snapshots.
+- Resume reconciliation запускается по RUNTIME_READY и visibilitychange без постоянного polling. Восстанавливаются только durable Crew task leases; Debate/Tool Approval остаются event-derived, поскольку надёжного authoritative recovery API для них нет.
+- SVG renderer интегрирован с AssistantFace; reduced-motion CSS учтён; отдельная PresencePanel и отдельный пункт меню сохранены независимо от Agents и Assistant.
+- Bounded PresenceTransitionStore хранит только committed transitions, имеет монотонный sequence, capacity 1000, agent filter и immutable snapshots.
 
-**R0 outcome:** GO for a bounded SVG/CSS prototype after pure state-machine contracts/tests. First define logical PresenceState, priorities/interrupts, min-hold, stale-event expiry and per-agent isolation; then wire EventBus; then replace AssistantFace behind fallback. Scene manager/appearance persistence comes later.
+**Оставшиеся ограничения:** appearance profile persistence и расширенная система сцен не входят в текущий baseline. После перезапуска нельзя считать Debate/Approval активными без отдельного authoritative query contract. Текущий CI должен быть повторно проверен на точном PR HEAD; предыдущий run на более раннем SHA не является доказательством.
 
-Full report: `docs/agent-presence-system/R0_AUDIT_REPORT.md`.
+**Следующий gate:** получить актуальный CI, запустить Presence-focused и полный целевой набор тестов; затем провести узкую проверку Android/mobile performance, reduced-motion и accessibility. Широкое повторное исследование не требуется.
 
-**R1 progress:** added `src/kernel/contracts/presence.ts`, pure `presence-state-machine.ts` and tests. Added lifecycle-managed read-only `presence-event-adapter.ts` with verified mappings for task start/completion/failure/HITL, tool approvals, agent lifecycle/restart and debate agent/session events. Added `phase113-presence.ts` and registered it in Kernel. Adapter tests cover task/approval and agent/debate flows; Presence hydration now rebuilds snapshots from AgentService.getAgents() after its shared init promise resolves, removes stale agent IDs, and publishes through PresenceStore. Store and hydration tests added. Lifecycle startup is now owned by the bootstrap lifecycle manager (`init`/`destroy`); bootstrap eagerly resolves the adapter so it runs without mounting a Presence UI. Added a lightweight SVG avatar renderer with reduced-motion CSS and integrated it into AssistantFace using the shared PresenceStore; existing speech/assistant controls remain intact. PresencePanel and its independent sidebar entry are implemented; appearance persistence is not implemented. Subsequent event-semantics audit: task/debate/approval leases are independent under concurrency; task reassignment ends the previous owner's lease before attaching the new owner; termination/restart clears tracked task/debate ownership and authoritatively replaces runtime state. Regression tests cover concurrent activities, reassignment, restart and termination; min-hold is respected via explicit expiry. Latest commits still require CI execution. Follow-up found CrewService emits AgentRole.id in TASK_STARTED, not necessarily canonical agentId. Phase 113 now loads roleId→agentId mapping from persisted Crew definitions and adapter resolves the assignee before creating a Presence lease; direct agent IDs remain supported. Regression test added. CrewRepository persists task status in Dexie. Phase 113 now reloads running/awaiting_human tasks at init and RUNTIME_READY, resolves roleId→agentId, validates the resolved ID against the live AgentService registry, ignores unlinked/stale role identities, rebuilds task ownership for later completion events, and keeps hydration out of the transition journal. Regression tests simulate missed EventBus task signals and stale/unlinked identity mappings. Runtime-ready async reconciliation is guarded by eventRevision and is discarded if newer live events arrive during the load, preventing stale snapshots from overwriting fresh activity. Periodic reconciliation during long runtime remains open; do not add unconditional polling. Adapter now exposes `reconcile()` with single-flight snapshot reads; stale results are discarded on eventRevision/lifecycle-generation changes, and destroy clears the in-flight handle so a restarted runtime is not blocked. It is triggered by RUNTIME_READY and `document.visibilitychange` when the app returns to `visible`; the listener is removed on destroy. This is event-driven reconciliation with no timer or unconditional polling. On resume, all event-derived transient leases (Debate and Tool Approval) are deliberately reset because no authoritative recovery query exists; only durable Crew task leases are restored from Dexie. This avoids presenting stale Debate participants as actively working after a background interval. A regression test covers transient Debate reset alongside durable Crew task restoration. A source-of-truth audit (2026-12-20) confirms Crew task status is durable in Dexie and is the only fully wired Presence recovery source. Debate sessions are persisted with participants/agentStates, but loadActiveSession restores at most one active/paused session and applies a five-minute zombie timeout; a paused/reloaded debate must not be rendered as ongoing agent work without a dedicated runtime-state contract. ApprovalService.gates and HitlInterruptService.waiting are in-memory Maps; HitlPending has no agentId, so neither is a post-restart Presence source. Debate/approval states remain event-derived during the current runtime; missed-event recovery needs an authoritative query contract. EventBus alone remains lossy. The latest observed CI run used an earlier PR merge SHA and failed two Presence tests; it does not verify the current branch head. CI for the current head remains unconfirmed. Canonicalized the source's “16 states” mismatch to exactly 16 logical states. Pure machine supports per-agent activity leases, priority arbitration, min-hold, pulse TTL, stale/duplicate suppression and authoritative replace. EventBus adapter, PresenceStore, renderer, persistence and panel remain out of scope until this baseline passes CI.
-
-Design record: `docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md`.
+Полный отчёт: `docs/agent-presence-system/R0_AUDIT_REPORT.md`.
+Дизайн R1: `docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md`.
 
 ## 4. Зависимости и границы ответственности
 
@@ -244,7 +236,7 @@ Commit с исправлением тестового импорта: `9d816d800
 3. **Concept Blending:** аудит завершён; существующий debate helper не покрывает standalone implementation spec.
 4. **KGD/EK:** E0 закрыт; E1 pilot остаётся обязательным гейтом до E2.
 5. **TRS:** R0 завершён; PRE-SPEC остаётся исследовательским документом. Перед R1 требуется отдельное инженерное ТЗ и пилот A/B/C/D.
-6. **Agent Presence:** R0 закрыт; перед визуалом нужны pure presence state machine и event mapping. Не создавать второй canonical agent identity registry.
+6. **Agent Presence:** R1 baseline (state machine, adapter, store, SVG renderer, AssistantFace, отдельная панель и transition journal) реализован в feature branch; CI текущего HEAD и итоговые тесты ещё не подтверждены. Appearance profiles и authoritative recovery для Debate/Approval остаются вне текущего baseline.
 
 ## 7. Правила синхронизации Wiki и Registry
 
@@ -260,7 +252,7 @@ Commit с исправлением тестового импорта: `9d816d800
 
 1. Подготовить E1 pilot для KGD/EK по исходному execution plan; отдельно подтвердить модельные конфигурации и реальный embedding provider.
 2. Подготовить полноценное инженерное ТЗ для TRS на основе PRE-SPEC и R0 report; R1 пока не начинать.
-3. После прохождения CI по R1 Agent Presence добавить EventBus adapter с проверенными payload schemas и normalized event map; затем pure integration tests. SVG renderer — только после этого.
+3. Для Agent Presence сначала получить CI и выполнить targeted/full test verification на текущем HEAD; затем проверить mobile performance, reduced-motion и accessibility. Не добавлять новые Presence слои до подтверждения baseline.
 4. Отдельно закрыть execution integration gap для Role Stochastic Search.
 5. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
 6. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
@@ -306,3 +298,36 @@ KGD и EK ссылаются на 11 общих документов пакет�
 
 Добавлены автоматические проверки: совпадение названий пунктов меню с именами паспортов, lazy loading, отсутствие повторяющихся nav IDs/route paths и рендер отдельных паспортных рабочих пространств для всех семи ID. Эти проверки добавлены в репозиторий, но ещё не исполнены: на последнем проверенном HEAD CI run отсутствовал.
 
+
+
+## 9. Source-grounded implementation readiness audit (2026-12-20)
+
+Аудит основан на чтении всех 20 оригинальных Markdown-вложений из Gmail thread `1a290a506ea209ea`, сверке паспортов/ Wiki-указателей и проверке существующих файлов репозитория на ветке `feat/component-registry-core`. Статус «аудит завершён» означает, что существующий код и границы проверены; он не означает готовность нового компонента к реализации.
+
+| Компонент | Что уже подготовлено | Что ещё требуется до самостоятельной реализации | Текущий gate |
+|---|---|---|---|
+| SES | Инженерное ТЗ v1.0 с алгоритмом последовательных запусков, типами исключений, моделями данных, тестовой стратегией и acceptance criteria. Подтверждена смежная Stochastic Search инфраструктура. | Отдельная SES integration design: точные adapter contracts к существующим SS LLM/rate-limit/storage/embedding/EventBus/DI; собственные accepted-only exclusion history, sequential runner, novelty gate, stop rules и policy epochs. Не дублировать scheduler/storage SS. | **Needs integration design** — E0 по baseline закрыт, E1 ещё не начинать без delta-дизайна. |
+| Role Stochastic Search | Инженерное ТЗ v1.0 с role schedule, snapshots/hash, resume, статистикой, Role Lens, тестами и фазами R0–R*. Подтверждены RoleService, RolesStore и RoleVersionService. | Закрыть execution bridge: доказать, как выбранный roleId и неизменяемый snapshot systemPrompt попадают в конкретный LLM run без изменения глобальной роли агента. Уточнить version/hash contract и тест изоляции между слотами. | **Blocked on execution bridge** — кодовый путь применения роли остаётся открытым. |
+| Concept Blending | Полная implementation spec v1.0-draft (pipeline, порты, модели, промпты, persistence, UI, тесты, фазы). Текущий ConceptBlenderPanel/service проверен. | Сохранить существующий debate deadlock helper как отдельный механизм. Закрыть AU-Q через реальные LLM/embedding/storage/export/DI adapters; создать самостоятельный сервис, сессию и отдельный UI workflow для 2–4 концепций + цели, unblending provenance, evaluation и export. Исторический attachment-аудит «код недоступен» не актуален; текущий аудит репозитория его supersedes. | **Needs adapter design** — старый helper не является реализацией standalone Concept Blending. |
+| KGD | 12 исходников пакета: 11 общих KGD/EK документов плюс KGD-only Coverage/Completeness. Есть архитектура, data model, events/contracts, UI, execution plan E0–E5, testing и open questions. E0 report подтверждает смежные building blocks и отсутствие standalone KGD. | Провести E1 pilot по precision/recall, coverage-vs-completeness и discovery hypotheses; подтвердить реальный embedding provider и analyst/judge model availability. Сохранить read-only immutable CorpusRef и явный accepted/approved gate. | **Pilot gate** — не переходить к E2/широкой реализации до результатов E1. |
+| EK | Использует тот же пакет из 11 общих документов; отдельной копии KGD-only Coverage документа нет. Определены approval gate, provenance, trust, contradictions и этапы E0–E5. | Сначала закрыть совместный KGD/EK E1 и контракты approved Gap. В E0 найденный SourceAdapterRegistry поддерживает search, но не общий fetch; нужен безопасный fetch слой, provenance и лимиты. EK не должен диагностировать gaps заново или писать без одобрения. | **Depends on KGD pilot + fetch contract** — обогащение только одобренных пробелов. |
+| Topic Research System | 3 исходника: repository audit, исследование TP/QGR/CM и PRE-SPEC. R0 report проверил TopicGraph и ResearchEngine как смежные основы. | Нужна полноценная engineering spec: TP/QGR/CM contracts, data model/storage strategy, events/DI, question lifecycle/DAG/waves/budget/checkpoints, coverage dimensions, UI, tests и acceptance criteria. Отдельно провести пилот A/B/C/D. Не дублировать TopicGraph или ResearchEngine. | **Needs engineering spec** — PRE-SPEC недостаточно для R1/реализации. |
+| Agent Presence System | Исследование + R0 report; в feature branch реализованы R1 state machine, EventBus adapter, PresenceStore, lifecycle hydration/reconciliation, SVG renderer, AssistantFace integration, отдельная PresencePanel/menu и bounded transition journal. | Подтвердить CI и тесты на точном текущем HEAD. Затем узкий mobile/accessibility audit: Android performance, reduced-motion, focus/labels/contrast и поведение при скрытой вкладке. Appearance persistence и authoritative Debate/Approval recovery — отдельные будущие решения. | **Verification gate** — кодовый baseline есть, но текущая проверка не подтверждена. |
+
+### Общие правила готовности
+
+1. Все семь паспортов имеют отдельные пункты меню и отдельные URL/рабочие пространства через универсальную `ComponentInfoPage`; это не означает семь дублирующих реализаций страницы.
+2. Wiki-страницы — навигационные индексы на исходное Gmail-письмо. Они не являются копиями полных вложений; оригинальные документы остаются первоисточниками.
+3. Статус repositoryAudit не должен автоматически переводить documentation или implementation в completed.
+4. Не создавать панели/сервисы, которые дублируют существующие Agents, Assistant, Presence, Roles, TopicGraph, ResearchEngine, Stochastic Search или ConceptBlender helper.
+5. Новые материалы следующих серий компонентов не добавлять, пока текущие семь не пройдут соответствующие gates.
+6. PR #57 остаётся Draft; readiness audit не является разрешением на merge.
+
+### Порядок ближайших работ
+
+1. Закрыть SES integration design и Role Stochastic Search execution bridge.
+2. Сформировать adapter plan для standalone Concept Blending, не затрагивая debate helper.
+3. Провести KGD/EK E1 pilot; после его результатов принять решение о переходе к реализации.
+4. Подготовить полное engineering spec для Topic Research System.
+5. Подтвердить Presence CI/tests, затем выполнить узкий mobile/accessibility audit.
+6. После каждого gate обновлять отдельный статус паспорта и эту карту только по проверяемым фактам.
