@@ -375,6 +375,43 @@ describe('GraphBuilderService', () => {
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
     });
 
+    it('merges an imported source branch into the selected graph without creating a second graph', async () => {
+        rows.push(sampleGraph());
+        const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Source material about graph provenance.' })) };
+        const llm = {
+            chat: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'Imported research', rootId: 'source-root',
+                    nodes: {
+                        'source-root': { id: 'source-root', parentId: null, title: 'Imported research', children: ['source-child'] },
+                        'source-child': { id: 'source-child', parentId: 'source-root', title: 'Evidence tracking', children: [] },
+                    },
+                    edges: [{ id: 'incoming-edge', source: 'source-root', target: 'source-child', type: 'hierarchy' }],
+                }),
+                latency: 1, tokens: 10,
+            })),
+        };
+        let id = 0;
+        service = new GraphBuilderService({
+            repository: repository as never, eventBus: { emit } as never, llm: llm as never, sourceBrowser: browser,
+            createId: (prefix) => prefix + '-merge-' + (++id),
+        });
+        const merged = await service.generateFromSource({
+            kind: 'url', url: 'https://example.com/research', sourceRef: 'https://example.com/research', targetGraphId: 'kg-1',
+        });
+        expect(merged.id).toBe('kg-1');
+        expect(merged.sourceType).toBe('mixed');
+        expect(merged.nodes.root.children).toHaveLength(2);
+        expect(Object.keys(merged.nodes)).toHaveLength(4);
+        const importedRootId = merged.nodes.root.children[1];
+        expect(merged.nodes[importedRootId]).toMatchObject({ title: 'Imported research', parentId: 'root', metadata: { source: 'url', sourceRef: 'https://example.com/research' } });
+        expect(repository.create).not.toHaveBeenCalled();
+        expect(repository.update).toHaveBeenCalledOnce();
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+            targetGraphId: 'kg-1', sourceKind: 'url', sourceRef: 'https://example.com/research', version: 2, nodesAdded: 2,
+        }));
+    });
+
     it('ingests PDF bytes through the configured Gemini multimodal adapter', async () => {
         const llm = {
             chat: vi.fn(async () => ({
