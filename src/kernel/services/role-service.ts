@@ -381,6 +381,7 @@ export class RoleService {
         this._initialized = false;
         if (this.statsDebounceTimer) clearTimeout(this.statsDebounceTimer);
         this.unsubs.forEach((u) => u());
+        this.unsubs = [];
         this.assignments.clear();
         this.usageStats.clear();
     }
