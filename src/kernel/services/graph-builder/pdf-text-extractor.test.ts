@@ -61,7 +61,7 @@ describe('extractGraphPdfPages', () => {
             promise: Promise.resolve({ numPages: GRAPH_PDF_MAX_PAGES + 1, getPage: vi.fn() }),
             destroy: vi.fn(async () => undefined),
         };
-        vi.mocked(getDocument).mockReturnValue(loadingTask as never);
+        vi.mocked(pdfjs.getDocument).mockReturnValue(loadingTask as never);
 
         await expect(extractGraphPdfPages('JVBERi0xLjQ=')).rejects.toThrow('500-page');
         expect(loadingTask.destroy).toHaveBeenCalledOnce();
@@ -85,6 +85,6 @@ describe('extractGraphPdfPages', () => {
 
     it('rejects invalid base64 payloads', async () => {
         await expect(extractGraphPdfPages('not base64!')).rejects.toThrow('valid base64');
-        expect(getDocument).not.toHaveBeenCalled();
+        expect(pdfjs.getDocument).not.toHaveBeenCalled();
     });
 });
