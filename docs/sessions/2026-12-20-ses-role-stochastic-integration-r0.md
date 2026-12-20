@@ -249,3 +249,11 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 - When another tab changes the experiment to stopping/stopped, the scheduler exits before inspecting or claiming further planned slots. Already claimed/in-flight calls are allowed to settle; the durable store claim gate remains the final authority.
 - The runner test now covers a four-slot experiment where the first provider call requests a durable stop: exactly one slot is inspected/executed, three remain planned, and the experiment settles to stopped.
 - This is queue-drain behavior, not a cross-tab AbortController: it does not forcibly cancel an in-flight provider request. Tests and TypeScript checks remain unexecuted in this environment.
+
+
+### Concurrent launch and resume safety tests (2026-12-20)
+
+- Added a two-runner test against the same experiment/store: concurrent batch launches must not invoke the provider more than once for any slot. The per-slot transactional claim remains the duplicate-call boundary; two schedulers may share the queue, but cannot own the same run.
+- Added a concurrent-resume test: the stopped -> created transition is a compare-and-set in the store, so only one resume caller may pass the gate.
+- These tests exercise runner behavior with the in-memory contract test double. They do not replace a Dexie multi-tab integration test, and they do not establish a global scheduler lease or enforce one scheduler per experiment.
+- TypeScript and Vitest were not executed in this environment; CI validation remains required.
