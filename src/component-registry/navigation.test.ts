@@ -7,7 +7,7 @@ describe('Component Registry navigation integration', () => {
         const section = NAV_SECTIONS.find((item) => item.id === 'section-component-passports');
 
         expect(section).toBeDefined();
-        expect(section?.items).toHaveLength(7);
+        expect(section?.items).toHaveLength(8);
         expect(section?.items.every((item) => item.status === 'live')).toBe(true);
         expect(section?.items.map((item) => item.componentId)).toEqual([
             'stochastic-exclusion-search',
@@ -17,6 +17,7 @@ describe('Component Registry navigation integration', () => {
             'enriched-knowledge',
             'topic-research-system',
             'agent-presence-system',
+            'ai-graph-builder',
         ]);
     });
 
