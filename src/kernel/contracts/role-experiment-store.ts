@@ -6,6 +6,7 @@ import type {
 
 export interface IRoleExperimentStore {
     createExperiment(record: RoleExperimentRecord): Promise<void>;
+    createExperimentPlan(record: RoleExperimentRecord, runs: RoleRunRecord[]): Promise<void>;
     getExperiment(experimentId: string): Promise<RoleExperimentRecord | undefined>;
     listExperiments(): Promise<RoleExperimentRecord[]>;
     updateExperiment(
