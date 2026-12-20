@@ -13,6 +13,14 @@ export const SYSTEM_SECTIONS: NavSection[] = [
                 color: 'var(--purple)',
             },
             {
+                id: 'presence',
+                labelKey: 'nav.agents',
+                label: 'Presence',
+                icon: Icons.activity,
+                color: 'var(--success)',
+                lazy: true,
+            },
+            {
                 id: 'roles',
                 labelKey: 'nav.roles',
                 icon: Icons.users,
