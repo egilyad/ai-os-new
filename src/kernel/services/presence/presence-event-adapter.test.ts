@@ -146,6 +146,36 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshots()).toHaveLength(0);
     });
 
+    it('ignores stale hydration from a previous lifecycle after restart', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        const resolvers: Array<(agents: ReadonlyArray<{ id: string; status: string }>) => void> = [];
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 8100,
+            () => {},
+            () => {},
+            () => new Promise((resolve) => resolvers.push(resolve)),
+        );
+
+        const firstInit = adapter.init();
+        adapter.destroy();
+        const secondInit = adapter.init();
+        expect(resolvers).toHaveLength(2);
+
+        resolvers[1]!([{ id: 'current-agent', status: 'ready' }]);
+        await secondInit;
+        resolvers[0]!([{ id: 'stale-agent', status: 'ready' }]);
+        await firstInit;
+
+        expect(machine.getSnapshot('current-agent')?.state).toBe('idle');
+        expect(machine.getSnapshot('stale-agent')).toBeUndefined();
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 't', assigneeId: 'current-agent' });
+        expect(machine.getSnapshot('current-agent')?.state).toBe('working_laptop');
+        adapter.destroy();
+    });
+
     it('re-hydrates after runtime readiness when topology mounts after service init', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
