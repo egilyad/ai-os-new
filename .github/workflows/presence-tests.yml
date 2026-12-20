@@ -1,0 +1,52 @@
+name: Presence Tests
+
+on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "src/kernel/contracts/presence.ts"
+      - "src/kernel/services/presence/**"
+      - "src/components/PresencePanel/**"
+      - "src/components/Assistant/PresenceAvatarRenderer.tsx"
+      - "src/components/Assistant/AssistantPanel.tsx"
+      - "src/styles/panels.css"
+      - "src/kernel/service-registration/phase113-presence.ts"
+      - "src/kernel/service-registration/index.ts"
+      - "src/kernel/bootstrap.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/presence-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  presence-tests:
+    name: Presence focused tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run Presence tests
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          npx vitest run \
+            src/kernel/services/presence/presence-state-machine.test.ts \
+            src/kernel/services/presence/presence-event-adapter.test.ts \
+            src/kernel/services/presence/presence-store.test.ts \
+            src/components/PresencePanel/PresencePanel.test.tsx \
+            src/components/Assistant/AssistantPanel.test.tsx \
+            --pool=forks --no-coverage
