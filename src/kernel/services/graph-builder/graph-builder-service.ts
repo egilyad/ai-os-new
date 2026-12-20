@@ -224,7 +224,6 @@ export class GraphBuilderService implements IGraphBuilderService {
                 throw new Error('GraphBuilder: source graph response must contain a nodes object.');
             }
             const rawNodes = generated.nodes as Record<string, Record<string, unknown>>;
-            const nodes = Object.fromEntries(Object.entries(rawNodes).map(([id, node]) => [
             const nodes = Object.fromEntries(Object.entries(rawNodes).map(([id, node]) => {
                 const evidenceQuote = typeof node.evidenceQuote === 'string' ? node.evidenceQuote.trim().slice(0, 2000) : '';
                 const evidenceStart = evidenceQuote && sourceText ? sourceText.indexOf(evidenceQuote) : -1;
