@@ -214,3 +214,13 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 | 7 | Add SES/RSS component-owned Dexie stores in central schema migration | Migration chain validation and storage round-trip tests pass |
 
 **Follow-up implementation:** RoleService readiness fix, lifecycle tests, and the pure RoleSnapshotBuilder/RoleApplier contract were added after the R0 audit. See `src/kernel/services/role-service.ts`, `src/kernel/services/role-service.lifecycle.test.ts`, and `src/kernel/services/role-stochastic-search/`. These tests have not yet been executed in this environment. RSS execution runner, persistence, resume/drift orchestration, analysis pipeline and UI, plus SES runner implementation, have not started. The pure schedule planner is implemented. PR #57 remains Draft; no merge was performed.
+
+### Crash recovery: explicit, fenced (2026-12-20)
+
+- Each claim has a unique claimToken. Completion must match the current claim.
+- listRecoveryCandidates lists running slots; it does not establish worker death.
+- recoverAbandonedRun requires the expected claim token and an explicit caller decision that the worker is abandoned. It atomically records a failed attempt with unknown provider outcome and marks the slot failed.
+- A stale completion cannot overwrite a recovered or newly claimed run. Legacy running records without a token can be explicitly recovered with undefined.
+- No automatic provider retry. A failed slot may be explicitly executed again; this can incur another provider charge. Recovery cannot determine whether the original provider request completed.
+- Remaining: durable worker ownership/leases, cross-tab coordination, stop/resume orchestration, budget accounting and UI. Recovery is a store/runner primitive, not a complete automatic crash recovery system.
+- Unit tests added/updated; not executed in this environment. Verify TypeScript and Vitest in CI before treating as validated.
