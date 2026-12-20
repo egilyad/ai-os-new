@@ -4,7 +4,13 @@ import type {
     KnowledgeGraph,
     KnowledgeGraphFilter,
 } from './graph/types';
-import type { GenerateGraphOptions } from '../services/graph-builder/graph-builder-service';
+import type { KnowledgeGraphLayout, KnowledgeGraphStyle } from './graph/types';
+
+export interface GenerateGraphOptions {
+    style?: KnowledgeGraphStyle;
+    layout?: KnowledgeGraphLayout;
+    tags?: string[];
+}
 
 export interface IGraphBuilderService extends ILifecycle {
     create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
