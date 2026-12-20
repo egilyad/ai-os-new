@@ -9,10 +9,10 @@ interface ComponentInfoPageProps {
 }
 
 const STATUS_LABELS: Record<keyof ComponentStatusSet, string> = {
-    documentation: 'Documentation',
-    repositoryAudit: 'Repository audit',
-    implementation: 'Implementation',
-    menu: 'Menu',
+    documentation: 'Документация',
+    repositoryAudit: 'Аудит репозитория',
+    implementation: 'Реализация',
+    menu: 'Пункт меню',
 };
 
 function StatusList({ statuses }: { statuses: ComponentStatusSet }) {
@@ -75,7 +75,7 @@ function ImplementationReferences({ passport }: { passport: ComponentPassport })
         Array.isArray(value) ? value.length > 0 : Boolean(value),
     );
 
-    if (entries.length === 0) return <p style={{ color: 'var(--slate-500)' }}>No confirmed implementation references.</p>;
+    if (entries.length === 0) return <p style={{ color: 'var(--slate-500)' }}>Подтверждённые ссылки на реализацию пока не зарегистрированы.</p>;
 
     return (
         <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--slate-300)' }}>
@@ -99,8 +99,8 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
     if (!passport) {
         return (
             <main style={{ color: 'var(--slate-300)' }}>
-                <h1 style={{ marginTop: 0, fontSize: '1.25rem' }}>Component passport not found</h1>
-                <p>There is no registered component with ID <code>{componentId}</code>.</p>
+                <h1 style={{ marginTop: 0, fontSize: '1.25rem' }}>Паспорт компонента не найден</h1>
+                <p>Компонент с ID <code>{componentId}</code>.</p>
             </main>
         );
     }
@@ -140,13 +140,13 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                 </p>
             </header>
 
-            <Section title="Component purpose">
+            <Section title="Назначение компонента">
                 <p style={{ margin: 0, lineHeight: 1.7, color: 'var(--slate-300)' }}>
                     {passport.purpose}
                 </p>
             </Section>
 
-            <Section title="Status">
+            <Section title="Статус">
                 <StatusList statuses={passport.statuses} />
             </Section>
 
@@ -213,9 +213,9 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                 })()}
             </Section>
 
-            <Section title="Relationships">
+            <Section title="Связи с компонентами">
                 {passport.relations.length === 0 ? (
-                    <p style={{ color: 'var(--slate-500)' }}>No component relationships registered.</p>
+                    <p style={{ color: 'var(--slate-500)' }}>Связи с другими компонентами пока не зарегистрированы.</p>
                 ) : (
                     <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                         {passport.relations.map((relation, index) => {
@@ -232,12 +232,12 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                 )}
             </Section>
 
-            <Section title="Implementation references">
+            <Section title="Текущая реализация и точки интеграции">
                 <ImplementationReferences passport={passport} />
             </Section>
 
             {passport.notes && passport.notes.length > 0 && (
-                <Section title="Notes">
+                <Section title="Примечания">
                     <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--slate-400)' }}>
                         {passport.notes.map((note, index) => (
                             <li key={index} style={{ margin: '0.4rem 0', lineHeight: 1.5 }}>{note}</li>
