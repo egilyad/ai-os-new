@@ -275,9 +275,31 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 
 [Открыть письмо с оригинальным вложением в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
+## Результат R0-аудита кода (2026-12-20)
+
+**R0 завершён. Полноценной Agent Presence System в репозитории пока нет**, но уже существуют важные основания:
+
+- AgentService — каноническая идентичность из topology и восемь runtime lifecycle states.
+- EventBus содержит реальные события агентов, задач, crews, debates, research, assistant и tool approvals.
+- AgentAvatarService и AgentAvatar дают детерминированные аватары; topology может задавать emoji/color/image override.
+- AssistantPanel уже содержит CSS-лицо с состояниями idle/listening/thinking/speaking/error и голосовой канал.
+- LiveActivityStream уже отображает события жизненного цикла и исполнения.
+
+### Ключевые границы
+
+1. AgentIdentity остаётся единственным источником имени, роли, модели, provider и avatar override. CharacterIdentityRegistry, если понадобится, хранит только appearance profiles.
+2. AgentAvatarService — helper, а не Presence registry. Custom avatar Map локален экземпляру; resolver создаёт helper при fallback.
+3. CharacterService из rivals2 — импорт persona/voice и клиентские адаптеры, не система визуального присутствия.
+4. Нет AgentPresenceService, AnimationStateManager, CharacterSceneManager, AvatarRenderer, presenceStore, Presence event group или PresencePanel.
+5. EventBus уже имеет десять групп и hot streaming events. Presence должен слушать coarse-grained события, коалесцировать обновления и не менять producers.
+6. В текущей main Dexie-схеме версия v45; старое предложение v47 не следует переносить без проверки актуальной migration chain.
+7. Для v1 достаточно SVG/CSS/framer-motion без новых 3D-зависимостей. VRM/3D и lip-sync остаются будущими этапами.
+
+Полный отчёт с путями и границами: docs/agent-presence-system/R0_AUDIT_REPORT.md.
+
 ## Границы реализации
 
-Исследование не является доказательством существования готовой Presence System. Avatar/identity/status-функции могут быть строительными блоками, но жизненный цикл присутствия, события и контракты требуют отдельной проверки.
+Исследование остаётся предпроектным документом, а R0 закрывает аудит исходного кода. Следующий допустимый шаг — минимальный SVG-прототип с тестируемой state machine; не начинать с 3D или генеративного видео.
 
 ## Связь с Component Registry
 
