@@ -294,8 +294,7 @@ export class StochasticSearchAnalysisService {
         analysisVersion = 1,
         thresholds?: { tauMid: number; tauHigh: number },
     ): Promise<void> {
-        const db = getDexieDb();
-        const research = await db.stochasticResearches.get(researchId);
+        const research = await this.sourceReader.getSource(researchId);
         if (!research) throw new Error(`Research not found: ${researchId}`);
         const findings = await this.storage.getFindings(researchId, analysisVersion);
         if (!findings.length) throw new Error('Extract findings before semantic deduplication');
@@ -344,8 +343,7 @@ export class StochasticSearchAnalysisService {
     }
 
     async detectContradictions(researchId: string, analysisVersion = 1): Promise<void> {
-        const db = getDexieDb();
-        const research = await db.stochasticResearches.get(researchId);
+        const research = await this.sourceReader.getSource(researchId);
         if (!research) throw new Error(`Research not found: ${researchId}`);
         const findings = await this.storage.getFindings(researchId, analysisVersion);
         const [pairs, clusters, mergeGroups, embeddingRecords] = await Promise.all([
