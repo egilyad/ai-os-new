@@ -84,12 +84,19 @@ export function buildGraphCanvasElements(
         const selected = node.id === selectedNodeId;
         const radialAngle = (row / Math.max(1, countsByDepth.get(depth) ?? 1)) * Math.PI * 2;
         const computedPosition = graph.layout === 'radial'
-            ? (depth === 0 ? { x: 0, y: 0 } : { x: Math.cos(radialAngle) * depth * 250, y: Math.sin(radialAngle) * depth * 250 })
-            : graph.layout === 'force'
-                ? (depth === 0 ? { x: 0, y: 0 } : {
-                    x: Math.cos((row + depth * 0.618) * 2.399) * (170 + depth * 90),
-                    y: Math.sin((row + depth * 0.618) * 2.399) * (170 + depth * 90),
+            ? (node.id === graph.rootId
+                ? { x: 0, y: 0 }
+                : {
+                    x: Math.cos(depth === 0 ? (row / Math.max(1, (countsByDepth.get(0) ?? 1) - 1)) * Math.PI * 2 : radialAngle) * (depth === 0 ? 160 : depth * 250),
+                    y: Math.sin(depth === 0 ? (row / Math.max(1, (countsByDepth.get(0) ?? 1) - 1)) * Math.PI * 2 : radialAngle) * (depth === 0 ? 160 : depth * 250),
                 })
+            : graph.layout === 'force'
+                ? (node.id === graph.rootId
+                    ? { x: 0, y: 0 }
+                    : {
+                        x: Math.cos((row + depth * 0.618) * 2.399) * (170 + depth * 90),
+                        y: Math.sin((row + depth * 0.618) * 2.399) * (170 + depth * 90),
+                    })
                 : { x: depth * 260, y: row * 132 };
         const visualStyle = graph.style === 'sticky'
             ? { background: 'var(--bg-secondary)', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.12)' }
@@ -101,7 +108,7 @@ export function buildGraphCanvasElements(
         return {
             id: node.id,
             type: 'default',
-            position: node.position ?? computedPosition,
+            position: graph.layout === 'manual' ? (node.position ?? computedPosition) : computedPosition,
             data: { label: node.title },
             selected,
             style: {
