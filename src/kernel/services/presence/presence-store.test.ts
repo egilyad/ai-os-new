@@ -39,7 +39,7 @@ describe('PresenceStore', () => {
         expect(Object.isFrozen(store.getSnapshot())).toBe(true);
         expect(Object.isFrozen(store.getSnapshot()[0])).toBe(true);
         expect(() => {
-            (store.getSnapshot() as PresenceSnapshot[]).push(snapshot('b'));
+            (store.getSnapshot() as unknown as PresenceSnapshot[]).push(snapshot('b'));
         }).toThrow();
         expect(store.getSnapshot()).toHaveLength(1);
     });
