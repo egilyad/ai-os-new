@@ -201,4 +201,29 @@ describe('GraphBuilderService', () => {
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ status: 'stopped' }));
     });
 
+    it('does not persist a provider response when Stop is requested in flight', async () => {
+        rows.push(sampleGraph());
+        const controller = new AbortController();
+        const llm = {
+            sendMessage: vi.fn(async () => {
+                controller.abort();
+                return { content: JSON.stringify({ children: [{ title: 'Should not be saved' }] }), latency: 1, tokens: 1 };
+            }),
+        };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        const result = await service.autoExpand('kg-1', { signal: controller.signal });
+        expect(result.stopped).toBe(true);
+        expect(Object.keys((await service.get('kg-1'))!.nodes)).toHaveLength(2);
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ status: 'stopped', nodesAdded: 0 }));
+    });
+
+    it('does not expand nodes at or beyond the configured depth', async () => {
+        rows.push(sampleGraph());
+        const llm = { sendMessage: vi.fn() };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        const result = await service.autoExpand('kg-1', { maxDepth: 1 });
+        expect(result.stepsCompleted).toBe(0);
+        expect(llm.sendMessage).not.toHaveBeenCalled();
+    });
+
 });
