@@ -156,6 +156,9 @@ export class GraphBuilderService implements IGraphBuilderService {
             requestId, kind: input.kind, sourceRef: sourceRef.slice(0, 500),
         });
         try {
+            if (input.targetGraphId && !(await this.get(input.targetGraphId))) {
+                throw new Error('GraphBuilder: merge target graph was not found.');
+            }
             if (input.signal?.aborted) throw new DOMException('Source ingestion aborted', 'AbortError');
             let sourceText = '';
             let inlineData: Array<{ mimeType: string; data: string }> | undefined;
