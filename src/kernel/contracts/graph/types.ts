@@ -152,19 +152,19 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
             if (source.sourceRef !== evidence.sourceRef) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'sourceRef'], message: 'Evidence sourceRef must match its source snapshot.' });
             }
-            const isPdfPageLocator = evidence.locator.kind === 'pdf_page';
-            const pageSnapshot = isPdfPageLocator
-                ? source.pages?.find((page) => page.pageNumber === evidence.locator.pageNumber)
+            const locator = evidence.locator;
+            const pageSnapshot = locator.kind === 'pdf_page'
+                ? source.pages?.find((page) => page.pageNumber === locator.pageNumber)
                 : undefined;
-            const evidenceText = isPdfPageLocator ? pageSnapshot?.text : source.extractedText;
-            if (isPdfPageLocator && source.kind !== 'pdf') {
+            const evidenceText = locator.kind === 'pdf_page' ? pageSnapshot?.text : source.extractedText;
+            if (locator.kind === 'pdf_page' && source.kind !== 'pdf') {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'PDF page evidence must reference a PDF source.' });
             }
-            if (isPdfPageLocator && !pageSnapshot) {
+            if (locator.kind === 'pdf_page' && !pageSnapshot) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator', 'pageNumber'], message: 'Evidence must reference a page in the persisted PDF source snapshot.' });
             }
-            if (!evidenceText || evidence.locator.endOffset > evidenceText.length ||
-                evidenceText.slice(evidence.locator.startOffset, evidence.locator.endOffset) !== evidence.quote) {
+            if (!evidenceText || locator.endOffset > evidenceText.length ||
+                evidenceText.slice(locator.startOffset, locator.endOffset) !== evidence.quote) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'Evidence quote and offsets must match the persisted source text snapshot.' });
             }
         }
