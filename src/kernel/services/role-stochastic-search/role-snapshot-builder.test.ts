@@ -96,6 +96,32 @@ describe('RoleSnapshotBuilder', () => {
         );
     });
 
+    it('accepts an explicit experiment provider/model when the agent is auto-routed', async () => {
+        const resolver = {
+            resolveAgent: () => ({
+                id: 'agent-a',
+                name: 'Agent A',
+                role: 'Researcher',
+                systemPrompt: 'Base agent instruction.',
+            }),
+        } as unknown as IAgentResolver;
+        const builder = new RoleSnapshotBuilder({
+            roleService: {
+                whenReady: async () => undefined,
+                getRole: () => makeRole(),
+            },
+            agentResolver: resolver,
+        });
+
+        const snapshot = await builder.build('agent-a', 'role-critic', {
+            provider: 'anthropic',
+            model: 'claude-sonnet',
+        });
+
+        expect(snapshot.provider).toBe('anthropic');
+        expect(snapshot.model).toBe('claude-sonnet');
+    });
+
     it('applies role instructions per run without changing the original query', async () => {
         const { builder } = makeBuilder();
         const snapshot = await builder.build('agent-a', 'role-critic');
