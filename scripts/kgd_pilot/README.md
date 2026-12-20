@@ -8,7 +8,8 @@ This directory is reserved for the E1 experiment. It is intentionally outside `s
 - `reference_trees.py` — a 20-criterion vector-database reference tree and 20 control questions, grounded in three separate vendor documentation sources.
 - `labeling_template.csv` — schema for manual real/phantom/presentation-only and discovery-direction labels. The single example row is illustrative and must not be counted.
 - `stats.py` — dependency-free precision/recall, Wilson interval, paired difference, Jaccard and trap-guard helpers.
-- `tests/test_pilot_fixtures.py` — offline deterministic tests.
+- `safe_fetch.py` — pilot-only public HTTPS text fetch with DNS/IP validation, pinned connection, manual redirect validation, size/time limits and no script execution.
+- `tests/test_pilot_fixtures.py` and `tests/test_safe_fetch.py` — offline deterministic tests.
 
 ## Run offline tests
 
@@ -16,6 +17,7 @@ From the repository root:
 
 ```powershell
 python -m unittest discover -s scripts/kgd_pilot/tests -v
+# Current result: 14 tests pass in GitHub Actions run 50672533531.
 ```
 
 No API keys, network access, model calls or paid services are used by this stage.
@@ -33,5 +35,5 @@ These sources provide a bounded reference tree, not a universal or vendor-neutra
 - The corpora are synthetic traps, not 100 independently collected publications. They validate the pilot harness and the coverage/completeness invariant only.
 - Passing offline tests does not establish LLM gap precision, recall, EK closure rate or External Discovery value.
 - The vector-database reference tree is a pilot ground-truth candidate. Each criterion still requires expert review before it is used as a scored gold set.
-- Live experiments remain blocked until the zero-cost LLM, judge, real-embedding and search/fetch preflight gates in `docs/knowledge-enrichment/E1_PREFLIGHT.md` are resolved.
+- The fetch helper has unit coverage but no live network smoke test yet. Live experiments remain blocked until the zero-cost LLM, judge, real-embedding and search/fetch preflight gates in `docs/knowledge-enrichment/E1_PREFLIGHT.md` are resolved.
 - Do not print or commit API keys. Do not use paid fallbacks.
