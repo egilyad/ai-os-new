@@ -107,6 +107,9 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
      * into running. A concurrent worker receives undefined and must not call LLM.
      */
     async claimRun(runId: string, startedAt: string, claimToken: string): Promise<RoleRunRecord | undefined> {
+        if (typeof claimToken !== 'string' || claimToken.trim().length === 0) {
+            throw new Error('Role run claim token is required.');
+        }
         const db = getDexieDb();
         return db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
             const current = await db.roleRuns.get(runId);
@@ -172,7 +175,15 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         await db.transaction('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, async () => {
             const current = await db.roleRuns.get(runId);
             if (!current || current.status !== 'running') throw new Error(`Role run is not running: ${runId}`);
-            if (current.claimToken !== attempt.claimToken) throw new Error('Role run claim no longer owned.');
+            if (
+                typeof current.claimToken !== 'string' ||
+                current.claimToken.length === 0 ||
+                typeof attempt.claimToken !== 'string' ||
+                attempt.claimToken.length === 0 ||
+                current.claimToken !== attempt.claimToken
+            ) {
+                throw new Error('Role run claim no longer owned.');
+            }
             if (attempt.runId !== runId || attempt.slotSeq !== current.slotSeq ||
                 !['succeeded', 'failed', 'cancelled'].includes(attempt.status) ||
                 changes.status !== attempt.status) throw new Error('Invalid role run completion.');
