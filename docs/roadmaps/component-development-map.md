@@ -19,8 +19,8 @@
 
 | Component ID | Компонент | Документы из исходного пакета | Аудит репозитория | Реализация по текущему паспорту | Меню | Следующий шаг |
 |---|---|---:|---|---|---|---|
-| `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | Завершён: baseline SS проверен | SES не реализован; есть смежная SS-инфраструктура | Видим | Подготовить integration design: sequential runner, accepted-only exclusion history и novelty gate без второго scheduler/storage |
-| `role-stochastic-search` | Role Stochastic Search | 1 | Завершён: RoleService и versioning проверены | Не реализован; есть существующая role infrastructure | Видим | Закрыть roleId → LLM execution bridge и read-only role snapshot/applier |
+| `stochastic-exclusion-search` | Stochastic Exclusion Search (SES) | 1 | R0 integration audit completed | SES not implemented; SS provides provider, embeddings, storage and analysis building blocks | Видим | Define shared request-capacity gate and generic analysis dataset seam; keep SES sequential accepted-history loop separate |
+| `role-stochastic-search` | Role Stochastic Search | 1 | R0 integration audit completed | Not implemented; RoleService and RoleVersionService exist, automatic role-prompt injection is not verified | Видим | Add RoleService readiness contract and per-run immutable RoleSnapshot/RoleApplier without mutating agent topology |
 | `concept-blending` | Concept Blending | 2 | Завершён: текущий debate helper проверен | Частично: debate helper; standalone workflow не реализован | Видим | Спроектировать отдельную standalone-операцию, сохранив debate helper |
 | `knowledge-gap-discovery` | Knowledge Gap Discovery (KGD) | 12 исходников пакета (11 общих + 1 KGD-only) | Завершён: E0 report создан | Не реализован; есть смежные extraction/claims/embedding blocks | Видим | Провести E1 pilot и подтвердить real embeddings + analyst/judge |
 | `enriched-knowledge` | Enriched Knowledge (EK) | 11 общих документов KGD+EK | Завершён: E0 report создан | Не реализован; есть search/Wiki/knowledge adapters, но общий fetch не подтверждён | Видим | Закрыть KGD E1 и safe-fetch/provenance contract; обогащать только approved gaps |
@@ -65,47 +65,46 @@
 
 ## 3.1. Первый аудит: Stochastic Exclusion Search
 
-**Статус:** аудит смежной Stochastic Search-инфраструктуры завершён; реализация SES не подтверждена.
+**Статус:** R0 integration audit завершён. Реализация SES не подтверждена. Полный отчёт: [SES + Role Stochastic Search R0 integration audit](../sessions/2026-12-20-ses-role-stochastic-integration-r0.md).
 
-Подтверждённые файлы:
-- Панель: `src/components/StochasticSearchPanel/StochasticSearchPanel.tsx`.
-- Оркестратор: `src/kernel/services/stochastic-search/stochastic-search-service.ts`.
-- Пост-анализ: `src/kernel/services/stochastic-search/stochastic-analysis-service.ts`.
-- Контракты: `src/kernel/contracts/stochastic-search.ts`, `src/kernel/contracts/stochastic-search-analysis.ts`.
-- Хранилище: `src/kernel/services/stochastic-search/stochastic-search-storage.ts`, `src/kernel/services/stochastic-search/stochastic-finding-storage.ts`.
-- Dexie: `src/kernel/services/dexie-schema.ts`, `src/kernel/services/dexie/schema-versions.ts`.
-- EventBus: `src/kernel/events/registry-groups/event-registry-group-10-stochastic-search.ts`.
-- DI/lazy services: `src/kernel/instances/services-extras.ts`.
-- Тесты: `src/kernel/services/stochastic-search/stochastic-search-service.test.ts`, `src/kernel/services/stochastic-search/stochastic-analysis-service.test.ts`.
+**Подтверждённые точки интеграции:**
+- Runner: `src/kernel/services/stochastic-search/stochastic-search-service.ts`; contract: `src/kernel/contracts/stochastic-search.ts`.
+- Storage: `src/kernel/services/stochastic-search/stochastic-search-storage.ts`; shared DB: `src/kernel/services/dexie-schema.ts`, versions: `src/kernel/services/dexie/schema-versions.ts`.
+- Analysis: `src/kernel/services/stochastic-search/stochastic-analysis-service.ts`, `stochastic-analysis-storage.ts`, `finding-extractor.ts`.
+- Provider: `ILLMClientService.chat()`, DI key `llmClientService`; embedding: `IEmbeddingPort.embed()`, DI key `embeddingService`.
+- Registration: `src/kernel/service-registration/phase112-stochastic-search.ts`; canonical EventBus registry group 10.
 
-**Что уже есть:** повторные запуски одного вопроса; настройка provider/model/temperature/topP/maxTokens; concurrency 1–10; RPM/TPM; AbortController; stop/resume; persisted run records; answer hash; extraction findings; embeddings, cosine similarity, deduplication/merge review, contradictions, clusters, synthesis; отдельные Dexie stores и событие обновления.
+**Что фактически делает SS:** заранее создаёт run-записи с одинаковым вопросом; worker pool выполняет независимые запросы с concurrency 1–10. Внутри сервиса есть AbortController, resume/stop и private per-instance RPM/TPM limiter. Сохранённые ответы и SHA-256 защищены от перезаписи. Пост-анализ включает извлечение находок, embeddings, cosine similarity, deduplication/merge review, contradictions, clusters и synthesis.
 
-**Ключевое отличие от SES по исходному ТЗ:** текущий сервис заранее создаёт одинаковые run-записи и отправляет один и тот же вопрос каждому запуску. Worker pool допускает параллельное выполнение. Нет подтверждённого feedback loop, где следующий prompt строится из accepted-ответов предыдущих запусков. Пост-анализ похожести выполняется отдельно после генерации и не является NoveltyGate.
+**Критические отличия от предположений SES-ТЗ:**
+1. `runResearch()` отправляет один и тот же `research.question` как user message; нет per-run dynamic prompt/system instruction и accepted-history feedback loop. Concurrency=1 сама по себе не реализует SES.
+2. В текущем коде не найден общий `StochasticRunner`, p-queue или p-retry. Планировщик/лимитер — внутренние части `StochasticSearchService`; лимитер private и привязан к экземпляру.
+3. `StochasticSearchAnalysisService` и storage напрямую читают таблицы `stochasticResearches/stochasticRuns` по researchId/analysisVersion. Это не универсальный pipeline для SES-owned run records.
+4. Реальный provider API — `ILLMClientService`, не `LLMRegistry`.
+5. Текущая Dexie schema chain: определения до v45 + динамически добавленная v46 для SS. SES/RSS tables должны добавляться в общий `SuperAgentsDB` и центральную цепочку миграций; на проверенном HEAD следующая версия — v47, если до реализации схема не изменится. Не создавать отдельный `Dexie` subclass.
 
-**Не обнаружены в проверенных SES/SS путях:** ExclusionHistory/ExclusionBuilder; exact/semantic/concept/hybrid in-run gate; accepted-only exclusion digest cascade; SES D1/D2/D3 stop rules; policy epochs; SES baseline arms; SES-specific experiment/run/exclusion/vector/concept/judge/metrics tables; SES-specific lifecycle events.
-
-**Решение аудита:** переиспользовать LLM adapter, rate limiter, AbortController, Dexie, append-only run-storage pattern, EventBus/DI, embedding и similarity infrastructure, Markdown export. SES должен добавить последовательный цикл с concurrency=1 и новые доменные контракты/хранилища только там, где их требует ТЗ. Не превращать существующий Stochastic Search в дублирующий сервис и не считать пост-анализ эквивалентом novelty gate.
+**Решение R0:** SES сохраняет собственный sequential orchestration, accepted-only exclusion history, novelty gate, stop rules и доменные таблицы. Для предотвращения дублирования требуется небольшой shared request-capacity gate/executor seam для SS/SES/RSS и generic analysis dataset port, позволяющий переиспользовать SS analysis algorithms без фиктивных SS records. Runtime novelty gate остаётся отдельным answer-level механизмом.
 
 ## 3.2. Второй аудит: Role Stochastic Search
 
-**Статус:** аудит существующей ролевой инфраструктуры завершён; интеграция роли в фактический путь исполнения агента требует отдельного подтверждения.
+**Статус:** R0 execution integration audit завершён; автоматический RoleService → agent system-prompt bridge не подтверждён. Полный отчёт: [SES + Role Stochastic Search R0 integration audit](../sessions/2026-12-20-ses-role-stochastic-integration-r0.md).
 
-Подтверждённые файлы:
-- Ролевой сервис: `src/kernel/services/role-service.ts`.
-- Контракт роли: `src/kernel/types/role-types.ts`.
-- Хранилище ролей: `src/kernel/contracts/storage/roles-store.ts`.
-- UI существующей системы ролей: `src/components/RolesPanel/RolesPanel.tsx`, `src/components/RolesPanel/RoleLibrary.tsx`.
-- История версий: `src/kernel/services/role-version-service.ts`.
-- Отдельный registry abstraction: `src/kernel/services/unified-role-service.ts`, `src/kernel/contracts/unified-role.ts`.
-- Agent execution references: `src/kernel/services/agent-service.ts`, `src/kernel/services/agent-runtime/agent-runtime.ts`, `src/kernel/contracts/agent-runtime.ts`.
+**Подтверждённые точки интеграции:**
+- Canonical role service: `src/kernel/services/role-service.ts`; Role type: `src/kernel/types/role-types.ts`; storage contract: `src/kernel/contracts/storage/roles-store.ts`.
+- Version history: `src/kernel/services/role-version-service.ts`.
+- Agent resolver: `src/kernel/services/agent-service.ts`; normal conversation bridge: `src/kernel/services/conversation-execution-engine.ts`.
+- Provider call: `ILLMClientService.chat()`; registration: `phase4-agents-roles.ts` and `phase5-routing-llm.ts`.
 
-**Что подтверждено:** RoleService загружает роли через RolesStore; при пустом store записывает DEFAULT_ROLES. Роль содержит `id`, `name`, `systemPrompt`, `baseTemperature`, capabilities/permissions и metadata. RolesPanel читает тот же RoleService и реагирует на `ROLES_UPDATED`. RoleVersionService сохраняет до 50 исторических снимков роли в localStorage; RoleService записывает snapshot при изменении роли.
+**Что фактически подтверждено:** RoleService загружает/сохраняет существующие роли, `getRole(roleId)` возвращает запись с `systemPrompt`, `baseTemperature`, permissions/capabilities и metadata; topology assignments синхронизируются из `roleId`. RoleVersionService сохраняет до 50 исторических снимков в local-storage adapter; `updateRole()` записывает snapshot. RolesPanel остаётся отдельной существующей системой и не заменяется новым компонентом.
 
-**Важная граница:** в репозитории есть отдельный UnifiedRoleRegistry, но его ROLE_DEFINITIONS сейчас заменён пустым массивом fallback. Его нельзя автоматически принимать за источник истины существующей RolesPanel-библиотеки. Каноническая текущая система для UI — RoleService + RolesStore.
+**Execution bridge:** `AgentService.resolveAgent()` строит system prompt из topology node config `systemPrompt/prompt` и добавляет skill prompts. `ChatExecutionEngine` передаёт именно `agent.systemPrompt` как system message. Просмотренный execution path не вызывает `RoleService.getRole(roleId)` и не добавляет `Role.systemPrompt`. Отдельный `AgentRuntime.buildSystemPrompt()` использует `cfg.role/persona/memory`, но тоже не читает RoleService. Поэтому нельзя считать текущее roleId assignment подтверждённым способом передачи полного текста Role в LLM.
 
-**Незакрытый execution-вопрос:** проверенный `AgentService.resolveAgent` получает systemPrompt/prompt и roleName из topology node config; `AgentRuntime.buildSystemPrompt` использует строку `cfg.role`. В просмотренном пути не подтверждён прямой вызов `RoleService.getRole(roleId)`, который переносил бы полный текст инструкции выбранной роли в LLM system prompt. У RoleService есть `getRoleForNode`, но само по себе это не доказывает подключение метода к runtime.
+**Дополнительные блокеры:**
+- Phase 4 запускает `void roleService.init()`; `init()` выставляет `_initialized=true` до завершения `load()`. Повторный вызов во время начальной загрузки немедленно возвращается, не ожидая её. Нужен общий readiness promise и тест на конкурентных вызовах.
+- `addRole()` не создаёт начальный RoleVersion snapshot; `updateRole()` создаёт. `metadata.version` опциональна, а ID из RoleVersionService не является упорядоченной semantic version. Первичный детектор дрейфа — SHA-256 замороженного systemPrompt.
+- `getRole()` возвращает внутренний объект, а `getAllRoles()` копирует только массив. Snapshot builder должен копировать нужные поля и не мутировать Role.
 
-**Решение аудита:** Role Stochastic Search должен читать роли через существующий RoleService, сохранять собственный snapshot выбранных role instructions и version/hash на старте эксперимента, а применение роли выполнять через явно проверенный адаптер к реальному agent execution path. Не создавать вторую библиотеку ролей и не менять глобальную конфигурацию агента между слотами.
+**Решение R0:** read-only RoleSnapshotBuilder/RoleApplier на каждый слот: заморозить agent base prompt/skills, explicit provider/model, selected role systemPrompt и hash; собрать per-run messages; сохранить точный promptSent. Generation settings остаются фиксированными — не применять role.baseTemperature автоматически. Не менять topology/agent global config и не расширять permissions/tools. v1 — text-only, если отдельный tool/security design не будет утверждён.
 
 ## 3.3. Третий аудит: Concept Blending
 
@@ -305,8 +304,8 @@ KGD и EK ссылаются на 11 общих документов пакет�
 
 | Компонент | Что уже подготовлено | Что ещё требуется до самостоятельной реализации | Текущий gate |
 |---|---|---|---|
-| SES | Инженерное ТЗ v1.0 с алгоритмом последовательных запусков, типами исключений, моделями данных, тестовой стратегией и acceptance criteria. Подтверждена смежная Stochastic Search инфраструктура. | Отдельная SES integration design: точные adapter contracts к существующим SS LLM/rate-limit/storage/embedding/EventBus/DI; собственные accepted-only exclusion history, sequential runner, novelty gate, stop rules и policy epochs. Не дублировать scheduler/storage SS. | **Needs integration design** — E0 по baseline закрыт, E1 ещё не начинать без delta-дизайна. |
-| Role Stochastic Search | Инженерное ТЗ v1.0 с role schedule, snapshots/hash, resume, статистикой, Role Lens, тестами и фазами R0–R*. Подтверждены RoleService, RolesStore и RoleVersionService. | Закрыть execution bridge: доказать, как выбранный roleId и неизменяемый snapshot systemPrompt попадают в конкретный LLM run без изменения глобальной роли агента. Уточнить version/hash contract и тест изоляции между слотами. | **Blocked on execution bridge** — кодовый путь применения роли остаётся открытым. |
+| SES | Инженерное ТЗ v1.0; R0 integration audit с точными SS/provider/embedding/Dexie точками. | Shared request-capacity gate + generic analysis dataset port; SES-owned sequential runner, accepted-only history, novelty gate, stop rules, epochs и таблицы в общей Dexie. | **Needs integration design** — R0 завершён; E1 после утверждения shared seams. |
+| Role Stochastic Search | Инженерное ТЗ v1.0; R0 подтвердил RoleService/RoleVersionService и отсутствие автоматического Role → system-prompt bridge. | RoleService readiness promise; immutable RoleSnapshot/RoleApplier; explicit provider/model; prompt hash/drift; fixed generation params; text-only boundary. | **Needs integration contract** — R0 завершён; R1 после readiness + snapshot tests. |
 | Concept Blending | Полная implementation spec v1.0-draft (pipeline, порты, модели, промпты, persistence, UI, тесты, фазы). Текущий ConceptBlenderPanel/service проверен. | Сохранить существующий debate deadlock helper как отдельный механизм. Закрыть AU-Q через реальные LLM/embedding/storage/export/DI adapters; создать самостоятельный сервис, сессию и отдельный UI workflow для 2–4 концепций + цели, unblending provenance, evaluation и export. Исторический attachment-аудит «код недоступен» не актуален; текущий аудит репозитория его supersedes. | **Needs adapter design** — старый helper не является реализацией standalone Concept Blending. |
 | KGD | 12 исходников пакета: 11 общих KGD/EK документов плюс KGD-only Coverage/Completeness. Есть архитектура, data model, events/contracts, UI, execution plan E0–E5, testing и open questions. E0 report подтверждает смежные building blocks и отсутствие standalone KGD. | Провести E1 pilot по precision/recall, coverage-vs-completeness и discovery hypotheses; подтвердить реальный embedding provider и analyst/judge model availability. Сохранить read-only immutable CorpusRef и явный accepted/approved gate. | **Pilot gate** — не переходить к E2/широкой реализации до результатов E1. |
 | EK | Использует тот же пакет из 11 общих документов; отдельной копии KGD-only Coverage документа нет. Определены approval gate, provenance, trust, contradictions и этапы E0–E5. | Сначала закрыть совместный KGD/EK E1 и контракты approved Gap. В E0 найденный SourceAdapterRegistry поддерживает search, но не общий fetch; нужен безопасный fetch слой, provenance и лимиты. EK не должен диагностировать gaps заново или писать без одобрения. | **Depends on KGD pilot + fetch contract** — обогащение только одобренных пробелов. |
