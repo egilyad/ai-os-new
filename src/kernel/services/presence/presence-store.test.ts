@@ -35,6 +35,7 @@ describe('PresenceStore', () => {
 
     it('freezes the published array and snapshot objects', () => {
         const store = new PresenceStore();
+        expect(Object.isFrozen(store.getSnapshot())).toBe(true);
         store.replaceAll([snapshot('a')]);
         expect(Object.isFrozen(store.getSnapshot())).toBe(true);
         expect(Object.isFrozen(store.getSnapshot()[0])).toBe(true);
@@ -42,6 +43,8 @@ describe('PresenceStore', () => {
             (store.getSnapshot() as unknown as PresenceSnapshot[]).push(snapshot('b'));
         }).toThrow();
         expect(store.getSnapshot()).toHaveLength(1);
+        store.clear();
+        expect(Object.isFrozen(store.getSnapshot())).toBe(true);
     });
 
     it('does not expose mutable internal snapshot objects', () => {
