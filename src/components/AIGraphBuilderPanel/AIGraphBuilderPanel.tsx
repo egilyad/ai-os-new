@@ -352,6 +352,14 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                     selectedNodeId={selectedNodeId}
                                     onSelectNode={setSelectedNodeId}
                                     onNodePositionChange={saveNodePosition}
+                                    onNodeCollapseChange={(nodeId, collapsed) => {
+                                        const node = graph.nodes[nodeId];
+                                        if (!node) return;
+                                        void persistNodes({
+                                            ...graph.nodes,
+                                            [nodeId]: { ...node, style: { ...node.style, collapsed } },
+                                        });
+                                    }}
                                 />
                             </section>
                         )}
