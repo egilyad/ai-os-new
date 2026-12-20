@@ -66,6 +66,10 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'graph-builder:export:requested',
         z.object({ graphId: z.string(), format: z.enum(['json', 'markdown', 'png']) }),
     ),
+    GRAPH_BUILDER_SOURCE_MERGED: event(
+        'graph-builder:source:merged',
+        z.object({ targetGraphId: z.string(), sourceKind: z.enum(['youtube', 'url', 'pdf', 'image']), sourceRef: z.string(), version: z.number(), nodesAdded: z.number() }),
+    ),
     GRAPH_BUILDER_SOURCE_INGEST_STARTED: event(
         'graph-builder:source-ingest:started',
         z.object({ requestId: z.string(), kind: z.enum(['youtube', 'url', 'pdf', 'image']), sourceRef: z.string() }),
