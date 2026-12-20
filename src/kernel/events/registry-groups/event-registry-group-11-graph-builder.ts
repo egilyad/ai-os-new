@@ -38,6 +38,18 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'graph-builder:auto-expand:finished',
         z.object({ runId: z.string(), graphId: z.string(), status: z.enum(['completed', 'stopped', 'failed']), stepsCompleted: z.number(), nodesAdded: z.number(), reason: z.string().optional() }),
     ),
+    GRAPH_BUILDER_AUTO_EXPAND_PREVIEWED: event(
+        'graph-builder:auto-expand:previewed',
+        z.object({ runId: z.string(), graphId: z.string(), baseVersion: z.number(), stepsPlanned: z.number(), nodesProposed: z.number() }),
+    ),
+    GRAPH_BUILDER_AUTO_EXPAND_ACCEPTED: event(
+        'graph-builder:auto-expand:accepted',
+        z.object({ graphId: z.string(), version: z.number(), nodesAdded: z.number(), undoToken: z.string() }),
+    ),
+    GRAPH_BUILDER_AUTO_EXPAND_UNDONE: event(
+        'graph-builder:auto-expand:undone',
+        z.object({ graphId: z.string(), version: z.number(), nodesRemoved: z.number(), undoToken: z.string() }),
+    ),
     GRAPH_BUILDER_GENERATION_FAILED: event(
         'graph-builder:generation:failed',
         z.object({ requestId: z.string(), reason: z.string() }),
