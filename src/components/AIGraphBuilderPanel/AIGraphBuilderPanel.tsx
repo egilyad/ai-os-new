@@ -403,10 +403,10 @@ export const AIGraphBuilderPanel: React.FC = () => {
             const padding = 48;
             const nodeWidth = 190;
             const nodeHeight = 68;
-            const minX = Math.min(...elements.nodes.map((node) => node.position.x), 0);
-            const minY = Math.min(...elements.nodes.map((node) => node.position.y), 0);
-            const maxX = Math.max(...elements.nodes.map((node) => node.position.x + nodeWidth), nodeWidth);
-            const maxY = Math.max(...elements.nodes.map((node) => node.position.y + nodeHeight), nodeHeight);
+            const minX = elements.nodes.reduce((value, node) => Math.min(value, node.position.x), 0);
+            const minY = elements.nodes.reduce((value, node) => Math.min(value, node.position.y), 0);
+            const maxX = elements.nodes.reduce((value, node) => Math.max(value, node.position.x + nodeWidth), nodeWidth);
+            const maxY = elements.nodes.reduce((value, node) => Math.max(value, node.position.y + nodeHeight), nodeHeight);
             const width = Math.max(640, Math.ceil(maxX - minX + padding * 2));
             const height = Math.max(420, Math.ceil(maxY - minY + padding * 2));
             const esc = (value: string) => value.replace(/[&<>"']/g, (char) => ({
