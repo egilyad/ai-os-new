@@ -166,6 +166,42 @@ describe('GraphBuilderService', () => {
         expect(await service.delete('kg-1')).toBe(true);
         expect(emit).toHaveBeenCalledTimes(3);
     });
+    it('exports the complete graph as JSON and a source-aware Markdown outline', async () => {
+        const graph = sampleGraph({
+            sourceRef: 'https://example.com/source',
+            nodes: {
+                root: {
+                    id: 'root', parentId: null, title: 'AI *systems*', children: ['agents'],
+                    content: 'Overview\nSecond line',
+                    metadata: { source: 'url', sourceRef: 'https://example.com/source', createdBy: 'ai' },
+                },
+                agents: {
+                    id: 'agents', parentId: 'root', title: 'Agents', children: [],
+                    content: 'Agent notes',
+                    metadata: { source: 'url', sourceRef: 'https://example.com/source#agents', createdBy: 'ai' },
+                },
+            },
+        });
+        rows.push(graph);
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never });
+        const json = await service.exportJSON('kg-1');
+        expect(JSON.parse(json)).toEqual(graph);
+        const markdown = await service.exportMarkdown('kg-1');
+        expect(markdown).toContain('# AI *systems*');
+        expect(markdown).toContain('Source: https://example.com/source');
+        expect(markdown).toContain('AI \\*systems\\*');
+        expect(markdown).toContain('Overview\n  Second line');
+        expect(markdown).toContain('https://example.com/source#agents');
+        expect(markdown).toContain('**Agents**');
+        expect(emit).toHaveBeenCalledWith(expect.any(String), { graphId: 'kg-1', format: 'json' });
+        expect(emit).toHaveBeenCalledWith(expect.any(String), { graphId: 'kg-1', format: 'markdown' });
+    });
+
+    it('rejects exports for a missing graph', async () => {
+        await expect(service.exportJSON('missing')).rejects.toThrow('graph not found');
+        await expect(service.exportMarkdown('missing')).rejects.toThrow('graph not found');
+    });
+
     it('auto-expands leaf branches within configured limits and emits lifecycle events', async () => {
         rows.push(sampleGraph());
         let sequence = 0;
