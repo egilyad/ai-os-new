@@ -27,6 +27,27 @@ export interface AutoExpandResult {
     stopped: boolean;
 }
 
+export interface AutoExpandProposal {
+    parentNodeId: string;
+    parentTitle: string;
+    rationale: string;
+    children: Array<{ title: string; content?: string }>;
+}
+
+export interface AutoExpandPreview {
+    graphId: string;
+    baseVersion: number;
+    proposals: AutoExpandProposal[];
+    stepsPlanned: number;
+    nodesProposed: number;
+}
+
+export interface AutoExpandAcceptResult {
+    graph: KnowledgeGraph;
+    undoToken: string;
+    nodesAdded: number;
+}
+
 export interface IGraphBuilderService extends ILifecycle {
     create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
     generateFromPrompt(prompt: string, options?: GenerateGraphOptions): Promise<KnowledgeGraph>;
@@ -34,5 +55,8 @@ export interface IGraphBuilderService extends ILifecycle {
     list(filter?: KnowledgeGraphFilter): Promise<KnowledgeGraph[]>;
     update(id: string, changes: Partial<KnowledgeGraph>): Promise<KnowledgeGraph | undefined>;
     delete(id: string): Promise<boolean>;
+    previewAutoExpand(id: string, options?: Omit<AutoExpandOptions, 'onStep'>): Promise<AutoExpandPreview>;
+    acceptAutoExpand(preview: AutoExpandPreview): Promise<AutoExpandAcceptResult>;
+    undoAutoExpand(graphId: string, undoToken: string): Promise<KnowledgeGraph | undefined>;
     autoExpand(id: string, options?: AutoExpandOptions): Promise<AutoExpandResult>;
 }
