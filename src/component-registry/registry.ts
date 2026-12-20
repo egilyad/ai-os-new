@@ -541,7 +541,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'proposed',
     statuses: {
       documentation: 'research',
-      repositoryAudit: 'not-started',
+      repositoryAudit: 'completed',
       implementation: 'planned',
       menu: 'planned',
     },
@@ -581,11 +581,37 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       }
     ],
     relations: [],
-    implementation: {},
+    implementation: {
+      servicePaths: [
+        'src/kernel/services/topic-graph/topic-graph-service.ts',
+        'src/kernel/services/research-engine-service.ts',
+        'src/kernel/services/research-algorithms.ts',
+        'src/kernel/services/research-adapters/source-adapter-registry.ts',
+      ],
+      contractPaths: [
+        'src/kernel/contracts/topic-graph/index.ts',
+        'src/kernel/contracts/topic-graph/types.ts',
+        'src/kernel/contracts/research-engine.ts',
+        'src/kernel/contracts/research-adapter.ts',
+      ],
+      testPaths: [
+        'src/kernel/services/topic-graph/topic-graph-service.test.ts',
+        'src/kernel/services/topic-graph/topic-graph-quality.test.ts',
+        'src/kernel/services/topic-graph/topic-graph-golden.test.ts',
+        'src/kernel/services/topic-graph/topic-graph-perf.test.ts',
+        'src/components/TopicGraphPanel/topic-graph-views.test.tsx',
+        'src/components/ResearchPanel/ResearchEnginePanel.test.tsx',
+      ],
+    },
     tags: ['topics', 'research', 'question-grid', 'coverage'],
     notes: [
-      'Existing Topic Graph and Topic Suggester are adjacent infrastructure, not proof that the complete Topic Research workflow exists.',
-      'The audit document must be checked to distinguish corpus analysis from source-code audit.',
+      'R0 audit completed: TopicGraph ingests sources, extracts claims/evidence, builds concepts/relations/conflicts, decomposes aspects and suggests questions for weak aspects. It is a knowledge graph, not the full TP→QGR→CM workflow.',
+      'TopicGraph completeness() uses a rough entity-count score plus aspect states. Do not reuse its scalar coverage as TRS completeness; CM must remain multidimensional and expose knownUnknowns.',
+      'ResearchEngine is an iterative one-question-at-a-time search loop. It has no persistent typed QuestionGrid, lifecycle, dependency DAG, waves, user checkpoints or budget controller.',
+      'TopicGraph TopicAspect is corpus-derived/post-hoc. It may seed TP through an adapter but must not become the canonical TopicProfileNode without a new contract.',
+      'Keep TopicGraphPanel and ResearchEnginePanel/menu entries intact. TRS is a separate workflow and will need its own panel/menu entry after engineering specification and implementation gates.',
+      'Source documents remain PRE-SPEC/research, not an approved engineering spec. Convert PRE-SPEC to an engineering specification before R1 code.',
+      'R0 report: docs/topic-research-system/R0_AUDIT_REPORT.md.',
     ],
   },
 
