@@ -209,6 +209,44 @@ describe('RoleExperimentRunner', () => {
         expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('stopped');
     });
 
+    it('resumes only planned slots without repeating successful or failed slots', async () => {
+        const state = setup();
+        const input = config();
+        input.totalRuns = 4;
+        const experiment = await state.runner.createExperiment(input);
+        const ids = [...state.runs.keys()];
+        await state.store.updateRun(ids[0], { status: 'succeeded', answer: 'saved' });
+        await state.store.updateRun(ids[1], { status: 'failed' });
+        await state.store.updateRun(ids[2], { status: 'cancelled' });
+        await state.store.updateExperiment(experiment.experimentId, { status: 'stopped' });
+        const result = await state.runner.resumeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(result).toEqual({ succeeded: 2, failed: 1, cancelled: 1, notStarted: 0 });
+        expect(state.executor.execute).toHaveBeenCalledOnce();
+        expect((await state.store.getRun(ids[0]))?.answer).toBe('saved');
+    });
+
+    it('refuses resume while a running claim is unresolved', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        const id = `${experiment.experimentId}:slot:1`;
+        await state.store.claimRun(id, new Date(0).toISOString(), 'worker');
+        await state.store.updateExperiment(experiment.experimentId, { status: 'stopped' });
+        await expect(state.runner.resumeExperiment(experiment.experimentId, new AbortController().signal))
+            .rejects.toThrow('Resolve running claims');
+        expect(state.executor.execute).not.toHaveBeenCalled();
+    });
+
+    it('retries a failed slot only on explicit request', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        const id = `${experiment.experimentId}:slot:1`;
+        await state.store.updateRun(id, { status: 'failed' });
+        const result = await state.runner.retryFailedRun(id, new AbortController().signal);
+        expect(result.status).toBe('succeeded');
+        await expect(state.runner.retryFailedRun(id, new AbortController().signal)).rejects.toThrow('Only a failed');
+        expect(state.executor.execute).toHaveBeenCalledOnce();
+    });
+
     it('does not call the provider when an experiment is stopped', async () => {
         const state = setup();
         const experiment = await state.runner.createExperiment(config());
