@@ -59,6 +59,7 @@ const nav: Record<string, string> = {
     'nav.mission_control': 'Контроль миссии',
     'nav.live_workspace': 'живое рабочее пространство',
     'nav.agents': 'агенты',
+    'nav.presence': 'Присутствие',
     'nav.agent_marketplace': 'Маркетплейс агентов',
     'nav.infrastructure': 'инфраструктура',
     'nav.providers': 'провайдеры',
