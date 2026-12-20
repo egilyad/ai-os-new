@@ -23,7 +23,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Исходный документ
 
-- **Файл:** `STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md`
+- **Файл:** \`STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md\`
 - **Тип:** исследование концепции + инженерное ТЗ
 - **Версия:** 1.0
 - **Язык:** русский
@@ -37,7 +37,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Связь с Component Registry
 
-- Паспорт: `stochastic-exclusion-search`
+- Паспорт: \`stochastic-exclusion-search\`
 - Следующий шаг: аудит существующего Stochastic Search и сопоставление с полным ТЗ.
 - Связанный источник: [[component-spec-role-stochastic-search]].
 
@@ -59,7 +59,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Исходный документ
 
-- **Файл:** `ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md`
+- **Файл:** \`ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md\`
 - **Тип:** инженерное ТЗ
 - **Версия:** 1.0
 - **Язык:** русский
@@ -68,7 +68,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Связь с Component Registry
 
-- Паспорт: `role-stochastic-search`
+- Паспорт: \`role-stochastic-search\`
 - Смежная инфраструктура: существующая система ролей.
 - Следующий шаг: аудит реальных role contracts и сопоставление их с требованиями ТЗ.
 
@@ -93,8 +93,8 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Исходные документы
 
-1. **`CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md`** — implementation spec v1.0-draft.
-2. **`CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md`** — audit-документ v1.0.
+1. **\`CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md\`** — implementation spec v1.0-draft.
+2. **\`CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md\`** — audit-документ v1.0.
 
 [Открыть письмо с обоими оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
@@ -104,8 +104,8 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Связь с Component Registry
 
-- Паспорт: `concept-blending`
-- Известная точка интеграции в паспорте: `ConceptBlenderPanel`.
+- Паспорт: \`concept-blending\`
+- Известная точка интеграции в паспорте: \`ConceptBlenderPanel\`.
 - Не создавать дублирующие панель или сервис до проверки реализации и контрактов.
 
 ## Важно
@@ -139,18 +139,18 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Исходные документы
 
-- `KNOWLEDGE_GAP_DISCOVERY_ENRICHED_KNOWLEDGE_ENGINEERING_SPEC_RU.md` — родительское инженерное ТЗ.
-- `KGD_EK_ARCHITECTURE.md` — архитектура.
-- `KGD_EK_DATA_MODEL.md` — модель данных.
-- `KGD_EK_IMPLEMENTATION_SPEC.md` — спецификация реализации.
-- `KGD_EK_EVENTS_AND_CONTRACTS.md` — события и контракты.
-- `KGD_EK_UI_SPEC.md` — UI-спецификация.
-- `KGD_EK_EXECUTION_PLAN.md` — план фаз E0–E5.
-- `KGD_EK_FILE_TREE.md` — дерево файлов.
-- `KGD_EK_REPOSITORY_INTEGRATION.md` — интеграция с репозиторием.
-- `KGD_EK_TESTING_SPEC.md` — тестирование.
-- `KGD_EK_OPEN_QUESTIONS.md` — открытые вопросы AU-Q.
-- `KGD_EK_COVERAGE_AND_COMPLETENESS.md` — Coverage vs Completeness.
+- \`KNOWLEDGE_GAP_DISCOVERY_ENRICHED_KNOWLEDGE_ENGINEERING_SPEC_RU.md\` — родительское инженерное ТЗ.
+- \`KGD_EK_ARCHITECTURE.md\` — архитектура.
+- \`KGD_EK_DATA_MODEL.md\` — модель данных.
+- \`KGD_EK_IMPLEMENTATION_SPEC.md\` — спецификация реализации.
+- \`KGD_EK_EVENTS_AND_CONTRACTS.md\` — события и контракты.
+- \`KGD_EK_UI_SPEC.md\` — UI-спецификация.
+- \`KGD_EK_EXECUTION_PLAN.md\` — план фаз E0–E5.
+- \`KGD_EK_FILE_TREE.md\` — дерево файлов.
+- \`KGD_EK_REPOSITORY_INTEGRATION.md\` — интеграция с репозиторием.
+- \`KGD_EK_TESTING_SPEC.md\` — тестирование.
+- \`KGD_EK_OPEN_QUESTIONS.md\` — открытые вопросы AU-Q.
+- \`KGD_EK_COVERAGE_AND_COMPLETENESS.md\` — Coverage vs Completeness.
 
 [Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
@@ -162,8 +162,8 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Паспорта
 
-- `knowledge-gap-discovery`
-- `enriched-knowledge`
+- \`knowledge-gap-discovery\`
+- \`enriched-knowledge\`
 
 ## Последовательность
 
@@ -187,9 +187,9 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Исходные документы
 
-1. `TOPIC_PROFILER_REPOSITORY_AUDIT_RU.md` — аудит Topic Profiler / Question Grid Runner / Coverage Matrix.
-2. `QUESTION_GRID_COVERAGE_RESEARCH_RU.md` — исследование концепций.
-3. `TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md` — PRE-SPEC.
+1. \`TOPIC_PROFILER_REPOSITORY_AUDIT_RU.md\` — аудит Topic Profiler / Question Grid Runner / Coverage Matrix.
+2. \`QUESTION_GRID_COVERAGE_RESEARCH_RU.md\` — исследование концепций.
+3. \`TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md\` — PRE-SPEC.
 
 [Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
@@ -199,7 +199,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Связь с Component Registry
 
-- Паспорт: `topic-research-system`
+- Паспорт: \`topic-research-system\`
 - Отличать Topic Research workflow от Topic Graph: граф тем — смежная инфраструктура, а не доказательство наличия полного исследовательского процесса.`,
   },
   {
@@ -216,7 +216,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Исходный документ
 
-- **Файл:** `AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md`
+- **Файл:** \`AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md\`
 - **Тип:** техническое исследование и предпроектная архитектура
 - **Версия:** 1.0
 - **Язык:** русский
@@ -229,7 +229,7 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
 
 ## Связь с Component Registry
 
-- Паспорт: `agent-presence-system`
+- Паспорт: \`agent-presence-system\`
 - Следующий шаг: сопоставить исследование с реальными avatar service и UI-компонентами, затем определить недостающие контракты.`,
   },
 ];
