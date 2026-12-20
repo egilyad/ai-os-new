@@ -448,6 +448,9 @@ export const AIGraphBuilderPanel: React.FC = () => {
                 image.src = svgUrl;
             });
             const canvas = document.createElement('canvas');
+            const width = image.naturalWidth || image.width;
+            const height = image.naturalHeight || image.height;
+            if (!width || !height) throw new Error('Could not determine the graph snapshot dimensions.');
             canvas.width = width;
             canvas.height = height;
             const context = canvas.getContext('2d');
