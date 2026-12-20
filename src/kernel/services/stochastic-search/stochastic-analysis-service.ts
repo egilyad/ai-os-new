@@ -2,10 +2,11 @@ import { create, insert, search, type AnyOrama } from '@orama/orama';
 import type { IEmbeddingPort } from '../../contracts/parity';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { IEventBus } from '../../types/interfaces';
+import type { StochasticFindingRecord } from '../../contracts/stochastic-search';
 import type {
-    StochasticFindingRecord,
-    StochasticResearchRecord,
-} from '../../contracts/stochastic-search';
+    IStochasticAnalysisSourceReader,
+    StochasticAnalysisSourceContext,
+} from '../../contracts/stochastic-analysis-source';
 import type {
     ContradictionVerdict,
     SimilarityCandidate,
@@ -17,7 +18,7 @@ import type {
     StochasticSimilarityPairRecord,
 } from '../../contracts/stochastic-search-analysis';
 import { EVENTS } from '../../events/event-names';
-import { getDexieDb } from '../database-service';
+import { DexieStochasticAnalysisSourceReader } from './dexie-analysis-source-reader';
 import { StochasticAnalysisStorage } from './stochastic-analysis-storage';
 import { StochasticFindingStorage } from './stochastic-finding-storage';
 import { scoreCosinePairs, type CosineVectorInput } from '../../workers/stochastic-cosine.worker';
@@ -106,6 +107,8 @@ export class StochasticSearchAnalysisService {
         private readonly eventBus: IEventBus,
         private readonly storage = new StochasticAnalysisStorage(),
         private readonly findingStorage = new StochasticFindingStorage(),
+        private readonly sourceReader: IStochasticAnalysisSourceReader =
+            new DexieStochasticAnalysisSourceReader(),
     ) {}
 
     async createAnalysisVersion(
@@ -175,8 +178,7 @@ export class StochasticSearchAnalysisService {
     }
 
     async synthesize(researchId: string, analysisVersion = 1): Promise<void> {
-        const db = getDexieDb();
-        const research = await db.stochasticResearches.get(researchId);
+        const research = await this.sourceReader.getSource(researchId);
         if (!research) throw new Error(`Research not found: ${researchId}`);
         const [findings, clusters] = await Promise.all([
             this.storage.getFindings(researchId, analysisVersion),
@@ -576,7 +578,7 @@ export class StochasticSearchAnalysisService {
     }
 
     private async ensureConfig(
-        research: StochasticResearchRecord,
+        research: StochasticAnalysisSourceContext,
         version: number,
         thresholds?: { tauMid: number; tauHigh: number },
     ): Promise<StochasticAnalysisConfigRecord> {
@@ -745,7 +747,7 @@ export class StochasticSearchAnalysisService {
     }
 
     private async judgeSimilarities(
-        research: StochasticResearchRecord,
+        research: StochasticAnalysisSourceContext,
         version: number,
         candidates: SimilarityCandidate[],
         config: StochasticAnalysisConfigRecord,
@@ -833,7 +835,7 @@ export class StochasticSearchAnalysisService {
     }
 
     private async judgeSimilaritiesBatch(
-        research: StochasticResearchRecord,
+        research: StochasticAnalysisSourceContext,
         version: number,
         batch: SimilarityCandidate[],
     ): Promise<Map<string, JudgeResult>> {
@@ -870,7 +872,7 @@ export class StochasticSearchAnalysisService {
     }
 
     private async judgeContradictions(
-        research: StochasticResearchRecord,
+        research: StochasticAnalysisSourceContext,
         version: number,
         batch: SimilarityCandidate[],
     ): Promise<Map<string, JudgeResult>> {
