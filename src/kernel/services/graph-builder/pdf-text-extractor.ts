@@ -1,4 +1,3 @@
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 export interface GraphPdfPageText {
@@ -28,7 +27,9 @@ export async function extractGraphPdfPages(
         throw new Error('GraphBuilder: PDF payload is not valid base64.');
     }
     const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    const loadingTask = getDocument({ data: bytes, useSystemFonts: true, stopAtErrors: true });
+    const pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    const loadingTask = pdfjs.getDocument({ data: bytes, useSystemFonts: true, stopAtErrors: true });
     let destroyPromise: Promise<void> | undefined;
     const destroyTask = () => {
         destroyPromise ??= loadingTask.destroy();
