@@ -198,6 +198,7 @@ describe('PresenceEventAdapter', () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
         let loadCount = 0;
+        let time = 9700;
         let resolveTasks!: (tasks: ReadonlyArray<{
             crewId: string;
             taskId: string;
@@ -207,7 +208,7 @@ describe('PresenceEventAdapter', () => {
         const adapter = new PresenceEventAdapter(
             bus,
             machine,
-            () => 9700,
+            () => time,
             () => {},
             () => {},
             async () => [{ id: 'agent-live', status: 'ready' }],
@@ -226,12 +227,14 @@ describe('PresenceEventAdapter', () => {
             taskId: 'task-live',
             assigneeId: 'agent-live',
         });
+        time++;
         resolveTasks([]);
         await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(machine.getSnapshot('agent-live')?.state).toBe('working_laptop');
+        time += 3000;
         emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-live', taskId: 'task-live' });
-        expect(machine.getSnapshot('agent-live')?.state).toBe('working_laptop');
+        expect(machine.getSnapshot('agent-live')?.state).toBe('idle');
         adapter.destroy();
     });
 
