@@ -140,6 +140,24 @@ export class RoleExperimentRunner {
         return this.deps.store.recoverAbandonedRun(runId, expectedClaimToken, iso(this.now), this.createId());
     }
 
+    /** Resume only planned slots. Failed/cancelled slots are never retried implicitly. */
+    async resumeExperiment(experimentId: string, signal: AbortSignal) {
+        if (signal.aborted) throw new Error('Resume was aborted before execution.');
+        const candidates = await this.listRecoveryCandidates(experimentId);
+        if (candidates.length) throw new Error('Resolve running claims before resuming.');
+        if (!(await this.deps.store.resumeStoppedExperiment(experimentId))) {
+            throw new Error('Only a stopped experiment can be resumed.');
+        }
+        return this.executeExperiment(experimentId, signal);
+    }
+
+    /** Retry a failed slot explicitly, using its original frozen prompt. */
+    async retryFailedRun(runId: string, signal: AbortSignal): Promise<RoleRunRecord> {
+        const run = await this.deps.store.getRun(runId);
+        if (!run || run.status !== 'failed') throw new Error('Only a failed run can be retried.');
+        return this.executeRun(runId, signal);
+    }
+
     async executeExperiment(experimentId: string, signal: AbortSignal): Promise<{
         succeeded: number;
         failed: number;
