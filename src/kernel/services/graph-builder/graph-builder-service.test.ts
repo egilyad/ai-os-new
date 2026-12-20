@@ -189,6 +189,58 @@ describe('GraphBuilderService', () => {
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ graphId: 'kg-1', status: 'completed', stepsCompleted: 1, nodesAdded: 2 }));
     });
 
+
+    it('creates a non-persistent preview, accepts it as one batch, and undoes only that batch', async () => {
+        rows.push(sampleGraph());
+        let sequence = 0;
+        const llm = {
+            sendMessage: vi.fn(async () => ({
+                content: JSON.stringify({ rationale: 'Break the topic down.', children: [{ title: 'Planning' }, { title: 'Evaluation' }] }),
+                latency: 2, tokens: 10,
+            })),
+        };
+        service = new GraphBuilderService({
+            repository: repository as never, eventBus: { emit } as never, llm: llm as never,
+            createId: (prefix) => prefix + '-' + (++sequence),
+        });
+        const preview = await service.previewAutoExpand('kg-1', { maxSteps: 1, maxDepth: 2, maxChildrenPerStep: 2 });
+        expect(preview).toMatchObject({ graphId: 'kg-1', baseVersion: 1, stepsPlanned: 1, nodesProposed: 2 });
+        expect(Object.keys((await service.get('kg-1'))!.nodes)).toHaveLength(2);
+        expect(repository.update).not.toHaveBeenCalled();
+
+        const accepted = await service.acceptAutoExpand(preview);
+        expect(accepted.nodesAdded).toBe(2);
+        expect(accepted.graph.version).toBe(2);
+        expect(Object.keys(accepted.graph.nodes)).toHaveLength(4);
+
+        const withUnrelatedEdit = await service.update('kg-1', {
+            title: 'Renamed while keeping generated topics',
+            tags: ['unrelated-edit'],
+        });
+        expect(withUnrelatedEdit?.title).toBe('Renamed while keeping generated topics');
+        const undone = await service.undoAutoExpand('kg-1', accepted.undoToken);
+        expect(undone?.title).toBe('Renamed while keeping generated topics');
+        expect(undone?.tags).toEqual(['unrelated-edit']);
+        expect(Object.keys(undone!.nodes)).toHaveLength(2);
+        expect(undone?.nodes.agents.children).toEqual([]);
+        expect(undone?.edges).toHaveLength(1);
+        await expect(service.undoAutoExpand('kg-1', accepted.undoToken)).rejects.toThrow('invalid or already used');
+    });
+
+    it('rejects accepting a preview when the graph version has changed', async () => {
+        rows.push(sampleGraph());
+        const llm = {
+            sendMessage: vi.fn(async () => ({
+                content: JSON.stringify({ children: [{ title: 'Planning' }] }), latency: 1, tokens: 1,
+            })),
+        };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        const preview = await service.previewAutoExpand('kg-1', { maxSteps: 1 });
+        await service.update('kg-1', { title: 'Changed after preview' });
+        await expect(service.acceptAutoExpand(preview)).rejects.toThrow('graph changed after preview');
+        expect(Object.keys((await service.get('kg-1'))!.nodes)).toHaveLength(2);
+    });
+
     it('stops auto-expand before making an LLM call when its signal is aborted', async () => {
         rows.push(sampleGraph());
         const controller = new AbortController();
