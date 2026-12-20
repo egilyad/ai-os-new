@@ -145,9 +145,9 @@ Added after the R0 audit:
 - `src/kernel/services/role-stochastic-search/role-snapshot-builder.ts`
 - `src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts`
 
-The builder waits for `RoleService.whenReady()`, resolves the selected agent through the existing `IAgentResolver`, resolves the role through `RoleService.getRole()`, requires non-empty role instructions and explicit provider/model, and copies the exact agent/role prompt inputs into a frozen slot snapshot. It records the exact role prompt SHA-256, optional metadata version/base temperature, and capture time. It does not mutate the Role record or topology.
+The builder waits for `RoleService.whenReady()`, resolves the selected agent through the existing `IAgentResolver`, resolves a non-baseline role through `RoleService.getRole()` (baseline slots use the agent prompt only), requires non-empty role instructions for role slots and an explicit provider/model (from the frozen experiment target or the agent's pinned target), and copies the exact agent/role prompt inputs into a frozen slot snapshot. It records the exact role prompt SHA-256, optional metadata version/base temperature, and capture time. It does not mutate the Role record or topology.
 
-The applier produces a frozen system/user message pair for a single run. It preserves the user query unchanged and labels the selected role instruction as an experiment-only perspective, explicitly not a permissions/tool grant. No role permissions/capabilities are copied into the request.
+The applier produces a frozen system/user message pair for a single run. It preserves the user query unchanged and labels a selected role instruction as an experiment-only perspective, explicitly not a permissions/tool grant. A baseline slot (`roleId: null`) uses only the agent's own system prompt and is rejected if that prompt is empty. No role permissions/capabilities are copied into the request.
 
 The snapshot contract tests cover readiness ordering, frozen snapshot values/hash, missing role/prompt, missing explicit provider/model, exact query pass-through, and immutable message output. Both lifecycle and snapshot tests are included in `test:stable` and `test:coverage`.
 
