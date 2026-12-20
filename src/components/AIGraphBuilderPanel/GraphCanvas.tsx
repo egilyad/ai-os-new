@@ -141,6 +141,71 @@ export function buildGraphCanvasElements(
     return { nodes, edges };
 }
 
+
+/** Render a standalone SVG snapshot using the same node positions and styles as the canvas. */
+export function buildGraphExportSvg(graph: KnowledgeGraph, selectedNodeId?: string): string {
+    const elements = buildGraphCanvasElements(graph, selectedNodeId);
+    const nodeWidth = 190;
+    const nodeHeight = 76;
+    const padding = 48;
+    const minX = elements.nodes.reduce((value, node) => Math.min(value, node.position.x), 0);
+    const minY = elements.nodes.reduce((value, node) => Math.min(value, node.position.y), 0);
+    const maxX = elements.nodes.reduce((value, node) => Math.max(value, node.position.x + nodeWidth), nodeWidth);
+    const maxY = elements.nodes.reduce((value, node) => Math.max(value, node.position.y + nodeHeight), nodeHeight);
+    const width = Math.max(640, Math.ceil(maxX - minX + padding * 2));
+    const height = Math.max(420, Math.ceil(maxY - minY + padding * 2));
+    const esc = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+    })[char] ?? char);
+    const textLines = (value: string, maxChars = 23): string[] => {
+        const words = value.split(/\s+/).filter(Boolean);
+        const lines: string[] = [];
+        let line = '';
+        for (const word of words) {
+            const next = line ? line + ' ' + word : word;
+            if (next.length > maxChars && line) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = next;
+            }
+        }
+        if (line) lines.push(line);
+        return lines.length ? lines.slice(0, 3) : [''];
+    };
+    const nodeById = new Map(elements.nodes.map((node) => [node.id, node]));
+    const edgeSvg = elements.edges.map((edge) => {
+        const source = nodeById.get(edge.source);
+        const target = nodeById.get(edge.target);
+        if (!source || !target) return '';
+        const x1 = source.position.x - minX + padding + nodeWidth / 2;
+        const y1 = source.position.y - minY + padding + nodeHeight / 2;
+        const x2 = target.position.x - minX + padding + nodeWidth / 2;
+        const y2 = target.position.y - minY + padding + nodeHeight / 2;
+        const midX = (x1 + x2) / 2;
+        const label = edge.label ? '<text x="' + midX + '" y="' + ((y1 + y2) / 2 - 7) + '" text-anchor="middle" fill="#64748b" font-family="Arial, sans-serif" font-size="11">' + esc(String(edge.label)) + '</text>' : '';
+        return '<path d="M ' + x1 + ' ' + y1 + ' C ' + midX + ' ' + y1 + ', ' + midX + ' ' + y2 + ', ' + x2 + ' ' + y2 + '" fill="none" stroke="#94a3b8" stroke-width="1.8"/>' + label;
+    }).join('');
+    const nodeSvg = elements.nodes.map((node) => {
+        const x = node.position.x - minX + padding;
+        const y = node.position.y - minY + padding;
+        const sourceNode = graph.nodes[node.id];
+        const selected = node.selected === true;
+        const fill = graph.style === 'sticky' ? '#fff4c2'
+            : graph.style === 'outline' ? '#ffffff'
+            : graph.style === 'editorial' ? '#f8fafc' : '#ffffff';
+        const stroke = selected ? '#6366f1' : graph.style === 'editorial' ? '#6366f1' : '#94a3b8';
+        const radius = graph.style === 'sticky' ? 4 : graph.style === 'editorial' ? 2 : 10;
+        const dash = graph.style === 'outline' ? ' stroke-dasharray="5 4"' : '';
+        const color = esc(sourceNode?.style?.color ?? '#1f2937');
+        const font = graph.style === 'editorial' ? 'Georgia, serif' : 'Arial, sans-serif';
+        const lines = textLines(String(node.data.label));
+        const text = lines.map((line, index) => '<tspan x="' + (x + 12) + '" dy="' + (index === 0 ? 0 : 17) + '">' + esc(line) + '</tspan>').join('');
+        return '<g><rect x="' + x + '" y="' + y + '" width="' + nodeWidth + '" height="' + nodeHeight + '" rx="' + radius + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (selected ? 3 : 1.5) + '"' + dash + '/><text x="' + (x + 12) + '" y="' + (y + (lines.length > 1 ? 26 : 42)) + '" fill="' + color + '" font-family="' + font + '" font-size="13" font-weight="' + (selected ? 650 : 500) + '">' + text + '</text></g>';
+    }).join('');
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '"><rect width="100%" height="100%" fill="#ffffff"/>' + edgeSvg + nodeSvg + '</svg>';
+}
+
 interface GraphCanvasProps {
     graph: KnowledgeGraph;
     selectedNodeId?: string;
