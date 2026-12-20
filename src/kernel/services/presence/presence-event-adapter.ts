@@ -76,6 +76,7 @@ export class PresenceEventAdapter {
                     send({ ...base, kind: 'replace', activityId: 'runtime:offline', state: 'offline',
                         priority: PRESENCE_STATE_PRIORITY.offline, minHoldMs: 0 });
                 } else if (to === 'initializing') {
+                    send({ ...base, kind: 'end', activityId: 'runtime:offline' });
                     send({ ...base, kind: 'start', activityId: 'runtime:lifecycle', state: 'waking',
                         priority: PRESENCE_STATE_PRIORITY.waking });
                 } else if (to === 'degraded') {
