@@ -107,6 +107,13 @@ For the Role Stochastic Search experiment, build a per-slot prompt without mutat
 - Treat the role as a cognitive instruction for this experiment, not as an authorization grant. Do not copy role permissions/capabilities into the agent or expand tool access. v1 should be text-only unless a separate tool-execution/security design is explicitly approved.
 - Keep the normal Roles panel and the agent's topology config unchanged.
 
+### 4.4 Readiness and versioning
+
+- **Addressed in follow-up implementation:** `RoleService.init()` now shares an in-flight promise, exposes `whenReady()`, marks `_initialized` only after `load()` completes, cleans up listeners on failure/destroy, and uses a generation guard so stale initialization cannot mark a destroyed service ready. Lifecycle tests cover concurrent callers and retry after load failure. The tests are included in `test:stable` and `test:coverage`; execution remains unverified.
+- `RoleService.addRole()` does not record an initial RoleVersion snapshot; `updateRole()` records a snapshot. Therefore the experiment must always freeze instruction text + SHA-256 itself. Historical version metadata is supplementary only.
+- `RoleVersionService` stores snapshots in the configured local-storage adapter and caps history at 50 per role. Do not use its generated ID as an ordered version number.
+- Role deletion or prompt changes after experiment start must not change existing slots: continue from the frozen snapshot or pause according to the spec's explicit drift policy.
+
 ### 4.5 Follow-up implementation: RoleSnapshotBuilder and RoleApplier
 
 Added after the R0 audit:
@@ -120,7 +127,7 @@ The applier produces a frozen system/user message pair for a single run. It pres
 
 The snapshot contract tests cover readiness ordering, frozen snapshot values/hash, missing role/prompt, missing explicit provider/model, exact query pass-through, and immutable message output. Both lifecycle and snapshot tests are included in `test:stable` and `test:coverage`.
 
-**Boundary:** this is a pure contract/helper layer, not yet wired to a Role Stochastic Search runner, persistence, resume, slot scheduling, drift policy, or UI. The tests have been authored but not executed in this environment; no passing result is claimed.
+**Boundary:** this is a pure contract/helper layer, not yet wired to a Role Stochastic Search runner, persistence, resume/drift orchestration, analysis pipeline, or UI. The pure slot planner is described in §4.6. The tests have been authored but not executed in this environment; no passing result is claimed.
 
 ### 4.6 Follow-up implementation: RoleSchedulePlanner
 
@@ -134,14 +141,6 @@ The planner validates 2–12 unique role IDs, N=1–200, k≤N, sequential repea
 **Specification ambiguity recorded:** the supplied spec defines `round_robin` as `roleIds[i mod k]` and `balanced_interleaved` as quotas q/q+1 with the same role order interleaved. Under that definition both produce the same sequence, including non-divisible N. The implementation preserves that literal rule rather than inventing a distinct balancing algorithm. A future spec revision can define a different ordering if intended.
 
 Tests cover the N=10/k=4 3/3/2/2 example, baseline append, sequential quotas, seeded reproducibility, invalid configuration, snapshot freezing and config drift. The test is included in `test:stable` and `test:coverage`; execution remains unverified.
-
-
-### 4.4 Readiness and versioning blockers
-
-- Phase 4 calls `void roleService.init()`; `RoleService.init()` sets `_initialized = true` before awaiting `load()`. A second caller during the initial load returns immediately rather than awaiting the in-flight load. Add an idempotent shared readiness promise (`whenReady()` or equivalent) and tests before an experiment service reads the role list.
-- `RoleService.addRole()` does not record an initial RoleVersion snapshot; `updateRole()` records a snapshot. Therefore the experiment must always freeze instruction text + SHA-256 itself. Historical version metadata is supplementary only.
-- `RoleVersionService` stores snapshots in the configured local-storage adapter and caps history at 50 per role. Do not use its generated ID as an ordered version number.
-- Role deletion or prompt changes after experiment start must not change existing slots: continue from the frozen snapshot or pause according to the spec's explicit drift policy.
 
 ## 5. Dexie and event integration
 
