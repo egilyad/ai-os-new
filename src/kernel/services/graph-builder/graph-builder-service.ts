@@ -11,6 +11,7 @@ import {
     type KnowledgeGraphFilter,
     type KnowledgeGraphVersion,
     type GraphEvidence,
+    type KnowledgeGraphSource,
 } from '../../contracts/graph/types';
 import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
@@ -225,11 +226,14 @@ export class GraphBuilderService implements IGraphBuilderService {
                 throw new Error('GraphBuilder: source graph response must contain a nodes object.');
             }
             const rawNodes = generated.nodes as Record<string, Record<string, unknown>>;
+            const sourceSnapshotId = (this.deps.createId ?? genId)('graph-source');
             const nodes = Object.fromEntries(Object.entries(rawNodes).map(([id, node]) => {
                 const evidenceQuote = typeof node.evidenceQuote === 'string' ? node.evidenceQuote.trim().slice(0, 2000) : '';
                 const evidenceStart = evidenceQuote && sourceText ? sourceText.indexOf(evidenceQuote) : -1;
+                const sourceId = sourceSnapshotId;
                 const evidence: GraphEvidence[] = evidenceStart >= 0 ? [{
                     id: (this.deps.createId ?? genId)('graph-evidence'),
+                    sourceId,
                     sourceRef,
                     quote: evidenceQuote,
                     locator: { kind: 'text', startOffset: evidenceStart, endOffset: evidenceStart + evidenceQuote.length },
@@ -260,6 +264,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                 layout: 'hierarchical',
                 sourceType: input.kind,
                 sourceRef,
+                sources: [{ id: sourceSnapshotId, kind: input.kind, sourceRef, title: title.slice(0, 500), capturedAt: Date.now(), ...(sourceText ? { extractedText: sourceText } : {}) }],
                 tags: Array.isArray(generated.tags) ? generated.tags.filter((tag): tag is string => typeof tag === 'string') : [],
             };
             let graph: KnowledgeGraph;
@@ -296,6 +301,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                     nodes: mergedNodes,
                     edges: [...target.edges, ...incomingEdges],
                     sourceType: target.sourceType === input.kind ? target.sourceType : 'mixed',
+                    sources: [...(target.sources ?? []), ...(generatedGraphInput.sources ?? [])].slice(-100),
                     tags: [...new Set([...(target.tags ?? []), ...(generatedGraphInput.tags ?? [])])],
                 });
                 if (!updated) throw new Error('GraphBuilder: merge target graph no longer exists.');
