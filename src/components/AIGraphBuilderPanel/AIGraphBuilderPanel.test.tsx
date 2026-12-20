@@ -51,6 +51,26 @@ vi.mock('../../kernel/instances/services-extras', () => ({
             return graph;
         }),
         generateFromPrompt: vi.fn(),
+        generateFromSource: vi.fn(async (input: any) => {
+            const timestamp = Date.now();
+            const rootId = 'source-root';
+            const graph = {
+                id: 'source-graph',
+                title: input.title ?? 'Imported source graph',
+                rootId,
+                nodes: { [rootId]: { id: rootId, parentId: null, title: 'Imported source graph', children: [], metadata: { source: input.kind, createdBy: 'ai' } } },
+                edges: [],
+                style: 'classic',
+                layout: 'hierarchical',
+                sourceType: input.kind,
+                sourceRef: input.sourceRef,
+                version: 1,
+                createdAt: timestamp,
+                updatedAt: timestamp,
+            };
+            state.graphs.push(graph);
+            return graph;
+        }),
         update: vi.fn(async (id: string, changes: any) => {
             const index = state.graphs.findIndex((item) => item.id === id);
             if (index < 0) return undefined;
@@ -89,6 +109,16 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(screen.getAllByText('New knowledge graph').length).toBeGreaterThan(0));
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
         expect(screen.getByLabelText('Knowledge graph canvas')).toBeTruthy();
+    });
+
+    it('creates a graph from a URL source through the source controls', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.change(await screen.findByRole('textbox', { name: 'Source URL' }), {
+            target: { value: 'https://example.com/article' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
+        await waitFor(() => expect(screen.getByText('Imported source graph')).toBeTruthy());
+        expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
     });
 
     it('adds a child node and saves edits to the selected node', async () => {
