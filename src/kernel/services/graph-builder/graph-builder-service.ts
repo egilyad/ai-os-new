@@ -9,6 +9,7 @@ import {
     type CreateKnowledgeGraphInput,
     type KnowledgeGraph,
     type KnowledgeGraphFilter,
+    type KnowledgeGraphVersion,
 } from '../../contracts/graph/types';
 import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
@@ -526,6 +527,23 @@ export class GraphBuilderService implements IGraphBuilderService {
             });
         }
         return { graphId: id, stepsCompleted, nodesAdded, stopped: status === 'stopped' };
+    }
+
+    listVersions(id: string): Promise<KnowledgeGraphVersion[]> {
+        return this.deps.repository.listVersions(id);
+    }
+
+    async restoreVersion(id: string, version: number): Promise<KnowledgeGraph | undefined> {
+        const restored = await this.deps.repository.restoreVersion(id, version);
+        if (restored) {
+            this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_UPDATED, {
+                graphId: restored.id, version: restored.version, nodeCount: Object.keys(restored.nodes).length,
+            });
+            this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_VERSION_RESTORED, {
+                graphId: restored.id, version: restored.version, restoredFromVersion: version,
+            });
+        }
+        return restored;
     }
 
     async indexInMemory(id: string): Promise<{ graphId: string; indexed: number; version: number }> {
