@@ -1,5 +1,5 @@
 import type { IEventBus } from '../../types/interfaces';
-import type { IGraphBuilderService, GenerateGraphOptions, GraphSourceInput, AutoExpandOptions, AutoExpandResult, AutoExpandPreview, AutoExpandProposal, AutoExpandAcceptResult } from '../../contracts/graph-builder';
+import { GraphSourceInputSchema, type IGraphBuilderService, type GenerateGraphOptions, type GraphSourceInput, type AutoExpandOptions, type AutoExpandResult, type AutoExpandPreview, type AutoExpandProposal, type AutoExpandAcceptResult } from '../../contracts/graph-builder';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { GraphBuilderRepository } from '../../dal/graph-builder-repository';
 import {
@@ -141,6 +141,11 @@ export class GraphBuilderService implements IGraphBuilderService {
 
     async generateFromSource(input: GraphSourceInput): Promise<KnowledgeGraph> {
         if (!this.deps.llm) throw new Error('GraphBuilder: LLM provider is not configured.');
+        const validated = GraphSourceInputSchema.parse({
+            kind: input.kind, sourceRef: input.sourceRef, title: input.title,
+            url: input.url, mimeType: input.mimeType, dataB64: input.dataB64,
+        });
+        input = { ...validated, signal: input.signal };
         const sourceRef = input.sourceRef.trim();
         if (!sourceRef) throw new Error('GraphBuilder: sourceRef is required.');
         if (input.signal?.aborted) throw new DOMException('Source ingestion aborted', 'AbortError');
