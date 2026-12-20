@@ -85,4 +85,43 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('hydrates from authoritative runtime agents and removes stale snapshots', () => {
+        const { bus } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let published: readonly { agentId: string; state: string }[] = [];
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 5000,
+            () => {},
+            (snapshots) => { published = snapshots; },
+        );
+        machine.apply({
+            kind: 'replace',
+            agentId: 'stale-agent',
+            activityId: 'runtime',
+            state: 'offline',
+            priority: 9,
+            occurredAt: 100,
+            sourceEvent: 'test',
+            minHoldMs: 0,
+        });
+
+        adapter.hydrateAgents([
+            { id: 'busy-agent', status: 'busy' },
+            { id: 'paused-agent', status: 'paused' },
+            { id: 'broken-agent', status: 'degraded' },
+            { id: 'new-agent', status: 'initializing' },
+        ]);
+
+        expect(machine.getSnapshot('stale-agent')).toBeUndefined();
+        expect(machine.getSnapshot('busy-agent')?.state).toBe('working_laptop');
+        expect(machine.getSnapshot('paused-agent')?.state).toBe('idle');
+        expect(machine.getSnapshot('broken-agent')?.state).toBe('diagnosing');
+        expect(machine.getSnapshot('new-agent')?.state).toBe('waking');
+        expect(published.map((item) => item.agentId)).toEqual([
+            'broken-agent', 'busy-agent', 'new-agent', 'paused-agent',
+        ]);
+    });
+
 });
