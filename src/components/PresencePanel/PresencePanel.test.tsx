@@ -18,7 +18,7 @@ vi.mock('../../kernel/services/agent-identity', () => ({
     UNKNOWN_AGENT_LABEL: 'Unknown Agent',
     resolveAgentIdentity: (id: string) => ({
         id,
-        displayName: id === 'agent-alpha' ? 'Alpha' : 'Beta',
+        displayName: id === 'agent-alpha' ? 'Alpha' : id === 'agent-gamma' ? 'Gamma' : 'Beta',
         baseRole: id === 'agent-alpha' ? 'Researcher' : '',
         specializations: [],
         lensIds: [],
