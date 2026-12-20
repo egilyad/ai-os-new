@@ -92,7 +92,7 @@ const KnowledgeGraphBaseSchema = z.object({
     rootId: z.string().min(1),
     nodes: z.record(z.string(), GraphNodeSchema),
     edges: z.array(GraphEdgeSchema),
-    sources: z.array(KnowledgeGraphSourceSchema).max(100).optional(),
+    sources: z.array(KnowledgeGraphSourceSchema).optional(),
     style: KnowledgeGraphStyleSchema,
     layout: KnowledgeGraphLayoutSchema,
     sourceType: KnowledgeGraphSourceTypeSchema,
