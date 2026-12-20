@@ -67,6 +67,16 @@ export const registerPhase113: Phase = ({ register }, ctx) => {
                 }
                 return activeTasks;
             },
+            (onResume) => {
+                // Reconcile once when a backgrounded app becomes visible again.
+                // No timer/polling: the adapter coalesces this with RUNTIME_READY.
+                if (typeof document === 'undefined') return () => {};
+                const onVisibilityChange = () => {
+                    if (document.visibilityState === 'visible') onResume();
+                };
+                document.addEventListener('visibilitychange', onVisibilityChange);
+                return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+            },
         );
         return adapter;
     });
