@@ -51,8 +51,22 @@ export class RoleExperimentConfigError extends Error {
     }
 }
 
+export type FrozenRoleExperimentConfig = Readonly<
+    Omit<RoleExperimentConfig, 'roleIds' | 'repeatsPerRole' | 'generation' | 'runner' | 'budget'>
+> & {
+    readonly roleIds: readonly string[];
+    readonly repeatsPerRole?: readonly number[];
+    readonly generation: Readonly<RoleExperimentConfig['generation']>;
+    readonly runner: Readonly<RoleExperimentConfig['runner']>;
+    readonly budget: Readonly<RoleExperimentConfig['budget']>;
+};
+
 export function validateRoleExperimentConfig(config: RoleExperimentConfig): void {
     const issues: string[] = [];
+    const roleCount = Array.isArray(config.roleIds) ? config.roleIds.length : 0;
+    if (!['round_robin', 'balanced_interleaved', 'sequential', 'random_seeded'].includes(config.scheduleMode)) {
+        issues.push('scheduleMode is not supported.');
+    }
     const required = [
         ['agentId', config.agentId],
         ['modelId', config.modelId],
@@ -90,8 +104,8 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
 
     if (config.scheduleMode === 'sequential') {
         if (
-            !config.repeatsPerRole ||
-            config.repeatsPerRole.length !== config.roleIds.length ||
+            !Array.isArray(config.repeatsPerRole) ||
+            config.repeatsPerRole.length !== roleCount ||
             config.repeatsPerRole.some((count) => !Number.isInteger(count) || count < 1) ||
             config.repeatsPerRole.reduce((sum, count) => sum + count, 0) !== config.totalRuns
         ) {
@@ -143,7 +157,7 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
         ['tpmLimit', config.runner?.tpmLimit],
         ['maxTotalTokens', config.budget?.maxTotalTokens],
     ] as const) {
-        if (!Number.isInteger(value) || value < 1) {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
             issues.push(`${field} must be a positive integer.`);
         }
     }
@@ -151,13 +165,13 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
     if (issues.length) throw new RoleExperimentConfigError(issues);
 }
 
-export function freezeRoleExperimentConfig(config: RoleExperimentConfig): Readonly<RoleExperimentConfig> {
+export function freezeRoleExperimentConfig(config: RoleExperimentConfig): FrozenRoleExperimentConfig {
     validateRoleExperimentConfig(config);
     return Object.freeze({
         ...config,
-        roleIds: Object.freeze([...config.roleIds]) as unknown as string[],
+        roleIds: Object.freeze([...config.roleIds]),
         ...(config.repeatsPerRole
-            ? { repeatsPerRole: Object.freeze([...config.repeatsPerRole]) as unknown as number[] }
+            ? { repeatsPerRole: Object.freeze([...config.repeatsPerRole]) }
             : {}),
         generation: Object.freeze({ ...config.generation }),
         runner: Object.freeze({ ...config.runner }),
@@ -199,7 +213,7 @@ export interface RoleExperimentRecord {
     experimentId: string;
     createdAt: string;
     status: RoleExperimentStatus;
-    config: Readonly<RoleExperimentConfig>;
+    config: FrozenRoleExperimentConfig;
     scheduleSnapshot: ScheduleSnapshot;
     roleInstructions: RoleInstructionsSnapshotEntry[];
     roleDriftDecisions: RoleDriftDecision[];
