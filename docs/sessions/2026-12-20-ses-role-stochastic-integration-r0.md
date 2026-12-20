@@ -122,6 +122,20 @@ The snapshot contract tests cover readiness ordering, frozen snapshot values/has
 
 **Boundary:** this is a pure contract/helper layer, not yet wired to a Role Stochastic Search runner, persistence, resume, slot scheduling, drift policy, or UI. The tests have been authored but not executed in this environment; no passing result is claimed.
 
+### 4.6 Follow-up implementation: RoleSchedulePlanner
+
+Added:
+
+- `src/kernel/services/role-stochastic-search/role-schedule-planner.ts`
+- `src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts`
+
+The planner validates 2–12 unique role IDs, N=1–200, k≤N, sequential repeat vectors, and an integer seed for `random_seeded`. It materializes a frozen slot array, supports `round_robin`, `balanced_interleaved`, `sequential`, and deterministic seeded random assignment, and appends an optional baseline slot after the role slots. Resume integrity uses a deterministic FNV-1a 32-bit fingerprint plus full serialized snapshot comparison; this is an accidental-drift checksum, not a cryptographic security boundary.
+
+**Specification ambiguity recorded:** the supplied spec defines `round_robin` as `roleIds[i mod k]` and `balanced_interleaved` as quotas q/q+1 with the same role order interleaved. Under that definition both produce the same sequence, including non-divisible N. The implementation preserves that literal rule rather than inventing a distinct balancing algorithm. A future spec revision can define a different ordering if intended.
+
+Tests cover the N=10/k=4 3/3/2/2 example, baseline append, sequential quotas, seeded reproducibility, invalid configuration, snapshot freezing and config drift. The test is included in `test:stable` and `test:coverage`; execution remains unverified.
+
+
 ### 4.4 Readiness and versioning blockers
 
 - Phase 4 calls `void roleService.init()`; `RoleService.init()` sets `_initialized = true` before awaiting `load()`. A second caller during the initial load returns immediately rather than awaiting the in-flight load. Add an idempotent shared readiness promise (`whenReady()` or equivalent) and tests before an experiment service reads the role list.
@@ -167,4 +181,4 @@ The snapshot contract tests cover readiness ordering, frozen snapshot values/has
 | 6 | Implement RSS R1 generation | k=2 roles × r≥2 slots; frozen prompt hashes, drift handling, independent attempts and resume tests |
 | 7 | Add SES/RSS component-owned Dexie stores in central schema migration | Migration chain validation and storage round-trip tests pass |
 
-**Follow-up implementation:** RoleService readiness fix, lifecycle tests, and the pure RoleSnapshotBuilder/RoleApplier contract were added after the R0 audit. See `src/kernel/services/role-service.ts`, `src/kernel/services/role-service.lifecycle.test.ts`, and `src/kernel/services/role-stochastic-search/`. These tests have not yet been executed in this environment. RSS runner/persistence/resume/scheduling/UI and SES runner implementation have not started. PR #57 remains Draft; no merge was performed.
+**Follow-up implementation:** RoleService readiness fix, lifecycle tests, and the pure RoleSnapshotBuilder/RoleApplier contract were added after the R0 audit. See `src/kernel/services/role-service.ts`, `src/kernel/services/role-service.lifecycle.test.ts`, and `src/kernel/services/role-stochastic-search/`. These tests have not yet been executed in this environment. RSS execution runner, persistence, resume/drift orchestration, analysis pipeline and UI, plus SES runner implementation, have not started. The pure schedule planner is implemented. PR #57 remains Draft; no merge was performed.
