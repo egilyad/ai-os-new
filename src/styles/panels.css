@@ -4769,3 +4769,86 @@
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
 }
+
+
+/* Agent Presence SVG face — semantic states are shared with the runtime state machine. */
+.presence-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-color);
+  overflow: visible;
+}
+.presence-avatar svg { overflow: visible; }
+.presence-avatar__halo {
+  fill: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  stroke: color-mix(in srgb, var(--accent-color) 48%, transparent);
+  stroke-width: 1.5;
+}
+.presence-avatar__face {
+  fill: var(--bg-main);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.presence-avatar__eye {
+  fill: var(--text-main);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: presence-blink 6s ease-in-out infinite;
+}
+.presence-avatar__mouth {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: d 160ms ease, stroke 160ms ease;
+}
+.presence-avatar__orbit {
+  fill: var(--accent-color);
+  opacity: 0;
+  transform-origin: 32px 32px;
+}
+.presence-avatar--thinking .presence-avatar__orbit,
+.presence-avatar--researching .presence-avatar__orbit,
+.presence-avatar--reading_docs .presence-avatar__orbit,
+.presence-avatar--building_graph .presence-avatar__orbit {
+  opacity: 1;
+  animation: presence-orbit 1.8s linear infinite;
+}
+.presence-avatar--speaking .presence-avatar__mouth {
+  stroke: var(--accent-color);
+  animation: presence-speaking 240ms ease-in-out infinite alternate;
+}
+.presence-avatar--listening .presence-avatar__halo {
+  stroke: var(--accent-color);
+  stroke-width: 2.5;
+}
+.presence-avatar--awaiting_approval .presence-avatar__halo,
+.presence-avatar--diagnosing .presence-avatar__halo {
+  stroke: var(--warning, #f59e0b);
+}
+.presence-avatar--offline { opacity: 0.55; }
+.presence-avatar--milestone_reached .presence-avatar__mouth {
+  stroke: var(--success, #22c55e);
+}
+@keyframes presence-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+@keyframes presence-orbit {
+  from { transform: rotate(0deg) translateY(-26px) rotate(0deg); }
+  to { transform: rotate(360deg) translateY(-26px) rotate(-360deg); }
+}
+@keyframes presence-speaking {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presence-avatar *,
+  .presence-avatar *::before,
+  .presence-avatar *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
