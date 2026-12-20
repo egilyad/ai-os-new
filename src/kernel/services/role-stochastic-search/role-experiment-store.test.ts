@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { db } = vi.hoisted(() => {
+    const makeTable = () => {
+        const rows = new Map<string, any>();
+        return {
+            rows,
+            add: vi.fn(async (record: any) => {
+                const key = record.experimentId ?? record.runId ?? record.attemptId;
+                if (rows.has(key)) throw new Error('ConstraintError');
+                rows.set(key, structuredClone(record));
+            }),
+            bulkAdd: vi.fn(async (records: any[]) => {
+                for (const record of records) {
+                    const key = record.runId;
+                    if (rows.has(key)) throw new Error('ConstraintError');
+                    rows.set(key, structuredClone(record));
+                }
+            }),
+            get: vi.fn(async (key: string) => {
+                const value = rows.get(key);
+                return value ? structuredClone(value) : undefined;
+            }),
+            update: vi.fn(async (key: string, changes: any) => {
+                const value = rows.get(key);
+                if (!value) return 0;
+                rows.set(key, { ...value, ...structuredClone(changes) });
+                return 1;
+            }),
+            toArray: vi.fn(async () => [...rows.values()].map((row) => structuredClone(row))),
+            orderBy: vi.fn(() => ({
+                reverse: () => ({ toArray: async () => [...rows.values()].reverse() }),
+            })),
+            where: vi.fn((field: string) => ({
+                equals: (value: unknown) => ({
+                    sortBy: async (sortField: string) =>
+                        [...rows.values()]
+                            .filter((row) => row[field] === value)
+                            .sort((a, b) => a[sortField] - b[sortField]),
+                }),
+            })),
+        };
+    };
+    return {
+        db: {
+            roleExperiments: makeTable(),
+            roleRuns: makeTable(),
+            roleRunAttempts: makeTable(),
+            transaction: vi.fn(async (_mode: string, ...args: any[]) => {
+                const callback = args[args.length - 1];
+                return callback();
+            }),
+        },
+    };
+});
+
+vi.mock('../database-service', () => ({ getDexieDb: () => db }));
+
+import { DexieRoleExperimentStore } from './role-experiment-store';
+import type { RoleExperimentRecord, RoleRunRecord } from '../../contracts/role-stochastic-search';
+
+const experiment = {
+    experimentId: 'exp-1',
+    createdAt: '2026-12-20T00:00:00.000Z',
+    status: 'created',
+    config: {} as RoleExperimentRecord['config'],
+    scheduleSnapshot: {} as RoleExperimentRecord['scheduleSnapshot'],
+    roleInstructions: [],
+    roleDriftDecisions: [],
+    analysisVersion: 1,
+} satisfies RoleExperimentRecord;
+
+const run = (overrides: Partial<RoleRunRecord> = {}): RoleRunRecord => ({
+    runId: 'exp-1:slot:1',
+    experimentId: 'exp-1',
+    slotSeq: 1,
+    roleId: 'role-a',
+    roleName: 'Analyst',
+    rolePromptHash: 'hash-a',
+    agentId: 'agent-a',
+    modelId: 'model-a',
+    providerId: 'provider-a',
+    query: 'Original query',
+    promptSent: 'Frozen prompt',
+    generationParams: { maxOutputTokens: 100 },
+    status: 'planned',
+    retryCount: 0,
+    manualRerun: false,
+    ...overrides,
+});
+
+describe('DexieRoleExperimentStore', () => {
+    beforeEach(() => {
+        for (const table of [db.roleExperiments, db.roleRuns, db.roleRunAttempts]) {
+            table.rows.clear();
+            vi.clearAllMocks();
+        }
+    });
+
+    it('persists experiment and run records in their dedicated tables', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createExperiment(experiment);
+        await store.createRuns([run()]);
+
+        expect(await store.getExperiment('exp-1')).toMatchObject({ experimentId: 'exp-1' });
+        expect(await store.listRuns('exp-1')).toMatchObject([{ runId: 'exp-1:slot:1' }]);
+        expect(db.roleExperiments.add).toHaveBeenCalledOnce();
+        expect(db.roleRuns.bulkAdd).toHaveBeenCalledOnce();
+    });
+
+    it('rejects mixed-experiment run batches and duplicate identities', async () => {
+        const store = new DexieRoleExperimentStore();
+        await expect(store.createRuns([run(), run({ runId: 'other', experimentId: 'exp-2' })]))
+            .rejects.toThrow('exactly one experiment');
+        await store.createRuns([run()]);
+        await expect(store.createRuns([run()])).rejects.toThrow('ConstraintError');
+    });
+
+    it('keeps original query and materialized prompt immutable', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        await expect(store.updateRun('exp-1:slot:1', { promptSent: 'Changed prompt' }))
+            .rejects.toThrow('immutable: promptSent');
+        await expect(store.updateRun('exp-1:slot:1', { query: 'Changed query' }))
+            .rejects.toThrow('immutable: query');
+    });
+
+    it('allows first answer persistence but prevents replacing a saved answer', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        await store.updateRun('exp-1:slot:1', { status: 'succeeded', answer: 'First answer' });
+        await expect(store.updateRun('exp-1:slot:1', { answer: 'Replacement answer' }))
+            .rejects.toThrow('answer is immutable');
+        expect(await store.getRun('exp-1:slot:1')).toMatchObject({ answer: 'First answer' });
+    });
+
+    it('stores retry attempts independently and in attempt order', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        await store.createAttempt({
+            attemptId: 'attempt-2',
+            runId: 'exp-1:slot:1',
+            slotSeq: 1,
+            attemptNo: 2,
+            startedAt: '2026-12-20T00:00:02.000Z',
+            status: 'failed',
+        });
+        await store.createAttempt({
+            attemptId: 'attempt-1',
+            runId: 'exp-1:slot:1',
+            slotSeq: 1,
+            attemptNo: 1,
+            startedAt: '2026-12-20T00:00:01.000Z',
+            status: 'failed',
+        });
+        expect(await store.listAttempts('exp-1:slot:1')).toMatchObject([
+            { attemptNo: 1 },
+            { attemptNo: 2 },
+        ]);
+    });
+});
