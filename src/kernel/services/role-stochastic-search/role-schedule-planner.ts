@@ -1,5 +1,5 @@
 import { stableHash } from '../../utils/hash';
-import type { RoleExperimentConfig, ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
+import type { RoleExperimentConfig, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
 export type { ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
 
 export type RoleScheduleConfig = Pick<
