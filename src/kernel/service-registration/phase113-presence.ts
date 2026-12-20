@@ -43,6 +43,30 @@ export const registerPhase113: Phase = ({ register }, ctx) => {
                 }
                 return roleAgentIds;
             },
+            async () => {
+                await crewService.init();
+                const crews = await crewService.listCrews();
+                const activeTasks: Array<{
+                    crewId: string;
+                    taskId: string;
+                    assigneeId: string;
+                    status: 'running' | 'awaiting_human';
+                }> = [];
+                for (const crew of crews) {
+                    const tasks = await crewService.listTasks(crew.id);
+                    for (const task of tasks) {
+                        if (task.status === 'running' || task.status === 'awaiting_human') {
+                            activeTasks.push({
+                                crewId: task.crewId,
+                                taskId: task.id,
+                                assigneeId: task.assigneeId,
+                                status: task.status,
+                            });
+                        }
+                    }
+                }
+                return activeTasks;
+            },
         );
         return adapter;
     });
