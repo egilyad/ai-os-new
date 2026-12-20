@@ -146,6 +146,8 @@ export class RoleExperimentRunner {
                 const index = cursor++;
                 if (index >= runs.length) return;
                 const run = runs[index];
+                // Batch execution does not implicitly retry failed or cancelled slots.
+                if (run.status !== 'planned') continue;
                 try {
                     await this.executeRun(run.runId, signal);
                 } catch (error) {
@@ -161,7 +163,8 @@ export class RoleExperimentRunner {
         const failed = finalRuns.filter((run) => run.status === 'failed').length;
         const cancelled = finalRuns.filter((run) => run.status === 'cancelled').length;
         const notStarted = finalRuns.filter((run) => run.status === 'planned').length;
-        const status = signal.aborted
+        const stillRunning = finalRuns.some((run) => run.status === 'running');
+        const status = signal.aborted || stillRunning
             ? 'stopped'
             : notStarted > 0 || cancelled > 0
               ? 'stopped'
