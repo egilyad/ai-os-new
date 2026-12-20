@@ -14,7 +14,7 @@
 
 ## Implemented initial slice
 
-- Added GraphSourceInput and generateFromSource to the graph-builder contract/service.
+- Added a Zod-validated GraphSourceInput contract and generateFromSource service operation.
 - URL and YouTube sources use the injected Browser Use service to extract readable page content or available captions/transcript. YouTube ingestion fails explicitly when no transcript is available; it does not invent one.
 - PDF and image sources are sent as Gemini inlineData, with strict MIME allowlists and a 20 MB input limit.
 - Source-created graph nodes receive source-kind provenance and createdBy=ai; KnowledgeGraph stores sourceType and sourceRef.
