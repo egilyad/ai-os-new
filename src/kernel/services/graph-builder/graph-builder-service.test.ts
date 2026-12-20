@@ -1,0 +1,169 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GraphBuilderService } from './graph-builder-service';
+import type { KnowledgeGraph } from '../../contracts/graph/types';
+
+function sampleGraph(overrides: Partial<KnowledgeGraph> = {}): KnowledgeGraph {
+    return {
+        id: 'kg-1',
+        title: 'AI systems',
+        rootId: 'root',
+        nodes: {
+            root: {
+                id: 'root',
+                parentId: null,
+                title: 'AI systems',
+                children: ['agents'],
+            },
+            agents: {
+                id: 'agents',
+                parentId: 'root',
+                title: 'Agents',
+                children: [],
+            },
+        },
+        edges: [{ id: 'e1', source: 'root', target: 'agents', type: 'hierarchy' }],
+        style: 'classic',
+        layout: 'hierarchical',
+        sourceType: 'prompt',
+        version: 1,
+        createdAt: 100,
+        updatedAt: 100,
+        ...overrides,
+    };
+}
+
+describe('GraphBuilderService', () => {
+    let rows: KnowledgeGraph[];
+    let emit: ReturnType<typeof vi.fn>;
+    let service: GraphBuilderService;
+    let repository: {
+        create: ReturnType<typeof vi.fn>;
+        get: ReturnType<typeof vi.fn>;
+        list: ReturnType<typeof vi.fn>;
+        update: ReturnType<typeof vi.fn>;
+        delete: ReturnType<typeof vi.fn>;
+    };
+
+    beforeEach(() => {
+        rows = [];
+        emit = vi.fn();
+        repository = {
+            create: vi.fn(async (graph: KnowledgeGraph) => {
+                rows.push(graph);
+                return graph;
+            }),
+            get: vi.fn(async (id: string) => rows.find((row) => row.id === id)),
+            list: vi.fn(async () => rows),
+            update: vi.fn(async (id: string, changes: Partial<KnowledgeGraph>) => {
+                const current = rows.find((row) => row.id === id);
+                if (!current) return undefined;
+                const next = { ...current, ...changes, version: current.version + 1 };
+                rows = rows.map((row) => row.id === id ? next : row);
+                return next;
+            }),
+            delete: vi.fn(async (id: string) => {
+                const before = rows.length;
+                rows = rows.filter((row) => row.id !== id);
+                return rows.length !== before;
+            }),
+        };
+        service = new GraphBuilderService({
+            repository: repository as never,
+            eventBus: { emit } as never,
+            now: () => 1234,
+            createId: (prefix) => `${prefix}-test`,
+        });
+    });
+
+    it('creates validated graphs and emits a created event', async () => {
+        const graph = await service.create({
+            title: 'AI systems',
+            rootId: 'root',
+            nodes: { root: { id: 'root', parentId: null, title: 'Root', children: [] } },
+            edges: [],
+            style: 'classic',
+            layout: 'hierarchical',
+            sourceType: 'prompt',
+        });
+        expect(graph.id).toBe('kgraph-test');
+        expect(graph.version).toBe(1);
+        expect(graph.createdAt).toBe(1234);
+        expect(emit).toHaveBeenCalledWith(expect.any(String), {
+            graphId: graph.id,
+            title: graph.title,
+            nodeCount: 1,
+        });
+    });
+
+    it('rejects a graph whose root node is missing', async () => {
+        await expect(service.create({
+            title: 'Invalid',
+            rootId: 'missing',
+            nodes: {},
+            edges: [],
+            style: 'classic',
+            layout: 'hierarchical',
+            sourceType: 'prompt',
+        })).rejects.toThrow();
+        expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('generates and persists a graph from a prompt using the configured provider', async () => {
+        const llm = {
+            sendMessage: vi.fn(async () => ({
+                content: JSON.stringify({
+                    title: 'AI systems',
+                    rootId: 'root',
+                    nodes: {
+                        root: { id: 'root', parentId: null, title: 'AI systems', children: ['agents'] },
+                        agents: { id: 'agents', parentId: 'root', title: 'Agents', children: [] },
+                    },
+                    edges: [{ id: 'e1', source: 'root', target: 'agents', type: 'hierarchy' }],
+                    tags: ['ai'],
+                }),
+                latency: 10,
+                tokens: 100,
+            })),
+        };
+        service = new GraphBuilderService({
+            repository: repository as never,
+            eventBus: { emit } as never,
+            llm: llm as never,
+            createId: (prefix) => `${prefix}-test`,
+            now: () => 2000,
+        });
+        const graph = await service.generateFromPrompt('Map the AI ecosystem.');
+        expect(llm.sendMessage).toHaveBeenCalledOnce();
+        expect(graph.title).toBe('AI systems');
+        expect(graph.sourceType).toBe('prompt');
+        expect(graph.nodes.agents.metadata).toMatchObject({ source: 'prompt', createdBy: 'ai' });
+        expect(repository.create).toHaveBeenCalledOnce();
+    });
+
+    it('emits a failed generation event when the provider returns invalid graph JSON', async () => {
+        service = new GraphBuilderService({
+            repository: repository as never,
+            eventBus: { emit } as never,
+            llm: { sendMessage: vi.fn(async () => ({ content: '{bad json', latency: 1, tokens: 1 })) } as never,
+            createId: (prefix) => `${prefix}-test`,
+        });
+        await expect(service.generateFromPrompt('Build a graph')).rejects.toThrow();
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+            requestId: 'kgraph-request-test',
+        }));
+    });
+
+    it('rejects blank prompts and missing provider configuration', async () => {
+        await expect(service.generateFromPrompt('   ')).rejects.toThrow('prompt is required');
+        await expect(service.generateFromPrompt('Build a graph')).rejects.toThrow('LLM provider is not configured');
+    });
+
+    it('delegates update and delete and emits only successful mutations', async () => {
+        rows.push(sampleGraph());
+        const updated = await service.update('kg-1', { title: 'Updated' });
+        expect(updated?.title).toBe('Updated');
+        expect(service.delete('missing')).resolves.toBe(false);
+        expect(await service.delete('kg-1')).toBe(true);
+        expect(emit).toHaveBeenCalledTimes(3);
+    });
+});
