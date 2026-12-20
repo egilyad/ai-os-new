@@ -55,7 +55,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     tags: ['stochastic-search', 'novelty', 'exclusion'],
     notes: [
       'Repository audit completed for the adjacent Stochastic Search baseline. These references are reusable infrastructure, not an SES implementation.',
-      'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, private per-instance rate limiting, resume/stop, immutable answer hashes and post-run analysis.',
+      'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, the original private per-instance rate limiter (subsequently extracted into shared ProviderCapacityGate), resume/stop, immutable answer hashes and post-run analysis.',
       'R0 integration audit: actual provider boundary is ILLMClientService/llmClientService; runResearch uses a fixed question and cannot accept SES feedback prompts. SS analysis is coupled to stochastic Dexie tables; define a generic analysis dataset port before sharing it. Current SS schema is v46.',
       'Shared RPM/TPM ProviderCapacityGate is now extracted and registered as a singleton in Phase 112; existing StochasticSearchService uses it. Next: define generic analysis dataset/message-execution seams, then implement SES as its own sequential accepted-history loop. Full details are in the linked R0 integration audit.',
     ],
