@@ -54,6 +54,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
         generateFromPrompt: vi.fn(),
         exportJSON: vi.fn(async () => '{"title":"export"}'),
         exportMarkdown: vi.fn(async () => '# export'),
+        indexInMemory: vi.fn(async (id: string) => ({ graphId: id, indexed: 1, version: 1 })),
         generateFromSource: vi.fn(async (input: any) => {
             const timestamp = Date.now();
             const rootId = 'source-root';
@@ -181,6 +182,14 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].title).toBe('Research branch'));
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
+    it('offers explicit indexing of the selected graph into Memory Mesh', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'Index to Memory' }));
+        await waitFor(() => expect(screen.getByText(/Memory Mesh · indexed 1 of 1 nodes/)).toBeTruthy());
+        expect(graphBuilderService.indexInMemory).toHaveBeenCalledWith('graph-test');
+    });
+
     it('persists graph style and layout selections', async () => {
         render(<AIGraphBuilderPanel />);
         fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
