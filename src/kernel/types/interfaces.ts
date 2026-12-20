@@ -92,6 +92,7 @@ import type {
     QueuedRun,
 } from './rival-types';
 import type { GraphThread } from './graph-types';
+import type { KnowledgeGraph } from '../contracts/graph/types';
 
 export interface IEventBus {
     on<K extends keyof EventMap>(event: K, callback: (data: EventMap[K]) => void): () => void;
@@ -141,6 +142,7 @@ export interface IDatabaseService {
     get councilMessages(): Table<CouncilMessageRecord>;
     get councilVotes(): Table<CouncilVoteRecord>;
     get graphs(): Table<GraphRecord>;
+    get knowledgeGraphs(): Table<KnowledgeGraph>;
     get graphRuns(): Table<GraphRunRecord>;
     get graphCheckpoints(): Table<GraphCheckpoint>;
     get graphDecisions(): Table<DecisionEntry>;
