@@ -93,5 +93,7 @@ export interface IGraphBuilderService extends ILifecycle {
     exportMarkdown(id: string): Promise<string>;
     requestExport(id: string, format: 'json' | 'markdown' | 'png'): Promise<void>;
     indexInMemory(id: string): Promise<{ graphId: string; indexed: number; version: number }>;
+    listVersions(id: string): Promise<KnowledgeGraphVersion[]>;
+    restoreVersion(id: string, version: number): Promise<KnowledgeGraph | undefined>;
     autoExpand(id: string, options?: AutoExpandOptions): Promise<AutoExpandResult>;
 }
