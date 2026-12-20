@@ -323,7 +323,7 @@ KGD и EK ссылаются на 11 общих документов пакет�
 
 ### Порядок ближайших работ
 
-1. Закрыть SES integration design и Role Stochastic Search execution bridge.
+1. Закрыть общий request-capacity/analysis seam и RoleService readiness + immutable RoleSnapshot/RoleApplier contracts; после этого открыть SES E1 и RSS R1 gates.
 2. Сформировать adapter plan для standalone Concept Blending, не затрагивая debate helper.
 3. Провести KGD/EK E1 pilot; после его результатов принять решение о переходе к реализации.
 4. Подготовить полное engineering spec для Topic Research System.
