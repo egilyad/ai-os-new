@@ -341,6 +341,10 @@ describe('AIGraphBuilderPanel', () => {
         vi.stubGlobal('Image', class {
             onload: (() => void) | null = null;
             onerror: (() => void) | null = null;
+            naturalWidth = 640;
+            naturalHeight = 420;
+            width = 640;
+            height = 420;
             set src(_value: string) { this.onload?.(); }
         });
         const context = { fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() };
