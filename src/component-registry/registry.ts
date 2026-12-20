@@ -647,6 +647,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       servicePaths: [
         'src/kernel/services/presence/presence-state-machine.ts',
         'src/kernel/services/presence/presence-event-adapter.ts',
+        'src/kernel/services/presence/presence-store.ts',
         'src/kernel/service-registration/phase113-presence.ts',
         'src/kernel/services/agent-service.ts',
         'src/kernel/services/agent-identity.ts',
@@ -662,6 +663,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       testPaths: [
         'src/kernel/services/presence/presence-state-machine.test.ts',
         'src/kernel/services/presence/presence-event-adapter.test.ts',
+        'src/kernel/services/presence/presence-store.test.ts',
         'src/kernel/services/agent-avatar-service.test.ts',
         'src/components/Assistant/AssistantPanel.test.tsx',
       ],
@@ -676,7 +678,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'EventBus currently has ten typed event groups and hot streaming events. Presence should subscribe to coarse-grained events, coalesce updates and never modify execution producers.',
       'Current main Dexie schema is v45; do not copy the older research proposal’s v47 number. v1 should use SVG/CSS/framer-motion; defer 3D/VRM and lip-sync.',
       'R0 report: docs/agent-presence-system/R0_AUDIT_REPORT.md.',
-      'R1 baseline added: canonical 16-state Presence contracts and a pure per-agent state machine with explicit start/end/pulse/replace signals, priority arbitration, min-hold, TTL expiry, stale/duplicate suppression and isolated snapshots. EventBus adapter, UI store, renderer, persistence and PresencePanel are not implemented yet; CI is pending.',
+      'R1 baseline added: canonical 16-state Presence contracts and a pure per-agent state machine with explicit start/end/pulse/replace signals, priority arbitration, min-hold, TTL expiry, stale/duplicate suppression and isolated snapshots. Read-only EventBus adapter now maps verified task/HITL, approval, lifecycle/restart and debate events. AgentService exposes a shared init promise; Phase 113 hydrates snapshots from its authoritative getAgents() result after initialization. PresenceStore publishes immutable snapshots to subscribers. Renderer, persistent presence history and PresencePanel remain unimplemented; latest CI verification is pending.',
     ],
   },
 };
