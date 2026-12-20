@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GraphBuilderService } from './graph-builder-service';
-import type { KnowledgeGraph } from '../../contracts/graph/types';
+import { KnowledgeGraphSchema, type KnowledgeGraph } from '../../contracts/graph/types';
 
 function sampleGraph(overrides: Partial<KnowledgeGraph> = {}): KnowledgeGraph {
     return {
@@ -375,6 +375,32 @@ describe('GraphBuilderService', () => {
         expect(graph.sources).toEqual([expect.objectContaining({ kind: 'url', sourceRef: 'https://example.com/article', extractedText: 'Key idea: graph systems preserve provenance.' })]);
         expect(graph.nodes.provenance.metadata?.evidence?.[0].sourceId).toBe(graph.sources?.[0].id);
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
+    });
+
+    it('does not turn a model-invented quote into source evidence', async () => {
+        const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Only the original source sentence exists.' })) };
+        const llm = { chat: vi.fn(async () => ({
+            content: JSON.stringify({
+                title: 'Research', rootId: 'root',
+                nodes: { root: { id: 'root', parentId: null, title: 'Research', children: [], evidenceQuote: 'This invented sentence is not in the source.' } },
+                edges: [],
+            }), latency: 1, tokens: 10,
+        })) };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never, sourceBrowser: browser });
+        const graph = await service.generateFromSource({ kind: 'url', url: 'https://example.com/research', sourceRef: 'https://example.com/research' });
+        expect(graph.nodes.root.metadata?.evidence).toBeUndefined();
+        expect(graph.sources?.[0].extractedText).toBe('Only the original source sentence exists.');
+    });
+
+    it('rejects evidence whose quote or offsets do not match the persisted source snapshot', () => {
+        const graph = sampleGraph({
+            sources: [{ id: 'source-1', kind: 'url', sourceRef: 'https://example.com', capturedAt: 100, extractedText: 'Exact evidence.' }],
+            nodes: {
+                root: { id: 'root', parentId: null, title: 'AI systems', children: ['agents'] },
+                agents: { id: 'agents', parentId: 'root', title: 'Agents', children: [], metadata: { source: 'url', sourceRef: 'https://example.com', evidence: [{ id: 'ev-1', sourceId: 'source-1', sourceRef: 'https://example.com', quote: 'Exact evidence.', locator: { kind: 'text', startOffset: 1, endOffset: 16 } }] } },
+            },
+        });
+        expect(KnowledgeGraphSchema.safeParse(graph).success).toBe(false);
     });
 
     it('merges an imported source branch into the selected graph without creating a second graph', async () => {
