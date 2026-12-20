@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 832,
+    "documents": 836,
     "byCategory": {
       "repo": 40,
-      "top": 287,
+      "top": 290,
       "audits": 25,
-      "wiki": 480
+      "wiki": 481
     },
     "byLanguage": {
-      "en": 90,
+      "en": 93,
       "mixed": 267,
-      "ru": 475
+      "ru": 476
     }
   },
   "duplicates": {
@@ -2881,6 +2881,30 @@
       "hash": "45bf2cc90d940e62e3b347379e628f799e8066b1"
     },
     {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p4.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P4 Auto-Expand",
+      "bytes": 2925,
+      "hash": "88d318727facf9fc0897c7fa98e7dd5ed0d1c43b"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p5.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P5 Sources (initial slice)",
+      "bytes": 3426,
+      "hash": "85d4d4bbdc52e5e612db8e3821faba27d67119d1"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p6.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P6a Styles and Export",
+      "bytes": 3983,
+      "hash": "c7dc64b2763b81620e8e942a0053f257570dc616"
+    },
+    {
       "path": "docs/STRUCTURE.md",
       "category": "top",
       "language": "en",
@@ -4343,6 +4367,14 @@
       "title": "Панели: Агенты — маркетплейс и протокол",
       "bytes": 3102,
       "hash": "858f96c1b07e6444812519d93837f66d7c49ea32"
+    },
+    {
+      "path": "docs/wiki/panel-ai-graph-builder.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "AI Graph Builder: пользовательские knowledge-графы",
+      "bytes": 10216,
+      "hash": "6d059150de5ee49ff9157cefa84a55e2d58b71d8"
     },
     {
       "path": "docs/wiki/panel-analytics.md",
