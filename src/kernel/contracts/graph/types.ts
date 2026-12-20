@@ -1,0 +1,99 @@
+import { z } from 'zod';
+
+export const GraphNodeSourceSchema = z.enum([
+    'prompt',
+    'youtube',
+    'url',
+    'pdf',
+    'image',
+    'chat',
+    'auto',
+]);
+
+export const GraphNodeSchema = z.object({
+    id: z.string().min(1),
+    parentId: z.string().min(1).nullable(),
+    title: z.string().min(1),
+    content: z.string().optional(),
+    children: z.array(z.string()),
+    position: z.object({ x: z.number().finite(), y: z.number().finite() }).optional(),
+    style: z.object({
+        color: z.string().optional(),
+        icon: z.string().optional(),
+        collapsed: z.boolean().optional(),
+    }).optional(),
+    metadata: z.object({
+        source: GraphNodeSourceSchema.optional(),
+        confidence: z.number().min(0).max(1).optional(),
+        tags: z.array(z.string()).optional(),
+        images: z.array(z.string()).optional(),
+        createdBy: z.enum(['user', 'ai']).optional(),
+    }).optional(),
+});
+
+export const GraphEdgeSchema = z.object({
+    id: z.string().min(1),
+    source: z.string().min(1),
+    target: z.string().min(1),
+    label: z.string().optional(),
+    type: z.enum(['hierarchy', 'relation', 'reference']).optional(),
+});
+
+export const KnowledgeGraphStyleSchema = z.enum([
+    'classic',
+    'outline',
+    'sticky',
+    'editorial',
+]);
+export const KnowledgeGraphLayoutSchema = z.enum([
+    'radial',
+    'hierarchical',
+    'force',
+    'manual',
+]);
+export const KnowledgeGraphSourceTypeSchema = z.enum([
+    'prompt',
+    'youtube',
+    'url',
+    'pdf',
+    'image',
+    'chat',
+    'mixed',
+]);
+
+export const KnowledgeGraphSchema = z.object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    rootId: z.string().min(1),
+    nodes: z.record(z.string(), GraphNodeSchema),
+    edges: z.array(GraphEdgeSchema),
+    style: KnowledgeGraphStyleSchema,
+    layout: KnowledgeGraphLayoutSchema,
+    sourceType: KnowledgeGraphSourceTypeSchema,
+    sourceRef: z.string().optional(),
+    version: z.number().int().positive(),
+    createdAt: z.number().int().nonnegative(),
+    updatedAt: z.number().int().nonnegative(),
+    tags: z.array(z.string()).optional(),
+});
+
+export type GraphNodeSource = z.infer<typeof GraphNodeSourceSchema>;
+export type GraphNode = z.infer<typeof GraphNodeSchema>;
+export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
+export type KnowledgeGraphStyle = z.infer<typeof KnowledgeGraphStyleSchema>;
+export type KnowledgeGraphLayout = z.infer<typeof KnowledgeGraphLayoutSchema>;
+export type KnowledgeGraphSourceType = z.infer<typeof KnowledgeGraphSourceTypeSchema>;
+export type KnowledgeGraph = z.infer<typeof KnowledgeGraphSchema>;
+
+export const CreateKnowledgeGraphInputSchema = KnowledgeGraphSchema.omit({
+    id: true,
+    version: true,
+    createdAt: true,
+    updatedAt: true,
+});
+
+export type CreateKnowledgeGraphInput = z.infer<typeof CreateKnowledgeGraphInputSchema>;
+export type KnowledgeGraphFilter = {
+    sourceType?: KnowledgeGraphSourceType;
+    tags?: string[];
+};
