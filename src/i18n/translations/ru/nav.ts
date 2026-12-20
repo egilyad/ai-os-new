@@ -394,7 +394,7 @@ const nav: Record<string, string> = {
     'graphBuilder.deleteGraph': "Удалить граф",
     'graphBuilder.canvas': "Холст",
     'graphBuilder.canvasHint': "Выберите узел или перетащите его, чтобы сохранить позицию.",
-    'graphBuilder.style': "Стиль",
+    'graphBuilder.style': "Стиль графа",
     'graphBuilder.styleClassic': "Классический",
     'graphBuilder.styleOutline': "Структурный",
     'graphBuilder.styleSticky': "Заметки",
