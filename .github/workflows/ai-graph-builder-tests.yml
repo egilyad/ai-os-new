@@ -13,6 +13,11 @@ on:
       - "src/kernel/service-registration/phase114-graph-builder.ts"
       - "src/components/AIGraphBuilderPanel/**"
       - "src/components/WikiPanel/wiki-ai-graph-builder.ts"
+      - "src/route-registry-core.ts"
+      - "src/route-imports.ts"
+      - "src/i18n/translations/en/nav.ts"
+      - "src/i18n/translations/ru/nav.ts"
+      - "src/component-registry/navigation.test.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/ai-graph-builder-tests.yml"
@@ -28,6 +33,11 @@ on:
       - "src/kernel/service-registration/phase114-graph-builder.ts"
       - "src/components/AIGraphBuilderPanel/**"
       - "src/components/WikiPanel/wiki-ai-graph-builder.ts"
+      - "src/route-registry-core.ts"
+      - "src/route-imports.ts"
+      - "src/i18n/translations/en/nav.ts"
+      - "src/i18n/translations/ru/nav.ts"
+      - "src/component-registry/navigation.test.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/ai-graph-builder-tests.yml"
@@ -70,4 +80,5 @@ jobs:
             src/kernel/services/graph-builder/graph-builder-tools.test.ts \
             src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx \
             src/components/AIGraphBuilderPanel/GraphCanvas.test.ts \
+            src/component-registry/navigation.test.ts \
             --pool=forks --no-coverage
