@@ -120,6 +120,14 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 - Известная точка интеграции в паспорте: \`ConceptBlenderPanel\`.
 - Не создавать дублирующие панель или сервис до проверки реализации и контрактов.
 
+## Проверенный baseline репозитория
+
+Сейчас в коде есть ConceptBlenderPanel и ConceptBlender, но это debate-deadlock helper: keyword-триггеры, фиксированный каталог концептуальных пар и детерминированная генерация текста. Он питается аргументами live debate.
+
+Это не полная standalone-операция из implementation spec. В проверенных файлах нет прямого ввода 2–4 концепций с целью, LLM-пайплайна Structured/Creative, projection/unblending, provenance, judge/evaluation, session storage/checkpoints или экспорта.
+
+Существующий debate helper нужно сохранить. Полная Concept Blending capability должна быть отдельной сущностью, а не заменой старого инструмента.
+
 ## Важно
 
 Оригинальные файлы являются первоисточниками. Эта страница только связывает их с паспортом и статусами.`,
