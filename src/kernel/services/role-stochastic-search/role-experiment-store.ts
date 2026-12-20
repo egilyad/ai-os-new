@@ -62,9 +62,11 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
     /** A stop request wins over a concurrent normal completion. */
     async finalizeExperiment(experimentId: string, status: 'stopped' | 'completed' | 'completed_with_errors'): Promise<void> {
         const db = getDexieDb();
-        await db.transaction('rw', db.roleExperiments, async () => {
+        await db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
             const current = await db.roleExperiments.get(experimentId);
             if (!current || !['created', 'running', 'stopping'].includes(current.status)) return;
+            const runs = await db.roleRuns.where('experimentId').equals(experimentId).toArray();
+            if (runs.some((run) => run.status === 'running')) return;
             await db.roleExperiments.update(experimentId, {
                 status: current.status === 'stopping' ? 'stopped' : status,
             });
@@ -74,9 +76,11 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
     /** Explicit resume gate; does not change any run or invoke a provider. */
     async resumeStoppedExperiment(experimentId: string): Promise<boolean> {
         const db = getDexieDb();
-        return db.transaction('rw', db.roleExperiments, async () => {
+        return db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
             const current = await db.roleExperiments.get(experimentId);
             if (!current || current.status !== 'stopped') return false;
+            const runs = await db.roleRuns.where('experimentId').equals(experimentId).toArray();
+            if (runs.some((run) => run.status === 'running')) return false;
             await db.roleExperiments.update(experimentId, { status: 'created' });
             return true;
         });
@@ -165,7 +169,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
     /** Commit the terminal result and its attempt together, or neither. */
     async finishRun(runId: string, changes: Partial<RoleRunRecord>, attempt: RoleRunAttempt): Promise<void> {
         const db = getDexieDb();
-        await db.transaction('rw', db.roleRuns, db.roleRunAttempts, async () => {
+        await db.transaction('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, async () => {
             const current = await db.roleRuns.get(runId);
             if (!current || current.status !== 'running') throw new Error(`Role run is not running: ${runId}`);
             if (current.claimToken !== attempt.claimToken) throw new Error('Role run claim no longer owned.');
@@ -176,7 +180,19 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             if (Object.keys(changes).some((key) => !allowed.has(key))) throw new Error('Invalid completion fields.');
             await db.roleRunAttempts.add(attempt);
             await db.roleRuns.update(runId, changes);
+            await this.settleStop(current.experimentId);
         });
+    }
+
+    /** Called inside a transaction covering experiments and runs. */
+    private async settleStop(experimentId: string): Promise<void> {
+        const db = getDexieDb();
+        const experiment = await db.roleExperiments.get(experimentId);
+        if (experiment?.status !== 'stopping') return;
+        const runs = await db.roleRuns.where('experimentId').equals(experimentId).toArray();
+        if (!runs.some((run) => run.status === 'running')) {
+            await db.roleExperiments.update(experimentId, { status: 'stopped' });
+        }
     }
 
     /** Explicit recovery only: caller must establish that the worker is abandoned.
@@ -184,7 +200,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
      */
     async recoverAbandonedRun(runId: string, expectedClaimToken: string | undefined, recoveredAt: string, attemptId: string): Promise<boolean> {
         const db = getDexieDb();
-        return db.transaction('rw', db.roleRuns, db.roleRunAttempts, async () => {
+        return db.transaction('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, async () => {
             const run = await db.roleRuns.get(runId);
             if (!run || run.status !== 'running' || run.claimToken !== expectedClaimToken) return false;
             const attempts = await db.roleRunAttempts.where('runId').equals(runId).toArray();
@@ -200,6 +216,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
                 durationMs: Math.max(0, Date.parse(recoveredAt) - Date.parse(startedAt)),
                 retryCount: run.retryCount + 1, claimToken: undefined,
             });
+            await this.settleStop(run.experimentId);
             return true;
         });
     }
