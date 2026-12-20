@@ -166,4 +166,39 @@ describe('GraphBuilderService', () => {
         expect(await service.delete('kg-1')).toBe(true);
         expect(emit).toHaveBeenCalledTimes(3);
     });
+    it('auto-expands leaf branches within configured limits and emits lifecycle events', async () => {
+        rows.push(sampleGraph());
+        let sequence = 0;
+        const llm = {
+            sendMessage: vi.fn(async () => ({
+                content: JSON.stringify({ rationale: 'Adds useful subtopics.', children: [{ title: 'Planning' }, { title: 'Evaluation' }, { title: 'Ignored third' }] }),
+                latency: 5, tokens: 30,
+            })),
+        };
+        service = new GraphBuilderService({
+            repository: repository as never, eventBus: { emit } as never, llm: llm as never,
+            createId: (prefix) => `${prefix}-${++sequence}`,
+        });
+        const result = await service.autoExpand('kg-1', { maxSteps: 1, maxDepth: 2, maxChildrenPerStep: 2 });
+        expect(result).toMatchObject({ graphId: 'kg-1', stepsCompleted: 1, nodesAdded: 2, stopped: false });
+        const updated = await service.get('kg-1');
+        expect(updated?.nodes.agents.children).toHaveLength(2);
+        expect(Object.values(updated!.nodes).filter((node) => node.metadata?.source === 'auto')).toHaveLength(2);
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ graphId: 'kg-1', maxSteps: 1, maxDepth: 2 }));
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ graphId: 'kg-1', step: 1, added: 2 }));
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ graphId: 'kg-1', status: 'completed', stepsCompleted: 1, nodesAdded: 2 }));
+    });
+
+    it('stops auto-expand before making an LLM call when its signal is aborted', async () => {
+        rows.push(sampleGraph());
+        const controller = new AbortController();
+        controller.abort();
+        const llm = { sendMessage: vi.fn() };
+        service = new GraphBuilderService({ repository: repository as never, eventBus: { emit } as never, llm: llm as never });
+        const result = await service.autoExpand('kg-1', { signal: controller.signal });
+        expect(result).toMatchObject({ stepsCompleted: 0, nodesAdded: 0, stopped: true });
+        expect(llm.sendMessage).not.toHaveBeenCalled();
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ status: 'stopped' }));
+    });
+
 });
