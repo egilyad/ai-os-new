@@ -741,6 +741,16 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         isPrimary: true,
         notes: 'Источник — письмо Gmail с темой «# AI Graph Builder для SuperAgents OS».',
       },
+      {
+        id: 'ai-graph-builder-wiki',
+        kind: 'architecture',
+        title: 'AI Graph Builder: пользовательские knowledge-графы',
+        wikiSlug: 'panel-ai-graph-builder',
+        wikiPath: 'docs/wiki/panel-ai-graph-builder.md',
+        language: 'ru',
+        status: 'draft',
+        notes: 'Реализационная статья; freshness остаётся documented до запуска целевых проверок.',
+      },
     ],
     relations: [],
     implementation: {
@@ -750,6 +760,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts'],
       servicePaths: ['src/kernel/services/graph-builder/graph-builder-service.ts', 'src/kernel/dal/graph-builder-repository.ts'],
       testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/kernel/services/graph-builder/graph-builder-tools.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx', 'src/components/AIGraphBuilderPanel/GraphCanvas.test.ts'],
+      wikiArticleId: 'panel-ai-graph-builder',
     },
     tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
     notes: [
