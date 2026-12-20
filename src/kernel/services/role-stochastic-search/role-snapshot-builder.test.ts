@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { IAgentResolver } from '../../contracts/conversation/agent-resolver';
 import type { Role } from '../../types/role-types';
 import { RoleApplier, RoleSnapshotBuilder } from './role-snapshot-builder';
@@ -37,10 +37,6 @@ function makeBuilder(role: Role | undefined = makeRole()) {
 }
 
 describe('RoleSnapshotBuilder', () => {
-    beforeEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('waits for RoleService readiness and freezes exact role and agent instructions', async () => {
         const role = makeRole();
         const { builder, whenReady, getRole, resolveAgent } = makeBuilder(role);
@@ -79,7 +75,6 @@ describe('RoleSnapshotBuilder', () => {
     });
 
     it('requires an explicit provider and model for controlled experiments', async () => {
-        const { builder } = makeBuilder();
         const resolver = {
             resolveAgent: () => ({
                 id: 'agent-a',
@@ -99,7 +94,6 @@ describe('RoleSnapshotBuilder', () => {
         await expect(incomplete.build('agent-a', 'role-critic')).rejects.toThrow(
             'explicit provider and model',
         );
-        expect(builder).toBeDefined();
     });
 
     it('applies role instructions per run without changing the original query', async () => {
