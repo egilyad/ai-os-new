@@ -122,6 +122,22 @@ describe('RoleSnapshotBuilder', () => {
         expect(snapshot.model).toBe('claude-sonnet');
     });
 
+    it('builds an agent-only baseline slot without reading or applying a role', async () => {
+        const { builder, getRole } = makeBuilder();
+
+        const snapshot = await builder.build('agent-a', null);
+        const messages = new RoleApplier().apply(snapshot, 'Baseline query');
+
+        expect(snapshot.roleId).toBeNull();
+        expect(snapshot.roleName).toBe('Agent baseline');
+        expect(snapshot.roleSystemPrompt).toBe('');
+        expect(snapshot.rolePromptHash).toMatch(/^[a-f0-9]{64}$/);
+        expect(getRole).not.toHaveBeenCalled();
+        expect(messages[0].content).toBe('Base agent instruction.');
+        expect(messages[0].content).not.toContain('Experiment role instruction');
+        expect(messages[1].content).toBe('Baseline query');
+    });
+
     it('applies role instructions per run without changing the original query', async () => {
         const { builder } = makeBuilder();
         const snapshot = await builder.build('agent-a', 'role-critic');
