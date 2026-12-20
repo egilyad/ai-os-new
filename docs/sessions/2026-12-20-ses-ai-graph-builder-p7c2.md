@@ -29,6 +29,11 @@ Connect the P7c1 PDF page-evidence contract to real text extracted from the uplo
 
 ## Validation
 
-Pending final focused GitHub Actions run after the lazy-loading and test-mock adjustments. Repository-wide `typecheck:fast` is known to report unrelated existing errors outside Graph Builder; the focused workflow keeps that check non-blocking while still executing it.
+GitHub Actions run #64 completed successfully:
+
+- Six focused suites passed: 65/65 tests.
+- `npm ci --legacy-peer-deps` completed successfully with the pinned PDF.js dependency and lockfile.
+- `npm run typecheck:fast` executed. It still reports existing repository-wide errors in unrelated panels/services; no TypeScript diagnostics were reported in the Graph Builder files changed by P7c2.
+- The PDF extractor suite passed all five tests, covering page numbering, line boundaries, page-count/text-size limits, cancellation and invalid base64.
 
 PR #57 remains Draft and unmerged.
