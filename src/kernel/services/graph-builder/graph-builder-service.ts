@@ -227,9 +227,13 @@ export class GraphBuilderService implements IGraphBuilderService {
             }
             if (options.signal?.aborted) status = 'stopped';
         } catch (error) {
-            status = 'failed';
-            reason = error instanceof Error ? error.message : String(error);
-            throw error;
+            if (options.signal?.aborted) {
+                status = 'stopped';
+            } else {
+                status = 'failed';
+                reason = error instanceof Error ? error.message : String(error);
+                throw error;
+            }
         } finally {
             this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_FINISHED, {
                 runId, graphId: id, status, stepsCompleted, nodesAdded, ...(reason ? { reason: reason.slice(0, 500) } : {}),
