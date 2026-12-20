@@ -6,6 +6,11 @@ const { state } = vi.hoisted(() => ({ state: { graphs: [] as any[] } }));
 vi.mock('../../kernel/instances/services-extras', () => ({
     graphBuilderService: {
         list: vi.fn(async () => state.graphs),
+        get: vi.fn(async (id: string) => state.graphs.find((item) => item.id === id)),
+        autoExpand: vi.fn(async (id: string, options: any) => {
+            options?.onStep?.({ step: 1, nodeId: 'root', nodeTitle: 'New knowledge graph', added: 2, rationale: 'test' });
+            return { graphId: id, stepsCompleted: 1, nodesAdded: 2, stopped: false };
+        }),
         create: vi.fn(async (input: any) => {
             const timestamp = Date.now();
             const graph = {
@@ -78,4 +83,11 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].title).toBe('Research branch'));
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
+    it('starts bounded auto-expand and displays step progress', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
+        fireEvent.click(await screen.findByRole('button', { name: /Auto-Expand/ }));
+        await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Finished · 2 topic(s) added'));
+    });
+
 });
