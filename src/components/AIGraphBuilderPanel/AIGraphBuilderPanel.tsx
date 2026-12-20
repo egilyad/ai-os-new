@@ -328,7 +328,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
     };
 
     const deleteCurrentGraph = async () => {
-        if (!graph || !window.confirm(`Delete “${graph.title}” and all its nodes?`)) return;
+        if (!graph || !window.confirm(t('graphBuilder.confirmDelete', { title: graph.title }))) return;
         setSaving(true);
         setError('');
         try {
@@ -678,7 +678,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         <strong style={{ fontSize: 14 }}>{t('graphBuilder.canvas')}</strong>
                                         <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{t('graphBuilder.canvasHint')}</div>
                                     </div>
-                                    <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
+                                    <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} {t('graphBuilder.nodes')} · {graph.edges.length} {t('graphBuilder.edges')}</span>
                                     <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
                                         <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{t('graphBuilder.style')}
                                             <select aria-label={t('graphBuilder.style')} value={graph.style} onChange={(event) => void updateGraphView({ style: event.target.value as KnowledgeGraphStyle })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
@@ -772,7 +772,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                             return (
                                                 <div key={item.id} style={{ marginBottom: 10 }}>
                                                     <blockquote style={{ margin: '0 0 6px', paddingLeft: 10, borderLeft: '3px solid var(--accent)', fontSize: 12, lineHeight: 1.5 }}>{item.quote}</blockquote>
-                                                    <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? 'PDF page ' + item.locator.pageNumber + ' · page offsets: ' : 'Text offsets: '}{item.locator.startOffset}–{item.locator.endOffset}</div>
+                                                    <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? (item.locator.kind === 'pdf_page' ? t('graphBuilder.pdfPage', { page: item.locator.pageNumber }) + ' · ' + t('graphBuilder.pageOffsets') + ': ' : t('graphBuilder.textOffsets') + ': ')}{item.locator.startOffset}–{item.locator.endOffset}</div>
                                                     {sourceContext && (
                                                         <details style={{ marginTop: 6 }}>
                                                             <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-secondary)' }}>{t('graphBuilder.showSourceContext')}</summary>
