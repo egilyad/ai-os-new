@@ -4,6 +4,7 @@ import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph } from '../../kernel/contracts/graph/types';
 import GraphCanvas from './GraphCanvas';
+import GraphChatSidebar from './GraphChatSidebar';
 
 const buttonStyle: React.CSSProperties = {
     display: 'inline-flex',
@@ -387,6 +388,16 @@ export const AIGraphBuilderPanel: React.FC = () => {
                             <div style={{ minHeight: 230, display: 'grid', placeItems: 'center', textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
                                 Select a node in the outline to edit its title and notes.
                             </div>
+                        )}
+                        {graph && (
+                            <GraphChatSidebar
+                                graph={graph}
+                                disabled={saving}
+                                onGraphChange={(updated) => {
+                                    setGraph(updated);
+                                    setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
+                                }}
+                            />
                         )}
                     </main>
                 </div>
