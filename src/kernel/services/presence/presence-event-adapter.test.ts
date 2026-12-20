@@ -115,6 +115,29 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshot('assistant')?.state).toBe('working_laptop');
     });
 
+    it('re-hydrates after runtime readiness when topology mounts after service init', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let ready = false;
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 7000,
+            () => {},
+            () => {},
+            async () => ready ? [{ id: 'mounted-agent', status: 'ready' }] : [],
+        );
+
+        await adapter.init();
+        expect(machine.getSnapshots()).toHaveLength(0);
+        ready = true;
+        emit(EVENTS.RUNTIME_READY, { timestamp: 7001 });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(machine.getSnapshot('mounted-agent')?.state).toBe('idle');
+        adapter.destroy();
+    });
+
     it('hydrates from authoritative runtime agents and removes stale snapshots', () => {
         const { bus } = fakeBus();
         const machine = new PresenceStateMachine();
