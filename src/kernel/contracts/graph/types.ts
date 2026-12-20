@@ -92,6 +92,17 @@ export type KnowledgeGraphLayout = z.infer<typeof KnowledgeGraphLayoutSchema>;
 export type KnowledgeGraphSourceType = z.infer<typeof KnowledgeGraphSourceTypeSchema>;
 export type KnowledgeGraph = z.infer<typeof KnowledgeGraphSchema>;
 
+export const KnowledgeGraphVersionSchema = z.object({
+    id: z.string().min(1),
+    graphId: z.string().min(1),
+    version: z.number().int().positive(),
+    snapshot: KnowledgeGraphBaseSchema,
+    createdAt: z.number().int().nonnegative(),
+});
+
+export type KnowledgeGraphVersion = z.infer<typeof KnowledgeGraphVersionSchema>;
+
+
 export const CreateKnowledgeGraphInputSchema = KnowledgeGraphBaseSchema.omit({
     id: true,
     version: true,
