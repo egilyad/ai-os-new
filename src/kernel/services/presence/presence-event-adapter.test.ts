@@ -238,6 +238,48 @@ describe('PresenceEventAdapter', () => {
         adapter.destroy();
     });
 
+    it('does not let a destroyed reconciliation block a new lifecycle', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let taskLoads = 0;
+        let resolveOld!: (tasks: ReadonlyArray<{
+            crewId: string;
+            taskId: string;
+            assigneeId: string;
+            status: 'running' | 'awaiting_human';
+        }>) => void;
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9850,
+            () => {},
+            () => {},
+            async () => [{ id: 'agent-restarted', status: 'ready' }],
+            async () => new Map(),
+            async () => {
+                taskLoads++;
+                if (taskLoads === 2) {
+                    return new Promise((resolve) => { resolveOld = resolve; });
+                }
+                return [];
+            },
+        );
+
+        await adapter.init();
+        emit(EVENTS.RUNTIME_READY, { timestamp: 9851 });
+        expect(taskLoads).toBe(2);
+
+        adapter.destroy();
+        await adapter.init();
+        emit(EVENTS.RUNTIME_READY, { timestamp: 9852 });
+        expect(taskLoads).toBe(4);
+
+        resolveOld([]);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(machine.getSnapshot('agent-restarted')?.state).toBe('idle');
+        adapter.destroy();
+    });
+
     it('coalesces concurrent runtime-ready reconciliation triggers', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
