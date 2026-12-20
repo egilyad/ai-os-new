@@ -1,7 +1,5 @@
 import type { WikiArticle } from './wiki-types';
 
-const SOURCE_MAIL = 'https://mail.google.com/mail/#all/thread-a:r8891524515415439900';
-
 /**
  * Index cards for the VisualMind / Component Registry source pack.
  * The original Markdown attachments remain the authoritative documents in Gmail.
