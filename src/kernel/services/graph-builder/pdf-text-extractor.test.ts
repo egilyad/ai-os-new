@@ -7,7 +7,6 @@ const pdfjs = vi.hoisted(() => ({
 
 vi.mock('pdfjs-dist', () => pdfjs);
 
-import { getDocument } from 'pdfjs-dist';
 import {
     extractGraphPdfPages,
     GRAPH_PDF_MAX_PAGES,
@@ -27,7 +26,7 @@ function mockPdf(pages: Array<Array<{ str: string; hasEOL?: boolean }>>) {
         promise: Promise.resolve(document),
         destroy: vi.fn(async () => undefined),
     };
-    vi.mocked(getDocument).mockReturnValue(loadingTask as never);
+    vi.mocked(pdfjs.getDocument).mockReturnValue(loadingTask as never);
     return { document, pageMocks, loadingTask };
 }
 
@@ -46,7 +45,7 @@ describe('extractGraphPdfPages', () => {
             { pageNumber: 1, text: 'First page heading\nFirst page body' },
             { pageNumber: 2, text: 'Second page evidence' },
         ]);
-        expect(getDocument).toHaveBeenCalledWith(expect.objectContaining({
+        expect(pdfjs.getDocument).toHaveBeenCalledWith(expect.objectContaining({
             data: expect.any(Uint8Array),
             useSystemFonts: true,
             stopAtErrors: true,
@@ -81,7 +80,7 @@ describe('extractGraphPdfPages', () => {
         controller.abort();
 
         await expect(extractGraphPdfPages('JVBERi0xLjQ=', controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
-        expect(getDocument).not.toHaveBeenCalled();
+        expect(pdfjs.getDocument).not.toHaveBeenCalled();
     });
 
     it('rejects invalid base64 payloads', async () => {
