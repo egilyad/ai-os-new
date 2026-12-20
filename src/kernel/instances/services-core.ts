@@ -325,3 +325,8 @@ export const kernel = lazyService<{
     ): Array<{ provider: string; reason: string; matchScore: number }>;
 }>('kernel');
 export const providerTracker = lazyService<ProviderTracker>('providerTracker');
+
+
+// ── Agent Presence ──
+import type { PresenceStore as PresenceStoreType } from '../services/presence/presence-store';
+export const presenceStore = lazyService<PresenceStoreType>('presenceStore');
