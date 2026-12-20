@@ -104,6 +104,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       servicePaths: [
         'src/kernel/services/role-stochastic-search/role-snapshot-builder.ts',
         'src/kernel/services/role-stochastic-search/role-experiment-store.ts',
+        'src/kernel/services/role-stochastic-search/role-service-reader.ts',
         'src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts',
         'src/kernel/services/role-stochastic-search/role-schedule-planner.ts',
         'src/kernel/services/stochastic-search/provider-capacity-gate.ts',
@@ -113,6 +114,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/contracts/stochastic-analysis-source.ts',
         'src/kernel/contracts/role-stochastic-search.ts',
         'src/kernel/contracts/role-experiment-store.ts',
+        'src/kernel/contracts/role-reader.ts',
       ],
       testPaths: [
         'src/kernel/services/role-service.lifecycle.test.ts',
@@ -120,6 +122,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts',
         'src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts',
         'src/kernel/services/role-stochastic-search/role-experiment-store.test.ts',
+        'src/kernel/services/role-stochastic-search/role-service-reader.test.ts',
         'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
         'src/kernel/services/stochastic-search/provider-capacity-gate.test.ts',
         'src/kernel/services/stochastic-search/stochastic-run-executor.test.ts',
@@ -133,7 +136,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'RolesPanel is a separate existing UI and must remain intact. Role Stochastic Search is a distinct experiment component, not a second role library or a replacement for RolesPanel.',
       'UnifiedRoleRegistry is a separate abstraction whose ROLE_DEFINITIONS fallback is currently empty; do not assume it is the canonical source for the existing RolesPanel role set.',
       'R0 execution audit: AgentService.resolveAgent reads topology systemPrompt/prompt plus skills; ChatExecutionEngine uses that systemPrompt. Neither inspected path injects RoleService.getRole(roleId).systemPrompt automatically.',
-      'RoleService readiness blocker addressed: init() shares one in-flight promise and whenReady() awaits initial load; dedicated Dexie RoleExperimentStore now persists experiment, run and attempt records in isolated roleExperiments/roleRuns/roleRunAttempts tables; `role-stochastic-search.ts` defines immutable experiment/schedule/run/attempt/drift contracts plus preflight validation and frozen config snapshots; lifecycle tests are authored but not executed. Pure RoleSnapshotBuilder/RoleApplier now freeze agent/role prompt inputs, require explicit provider/model from the frozen experiment target or pinned agent, hash exact role prompt with SHA-256, support agent-only baseline slots, and build immutable per-run messages without changing topology or granting tools. Snapshot and schedule-planner tests are authored but not executed. Shared RPM/TPM ProviderCapacityGate and dynamic-message StochasticRunExecutor are extracted, registered as Phase 112 singletons and used by StochasticSearchService; focused tests are authored but not executed. The planner supports round_robin, balanced_interleaved, sequential and seeded-random slots, optional baseline append, validation and deterministic resume fingerprint. Component runner/persistence/resume-drift orchestration/analysis/UI remain unimplemented. The generic analysis source metadata reader exists, but the RoleExperiment-specific reader and component-owned finding/analysis storage adapter remain to be implemented.',
+      'RoleService readiness blocker addressed: init() shares one in-flight promise and whenReady() awaits initial load; dedicated Dexie RoleExperimentStore now persists experiment, run and attempt records in isolated roleExperiments/roleRuns/roleRunAttempts tables; read-only RoleServiceReader captures exact role prompt/version snapshots for preflight and drift detection; `role-stochastic-search.ts` defines immutable experiment/schedule/run/attempt/drift contracts plus preflight validation and frozen config snapshots; lifecycle tests are authored but not executed. Pure RoleSnapshotBuilder/RoleApplier now freeze agent/role prompt inputs, require explicit provider/model from the frozen experiment target or pinned agent, hash exact role prompt with SHA-256, support agent-only baseline slots, and build immutable per-run messages without changing topology or granting tools. Snapshot and schedule-planner tests are authored but not executed. Shared RPM/TPM ProviderCapacityGate and dynamic-message StochasticRunExecutor are extracted, registered as Phase 112 singletons and used by StochasticSearchService; focused tests are authored but not executed. The planner supports round_robin, balanced_interleaved, sequential and seeded-random slots, optional baseline append, validation and deterministic resume fingerprint. Component runner/persistence/resume-drift orchestration/analysis/UI remain unimplemented. The generic analysis source metadata reader exists, but the RoleExperiment-specific reader and component-owned finding/analysis storage adapter remain to be implemented.',
       'Next: define the RSS runner contract, exact prompt persistence, drift/resume policy and component-owned storage. Keep generation settings fixed across slots; v1 remains text-only and does not inherit role permissions/tools.',
     ],
   },
