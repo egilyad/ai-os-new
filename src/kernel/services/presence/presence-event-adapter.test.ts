@@ -90,6 +90,39 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('clears tracked task and debate activities on restart and termination', () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let time = 3000;
+        const adapter = new PresenceEventAdapter(bus, machine, () => time);
+        adapter.start();
+
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 'restart-task', assigneeId: 'restart-agent' });
+        time++;
+        emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 'restart-session', agentId: 'restart-agent' });
+        time++;
+        emit(EVENTS.AGENT_RESTARTED, { id: 'restart-agent' });
+        expect(machine.getSnapshot('restart-agent')?.state).toBe('waking');
+
+        time++;
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'restart-task' });
+        emit(EVENTS.DEBATE_SESSION_COMPLETED, { sessionId: 'restart-session' });
+        expect(machine.getSnapshot('restart-agent')?.state).toBe('waking');
+
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 'terminated-task', assigneeId: 'terminated-agent' });
+        time++;
+        emit(EVENTS.DEBATE_AGENT_THINKING, { sessionId: 'terminated-session', agentId: 'terminated-agent' });
+        time++;
+        emit(EVENTS.AGENT_LIFECYCLE_CHANGE, { id: 'terminated-agent', from: 'ready', to: 'terminated' });
+        expect(machine.getSnapshot('terminated-agent')?.state).toBe('offline');
+
+        time++;
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 'terminated-task' });
+        emit(EVENTS.DEBATE_SESSION_COMPLETED, { sessionId: 'terminated-session' });
+        expect(machine.getSnapshot('terminated-agent')?.state).toBe('offline');
+        adapter.stop();
+    });
+
     it('uses lifecycle init for one-time hydration and event subscription', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
