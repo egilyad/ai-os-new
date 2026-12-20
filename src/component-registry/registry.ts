@@ -7,9 +7,9 @@ import type { ComponentPassport } from './types';
  * references, and lifecycle statuses. Route metadata remains in route-registry;
  * Wiki document metadata remains in the documentation catalog.
  *
- * Initial entries are deliberately conservative: unverified Wiki slugs and
- * source paths are omitted rather than guessed. Reconcile document metadata
- * against the source specifications before marking documentation approved.
+ * Wiki slugs are registered only after they are checked against WIKI_ARTICLES.
+ * Original source attachments remain authoritative; an index article does not
+ * imply that the complete attachment has been mirrored into Wiki.
  */
 export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
   'stochastic-exclusion-search': {
@@ -36,7 +36,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         version: '1.0',
         status: 'draft',
         isPrimary: true,
-        notes: 'Исследование концепции и инженерное ТЗ. Источник в комплекте Gmail; точная Wiki-страница ещё не создана.',
+        notes: 'Исследование концепции и инженерное ТЗ. Исходник — вложение Gmail; Wiki-указатель component-spec-ses подтверждён.',
       }
     ],
     relations: [],
@@ -88,7 +88,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         version: '1.0',
         status: 'draft',
         isPrimary: true,
-        notes: 'Инженерное ТЗ. Требует аудита существующей системы ролей; Wiki-ссылка пока не подтверждена.',
+        notes: 'Инженерное ТЗ. Требует аудита execution bridge существующей системы ролей; Wiki-указатель component-spec-role-stochastic-search подтверждён.',
       }
     ],
     relations: [],
