@@ -100,7 +100,7 @@
 **Execution bridge:** `AgentService.resolveAgent()` строит system prompt из topology node config `systemPrompt/prompt` и добавляет skill prompts. `ChatExecutionEngine` передаёт именно `agent.systemPrompt` как system message. Просмотренный execution path не вызывает `RoleService.getRole(roleId)` и не добавляет `Role.systemPrompt`. Отдельный `AgentRuntime.buildSystemPrompt()` использует `cfg.role/persona/memory`, но тоже не читает RoleService. Поэтому нельзя считать текущее roleId assignment подтверждённым способом передачи полного текста Role в LLM.
 
 **Дополнительные блокеры:**
-- Phase 4 запускает `void roleService.init()`; `init()` выставляет `_initialized=true` до завершения `load()`. Повторный вызов во время начальной загрузки немедленно возвращается, не ожидая её. Нужен общий readiness promise и тест на конкурентных вызовах.
+- **Исправлено в коде:** `RoleService.init()` теперь разделяет in-flight promise, предоставляет `whenReady()`, выставляет `_initialized` только после `load()`, очищает listeners при ошибке/уничтожении и защищает от устаревшего завершения через generation guard. Добавлен `role-service.lifecycle.test.ts` для конкурентной инициализации и повторной попытки после ошибки; тест включён в `test:stable` и `test:coverage`, но ещё не запускался.
 - `addRole()` не создаёт начальный RoleVersion snapshot; `updateRole()` создаёт. `metadata.version` опциональна, а ID из RoleVersionService не является упорядоченной semantic version. Первичный детектор дрейфа — SHA-256 замороженного systemPrompt.
 - `getRole()` возвращает внутренний объект, а `getAllRoles()` копирует только массив. Snapshot builder должен копировать нужные поля и не мутировать Role.
 
