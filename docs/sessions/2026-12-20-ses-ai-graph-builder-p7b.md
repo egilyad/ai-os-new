@@ -32,5 +32,7 @@ URL and YouTube currently use the Browser Use text extraction path and can recei
 - Added exact-quote offset assertion for URL ingestion.
 - Added assertions that source snapshots persist and that PDF ingestion does not fabricate text evidence.
 - Added merge assertions for evidence/source snapshot preservation.
-- TypeScript/Vitest/CI have not yet been run or confirmed. Do not mark P7b verified until checks execute.
+- GitHub Actions run #36 completed successfully: all five focused suites passed (56/56 tests).
+- `npm run typecheck:fast` was executed. The repository-wide check still reports unrelated existing errors in BatchProcessingPanel, MemoryPanel, PermissionMatrix, cross-tab services, missing notification/overview contracts, role-stochastic-search, permission middleware and memory worker. No diagnostics remain in the Graph Builder service/contracts/panel/Canvas files touched in this batch.
+- The focused test job is green; the overall repository is not globally type-clean.
 - PR #57 remains draft and unmerged.
