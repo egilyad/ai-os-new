@@ -313,15 +313,15 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 
 Файлы: src/kernel/contracts/presence.ts, src/kernel/services/presence/presence-state-machine.ts, src/kernel/services/presence/presence-state-machine.test.ts. Дизайн: docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md.
 
-CI ещё должен подтвердить TypeScript и unit tests. EventBus adapter, PresenceStore, SVG renderer, Dexie appearance profiles и PresencePanel пока не созданы.
+CI ещё должен подтвердить TypeScript и unit tests. Добавлен lifecycle-managed read-only EventBus adapter: task lifecycle/HITL, tool approvals, agent lifecycle/restart и debate agent/session events. `phase113-presence.ts` регистрирует state machine и adapter в Kernel; lifecycle manager управляет start/stop. Добавлены adapter tests. PresenceStore, runtime-state hydration, SVG renderer, Dexie appearance profiles и PresencePanel пока не созданы; CI проверки последнего коммита ещё выполняются.
 
 ## Границы реализации
 
-Исследование остаётся предпроектным документом, а R0 закрывает аудит исходного кода. Следующий допустимый шаг — минимальный SVG-прототип с тестируемой state machine; не начинать с 3D или генеративного видео.
+Исследование остаётся предпроектным документом, а R0 закрывает аудит исходного кода. Следующий шаг — проверить CI, затем добавить восстановление из авторитетного runtime state и PresenceStore. SVG-прототип — после проверки event bridge; не начинать с 3D или генеративного видео.
 
 ## Связь с Component Registry
 
 - Паспорт: \`agent-presence-system\`
-- Следующий шаг: сопоставить исследование с реальными avatar service и UI-компонентами, затем определить недостающие контракты.`,
+- Следующий шаг: runtime hydration + PresenceStore, затем SVG avatar renderer и отдельная PresencePanel.`,
   },
 ];
