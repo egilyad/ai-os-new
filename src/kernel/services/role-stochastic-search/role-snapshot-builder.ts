@@ -53,18 +53,20 @@ export class RoleSnapshotBuilder {
             throw new Error(`Agent "${agentId}" could not be resolved from the active topology.`);
         }
 
-        const role: Role | undefined = roleId
-            ? this.deps.roleService.getRole(roleId)
-            : undefined;
-        if (roleId && !role) {
+        if (roleId !== null && !roleId.trim()) {
+            throw new Error('Role id must be null for baseline or a non-empty role id.');
+        }
+        const role: Role | undefined =
+            roleId !== null ? this.deps.roleService.getRole(roleId) : undefined;
+        if (roleId !== null && !role) {
             throw new Error(`Role "${roleId}" does not exist in RoleService.`);
         }
 
         const roleSystemPrompt = role?.systemPrompt?.trim() ?? '';
-        if (roleId && !roleSystemPrompt) {
+        if (roleId !== null && !roleSystemPrompt) {
             throw new Error(`Role "${roleId}" has no system prompt and cannot be used in an experiment.`);
         }
-        if (!roleId && !agent.systemPrompt?.trim()) {
+        if (roleId === null && !agent.systemPrompt?.trim()) {
             throw new Error('Agent has no baseline system prompt for a baseline experiment slot.');
         }
 
