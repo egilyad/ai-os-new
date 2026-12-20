@@ -1,4 +1,7 @@
-import type { PresenceTransition } from '../../contracts/presence';
+import {
+    PresenceTransitionSchema,
+    type PresenceTransition,
+} from '../../contracts/presence';
 
 export interface PresenceTransitionStoreOptions {
     capacity?: number;
@@ -19,7 +22,7 @@ export interface SequencedPresenceTransition extends PresenceTransition {
  */
 export class PresenceTransitionStore {
     private readonly capacity: number;
-    private entries: readonly SequencedPresenceTransition[] = [];
+    private entries: readonly SequencedPresenceTransition[] = Object.freeze([]);
     private listeners = new Set<() => void>();
     private nextSequence = 1;
 
@@ -38,19 +41,22 @@ export class PresenceTransitionStore {
         return () => this.listeners.delete(listener);
     };
 
-    append(transition: PresenceTransition): SequencedPresenceTransition {
-        const entry: SequencedPresenceTransition = {
+    append(input: PresenceTransition): SequencedPresenceTransition {
+        const transition = PresenceTransitionSchema.parse(input);
+        const entry = Object.freeze({
             ...transition,
             sequence: this.nextSequence++,
-        };
+        });
         const next = [...this.entries, entry];
-        this.entries = next.length > this.capacity ? next.slice(next.length - this.capacity) : next;
+        this.entries = Object.freeze(
+            next.length > this.capacity ? next.slice(next.length - this.capacity) : next,
+        );
         this.notify();
         return { ...entry };
     }
 
     query(query: PresenceTransitionQuery = {}): SequencedPresenceTransition[] {
-        let result = this.entries as readonly SequencedPresenceTransition[];
+        let result = this.entries;
         if (query.agentId !== undefined) {
             result = result.filter((entry) => entry.agentId === query.agentId);
         }
@@ -66,7 +72,7 @@ export class PresenceTransitionStore {
 
     clear(): void {
         if (this.entries.length === 0) return;
-        this.entries = [];
+        this.entries = Object.freeze([]);
         this.notify();
     }
 
