@@ -1,0 +1,88 @@
+# KGD + EK — E1 Pilot Preflight
+
+**Date:** 2026-12-20  
+**Branch:** `feat/component-registry-core`  
+**Specification:** KGD/EK pack v1.1, `KGD_EK_EXECUTION_PLAN.md` §3 and `KGD_EK_COVERAGE_AND_COMPLETENESS.md` §9  
+**Gate:** E0 accepted; E1 preparation started. No production implementation is authorized by this preflight.
+
+## 1. Decision and scope
+
+E1 is an experimental gate, not a coding phase for `src/`. All pilot artifacts belong under `scripts/kgd_pilot/`; they must not become production implementation by copy/paste.
+
+**Cost constraint for this workstream:** use only already available free-tier or local resources. Do not make paid API calls, enable paid search, or assume the specification's estimated USD budget is approved. If a free configuration cannot support a required experiment, record the limitation and use the documented degraded/reduced pilot path rather than silently incurring cost.
+
+The E1 specification requires:
+- a paired baseline comparison (KGD pipeline vs one-shot);
+- a manual quality sample of approximately 120 basic gap checks and 40 discovery checks when feasible;
+- two trap corpora and a reference tree for a domain with independently sourced ground truth;
+- a mandatory confusion experiment proving that high corpus coverage cannot by itself produce high discovery confidence;
+- recorded model/provider/prompt versions, costs, randomization and reproducible outputs.
+
+If full manual labelling is not feasible, the plan permits a reduced pilot with explicit degradation, but the confusion experiment remains mandatory.
+
+## 2. Verified integration facts from repository audit
+
+### LLM
+
+- The canonical call surface is `ILLMClientService.chat()` in `src/kernel/services/llm-client-service.ts`.
+- Provider and model can be selected per call through `ILLMClientChatOptions.provider/model`; AbortSignal is supported.
+- `AdapterFactory` lists Gemini, OpenRouter, NVIDIA, Groq, OpenAI, Together, Fireworks, DeepSeek, Mistral, Cohere, Azure, Hugging Face, Cerebras, Cloudflare, Perplexity, Blackbox, Scaleway, CometAPI, GitHub, Ollama, LM Studio, Kimi, MiniMax, Qwen, Anthropic, Gemini Computer and Mercury.
+- The repository does not establish which provider keys or model IDs are configured in the user's local OS instance. No key values were inspected or copied.
+- Two distinct, comparable model configurations for analyst/judge are not guaranteed. AU-Q23 remains a runtime preflight requirement. If only one no-cost model is available, the pilot must label judge=analyst as a degraded condition and must not claim independent adversarial validation.
+
+### Embeddings
+
+- Real provider embeddings are available through `ProviderEmbeddingService`, registered in Phase 75 and enabled only through `CONFIG.services.memory.providerEmbeddings.enabled`.
+- Availability requires enabled configuration, provider, model and a resolvable provider key.
+- The OpenAI-compatible endpoint map includes OpenAI, OpenRouter, NVIDIA, Together, DeepInfra, SiliconFlow, Gemini, Ollama and LM Studio.
+- Offline hash embeddings are explicitly unsuitable as a production semantic signal. If real no-cost embeddings are unavailable, semantic-threshold calibration is blocked/degraded; lexical-only results must not be reported as semantic validation.
+
+### Search and fetch
+
+- `SourceAdapterRegistry` enables DuckDuckGo, Wikipedia, arXiv, PubMed, OpenAlex, Crossref, DBLP, Semantic Scholar, GitHub and Stack Overflow by default.
+- Several of these adapters are no-key adapters. DuckDuckGo currently uses its Instant Answer API; it is not a general ranked web-search API.
+- `ISourceAdapter` currently exposes `search()`; a shared `fetch()` contract was not found in E0.
+- E1 may use an isolated, bounded pilot fetch helper (public URLs only, size/time limits, no execution of page instructions) outside `src/`. This does not authorize a production EK fetch abstraction.
+- Search adapter availability and actual live reachability still require runtime checks.
+
+## 3. Hard preflight gates before live model experiments
+
+| Gate | Required evidence | Current status |
+|---|---|---|
+| P1 — zero-cost LLM | At least one configured free-tier/local provider and an explicit model ID; no paid fallback | Not yet verified in the local OS runtime |
+| P2 — independent judge | A second comparable no-cost model/provider, or an explicit degraded single-model decision | Not yet verified; AU-Q23 |
+| P3 — real embeddings | ProviderEmbeddingService enabled and a real no-cost embedding model responds | Not yet verified; no hash-vector substitution |
+| P4 — search | At least one no-key search adapter returns usable source URLs for pilot queries | Code path exists; live reachability not verified |
+| P5 — fetch | Bounded public-page fetch succeeds for at least one selected source; provenance and extracted text retained | Pilot-only helper required; shared contract absent |
+| P6 — ground truth | Reference tree with about 20 subcriteria from three independent sources; 15–25 control questions | Not yet prepared |
+| P7 — labelling | Feasibility decision for ~120 basic and ~40 discovery checks | Not yet decided |
+
+Do not run live paid requests to satisfy any gate. Do not log, export or commit credentials.
+
+## 4. First deterministic artifacts
+
+The first implementation slice can be built without touching `src/` or making network/API calls:
+
+1. `trap_corpora.py`: construct the multi-agent-systems trap corpus (four well-covered aspects plus at least four intentionally absent directions) and a synthetic/reference-tree trap.
+2. `reference_trees.py`: represent the ground-truth domain tree and control questions as versioned fixtures, retaining source provenance.
+3. `labeling_template.csv`: explicit labels for real / phantom / presentation-only gaps and relevant / irrelevant / already-covered discovery directions.
+4. `stats.py`: deterministic precision/recall, Wilson intervals, paired differences, Jaccard map stability and ablation summaries.
+5. Unit tests for trap invariants and metric calculations.
+
+The fixture tests must prove the invariant that high Coverage cannot promote Discovery Confidence. They do not, by themselves, prove that an LLM pipeline detects the gaps correctly.
+
+## 5. E1 acceptance remains unchanged
+
+Do not declare E1 accepted or start E2 until the required results are recorded:
+- H1 precision/recall and confidence interval (or a clearly documented compromise);
+- H0 comparison with one-shot;
+- H2 gap closure and cost per closed gap;
+- calibrated thresholds;
+- 100% trap runs remain below `high` discovery confidence;
+- A+B trap blindness and C/E ablation results;
+- H5/H6/H7 recorded, including negative outcomes;
+- reproducibility artifacts and a written Go/No-Go decision.
+
+## 6. Next action
+
+Proceed with the deterministic, offline pilot fixtures and their tests. In parallel, perform a local runtime-only preflight that reports provider/model identifiers and whether real embeddings are available, but never prints API keys or secret values. Only after P1–P7 are resolved should live E1 runs be considered.
