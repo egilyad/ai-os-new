@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
     Mic,
@@ -28,6 +28,10 @@ import {
 import { eventBus, EVENTS } from '../../kernel/instances';
 import { ensureAssistantWiring } from './assistant-wiring';
 import { useSpeech } from './use-speech';
+import PresenceAvatarRenderer from './PresenceAvatarRenderer';
+import { presenceStore } from '../../kernel/instances/services-core';
+import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
+import type { PresenceState } from '../../kernel/contracts/presence';
 
 type FaceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 
@@ -37,13 +41,8 @@ interface TrustRow {
     stale: boolean;
 }
 
-const AssistantFace: React.FC<{ state: FaceState }> = ({ state }) => (
-    <div className={`assistant-face assistant-face--${state}`} aria-hidden="true">
-        <span className="assistant-face__eye assistant-face__eye--left" />
-        <span className="assistant-face__eye assistant-face__eye--right" />
-        <span className="assistant-face__mouth" />
-        <span className="assistant-face__ring" />
-    </div>
+const AssistantFace: React.FC<{ state: PresenceState }> = ({ state }) => (
+    <PresenceAvatarRenderer state={state} label="Project assistant presence" />
 );
 
 const ActionChips: React.FC<{ actions: AssistantMessage['actions'] }> = ({ actions }) => {
@@ -219,6 +218,20 @@ const AssistantPanel: React.FC = () => {
             : error
               ? 'error'
               : 'idle';
+    const presenceSnapshots = useSyncExternalStore(
+        presenceStore.subscribe,
+        presenceStore.getSnapshot,
+        presenceStore.getSnapshot,
+    );
+    const assistantPresence = presenceSnapshots.find(
+        (snapshot) => snapshot.agentId === ASSISTANT_AGENT_ID,
+    );
+    const visualState: PresenceState =
+        faceState === 'error'
+            ? 'diagnosing'
+            : faceState === 'idle' && assistantPresence
+              ? assistantPresence.state
+              : faceState;
 
     return (
         <div className="assistant-panel">
@@ -250,7 +263,7 @@ const AssistantPanel: React.FC = () => {
                 />
             </div>
             <header className="assistant-head">
-                <AssistantFace state={faceState} />
+                <AssistantFace state={visualState} />
                 <div className="assistant-head__text">
                     <h1>Помощник проекта</h1>
                     <p>
