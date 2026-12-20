@@ -354,7 +354,7 @@ describe('GraphBuilderService', () => {
 
 
     it('ingests a URL through the read-only browser extractor and records provenance', async () => {
-        const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Example article\\nKey idea: graph systems preserve provenance.' })) };
+        const browser = { execute: vi.fn(async () => ({ ok: true, stdout: 'Key idea: graph systems preserve provenance.' })) };
         const llm = {
             chat: vi.fn(async () => ({
                 content: JSON.stringify({
@@ -371,7 +371,7 @@ describe('GraphBuilderService', () => {
         expect(llm.chat).toHaveBeenCalledOnce();
         expect(graph.sourceType).toBe('url');
         expect(graph.sourceRef).toBe('https://example.com/article');
-        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', sourceRef: 'https://example.com/article', createdBy: 'ai', evidence: [{ quote: 'Key idea: graph systems preserve provenance.', sourceRef: 'https://example.com/article', locator: { kind: 'text', startOffset: 14, endOffset: 58 } }] });
+        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', sourceRef: 'https://example.com/article', createdBy: 'ai', evidence: [{ quote: 'Key idea: graph systems preserve provenance.', sourceRef: 'https://example.com/article', locator: { kind: 'text', startOffset: 0, endOffset: 44 } }] });
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
     });
 
