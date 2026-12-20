@@ -526,6 +526,42 @@ export class GraphBuilderService implements IGraphBuilderService {
         return { graphId: id, stepsCompleted, nodesAdded, stopped: status === 'stopped' };
     }
 
+    async exportJSON(id: string): Promise<string> {
+        const graph = await this.get(id);
+        if (!graph) throw new Error('GraphBuilder: graph not found.');
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_EXPORT_REQUESTED, { graphId: id, format: 'json' });
+        return JSON.stringify(graph, null, 2);
+    }
+
+    async exportMarkdown(id: string): Promise<string> {
+        const graph = await this.get(id);
+        if (!graph) throw new Error('GraphBuilder: graph not found.');
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_EXPORT_REQUESTED, { graphId: id, format: 'markdown' });
+        const lines = ['# ' + graph.title, ''];
+        if (graph.sourceRef) lines.push('Source: ' + graph.sourceRef, '');
+        const visited = new Set<string>();
+        const render = (nodeId: string, depth: number): void => {
+            const node = graph.nodes[nodeId];
+            if (!node) return;
+            const indent = '  '.repeat(Math.min(depth, 32));
+            if (visited.has(nodeId)) {
+                lines.push(indent + '- ↩ ' + node.title + ' (already listed)');
+                return;
+            }
+            visited.add(nodeId);
+            lines.push(indent + '- **' + node.title.replace(/\\*/g, '\\\\*') + '**');
+            if (node.content?.trim()) lines.push(indent + '  ' + node.content.trim().replace(/\\n/g, '\\n' + indent + '  '));
+            if (node.metadata?.sourceRef) lines.push(indent + '  - Source: ' + node.metadata.sourceRef);
+            for (const childId of node.children) render(childId, depth + 1);
+        };
+        render(graph.rootId, 0);
+        // Keep disconnected or malformed nodes visible in the export rather than silently dropping them.
+        for (const node of Object.values(graph.nodes)) {
+            if (!visited.has(node.id)) render(node.id, 0);
+        }
+        return lines.join('\\n').trimEnd() + '\\n';
+    }
+
     async delete(id: string): Promise<boolean> {
         const deleted = await this.deps.repository.delete(id);
         if (deleted) this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_DELETED, { graphId: id });
