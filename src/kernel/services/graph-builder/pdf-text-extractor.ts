@@ -26,6 +26,7 @@ export async function extractGraphPdfPages(
     }
     const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
     const pdfjs = await import('pdfjs-dist');
+    if (signal?.aborted) throw new DOMException('PDF extraction aborted', 'AbortError');
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
     const loadingTask = pdfjs.getDocument({ data: bytes, useSystemFonts: true, stopAtErrors: true });
     let destroyPromise: Promise<void> | undefined;
@@ -37,6 +38,10 @@ export async function extractGraphPdfPages(
     signal?.addEventListener('abort', abortTask, { once: true });
 
     try {
+        if (signal?.aborted) {
+            abortTask();
+            throw new DOMException('PDF extraction aborted', 'AbortError');
+        }
         const document = await loadingTask.promise;
         if (document.numPages < 1) throw new Error('GraphBuilder: PDF contains no pages.');
         if (document.numPages > GRAPH_PDF_MAX_PAGES) {
