@@ -255,12 +255,11 @@ Commit с исправлением тестового импорта: `9d816d800
 3. Для Agent Presence сначала получить CI и выполнить targeted/full test verification на текущем HEAD; затем проверить mobile performance, reduced-motion и accessibility. Не добавлять новые Presence слои до подтверждения baseline.
 4. Отдельно закрыть execution integration gap для Role Stochastic Search.
 5. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
-6. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
-6. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
-7. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
-8. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
-9. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
-10. **E0 выполнено:** KGD/EK, TRS и Agent Presence имеют отдельные audit reports; паспорта отражают completed repositoryAudit. Agent Presence дополнительно начал R1: pure state-machine contracts/code/tests.
+7. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
+8. **Выполнено в коде:** шесть статей подключены к `WIKI_ARTICLES`; 20 исходных документов получили подтверждённые `wikiSlug` (общий пакет KGD/EK связан с обоими паспортами).
+9. **Добавлен регрессионный тест:** `src/component-registry/wiki-document-links.test.ts` проверяет существование всех ссылок и уникальность slug.
+10. **Ожидает CI:** генерация `docs/wiki`, проверка уникальности slug и deep-link resolver должны быть подтверждены прогоном Wiki sync / тестов.
+11. **E0/R1:** KGD/EK и TRS имеют отдельные E0/R0 reports; Agent Presence имеет R0 report и расширенный R1 baseline в feature branch (state machine, adapter, store, renderer, AssistantFace, PresencePanel и transition journal). Полный CI для текущего HEAD и тестовые результаты ещё не подтверждены.
 
 ---
 
