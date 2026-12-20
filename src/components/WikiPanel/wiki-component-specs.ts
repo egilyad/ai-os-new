@@ -231,9 +231,23 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 
 [Открыть письмо с оригинальными вложениями в Gmail](https://mail.google.com/mail/#all/thread-a:r8891524515415439900)
 
+## Результат R0-аудита кода (2026-12-20)
+
+**R0 завершён. TRS как единый TP → QGR → CM workflow пока не реализован.** Но в репозитории есть существенная смежная основа:
+
+- TopicGraph уже умеет ingest источников, LLM-извлечение claims, evidence/provenance, concepts/relations/conflicts, aspect decomposition и генерацию вопросов для слабых аспектов.
+- TopicGraph completeness использует простой entity-count score и aspect statuses. Это не полноценная Coverage Matrix: нет девяти измерений, lifecycle состояний и knownUnknowns.
+- ResearchEngine выполняет итеративный поиск по одному вопросу за цикл, предлагает follow-up questions, но не имеет постоянной Question Grid, типов/приоритетов/DAG, lifecycle, waves, бюджета и пользовательских checkpoint gates.
+- TopicGraph хранит данные в собственной Dexie DB v2; ResearchEngine сохраняет сессии через BucketStorageAdapter.
+- TopicGraphPanel и ResearchEnginePanel уже существуют и должны остаться самостоятельными. TRS потребует отдельную панель/пункт меню после подготовки инженерного ТЗ.
+
+**Архитектурное решение:** использовать TopicGraph как источник claims/evidence и graph projection; TopicAspect может дать corpus-derived seed для Topic Profile, но не заменяет профиль. Создать самостоятельные TP/QGR/CM сервисы и тонкий ResearchSessionOrchestrator. Не использовать scalar TopicGraph coverage как оценку полноты темы.
+
+Полный отчёт с путями, строками, тестами и границами: `docs/topic-research-system/R0_AUDIT_REPORT.md`.
+
 ## Статус и ограничение
 
-Сохранять статус PRE-SPEC. Не повышать до implementation-ready без проверки реального кода, уточнения границ компонентов и согласования инженерного ТЗ. Аудит проектного корпуса не равен аудиту исходного кода.
+PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрывает прежнее ограничение документа 1 «код недоступен», но не превращает пакет в approved engineering spec. До R1 требуется полноценное инженерное ТЗ с контрактами, storage, событиями, UI и acceptance tests.
 
 ## Связь с Component Registry
 
