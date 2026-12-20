@@ -56,6 +56,7 @@ export async function extractGraphPdfPages(
             const page = await document.getPage(pageNumber);
             try {
                 const content = await page.getTextContent();
+                if (signal?.aborted) throw new DOMException('PDF extraction aborted', 'AbortError');
                 let text = '';
                 for (const item of content.items) {
                     if (!('str' in item) || typeof item.str !== 'string') continue;
