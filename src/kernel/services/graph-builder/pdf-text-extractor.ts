@@ -8,8 +8,6 @@ export interface GraphPdfPageText {
 export const GRAPH_PDF_MAX_PAGES = 500;
 export const GRAPH_PDF_MAX_TEXT_CHARS = 50_000;
 
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-
 /**
  * Extracts page-local text snapshots from a PDF.
  * Offsets computed later against each returned JS string are UTF-16 code-unit offsets.
