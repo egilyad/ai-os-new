@@ -123,6 +123,22 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         await table.update(runId, changes);
     }
 
+    /** Commit the terminal result and its attempt together, or neither. */
+    async finishRun(runId: string, changes: Partial<RoleRunRecord>, attempt: RoleRunAttempt): Promise<void> {
+        const db = getDexieDb();
+        await db.transaction('rw', db.roleRuns, db.roleRunAttempts, async () => {
+            const current = await db.roleRuns.get(runId);
+            if (!current || current.status !== 'running') throw new Error(`Role run is not running: ${runId}`);
+            if (attempt.runId !== runId || attempt.slotSeq !== current.slotSeq ||
+                !['succeeded', 'failed', 'cancelled'].includes(attempt.status) ||
+                changes.status !== attempt.status) throw new Error('Invalid role run completion.');
+            const allowed = new Set(['status', 'finishedAt', 'durationMs', 'answer', 'usage', 'errorText', 'retryCount']);
+            if (Object.keys(changes).some((key) => !allowed.has(key))) throw new Error('Invalid completion fields.');
+            await db.roleRunAttempts.add(attempt);
+            await db.roleRuns.update(runId, changes);
+        });
+    }
+
     async createAttempt(record: RoleRunAttempt): Promise<void> {
         const db = getDexieDb();
         await db.transaction('rw', db.roleRunAttempts, async () => {
