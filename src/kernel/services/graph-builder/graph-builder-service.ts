@@ -1,5 +1,5 @@
 import type { IEventBus } from '../../types/interfaces';
-import type { IGraphBuilderService, GenerateGraphOptions, AutoExpandOptions, AutoExpandResult } from '../../contracts/graph-builder';
+import type { IGraphBuilderService, GenerateGraphOptions, AutoExpandOptions, AutoExpandResult, AutoExpandPreview, AutoExpandProposal, AutoExpandAcceptResult } from '../../contracts/graph-builder';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { GraphBuilderRepository } from '../../dal/graph-builder-repository';
 import {
@@ -20,7 +20,15 @@ function parseModelJson(content: string): unknown {
 }
 
 /** User-owned knowledge graph operations. Separate from workflow GraphService. */
+type AutoExpandUndoRecord = {
+    graphId: string;
+    nodeIds: string[];
+    edgeIds: string[];
+    parentNodeIds: string[];
+};
+
 export class GraphBuilderService implements IGraphBuilderService {
+    private readonly autoExpandUndo = new Map<string, AutoExpandUndoRecord>();
     constructor(
         private readonly deps: {
             repository: GraphBuilderRepository;
@@ -145,6 +153,139 @@ export class GraphBuilderService implements IGraphBuilderService {
                 nodeCount: Object.keys(updated.nodes).length,
             });
         }
+        return updated;
+    }
+
+    async previewAutoExpand(id: string, options: Omit<AutoExpandOptions, 'onStep'> = {}): Promise<AutoExpandPreview> {
+        if (!this.deps.llm) throw new Error('GraphBuilder: LLM provider is not configured.');
+        const maxSteps = Math.max(1, Math.min(20, Math.floor(options.maxSteps ?? 5)));
+        const maxDepth = Math.max(1, Math.min(8, Math.floor(options.maxDepth ?? 3)));
+        const maxChildren = Math.max(1, Math.min(6, Math.floor(options.maxChildrenPerStep ?? 3)));
+        const initial = await this.get(id);
+        if (!initial) throw new Error('GraphBuilder: graph not found.');
+        const simulatedNodes = { ...initial.nodes };
+        const proposals: AutoExpandProposal[] = [];
+        const expanded = new Set<string>();
+        const depthOf = (nodeId: string): number => {
+            let depth = 0;
+            let current = simulatedNodes[nodeId];
+            const seen = new Set<string>();
+            while (current?.parentId && !seen.has(current.id)) {
+                seen.add(current.id);
+                depth += 1;
+                current = simulatedNodes[current.parentId];
+            }
+            return depth;
+        };
+        for (let step = 0; step < maxSteps; step += 1) {
+            if (options.signal?.aborted) break;
+            const candidates = Object.values(simulatedNodes)
+                .filter((node) => !expanded.has(node.id) && node.children.length === 0 && depthOf(node.id) < maxDepth)
+                .sort((a, b) => depthOf(a.id) - depthOf(b.id));
+            const target = candidates[0];
+            if (!target) break;
+            expanded.add(target.id);
+            const response = await this.deps.llm.sendMessage([
+                {
+                    role: 'system',
+                    content: 'You are expanding one branch of a knowledge graph. Return only JSON: {"rationale":"short reason","children":[{"title":"...","content":"..."}]}. Add distinct, useful subtopics, avoid repetition, and return an empty children array if this branch does not need expansion. Do not include IDs.',
+                },
+                { role: 'user', content: 'Graph: ' + initial.title + '\nTarget node: ' + target.title + '\nExisting graph outline: ' + JSON.stringify(Object.values(simulatedNodes).map((node) => ({ title: node.title, parentId: node.parentId }))) + '\nAdd at most ' + maxChildren + ' children.' },
+            ], { temperature: 0.25, maxTokens: 900, responseFormat: { type: 'json_object' }, signal: options.signal });
+            if (options.signal?.aborted) break;
+            if (response.error) throw new Error(response.error);
+            const generated = parseModelJson(response.content) as Record<string, unknown>;
+            if (!Array.isArray(generated.children)) throw new Error('GraphBuilder: auto-expand response must contain a children array.');
+            const children = generated.children.slice(0, maxChildren).filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+                .filter((item) => typeof item.title === 'string' && Boolean(item.title.trim()))
+                .map((item) => ({ title: (item.title as string).trim().slice(0, 200), ...(typeof item.content === 'string' ? { content: item.content.slice(0, 2000) } : {}) }));
+            const proposal: AutoExpandProposal = {
+                parentNodeId: target.id,
+                parentTitle: target.title,
+                rationale: typeof generated.rationale === 'string' ? generated.rationale.slice(0, 300) : '',
+                children,
+            };
+            proposals.push(proposal);
+            // Add virtual children so later preview steps can expand them without persisting anything.
+            const virtualIds = children.map((_, index) => '__preview_' + step + '_' + index);
+            simulatedNodes[target.id] = { ...target, children: virtualIds };
+            virtualIds.forEach((virtualId, index) => {
+                const child = children[index];
+                simulatedNodes[virtualId] = {
+                    id: virtualId, parentId: target.id, title: child.title, children: [],
+                    ...(child.content ? { content: child.content } : {}),
+                };
+            });
+        }
+        return {
+            graphId: initial.id,
+            baseVersion: initial.version,
+            proposals,
+            stepsPlanned: proposals.length,
+            nodesProposed: proposals.reduce((sum, proposal) => sum + proposal.children.length, 0),
+        };
+    }
+
+    async acceptAutoExpand(preview: AutoExpandPreview): Promise<AutoExpandAcceptResult> {
+        const current = await this.get(preview.graphId);
+        if (!current) throw new Error('GraphBuilder: graph not found.');
+        if (current.version !== preview.baseVersion) {
+            throw new Error('GraphBuilder: graph changed after preview. Refresh and create a new preview before accepting.');
+        }
+        const nodes = { ...current.nodes };
+        const edges = [...current.edges];
+        const nodeIds: string[] = [];
+        const edgeIds: string[] = [];
+        const parentNodeIds = new Set<string>();
+        for (const proposal of preview.proposals) {
+            const parent = nodes[proposal.parentNodeId];
+            if (!parent) throw new Error('GraphBuilder: a proposed parent node no longer exists.');
+            const childIds: string[] = [];
+            for (const child of proposal.children) {
+                if (!child.title.trim()) continue;
+                const nodeId = (this.deps.createId ?? genId)('node');
+                const edgeId = (this.deps.createId ?? genId)('edge');
+                nodeIds.push(nodeId);
+                edgeIds.push(edgeId);
+                childIds.push(nodeId);
+                nodes[nodeId] = {
+                    id: nodeId, parentId: parent.id, title: child.title.trim(), children: [],
+                    ...(child.content ? { content: child.content } : {}),
+                    metadata: { source: 'auto', createdBy: 'ai' },
+                };
+                edges.push({ id: edgeId, source: parent.id, target: nodeId, type: 'hierarchy' });
+            }
+            if (childIds.length) {
+                parentNodeIds.add(parent.id);
+                nodes[parent.id] = { ...parent, children: [...parent.children, ...childIds] };
+            }
+        }
+        const updated = await this.update(current.id, { nodes, edges });
+        if (!updated) throw new Error('GraphBuilder: graph disappeared while accepting preview.');
+        const undoToken = (this.deps.createId ?? genId)('auto-expand-undo');
+        this.autoExpandUndo.set(undoToken, { graphId: current.id, nodeIds, edgeIds, parentNodeIds: [...parentNodeIds] });
+        return { graph: updated, undoToken, nodesAdded: nodeIds.length };
+    }
+
+    async undoAutoExpand(graphId: string, undoToken: string): Promise<KnowledgeGraph | undefined> {
+        const record = this.autoExpandUndo.get(undoToken);
+        if (!record || record.graphId !== graphId) throw new Error('GraphBuilder: undo token is invalid or already used.');
+        const current = await this.get(graphId);
+        if (!current) return undefined;
+        const removable = new Set(record.nodeIds.filter((nodeId) => {
+            const node = current.nodes[nodeId];
+            return Boolean(node && node.metadata?.source === 'auto' && node.metadata?.createdBy === 'ai' && node.children.length === 0);
+        }));
+        const nodes = { ...current.nodes };
+        for (const nodeId of removable) delete nodes[nodeId];
+        for (const parentId of record.parentNodeIds) {
+            const parent = nodes[parentId];
+            if (parent) nodes[parentId] = { ...parent, children: parent.children.filter((childId) => !removable.has(childId)) };
+        }
+        const edgeIds = new Set(record.edgeIds);
+        const edges = current.edges.filter((edge) => !edgeIds.has(edge.id) || !removable.has(edge.target));
+        const updated = await this.update(graphId, { nodes, edges });
+        if (updated) this.autoExpandUndo.delete(undoToken);
         return updated;
     }
 
