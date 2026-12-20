@@ -1,15 +1,11 @@
 import { stableHash } from '../../utils/hash';
-import type { ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
+import type { RoleExperimentConfig, ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
 export type { ScheduleMode, ScheduleSlot, ScheduleSnapshot } from '../../contracts/role-stochastic-search';
 
-export interface RoleScheduleConfig {
-    roleIds: string[];
-    totalRuns: number;
-    scheduleMode: ScheduleMode;
-    repeatsPerRole?: number[];
-    randomSeed?: number;
-    includeBaselineRun?: boolean;
-}
+export type RoleScheduleConfig = Pick<
+    RoleExperimentConfig,
+    'roleIds' | 'totalRuns' | 'scheduleMode' | 'repeatsPerRole' | 'randomSeed' | 'includeBaselineRun'
+>;
 
 export class ScheduleValidationError extends Error {
     constructor(message: string) {
