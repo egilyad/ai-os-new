@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, FilePlus2, FolderPlus, Network, Plus, RefreshCw, Save, Sparkles, Trash2 } from 'lucide-react';
 import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
-import type { GraphNode, KnowledgeGraph } from '../../kernel/contracts/graph/types';
+import type { GraphNode, KnowledgeGraph, KnowledgeGraphLayout, KnowledgeGraphStyle } from '../../kernel/contracts/graph/types';
 import type { AutoExpandPreview, GraphSourceKind } from '../../kernel/contracts/graph-builder';
 import GraphCanvas from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
@@ -323,11 +323,57 @@ export const AIGraphBuilderPanel: React.FC = () => {
         const node = graph.nodes[nodeId];
         if (!node) return;
         if (node.position?.x === position.x && node.position?.y === position.y) return;
-        void persistNodes({
-            ...graph.nodes,
-            [nodeId]: { ...node, position },
-        });
+        setSaving(true);
+        setError('');
+        void graphBuilderService.update(graph.id, {
+            nodes: { ...graph.nodes, [nodeId]: { ...node, position } },
+            layout: 'manual',
+        }).then((updated) => {
+            if (!updated) throw new Error('The selected graph no longer exists.');
+            setGraph(updated);
+            setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
+        }).catch((cause) => {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        }).finally(() => setSaving(false));
     }, [graph, persistNodes]);
+
+    const updateGraphView = async (changes: Partial<Pick<KnowledgeGraph, 'style' | 'layout'>>) => {
+        if (!graph || saving) return;
+        setSaving(true);
+        setError('');
+        try {
+            const updated = await graphBuilderService.update(graph.id, changes);
+            if (!updated) throw new Error('The selected graph no longer exists.');
+            setGraph(updated);
+            setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const downloadGraphExport = async (format: 'json' | 'markdown') => {
+        if (!graph || saving) return;
+        setError('');
+        try {
+            const content = format === 'json'
+                ? await graphBuilderService.exportJSON(graph.id)
+                : await graphBuilderService.exportMarkdown(graph.id);
+            const blob = new Blob([content], { type: format === 'json' ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8' });
+            const objectUrl = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            const safeTitle = graph.title.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'knowledge-graph';
+            anchor.href = objectUrl;
+            anchor.download = safeTitle + (format === 'json' ? '.json' : '.md');
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(objectUrl);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        }
+    };
 
     const graphOptions = useMemo(() => [...graphs].sort((a, b) => b.updatedAt - a.updatedAt), [graphs]);
 
@@ -494,8 +540,26 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Select a node or drag it to save its position.</div>
                                     </div>
                                     <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
-                                    <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
-                                        <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || !graph || Boolean(autoPreview)}>
+                                    <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
+                                        <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Style
+                                            <select aria-label="Graph style" value={graph.style} onChange={(event) => void updateGraphView({ style: event.target.value as KnowledgeGraphStyle })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
+                                                <option value="classic">Classic</option>
+                                                <option value="outline">Outline</option>
+                                                <option value="sticky">Sticky</option>
+                                                <option value="editorial">Editorial</option>
+                                            </select>
+                                        </label>
+                                        <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Layout
+                                            <select aria-label="Graph layout" value={graph.layout} onChange={(event) => void updateGraphView({ layout: event.target.value as KnowledgeGraphLayout })} disabled={saving} style={{ ...inputStyle, width: 'auto', padding: '6px 8px', marginLeft: 5 }}>
+                                                <option value="hierarchical">Hierarchical</option>
+                                                <option value="radial">Radial</option>
+                                                <option value="force">Force</option>
+                                                <option value="manual">Manual</option>
+                                            </select>
+                                        </label>
+                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('json')} disabled={saving}>Export JSON</button>
+                                        <button type="button" style={buttonStyle} onClick={() => void downloadGraphExport('markdown')} disabled={saving}>Export Markdown</button>
+                                        <button type="button" style={{ ...buttonStyle, background: autoExpanding ? 'var(--bg-secondary)' : 'var(--accent)', color: autoExpanding ? 'var(--text-primary)' : 'white', borderColor: autoExpanding ? 'var(--border-default)' : 'var(--accent)' }} onClick={() => void startAutoExpand()} disabled={autoExpanding || saving || Boolean(autoPreview)}>
                                             <Sparkles size={14} /> Auto-Expand
                                         </button>
                                         {autoExpanding && <button type="button" style={buttonStyle} onClick={stopAutoExpand}>Stop</button>}
