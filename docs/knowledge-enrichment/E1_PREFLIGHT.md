@@ -95,9 +95,10 @@ The first deterministic slice is implemented outside `src/`:
 - `scripts/kgd_pilot/tests/test_pilot_fixtures.py` and `test_safe_fetch.py`: fourteen deterministic tests.
 - `.github/workflows/kgd-ek-pilot.yml`: isolated Python 3.11 workflow; no dependencies, API calls or secrets.
 
-**CI run #1** (`50672428573`) passed the first fixture slice (8/8 tests). **CI run #2** (`50672533531`) passed after adding the bounded fetch helper:
+**CI run #1** (`50672428573`) passed the first fixture slice (8/8 tests). **CI run #2** (`50672533531`) passed after adding the bounded fetch helper. **CI run #3** (`50672673165`) passed after adding line-level source evidence validation to the reference tree:
 - Python compile: PASS.
-- Offline tests: **14/14 PASS**, including URL validation, private-IP rejection, redirect revalidation, HTML script stripping and response-size/content-type limits.
+- Offline tests: **14/14 PASS**.
+- Coverage includes URL validation, private-IP rejection, redirect revalidation, HTML script stripping, response-size/content-type limits, statistical helpers and reference-tree provenance/line locators.
 
 This verifies the fixture shape and statistical helper behavior only. The 100 multi-agent records are synthetic notes, not 100 independently collected publications. The vector-database reference tree is a bounded candidate gold set; expert review is still required before scoring live KGD outputs.
 
