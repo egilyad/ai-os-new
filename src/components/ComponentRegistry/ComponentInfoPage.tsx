@@ -98,7 +98,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
     if (!passport) {
         return (
-            <main style={{ padding: '1.5rem', color: 'var(--slate-300)' }}>
+            <main style={{ color: 'var(--slate-300)' }}>
                 <h1 style={{ marginTop: 0, fontSize: '1.25rem' }}>Component passport not found</h1>
                 <p>There is no registered component with ID <code>{componentId}</code>.</p>
             </main>
@@ -112,7 +112,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
             style={{
                 maxWidth: 1040,
                 margin: '0 auto',
-                padding: '1.5rem',
+                padding: 0,
                 color: 'var(--slate-200)',
             }}
         >
