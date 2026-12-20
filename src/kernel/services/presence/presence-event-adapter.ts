@@ -117,9 +117,7 @@ export class PresenceEventAdapter {
             const mappedAgentId = this.roleAgentIds.get(task.assigneeId);
             const agentId = mappedAgentId ?? task.assigneeId;
             if (!agentId) continue;
-            if (this.knownAgentIds.size > 0 && !mappedAgentId && !this.knownAgentIds.has(agentId)) {
-                continue;
-            }
+            if (this.knownAgentIds.size > 0 && !this.knownAgentIds.has(agentId)) continue;
             const key = JSON.stringify([task.crewId, task.taskId]);
             this.taskOwners.set(key, agentId);
             const base = {
@@ -201,11 +199,7 @@ export class PresenceEventAdapter {
                 // agent IDs from other producers remain supported.
                 const mappedAgentId = this.roleAgentIds.get(assigneeId);
                 const resolvedAgentId = mappedAgentId ?? assigneeId;
-                if (
-                    this.knownAgentIds.size > 0 &&
-                    !mappedAgentId &&
-                    !this.knownAgentIds.has(resolvedAgentId)
-                ) return;
+                if (this.knownAgentIds.size > 0 && !this.knownAgentIds.has(resolvedAgentId)) return;
                 const key = taskKey(crewId, taskId);
                 const previousOwner = this.taskOwners.get(key);
                 if (previousOwner && previousOwner !== resolvedAgentId) {
