@@ -56,6 +56,7 @@ describe('AIGraphBuilderPanel', () => {
 
         await waitFor(() => expect(screen.getAllByText('New knowledge graph').length).toBeGreaterThan(0));
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
+        expect(screen.getByLabelText('Knowledge graph canvas')).toBeTruthy();
     });
 
     it('adds a child node and saves edits to the selected node', async () => {
