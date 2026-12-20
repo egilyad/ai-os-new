@@ -51,21 +51,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       },
     ],
     relations: [],
-    implementation: {
-      panelPath: 'src/components/StochasticSearchPanel/StochasticSearchPanel.tsx',
-      servicePaths: [
-        'src/kernel/services/stochastic-search/stochastic-search-service.ts',
-        'src/kernel/services/stochastic-search/stochastic-analysis-service.ts',
-      ],
-      contractPaths: [
-        'src/kernel/contracts/stochastic-search.ts',
-        'src/kernel/contracts/stochastic-search-analysis.ts',
-      ],
-      testPaths: [
-        'src/kernel/services/stochastic-search/stochastic-search-service.test.ts',
-        'src/kernel/services/stochastic-search/stochastic-analysis-service.test.ts',
-      ],
-    },
+    implementation: {},
     tags: ['stochastic-search', 'novelty', 'exclusion'],
     notes: [
       'Repository audit completed for the adjacent Stochastic Search baseline. These references are reusable infrastructure, not an SES implementation.',
@@ -114,19 +100,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       },
     ],
     relations: [],
-    implementation: {
-      servicePaths: [
-        'src/kernel/services/role-service.ts',
-        'src/kernel/services/role-version-service.ts',
-        'src/kernel/services/unified-role-service.ts',
-      ],
-      contractPaths: [
-        'src/kernel/types/role-types.ts',
-        'src/kernel/contracts/storage/roles-store.ts',
-        'src/kernel/contracts/unified-role.ts',
-        'src/kernel/contracts/agent-runtime.ts',
-      ],
-    },
+    implementation: {},
     tags: ['roles', 'stochastic-search'],
     notes: [
       'Repository audit completed: RoleService owns the editable role list and reads/writes through RolesStore; Role records contain id, systemPrompt, baseTemperature, metadata, and optional metadata.version.',
