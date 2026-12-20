@@ -150,47 +150,67 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                 <StatusList statuses={passport.statuses} />
             </Section>
 
-            <Section title="Documentation">
+            <Section title="Материалы компонента">
                 {passport.documents.length === 0 ? (
-                    <p style={{ color: 'var(--slate-500)' }}>No documents registered.</p>
-                ) : (
-                    <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
-                        {passport.documents.map((document) => (
-                            <li key={document.id} style={{ margin: '0.65rem 0' }}>
-                                <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
-                                    {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug) ? (
-                                        <Link to={resolveWikiArticleHref(document.wikiSlug)!}>
-                                            {document.title}
-                                        </Link>
-                                    ) : document.externalUrl ? (
-                                        <a href={document.externalUrl} target="_blank" rel="noreferrer">
-                                            {document.title}
-                                        </a>
-                                    ) : (
-                                        document.title
-                                    )}
-                                </div>
-                                <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
-                                    {document.kind.replaceAll('-', ' ')} · {document.status}
-                                    {document.version ? ` · ${document.version}` : ''}
-                                    {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug)
-                                        ? ' · Wiki link confirmed'
-                                        : ' · Wiki link pending'}
-                                </div>
-                                {!document.wikiSlug && !document.externalUrl && (
-                                    <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-500)', fontSize: '0.78rem' }}>
-                                        Точная статья Wiki пока не привязана; название исходного файла сохранено.
-                                    </p>
-                                )}
-                                {document.notes && (
-                                    <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
-                                        {document.notes}
-                                    </p>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                    <p style={{ color: 'var(--slate-500)' }}>Материалы пока не зарегистрированы.</p>
+                ) : (() => {
+                    const groups: Array<{ title: string; kinds: string[] }> = [
+                        { title: 'Исследование', kinds: ['research'] },
+                        { title: 'Аудит репозитория', kinds: ['repository-audit'] },
+                        { title: 'Подготовка и архитектура', kinds: ['architecture', 'data-model', 'coverage', 'events-contracts', 'repository-integration', 'file-tree', 'ui-spec'] },
+                        { title: 'Техническое задание', kinds: ['engineering-spec', 'implementation-spec'] },
+                        { title: 'План реализации', kinds: ['execution-plan'] },
+                        { title: 'Тестирование', kinds: ['testing-spec'] },
+                        { title: 'Открытые вопросы', kinds: ['open-questions'] },
+                        { title: 'Другие материалы', kinds: ['other'] },
+                    ];
+                    const assigned = new Set(groups.flatMap((group) => group.kinds));
+                    const visibleGroups = [
+                        ...groups,
+                        { title: 'Дополнительные материалы', kinds: passport.documents.filter((document) => !assigned.has(document.kind)).map((document) => document.kind) },
+                    ].map((group) => ({
+                        ...group,
+                        documents: passport.documents.filter((document) => group.kinds.includes(document.kind)),
+                    })).filter((group) => group.documents.length > 0);
+
+                    return visibleGroups.map((group) => (
+                        <div key={group.title} style={{ marginTop: '1rem' }}>
+                            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--slate-300)', fontSize: '0.9rem' }}>
+                                {group.title}
+                            </h3>
+                            <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                                {group.documents.map((document) => (
+                                    <li key={document.id} style={{ margin: '0.65rem 0' }}>
+                                        <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
+                                            {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug) ? (
+                                                <Link to={resolveWikiArticleHref(document.wikiSlug)!}>{document.title}</Link>
+                                            ) : document.externalUrl ? (
+                                                <a href={document.externalUrl} target="_blank" rel="noreferrer">{document.title}</a>
+                                            ) : document.title}
+                                        </div>
+                                        <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
+                                            {document.kind.replaceAll('-', ' ')} · {document.status}
+                                            {document.version ? ` · ${document.version}` : ''}
+                                            {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug)
+                                                ? ' · Wiki-страница привязана'
+                                                : ' · Wiki-ссылка не подтверждена'}
+                                        </div>
+                                        {!document.wikiSlug && !document.externalUrl && (
+                                            <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-500)', fontSize: '0.78rem' }}>
+                                                Ссылка на первоисточник пока не зарегистрирована.
+                                            </p>
+                                        )}
+                                        {document.notes && (
+                                            <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
+                                                {document.notes}
+                                            </p>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ));
+                })()}
             </Section>
 
             <Section title="Relationships">
