@@ -238,6 +238,49 @@ describe('PresenceEventAdapter', () => {
         adapter.destroy();
     });
 
+    it('drops ephemeral debate leases on resume but restores durable Crew tasks', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let triggerResume: (() => void) | undefined;
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9920,
+            () => {},
+            () => {},
+            async () => [
+                { id: 'agent-debate-only', status: 'ready' },
+                { id: 'agent-durable-task', status: 'ready' },
+            ],
+            async () => new Map(),
+            async () => [{
+                crewId: 'crew-resume',
+                taskId: 'task-resume',
+                assigneeId: 'agent-durable-task',
+                status: 'running' as const,
+            }],
+            (listener) => {
+                triggerResume = listener;
+                return () => {};
+            },
+        );
+
+        await adapter.init();
+        emit(EVENTS.DEBATE_AGENT_THINKING, {
+            sessionId: 'debate-hidden',
+            agentId: 'agent-debate-only',
+        });
+        expect(machine.getSnapshot('agent-debate-only')?.state).toBe('thinking');
+        expect(machine.getSnapshot('agent-durable-task')?.state).toBe('working_laptop');
+
+        triggerResume?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(machine.getSnapshot('agent-debate-only')?.state).toBe('idle');
+        expect(machine.getSnapshot('agent-durable-task')?.state).toBe('working_laptop');
+        adapter.destroy();
+    });
+
     it('reconciles when the app becomes visible and removes the listener on destroy', async () => {
         const { bus } = fakeBus();
         const machine = new PresenceStateMachine();
