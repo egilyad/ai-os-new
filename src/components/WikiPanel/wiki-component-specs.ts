@@ -313,7 +313,7 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
 
 Файлы: src/kernel/contracts/presence.ts, src/kernel/services/presence/presence-state-machine.ts, src/kernel/services/presence/presence-state-machine.test.ts. Дизайн: docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md.
 
-EventBus adapter подключён к DI Phase 113 и подписывается на task lifecycle/HITL, tool approvals, agent lifecycle/restart и debate agent/session events. AgentService теперь возвращает одну общую initPromise для всех потребителей; после завершения и загрузки topology Presence выполняет authoritative hydration через getAgents(), затем включает EventBus subscriptions. Hydration очищает исчезнувшие agentId и нормализует runtime status: busy→working_laptop, initializing→waking, degraded/error→diagnosing, terminated→offline, ready/idle/paused→idle. Добавлен PresenceStore с immutable snapshots, subscribe/getSnapshot и тестами; adapter публикует обновления и после hydration, и после событий. Renderer, Dexie appearance profiles и PresencePanel пока не созданы; CI последнего SHA ещё должен подтвердить изменения.
+EventBus adapter подключён к DI Phase 113 и подписывается на task lifecycle/HITL, tool approvals, agent lifecycle/restart и debate agent/session events. AgentService теперь возвращает одну общую initPromise для всех потребителей; после завершения и загрузки topology Presence выполняет authoritative hydration через getAgents(), затем включает EventBus subscriptions. Hydration очищает исчезнувшие agentId и нормализует runtime status: busy→working_laptop, initializing→waking, degraded/error→diagnosing, terminated→offline, ready/idle/paused→idle. Добавлен PresenceStore с immutable snapshots, subscribe/getSnapshot и тестами; adapter публикует обновления и после hydration, и после событий. Runtime теперь запускает adapter через lifecycle-managed init/destroy, а не через побочный эффект lazy factory; bootstrap eagerly resolves adapter, поэтому подписки работают и без открытой Presence UI. Добавлен lightweight SVG PresenceAvatarRenderer и AssistantFace использует общий PresenceStore как визуальный fallback, сохраняя локальные speech/listening/thinking/error состояния и все действия Assistant. CSS-анимации учитывают prefers-reduced-motion. Appearance persistence и отдельная PresencePanel ещё не созданы; тест lifecycle init добавлен, полный CI для текущей серии коммитов ещё не подтверждён.
 
 ## Границы реализации
 
@@ -322,6 +322,6 @@ EventBus adapter подключён к DI Phase 113 и подписываетс�
 ## Связь с Component Registry
 
 - Паспорт: \`agent-presence-system\`
-- Следующий шаг: SVG avatar renderer и отдельная PresencePanel после CI; существующие Assistant и Agents панели сохраняются.`,
+- Следующий шаг: проверить CI и renderer tests, затем отдельная PresencePanel с собственным пунктом меню; существующие Assistant и Agents панели сохраняются.`,
   },
 ];
