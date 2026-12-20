@@ -755,6 +755,18 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                 </div>
                                 <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>Title</label>
                                 <input aria-label="Node title" value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} style={inputStyle} />
+                                {selectedNode.metadata?.evidence?.length ? (
+                                    <section aria-label="Source evidence" style={{ marginTop: 14, padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+                                        <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Source evidence</h3>
+                                        {selectedNode.metadata.evidence.map((item) => (
+                                            <div key={item.id} style={{ marginBottom: 10 }}>
+                                                <blockquote style={{ margin: '0 0 6px', paddingLeft: 10, borderLeft: '3px solid var(--accent)', fontSize: 12, lineHeight: 1.5 }}>{item.quote}</blockquote>
+                                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>Text offsets: {item.locator.startOffset}–{item.locator.endOffset}</div>
+                                                <a href={item.sourceRef} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }}>Open source</a>
+                                            </div>
+                                        ))}
+                                    </section>
+                                ) : null}
                                 <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', margin: '13px 0 6px' }}>Notes</label>
                                 <textarea aria-label="Node notes" value={draftContent} onChange={(event) => setDraftContent(event.target.value)} rows={9} style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }} />
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 12 }}>
