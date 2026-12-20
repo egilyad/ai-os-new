@@ -7,9 +7,36 @@ vi.mock('../../kernel/instances/services-extras', () => ({
     graphBuilderService: {
         list: vi.fn(async () => state.graphs),
         get: vi.fn(async (id: string) => state.graphs.find((item) => item.id === id)),
-        autoExpand: vi.fn(async (id: string, options: any) => {
-            options?.onStep?.({ step: 1, nodeId: 'root', nodeTitle: 'New knowledge graph', added: 2, rationale: 'test' });
-            return { graphId: id, stepsCompleted: 1, nodesAdded: 2, stopped: false };
+        previewAutoExpand: vi.fn(async (id: string) => ({
+            graphId: id, baseVersion: 1, stepsPlanned: 1, nodesProposed: 2,
+            proposals: [{ parentNodeId: 'root', parentTitle: 'New knowledge graph', rationale: 'test', children: [{ title: 'Planning' }, { title: 'Evaluation' }] }],
+        })),
+        acceptAutoExpand: vi.fn(async (preview: any) => {
+            const graph = state.graphs.find((item) => item.id === preview.graphId);
+            const updated = {
+                ...graph,
+                version: graph.version + 1,
+                nodes: {
+                    ...graph.nodes,
+                    root: { ...graph.nodes.root, children: ['auto-1', 'auto-2'] },
+                    'auto-1': { id: 'auto-1', parentId: 'root', title: 'Planning', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
+                    'auto-2': { id: 'auto-2', parentId: 'root', title: 'Evaluation', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
+                },
+                edges: [{ id: 'edge-1', source: 'root', target: 'auto-1', type: 'hierarchy' }, { id: 'edge-2', source: 'root', target: 'auto-2', type: 'hierarchy' }],
+            };
+            state.graphs[0] = updated;
+            return { graph: updated, undoToken: 'undo-1', nodesAdded: 2 };
+        }),
+        undoAutoExpand: vi.fn(async (id: string) => {
+            const graph = state.graphs.find((item) => item.id === id);
+            const updated = {
+                ...graph,
+                version: graph.version + 1,
+                nodes: { root: { ...graph.nodes.root, children: [] } },
+                edges: [],
+            };
+            state.graphs[0] = updated;
+            return updated;
         }),
         create: vi.fn(async (input: any) => {
             const timestamp = Date.now();
@@ -83,11 +110,17 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].title).toBe('Research branch'));
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
-    it('starts bounded auto-expand and displays step progress', async () => {
+    it('previews auto-expand changes before accepting and supports undo', async () => {
         render(<AIGraphBuilderPanel />);
         fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
         fireEvent.click(await screen.findByRole('button', { name: /Auto-Expand/ }));
-        await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Finished · 2 topic(s) added'));
+        expect(await screen.findByLabelText('Auto-Expand preview')).toBeTruthy();
+        expect(screen.getByText('Planning')).toBeTruthy();
+        expect(state.graphs[0].nodes.root.children).toEqual([]);
+        fireEvent.click(screen.getByRole('button', { name: 'Accept all' }));
+        await waitFor(() => expect(state.graphs[0].nodes.root.children).toHaveLength(2));
+        fireEvent.click(screen.getByRole('button', { name: 'Undo last' }));
+        await waitFor(() => expect(state.graphs[0].nodes.root.children).toHaveLength(0));
     });
 
 });
