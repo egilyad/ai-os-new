@@ -85,6 +85,36 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('uses lifecycle init for one-time hydration and event subscription', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let loads = 0;
+        let published: readonly { agentId: string; state: string }[] = [];
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9000,
+            () => {},
+            (snapshots) => { published = snapshots; },
+            async () => {
+                loads++;
+                return [{ id: 'assistant', status: 'ready' }];
+            },
+        );
+
+        await Promise.all([adapter.init(), adapter.init()]);
+        expect(loads).toBe(1);
+        expect(machine.getSnapshot('assistant')?.state).toBe('idle');
+        expect(published).toHaveLength(1);
+
+        emit(EVENTS.TASK_STARTED, { crewId: 'c', taskId: 't', assigneeId: 'assistant' });
+        expect(machine.getSnapshot('assistant')?.state).toBe('working_laptop');
+
+        adapter.destroy();
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'c', taskId: 't' });
+        expect(machine.getSnapshot('assistant')?.state).toBe('working_laptop');
+    });
+
     it('hydrates from authoritative runtime agents and removes stale snapshots', () => {
         const { bus } = fakeBus();
         const machine = new PresenceStateMachine();
