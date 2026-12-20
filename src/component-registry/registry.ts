@@ -749,7 +749,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       panelPath: 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx',
       contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts'],
       servicePaths: ['src/kernel/services/graph-builder/graph-builder-service.ts', 'src/kernel/dal/graph-builder-repository.ts'],
-      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx'],
+      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx', 'src/components/AIGraphBuilderPanel/GraphCanvas.test.ts'],
     },
     tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
     notes: [
