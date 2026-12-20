@@ -359,7 +359,7 @@ describe('GraphBuilderService', () => {
             chat: vi.fn(async () => ({
                 content: JSON.stringify({
                     title: 'Graph systems', rootId: 'root',
-                    nodes: { root: { id: 'root', parentId: null, title: 'Graph systems', children: ['provenance'] }, provenance: { id: 'provenance', parentId: 'root', title: 'Provenance', children: [] } },
+                    nodes: { root: { id: 'root', parentId: null, title: 'Graph systems', children: ['provenance'] }, provenance: { id: 'provenance', parentId: 'root', title: 'Provenance', children: [], evidenceQuote: 'Key idea: graph systems preserve provenance.' } },
                     edges: [{ id: 'e1', source: 'root', target: 'provenance', type: 'hierarchy' }],
                 }),
                 latency: 1, tokens: 10,
@@ -371,7 +371,7 @@ describe('GraphBuilderService', () => {
         expect(llm.chat).toHaveBeenCalledOnce();
         expect(graph.sourceType).toBe('url');
         expect(graph.sourceRef).toBe('https://example.com/article');
-        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', sourceRef: 'https://example.com/article', createdBy: 'ai' });
+        expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', sourceRef: 'https://example.com/article', createdBy: 'ai', evidence: [{ quote: 'Key idea: graph systems preserve provenance.', sourceRef: 'https://example.com/article', locator: { kind: 'text', startOffset: 14, endOffset: 58 } }] });
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
     });
 
