@@ -29,7 +29,7 @@ describe('GraphBuilderRepository', () => {
     beforeEach(async () => {
         testDb = await createTestDb();
         await testDb.clearAll();
-        repository = new GraphBuilderRepository(testDb.db);
+        repository = new GraphBuilderRepository(testDb.dexie);
     });
 
     it('creates and retrieves a validated knowledge graph', async () => {
