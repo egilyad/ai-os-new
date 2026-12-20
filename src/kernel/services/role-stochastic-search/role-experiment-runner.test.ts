@@ -55,6 +55,12 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
             if (!current) throw new Error('missing run');
             runs.set(id, { ...current, ...changes });
         },
+        finishRun: async (id, changes, attempt) => {
+            const current = runs.get(id);
+            if (!current || current.status !== 'running') throw new Error('not running');
+            runs.set(id, { ...current, ...changes });
+            attempts.set(id, [...(attempts.get(id) ?? []), attempt]);
+        },
         createAttempt: async (attempt) => {
             attempts.set(attempt.runId, [...(attempts.get(attempt.runId) ?? []), attempt]);
         },
