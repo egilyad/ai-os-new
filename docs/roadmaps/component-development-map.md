@@ -107,6 +107,22 @@
 
 **Решение аудита:** Role Stochastic Search должен читать роли через существующий RoleService, сохранять собственный snapshot выбранных role instructions и version/hash на старте эксперимента, а применение роли выполнять через явно проверенный адаптер к реальному agent execution path. Не создавать вторую библиотеку ролей и не менять глобальную конфигурацию агента между слотами.
 
+## 3.3. Третий аудит: Concept Blending
+
+**Статус:** аудит текущего кода завершён; соответствие полной standalone-спецификации — частичное.
+
+Подтверждённые файлы:
+- UI: `src/components/ConceptBlenderPanel/ConceptBlenderPanel.tsx`.
+- UI-тесты: `src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx`.
+- Логика: `src/kernel/services/debate-runtime/concept-blender.ts`.
+- Контракт: `src/kernel/contracts/debate-blending.ts`.
+
+**Что реально реализовано:** вспомогательный механизм для тупиков в дебатах. Он анализирует последние шесть аргументов, ищет заранее заданные текстовые триггеры, вычисляет интенсивность и выбирает пары из фиксированного каталога из десяти концептуальных пар. Затем строит детерминированный текст blend. Панель получает аргументы из live debate store, позволяет выбрать агента/раунд/тему, обнаружить тупик и вывести результат. Есть UI-тесты на заголовок, deadlock detection, генерацию blend и использование реальных агентов.
+
+**Чего нет относительно standalone ТЗ:** свободный ввод 2–4 концепций + обязательной цели; Creative/Structured pipeline с LLM; input/generic/blend spaces; projection с keep/adapt/drop; emergent structure и unblending provenance; структурированная валидация/repair; develop/re-run отдельных этапов; оценка независимым судьёй; сравнение кандидатов; сохранённые сессии/checkpoints/resume; MD/JSON export. В проверенных файлах нет отдельного доменного хранилища или отдельного standalone Concept Blending service.
+
+**Архитектурное решение:** не удалять и не переименовывать существующий debate helper. Он остаётся отдельным инструментом разрешения тупиков в дебатах. Standalone Concept Blending из исходного ТЗ — отдельная capability с собственным сервисом и UI, использующая общую инфраструктуру OS через проверенные адаптеры. Нельзя считать наличие старого ConceptBlender доказательством реализации нового компонента.
+
 ## 4. Зависимости и границы ответственности
 
 | Откуда | Связь | Куда | Уровень уверенности / ограничение |
@@ -153,7 +169,7 @@ CI: [run #2142](https://github.com/egilyad/ai-os-new/actions/runs/50557819717)
 
 ## 8. Следующая последовательность
 
-1. Продолжить аудит оставшихся компонентов: Concept Blending, KGD/EK, TRS и Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
+1. Продолжить аудит оставшихся компонентов: KGD/EK, TRS и Agent Presence; отдельно закрыть execution integration gap для Role Stochastic Search.
 2. Снять блокирующие ошибки TypeScript и security advisories отдельными задачами, не смешивая их с Component Registry.
 3. Повторить CI и получить результаты ESLint, Wiki sync, документации, unit tests и build.
 4. **Выполнено:** добавлен канонический Wiki-модуль `src/components/WikiPanel/wiki-component-specs.ts` с шестью статьями-указателями; все 20 исходных документов перечислены по группам. Оригиналы остаются первоисточниками во вложениях Gmail; Wiki даёт стабильную навигацию к исходному письму, а не выдаёт карточки за копии полного ТЗ.
