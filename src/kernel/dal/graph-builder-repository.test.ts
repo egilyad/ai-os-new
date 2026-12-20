@@ -65,6 +65,28 @@ describe('GraphBuilderRepository', () => {
         expect(await repository.get('g1')).toBeUndefined();
     });
 
+    it('stores snapshots, restores a prior version as a new version, and retains history', async () => {
+        await repository.create(graph('g1', 100));
+        await repository.update('g1', { title: 'Version two' });
+        const restored = await repository.restoreVersion('g1', 1);
+        expect(restored?.title).toBe('Graph g1');
+        expect(restored?.version).toBe(3);
+        const history = await repository.listVersions('g1');
+        expect(history.map((item) => item.version)).toEqual([3, 2, 1]);
+        expect(history[0]?.snapshot.title).toBe('Graph g1');
+    });
+
+    it('keeps only the latest 20 graph snapshots', async () => {
+        await repository.create(graph('g1', 100));
+        for (let version = 2; version <= 22; version += 1) {
+            await repository.update('g1', { title: 'Version ' + version });
+        }
+        const history = await repository.listVersions('g1');
+        expect(history).toHaveLength(20);
+        expect(history[0]?.version).toBe(22);
+        expect(history[history.length - 1]?.version).toBe(3);
+    });
+
     it('rejects invalid graph records before persistence', async () => {
         const invalid = { ...graph('bad', 100), nodes: {} };
         await expect(repository.create(invalid)).rejects.toThrow();
