@@ -2,6 +2,7 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
 import { AgentService } from '../services/agent-service';
+import { CrewService } from '../services/crew/crew-service';
 import { PresenceStateMachine } from '../services/presence/presence-state-machine';
 import { PresenceEventAdapter } from '../services/presence/presence-event-adapter';
 import { PresenceStore } from '../services/presence/presence-store';
@@ -16,6 +17,7 @@ export const registerPhase113: Phase = ({ register }, ctx) => {
         const store = container.get<PresenceStore>('presenceStore');
         const transitionStore = container.get<PresenceTransitionStore>('presenceTransitionStore');
         const agentService = container.get<AgentService>('agentService');
+        const crewService = container.get<CrewService>('crewService');
         const adapter = new PresenceEventAdapter(
             container.get<IEventBus>('eventBus'),
             machine,
@@ -29,6 +31,17 @@ export const registerPhase113: Phase = ({ register }, ctx) => {
                 // AgentService.init() is shared with all other consumers.
                 await agentService.init();
                 return agentService.getAgents();
+            },
+            async () => {
+                await crewService.init();
+                const crews = await crewService.listCrews();
+                const roleAgentIds = new Map<string, string>();
+                for (const crew of crews) {
+                    for (const role of crew.roles) {
+                        if (role.agentId) roleAgentIds.set(role.id, role.agentId);
+                    }
+                }
+                return roleAgentIds;
             },
         );
         return adapter;
