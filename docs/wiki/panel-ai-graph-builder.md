@@ -86,8 +86,8 @@ JSON export сохраняет весь граф. Markdown export формиру
 
 - Слияние URL/YouTube/PDF/image источника в текущий граф доступно через **Merge into current graph**.
 - URL/YouTube text spans относятся к сохранённому текстовому снимку и измеряются в UTF-16 code units. Контракт PDF page evidence уже добавлен: номер страницы и offsets валидируются по сохранённому тексту страницы.
-- Текущий PDF ingestion всё ещё отправляет бинарный файл напрямую в Gemini и пока не извлекает/не сохраняет `pages[]`; поэтому фактические PDF page citations ещё не создаются. Следующий подэтап P7c должен подключить page-aware PDF text extraction.
-- Для изображений пока нет координат регионов/OCR; YouTube transcript extraction пока не возвращает таймкоды. Система не придумывает локаторы и не создаёт неподтверждённые цитаты.
+- PDF ingestion извлекает текст постранично через `pdfjs-dist` 5.4.394, сохраняет `pages[]` с реальными 1-based номерами страниц и передаёт эти фрагменты Gemini вместе с исходным PDF. `evidenceQuote` принимается только при точном совпадении с текстом конкретной страницы; offsets вычисляются приложением как UTF-16 code units. Ограничения снимка: до 500 страниц и 50 000 символов суммарно; превышение приводит к явной ошибке, а не к незаметному усечению.
+- Для сканированных PDF без текстового слоя PDF.js не выполняет OCR: Gemini может понять изображение страниц, но page evidence не создаётся, если цитату нельзя подтвердить извлечённым текстом. Для изображений пока нет координат регионов/OCR; YouTube transcript extraction пока не возвращает таймкоды. Система не придумывает локаторы и не создаёт неподтверждённые цитаты.
 - Нет совместного real-time редактирования и облачной синхронизации.
 - Нет отдельного OCR-движка; изображения анализируются через Gemini vision.
 - История ограничена 20 снимками на граф.
@@ -100,7 +100,8 @@ JSON export сохраняет весь граф. Markdown export формиру
 - Репозиторий: `src/kernel/dal/graph-builder-repository.ts`.
 - Контракты: `src/kernel/contracts/graph/` и `src/kernel/contracts/graph-builder.ts`.
 - Регистрация: `src/kernel/service-registration/phase114-graph-builder.ts`.
-- Тесты: GraphBuilderRepository, GraphBuilderService, GraphBuilderTools, AIGraphBuilderPanel и GraphCanvas.
+- PDF extraction: `src/kernel/services/graph-builder/pdf-text-extractor.ts`.
+- Тесты: GraphBuilderRepository, GraphBuilderService, PDF text extractor, GraphBuilderTools, AIGraphBuilderPanel и GraphCanvas.
 
 ---
 
