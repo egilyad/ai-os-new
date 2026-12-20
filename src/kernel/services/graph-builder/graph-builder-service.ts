@@ -267,7 +267,9 @@ export class GraphBuilderService implements IGraphBuilderService {
                 }
                 const mergedRootId = idMap.get(generatedGraphInput.rootId)!;
                 mergedNodes[target.rootId] = { ...mergedNodes[target.rootId], children: [...mergedNodes[target.rootId].children, mergedRootId] };
-                const incomingEdges: CreateKnowledgeGraphInput['edges'] = generatedGraphInput.edges.map((edge) => ({
+                const incomingEdges: CreateKnowledgeGraphInput['edges'] = generatedGraphInput.edges
+                    .filter((edge) => idMap.has(edge.source) && idMap.has(edge.target))
+                    .map((edge) => ({
                     ...edge,
                     id: (this.deps.createId ?? genId)('source-edge'),
                     source: idMap.get(edge.source) ?? target.rootId,
