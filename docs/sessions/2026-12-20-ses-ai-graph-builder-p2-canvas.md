@@ -15,6 +15,7 @@ Implement the visual Canvas step from AI Graph Builder specification v1.1. In th
 - Preserved saved node positions; generated a deterministic hierarchical fallback layout for nodes without positions.
 - Added selection synchronization between the Outline/editor and Canvas.
 - Added drag-and-drop node positioning; a drag-stop persists the node position through `graphBuilderService.update`, which remains the mutation boundary and emits the existing graph update lifecycle event.
+- Added Canvas branch collapse/expand using the existing `GraphNode.style.collapsed` field; hidden descendants and their edges are omitted from the visual projection.
 - Added React Flow controls, minimap, background, zoom and pan.
 - Added focused mapping tests and included them in `test:stable`.
 - Updated the Component Registry implementation note for P2.
