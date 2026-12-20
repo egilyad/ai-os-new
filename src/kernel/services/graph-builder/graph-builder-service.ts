@@ -146,7 +146,7 @@ export class GraphBuilderService implements IGraphBuilderService {
         if (!this.deps.llm) throw new Error('GraphBuilder: LLM provider is not configured.');
         const validated = GraphSourceInputSchema.parse({
             kind: input.kind, sourceRef: input.sourceRef, title: input.title,
-            url: input.url, mimeType: input.mimeType, dataB64: input.dataB64,
+            url: input.url, mimeType: input.mimeType, dataB64: input.dataB64, targetGraphId: input.targetGraphId,
         });
         input = { ...validated, signal: input.signal };
         const sourceRef = input.sourceRef.trim();
