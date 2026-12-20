@@ -100,6 +100,15 @@ export class PresenceEventAdapter {
             send({ ...base, kind: 'end', activityId: 'task:' + key });
             send({ ...base, kind: 'end', activityId: 'hitl:' + key });
         };
+        const clearTrackedActivities = (agentId: string) => {
+            for (const [key, ownerId] of this.taskOwners) {
+                if (ownerId === agentId) this.taskOwners.delete(key);
+            }
+            for (const [sessionId, agents] of this.debateAgents) {
+                agents.delete(agentId);
+                if (agents.size === 0) this.debateAgents.delete(sessionId);
+            }
+        };
         this.unsubscribers = [
             // Bootstrap emits RUNTIME_READY only after topology mount and lifecycle
             // start. Refresh here because AgentService.getAgents() can be empty
@@ -148,12 +157,13 @@ export class PresenceEventAdapter {
             this.bus.on(EVENTS.AGENT_LIFECYCLE_CHANGE, ({ id, to }) => {
                 const base = { agentId: id, occurredAt: this.now(), sourceEvent: EVENTS.AGENT_LIFECYCLE_CHANGE };
                 if (to === 'terminated') {
+                    clearTrackedActivities(id);
                     send({ ...base, kind: 'replace', activityId: 'runtime:offline', state: 'offline',
                         priority: PRESENCE_STATE_PRIORITY.offline, minHoldMs: 0 });
                 } else if (to === 'initializing') {
-                    send({ ...base, kind: 'end', activityId: 'runtime:offline' });
-                    send({ ...base, kind: 'start', activityId: 'runtime:lifecycle', state: 'waking',
-                        priority: PRESENCE_STATE_PRIORITY.waking });
+                    clearTrackedActivities(id);
+                    send({ ...base, kind: 'replace', activityId: 'runtime:lifecycle', state: 'waking',
+                        priority: PRESENCE_STATE_PRIORITY.waking, minHoldMs: 0 });
                 } else if (to === 'degraded') {
                     send({ ...base, kind: 'start', activityId: 'runtime:lifecycle', state: 'diagnosing',
                         priority: PRESENCE_STATE_PRIORITY.diagnosing });
@@ -162,9 +172,10 @@ export class PresenceEventAdapter {
                 }
             }),
             this.bus.on(EVENTS.AGENT_RESTARTED, ({ id }) => {
+                clearTrackedActivities(id);
                 send({ agentId: id, occurredAt: this.now(), sourceEvent: EVENTS.AGENT_RESTARTED,
-                    kind: 'start', activityId: 'runtime:lifecycle', state: 'waking',
-                    priority: PRESENCE_STATE_PRIORITY.waking });
+                    kind: 'replace', activityId: 'runtime:lifecycle', state: 'waking',
+                    priority: PRESENCE_STATE_PRIORITY.waking, minHoldMs: 0 });
             }),
             this.bus.on(EVENTS.DEBATE_AGENT_THINKING, ({ sessionId, agentId }) => {
                 const agents = this.debateAgents.get(sessionId) ?? new Set<string>();
