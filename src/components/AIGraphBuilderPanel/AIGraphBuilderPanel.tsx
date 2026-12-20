@@ -335,7 +335,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
         }).catch((cause) => {
             setError(cause instanceof Error ? cause.message : String(cause));
         }).finally(() => setSaving(false));
-    }, [graph, persistNodes]);
+    }, [graph]);
 
     const updateGraphView = async (changes: Partial<Pick<KnowledgeGraph, 'style' | 'layout'>>) => {
         if (!graph || saving) return;
