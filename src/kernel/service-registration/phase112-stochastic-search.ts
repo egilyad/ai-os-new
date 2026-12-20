@@ -3,15 +3,20 @@ import type { ILLMClientService } from '../contracts/provider-adapter';
 import type { IEventBus } from '../types/interfaces';
 import type { IEmbeddingPort } from '../contracts/parity';
 import { StochasticSearchService } from '../services/stochastic-search/stochastic-search-service';
+import { ProviderCapacityGate } from '../services/stochastic-search/provider-capacity-gate';
 import { StochasticSearchAnalysisService } from '../services/stochastic-search/stochastic-analysis-service';
 
 export const registerPhase112: Phase = ({ register }) => {
+    register('providerCapacityGate', () => new ProviderCapacityGate());
     register(
         'stochasticSearchService',
         (container) =>
             new StochasticSearchService(
                 container.get<ILLMClientService>('llmClientService'),
                 container.get<IEventBus>('eventBus'),
+                undefined,
+                undefined,
+                container.get<ProviderCapacityGate>('providerCapacityGate'),
             ),
     );
     register(
