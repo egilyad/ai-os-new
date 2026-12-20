@@ -372,6 +372,8 @@ describe('GraphBuilderService', () => {
         expect(graph.sourceType).toBe('url');
         expect(graph.sourceRef).toBe('https://example.com/article');
         expect(graph.nodes.provenance.metadata).toMatchObject({ source: 'url', sourceRef: 'https://example.com/article', createdBy: 'ai', evidence: [{ quote: 'Key idea: graph systems preserve provenance.', sourceRef: 'https://example.com/article', locator: { kind: 'text', startOffset: 0, endOffset: 44 } }] });
+        expect(graph.sources).toEqual([expect.objectContaining({ kind: 'url', sourceRef: 'https://example.com/article', extractedText: 'Key idea: graph systems preserve provenance.' })]);
+        expect(graph.nodes.provenance.metadata?.evidence?.[0].sourceId).toBe(graph.sources?.[0].id);
         expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ kind: 'url', graphId: graph.id, nodeCount: 2 }));
     });
 
@@ -446,6 +448,9 @@ describe('GraphBuilderService', () => {
         );
         expect(graph.sourceType).toBe('pdf');
         expect(graph.nodes.root.metadata).toMatchObject({ source: 'pdf', sourceRef: 'research.pdf', createdBy: 'ai' });
+        expect(graph.nodes.root.metadata?.evidence).toBeUndefined();
+        expect(graph.sources?.[0]).toMatchObject({ kind: 'pdf', sourceRef: 'research.pdf' });
+        expect(graph.sources?.[0].extractedText).toBeUndefined();
     });
 
 
