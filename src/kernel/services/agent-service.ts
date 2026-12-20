@@ -103,12 +103,10 @@ export class AgentService implements IAgentResolver {
         this.deps = deps;
     }
 
-    private _initialized = false;
     private initPromise: Promise<void> | null = null;
 
     init(): Promise<void> {
         if (this.initPromise) return this.initPromise;
-        this._initialized = true;
         this.setupListeners();
         this.initPromise = (async () => {
             await this.load();
