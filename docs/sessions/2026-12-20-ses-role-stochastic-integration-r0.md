@@ -233,3 +233,11 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 - Existing AbortSignal stops scheduling and signals in-flight calls. This is not a durable cross-tab stop command.
 - Tests added for resume gate, unresolved claims, preservation of successful results and explicit retry. Not yet executed here.
 - Remaining: durable stop coordination, global experiment ownership, concurrent resume/execute races, budget accounting, UI and integration tests. The status gate alone is not a distributed lock.
+
+## Durable stop drain (follow-up)
+
+- Stop intent is persisted before further claims; claim and stop transactions serialize on the experiment table.
+- An active claim may finish after stop. The last terminal completion or explicit abandoned-claim recovery settles stopping to stopped when no running claims remain.
+- Resume checks for running claims inside the transaction. Recovery requires explicit confirmation that the worker is abandoned; it does not retry the provider.
+- Remote requests are not forcibly aborted by a stop from another tab. A local AbortController can interrupt local requests; provider outcome may remain unknown.
+- Tests added for draining multiple claims and recovery. Tests have not been executed in this session.
