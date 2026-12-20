@@ -241,3 +241,11 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 - Resume checks for running claims inside the transaction. Recovery requires explicit confirmation that the worker is abandoned; it does not retry the provider.
 - Remote requests are not forcibly aborted by a stop from another tab. A local AbortController can interrupt local requests; provider outcome may remain unknown.
 - Tests added for draining multiple claims and recovery. Tests have not been executed in this session.
+
+
+### Durable stop queue observation (2026-12-20)
+
+- The RSS runner now re-reads the persisted experiment lifecycle state before taking each next slot from its local queue.
+- When another tab changes the experiment to stopping/stopped, the scheduler exits before inspecting or claiming further planned slots. Already claimed/in-flight calls are allowed to settle; the durable store claim gate remains the final authority.
+- The runner test now covers a four-slot experiment where the first provider call requests a durable stop: exactly one slot is inspected/executed, three remain planned, and the experiment settles to stopped.
+- This is queue-drain behavior, not a cross-tab AbortController: it does not forcibly cancel an in-flight provider request. Tests and TypeScript checks remain unexecuted in this environment.
