@@ -37,9 +37,14 @@
 - Added a Version history section to the panel, with snapshot title/date and a Restore action.
 - The UI reports the number of matching entries actually visible in MemoryService after the batch completes; if Memory is disabled by configuration, the count can be zero.
 
+## Wiki integration
+
+- Added the Russian AI Graph Builder article to the static Wiki corpus and linked it from the Component Registry passport.
+- Added the generated Markdown mirror under `docs/wiki/panel-ai-graph-builder.md` and indexed it in the Wiki README. The article records real capabilities, runtime requirements and current boundaries.
+
 ## Current P6 boundary
 
-Source merge, richer citation locations and the dedicated Wiki article remain open.
+Source merge into existing graphs and richer citation locations remain follow-up work rather than blockers for the v1 scope described in the supplied specification.
 
 ## Verification
 
