@@ -2,10 +2,11 @@
 import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const { handlers, ask, confirmNav } = vi.hoisted(() => ({
+const { handlers, ask, confirmNav, presenceSnapshots } = vi.hoisted(() => ({
     handlers: new Map<string, (payload: unknown) => void>(),
     ask: vi.fn(),
     confirmNav: vi.fn(),
+    presenceSnapshots: [] as Array<{ agentId: string; state: string }>,
 }));
 
 vi.mock('../../kernel/instances/services-core', () => ({
@@ -26,7 +27,7 @@ vi.mock('../../kernel/instances/services-core', () => ({
     capabilityTrustService: { list: () => [] },
     presenceStore: {
         subscribe: () => () => {},
-        getSnapshot: () => [],
+        getSnapshot: () => presenceSnapshots,
     },
     keyService: { getKeys: () => [], checkHealth: async () => ({ id: 'k', status: 'ok' }) },
     mcpService: { getServers: () => [] },
