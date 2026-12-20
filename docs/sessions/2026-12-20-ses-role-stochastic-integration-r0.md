@@ -166,6 +166,15 @@ The planner validates 2–12 unique role IDs, N=1–200, k≤N, sequential repea
 
 Tests cover the N=10/k=4 3/3/2/2 example, baseline append, sequential quotas, seeded reproducibility, invalid configuration, snapshot freezing and config drift. The test is included in `test:stable` and `test:coverage`; execution remains unverified.
 
+### 4.7 Follow-up implementation: experiment contracts and preflight validation
+
+Added `src/kernel/contracts/role-stochastic-search.ts` with the v1 domain types for immutable experiment configuration, schedule snapshot, role instruction snapshots, role drift decisions, experiment lifecycle, run records and attempt records. Schedule types were moved into the contracts layer so services depend on contracts rather than contracts importing service modules.
+
+`validateRoleExperimentConfig()` validates the selected agent/provider/model, query length (≤4000), role count/uniqueness (2–12), N (1–200), k≤N, schedule-specific repeat/seed requirements, generation bounds, concurrency (1–10), RPM/TPM and token budget. `freezeRoleExperimentConfig()` clones and freezes the role IDs, optional repeat vector and nested generation/runner/budget settings.
+
+Tests cover a valid frozen config, sequential/seed validation, invalid agent/model/query/role/generation fields, and invalid runner/budget limits. Included in `test:stable` and `test:coverage`; execution remains unverified.
+
+
 ## 5. Dexie and event integration
 
 - Shared database: `SuperAgentsDB('super_agents_os_v4')`; all Dexie definitions are centralized in `DEXIE_VERSION_DEFS`.
