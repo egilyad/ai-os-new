@@ -193,15 +193,15 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 
 ### Критические архитектурные находки
 
-1. `ISourceAdapter` предоставляет `search()`, но общего `fetch()` контракта нет. EK потребуется безопасный fetch-адаптер.
+1. \`ISourceAdapter\` предоставляет \`search()\`, но общего \`fetch()\` контракта нет. EK потребуется безопасный fetch-адаптер.
 2. В Stochastic Search нет статуса accepted/rejected. Есть queued/running/completed/failed; completed run нельзя автоматически объявлять accepted.
 3. Provider-backed embeddings существуют, но включаются конфигурацией. Offline hash embeddings не подходят для production semantic validation.
-4. `LLMClientService` позволяет выбирать provider/model и передавать AbortSignal; отдельного `LLMRegistry` и подтверждённого `knowledgeCutoff` в model profiles не найдено. Наличие двух сравнимых моделей нужно подтвердить в E1.
+4. \`LLMClientService\` позволяет выбирать provider/model и передавать AbortSignal; отдельного \`LLMRegistry\` и подтверждённого \`knowledgeCutoff\` в model profiles не найдено. Наличие двух сравнимых моделей нужно подтвердить в E1.
 5. Основная Dexie-схема — v45; Wiki Brain намеренно изолирован в собственной Dexie DB v3. Для KGD/EK предпочтительна новая версия основной схемы после проверки миграций.
 6. EventBus, typed Zod event registry и lazy DI уже есть. Для KGD/EK добавляются собственные события/фабрики, не новая шина/контейнер.
 7. KnowledgePanel и KnowledgeGenPanel уже существуют и остаются самостоятельными. KGD/EK потребуют отдельную Knowledge Enrichment panel позднее, в E5.
 
-Полный отчёт с точными путями, строками, AU-Q и Go/No-Go: `docs/knowledge-enrichment/E0_AUDIT_REPORT.md`.
+Полный отчёт с точными путями, строками, AU-Q и Go/No-Go: \`docs/knowledge-enrichment/E0_AUDIT_REPORT.md\`.
 
 ## Последовательность
 
@@ -243,7 +243,7 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 
 **Архитектурное решение:** использовать TopicGraph как источник claims/evidence и graph projection; TopicAspect может дать corpus-derived seed для Topic Profile, но не заменяет профиль. Создать самостоятельные TP/QGR/CM сервисы и тонкий ResearchSessionOrchestrator. Не использовать scalar TopicGraph coverage как оценку полноты темы.
 
-Полный отчёт с путями, строками, тестами и границами: `docs/topic-research-system/R0_AUDIT_REPORT.md`.
+Полный отчёт с путями, строками, тестами и границами: \`docs/topic-research-system/R0_AUDIT_REPORT.md\`.
 
 ## Статус и ограничение
 
