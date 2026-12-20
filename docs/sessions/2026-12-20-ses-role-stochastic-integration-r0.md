@@ -224,3 +224,12 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 - No automatic provider retry. A failed slot may be explicitly executed again; this can incur another provider charge. Recovery cannot determine whether the original provider request completed.
 - Remaining: durable worker ownership/leases, cross-tab coordination, stop/resume orchestration, budget accounting and UI. Recovery is a store/runner primitive, not a complete automatic crash recovery system.
 - Unit tests added/updated; not executed in this environment. Verify TypeScript and Vitest in CI before treating as validated.
+
+### Explicit resume and retry (2026-12-20)
+
+- resumeExperiment accepts stopped experiments only, rejects unresolved running claims, and executes planned slots only.
+- resumeStoppedExperiment uses a transactional status gate (stopped -> created); it does not modify run records.
+- retryFailedRun explicitly retries a failed slot with its frozen prompt. Stopped experiments must first be resumed; cancelled slots are not retried.
+- Existing AbortSignal stops scheduling and signals in-flight calls. This is not a durable cross-tab stop command.
+- Tests added for resume gate, unresolved claims, preservation of successful results and explicit retry. Not yet executed here.
+- Remaining: durable stop coordination, global experiment ownership, concurrent resume/execute races, budget accounting, UI and integration tests. The status gate alone is not a distributed lock.
