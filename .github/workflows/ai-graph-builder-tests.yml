@@ -1,0 +1,53 @@
+name: AI Graph Builder Tests
+
+on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "src/kernel/contracts/graph/**"
+      - "src/kernel/contracts/graph-builder.ts"
+      - "src/kernel/dal/graph-builder-repository.ts"
+      - "src/kernel/dal/graph-builder-repository.test.ts"
+      - "src/kernel/services/graph-builder/**"
+      - "src/kernel/events/registry-groups/event-registry-group-11-graph-builder.ts"
+      - "src/kernel/service-registration/phase114-graph-builder.ts"
+      - "src/components/AIGraphBuilderPanel/**"
+      - "src/components/WikiPanel/wiki-ai-graph-builder.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ai-graph-builder-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-graph-builder-tests:
+    name: AI Graph Builder focused tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run focused AI Graph Builder tests
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          npx vitest run \
+            src/kernel/dal/graph-builder-repository.test.ts \
+            src/kernel/services/graph-builder/graph-builder-service.test.ts \
+            src/kernel/services/graph-builder/graph-builder-tools.test.ts \
+            src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx \
+            src/components/AIGraphBuilderPanel/GraphCanvas.test.ts \
+            --pool=forks --no-coverage
