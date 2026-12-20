@@ -11,6 +11,7 @@ import type { ITransaction } from '../../contracts/transaction';
 import { EVENTS } from '../../events/event-names';
 import { StochasticSearchStorage } from './stochastic-search-storage';
 import { StochasticFindingStorage } from './stochastic-finding-storage';
+import { ProviderCapacityGate } from './provider-capacity-gate';
 import { FindingExtractionError, FindingExtractor } from './finding-extractor';
 import type { StochasticFindingRecord } from '../../contracts/stochastic-search';
 
@@ -30,22 +31,15 @@ interface ActiveResearch {
     completion: Promise<void>;
 }
 
-interface RateWindow {
-    requestTimes: number[];
-    tokenReservations: Array<{ at: number; count: number }>;
-    requestsPerMinute: number;
-    tokensPerMinute: number;
-}
-
 export class StochasticSearchService implements IStochasticSearchService {
     private readonly active = new Map<string, ActiveResearch>();
-    private readonly rateWindows = new Map<string, RateWindow>();
 
     constructor(
         private readonly llm: ILLMClientService,
         private readonly eventBus: IEventBus,
         private readonly storage: IStochasticSearchStorage = new StochasticSearchStorage(),
         private readonly findingStorage = new StochasticFindingStorage(),
+        private readonly capacityGate: ProviderCapacityGate = new ProviderCapacityGate(),
     ) {}
 
     destroy(): void {
@@ -372,69 +366,17 @@ export class StochasticSearchService implements IStochasticSearchService {
         const requestsPerMinute = research.requestsPerMinute ?? 60;
         const tokensPerMinute = research.tokensPerMinute ?? 60000;
         const estimatedTokens = Math.ceil(research.question.length / 4) + research.maxTokens;
-        if (estimatedTokens > tokensPerMinute)
-            throw new Error('The per-run token estimate exceeds the configured TPM limit.');
-        const key = `${research.provider}:${research.model}`;
-        let window = this.rateWindows.get(key);
-        if (!window) {
-            window = {
-                requestTimes: [],
-                tokenReservations: [],
+
+        await this.capacityGate.reserve(
+            {
+                provider: research.provider,
+                model: research.model,
+                estimatedTokens,
                 requestsPerMinute,
                 tokensPerMinute,
-            };
-            this.rateWindows.set(key, window);
-        }
-        window.requestsPerMinute = Math.min(window.requestsPerMinute, requestsPerMinute);
-        window.tokensPerMinute = Math.min(window.tokensPerMinute, tokensPerMinute);
-        while (true) {
-            if (signal.aborted)
-                throw new DOMException('Rate limited request was aborted', 'AbortError');
-            const now = Date.now();
-            window.requestTimes = window.requestTimes.filter((at) => now - at < 60000);
-            window.tokenReservations = window.tokenReservations.filter(
-                (item) => now - item.at < 60000,
-            );
-            const usedTokens = window.tokenReservations.reduce((sum, item) => sum + item.count, 0);
-            const requestBlocked =
-                window.requestsPerMinute > 0 &&
-                window.requestTimes.length >= window.requestsPerMinute;
-            const tokensBlocked =
-                window.tokensPerMinute > 0 && usedTokens + estimatedTokens > window.tokensPerMinute;
-            if (!requestBlocked && !tokensBlocked) {
-                window.requestTimes.push(now);
-                window.tokenReservations.push({ at: now, count: estimatedTokens });
-                return;
-            }
-            let waitMs = 0;
-            if (requestBlocked)
-                waitMs = Math.max(waitMs, (window.requestTimes[0] ?? now) + 60000 - now);
-            if (tokensBlocked) {
-                let overage = usedTokens + estimatedTokens - window.tokensPerMinute;
-                for (const reservation of window.tokenReservations) {
-                    overage -= reservation.count;
-                    if (overage <= 0) {
-                        waitMs = Math.max(waitMs, reservation.at + 60000 - now);
-                        break;
-                    }
-                }
-            }
-            await new Promise<void>((resolve, reject) => {
-                const timer = setTimeout(
-                    () => {
-                        signal.removeEventListener('abort', abort);
-                        resolve();
-                    },
-                    Math.max(10, waitMs),
-                );
-                const abort = () => {
-                    clearTimeout(timer);
-                    signal.removeEventListener('abort', abort);
-                    reject(new DOMException('Rate limited request was aborted', 'AbortError'));
-                };
-                signal.addEventListener('abort', abort, { once: true });
-            });
-        }
+            },
+            signal,
+        );
     }
 
     private emitUpdated(researchId: string): void {
