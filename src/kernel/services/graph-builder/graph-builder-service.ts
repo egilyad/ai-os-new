@@ -300,7 +300,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                     nodes: mergedNodes,
                     edges: [...target.edges, ...incomingEdges],
                     sourceType: target.sourceType === input.kind ? target.sourceType : 'mixed',
-                    sources: [...(target.sources ?? []), ...(generatedGraphInput.sources ?? [])].slice(-100),
+                    sources: [...(target.sources ?? []), ...(generatedGraphInput.sources ?? [])],
                     tags: [...new Set([...(target.tags ?? []), ...(generatedGraphInput.tags ?? [])])],
                 });
                 if (!updated) throw new Error('GraphBuilder: merge target graph no longer exists.');
