@@ -194,6 +194,49 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('reconciles running and human-gated Crew tasks from durable state', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let activeTasks: Array<{
+            crewId: string;
+            taskId: string;
+            assigneeId: string;
+            status: 'running' | 'awaiting_human';
+        }> = [];
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9600,
+            () => {},
+            () => {},
+            async () => [{ id: 'agent-running', status: 'ready' }, { id: 'agent-human', status: 'ready' }],
+            async () => new Map([
+                ['role-running', 'agent-running'],
+                ['role-human', 'agent-human'],
+            ]),
+            async () => activeTasks,
+        );
+
+        await adapter.init();
+        expect(machine.getSnapshots()).toHaveLength(2);
+
+        // Simulate task state changing while the corresponding EventBus events are lost.
+        activeTasks = [
+            { crewId: 'crew-1', taskId: 'task-running', assigneeId: 'role-running', status: 'running' },
+            { crewId: 'crew-1', taskId: 'task-human', assigneeId: 'role-human', status: 'awaiting_human' },
+        ];
+        emit(EVENTS.RUNTIME_READY, { timestamp: 9601 });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(machine.getSnapshot('agent-running')?.state).toBe('working_laptop');
+        expect(machine.getSnapshot('agent-human')?.state).toBe('awaiting_approval');
+
+        // The adapter rebuilt task ownership, so later completion still releases the right lease.
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-1', taskId: 'task-running' });
+        expect(machine.getSnapshot('agent-running')?.state).toBe('idle');
+        adapter.destroy();
+    });
+
     it('resolves Crew role IDs to canonical agent IDs before tracking tasks', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
