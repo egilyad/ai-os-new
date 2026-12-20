@@ -1,5 +1,5 @@
 import type { IEventBus } from '../../types/interfaces';
-import type { IGraphBuilderService, GenerateGraphOptions } from '../../contracts/graph-builder';
+import type { IGraphBuilderService, GenerateGraphOptions, AutoExpandOptions, AutoExpandResult } from '../../contracts/graph-builder';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { GraphBuilderRepository } from '../../dal/graph-builder-repository';
 import {
@@ -146,6 +146,96 @@ export class GraphBuilderService implements IGraphBuilderService {
             });
         }
         return updated;
+    }
+
+    async autoExpand(id: string, options: AutoExpandOptions = {}): Promise<AutoExpandResult> {
+        if (!this.deps.llm) throw new Error('GraphBuilder: LLM provider is not configured.');
+        const maxSteps = Math.max(1, Math.min(20, Math.floor(options.maxSteps ?? 5)));
+        const maxDepth = Math.max(1, Math.min(8, Math.floor(options.maxDepth ?? 3)));
+        const maxChildren = Math.max(1, Math.min(6, Math.floor(options.maxChildrenPerStep ?? 3)));
+        const runId = (this.deps.createId ?? genId)('kgraph-auto-expand');
+        const initial = await this.get(id);
+        if (!initial) throw new Error('GraphBuilder: graph not found.');
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_STARTED, { runId, graphId: id, maxSteps, maxDepth });
+        const expanded = new Set<string>();
+        let stepsCompleted = 0;
+        let nodesAdded = 0;
+        let status: 'completed' | 'stopped' | 'failed' = 'completed';
+        let reason: string | undefined;
+        const depthOf = (graph: KnowledgeGraph, nodeId: string): number => {
+            let depth = 0;
+            let current = graph.nodes[nodeId];
+            const seen = new Set<string>();
+            while (current?.parentId && !seen.has(current.id)) {
+                seen.add(current.id);
+                depth += 1;
+                current = graph.nodes[current.parentId];
+            }
+            return depth;
+        };
+        try {
+            for (let step = 1; step <= maxSteps; step += 1) {
+                if (options.signal?.aborted) { status = 'stopped'; break; }
+                const graph = await this.get(id);
+                if (!graph) throw new Error('GraphBuilder: graph was deleted during auto-expand.');
+                const candidates = Object.values(graph.nodes)
+                    .filter((node) => !expanded.has(node.id) && node.children.length === 0 && depthOf(graph, node.id) < maxDepth)
+                    .sort((a, b) => depthOf(graph, a.id) - depthOf(graph, b.id));
+                const target = candidates[0];
+                if (!target) break;
+                expanded.add(target.id);
+                const response = await this.deps.llm.sendMessage([
+                    {
+                        role: 'system',
+                        content: 'You are expanding one branch of a knowledge graph. Return only JSON: {"rationale":"short reason","children":[{"title":"...","content":"..."}]}. Add distinct, useful subtopics, avoid repetition, and return an empty children array if this branch does not need expansion. Do not include IDs.',
+                    },
+                    { role: 'user', content: 'Graph: ' + graph.title + '\\nTarget node: ' + target.title + '\\nExisting graph outline: ' + JSON.stringify(Object.values(graph.nodes).map((node) => ({ title: node.title, parentId: node.parentId }))) + '\\nAdd at most ' + maxChildren + ' children.' },
+                ], { temperature: 0.25, maxTokens: 900, responseFormat: { type: 'json_object' }, signal: options.signal });
+                if (options.signal?.aborted) { status = 'stopped'; break; }
+                if (response.error) throw new Error(response.error);
+                const generated = parseModelJson(response.content) as Record<string, unknown>;
+                if (!Array.isArray(generated.children)) throw new Error('GraphBuilder: auto-expand response must contain a children array.');
+                const children = generated.children.slice(0, maxChildren).filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item));
+                const nodes = { ...graph.nodes };
+                const edges = [...graph.edges];
+                const childIds: string[] = [];
+                for (const child of children) {
+                    if (typeof child.title !== 'string' || !child.title.trim()) continue;
+                    const childId = (this.deps.createId ?? genId)('node');
+                    childIds.push(childId);
+                    nodes[childId] = {
+                        id: childId, parentId: target.id, title: child.title.trim(), children: [],
+                        ...(typeof child.content === 'string' ? { content: child.content.slice(0, 2000) } : {}),
+                        metadata: { source: 'auto', createdBy: 'ai' },
+                    };
+                    edges.push({ id: (this.deps.createId ?? genId)('edge'), source: target.id, target: childId, type: 'hierarchy' });
+                }
+                if (childIds.length) {
+                    nodes[target.id] = { ...target, children: [...target.children, ...childIds] };
+                    const updated = await this.update(id, { nodes, edges });
+                    if (!updated) throw new Error('GraphBuilder: graph disappeared while saving auto-expand step.');
+                    nodesAdded += childIds.length;
+                }
+                stepsCompleted += 1;
+                const rationale = typeof generated.rationale === 'string' ? generated.rationale.slice(0, 300) : '';
+                const progress = { step: stepsCompleted, nodeId: target.id, nodeTitle: target.title, added: childIds.length, rationale };
+                options.onStep?.(progress);
+                this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_STEP, {
+                    runId, graphId: id, step: stepsCompleted, nodeId: target.id, added: childIds.length,
+                    nodeCount: Object.keys((await this.get(id))?.nodes ?? graph.nodes).length,
+                });
+            }
+            if (options.signal?.aborted) status = 'stopped';
+        } catch (error) {
+            status = 'failed';
+            reason = error instanceof Error ? error.message : String(error);
+            throw error;
+        } finally {
+            this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_AUTO_EXPAND_FINISHED, {
+                runId, graphId: id, status, stepsCompleted, nodesAdded, ...(reason ? { reason: reason.slice(0, 500) } : {}),
+            });
+        }
+        return { graphId: id, stepsCompleted, nodesAdded, stopped: status === 'stopped' };
     }
 
     async delete(id: string): Promise<boolean> {
