@@ -626,7 +626,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'research',
       repositoryAudit: 'completed',
-      implementation: 'planned',
+      implementation: 'partially-implemented',
       menu: 'planned',
     },
     documents: [
@@ -645,17 +645,20 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     relations: [],
     implementation: {
       servicePaths: [
+        'src/kernel/services/presence/presence-state-machine.ts',
         'src/kernel/services/agent-service.ts',
         'src/kernel/services/agent-identity.ts',
         'src/kernel/services/agent-avatar-service.ts',
         'src/kernel/services/crew/crew-service.ts',
       ],
       contractPaths: [
+        'src/kernel/contracts/presence.ts',
         'src/kernel/contracts/topology.ts',
         'src/kernel/contracts/conversation/agent-resolver.ts',
         'src/kernel/contracts/assistant.ts',
       ],
       testPaths: [
+        'src/kernel/services/presence/presence-state-machine.test.ts',
         'src/kernel/services/agent-avatar-service.test.ts',
         'src/components/Assistant/AssistantPanel.test.tsx',
       ],
@@ -670,6 +673,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'EventBus currently has ten typed event groups and hot streaming events. Presence should subscribe to coarse-grained events, coalesce updates and never modify execution producers.',
       'Current main Dexie schema is v45; do not copy the older research proposal’s v47 number. v1 should use SVG/CSS/framer-motion; defer 3D/VRM and lip-sync.',
       'R0 report: docs/agent-presence-system/R0_AUDIT_REPORT.md.',
+      'R1 baseline added: canonical 16-state Presence contracts and a pure per-agent state machine with explicit start/end/pulse/replace signals, priority arbitration, min-hold, TTL expiry, stale/duplicate suppression and isolated snapshots. EventBus adapter, UI store, renderer, persistence and PresencePanel are not implemented yet; CI is pending.',
     ],
   },
 };
