@@ -54,6 +54,10 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'graph-builder:generation:failed',
         z.object({ requestId: z.string(), reason: z.string() }),
     ),
+    GRAPH_BUILDER_EXPORT_REQUESTED: event(
+        'graph-builder:export:requested',
+        z.object({ graphId: z.string(), format: z.enum(['json', 'markdown', 'png']) }),
+    ),
     GRAPH_BUILDER_SOURCE_INGEST_STARTED: event(
         'graph-builder:source-ingest:started',
         z.object({ requestId: z.string(), kind: z.enum(['youtube', 'url', 'pdf', 'image']), sourceRef: z.string() }),
