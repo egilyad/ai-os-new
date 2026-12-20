@@ -3,7 +3,7 @@ import { listComponentPassports } from './selectors';
 import { validateComponentRegistry } from './validation';
 
 describe('initial Component Registry inventory', () => {
-    it('contains all 20 source attachments across the seven passports', () => {
+    it('contains all 20 source attachments across the registered passports', () => {
         const passports = listComponentPassports();
         const sourceDocuments = passports.flatMap((passport) =>
             passport.documents.filter((doc) => Boolean(doc.wikiSlug)),
