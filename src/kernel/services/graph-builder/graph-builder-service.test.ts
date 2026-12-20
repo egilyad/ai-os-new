@@ -162,7 +162,7 @@ describe('GraphBuilderService', () => {
         rows.push(sampleGraph());
         const updated = await service.update('kg-1', { title: 'Updated' });
         expect(updated?.title).toBe('Updated');
-        expect(service.delete('missing')).resolves.toBe(false);
+        await expect(service.delete('missing')).resolves.toBe(false);
         expect(await service.delete('kg-1')).toBe(true);
         expect(emit).toHaveBeenCalledTimes(3);
     });
