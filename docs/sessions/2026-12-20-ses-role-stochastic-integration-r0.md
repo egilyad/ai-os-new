@@ -152,4 +152,4 @@ For the Role Stochastic Search experiment, build a per-slot prompt without mutat
 | 6 | Implement RSS R1 generation | k=2 roles × r≥2 slots; frozen prompt hashes, drift handling, independent attempts and resume tests |
 | 7 | Add SES/RSS component-owned Dexie stores in central schema migration | Migration chain validation and storage round-trip tests pass |
 
-**Current status:** this report is a repository audit/design artifact only. No implementation tests were executed during this audit. PR #57 remains Draft; no merge was performed.
+**Follow-up implementation:** RoleService readiness fix and lifecycle tests were added after the R0 audit; see `src/kernel/services/role-service.ts` and `src/kernel/services/role-service.lifecycle.test.ts`. The test has not yet been executed in this environment. The rest of this report remains an integration design artifact; SES/RSS runner implementation has not started. PR #57 remains Draft; no merge was performed.
