@@ -91,7 +91,9 @@ describe('RoleService initialization lifecycle', () => {
     it('cleans up listeners and allows a retry when initialization fails', async () => {
         const count = vi.fn(async () => 1);
         const { deps, on, unsubscribe, get } = createDeps(count);
-        get.mockRejectedValueOnce(new Error('temporary storage failure')).mockResolvedValueOnce(undefined);
+        get
+            .mockRejectedValueOnce(new Error('temporary storage failure'))
+            .mockResolvedValueOnce(undefined);
         const service = new RoleService(deps);
 
         await expect(service.init()).rejects.toThrow('temporary storage failure');
