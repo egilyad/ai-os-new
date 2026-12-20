@@ -10,6 +10,19 @@ export const GraphNodeSourceSchema = z.enum([
     'auto',
 ]);
 
+export const GraphEvidenceSchema = z.object({
+    id: z.string().min(1),
+    sourceRef: z.string().min(1).max(2048),
+    quote: z.string().min(1).max(2000),
+    locator: z.object({
+        kind: z.literal('text'),
+        startOffset: z.number().int().nonnegative(),
+        endOffset: z.number().int().positive(),
+    }).refine((locator) => locator.endOffset > locator.startOffset, {
+        message: 'Evidence endOffset must be greater than startOffset.',
+    }),
+});
+
 export const GraphNodeSchema = z.object({
     id: z.string().min(1),
     parentId: z.string().min(1).nullable(),
@@ -25,6 +38,7 @@ export const GraphNodeSchema = z.object({
     metadata: z.object({
         source: GraphNodeSourceSchema.optional(),
         sourceRef: z.string().max(2048).optional(),
+        evidence: z.array(GraphEvidenceSchema).max(20).optional(),
         confidence: z.number().min(0).max(1).optional(),
         tags: z.array(z.string()).optional(),
         images: z.array(z.string()).optional(),
@@ -85,6 +99,7 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
 });
 
 export type GraphNodeSource = z.infer<typeof GraphNodeSourceSchema>;
+export type GraphEvidence = z.infer<typeof GraphEvidenceSchema>;
 export type GraphNode = z.infer<typeof GraphNodeSchema>;
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 export type KnowledgeGraphStyle = z.infer<typeof KnowledgeGraphStyleSchema>;
