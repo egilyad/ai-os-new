@@ -13,6 +13,7 @@ export interface IRoleExperimentStore {
         experimentId: string,
         changes: Partial<Pick<RoleExperimentRecord, 'status' | 'roleDriftDecisions' | 'analysisVersion'>>,
     ): Promise<void>;
+    resumeStoppedExperiment(experimentId: string): Promise<boolean>;
     createRuns(records: RoleRunRecord[]): Promise<void>;
     getRun(runId: string): Promise<RoleRunRecord | undefined>;
     claimRun(runId: string, startedAt: string, claimToken: string): Promise<RoleRunRecord | undefined>;
