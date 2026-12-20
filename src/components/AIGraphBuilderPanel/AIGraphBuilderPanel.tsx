@@ -818,7 +818,14 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                 disabled={saving}
                                 onGraphChange={(updated) => {
                                     setGraph(updated);
-                                    setGraphs((current) => current.map((item) => item.id === updated.id ? updated : item));
+                                    setGraphs((current) => [updated, ...current.filter((item) => item.id !== updated.id)]);
+                                    setSelectedNodeId(updated.rootId);
+                                    setExpanded(new Set([updated.rootId]));
+                                }}
+                                onAutoExpandPreview={(preview) => {
+                                    setAutoPreview(preview);
+                                    setAutoUndoToken(null);
+                                    setAutoProgress('Chat prepared a preview · ' + preview.nodesProposed + ' topic(s). Nothing has been saved; review and accept below.');
                                 }}
                             />
                         )}
