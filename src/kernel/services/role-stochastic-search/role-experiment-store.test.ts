@@ -147,6 +147,30 @@ describe('DexieRoleExperimentStore', () => {
             .rejects.toThrow('immutable: query');
     });
 
+    it('claims a run once and rejects a second concurrent claim', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        const first = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        const second = await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:01.000Z');
+
+        expect(first).toMatchObject({ status: 'running', startedAt: '2026-12-20T10:00:00.000Z' });
+        expect(second).toBeUndefined();
+        expect(await store.getRun('exp-1:slot:1')).toMatchObject({
+            status: 'running',
+            startedAt: '2026-12-20T10:00:00.000Z',
+        });
+    });
+
+    it('allows an explicitly failed run to be claimed again for retry', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createRuns([run()]);
+        await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z');
+        await store.updateRun('exp-1:slot:1', { status: 'failed', errorText: 'temporary' });
+        const retry = await store.claimRun('exp-1:slot:1', '2026-12-20T10:01:00.000Z');
+
+        expect(retry).toMatchObject({ status: 'running', startedAt: '2026-12-20T10:01:00.000Z' });
+    });
+
     it('allows first answer persistence but prevents replacing a saved answer', async () => {
         const store = new DexieRoleExperimentStore();
         await store.createRuns([run()]);
