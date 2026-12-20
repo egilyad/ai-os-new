@@ -192,6 +192,15 @@ describe('DexieRoleExperimentStore', () => {
         });
     });
 
+    it('opens a stopped experiment for explicit resume only once', async () => {
+        const store = new DexieRoleExperimentStore();
+        await store.createExperiment({ ...experiment, status: 'stopped' });
+        expect(await store.resumeStoppedExperiment('exp-1')).toBe(true);
+        expect(await store.resumeStoppedExperiment('exp-1')).toBe(false);
+        expect((await store.getExperiment('exp-1'))?.status).toBe('created');
+        expect(db.roleRuns.update).not.toHaveBeenCalled();
+    });
+
     it('recovers only the expected abandoned claim and fences late completion', async () => {
         const store = new DexieRoleExperimentStore();
         const id = 'exp-1:slot:1';
