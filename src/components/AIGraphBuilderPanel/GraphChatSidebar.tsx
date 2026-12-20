@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '../../i18n/useTranslation';
 import { Bot, Send, Wrench } from 'lucide-react';
 import { lazyService } from '../../kernel/service-helper';
 import type { ILLMClientService } from '../../kernel/contracts/provider-adapter';
@@ -24,6 +25,7 @@ interface GraphChatSidebarProps {
 }
 
 export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGraphChange, onAutoExpandPreview, disabled }) => {
+    const { t } = useTranslation();
     const [entries, setEntries] = useState<ChatEntry[]>([]);
     const [input, setInput] = useState('');
     const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGra
         setEntries((current) => [...current, { role: 'user', text }]);
         try {
             const currentGraph = await graphBuilderService.get(graph.id);
-            if (!currentGraph) throw new Error('The active graph no longer exists.');
+            if (!currentGraph) throw new Error('{t('graphBuilder.graphMissing')}');
             const context = Object.values(currentGraph.nodes)
                 .map((node) => ({ id: node.id, parentId: node.parentId, title: node.title, content: node.content?.slice(0, 240) }))
                 .slice(0, 120);
@@ -133,17 +135,17 @@ export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGra
     };
 
     return (
-        <aside aria-label="Graph assistant chat" style={{
+        <aside aria-label={t("graphBuilder.chatRegion")} style={{
             border: '1px solid var(--border-subtle)', borderRadius: 12, background: 'var(--bg-elevated)',
             display: 'flex', flexDirection: 'column', minHeight: 360, maxHeight: 560, minWidth: 0,
         }}>
             <header style={{ padding: '12px 14px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Bot size={17} />
-                <strong style={{ fontSize: 13 }}>Graph assistant</strong>
+                <strong style={{ fontSize: 13 }}>{t('graphBuilder.chatTitle')}</strong>
                 <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-tertiary)' }}>{Object.keys(graph.nodes).length} nodes in context</span>
             </header>
             <div aria-live="polite" style={{ padding: 12, overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 9 }}>
-                {entries.length === 0 && <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 12 }}>Ask to expand, rename, move, or remove topics. Changes are saved to this graph.</p>}
+                {entries.length === 0 && <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 12 }}>{t('graphBuilder.chatIntro')}</p>}
                 {entries.map((entry, index) => (
                     <div key={index} style={{
                         alignSelf: entry.role === 'user' ? 'flex-end' : 'stretch',
@@ -160,11 +162,11 @@ export const GraphChatSidebar: React.FC<GraphChatSidebarProps> = ({ graph, onGra
             </div>
             {error && <div role="alert" style={{ padding: '0 12px 8px', color: 'var(--error)', fontSize: 12 }}>{error}</div>}
             <form onSubmit={(event) => { event.preventDefault(); void send(); }} style={{ padding: 10, borderTop: '1px solid var(--border-subtle)', display: 'flex', gap: 7 }}>
-                <textarea aria-label="Message graph assistant" value={input} onChange={(event) => setInput(event.target.value)}
+                <textarea aria-label={t("graphBuilder.chatInput")} value={input} onChange={(event) => setInput(event.target.value)}
                     onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }}
-                    placeholder="Ask to change this graph…" rows={2} disabled={busy || disabled}
+                    placeholder={t("graphBuilder.chatPlaceholder")} rows={2} disabled={busy || disabled}
                     style={{ flex: 1, minWidth: 0, resize: 'vertical', border: '1px solid var(--border-default)', borderRadius: 8, padding: 9, background: 'var(--bg-secondary)', color: 'var(--text-primary)', font: 'inherit', fontSize: 12 }} />
-                <button type="submit" aria-label="Send message" disabled={busy || disabled || !input.trim()}
+                <button type="submit" aria-label={t("graphBuilder.sendMessage")} disabled={busy || disabled || !input.trim()}
                     style={{ alignSelf: 'flex-end', border: 0, borderRadius: 8, padding: 10, background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>
                     <Send size={15} />
                 </button>
