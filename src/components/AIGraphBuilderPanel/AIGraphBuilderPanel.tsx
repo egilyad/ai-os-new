@@ -58,6 +58,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
     const [sourceUrl, setSourceUrl] = useState('');
     const [sourceFile, setSourceFile] = useState<File | null>(null);
     const [sourceBusy, setSourceBusy] = useState(false);
+    const [mergeSourceIntoCurrent, setMergeSourceIntoCurrent] = useState(false);
     const [memoryIndexing, setMemoryIndexing] = useState(false);
     const [memoryStatus, setMemoryStatus] = useState('');
     const [graphVersions, setGraphVersions] = useState<KnowledgeGraphVersion[]>([]);
@@ -148,6 +149,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                 if (!dataB64) throw new Error('The selected file did not produce readable data.');
                 input = { kind: sourceKind, sourceRef: sourceFile.name, title: sourceFile.name, mimeType, dataB64 };
             }
+            if (mergeSourceIntoCurrent && graph) input.targetGraphId = graph.id;
             const created = await graphBuilderService.generateFromSource(input);
             setGraph(created);
             setGraphs((current) => [created, ...current.filter((item) => item.id !== created.id)]);
@@ -157,6 +159,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
             setAutoUndoToken(null);
             setSourceUrl('');
             setSourceFile(null);
+            setMergeSourceIntoCurrent(false);
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -598,6 +601,10 @@ export const AIGraphBuilderPanel: React.FC = () => {
                     ) : (
                         <input aria-label="Source file" type="file" accept={sourceKind === 'pdf' ? '.pdf,application/pdf' : 'image/png,image/jpeg,image/webp,image/gif'} onChange={(event) => setSourceFile(event.target.files?.[0] ?? null)} style={{ ...inputStyle, flex: '1 1 280px' }} />
                     )}
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--text-secondary)' }}>
+                        <input type="checkbox" checked={mergeSourceIntoCurrent} onChange={(event) => setMergeSourceIntoCurrent(event.target.checked)} disabled={!graph || sourceBusy || saving} />
+                        Merge into current graph
+                    </label>
                     <button type="button" style={{ ...buttonStyle, background: 'var(--accent)', color: 'white', borderColor: 'var(--accent)' }} onClick={() => void importSource()} disabled={sourceBusy || saving || ((sourceKind === 'url' || sourceKind === 'youtube') ? !sourceUrl.trim() : !sourceFile)}>
                         <FilePlus2 size={14} /> {sourceBusy ? 'Importing…' : 'Build graph'}
                     </button>
