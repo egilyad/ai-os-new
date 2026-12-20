@@ -225,46 +225,30 @@ export class RoleExperimentRunner {
                 answer: response.content,
                 usage: response.usage,
             };
-            await this.deps.store.updateRun(runId, {
+            const attempt: RoleRunAttempt = {
+                attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
+                status: 'succeeded', answer: response.content,
+            };
+            await this.deps.store.finishRun(runId, {
                 status: updated.status,
-                startedAt: updated.startedAt,
                 finishedAt: updated.finishedAt,
                 durationMs: updated.durationMs,
                 answer: updated.answer,
                 usage: updated.usage,
-            });
-            const attempt: RoleRunAttempt = {
-                attemptId,
-                runId,
-                slotSeq: run.slotSeq,
-                attemptNo,
-                startedAt,
-                finishedAt,
-                status: 'succeeded',
-                answer: response.content,
-            };
-            await this.deps.store.createAttempt(attempt);
+            }, attempt);
             return updated;
         } catch (error) {
             const finishedAt = iso(this.now);
             const errorText = error instanceof Error ? error.message : String(error);
-            await this.deps.store.updateRun(runId, {
+            await this.deps.store.finishRun(runId, {
                 status: signal.aborted ? 'cancelled' : 'failed',
-                startedAt,
                 finishedAt,
                 durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
                 errorText,
                 retryCount: run.retryCount + 1,
-            });
-            await this.deps.store.createAttempt({
-                attemptId,
-                runId,
-                slotSeq: run.slotSeq,
-                attemptNo,
-                startedAt,
-                finishedAt,
-                status: signal.aborted ? 'cancelled' : 'failed',
-                errorText,
+            }, {
+                attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
+                status: signal.aborted ? 'cancelled' : 'failed', errorText,
             });
             throw error;
         }
