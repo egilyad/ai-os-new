@@ -56,6 +56,17 @@ vi.mock('../../kernel/instances/services-extras', () => ({
         exportMarkdown: vi.fn(async () => '# export'),
         requestExport: vi.fn(async () => {}),
         indexInMemory: vi.fn(async (id: string) => ({ graphId: id, indexed: 1, version: 1 })),
+        listVersions: vi.fn(async (id: string) => {
+            const graph = state.graphs.find((item) => item.id === id);
+            return graph ? [{ id: id + '::v' + graph.version, graphId: id, version: graph.version, snapshot: graph, createdAt: graph.updatedAt }] : [];
+        }),
+        restoreVersion: vi.fn(async (id: string, version: number) => {
+            const graph = state.graphs.find((item) => item.id === id);
+            if (!graph) return undefined;
+            const updated = { ...graph, title: 'Restored version ' + version, version: graph.version + 1 };
+            state.graphs[0] = updated;
+            return updated;
+        }),
         generateFromSource: vi.fn(async (input: any) => {
             const timestamp = Date.now();
             const rootId = 'source-root';
@@ -183,6 +194,26 @@ describe('AIGraphBuilderPanel', () => {
         await waitFor(() => expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].title).toBe('Research branch'));
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
+    it('shows saved graph versions and restores an earlier snapshot', async () => {
+        const current = {
+            id: 'history-graph', title: 'Current graph', rootId: 'root',
+            nodes: { root: { id: 'root', parentId: null, title: 'Current graph', children: [] } },
+            edges: [], style: 'classic', layout: 'hierarchical', sourceType: 'prompt',
+            version: 2, createdAt: 1, updatedAt: 2,
+        };
+        state.graphs = [current];
+        vi.mocked(graphBuilderService.listVersions).mockResolvedValueOnce([
+            { id: 'history-graph::v2', graphId: 'history-graph', version: 2, snapshot: current, createdAt: 2 },
+            { id: 'history-graph::v1', graphId: 'history-graph', version: 1, snapshot: { ...current, version: 1, title: 'Original graph' }, createdAt: 1 },
+        ] as any);
+        render(<AIGraphBuilderPanel />);
+        fireEvent.click(await screen.findByText(/Version history/));
+        expect(await screen.findByText(/Original graph/)).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Restore version 1' }));
+        await waitFor(() => expect(state.graphs[0].title).toBe('Restored version 1'));
+        expect(graphBuilderService.restoreVersion).toHaveBeenCalledWith('history-graph', 1);
+    });
+
     it('offers explicit indexing of the selected graph into Memory Mesh', async () => {
         render(<AIGraphBuilderPanel />);
         fireEvent.click(await screen.findByRole('button', { name: /New graph/ }));
