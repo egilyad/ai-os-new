@@ -55,6 +55,8 @@ describe('buildGraphCanvasElements', () => {
         expect(child?.position.y).toBeCloseTo(0);
         expect(child?.style?.background).toBe('var(--bg-secondary)');
         expect(child?.style?.boxShadow).toContain('rgba');
+        const detached = result.nodes.find((node) => node.id === 'detached');
+        expect(detached?.position.x).toBeCloseTo(160);
     });
 
     it('applies editorial typography and keeps saved manual coordinates', () => {
