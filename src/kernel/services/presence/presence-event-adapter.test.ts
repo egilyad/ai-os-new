@@ -240,10 +240,11 @@ describe('PresenceEventAdapter', () => {
     it('resolves Crew role IDs to canonical agent IDs before tracking tasks', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
+        let time = 9500;
         const adapter = new PresenceEventAdapter(
             bus,
             machine,
-            () => 9500,
+            () => time,
             () => {},
             () => {},
             async () => [{ id: 'canonical-agent', status: 'ready' }],
@@ -267,6 +268,7 @@ describe('PresenceEventAdapter', () => {
         });
         expect(machine.getSnapshot('role-without-agent-link')).toBeUndefined();
 
+        time += 3000;
         emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-1', taskId: 'task-1' });
         expect(machine.getSnapshot('canonical-agent')?.state).toBe('idle');
         adapter.destroy();
