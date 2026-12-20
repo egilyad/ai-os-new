@@ -85,6 +85,7 @@ import type { KnowledgeSource, TrainGuide } from '../types/parity-types';
 import type { ScopedMem } from '../types/rival2-types';
 import type { AgentLoop, GroupChat, MemoryBlock, QueuedRun } from '../types/rival-types';
 import type { GraphThread } from '../types/graph-types';
+import type { KnowledgeGraph } from '../contracts/graph/types';
 import type {
     Project,
     ProjectTask,
@@ -430,6 +431,9 @@ export class DatabaseService implements IDatabaseService {
     }
     get graphs(): Table<GraphRecord> {
         return getDexieDb().graphs;
+    }
+    get knowledgeGraphs(): Table<KnowledgeGraph> {
+        return getDexieDb().knowledgeGraphs;
     }
     get graphRuns(): Table<GraphRunRecord> {
         return getDexieDb().graphRuns;
