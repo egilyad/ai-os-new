@@ -164,8 +164,11 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                 minZoom={0.15}
                 maxZoom={2}
                 nodesConnectable={false}
+                nodesDeletable={false}
+                edgesFocusable={false}
+                edgesReconnectable={false}
+                edgesUpdatable={false}
                 elementsSelectable
-                proOptions={{ hideAttribution: true }}
             >
                 <Background color="var(--border-subtle)" gap={20} />
                 <MiniMap
