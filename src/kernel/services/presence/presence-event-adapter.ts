@@ -15,6 +15,7 @@ export class PresenceEventAdapter {
     private debateAgents = new Map<string, Set<string>>();
     private initPromise: Promise<void> | null = null;
     private destroyed = false;
+    private lifecycleGeneration = 0;
 
     constructor(
         private readonly bus: IEventBus,
@@ -29,13 +30,14 @@ export class PresenceEventAdapter {
     init(): Promise<void> {
         if (this.initPromise) return this.initPromise;
         this.destroyed = false;
+        const generation = ++this.lifecycleGeneration;
         this.initPromise = (async () => {
             if (this.loadAgents) {
                 const agents = await this.loadAgents();
-                if (this.destroyed) return;
+                if (this.destroyed || generation !== this.lifecycleGeneration) return;
                 this.hydrateAgents(agents);
             }
-            if (this.destroyed) return;
+            if (this.destroyed || generation !== this.lifecycleGeneration) return;
             this.start();
         })();
         return this.initPromise;
@@ -43,6 +45,7 @@ export class PresenceEventAdapter {
 
     destroy(): void {
         this.destroyed = true;
+        this.lifecycleGeneration++;
         this.stop();
         this.initPromise = null;
     }
@@ -103,8 +106,11 @@ export class PresenceEventAdapter {
             // during the earlier service-init tier.
             this.bus.on(EVENTS.RUNTIME_READY, () => {
                 if (!this.loadAgents) return;
+                const generation = this.lifecycleGeneration;
                 void this.loadAgents().then((agents) => {
-                    if (!this.destroyed) this.hydrateAgents(agents);
+                    if (!this.destroyed && generation === this.lifecycleGeneration) {
+                        this.hydrateAgents(agents);
+                    }
                 });
             }),
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
