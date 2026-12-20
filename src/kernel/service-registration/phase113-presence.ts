@@ -6,28 +6,29 @@ import { PresenceStateMachine } from '../services/presence/presence-state-machin
 import { PresenceEventAdapter } from '../services/presence/presence-event-adapter';
 import { PresenceStore } from '../services/presence/presence-store';
 
-export const registerPhase113: Phase = ({ register }) => {
+export const registerPhase113: Phase = ({ register }, ctx) => {
     register('presenceStateMachine', () => new PresenceStateMachine());
     register('presenceStore', () => new PresenceStore());
     register('presenceEventAdapter', (container) => {
         const machine = container.get<PresenceStateMachine>('presenceStateMachine');
         const store = container.get<PresenceStore>('presenceStore');
         const agentService = container.get<AgentService>('agentService');
-        const adapter = new PresenceEventAdapter(
+        return new PresenceEventAdapter(
             container.get<IEventBus>('eventBus'),
             machine,
             Date.now,
             (transition) => store.set(machine.getSnapshot(transition.agentId), transition.agentId),
             (snapshots) => store.replaceAll(snapshots),
+            async () => {
+                // AgentService.init() is shared with all other consumers. The
+                // lifecycle manager calls this only after resolving dependencies.
+                await agentService.init();
+                return agentService.getAgents();
+            },
         );
-
-        // AgentService.init() is idempotent and now returns the same promise to
-        // all consumers. Hydrate after persisted topology overrides are loaded.
-        void agentService.init().then(() => {
-            adapter.hydrateAgents(agentService.getAgents());
-            adapter.start();
-        });
-
-        return adapter;
     });
+
+    // Resolve once during service registration so the lifecycle manager owns
+    // startup/shutdown even when no Presence UI is mounted.
+    ctx.container.get('presenceEventAdapter');
 };
