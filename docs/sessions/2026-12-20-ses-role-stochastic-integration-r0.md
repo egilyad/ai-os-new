@@ -257,3 +257,12 @@ Tests cover a valid frozen config, sequential/seed validation, invalid agent/mod
 - Added a concurrent-resume test: the stopped -> created transition is a compare-and-set in the store, so only one resume caller may pass the gate.
 - These tests exercise runner behavior with the in-memory contract test double. They do not replace a Dexie multi-tab integration test, and they do not establish a global scheduler lease or enforce one scheduler per experiment.
 - TypeScript and Vitest were not executed in this environment; CI validation remains required.
+
+
+### Real IndexedDB store integration tests (2026-12-20)
+
+- Added `src/kernel/services/role-stochastic-search/role-experiment-store.integration.test.ts`.
+- The suite uses the repository's `fake-indexeddb/auto` test setup and the real `SuperAgentsDB` schema; it does not replace Dexie tables with Maps or mock transaction callbacks.
+- It checks competing claim calls, competing stopped-experiment resume calls, and durable stop intent blocking a later claim across separate store instances.
+- These are real IndexedDB transaction tests in one test database connection. They improve confidence in Dexie transaction behavior but are **not** a browser multi-tab test with independent database connections or separate browser processes.
+- TypeScript/Vitest have still not been run in this environment. Treat the suite as authored, not passed; CI execution remains the validation gate.
