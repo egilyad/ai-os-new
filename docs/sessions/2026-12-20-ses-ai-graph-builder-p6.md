@@ -35,6 +35,7 @@
 - Added a dedicated Dexie `knowledgeGraphVersions` table. Graph create/update/restore and history pruning run in one Dexie transaction; each graph retains the latest 20 snapshots.
 - Added repository/service history listing and restore operations. Restore creates a new version instead of rewriting history; deleting a graph also deletes its snapshots.
 - Added a Version history section to the panel, with snapshot title/date and a Restore action.
+- Included both graph records and version snapshots in DatabaseService JSON backup/export and validated import/restore, so user-created graphs are not omitted from backups.
 - The UI reports the number of matching entries actually visible in MemoryService after the batch completes; if Memory is disabled by configuration, the count can be zero.
 
 ## Wiki integration
