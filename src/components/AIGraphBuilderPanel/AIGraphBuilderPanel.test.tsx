@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { graphBuilderService } from '../../kernel/instances/services-extras';
 
 const { state } = vi.hoisted(() => ({ state: { graphs: [] as any[] } }));
 
@@ -119,6 +120,31 @@ describe('AIGraphBuilderPanel', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
         await waitFor(() => expect(screen.getByText('Imported source graph')).toBeTruthy());
         expect(screen.getByRole('tree', { name: 'Knowledge graph outline' })).toBeTruthy();
+    });
+
+    it('imports a PDF file and forwards its bytes to source ingestion', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.change(screen.getByRole('combobox', { name: 'Source type' }), { target: { value: 'pdf' } });
+        const file = new File(['%PDF-1.4'], 'research.pdf', { type: 'application/pdf' });
+        fireEvent.change(screen.getByLabelText('Source file'), { target: { files: [file] } });
+        fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
+        await waitFor(() => expect(graphBuilderService.generateFromSource).toHaveBeenCalledOnce());
+        const input = vi.mocked(graphBuilderService.generateFromSource).mock.calls[0][0];
+        expect(input).toMatchObject({ kind: 'pdf', sourceRef: 'research.pdf', mimeType: 'application/pdf' });
+        expect(input.dataB64).toBeTruthy();
+        expect(screen.getByText('Imported source graph')).toBeTruthy();
+    });
+
+    it('imports an image file using its detected MIME type', async () => {
+        render(<AIGraphBuilderPanel />);
+        fireEvent.change(screen.getByRole('combobox', { name: 'Source type' }), { target: { value: 'image' } });
+        const file = new File(['image-bytes'], 'diagram.png', { type: 'image/png' });
+        fireEvent.change(screen.getByLabelText('Source file'), { target: { files: [file] } });
+        fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
+        await waitFor(() => expect(graphBuilderService.generateFromSource).toHaveBeenCalledOnce());
+        expect(vi.mocked(graphBuilderService.generateFromSource).mock.calls[0][0]).toMatchObject({
+            kind: 'image', sourceRef: 'diagram.png', mimeType: 'image/png',
+        });
     });
 
     it('adds a child node and saves edits to the selected node', async () => {
