@@ -25,6 +25,6 @@ This batch does not yet implement exact quote/page/paragraph citation spans or a
 ## Verification
 
 - Source and test changes are committed to the feature branch.
-- Added `.github/workflows/ai-graph-builder-tests.yml` for the five focused Graph Builder suites. It is committed, but GitHub currently reports no push or pull-request run for this head; the new workflow is not yet observed executing.
-- TypeScript/Vitest/CI have not yet been run or confirmed. Do not mark this batch verified until those checks execute.
+- GitHub Actions run #36 exercised the P7a/P7b Graph Builder suites together: all five focused suites passed (56/56 tests).
+- Repository-wide TypeScript check reports unrelated existing errors outside the Graph Builder files. No diagnostics remain in the Graph Builder service/contracts/panel/Canvas files touched by the current batch.
 - PR #57 remains draft and unmerged.
