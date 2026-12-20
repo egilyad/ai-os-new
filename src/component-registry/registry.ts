@@ -646,6 +646,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     implementation: {
       servicePaths: [
         'src/kernel/services/presence/presence-state-machine.ts',
+        'src/kernel/services/presence/presence-event-adapter.ts',
+        'src/kernel/service-registration/phase113-presence.ts',
         'src/kernel/services/agent-service.ts',
         'src/kernel/services/agent-identity.ts',
         'src/kernel/services/agent-avatar-service.ts',
@@ -659,6 +661,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       ],
       testPaths: [
         'src/kernel/services/presence/presence-state-machine.test.ts',
+        'src/kernel/services/presence/presence-event-adapter.test.ts',
         'src/kernel/services/agent-avatar-service.test.ts',
         'src/components/Assistant/AssistantPanel.test.tsx',
       ],
