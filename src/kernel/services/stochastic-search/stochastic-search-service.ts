@@ -12,6 +12,7 @@ import { EVENTS } from '../../events/event-names';
 import { StochasticSearchStorage } from './stochastic-search-storage';
 import { StochasticFindingStorage } from './stochastic-finding-storage';
 import { ProviderCapacityGate } from './provider-capacity-gate';
+import { StochasticRunExecutor } from './stochastic-run-executor';
 import { FindingExtractionError, FindingExtractor } from './finding-extractor';
 import type { StochasticFindingRecord } from '../../contracts/stochastic-search';
 
@@ -34,13 +35,18 @@ interface ActiveResearch {
 export class StochasticSearchService implements IStochasticSearchService {
     private readonly active = new Map<string, ActiveResearch>();
 
+    private readonly runExecutor: StochasticRunExecutor;
+
     constructor(
         private readonly llm: ILLMClientService,
         private readonly eventBus: IEventBus,
         private readonly storage: IStochasticSearchStorage = new StochasticSearchStorage(),
         private readonly findingStorage = new StochasticFindingStorage(),
-        private readonly capacityGate: ProviderCapacityGate = new ProviderCapacityGate(),
-    ) {}
+        runExecutor?: StochasticRunExecutor,
+    ) {
+        this.runExecutor =
+            runExecutor ?? new StochasticRunExecutor(this.llm, new ProviderCapacityGate());
+    }
 
     destroy(): void {
         for (const active of this.active.values()) {
@@ -295,12 +301,16 @@ export class StochasticSearchService implements IStochasticSearchService {
                     });
                     this.emitUpdated(id);
                     try {
-                        await this.waitForProviderCapacity(research, controller.signal);
-                        const response = await this.llm.chat(
-                            [{ role: 'user', content: research.question }],
-                            {
-                                provider: research.provider,
-                                model: research.model,
+                        const response = await this.runExecutor.execute({
+                            messages: [{ role: 'user', content: research.question }],
+                            provider: research.provider,
+                            model: research.model,
+                            estimatedTokens:
+                                Math.ceil(research.question.length / 4) + research.maxTokens,
+                            requestsPerMinute: research.requestsPerMinute ?? 60,
+                            tokensPerMinute: research.tokensPerMinute ?? 60000,
+                            signal: controller.signal,
+                            options: {
                                 ...(research.provider.toLowerCase() === 'anthropic'
                                     ? { topP: research.topP ?? 0.95 }
                                     : {
@@ -308,12 +318,10 @@ export class StochasticSearchService implements IStochasticSearchService {
                                           topP: research.topP ?? 0.95,
                                       }),
                                 maxTokens: research.maxTokens,
-                                signal: controller.signal,
                                 priority: 'low',
                                 cacheScope: { sessionId: run.id, role: 'stochastic-search' },
                             },
-                        );
-                        if (response.error) throw new Error(response.error);
+                        });
                         await this.storage.updateRun(run.id, {
                             status: 'completed',
                             answer: response.content,
@@ -358,25 +366,6 @@ export class StochasticSearchService implements IStochasticSearchService {
         return error instanceof Error ? error.message : String(error);
     }
 
-    private async waitForProviderCapacity(
-        research: StochasticResearchRecord,
-        signal: AbortSignal,
-    ): Promise<void> {
-        const requestsPerMinute = research.requestsPerMinute ?? 60;
-        const tokensPerMinute = research.tokensPerMinute ?? 60000;
-        const estimatedTokens = Math.ceil(research.question.length / 4) + research.maxTokens;
-
-        await this.capacityGate.reserve(
-            {
-                provider: research.provider,
-                model: research.model,
-                estimatedTokens,
-                requestsPerMinute,
-                tokensPerMinute,
-            },
-            signal,
-        );
-    }
 
     private emitUpdated(researchId: string): void {
         this.eventBus.emit(EVENTS.STOCHASTIC_SEARCH_UPDATED, { researchId });
