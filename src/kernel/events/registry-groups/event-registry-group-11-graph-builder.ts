@@ -54,6 +54,10 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'graph-builder:generation:failed',
         z.object({ requestId: z.string(), reason: z.string() }),
     ),
+    GRAPH_BUILDER_VERSION_RESTORED: event(
+        'graph-builder:version:restored',
+        z.object({ graphId: z.string(), version: z.number(), restoredFromVersion: z.number() }),
+    ),
     GRAPH_BUILDER_MEMORY_INDEXED: event(
         'graph-builder:memory:indexed',
         z.object({ graphId: z.string(), version: z.number(), nodesIndexed: z.number() }),
