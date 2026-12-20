@@ -55,6 +55,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      - name: Run TypeScript check
+        run: npm run typecheck:fast
+
       - name: Run focused AI Graph Builder tests
         env:
           NODE_OPTIONS: --max-old-space-size=4096
