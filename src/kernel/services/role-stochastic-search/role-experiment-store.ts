@@ -18,6 +18,17 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
         });
     }
 
+    async createExperimentPlan(record: RoleExperimentRecord, runs: RoleRunRecord[]): Promise<void> {
+        if (runs.some((run) => run.experimentId !== record.experimentId)) {
+            throw new Error('Every planned run must belong to the created experiment.');
+        }
+        const db = getDexieDb();
+        await db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
+            await db.roleExperiments.add(record);
+            if (runs.length > 0) await db.roleRuns.bulkAdd(runs);
+        });
+    }
+
     getExperiment(experimentId: string): Promise<RoleExperimentRecord | undefined> {
         return getDexieDb().roleExperiments.get(experimentId);
     }
