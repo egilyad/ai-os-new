@@ -36,6 +36,10 @@ class TrapCorpusTests(unittest.TestCase):
         source_ids = set(SOURCES)
         self.assertTrue(all(set(item["sources"]).issubset(source_ids) for item in REFERENCE_TREE["criteria"]))
         self.assertTrue(all(item["sources"] for item in REFERENCE_TREE["criteria"]))
+        for criterion in REFERENCE_TREE["criteria"]:
+            evidence_sources = {entry["source_id"] for entry in criterion["evidence"]}
+            self.assertEqual(evidence_sources, set(criterion["sources"]))
+            self.assertTrue(all(entry["line_start"] < entry["line_end"] for entry in criterion["evidence"]))
 
     def test_high_coverage_does_not_authorize_high_discovery_confidence(self):
         self.assertFalse(trap_confidence_guard(4, 6, "high"))
