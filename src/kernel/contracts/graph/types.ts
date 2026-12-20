@@ -10,6 +10,11 @@ export const GraphNodeSourceSchema = z.enum([
     'auto',
 ]);
 
+export const GraphSourcePageSchema = z.object({
+    pageNumber: z.number().int().positive(),
+    text: z.string().max(50_000),
+});
+
 export const KnowledgeGraphSourceSchema = z.object({
     id: z.string().min(1),
     kind: z.enum(['youtube', 'url', 'pdf', 'image']),
@@ -17,6 +22,41 @@ export const KnowledgeGraphSourceSchema = z.object({
     title: z.string().max(500).optional(),
     capturedAt: z.number().int().nonnegative(),
     extractedText: z.string().max(50_000).optional(),
+    /** Page-indexed text snapshots are populated only by a page-aware PDF extractor. */
+    pages: z.array(GraphSourcePageSchema).max(500).optional(),
+}).superRefine((source, ctx) => {
+    const pages = source.pages ?? [];
+    const seen = new Set<number>();
+    let totalTextLength = 0;
+    pages.forEach((page, index) => {
+        if (seen.has(page.pageNumber)) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['pages', index, 'pageNumber'], message: 'PDF page numbers must be unique within a source snapshot.' });
+        }
+        seen.add(page.pageNumber);
+        totalTextLength += page.text.length;
+    });
+    if (totalTextLength > 50_000) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['pages'], message: 'Combined PDF page text must not exceed 50,000 characters.' });
+    }
+    if (pages.length && source.kind !== 'pdf') {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['pages'], message: 'Page-indexed text snapshots are supported only for PDF sources.' });
+    }
+});
+
+export const GraphEvidenceLocatorSchema = z.discriminatedUnion('kind', [
+    z.object({
+        kind: z.literal('text'),
+        startOffset: z.number().int().nonnegative(),
+        endOffset: z.number().int().positive(),
+    }),
+    z.object({
+        kind: z.literal('pdf_page'),
+        pageNumber: z.number().int().positive(),
+        startOffset: z.number().int().nonnegative(),
+        endOffset: z.number().int().positive(),
+    }),
+]).refine((locator) => locator.endOffset > locator.startOffset, {
+    message: 'Evidence endOffset must be greater than startOffset.',
 });
 
 export const GraphEvidenceSchema = z.object({
@@ -24,13 +64,7 @@ export const GraphEvidenceSchema = z.object({
     sourceId: z.string().min(1),
     sourceRef: z.string().min(1).max(2048),
     quote: z.string().min(1).max(2000),
-    locator: z.object({
-        kind: z.literal('text'),
-        startOffset: z.number().int().nonnegative(),
-        endOffset: z.number().int().positive(),
-    }).refine((locator) => locator.endOffset > locator.startOffset, {
-        message: 'Evidence endOffset must be greater than startOffset.',
-    }),
+    locator: GraphEvidenceLocatorSchema,
 });
 
 export const GraphNodeSchema = z.object({
@@ -118,9 +152,20 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
             if (source.sourceRef !== evidence.sourceRef) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'sourceRef'], message: 'Evidence sourceRef must match its source snapshot.' });
             }
-            if (!source.extractedText || evidence.locator.endOffset > source.extractedText.length ||
-                source.extractedText.slice(evidence.locator.startOffset, evidence.locator.endOffset) !== evidence.quote) {
-                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'Evidence quote and offsets must match the persisted extracted-text snapshot.' });
+            const isPdfPageLocator = evidence.locator.kind === 'pdf_page';
+            const pageSnapshot = isPdfPageLocator
+                ? source.pages?.find((page) => page.pageNumber === evidence.locator.pageNumber)
+                : undefined;
+            const evidenceText = isPdfPageLocator ? pageSnapshot?.text : source.extractedText;
+            if (isPdfPageLocator && source.kind !== 'pdf') {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'PDF page evidence must reference a PDF source.' });
+            }
+            if (isPdfPageLocator && !pageSnapshot) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator', 'pageNumber'], message: 'Evidence must reference a page in the persisted PDF source snapshot.' });
+            }
+            if (!evidenceText || evidence.locator.endOffset > evidenceText.length ||
+                evidenceText.slice(evidence.locator.startOffset, evidence.locator.endOffset) !== evidence.quote) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'Evidence quote and offsets must match the persisted source text snapshot.' });
             }
         }
     }
@@ -128,6 +173,8 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
 
 export type GraphNodeSource = z.infer<typeof GraphNodeSourceSchema>;
 export type GraphEvidence = z.infer<typeof GraphEvidenceSchema>;
+export type GraphEvidenceLocator = z.infer<typeof GraphEvidenceLocatorSchema>;
+export type GraphSourcePage = z.infer<typeof GraphSourcePageSchema>;
 export type KnowledgeGraphSource = z.infer<typeof KnowledgeGraphSourceSchema>;
 export type GraphNode = z.infer<typeof GraphNodeSchema>;
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
