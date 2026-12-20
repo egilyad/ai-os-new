@@ -12,6 +12,7 @@ import { PresenceStateMachine } from './presence-state-machine';
 export class PresenceEventAdapter {
     private unsubscribers: Array<() => void> = [];
     private taskOwners = new Map<string, string>();
+    private debateAgents = new Map<string, Set<string>>();
 
     constructor(
         private readonly bus: IEventBus,
@@ -69,6 +70,51 @@ export class PresenceEventAdapter {
                 send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.TOOL_APPROVAL_RESOLVED,
                     kind: 'end', activityId: 'approval:' + id });
             }),
+            this.bus.on(EVENTS.AGENT_LIFECYCLE_CHANGE, ({ id, to }) => {
+                const base = { agentId: id, occurredAt: this.now(), sourceEvent: EVENTS.AGENT_LIFECYCLE_CHANGE };
+                if (to === 'terminated') {
+                    send({ ...base, kind: 'replace', activityId: 'runtime:offline', state: 'offline',
+                        priority: PRESENCE_STATE_PRIORITY.offline, minHoldMs: 0 });
+                } else if (to === 'initializing') {
+                    send({ ...base, kind: 'start', activityId: 'runtime:lifecycle', state: 'waking',
+                        priority: PRESENCE_STATE_PRIORITY.waking });
+                } else if (to === 'degraded') {
+                    send({ ...base, kind: 'start', activityId: 'runtime:lifecycle', state: 'diagnosing',
+                        priority: PRESENCE_STATE_PRIORITY.diagnosing });
+                } else {
+                    send({ ...base, kind: 'end', activityId: 'runtime:lifecycle' });
+                }
+            }),
+            this.bus.on(EVENTS.AGENT_RESTARTED, ({ id }) => {
+                send({ agentId: id, occurredAt: this.now(), sourceEvent: EVENTS.AGENT_RESTARTED,
+                    kind: 'start', activityId: 'runtime:lifecycle', state: 'waking',
+                    priority: PRESENCE_STATE_PRIORITY.waking });
+            }),
+            this.bus.on(EVENTS.DEBATE_AGENT_THINKING, ({ sessionId, agentId }) => {
+                const agents = this.debateAgents.get(sessionId) ?? new Set<string>();
+                agents.add(agentId);
+                this.debateAgents.set(sessionId, agents);
+                send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.DEBATE_AGENT_THINKING,
+                    kind: 'start', activityId: 'debate:' + sessionId, state: 'thinking',
+                    priority: PRESENCE_STATE_PRIORITY.thinking });
+            }),
+            this.bus.on(EVENTS.DEBATE_AGENT_RESPONDED, ({ sessionId, agentId }) => {
+                const agents = this.debateAgents.get(sessionId) ?? new Set<string>();
+                agents.add(agentId);
+                this.debateAgents.set(sessionId, agents);
+                send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.DEBATE_AGENT_RESPONDED,
+                    kind: 'start', activityId: 'debate:' + sessionId, state: 'observing_debate',
+                    priority: PRESENCE_STATE_PRIORITY.observing_debate });
+            }),
+            this.bus.on(EVENTS.DEBATE_SESSION_COMPLETED, ({ sessionId }) => {
+                const agents = this.debateAgents.get(sessionId);
+                if (!agents) return;
+                for (const agentId of agents) {
+                    send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.DEBATE_SESSION_COMPLETED,
+                        kind: 'end', activityId: 'debate:' + sessionId });
+                }
+                this.debateAgents.delete(sessionId);
+            }),
         ];
     }
 
@@ -77,5 +123,6 @@ export class PresenceEventAdapter {
         for (const unsubscribe of this.unsubscribers) unsubscribe();
         this.unsubscribers = [];
         this.taskOwners.clear();
+        this.debateAgents.clear();
     }
 }
