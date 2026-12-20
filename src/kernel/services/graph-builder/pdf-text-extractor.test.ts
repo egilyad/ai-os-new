@@ -102,4 +102,28 @@ describe('extractGraphPdfPages', () => {
         await expect(extractGraphPdfPages('not base64!')).rejects.toThrow('valid base64');
         expect(pdfjs.getDocument).not.toHaveBeenCalled();
     });
+
+    it('preserves empty page snapshots for image-only PDFs without inventing text', async () => {
+        const mocked = mockPdf([[], [{ str: '   ', hasEOL: true }]]);
+        await expect(extractGraphPdfPages('JVBERi0xLjQ=')).resolves.toEqual([
+            { pageNumber: 1, text: '' },
+            { pageNumber: 2, text: '' },
+        ]);
+        expect(mocked.pageMocks.every((page) => page.cleanup.mock.calls.length === 1)).toBe(true);
+        expect(mocked.loadingTask.destroy).toHaveBeenCalledOnce();
+    });
+
+    it('cleans up the current page and stops before the next page on cancellation', async () => {
+        const controller = new AbortController();
+        const mocked = mockPdf([[{ str: 'First' }], [{ str: 'Second' }]]);
+        mocked.pageMocks[0].getTextContent.mockImplementationOnce(async () => {
+            controller.abort();
+            return { items: [{ str: 'First' }] };
+        });
+        await expect(extractGraphPdfPages('JVBERi0xLjQ=', controller.signal))
+            .rejects.toMatchObject({ name: 'AbortError' });
+        expect(mocked.document.getPage).toHaveBeenCalledTimes(1);
+        expect(mocked.pageMocks[0].cleanup).toHaveBeenCalledOnce();
+        expect(mocked.loadingTask.destroy).toHaveBeenCalledOnce();
+    });
 });
