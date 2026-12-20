@@ -194,6 +194,34 @@ describe('PresenceEventAdapter', () => {
         adapter.stop();
     });
 
+    it('resolves Crew role IDs to canonical agent IDs before tracking tasks', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 9500,
+            () => {},
+            () => {},
+            async () => [{ id: 'canonical-agent', status: 'ready' }],
+            async () => new Map([['role-123', 'canonical-agent']]),
+        );
+
+        await adapter.init();
+        emit(EVENTS.TASK_STARTED, {
+            crewId: 'crew-1',
+            taskId: 'task-1',
+            assigneeId: 'role-123',
+        });
+
+        expect(machine.getSnapshot('canonical-agent')?.state).toBe('working_laptop');
+        expect(machine.getSnapshot('role-123')).toBeUndefined();
+
+        emit(EVENTS.TASK_COMPLETED, { crewId: 'crew-1', taskId: 'task-1' });
+        expect(machine.getSnapshot('canonical-agent')?.state).toBe('idle');
+        adapter.destroy();
+    });
+
     it('uses lifecycle init for one-time hydration and event subscription', async () => {
         const { bus, emit } = fakeBus();
         const machine = new PresenceStateMachine();
