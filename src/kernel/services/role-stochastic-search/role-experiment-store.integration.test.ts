@@ -161,7 +161,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
             ...staleAttempt,
             attemptId: 'finish-b',
             claimToken: 'claim-b',
-            attemptNo: 3,
+            attemptNo: 2,
             startedAt: '2026-12-20T10:02:00.000Z',
             answer: 'current worker answer',
         };
