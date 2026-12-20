@@ -761,7 +761,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                         {selectedNode.metadata.evidence.map((item) => (
                                             <div key={item.id} style={{ marginBottom: 10 }}>
                                                 <blockquote style={{ margin: '0 0 6px', paddingLeft: 10, borderLeft: '3px solid var(--accent)', fontSize: 12, lineHeight: 1.5 }}>{item.quote}</blockquote>
-                                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>Text offsets: {item.locator.startOffset}–{item.locator.endOffset}</div>
+                                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? 'PDF page ' + item.locator.pageNumber + ' · page offsets: ' : 'Text offsets: '}{item.locator.startOffset}–{item.locator.endOffset}</div>
                                                 <a href={item.sourceRef} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }}>Open source</a>
                                             </div>
                                         ))}
