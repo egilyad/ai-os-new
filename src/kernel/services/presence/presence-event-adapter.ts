@@ -16,6 +16,7 @@ export class PresenceEventAdapter {
     private initPromise: Promise<void> | null = null;
     private destroyed = false;
     private lifecycleGeneration = 0;
+    private roleAgentIds = new Map<string, string>();
 
     constructor(
         private readonly bus: IEventBus,
@@ -24,6 +25,7 @@ export class PresenceEventAdapter {
         private readonly onTransition: (transition: PresenceTransition) => void = () => {},
         private readonly onSnapshotsChanged: (snapshots: ReturnType<PresenceStateMachine['getSnapshots']>) => void = () => {},
         private readonly loadAgents?: () => Promise<ReadonlyArray<{ id: string; status: string }>>,
+        private readonly loadRoleAgentIds?: () => Promise<ReadonlyMap<string, string>>,
     ) {}
 
     /** Lifecycle hook: hydrate authoritative agent state, then subscribe to live events. */
@@ -36,6 +38,11 @@ export class PresenceEventAdapter {
                 const agents = await this.loadAgents();
                 if (this.destroyed || generation !== this.lifecycleGeneration) return;
                 this.hydrateAgents(agents);
+            }
+            if (this.loadRoleAgentIds) {
+                const roleAgentIds = await this.loadRoleAgentIds();
+                if (this.destroyed || generation !== this.lifecycleGeneration) return;
+                this.roleAgentIds = new Map(roleAgentIds);
             }
             if (this.destroyed || generation !== this.lifecycleGeneration) return;
             this.start();
@@ -116,17 +123,25 @@ export class PresenceEventAdapter {
             this.bus.on(EVENTS.RUNTIME_READY, () => {
                 if (!this.loadAgents) return;
                 const generation = this.lifecycleGeneration;
-                void this.loadAgents().then((agents) => {
+                void Promise.all([
+                    this.loadAgents(),
+                    this.loadRoleAgentIds?.() ?? Promise.resolve(this.roleAgentIds),
+                ]).then(([agents, roleAgentIds]) => {
                     if (!this.destroyed && generation === this.lifecycleGeneration) {
+                        this.roleAgentIds = new Map(roleAgentIds);
                         this.hydrateAgents(agents);
                     }
                 });
             }),
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
                 if (!assigneeId) return;
+                // CrewService emits AgentRole.id as assigneeId. Resolve it to
+                // the linked canonical agentId when the role has one; direct
+                // agent IDs from other producers remain supported.
+                const resolvedAgentId = this.roleAgentIds.get(assigneeId) ?? assigneeId;
                 const key = taskKey(crewId, taskId);
                 const previousOwner = this.taskOwners.get(key);
-                if (previousOwner && previousOwner !== assigneeId) {
+                if (previousOwner && previousOwner !== resolvedAgentId) {
                     const previousBase = {
                         agentId: previousOwner,
                         occurredAt: this.now(),
@@ -135,8 +150,8 @@ export class PresenceEventAdapter {
                     send({ ...previousBase, kind: 'end', activityId: 'task:' + key });
                     send({ ...previousBase, kind: 'end', activityId: 'hitl:' + key });
                 }
-                this.taskOwners.set(key, assigneeId);
-                const base = { agentId: assigneeId, occurredAt: this.now(), sourceEvent: EVENTS.TASK_STARTED };
+                this.taskOwners.set(key, resolvedAgentId);
+                const base = { agentId: resolvedAgentId, occurredAt: this.now(), sourceEvent: EVENTS.TASK_STARTED };
                 send({ ...base, kind: 'end', activityId: 'hitl:' + key });
                 send({ ...base, kind: 'start', activityId: 'task:' + key,
                     state: 'working_laptop', priority: PRESENCE_STATE_PRIORITY.working_laptop });
