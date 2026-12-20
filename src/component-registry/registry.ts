@@ -625,7 +625,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     lifecycle: 'proposed',
     statuses: {
       documentation: 'research',
-      repositoryAudit: 'not-started',
+      repositoryAudit: 'completed',
       implementation: 'planned',
       menu: 'planned',
     },
@@ -644,13 +644,32 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
-      servicePaths: ['src/kernel/services/agent-avatar-service.ts'],
+      servicePaths: [
+        'src/kernel/services/agent-service.ts',
+        'src/kernel/services/agent-identity.ts',
+        'src/kernel/services/agent-avatar-service.ts',
+        'src/kernel/services/crew/crew-service.ts',
+      ],
+      contractPaths: [
+        'src/kernel/contracts/topology.ts',
+        'src/kernel/contracts/conversation/agent-resolver.ts',
+        'src/kernel/contracts/assistant.ts',
+      ],
+      testPaths: [
+        'src/kernel/services/agent-avatar-service.test.ts',
+        'src/components/Assistant/AssistantPanel.test.tsx',
+      ],
     },
     tags: ['agents', 'presence', 'identity', 'availability'],
     notes: [
-      'Avatar and identity/status foundation exists; a complete presence lifecycle is not confirmed.',
-      'Current implementation references are evidence of adjacent building blocks, not proof of the full system.',
-      'Existing UI building block: src/components/AgentsPanel/AgentAvatar.tsx (not registered here as a standalone panel).'
+      'R0 audit completed: AgentService provides canonical topology identity and eight runtime lifecycle states; EventBus already exposes lifecycle/task/crew/debate/research/assistant events. No AgentPresenceService, visual state machine, Presence event group, PresenceStore or PresencePanel exists.',
+      'AgentIdentity is the canonical identity source. If a CharacterIdentityRegistry is retained, it must store appearance profiles only and reference canonical agent IDs; do not create a second identity registry.',
+      'AgentAvatarService is a deterministic emoji/color helper. Its customAvatars Map is instance-local; resolveAgentIdentity currently constructs a new service for fallback, so this is not a persistent shared character registry.',
+      'AssistantPanel already contains a five-state CSS face and speech state; it is the first visual replacement point. AgentAvatar supports only active/paused/error status badges and static Clawd SVGs.',
+      'The CharacterService under rivals2 imports Eliza-style character docs into persona/voice and manages client adapters; it is not visual presence.',
+      'EventBus currently has ten typed event groups and hot streaming events. Presence should subscribe to coarse-grained events, coalesce updates and never modify execution producers.',
+      'Current main Dexie schema is v45; do not copy the older research proposal’s v47 number. v1 should use SVG/CSS/framer-motion; defer 3D/VRM and lip-sync.',
+      'R0 report: docs/agent-presence-system/R0_AUDIT_REPORT.md.',
     ],
   },
 };
