@@ -15,7 +15,7 @@ Both specifications are valuable and detailed, but several integration assumptio
 - RoleService is the canonical editable role source for the Roles panel, but the inspected normal agent execution path does **not** automatically inject `RoleService.getRole(roleId).systemPrompt` into the agent's system prompt. A per-run, read-only RoleApplier is therefore required; mutating topology/agent configuration is not acceptable.
 - Dexie schema definitions currently end at v45 and append the Stochastic Search stores as v46. New SES/RSS tables must use the next schema migration (currently v47 if no intervening change), not an independently guessed version or a second Dexie instance.
 
-**R0 outcome:** GO for bounded integration design. Do not start SES/RSS R1 implementation until the shared run/analysis seams and RoleService readiness/snapshot contracts below are accepted.
+**R0 outcome:** GO for bounded integration design. Follow-up implementation has delivered RoleService readiness, immutable role snapshot/prompt helpers, deterministic slot planning and the shared RPM/TPM capacity gate. SES/RSS R1 generation still requires a generic message-execution seam, generic analysis dataset port, persistence/resume/drift orchestration and end-to-end tests.
 
 ## 2. Evidence inventory
 
@@ -74,6 +74,14 @@ Create a small, explicit run-execution boundary rather than duplicating or rewri
 - SES runtime novelty gate remains its own answer-level gate. Reuse `IEmbeddingPort` and cosine utilities where appropriate; do not confuse answer-level novelty with the later finding-level analysis pipeline.
 
 This is a bounded refactor: no second provider registry, no second Dexie instance, no second embedding provider, and no duplicate copies of the existing analysis algorithms.
+
+### 3.4 Follow-up implementation: shared ProviderCapacityGate
+
+Added `src/kernel/services/stochastic-search/provider-capacity-gate.ts` and focused tests. `StochasticSearchService` now delegates RPM/TPM reservations to this class rather than owning a private rate-window map. Phase 112 registers one lazy `providerCapacityGate` singleton and injects it into the existing SS service. This preserves the existing sliding 60-second RPM/TPM reservation behavior, provider/model isolation, minimum configured caps, and AbortSignal cancellation while making the same capacity boundary injectable into SES and Role Stochastic Search. The SS service no longer clears the shared gate when it is destroyed; reservations naturally age out of the 60-second window.
+
+The focused tests cover shared RPM reservations, TPM reservations, over-limit rejection, abort while waiting, and provider/model isolation. The test is included in `test:stable` and `test:coverage`; execution remains unverified.
+
+**Remaining shared seam:** this does not yet provide a generic message executor or generic analysis dataset port. The capacity gate reserves estimated capacity only; each component still owns its prompt construction, provider call, orchestration, persistence and cancellation lifecycle.
 
 ## 4. Role Stochastic Search integration findings
 
