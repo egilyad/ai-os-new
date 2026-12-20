@@ -207,11 +207,17 @@ describe('GraphBuilderService', () => {
         expect(preview).toMatchObject({ graphId: 'kg-1', baseVersion: 1, stepsPlanned: 1, nodesProposed: 2 });
         expect(Object.keys((await service.get('kg-1'))!.nodes)).toHaveLength(2);
         expect(repository.update).not.toHaveBeenCalled();
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+            graphId: 'kg-1', baseVersion: 1, stepsPlanned: 1, nodesProposed: 2,
+        }));
 
         const accepted = await service.acceptAutoExpand(preview);
         expect(accepted.nodesAdded).toBe(2);
         expect(accepted.graph.version).toBe(2);
         expect(Object.keys(accepted.graph.nodes)).toHaveLength(4);
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+            graphId: 'kg-1', version: 2, nodesAdded: 2, undoToken: accepted.undoToken,
+        }));
 
         const generatedId = Object.keys(accepted.graph.nodes).find((nodeId) => nodeId !== 'root' && nodeId !== 'agents')!;
         const editedNodes = {
@@ -231,6 +237,9 @@ describe('GraphBuilderService', () => {
         expect(Object.keys(undone!.nodes)).toHaveLength(3);
         expect(undone?.nodes.agents.children).toEqual([generatedId]);
         expect(undone?.edges).toHaveLength(2);
+        expect(emit).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+            graphId: 'kg-1', version: undone?.version, nodesRemoved: 1, undoToken: accepted.undoToken,
+        }));
         await expect(service.undoAutoExpand('kg-1', accepted.undoToken)).rejects.toThrow('invalid or already used');
     });
 
