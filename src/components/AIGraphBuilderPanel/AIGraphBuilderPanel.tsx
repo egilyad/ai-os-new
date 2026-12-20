@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, FilePlus2, FolderPlus, Network, Plus, Refres
 import { graphBuilderService } from '../../kernel/instances/services-extras';
 import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph } from '../../kernel/contracts/graph/types';
+import GraphCanvas from './GraphCanvas';
 
 const buttonStyle: React.CSSProperties = {
     display: 'inline-flex',
@@ -194,6 +195,17 @@ export const AIGraphBuilderPanel: React.FC = () => {
         }
     };
 
+    const saveNodePosition = useCallback((nodeId: string, position: { x: number; y: number }) => {
+        if (!graph) return;
+        const node = graph.nodes[nodeId];
+        if (!node) return;
+        if (node.position?.x === position.x && node.position?.y === position.y) return;
+        void persistNodes({
+            ...graph.nodes,
+            [nodeId]: { ...node, position },
+        });
+    }, [graph, persistNodes]);
+
     const graphOptions = useMemo(() => [...graphs].sort((a, b) => b.updatedAt - a.updatedAt), [graphs]);
 
     const renderNode = (nodeId: string, depth = 0, ancestors = new Set<string>()): React.ReactNode => {
@@ -265,7 +277,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <h1 style={{ margin: 0, fontSize: 22, display: 'flex', alignItems: 'center', gap: 9 }}><Network size={21} /> AI Graph Builder</h1>
-                    <p style={{ margin: '5px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>Create and edit knowledge graphs as structured outlines.</p>
+                    <p style={{ margin: '5px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>Build knowledge graphs in an outline and a visual canvas.</p>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button type="button" style={buttonStyle} onClick={() => void loadGraphs()} disabled={loading || saving}><RefreshCw size={14} /> Refresh</button>
@@ -325,7 +337,24 @@ export const AIGraphBuilderPanel: React.FC = () => {
                         )}
                     </aside>
 
-                    <main style={{ ...panelCard, padding: 16, minHeight: 260 }}>
+                    <main style={{ ...panelCard, padding: 16, minHeight: 260, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        {graph && (
+                            <section aria-label="Visual graph editor" style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                                    <div>
+                                        <strong style={{ fontSize: 14 }}>Canvas</strong>
+                                        <div style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Select a node or drag it to save its position.</div>
+                                    </div>
+                                    <span style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>{Object.keys(graph.nodes).length} nodes · {graph.edges.length} edges</span>
+                                </div>
+                                <GraphCanvas
+                                    graph={graph}
+                                    selectedNodeId={selectedNodeId}
+                                    onSelectNode={setSelectedNodeId}
+                                    onNodePositionChange={saveNodePosition}
+                                />
+                            </section>
+                        )}
                         {graph && selectedNode ? (
                             <>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginBottom: 14 }}>
