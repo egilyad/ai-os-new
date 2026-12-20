@@ -14,6 +14,7 @@ export class PresenceEventAdapter {
     private taskOwners = new Map<string, string>();
     private debateAgents = new Map<string, Set<string>>();
     private initPromise: Promise<void> | null = null;
+    private destroyed = false;
 
     constructor(
         private readonly bus: IEventBus,
@@ -27,6 +28,7 @@ export class PresenceEventAdapter {
     /** Lifecycle hook: hydrate authoritative agent state, then subscribe to live events. */
     init(): Promise<void> {
         if (this.initPromise) return this.initPromise;
+        this.destroyed = false;
         this.initPromise = (async () => {
             if (this.loadAgents) {
                 const agents = await this.loadAgents();
@@ -38,6 +40,7 @@ export class PresenceEventAdapter {
     }
 
     destroy(): void {
+        this.destroyed = true;
         this.stop();
         this.initPromise = null;
     }
@@ -93,6 +96,15 @@ export class PresenceEventAdapter {
             send({ ...base, kind: 'end', activityId: 'hitl:' + key });
         };
         this.unsubscribers = [
+            // Bootstrap emits RUNTIME_READY only after topology mount and lifecycle
+            // start. Refresh here because AgentService.getAgents() can be empty
+            // during the earlier service-init tier.
+            this.bus.on(EVENTS.RUNTIME_READY, () => {
+                if (!this.loadAgents) return;
+                void this.loadAgents().then((agents) => {
+                    if (!this.destroyed) this.hydrateAgents(agents);
+                });
+            }),
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
                 if (!assigneeId) return;
                 const key = taskKey(crewId, taskId);
