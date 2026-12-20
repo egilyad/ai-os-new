@@ -85,7 +85,7 @@ import type { KnowledgeSource, TrainGuide } from '../types/parity-types';
 import type { ScopedMem } from '../types/rival2-types';
 import type { AgentLoop, GroupChat, MemoryBlock, QueuedRun } from '../types/rival-types';
 import type { GraphThread } from '../types/graph-types';
-import type { KnowledgeGraph } from '../contracts/graph/types';
+import { KnowledgeGraphVersionSchema, type KnowledgeGraph, type KnowledgeGraphVersion } from '../contracts/graph/types';
 import type {
     Project,
     ProjectTask,
@@ -171,6 +171,7 @@ const TABLE_SCHEMA_MAP: Record<string, z.ZodType<unknown>> = {
     debateOverrides: DebateOverrideSchema,
     sessionLinks: SessionLinkSchema,
     eventLog: EventLogEntrySchema,
+    knowledgeGraphVersions: KnowledgeGraphVersionSchema,
 };
 
 const DEFAULT_INTEGRITY_SCAN_MS = 30 * 60 * 1000;
@@ -434,6 +435,9 @@ export class DatabaseService implements IDatabaseService {
     }
     get knowledgeGraphs(): Table<KnowledgeGraph> {
         return getDexieDb().knowledgeGraphs;
+    }
+    get knowledgeGraphVersions(): Table<KnowledgeGraphVersion> {
+        return getDexieDb().knowledgeGraphVersions;
     }
     get graphRuns(): Table<GraphRunRecord> {
         return getDexieDb().graphRuns;
