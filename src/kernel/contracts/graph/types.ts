@@ -75,6 +75,10 @@ export const KnowledgeGraphSchema = z.object({
     createdAt: z.number().int().nonnegative(),
     updatedAt: z.number().int().nonnegative(),
     tags: z.array(z.string()).optional(),
+}).superRefine((graph, ctx) => {
+    if (!graph.nodes[graph.rootId]) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['rootId'], message: 'Root node must exist in nodes.' });
+    }
 });
 
 export type GraphNodeSource = z.infer<typeof GraphNodeSourceSchema>;
