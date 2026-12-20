@@ -45,6 +45,30 @@ describe('buildGraphCanvasElements', () => {
         expect(result.edges).toHaveLength(0);
     });
 
+    it('applies radial layout coordinates and sticky node styling', () => {
+        const styledGraph = { ...graph, style: 'sticky' as const, layout: 'radial' as const };
+        const result = buildGraphCanvasElements(styledGraph);
+        const root = result.nodes.find((node) => node.id === 'root');
+        const child = result.nodes.find((node) => node.id === 'child');
+        expect(root?.position).toEqual({ x: 0, y: 0 });
+        expect(child?.position.x).toBeCloseTo(250);
+        expect(child?.position.y).toBeCloseTo(0);
+        expect(child?.style?.background).toBe('var(--bg-secondary)');
+        expect(child?.style?.boxShadow).toContain('rgba');
+    });
+
+    it('applies editorial typography and keeps saved manual coordinates', () => {
+        const styledGraph = {
+            ...graph,
+            style: 'editorial' as const,
+            layout: 'manual' as const,
+        };
+        const result = buildGraphCanvasElements(styledGraph);
+        const detached = result.nodes.find((node) => node.id === 'detached');
+        expect(detached?.position).toEqual({ x: 40, y: 90 });
+        expect(detached?.style?.fontFamily).toBe('Georgia, serif');
+    });
+
     it('preserves manual positions and marks the selected node', () => {
         const result = buildGraphCanvasElements(graph, 'detached');
         const detached = result.nodes.find((node) => node.id === 'detached');
