@@ -350,3 +350,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Не реализовано:** атомарная транзакция run+attempt, восстановление «зависших» running после аварийного завершения, отдельная команда stop для уже работающего эксперимента, автоматический resume, role drift pause/decision, Role Search analysis/finding storage.
 
 **Следующий шаг:** согласованно сохранять run+attempt, добавить recovery для зависших running, затем реализовать stop/resume и role-drift gate. До этого не считать R1 execution pipeline готовым.
+
+### Role Search — transactional completion (2026-12-20)
+
+- `finishRun` writes the terminal run and attempt in one Dexie transaction across `roleRuns` and `roleRunAttempts`; validates slot identity and terminal status.
+- Provider errors are separated from persistence errors. A failed commit must not be reclassified as a provider failure.
+- Batch dispatch only selects planned slots; failed slots require an explicit retry. A batch with running slots is not marked completed.
+- Added transaction and invalid-completion tests (mocked Dexie; actual rollback still requires integration testing).
+- Remaining: durable attempt start / lease ownership, crash recovery, cross-batch concurrency and stop coordination, explicit resume/retry, role drift gate. No claim of verified test execution.
