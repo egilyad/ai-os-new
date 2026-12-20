@@ -108,7 +108,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'RolesPanel is a separate existing UI and must remain intact. Role Stochastic Search is a distinct experiment component, not a second role library or a replacement for RolesPanel.',
       'UnifiedRoleRegistry is a separate abstraction whose ROLE_DEFINITIONS fallback is currently empty; do not assume it is the canonical source for the existing RolesPanel role set.',
       'R0 execution audit: AgentService.resolveAgent reads topology systemPrompt/prompt plus skills; ChatExecutionEngine uses that systemPrompt. Neither inspected path injects RoleService.getRole(roleId).systemPrompt automatically.',
-      'RoleService.init() is fire-and-forget in Phase 4 and does not share an in-flight readiness promise; add an explicit readiness contract before the experiment reads roles. Freeze prompt text + SHA-256 as the authoritative drift detector.',
+      'RoleService readiness blocker addressed in follow-up: init() shares one in-flight promise, whenReady() awaits initial load, and lifecycle tests cover concurrency/retry (execution not yet verified). Freeze prompt text + SHA-256 as the authoritative drift detector.',
       'Next: add immutable RoleSnapshotBuilder/RoleApplier with per-run system messages, explicit provider/model, fixed generation settings and no global topology mutation. v1 remains text-only and does not inherit role permissions/tools.',
     ],
   },
