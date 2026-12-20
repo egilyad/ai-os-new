@@ -21,7 +21,8 @@ Prepare durable, verifiable page-level evidence for PDF sources without fabricat
 - Page numbers must be unique. Page-indexed snapshots are accepted only for PDF sources.
 - Added a discriminated `pdf_page` evidence locator with page number and page-relative UTF-16 offsets; the existing `text` locator remains backward-compatible.
 - Graph validation resolves the referenced page snapshot and checks that the exact substring equals the stored quote.
-- The selected-node evidence viewer and Markdown export display the PDF page number and page-relative offsets.
+- The selected-node Evidence Viewer displays the exact quote and can expand up to 160 characters of surrounding source context from the persisted snapshot; PDF evidence also displays the page number and page-relative offsets.
+- Markdown export displays the PDF page number and page-relative offsets.
 - Updated the Markdown Wiki article and its TypeScript mirror.
 
 ## Important boundary
@@ -35,4 +36,9 @@ This batch does **not** yet create PDF page snapshots during ingestion. PDF file
 - Rejection of duplicate page numbers and page snapshots on non-PDF sources.
 - UI assertion for page number and page-relative offsets.
 
-CI validation is pending for this batch. PR #57 remains Draft and unmerged.
+## Validation
+
+- GitHub Actions run #48 completed successfully: five focused suites passed, 59/59 tests.
+- `npm run typecheck:fast` still reports unrelated repository-wide errors, but no diagnostics remain in the Graph Builder files changed by P7c1.
+- An initial UI assertion failed because the exact quote now appears both in the citation and expanded context; the assertion was corrected and the final run passed.
+- PR #57 remains Draft and unmerged.
