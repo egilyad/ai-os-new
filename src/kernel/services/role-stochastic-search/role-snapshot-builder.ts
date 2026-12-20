@@ -64,6 +64,9 @@ export class RoleSnapshotBuilder {
         if (roleId && !roleSystemPrompt) {
             throw new Error(`Role "${roleId}" has no system prompt and cannot be used in an experiment.`);
         }
+        if (!roleId && !agent.systemPrompt?.trim()) {
+            throw new Error('Agent has no baseline system prompt for a baseline experiment slot.');
+        }
 
         const provider = executionTarget?.provider?.trim() || agent.provider?.trim() || '';
         const model = executionTarget?.model?.trim() || agent.model?.trim() || '';
