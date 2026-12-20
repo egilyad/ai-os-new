@@ -269,6 +269,8 @@ describe('AIGraphBuilderPanel', () => {
         expect(await screen.findByLabelText('Source evidence')).toBeTruthy();
         expect(screen.getByText(quote)).toBeTruthy();
         expect(screen.getByText('PDF page 4 · page offsets: ' + startOffset + '–' + (startOffset + quote.length))).toBeTruthy();
+        fireEvent.click(screen.getByText('Show source context'));
+        expect(screen.getByText(pageText)).toBeTruthy();
     });
 
     it('shows saved graph versions and restores an earlier snapshot', async () => {
