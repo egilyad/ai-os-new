@@ -17,7 +17,7 @@ export interface GeminiResearchTension {
     description: string;
     positions: GeminiResearchPosition[];
     unresolvedQuestions: string[];
-    status: 'unresolved' | 'partially_resolved';
+    status: 'unresolved';
 }
 
 export interface GeminiEnhancedSearchResult {
