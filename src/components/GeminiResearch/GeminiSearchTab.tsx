@@ -8,6 +8,7 @@ import type {
 
 interface Props {
     service: IGeminiResearchService;
+    onResult?: (result: GeminiEnhancedSearchResult) => void;
 }
 
 function isSafeExternalUrl(value: string): boolean {
@@ -27,7 +28,7 @@ const cardStyle: React.CSSProperties = {
     marginBottom: 12,
 };
 
-export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
+export const GeminiSearchTab: React.FC<Props> = ({ service, onResult }) => {
     const [query, setQuery] = useState('');
     const [result, setResult] = useState<GeminiEnhancedSearchResult | null>(null);
     const [loading, setLoading] = useState(false);
@@ -38,12 +39,13 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
         try {
             const r = await service.enhancedSearch(query);
             setResult(r);
+            onResult?.(r);
         } catch {
             /* ignore */
         } finally {
             setLoading(false);
         }
-    }, [query, service]);
+    }, [query, service, onResult]);
 
     return (
         <div>
