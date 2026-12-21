@@ -275,5 +275,3 @@ describe('Topic Research System nine-dimension Coverage Matrix', () => {
     expect(() => computeCoverageMatrix({ ...baseInput, freshnessWindowDays: 0 })).toThrow(/freshnessWindowDays/);
   });
 });
-
-});
