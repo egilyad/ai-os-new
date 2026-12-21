@@ -232,22 +232,28 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             return items.flatMap((item) => {
                 const positions = item.positions.flatMap((position) => {
                     const evidence = [...new Set(position.evidenceIds)]
-                        .map((id) => /^R\d+$/.test(id) ? retrievedSources[Number(id.slice(1)) - 1] : undefined)
-                        .filter((source): source is ResearchSource => Boolean(source))
-                        .map((source) => ({
-                            title: source.title,
-                            uri: source.url,
-                            snippet: source.snippet.slice(0, 500),
-                            relevanceScore: source.relevanceScore,
-                            sourceType: source.sourceType,
-                            retrievedAt: source.timestamp,
-                            corroboration: 'not_independently_verified' as const,
-                        }));
+                        .flatMap((evidenceId) => {
+                            const source = /^R\d+$/.test(evidenceId)
+                                ? retrievedSources[Number(evidenceId.slice(1)) - 1]
+                                : undefined;
+                            return source ? [{
+                                evidenceId,
+                                source: {
+                                    title: source.title,
+                                    uri: source.url,
+                                    snippet: source.snippet.slice(0, 500),
+                                    relevanceScore: source.relevanceScore,
+                                    sourceType: source.sourceType,
+                                    retrievedAt: source.timestamp,
+                                    corroboration: 'not_independently_verified' as const,
+                                },
+                            }] : [];
+                        });
                     return evidence.length
                         ? [{ label: position.label.trim(), summary: position.summary.trim(), evidence }]
                         : [];
                 });
-                const distinctSources = new Set(positions.flatMap((position) => position.evidence.map((source) => source.uri)));
+                const distinctSources = new Set(positions.flatMap((position) => position.evidence.map((evidence) => evidence.source.uri)));
                 if (
                     !item.topic.trim() ||
                     !item.description.trim() ||
