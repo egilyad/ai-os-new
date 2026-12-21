@@ -259,6 +259,25 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         self.handle.click.assert_not_awaited()
 
 
+class SemanticFillClassificationTests(unittest.TestCase):
+    def test_only_non_sensitive_native_text_controls_are_fillable(self):
+        base = {
+            "inputKind": "text",
+            "readOnly": False,
+            "disabled": False,
+            "password": False,
+            "sensitive": False,
+        }
+        self.assertTrue(server._is_fillable_semantic_identity(base))
+        for field in ("password", "sensitive", "readOnly", "disabled"):
+            candidate = dict(base)
+            candidate[field] = True
+            self.assertFalse(server._is_fillable_semantic_identity(candidate))
+        for kind in ("number", "date", "file", None):
+            candidate = dict(base, inputKind=kind)
+            self.assertFalse(server._is_fillable_semantic_identity(candidate))
+
+
 class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.page = FakePage()
