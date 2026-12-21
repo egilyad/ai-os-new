@@ -32,7 +32,8 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
     const [traceRootId, setTraceRootId] = useState<string | null>(null);
     const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
-    const graphInsights = graph ? analyzeGeminiEvidenceGraph(graph) : null;\n    const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
+    const graphInsights = graph ? analyzeGeminiEvidenceGraph(graph) : null;
+    const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
     const visibleGraphNodes = filteredGraph?.nodes ?? [];
     const visibleGraphEdges = filteredGraph?.edges ?? [];
     const selectedGraphNode = graph?.nodes.find((node) => node.id === selectedGraphNodeId) ?? null;
