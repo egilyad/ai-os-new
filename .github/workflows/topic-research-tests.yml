@@ -46,4 +46,5 @@ jobs:
           npx vitest run
           src/kernel/services/topic-research/topic-research.test.ts
           src/kernel/services/topic-research/dexie-topic-research-session-store.test.ts
+          src/kernel/services/topic-research/coverage-evidence-adapter.test.ts
           --pool=forks --no-coverage
