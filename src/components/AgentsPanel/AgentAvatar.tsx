@@ -108,7 +108,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     const fallback = getAgentAvatar(agentId || 'unknown');
     const resolvedColor = color ?? fallback.color;
     const tip = emoji ? `${name || agentId} ${emoji}` : name || agentId;
-    const dotColor = status === 'active' ? '#22c55e' : status === 'paused' ? '#f59e0b' : status === 'error' ? '#ef4444' : null;
+    const dotColor = status === 'active' ? 'var(--success)' : status === 'paused' ? 'var(--warning)' : status === 'error' ? 'var(--error)' : null;
 
     if (url) {
         return (
@@ -120,14 +120,14 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                     width={px}
                     height={px}
                     style={{
-                        borderRadius: '50%',
+                        borderRadius: 'var(--radius-md)',
                         objectFit: 'cover',
                         border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
                         display: 'block',
                         userSelect: 'none',
                     }}
                 />
-                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid #0f172a` }} />}
+                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)` }} />}
             </div>
         );
     }
@@ -148,10 +148,10 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                 height={px}
                 style={{
                     display: 'block',
-                    borderRadius: Math.max(6, Math.round(px * 0.18)),
+                    borderRadius: 'var(--radius-md)',
                     objectFit: 'cover',
                     border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
-                    background: 'rgba(255,255,255,0.04)',
+                    background: 'var(--surface-alt)',
                     userSelect: 'none',
                 }}
             />
