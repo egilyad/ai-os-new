@@ -20,11 +20,14 @@ Current honest interpretation:
 
 The capture parser is offline and does not alter `src/`, DI, KGD or production runtime. The capture UI's own source currently reads effective embedding config and routing metadata only; it does not read credential values or call provider APIs.
 
-## Verified pre-capture baseline
+## Verified common post-capture baseline
 
-- E1 offline suite: **33 tests passed**, run [50850576648](https://github.com/egilyad/ai-os-new/actions/runs/50850576648), commit `fcc92d6`.
-- KGD focused suite: **34 tests passed**, run [50850576603](https://github.com/egilyad/ai-os-new/actions/runs/50850576603), commit `fcc92d6`.
-- These are pre-change baselines. A common post-change SHA is recorded only after both workflows pass on the same new commit.
+Both focused suites passed on the same commit `12975f2efb876200a5d0144b43a2271d53e27b77`:
+
+- E1 offline suite: **48 tests passed**, run [50852626612](https://github.com/egilyad/ai-os-new/actions/runs/50852626612).
+- KGD focused suite: **34 tests passed**, run [50852626857](https://github.com/egilyad/ai-os-new/actions/runs/50852626857).
+
+The earlier pre-capture baseline was 33 E1 / 34 KGD tests on `fcc92d6`. This is a focused validation result, not a full-repository TypeScript/build claim.
 
 ## E1 scope and acceptance
 
