@@ -7,6 +7,7 @@ import { getDexieDb } from '../database-service';
 
 const PREFIX = 'topic-research:operation:';
 const FINALIZATION_PREFIX = 'topic-research:follow-up:finalization:';
+const FINALIZATION_HEAD_PREFIX = 'topic-research:follow-up:finalization-head:';
 const keyFor = (key: string) => PREFIX + encodeURIComponent(key);
 type JournalRow = { id: string; value: unknown; version?: number };
 
@@ -41,20 +42,52 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
     return db.transaction('rw', db.keyValue, async () => {
       const assertCycleNotFinalized = async () => {
         const finalizationPrefix = FINALIZATION_PREFIX + encodeURIComponent(input.sessionId) + ':';
-        const rows = await db.keyValue.where('id').startsWith(finalizationPrefix).toArray() as JournalRow[];
-        for (const finalizationRow of rows) {
+        const finalizationHeadId = FINALIZATION_HEAD_PREFIX + encodeURIComponent(input.sessionId);
+        const [rows, headRow] = await Promise.all([
+          db.keyValue.where('id').startsWith(finalizationPrefix).toArray() as Promise<JournalRow[]>,
+          db.keyValue.get(finalizationHeadId) as Promise<JournalRow | undefined>,
+        ]);
+        const records = rows.map(finalizationRow => {
           const finalization = finalizationRow.value as {
             id?: unknown; sessionId?: unknown; cycleNumber?: unknown;
+            sequence?: unknown; finalizedAt?: unknown;
           } | null;
           if (!finalization || typeof finalization.id !== 'string'
               || finalization.sessionId !== input.sessionId
-              || !Number.isInteger(finalization.cycleNumber)
+              || !Number.isInteger(finalization.cycleNumber) || (finalization.cycleNumber as number) < 0
+              || !Number.isInteger(finalization.sequence) || (finalization.sequence as number) < 1
+              || typeof finalization.finalizedAt !== 'string'
+              || !Number.isFinite(Date.parse(finalization.finalizedAt))
               || finalizationRow.id !== finalizationPrefix + encodeURIComponent(finalization.id)) {
             throw new Error('Topic Research follow-up finalization record is corrupted or incompatible.');
           }
-          if (finalization.cycleNumber === input.cycleNumber) {
-            throw new Error('Topic Research cycle is finalized; new operation attempts are not allowed.');
+          return finalization as {
+            id: string; sessionId: string; cycleNumber: number; sequence: number; finalizedAt: string;
+          };
+        }).sort((a, b) => a.sequence - b.sequence);
+
+        records.forEach((record, index) => {
+          if (record.sequence !== index + 1
+              || (index > 0 && record.cycleNumber <= records[index - 1].cycleNumber)) {
+            throw new Error('Topic Research follow-up finalization history is corrupted or incomplete.');
           }
+        });
+
+        const head = headRow?.value as {
+          sessionId?: unknown; sequence?: unknown; updatedAt?: unknown;
+        } | undefined;
+        if (records.length === 0) {
+          if (headRow) {
+            throw new Error('Topic Research follow-up finalization head exists without history.');
+          }
+        } else if (!headRow || !head || head.sessionId !== input.sessionId
+            || head.sequence !== records.length
+            || head.updatedAt !== records[records.length - 1].finalizedAt) {
+          throw new Error('Topic Research follow-up finalization head does not match its history.');
+        }
+
+        if (records.some(finalization => finalization.cycleNumber === input.cycleNumber)) {
+          throw new Error('Topic Research cycle is finalized; new operation attempts are not allowed.');
         }
       };
       const id = keyFor(input.idempotencyKey);
