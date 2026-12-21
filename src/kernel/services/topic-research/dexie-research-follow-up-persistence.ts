@@ -1,6 +1,8 @@
 import type {
   ResearchFollowUpPersistence,
   ResearchFollowUpCycleRecord,
+  ResearchFollowUpFinalization,
+  ResearchFollowUpFinalizationRecord,
 } from '../../contracts/topic-research-follow-up-persistence';
 import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
 import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
@@ -9,6 +11,8 @@ import { getDexieDb } from '../database-service';
 const REVIEW_PREFIX = 'topic-research:follow-up:review:';
 const CYCLE_PREFIX = 'topic-research:follow-up:cycle:';
 const HEAD_PREFIX = 'topic-research:follow-up:head:';
+const FINALIZATION_PREFIX = 'topic-research:follow-up:finalization:';
+const FINALIZATION_HEAD_PREFIX = 'topic-research:follow-up:finalization-head:';
 const SESSION_PREFIX = 'topic-research:session:';
 type Row = { id: string; value: unknown; createdAt?: number; version?: number };
 type Head = { sessionId: string; sequence: number; updatedAt: string };
@@ -17,6 +21,8 @@ const encode = (value: string) => encodeURIComponent(value);
 const reviewKey = (sessionId: string, id: string) => REVIEW_PREFIX + encode(sessionId) + ':' + encode(id);
 const cycleKey = (sessionId: string, id: string) => CYCLE_PREFIX + encode(sessionId) + ':' + encode(id);
 const headKey = (sessionId: string) => HEAD_PREFIX + encode(sessionId);
+const finalizationKey = (sessionId: string, id: string) => FINALIZATION_PREFIX + encode(sessionId) + ':' + encode(id);
+const finalizationHeadKey = (sessionId: string) => FINALIZATION_HEAD_PREFIX + encode(sessionId);
 
 function stableJson(value: unknown): string {
   const json = JSON.stringify(value);
@@ -64,6 +70,28 @@ function parseReview(row: Row, sessionId: string): ResearchFollowUpReviewHistory
     throw new Error('Stored follow-up review history is corrupted or belongs to another session.');
   }
   return value;
+}
+
+function validateFinalization(value: ResearchFollowUpFinalization): void {
+  if (!value.id.trim() || !value.sessionId.trim() || !value.cycleId.trim()
+      || !Number.isInteger(value.cycleNumber) || value.cycleNumber < 0
+      || !Number.isInteger(value.sessionRevision) || value.sessionRevision < 1
+      || !['completed', 'needs_review', 'blocked', 'failed'].includes(value.status)
+      || !Array.isArray(value.taskIds) || !Array.isArray(value.reasons)) {
+    throw new Error('Follow-up finalization identity or status is invalid.');
+  }
+  assertTimestamp(value.finalizedAt, 'finalization');
+  const counts = value.taskCounts;
+  const countValues = [counts.total, counts.accepted, counts.skipped, counts.needsReview,
+    counts.rejected, counts.blocked, counts.failed];
+  if (countValues.some(count => !Number.isInteger(count) || count < 0)
+      || counts.total !== value.taskIds.length
+      || counts.total !== counts.accepted + counts.skipped + counts.needsReview
+        + counts.rejected + counts.blocked + counts.failed
+      || new Set(value.taskIds).size !== value.taskIds.length) {
+    throw new Error('Follow-up finalization task counts are inconsistent.');
+  }
+  stableJson(value);
 }
 
 function parseCycle(row: Row, sessionId: string): ResearchFollowUpCycleRecord {
@@ -155,6 +183,75 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       await db.keyValue.put({ id: headId, value: nextHead, version: (headRow?.version ?? 0) + 1 });
       return record;
     });
+  }
+
+  async appendFinalization(
+    finalization: ResearchFollowUpFinalization,
+    expectedSequence: number,
+  ): Promise<ResearchFollowUpFinalizationRecord> {
+    validateFinalization(finalization);
+    if (!Number.isInteger(expectedSequence) || expectedSequence < 0) {
+      throw new Error('Expected follow-up finalization sequence must be a non-negative integer.');
+    }
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const sessionRow = await db.keyValue.get(SESSION_PREFIX + finalization.sessionId) as Row | undefined;
+      if (!sessionRow) throw new Error('Cannot persist follow-up finalization: Topic Research session does not exist.');
+      const session = sessionRow.value as { id?: string; revision?: number };
+      if (session.id !== finalization.sessionId || session.revision !== finalization.sessionRevision) {
+        throw new Error('Stale follow-up finalization rejected: session revision changed before persistence.');
+      }
+      const cycleRow = await db.keyValue.get(cycleKey(finalization.sessionId, finalization.cycleId)) as Row | undefined;
+      if (!cycleRow) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
+      const cycleRecord = parseCycle(cycleRow, finalization.sessionId);
+      if (cycleRecord.sessionRevision !== finalization.sessionRevision) {
+        throw new Error('Follow-up finalization cycle snapshot revision mismatch.');
+      }
+      const id = finalizationKey(finalization.sessionId, finalization.id);
+      const existing = await db.keyValue.get(id) as Row | undefined;
+      if (existing) {
+        const current = existing.value as ResearchFollowUpFinalizationRecord;
+        if (stableJson(current) !== stableJson({ ...finalization, sequence: current.sequence })) {
+          throw new Error('Follow-up finalization ID collision: immutable record cannot be overwritten.');
+        }
+        return current;
+      }
+      const headId = finalizationHeadKey(finalization.sessionId);
+      const headRow = await db.keyValue.get(headId) as Row | undefined;
+      const head = headRow?.value as Head | undefined;
+      const currentSequence = head?.sequence ?? 0;
+      if (head && head.sessionId !== finalization.sessionId) {
+        throw new Error('Follow-up finalization sequence head is corrupted.');
+      }
+      if (currentSequence !== expectedSequence) {
+        throw new Error('Follow-up finalization sequence changed in another tab; stale append refused.');
+      }
+      const record: ResearchFollowUpFinalizationRecord = {
+        ...finalization, sequence: currentSequence + 1,
+      };
+      await db.keyValue.add({
+        id, value: record, createdAt: Date.parse(finalization.finalizedAt), version: 1,
+      });
+      const nextHead: Head = {
+        sessionId: finalization.sessionId, sequence: record.sequence, updatedAt: finalization.finalizedAt,
+      };
+      await db.keyValue.put({ id: headId, value: nextHead, version: (headRow?.version ?? 0) + 1 });
+      return record;
+    });
+  }
+
+  async listFinalizations(sessionId: string): Promise<readonly ResearchFollowUpFinalizationRecord[]> {
+    const rows = await getDexieDb().keyValue.where('id')
+      .startsWith(FINALIZATION_PREFIX + encode(sessionId) + ':').toArray() as Row[];
+    return rows.map(row => {
+      const value = row.value as ResearchFollowUpFinalizationRecord;
+      validateFinalization(value);
+      if (row.id !== finalizationKey(sessionId, value.id) || value.sessionId !== sessionId
+          || !Number.isInteger(value.sequence) || value.sequence < 1) {
+        throw new Error('Stored follow-up finalization is corrupted or belongs to another session.');
+      }
+      return value;
+    }).sort((a, b) => a.sequence - b.sequence);
   }
 
   async listCycles(sessionId: string): Promise<readonly ResearchFollowUpCycleRecord[]> {
