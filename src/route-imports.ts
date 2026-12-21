@@ -10,6 +10,9 @@ const StochasticSearchPanelLazy = React.lazy(
 const StochasticExclusionSearchPanelLazy = React.lazy(
     () => import('./components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel'),
 );
+const RoleStochasticSearchPanelLazy = React.lazy(
+    () => import('./components/RoleStochasticSearchPanel/RoleStochasticSearchPanel'),
+);
 const MissionControl = React.lazy(() => import('./components/LiveCognition/MissionControl'));
 const LiveWorkspace = React.lazy(() => import('./components/LiveCognition/LiveWorkspace'));
 const ChatPanel = React.lazy(() => import('./components/ChatPanel/ChatPanel'));
@@ -463,6 +466,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'research-engine': ResearchHubLazy,
     'stochastic-search': StochasticSearchPanelLazy,
     'stochastic-exclusion-search': StochasticExclusionSearchPanelLazy,
+    'role-stochastic-search': RoleStochasticSearchPanelLazy,
     'research-cockpit': ResearchCockpitPanelLazy,
     skills: SkillsPanelLazy,
     tools: ToolsPanelLazy,
