@@ -240,6 +240,60 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('clickSemantic sends one exact approved link target to the sidecar', async () => {
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            expect(url).toBe('http://localhost:3100/click');
+            expect(JSON.parse(String(init?.body))).toEqual({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                expectedRole: 'link',
+                expectedName: 'Documentation',
+                allowedDomains: undefined,
+            });
+            return jsonResponse({
+                ok: true,
+                output: 'Activated same-origin link e2; current origin https://example.com',
+                screenshot: 'iVBOR=',
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.clickSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e2',
+            'link',
+            'Documentation',
+        )).resolves.toEqual({
+            ok: true,
+            via: 'sidecar',
+            action: 'semantic_click',
+            output: 'Activated same-origin link e2; current origin https://example.com',
+            screenshot: 'iVBOR=',
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('rejects non-link semantic click targets before contacting the sidecar', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.clickSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e1',
+            'button',
+            'Continue',
+        )).rejects.toThrow(/invalid semantic/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+        await svc.destroy();
+    });
+
     it('rejects malformed semantic refs before contacting the sidecar', async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal('fetch', fetchMock);
