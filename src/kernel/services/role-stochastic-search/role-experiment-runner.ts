@@ -215,10 +215,11 @@ export class RoleExperimentRunner {
 
         this.activeExperiments.add(experimentId);
         const lease = acquired.lease;
-        const budgetTracker = await this.createBudgetTracker(experiment);
+        let budgetTracker!: RoleBudgetTracker;
         let budgetExceededReason: string | undefined;
         let leaseLost = false;
         try {
+            budgetTracker = await this.createBudgetTracker(experiment);
             const runs = await this.deps.store.listRuns(experimentId);
             let cursor = 0;
             const worker = async () => {
@@ -289,8 +290,11 @@ export class RoleExperimentRunner {
             await this.deps.store.finalizeExperiment(experimentId, status);
             return { succeeded, failed, cancelled, notStarted };
         } finally {
-            await this.deps.leaseCoordinator.release(experimentId, this.ownerId, lease.fencingEpoch);
-            this.activeExperiments.delete(experimentId);
+            try {
+                await this.deps.leaseCoordinator.release(experimentId, this.ownerId, lease.fencingEpoch);
+            } finally {
+                this.activeExperiments.delete(experimentId);
+            }
         }
     }
 
@@ -342,6 +346,7 @@ export class RoleExperimentRunner {
         lease: WorkerLeaseRecord,
         budgetTracker: RoleBudgetTracker,
     ): Promise<RoleRunRecord> {
+        const messages = JSON.parse(existing.promptSent) as AdapterMessage[];
         const estimatedInputTokens = estimateTokens(existing.promptSent);
         const estimatedOutputTokens = experiment.config.generation.maxOutputTokens;
         const reservationResult = budgetTracker.reserve(estimatedInputTokens, estimatedOutputTokens);
@@ -359,7 +364,6 @@ export class RoleExperimentRunner {
             throw new Error(`Role run could not be claimed (status: ${latest?.status ?? 'missing'}): ${existing.runId}`);
         }
 
-        const messages = JSON.parse(run.promptSent) as AdapterMessage[];
         const attemptNo = (await this.deps.store.listAttempts(run.runId)).length + 1;
         const attemptId = this.createId();
         const renewed = await this.deps.leaseCoordinator.renew(
@@ -369,6 +373,7 @@ export class RoleExperimentRunner {
         lease = renewed.lease;
 
         let response: Awaited<ReturnType<StochasticRunExecutor['execute']>> | undefined;
+        let providerFailed = false;
         let providerError: unknown;
         try {
             response = await this.deps.executor.execute({
@@ -387,6 +392,7 @@ export class RoleExperimentRunner {
                 },
             });
         } catch (error) {
+            providerFailed = true;
             providerError = error;
         }
 
@@ -408,7 +414,7 @@ export class RoleExperimentRunner {
             nowMs: this.now(),
         };
 
-        if (providerError !== undefined) {
+        if (providerFailed) {
             const errorText = providerError instanceof Error ? providerError.message : String(providerError);
             const status = signal.aborted ? 'cancelled' : 'failed';
             const attempt: RoleRunAttempt = {
