@@ -575,7 +575,27 @@ async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
             name: String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
             visible,
             disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true'),
-            password: el instanceof HTMLInputElement && el.type.toLowerCase() === 'password'
+            password: el instanceof HTMLInputElement && el.type.toLowerCase() === 'password',
+            readOnly: Boolean(el.readOnly),
+            inputKind: (() => {
+                if (el instanceof HTMLTextAreaElement) return 'textarea';
+                if (!(el instanceof HTMLInputElement)) return null;
+                const type = (el.getAttribute('type') || 'text').toLowerCase();
+                return ['text', 'search', 'email', 'url', 'tel'].includes(type) ? type : null;
+            })(),
+            sensitive: (() => {
+                const type = el instanceof HTMLInputElement ? el.type.toLowerCase() : '';
+                const metadata = [
+                    el.getAttribute('name') || '',
+                    el.getAttribute('autocomplete') || '',
+                    el.getAttribute('id') || '',
+                    el.getAttribute('placeholder') || '',
+                    el.getAttribute('aria-label') || ''
+                ].join(' ').toLowerCase();
+                return type === 'password' ||
+                    /(?:pass(?:word|wd)?|otp|one.?time|verification|auth.?code|token|secret|credit.?card|card.?number|cvv|cvc|iban|routing|security.?code|\bpin\b|парол|код.?подтверж|секрет|карт[аы]|cvv)/i.test(metadata) ||
+                    /^(?:cc-|current-password|new-password|one-time-code)/i.test(el.getAttribute('autocomplete') || '');
+            })()
         };
     }""")
 
@@ -726,7 +746,7 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
             # Each ref keeps the exact node object returned by the same JS
             # evaluation; no later selector/index lookup can substitute a peer.
             if (not identity.get('connected') or not identity.get('visible') or
-                    identity.get('password') or not identity.get('name')):
+                    identity.get('password') or identity.get('sensitive') or not identity.get('name')):
                 await node_ref.dispose()
                 continue
             ref = f"e{len(safe_elements) + 1}"
@@ -741,6 +761,8 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
             }
             if href_preview:
                 safe_item["hrefPreview"] = href_preview
+            if identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea'):
+                safe_item['inputKind'] = identity['inputKind']
             safe_elements.append(safe_item)
             ref_handles[ref] = {
                 'handle': node_ref,
@@ -748,6 +770,7 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
                 'name': identity['name'],
                 'href': href,
                 'hrefPreview': href_preview,
+                'inputKind': identity.get('inputKind'),
             }
         parsed = urllib.parse.urlparse(validated_url)
         snapshot_id = uuid.uuid4().hex
@@ -967,6 +990,75 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
         raise
     except Exception as e:
         raise HTTPException(status_code=409, detail=f"semantic link activation failed: {str(e)[:160]}")
+
+
+class SemanticFillRequest(BaseModel):
+    snapshotId: str = Field(min_length=32, max_length=32)
+    ref: str = Field(pattern=r"^e\\d{1,3}$")
+    expectedRole: str = Field(pattern=r"^(?:textbox|searchbox)$")
+    expectedName: str = Field(min_length=1, max_length=120)
+    expectedOrigin: str = Field(min_length=8, max_length=256)
+    expectedInputKind: str = Field(pattern=r"^(?:text|search|email|url|tel|textarea)$")
+    value: str = Field(max_length=2000)
+    allowedDomains: Optional[list[str]] = None
+    ticketId: Optional[str] = Field(default=None, max_length=120)
+
+
+async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
+    snapshot = _semantic_snapshots.get(req.snapshotId)
+    if not snapshot:
+        raise HTTPException(status_code=409, detail="snapshot expired or unknown; request a fresh snapshot")
+    if time.monotonic() - snapshot['createdAt'] > _SEMANTIC_SNAPSHOT_TTL_SECONDS:
+        await _dispose_semantic_snapshot(req.snapshotId)
+        raise HTTPException(status_code=409, detail="snapshot expired; request a fresh snapshot")
+    page = snapshot['page']
+    if page is not _act_page or page.is_closed() or page.url != snapshot['url']:
+        await _dispose_semantic_snapshot(req.snapshotId)
+        raise HTTPException(status_code=409, detail="page changed; request a fresh snapshot")
+    allowed = req.allowedDomains or ([d.strip() for d in os.environ.get('BROWSER_USE_ALLOWED_DOMAINS', '').split(',') if d.strip()] or None)
+    _check_url(page.url, allowed)
+    item = snapshot['refs'].get(req.ref)
+    if not item:
+        raise HTTPException(status_code=404, detail="unknown semantic ref")
+    if (item['role'] != req.expectedRole or item['name'] != req.expectedName or
+            snapshot['origin'] != req.expectedOrigin or item.get('inputKind') != req.expectedInputKind):
+        raise HTTPException(status_code=409, detail="approved field identity or type does not match the snapshot ref")
+    handle = item['handle'].as_element()
+    if handle is None:
+        await _dispose_semantic_snapshot(req.snapshotId)
+        raise HTTPException(status_code=409, detail="original field element is no longer available")
+    try:
+        identity = await _semantic_handle_state(handle)
+        if (not identity.get('connected') or identity.get('role') != item['role'] or
+                identity.get('name') != item['name'] or identity.get('inputKind') != req.expectedInputKind):
+            await _dispose_semantic_snapshot(req.snapshotId)
+            raise HTTPException(status_code=409, detail="original field identity or type changed; request a fresh snapshot")
+        if (identity.get('sensitive') or identity.get('password') or identity.get('readOnly') or
+                not identity.get('visible') or identity.get('disabled') or not await handle.is_enabled()):
+            raise HTTPException(status_code=403, detail="sensitive, read-only, disabled, or hidden fields cannot be filled")
+        # Playwright fill changes only the value; it does not submit the form.
+        # Page input handlers may still run, so each fill is separately approved.
+        await handle.fill(req.value, timeout=NAV_TIMEOUT_MS)
+        matches = await handle.evaluate("(el, expected) => el.value === expected", req.value)
+        if not matches:
+            raise HTTPException(status_code=409, detail="field value could not be verified after fill")
+        await _dispose_semantic_snapshot(req.snapshotId)
+        screenshot = await _compact_shot(page)
+        return {
+            "ok": True,
+            "output": f"Filled {req.expectedRole} '{req.expectedName}' ({req.expectedInputKind}, {len(req.value)} characters); form was not submitted",
+            "screenshot": screenshot,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"semantic field fill failed: {str(exc)[:300]}") from exc
+
+
+@app.post("/fill")
+async def fill_semantic(req: SemanticFillRequest) -> dict[str, Any]:
+    async with _act_session_lock:
+        return await _fill_semantic_locked(req)
 
 
 @app.post("/click")
