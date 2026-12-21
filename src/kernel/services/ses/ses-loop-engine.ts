@@ -7,6 +7,7 @@ import type {
     SesRunCheckpoint,
     SesRunResult,
     SesStopReason,
+    SesReferenceItem,
 } from '../../contracts/ses';
 
 export function normalizeText(input: string): string {
@@ -95,6 +96,7 @@ export class SesLoopEngine {
             initialAttempts?: readonly SesIterationAttempt[];
             initialTotalAttempts?: number;
             initialRejectedDuplicates?: number;
+            referenceItems?: readonly SesReferenceItem[];
             signal?: AbortSignal;
             now?: () => string;
             onCheckpoint?: (snapshot: SesRunCheckpoint) => void | Promise<void>;
@@ -195,6 +197,7 @@ export class SesLoopEngine {
                         attempt,
                         acceptedHistory: accepted.slice(-config.maxHistoryItems),
                         excludedFingerprints: [...excludedFingerprints],
+                        referenceItems: options?.referenceItems ?? [],
                         lastRejectionReason,
                     }, signal);
                 } catch (error) {
