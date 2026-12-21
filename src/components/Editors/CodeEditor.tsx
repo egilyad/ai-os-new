@@ -78,7 +78,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                     style={{
                         padding: '0.15rem 0.4rem',
                         borderRadius: '4px',
-                        border: 'var(--1px solid var(--border-default))',
+                        border: '1px solid var(--border-default)',
                         background: 'var(--bg-main)',
                         color: 'var(--text-main)',
                         fontSize: '0.7rem',
