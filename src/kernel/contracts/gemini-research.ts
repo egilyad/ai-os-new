@@ -112,6 +112,43 @@ export interface GeminiAnomalyResult {
     }>;
 }
 
+export interface GeminiIntegrityEvidence {
+    integrityId: string;
+    title: string;
+    uri: string;
+    snippet: string;
+    sourceType: string;
+    retrievedAt: number;
+    corroboration: 'not_independently_verified';
+    references: Array<{ surface: 'fact_check' | 'tension' | 'anomaly'; referenceId: string }>;
+}
+
+export interface GeminiEvidenceIntegrityReport {
+    status: 'complete' | 'inconclusive';
+    evidence: GeminiIntegrityEvidence[];
+    claims: Array<{
+        claimId: string;
+        claim: string;
+        assessment: GeminiClaimAnalysis['assessment'];
+        confidence: number;
+        integrityEvidenceIds: string[];
+    }>;
+    tensions: Array<{
+        topic: string;
+        status: 'unresolved';
+        positions: Array<{ label: string; summary: string; integrityEvidenceIds: string[] }>;
+    }>;
+    anomalies: Array<{
+        type: GeminiAnomalyResult['anomalies'][number]['type'];
+        severity: GeminiAnomalyResult['anomalies'][number]['severity'];
+        evidenceBasis: GeminiAnomalyResult['anomalies'][number]['evidenceBasis'];
+        description: string;
+        integrityEvidenceIds: string[];
+        affectedClaimIds: string[];
+        unresolvedQuestions: string[];
+    }>;
+}
+
 export interface IGeminiResearchService extends ILifecycle {
     readonly isAvailable: boolean;
     enhancedSearch(query: string): Promise<GeminiEnhancedSearchResult>;
