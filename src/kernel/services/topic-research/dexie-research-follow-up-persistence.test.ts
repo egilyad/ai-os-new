@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
+import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
+import { DexieResearchFollowUpPersistence } from './dexie-research-follow-up-persistence';
+
+const mocks = vi.hoisted(() => {
+  const rows = new Map<string, { id: string; value: unknown; createdAt?: number; version?: number }>();
+  const get = vi.fn(async (id: string) => rows.get(id));
+  const add = vi.fn(async (row: { id: string; value: unknown; createdAt?: number; version?: number }) => {
+    if (rows.has(row.id)) throw new Error('ConstraintError');
+    rows.set(row.id, row);
+  });
+  const put = vi.fn(async (row: { id: string; value: unknown; createdAt?: number; version?: number }) => rows.set(row.id, row));
+  const toArray = vi.fn(async () => [...rows.values()]);
+  const startsWith = vi.fn(() => ({ toArray }));
+  const where = vi.fn(() => ({ startsWith }));
+  const transaction = vi.fn(async (_mode: string, _table: unknown, callback: () => Promise<unknown>) => callback());
+  return { rows, get, add, put, toArray, startsWith, where, transaction };
+});
+
+vi.mock('../database-service', () => ({
+  getDexieDb: () => ({
+    keyValue: { get: mocks.get, add: mocks.add, put: mocks.put, where: mocks.where },
+    transaction: mocks.transaction,
+  }),
+}));
+
+const at = '2026-12-21T12:00:00.000Z';
+const sessionId = 'trs-follow-up';
+const review = (id = 'review-1'): ResearchFollowUpReviewHistory => ({
+  id, sessionId, sessionRevision: 3, queueId: 'queue-1', reviewedAt: at,
+  entries: [{
+    id: id + ':task-1', taskId: 'task-1', kind: 'fill_coverage_gap',
+    disposition: 'needs_review', executionStatus: 'partial', acceptedCriteria: [],
+    missingCriteria: ['source_evidence'], answerRevisionIds: [], sourceIds: [],
+    resolutionHistoryEntryIds: [], detail: 'Evidence incomplete.', reviewedAt: at,
+  }],
+});
+const cycle = (id = 'cycle-1', revision = 3): ResearchFollowUpCycle => ({
+  id, sessionId, sessionRevision: revision, calculatedAt: at,
+  freshQueue: { id: 'fresh-queue', sessionId, sessionRevision: revision, calculatedAt: at, tasks: [] },
+  feedback: {
+    queue: { id: 'feedback-queue', sessionId, sessionRevision: revision, calculatedAt: at, tasks: [] },
+    acceptedTaskIds: [], retryTaskIds: [], deferredTaskIds: [], reviewByTaskId: {}, explanations: {},
+  },
+  plan: { id: 'plan-1', sessionId, sessionRevision: revision, queueId: 'feedback-queue', calculatedAt: at, waves: [], blockedTaskIds: [] },
+} as unknown as ResearchFollowUpCycle);
+
+describe('DexieResearchFollowUpPersistence', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.rows.clear();
+    mocks.rows.set('topic-research:session:' + sessionId, {
+      id: 'topic-research:session:' + sessionId,
+      value: { id: sessionId, revision: 3 },
+    });
+  });
+
+  it('appends review batches, loads them in time order, and makes identical retries idempotent', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendReviewHistory(review('later'));
+    await store.appendReviewHistory({ ...review('earlier'), reviewedAt: '2026-12-21T11:00:00.000Z' });
+    await store.appendReviewHistory(review('later'));
+    const histories = await store.listReviewHistories(sessionId);
+    expect(histories.map(item => item.id)).toEqual(['earlier', 'later']);
+    await expect(store.appendReviewHistory({ ...review('later'), queueId: 'different' }))
+      .rejects.toThrow(/cannot be overwritten/);
+  });
+
+  it('rejects foreign, future, and stale-session review history', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await expect(store.appendReviewHistory({ ...review(), sessionId: 'other' })).rejects.toThrow(/session/);
+    await expect(store.appendReviewHistory({ ...review(), sessionRevision: 4 })).rejects.toThrow(/future/);
+    mocks.rows.set('topic-research:session:' + sessionId, {
+      id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 2 },
+    });
+    await expect(store.appendReviewHistory(review())).rejects.toThrow(/future/);
+  });
+
+  it('persists immutable cycle snapshots with sequence compare-and-swap', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const first = await store.appendCycle(cycle(), 0);
+    expect(first.sequence).toBe(1);
+    await expect(store.appendCycle(cycle('cycle-2'), 0)).rejects.toThrow(/sequence changed/);
+    const second = await store.appendCycle(cycle('cycle-2'), 1);
+    expect(second.sequence).toBe(2);
+    expect((await store.listCycles(sessionId)).map(item => item.sequence)).toEqual([1, 2]);
+    await store.appendCycle(cycle(), 0); // identical retry is idempotent
+    await expect(store.appendCycle({ ...cycle(), calculatedAt: '2026-12-21T13:00:00.000Z' }, 2))
+      .rejects.toThrow(/cannot be overwritten/);
+  });
+
+  it('rejects cycles calculated against an outdated session revision', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await expect(store.appendCycle(cycle('stale', 2), 0)).rejects.toThrow(/Stale follow-up cycle/);
+  });
+});
