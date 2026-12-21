@@ -174,6 +174,9 @@ export class GoogleGenAIService {
             }
             modelParams.tools = tools as never;
         }
+        if (options?.vertexSearchGrounding && GEMINI_FREE_TIER_ONLY) {
+            LOGGER.warn('GoogleGenAI', 'Blocked Vertex Search Grounding by Free Tier policy');
+        }
         if (options?.safetySettings) {
             modelParams.safetySettings = options.safetySettings;
         }
