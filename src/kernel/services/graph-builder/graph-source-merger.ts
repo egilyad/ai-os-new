@@ -1,12 +1,12 @@
-import type {
-    CreateKnowledgeGraphInput,
-    GraphEdge,
-    GraphEvidence,
-    GraphNode,
-    KnowledgeGraph,
-    KnowledgeGraphSource,
+import {
+    KnowledgeGraphSchema,
+    type CreateKnowledgeGraphInput,
+    type GraphEdge,
+    type GraphEvidence,
+    type GraphNode,
+    type KnowledgeGraph,
+    type KnowledgeGraphSource,
 } from '../../contracts/graph/types';
-import { KnowledgeGraphSchema } from '../../contracts/graph/types';
 
 export interface GraphSourceMergeResult {
     nodes: Record<string, GraphNode>;
