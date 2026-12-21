@@ -22,12 +22,15 @@ import type { IEventBus } from '../types/interfaces';
 import type { IToolRunnerService } from '../contracts/parity';
 import type { IBrowserHarnessService } from '../contracts/browser-harness';
 import { BrowserUseService } from '../services/browser/browser-use-service';
+import { BrowserSessionRegistry } from '../services/browser/browser-session-registry';
 
 function str(v: unknown): string {
     return typeof v === 'string' ? v : '';
 }
 
 export const registerPhase70: Phase = ({ register }) => {
+    register('browserSessionRegistry', () => new BrowserSessionRegistry());
+
     register('browserUseService', (c: IContainer) => {
         const svc = new BrowserUseService({
             events: c.get<IEventBus>('eventBus'),
