@@ -166,7 +166,7 @@ export const registerPhase78: Phase = ({ register }) => {
                             `Characters: ${page.text.length}${page.truncated ? ' (truncated at 12,000)' : ''}`,
                             `Page text as a JSON string: ${payload}`,
                             '[END UNTRUSTED WEBPAGE CONTENT]',
-                        ].join('\\n');
+                        ].join('\n');
                         return {
                             ok: true,
                             detail,
