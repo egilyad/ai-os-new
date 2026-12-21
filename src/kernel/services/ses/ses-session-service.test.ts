@@ -16,12 +16,36 @@ function memoryStore(): SesSessionStore {
       if (!records.has(session.id)) throw new Error('missing');
       records.set(session.id, session);
     },
-    async claimForRun(id, startedAt) {
+    async claimForRun(id, startedAt, ownerId = 'legacy-owner') {
       const current = records.get(id);
       if (!current || current.status === 'running' || current.status === 'completed') return null;
-      const claimed = { ...current, status: 'running' as const, updatedAt: startedAt };
+      const claimed = {
+        ...current, status: 'running' as const,
+        runLease: { ownerId, fencingEpoch: (current.runLease?.fencingEpoch ?? 0) + 1, acquiredAt: startedAt },
+        updatedAt: startedAt,
+      };
       records.set(id, claimed);
       return claimed;
+    },
+    async recoverRunningSession(id, expectedEpoch, startedAt, ownerId) {
+      const current = records.get(id);
+      if (!current || current.status !== 'running' ||
+          (current.runLease?.fencingEpoch ?? 0) !== expectedEpoch) return null;
+      const recovered = {
+        ...current, status: 'running' as const,
+        runLease: { ownerId, fencingEpoch: expectedEpoch + 1, acquiredAt: startedAt },
+        updatedAt: startedAt,
+      };
+      records.set(id, recovered);
+      return recovered;
+    },
+    async saveOwned(session, ownerId, fencingEpoch) {
+      const current = records.get(session.id);
+      if (!current || current.status !== 'running' ||
+          current.runLease?.ownerId !== ownerId ||
+          current.runLease.fencingEpoch !== fencingEpoch) return false;
+      records.set(session.id, session);
+      return true;
     },
   };
 }
@@ -70,6 +94,44 @@ describe('SesSessionService', () => {
     expect(completed.accepted).toHaveLength(2);
     expect(completed.totalAttempts).toBe(3);
     expect(completed.attempts).toHaveLength(3);
+  });
+
+  it('recovers a stale run and prevents the previous tab from overwriting it', async () => {
+    const store = memoryStore();
+    let markStarted!: () => void;
+    let releaseOriginal!: () => void;
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const originalGate = new Promise<void>((resolve) => { releaseOriginal = resolve; });
+    const originalService = new SesSessionService(store, () => ({
+      async generateCandidate() {
+        markStarted();
+        await originalGate;
+        return { summary: 'Old tab', content: 'Result from the previous worker.', score: 0.9 };
+      },
+    }));
+    const recoveryService = new SesSessionService(store, () => ({
+      async generateCandidate() {
+        return { summary: 'Recovered tab', content: 'Result from the recovered worker.', score: 0.95 };
+      },
+    }));
+
+    await originalService.createSession('ses-recovery', { ...config, targetCount: 1 }, execution);
+    const oldRun = originalService.runSession('ses-recovery');
+    await started;
+    const running = await store.get('ses-recovery');
+    const expectedEpoch = running?.runLease?.fencingEpoch ?? 0;
+
+    const recovered = await recoveryService.recoverStaleSession('ses-recovery', expectedEpoch);
+    expect(recovered.status).toBe('completed');
+    expect(recovered.runLease?.fencingEpoch).toBe(expectedEpoch + 1);
+    expect(recovered.accepted[0]?.summary).toBe('Recovered tab');
+
+    releaseOriginal();
+    await expect(oldRun).rejects.toThrow(/ownership was lost/);
+    expect(await store.get('ses-recovery')).toMatchObject({
+      status: 'completed',
+      accepted: [expect.objectContaining({ summary: 'Recovered tab' })],
+    });
   });
 
   it('stops an active session through the service-owned controller', async () => {
