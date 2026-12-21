@@ -1,0 +1,186 @@
+import type {
+  TopicResearchOperationJournal,
+} from '../../contracts/topic-research-persistence';
+import type { ResearchFollowUpPlan } from './research-follow-up-planner';
+import type { ResearchFollowUpQueue } from './research-follow-up-prioritizer';
+import type {
+  ResearchFollowUpExecutionOutcome,
+  ResearchFollowUpReviewDisposition,
+  ResearchFollowUpReviewHistory,
+} from './research-follow-up-review';
+import type { ResearchFollowUpDispatchItem } from './research-follow-up-execution-dispatcher';
+import { ResearchFollowUpExecutionDispatcher } from './research-follow-up-execution-dispatcher';
+import { ResearchFollowUpOutcomeCheckpointCoordinator } from './research-follow-up-outcome-checkpoint-coordinator';
+import { ResearchFollowUpReviewCoordinator } from './research-follow-up-review-coordinator';
+
+export type ResearchFollowUpTaskLifecycleStatus =
+  | 'queued' | 'running' | 'result_ready' | 'checkpointed' | 'acknowledgement_pending'
+  | 'completed_unreviewed' | 'accepted' | 'needs_review' | 'rejected'
+  | 'blocked' | 'skipped' | 'failed' | 'busy';
+
+export interface ResearchFollowUpTaskLifecycle {
+  readonly taskId: string;
+  readonly waveIndex: number;
+  readonly status: ResearchFollowUpTaskLifecycleStatus;
+  readonly attempts: number;
+  readonly operationKey?: string;
+  readonly reviewDisposition?: ResearchFollowUpReviewDisposition;
+  readonly detail?: string;
+}
+
+export type ResearchFollowUpCycleLifecycleStatus =
+  | 'ready' | 'running' | 'waiting' | 'needs_review' | 'completed' | 'blocked' | 'failed';
+
+export interface ResearchFollowUpCycleLifecycleSnapshot {
+  readonly sessionId: string;
+  readonly planId: string;
+  readonly queueId: string;
+  readonly sessionRevision: number;
+  readonly status: ResearchFollowUpCycleLifecycleStatus;
+  readonly tasks: readonly ResearchFollowUpTaskLifecycle[];
+  readonly reviewHistoryIds: readonly string[];
+  readonly updatedAt: string;
+}
+
+function dispositionStatus(disposition: ResearchFollowUpReviewDisposition): ResearchFollowUpTaskLifecycleStatus {
+  return disposition;
+}
+
+function cycleStatus(tasks: readonly ResearchFollowUpTaskLifecycle[]): ResearchFollowUpCycleLifecycleStatus {
+  if (!tasks.length) return 'completed';
+  const statuses = tasks.map(task => task.status);
+  if (statuses.every(status => status === 'accepted' || status === 'skipped')) return 'completed';
+  if (statuses.some(status => status === 'running' || status === 'result_ready'
+      || status === 'checkpointed' || status === 'acknowledgement_pending'
+      || status === 'busy' || status === 'queued' || status === 'completed_unreviewed')) return 'waiting';
+  if (statuses.some(status => status === 'needs_review' || status === 'rejected')) return 'needs_review';
+  if (statuses.every(status => status === 'blocked' || status === 'skipped')) return 'blocked';
+  if (statuses.some(status => status === 'failed')) return 'failed';
+  return 'ready';
+}
+
+/**
+ * Explicit lifecycle boundary for one follow-up plan. Execution remains opt-in:
+ * runWave is called by a user-facing caller, while inspect reconstructs state
+ * from the durable operation journal and append-only review history.
+ */
+export class ResearchFollowUpCycleExecutionLifecycle {
+  constructor(
+    private readonly dispatcher: ResearchFollowUpExecutionDispatcher,
+    private readonly checkpoints: ResearchFollowUpOutcomeCheckpointCoordinator,
+    private readonly reviews: ResearchFollowUpReviewCoordinator,
+    private readonly journal: TopicResearchOperationJournal,
+  ) {}
+
+  async runWave(input: {
+    readonly sessionId: string;
+    readonly ownerId: string;
+    readonly at: string;
+    readonly staleBefore: string;
+    readonly queue: ResearchFollowUpQueue;
+    readonly plan: ResearchFollowUpPlan;
+    readonly waveIndex: number;
+    readonly execute: Parameters<ResearchFollowUpExecutionDispatcher['dispatchWave']>[0]['execute'];
+    readonly project: Parameters<ResearchFollowUpOutcomeCheckpointCoordinator['checkpoint']>[0]['project'];
+    readonly reviewId: string;
+    readonly reviewedAt: string;
+  }): Promise<{
+    readonly dispatch: Awaited<ReturnType<ResearchFollowUpExecutionDispatcher['dispatchWave']>>;
+    readonly checkpointResults: readonly { readonly taskId: string; readonly status: string; readonly detail?: string }[];
+    readonly reviewHistory?: ResearchFollowUpReviewHistory;
+    readonly snapshot: ResearchFollowUpCycleLifecycleSnapshot;
+  }> {
+    const dispatch = await this.dispatcher.dispatchWave({
+      sessionId: input.sessionId, ownerId: input.ownerId, at: input.at,
+      staleBefore: input.staleBefore, queue: input.queue, plan: input.plan,
+      waveIndex: input.waveIndex, execute: input.execute,
+    });
+    const checkpointResults: { taskId: string; status: string; detail?: string }[] = [];
+    const reviewable: ResearchFollowUpExecutionOutcome[] = [];
+
+    for (const item of dispatch.items) {
+      if (item.status === 'result_ready' && item.outcome) {
+        const checkpoint = await this.checkpoints.checkpoint({
+          sessionId: input.sessionId, item, at: input.at, project: input.project,
+        });
+        checkpointResults.push({ taskId: item.taskId, status: checkpoint.status, detail: checkpoint.detail });
+        if (checkpoint.status === 'checkpointed' || checkpoint.status === 'already_checkpointed'
+            || checkpoint.status === 'acknowledgement_pending') {
+          reviewable.push(item.outcome);
+        }
+      } else if (item.status === 'completed' && item.outcome) {
+        // A completed journal entry is only possible after a prior durable checkpoint.
+        reviewable.push(item.outcome);
+      } else if (item.status === 'failed') {
+        reviewable.push(item.outcome ?? { taskId: item.taskId, status: 'failed', detail: item.detail });
+      } else if (item.status === 'blocked') {
+        reviewable.push({ taskId: item.taskId, status: 'blocked', detail: item.detail });
+      }
+      // busy is deliberately not reviewed: it is still owned by another live worker.
+    }
+
+    let reviewHistory: ResearchFollowUpReviewHistory | undefined;
+    if (reviewable.length) {
+      const reviewed = await this.reviews.review({
+        sessionId: input.sessionId, queue: input.queue, outcomes: reviewable,
+        reviewedAt: input.reviewedAt, reviewId: input.reviewId,
+      });
+      reviewHistory = reviewed.history;
+    }
+
+    const snapshot = await this.inspect({
+      sessionId: input.sessionId, queue: input.queue, plan: input.plan, updatedAt: input.reviewedAt,
+    });
+    return { dispatch, checkpointResults, reviewHistory, snapshot };
+  }
+
+  async inspect(input: {
+    readonly sessionId: string;
+    readonly queue: ResearchFollowUpQueue;
+    readonly plan: ResearchFollowUpPlan;
+    readonly updatedAt: string;
+  }): Promise<ResearchFollowUpCycleLifecycleSnapshot> {
+    if (input.queue.sessionId !== input.sessionId || input.plan.sessionId !== input.sessionId
+        || input.plan.queueId !== input.queue.id) {
+      throw new Error('Follow-up lifecycle inspection rejected mismatched session, queue or plan identity.');
+    }
+    if (!Number.isFinite(Date.parse(input.updatedAt))) throw new Error('Follow-up lifecycle requires a valid timestamp.');
+    const [records, histories] = await Promise.all([
+      this.journal.listBySession(input.sessionId),
+      this.reviews['persistenceListForLifecycle']?.(input.sessionId) ?? Promise.resolve([]),
+    ]);
+    const planToken = `:p${encodeURIComponent(input.plan.id)}:`;
+    const planRecords = records.filter(record => record.idempotencyKey.includes(planToken));
+    const latestHistory = (histories as readonly ResearchFollowUpReviewHistory[])
+      .filter(history => history.queueId === input.queue.id)
+      .sort((a, b) => Date.parse(b.reviewedAt) - Date.parse(a.reviewedAt) || b.id.localeCompare(a.id))[0];
+    const entries = new Map((latestHistory?.entries ?? []).map(entry => [entry.taskId, entry]));
+    const waveByTask = new Map<string, number>();
+    input.plan.waves.forEach(wave => wave.taskIds.forEach(id => waveByTask.set(id, wave.waveIndex)));
+    const blocked = new Set(input.plan.blocked.map(item => item.taskId));
+    const tasks = input.queue.tasks.map(task => {
+      const operation = planRecords.filter(record => record.questionId === task.id)
+        .sort((a, b) => b.attempts - a.attempts || b.updatedAt.localeCompare(a.updatedAt))[0];
+      const review = entries.get(task.id);
+      let status: ResearchFollowUpTaskLifecycleStatus;
+      if (review) status = dispositionStatus(review.disposition);
+      else if (blocked.has(task.id)) status = 'blocked';
+      else if (!operation) status = 'queued';
+      else if (operation.status === 'completed') status = 'completed_unreviewed';
+      else if (operation.status === 'result_ready') status = 'result_ready';
+      else if (operation.status === 'running') status = 'running';
+      else status = 'failed';
+      return {
+        taskId: task.id, waveIndex: waveByTask.get(task.id) ?? -1, status,
+        attempts: operation?.attempts ?? 0, operationKey: operation?.idempotencyKey,
+        reviewDisposition: review?.disposition,
+        detail: review?.detail ?? operation?.error,
+      };
+    });
+    return {
+      sessionId: input.sessionId, planId: input.plan.id, queueId: input.queue.id,
+      sessionRevision: input.plan.sessionRevision, status: cycleStatus(tasks),
+      tasks, reviewHistoryIds: histories.map(history => history.id), updatedAt: input.updatedAt,
+    };
+  }
+}
