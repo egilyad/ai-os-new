@@ -264,7 +264,7 @@ export class BrowserUseService {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({ action, ...params }),
-                signal: executionRequest.signal,
+                signal: ctl.signal,
                 redirect: 'manual',
             });
         } catch (e) {
@@ -413,7 +413,7 @@ export class BrowserUseService {
                     },
                     input: { task: input.task, ticketId: input.ticketId },
                 }),
-                signal: ctl.signal,
+                signal: executionRequest.signal,
             });
             const exBody = (await exRes.json().catch(() => ({}))) as {
                 stdout?: string;
