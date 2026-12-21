@@ -9,6 +9,7 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'social:message-accepted',
         z.object({
             platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+            accountId: z.string(),
             recipientId: z.string(),
             platformMessageId: z.string(),
             acceptedAt: z.number(),
@@ -18,6 +19,7 @@ export const EVENT_REGISTRY_GROUP_11 = {
         'social:message-send-failed',
         z.object({
             platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+            accountId: z.string(),
             recipientId: z.string(),
             error: z.string(),
         }),
