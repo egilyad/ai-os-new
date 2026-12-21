@@ -147,7 +147,7 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     if (!Number.isFinite(Date.parse(input.updatedAt))) throw new Error('Follow-up lifecycle requires a valid timestamp.');
     const [records, histories] = await Promise.all([
       this.journal.listBySession(input.sessionId),
-      this.reviews['persistenceListForLifecycle']?.(input.sessionId) ?? Promise.resolve([]),
+      this.reviews.listHistories(input.sessionId),
     ]);
     const planToken = `:p${encodeURIComponent(input.plan.id)}:`;
     const planRecords = records.filter(record => record.idempotencyKey.includes(planToken));
