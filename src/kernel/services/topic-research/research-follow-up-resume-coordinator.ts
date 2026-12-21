@@ -60,6 +60,14 @@ export class ResearchFollowUpResumeCoordinator {
     if (!Number.isInteger(gridVersion) || gridVersion < 1) {
       throw new Error('Follow-up resume found an invalid Question Grid version.');
     }
+    const finalizations = await this.persistence.listFinalizations(session.id);
+    if (finalizations.some(item => item.cycleNumber === cycleNumber)) {
+      throw new Error('Follow-up cycle is already finalized; advance the Topic Research session cycle before resuming.');
+    }
+    const previousSessionCycleExists = session.cycles.some(cycle => cycle.cycleNumber === cycleNumber - 1);
+    if (previousSessionCycleExists && !finalizations.some(item => item.cycleNumber === cycleNumber - 1)) {
+      throw new Error('Previous Topic Research cycle must be durably finalized before the next follow-up cycle can start.');
+    }
 
     const coverage = computeCoverageMatrix({
       sessionId: session.id,
