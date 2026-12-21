@@ -135,6 +135,21 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                             <span>Latency: {result.latency}ms</span>
                         </div>
                     </div>
+                    {result.retrievalWarning && (
+                        <div
+                            role="status"
+                            style={{
+                                marginBottom: 12,
+                                padding: '10px 12px',
+                                borderRadius: 8,
+                                background: 'rgba(245,158,11,0.10)',
+                                color: 'var(--warning)',
+                                fontSize: '0.8rem',
+                            }}
+                        >
+                            {result.retrievalWarning}
+                        </div>
+                    )}
                     <div
                         style={{
                             fontSize: '0.9rem',
