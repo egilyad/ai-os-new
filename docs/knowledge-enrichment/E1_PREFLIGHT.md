@@ -550,3 +550,12 @@ Files inspected: `src/kernel/contracts/provider-adapter.ts`, `src/kernel/service
 ### Status
 
 No production code changed in this audit step. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**. The next implementation slice should be a source-aware, fail-closed pricing assessment API (or a dedicated pricing-evidence contract) that reports `unknown` for generic fallback, prefix-only, stale/unversioned or user-overridden values unless a separately approved evidence policy explicitly accepts them. Do not mark any current catalog entry as guaranteed free solely because its price is zero.
+
+
+## 22. Offline pricing-evidence policy fixture — 2026-12-21
+
+Added `scripts/kgd_pilot/pricing_evidence.py` and its offline unit tests. This is deliberately a pilot-only pure function; it does not modify PricingService, invoke providers, read account settings, or claim to know actual billed cost.
+
+The assessment fails closed for generic fallback prices, prefix-only model matches, user overrides, missing/invalid per-model retrieval timestamps, stale records, unapproved catalogue sources and invalid prices. A fresh exact catalogue entry is reported only as an `exact_catalog_estimate`. Even when both displayed prices are zero, `zero_cost_verified` remains false because catalogue metadata is not billing evidence. Unknown input fields are rejected so credentials or URLs cannot be accidentally echoed into output.
+
+The focused tests cover exact estimates, generic fallback, prefix match, user override, stale/missing/future timestamps, invalid prices, zero-price semantics and unexpected fields. CI verification is pending for this commit. This helper does not close P1/P2/P3 or E1 acceptance; E1 remains **PENDING LOCAL CAPTURE** and E2 remains **NO-GO**.
