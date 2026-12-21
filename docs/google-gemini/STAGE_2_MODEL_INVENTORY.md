@@ -10,7 +10,7 @@ Primary file: `src/kernel/utils/provider-default-models.ts`
 
 - `PROVIDER_DEFAULT_MODELS.gemini` and `gemini_flash`: `gemini-3.1-flash-lite`.
 - `PROVIDER_DEFAULT_MODELS.gemini_pro`: `gemini-3.1-pro`.
-- `GEMINI_CHAT_MODELS`: configured Google Studio chat choices; the name deliberately makes no Free Tier eligibility claim.
+- `GEMINI_FREE_TEXT_MODELS`: Google Studio chat choices whose Standard text input/output are listed as Free Tier in Google's Gemini Developer API pricing table. This is not a claim that every Google project is eligible.
 - `PROVIDER_PREFERRED_MODELS.gemini`: still prefers `gemini-3.1-flash-lite` and `gemini-3.1-pro`.
 
 ## Additional hardcoded model consumers found
@@ -75,8 +75,8 @@ Commit sequence on `feat/component-registry-core`:
 
 ## Stage 2.2 selector/catalog audit
 
-- Renamed `GEMINI_FREE_MODELS` to `GEMINI_CHAT_MODELS`; the previous name implied verified Free Tier eligibility that had not been established for the direct Gemini Developer API and this account. Google Studio now consumes the neutral configured-choice list.
-- The configured list is the chat default, its ordered fallbacks, and the existing `gemini-3.6-flash` option. This is a UI/model configuration list, **not** a billing guarantee.
+- Renamed `GEMINI_FREE_MODELS` to `GEMINI_FREE_TEXT_MODELS` so the scope is explicit: only standard text input/output models listed as Free Tier in Google's current Gemini Developer API pricing table. Google Studio consumes this list.
+- The list contains `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, and `gemini-3.6-flash`. Google's pricing table lists Standard text input/output as Free Tier for these model entries. This does not guarantee that a specific Google project is eligible for Free Tier or has remaining quota.
 - `src/llm/catalog/models-catalog-detail.ts` is generated from models.dev and contains Google entries with non-zero reference pricing, including Gemini 3.8 Flash, 3.5 Flash-Lite, and 3.1 Flash-Lite. That catalog is a general model/pricing directory, not a Gemini Developer API Free Tier entitlement source. `ModelExplorerPanel` can surface those entries for exploration; do not infer free quota from catalog presence.
 - `ModelCatalogView` is likewise a general provider/model catalog and displays reference pricing. It is not a runtime routing policy.
 - No model IDs were changed in the generated catalog, and no API requests were made. The generic model explorer remains a separate catalog surface; enforcing account-specific free-only eligibility requires authoritative provider-tier data, which is not available from this static repository audit.
@@ -84,4 +84,13 @@ Commit sequence on `feat/component-registry-core`:
 
 ### Stage 2.2 verification boundary
 
-Static edits only. Vitest execution is not confirmed; no GitHub Actions run has yet been observed for these commits. No paid or live API calls were made.
+Google's current pricing documentation lists standard text input/output as Free Tier for the selected chat models. It separately marks Search Grounding unavailable on the Free Tier for Gemini 3+; Computer Use is not available on the Free Tier; image generation is not included in this free-text allowlist. Explicit caching is also not included. These surfaces must remain disabled or be guarded before any runtime request in a free-only configuration.
+
+The account/project's actual Free Tier eligibility and quota remain external state; the application must not silently fall back to a paid tier. Static edits only. Vitest execution is not confirmed; no GitHub Actions run has yet been observed for these commits. No paid or live API calls were made.
+
+
+### Pricing references checked (2026-12-21)
+
+- Gemini Developer API pricing: https://ai.google.dev/gemini-api/docs/pricing — Standard Free Tier rows for Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, and Gemini 3.1 Flash-Lite; Search Grounding is not available on Free Tier for Gemini 3+.
+- Gemini Developer API pricing also states Computer Use is not available on Free Tier. Image-generation models have separate pricing and are not part of the text-model allowlist.
+- Account/project Free Tier eligibility is not guaranteed by model listing; Google staff forum answers note eligibility is evaluated at account/project level.
