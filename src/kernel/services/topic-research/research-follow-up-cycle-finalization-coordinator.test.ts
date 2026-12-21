@@ -7,7 +7,7 @@ import { ResearchFollowUpCycleFinalizationCoordinator } from './research-follow-
 
 const at = '2026-12-21T19:00:00.000Z';
 const snapshot = (status: ResearchFollowUpCycleLifecycleSnapshot['status'] = 'completed'): ResearchFollowUpCycleLifecycleSnapshot => ({
-  sessionId: 'session-1', planId: 'plan-1', queueId: 'queue-1', sessionRevision: 5,
+  sessionId: 'session-1', planId: 'plan-1', queueId: 'queue-1', sessionRevision: 5, planSessionRevision: 5, liveSessionRevision: 5,
   status, updatedAt: at, reviewHistoryIds: [],
   tasks: [{
     taskId: 'task-a', waveIndex: 0, status: 'accepted', attempts: 1,
