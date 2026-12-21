@@ -302,7 +302,11 @@ export const registerPhase78: Phase = ({ register }) => {
                             verification: result.ok ? 'verified' : 'discovered',
                         };
                     } catch (error) {
-                        return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+                        return {
+                            ok: false,
+                            ...(error instanceof BrowserOperationError ? { operationId: error.operationId } : {}),
+                            detail: error instanceof Error ? error.message : String(error),
+                        };
                     }
                 },
             });
