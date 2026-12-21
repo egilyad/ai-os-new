@@ -378,8 +378,15 @@ export class CrewService implements ICrewService {
         context: string,
         runVersion: number,
     ): Promise<CrewRunResult> {
-        let crew = (await this.repo.getCrew(crewId)) as Crew;
+        const loadedCrew = await this.repo.getCrew(crewId);
+        if (!loadedCrew || !this.isRunCurrent(crewId, runVersion)) {
+            return this.staleRunResult(crewId, startedAt, outputs);
+        }
+        let crew = loadedCrew;
         const ordered = this.orderTasks(crew, await this.repo.listTasks(crewId));
+        if (!this.isRunCurrent(crewId, runVersion)) {
+            return this.staleRunResult(crewId, startedAt, outputs);
+        }
 
         for (const task of ordered) {
             if (!this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
