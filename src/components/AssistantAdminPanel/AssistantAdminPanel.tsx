@@ -339,7 +339,7 @@ const AssistantAdminContent: React.FC = () => {
                                     padding: '0.3rem 0.7rem',
                                     borderRadius: 8,
                                     border: '1px solid var(--border)',
-                                    background: 'rgba(0,0,0,0.2)',
+                                    background: 'var(--surface-alt)',
                                     fontSize: '0.75rem',
                                 }}
                             >
@@ -534,7 +534,7 @@ const AssistantAdminContent: React.FC = () => {
                                 padding: '0.4rem 1rem',
                                 borderRadius: 8,
                                 border: '1px solid var(--accent)',
-                                background: 'rgba(167,139,250,0.12)',
+                                background: 'var(--accent-tint)',
                                 color: 'var(--accent)',
                                 fontSize: '0.8rem',
                                 cursor: 'pointer',
@@ -582,7 +582,7 @@ const AssistantAdminContent: React.FC = () => {
                                     cursor: 'pointer',
                                     padding: '0.25rem 0.5rem',
                                     borderRadius: 8,
-                                    background: 'rgba(0,0,0,0.15)',
+                                    background: 'var(--surface-alt)',
                                 }}
                             >
                                 <input
@@ -655,7 +655,7 @@ const AssistantAdminContent: React.FC = () => {
                                     cursor: 'pointer',
                                     padding: '0.25rem 0.5rem',
                                     borderRadius: 8,
-                                    background: 'rgba(0,0,0,0.15)',
+                                    background: 'var(--surface-alt)',
                                 }}
                             >
                                 <input
@@ -726,7 +726,7 @@ const AssistantAdminContent: React.FC = () => {
                                 cursor: 'pointer',
                                 border: `1px solid ${trustFilter === f ? 'var(--accent)' : 'var(--border)'}`,
                                 background:
-                                    trustFilter === f ? 'rgba(167,139,250,0.12)' : 'transparent',
+                                    trustFilter === f ? 'var(--accent-tint)' : 'transparent',
                                 color: trustFilter === f ? 'var(--accent)' : 'var(--text-muted)',
                             }}
                         >
@@ -752,7 +752,7 @@ const AssistantAdminContent: React.FC = () => {
                                 alignItems: 'center',
                                 padding: '0.3rem 0.6rem',
                                 borderRadius: 8,
-                                background: 'rgba(0,0,0,0.15)',
+                                background: 'var(--surface-alt)',
                                 fontSize: '0.75rem',
                             }}
                         >
@@ -833,7 +833,7 @@ const AssistantAdminContent: React.FC = () => {
                                 cursor: 'pointer',
                                 border: `1px solid ${diaryKind === k ? 'var(--accent)' : 'var(--border)'}`,
                                 background:
-                                    diaryKind === k ? 'rgba(167,139,250,0.12)' : 'transparent',
+                                    diaryKind === k ? 'var(--accent-tint)' : 'transparent',
                                 color: diaryKind === k ? 'var(--accent)' : 'var(--text-muted)',
                             }}
                         >
@@ -856,7 +856,7 @@ const AssistantAdminContent: React.FC = () => {
                             style={{
                                 padding: '0.35rem 0.6rem',
                                 borderRadius: 8,
-                                background: 'rgba(0,0,0,0.15)',
+                                background: 'var(--surface-alt)',
                                 fontSize: '0.75rem',
                             }}
                         >
@@ -974,8 +974,8 @@ const AssistantAdminContent: React.FC = () => {
                                 borderRadius: 8,
                                 background:
                                     s.id === sessionId
-                                        ? 'rgba(167,139,250,0.10)'
-                                        : 'rgba(0,0,0,0.15)',
+                                        ? 'var(--accent-tint)'
+                                        : 'var(--surface-alt)',
                                 fontSize: '0.78rem',
                             }}
                         >
