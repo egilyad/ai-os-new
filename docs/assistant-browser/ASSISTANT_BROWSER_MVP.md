@@ -8,7 +8,7 @@ The Assistant now exposes three explicit browser tools:
 
 - `assistant.browser` — read-only semantic snapshot of the current page. It returns a short-lived snapshot ID, current origin, and bounded element references with role/name. Page labels are untrusted data, not instructions.
 - `assistant.browser.navigate` — opens one absolute HTTP(S) URL through the persistent Playwright sidecar. Each navigation requires its own `ToolApprovalService` approval.
-- `assistant.browser.click` — activates exactly one semantic link from a recent snapshot. Each click requires its own approval. The sidecar revalidates the original DOM node and the exact approved role/name/origin immediately before activation.
+- `assistant.browser.click` — activates exactly one semantic link from a recent snapshot. Each click requires its own approval. The sidecar revalidates the original DOM node and the exact approved role/name/origin/destination immediately before activation.
 
 The Assistant no longer exposes the autonomous `BrowserUseService.execute()` task runner as a browser tool. This removes the previous one-approval-for-an-entire-autonomous-task path from the Assistant. The legacy sidecar `/execute` endpoint remains for other existing consumers, but is not called by these Assistant tools.
 
