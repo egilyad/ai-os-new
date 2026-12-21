@@ -20,6 +20,7 @@ const TopicResearchPanel: React.FC = () => {
     const [commandBusy, setCommandBusy] = useState(false);
     const [provider, setProvider] = useState('');
     const [model, setModel] = useState('');
+    const [sourceSearch, setSourceSearch] = useState(false);
     const [runResult, setRunResult] = useState<string | null>(null);
 
     const refresh = useCallback(async () => {
@@ -156,7 +157,7 @@ const TopicResearchPanel: React.FC = () => {
                 sessionId: selected.id, ownerId: crypto.randomUUID(),
                 startedAt: new Date(now).toISOString(),
                 staleBefore: new Date(now - 5 * 60 * 1000).toISOString(),
-                model: { provider: provider.trim(), model: model.trim() },
+                model: { provider: provider.trim(), model: model.trim(), sourceTypes: sourceSearch ? ['duckduckgo', 'openalex'] : [] },
             });
             setRunResult(`${result.status} · processed ${result.processedQuestionIds.length} · blocked ${result.blockedQuestionIds.length}`);
             if (result.error) setError(result.error);
@@ -260,12 +261,16 @@ const TopicResearchPanel: React.FC = () => {
                                 </div>
                                 <section style={{ marginTop: 16, padding: 10, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
                                     <strong>Research cycle</strong>
-                                    <div style={{ fontSize: 12, margin: '5px 0' }}>Model-only provisional answers; no web verification or source collection.</div>
+                                    <div style={{ fontSize: 12, margin: '5px 0' }}>Provisional answers; search snippets are not verified evidence.</div>
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
                                         <input aria-label="Research provider" placeholder="Provider ID" value={provider} onChange={(event) => setProvider(event.target.value)} disabled={commandBusy} />
                                         <input aria-label="Research model" placeholder="Model ID" value={model} onChange={(event) => setModel(event.target.value)} disabled={commandBusy} />
                                         <button type="button" onClick={() => void handleRun()} disabled={commandBusy || !provider.trim() || !model.trim() || !plan?.waves.length}>Run cycle</button>
                                     </div>
+                                    <label style={{ display: 'block', marginTop: 6 }}>
+                                        <input type="checkbox" checked={sourceSearch} onChange={event => setSourceSearch(event.target.checked)} disabled={commandBusy} />
+                                        Search source candidates (DuckDuckGo, OpenAlex)
+                                    </label>
                                     {runResult && <div role="status">{runResult}</div>}
                                 </section>
                                 <h3 style={{ fontSize: 13, marginTop: 22 }}>Question grid</h3>
