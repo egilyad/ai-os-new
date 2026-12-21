@@ -1037,7 +1037,7 @@ describe('AssistantService', () => {
                 });
                 return registry;
             };
-            const firstRun = vi.fn(async () => ({ ok: false, detail: 'transport outcome unknown' }));
+            const firstRun = vi.fn(async () => ({ ok: false, detail: 'transport outcome unknown', operationId: '0123456789abcdef0123456789abcdef' }));
             const firstLlm = llmStub([
                 { content: '', toolCalls: [{ id: 'first-nav', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
                 { content: 'Outcome uncertain.' },
@@ -1050,7 +1050,8 @@ describe('AssistantService', () => {
                 audit: { append: vi.fn(async () => ({})) } as never,
             });
             await first.ask({ text: 'navigate' });
-            expect(values.has('assistant.browser.uncertain.v1')).toBe(true);
+            expect(values.has('assistant.browser.uncertain.v2')).toBe(true);
+            expect(JSON.parse(values.get('assistant.browser.uncertain.v2')!).operationId).toBe('0123456789abcdef0123456789abcdef');
             expect(firstRun).toHaveBeenCalledTimes(1);
 
             const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
