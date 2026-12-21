@@ -179,3 +179,19 @@ The Assistant now projects sidecar history into a bounded `BrowserActivityStep[]
 - Activity is a presentation trace, not a security audit log and not proof that a browser action had the intended effect.
 
 Validation status: implementation committed in small increments; no local typecheck/tests have been run. GitHub Actions must be checked for the latest head before claiming test results.
+
+
+### B2 increment — read-only semantic snapshot groundwork
+
+Commits:
+- `2ebac27640afde03dfd7bb8dd3871305b1f0d95d` — sidecar `POST /snapshot`.
+- `61c8febbfefd078dafcb4ad50b65134bda6bb6b8` — typed `BrowserUseService.snapshot()`.
+- `77502d7873cfbac3459443f9bb55733b6a40175c` — service validation/cancellation tests.
+
+The existing persistent Playwright page now has a read-only `/snapshot` endpoint. It returns a request-scoped snapshot ID, the current HTTP(S) origin only, and at most 200 visible/interactable semantic entries with temporary `eN` refs, role, bounded accessible name, and disabled state.
+
+Data intentionally omitted: raw HTML, input values (including password fields), cookies, arbitrary attributes, URL path/query/fragment, and page title. Element names are explicitly marked `untrusted: true`. The sidecar validates the current page URL against the same SSRF/allowed-domain policy before returning a snapshot. The TypeScript service validates and bounds the response and propagates cancellation.
+
+Important boundary: these refs are currently **read-only and non-actionable**. They are not yet mapped back to live DOM nodes and cannot be used to click or type. Snapshot content is not yet exposed to the Assistant model or chat UI; doing so waits for the page-content guard and a typed, stale-ref-safe controller path. The endpoint uses the existing `/act` persistent page, not the autonomous `/execute` browser-use agent session. Gateway mode does not expose this endpoint yet.
+
+Validation status: tests were authored but have not been run locally or in GitHub Actions. No live browser or Gemini API call was made.
