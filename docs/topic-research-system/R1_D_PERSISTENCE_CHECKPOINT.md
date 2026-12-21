@@ -8,6 +8,8 @@
 
 - `src/kernel/contracts/topic-research-persistence.ts` defines persisted session, profile snapshot, answer revision, source reference, cycle history, run lease and repository contracts.
 - `src/kernel/services/topic-research/dexie-topic-research-session-store.ts` implements `DexieTopicResearchSessionStore` over the existing shared Dexie `keyValue` table.
+- Persisted answer revisions retain claim-to-source links, depth, perspectives, implementation references, contradictions and cross-check state.
+- `coverage-evidence-adapter.ts` deterministically projects persisted answers and source references into the R1-C `CoverageEvidenceRecord` shape; unprofiled questions are not assigned to arbitrary coverage cells.
 - Records are namespaced under `topic-research:session:`; no new database or IndexedDB object store is created.
 - Create, checkpoint, claim, recovery and owned-save operations use read/write Dexie transactions.
 - Checkpoints use an expected session revision (compare-and-swap) and increment the stored KV version.
@@ -27,6 +29,7 @@ The repository already has an established shared `keyValue` store and multiple d
 - Append-only answer revision history.
 - Explicit recovery and monotonically increasing fencing epochs.
 - Stale-owner fencing and current-owner persistence.
+- Coverage evidence adapter preserves answer/source provenance for the pure R1-C calculation.
 - Duplicate profile/source identity, unresolved profile parent, dependency-cycle and provenance rejection.
 - Added `.github/workflows/topic-research-tests.yml` to run the two TRS test files on relevant branch/PR changes; the typecheck step is informational because the repository currently has unrelated baseline type errors.
 
