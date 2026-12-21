@@ -243,7 +243,7 @@ describe('BrowserUseService (phase70)', () => {
     it('readPage returns bounded visible text and validates the origin', async () => {
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
             expect(url).toBe('http://localhost:3100/read');
-            expect(JSON.parse(String(init?.body))).toEqual({ allowedDomains: undefined, maxChars: 12000 });
+            expect(JSON.parse(String(init?.body))).toEqual({ maxChars: 12000 });
             return jsonResponse({
                 urlOrigin: 'https://example.com',
                 text: 'Visible article text',
