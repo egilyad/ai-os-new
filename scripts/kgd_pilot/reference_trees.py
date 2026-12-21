@@ -21,6 +21,11 @@ SOURCES = {
         "url": "https://www.mongodb.com/docs/vector-search/query/aggregation-stages/vector-search-stage/",
         "scope": "ANN/ENN trade-offs, recall/latency, pre/post filtering, filter types and operators",
     },
+    "qdrant_cloud_backups": {
+        "title": "Backup Clusters — Qdrant Documentation",
+        "url": "https://qdrant.tech/documentation/cloud/backups/",
+        "scope": "backup schedules, retention, restore targets, snapshots and disaster recovery",
+    },
 }
 
 REFERENCE_TREE = {
@@ -49,6 +54,7 @@ REFERENCE_TREE = {
         {"id": "vd-18", "label": "ANN versus exact search: recall and latency trade-off", "group": "performance", "sources": ["digitalocean_vector_docs", "mongodb_vector_docs"], "evidence": [{"source_id":"digitalocean_vector_docs","line_start":115,"line_end":131},{"source_id":"mongodb_vector_docs","line_start":36,"line_end":53}]},
         {"id": "vd-19", "label": "Hybrid keyword and vector search with score normalization", "group": "querying", "sources": ["digitalocean_vector_docs", "nvidia_cuvs"], "evidence": [{"source_id":"digitalocean_vector_docs","line_start":137,"line_end":156},{"source_id":"nvidia_cuvs","line_start":311,"line_end":315}]},
         {"id": "vd-20", "label": "Memory, throughput, build-time and query-latency trade-offs", "group": "performance", "sources": ["nvidia_cuvs", "digitalocean_vector_docs", "mongodb_vector_docs"], "evidence": [{"source_id":"nvidia_cuvs","line_start":311,"line_end":315},{"source_id":"digitalocean_vector_docs","line_start":130,"line_end":136},{"source_id":"mongodb_vector_docs","line_start":42,"line_end":48}]},
+        {"id": "vd-21", "label": "Backup scheduling, retention, restore and disaster recovery", "group": "recovery", "sources": ["qdrant_cloud_backups"], "evidence": [{"source_id":"qdrant_cloud_backups","line_start":336,"line_end":347},{"source_id":"qdrant_cloud_backups","line_start":404,"line_end":418}]},
     ],
 }
 
@@ -73,4 +79,5 @@ CONTROL_QUESTIONS = [
     "What recall and latency trade-offs exist between ANN and exact search?",
     "Can lexical and vector retrieval be combined, and how are scores fused?",
     "What memory, throughput, index-build and query-latency limits must be planned?",
+    "How are backups scheduled and retained, and what restore or disaster-recovery options exist?",
 ]
