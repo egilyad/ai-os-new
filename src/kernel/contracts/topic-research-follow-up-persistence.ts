@@ -1,6 +1,36 @@
 import type { ResearchFollowUpCycle } from '../services/topic-research/research-follow-up-cycle';
 import type { ResearchFollowUpReviewHistory } from '../services/topic-research/research-follow-up-review';
 
+
+/** Immutable terminal record for one executed follow-up cycle. */
+export type ResearchFollowUpFinalizationStatus = 'completed' | 'needs_review' | 'blocked' | 'failed';
+
+export interface ResearchFollowUpFinalization {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly cycleNumber: number;
+  readonly cycleId: string;
+  readonly sessionRevision: number;
+  readonly status: ResearchFollowUpFinalizationStatus;
+  readonly finalizedAt: string;
+  readonly taskCounts: {
+    readonly total: number;
+    readonly accepted: number;
+    readonly skipped: number;
+    readonly needsReview: number;
+    readonly rejected: number;
+    readonly blocked: number;
+    readonly failed: number;
+  };
+  readonly taskIds: readonly string[];
+  readonly reasons: readonly string[];
+}
+
+export interface ResearchFollowUpFinalizationRecord extends ResearchFollowUpFinalization {
+  /** Monotonic per-session sequence, independent of cycle and session revisions. */
+  readonly sequence: number;
+}
+
 /** Immutable persisted snapshot of a calculated follow-up cycle. */
 export interface ResearchFollowUpCycleRecord {
   readonly id: string;
@@ -17,4 +47,6 @@ export interface ResearchFollowUpPersistence {
   listReviewHistories(sessionId: string): Promise<readonly ResearchFollowUpReviewHistory[]>;
   appendCycle(cycle: ResearchFollowUpCycle, expectedSequence: number): Promise<ResearchFollowUpCycleRecord>;
   listCycles(sessionId: string): Promise<readonly ResearchFollowUpCycleRecord[]>;
+  appendFinalization(finalization: ResearchFollowUpFinalization, expectedSequence: number): Promise<ResearchFollowUpFinalizationRecord>;
+  listFinalizations(sessionId: string): Promise<readonly ResearchFollowUpFinalizationRecord[]>;
 }
