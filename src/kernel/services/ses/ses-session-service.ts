@@ -5,6 +5,7 @@ import type {
   SesPersistedSession,
   SesSessionStore,
   SesIterationExecutor,
+  SesReferenceItem,
 } from '../../contracts/ses';
 import { SesLoopEngine } from './ses-loop-engine';
 
@@ -57,10 +58,27 @@ export class SesSessionService {
       throw new Error('SES question, provider and model are required.');
     }
     const timestamp = this.now();
+    let referenceItems: SesReferenceItem[] = [];
+    if (execution.referenceDatasetId) {
+      if (!this.datasetPort) throw new Error('SES reference dataset requested but the analysis dataset port is unavailable.');
+      const meta = await this.datasetPort.getDatasetMeta(execution.referenceDatasetId);
+      if (!meta) throw new Error('SES reference dataset not found: ' + execution.referenceDatasetId);
+      const sourceItems = await this.datasetPort.readItems(execution.referenceDatasetId, { limit: 50 });
+      referenceItems = sourceItems.map((item) => ({
+        sourceKind: meta.sourceKind,
+        itemId: item.itemId,
+        status: item.status,
+        outputText: item.outputText.slice(0, 3_000),
+        ...(item.score !== undefined ? { score: item.score } : {}),
+        ...(item.rejectionReason ? { rejectionReason: item.rejectionReason.slice(0, 500) } : {}),
+        createdAt: item.createdAt,
+      }));
+    }
     const session: SesPersistedSession = {
       id,
       config,
       execution,
+      ...(referenceItems.length ? { referenceItems } : {}),
       status: 'created',
       accepted: [],
       attempts: [],
@@ -107,6 +125,7 @@ export class SesSessionService {
         initialAttempts: started.attempts,
         initialTotalAttempts: started.totalAttempts,
         initialRejectedDuplicates: started.rejectedDuplicates,
+        referenceItems: started.referenceItems ?? [],
         signal: runController.signal,
         now: this.now,
         onCheckpoint: async (snapshot) => {
