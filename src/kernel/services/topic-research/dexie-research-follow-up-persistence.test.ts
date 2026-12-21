@@ -129,6 +129,53 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/cannot be overwritten/);
   });
 
+  it('rejects finalization history with sequence gaps, duplicates, or cycle regressions', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const record = (id: string, sequence: number, cycleNumber: number) => ({
+      ...finalization(id), sequence, cycleNumber,
+    });
+    mocks.rows.set('topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':gap', {
+      id: 'topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':gap',
+      value: record('gap', 2, 2),
+    });
+    mocks.rows.set('topic-research:follow-up:finalization-head:' + encodeURIComponent(sessionId), {
+      id: 'topic-research:follow-up:finalization-head:' + encodeURIComponent(sessionId),
+      value: { sessionId, sequence: 2, updatedAt: at },
+    });
+    await expect(store.listFinalizations(sessionId)).rejects.toThrow(/sequence contains a gap or duplicate/);
+
+    mocks.rows.delete('topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':gap');
+    mocks.rows.set('topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':first', {
+      id: 'topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':first',
+      value: record('first', 1, 3),
+    });
+    mocks.rows.set('topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':second', {
+      id: 'topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':second',
+      value: record('second', 2, 2),
+    });
+    mocks.rows.set('topic-research:follow-up:finalization-head:' + encodeURIComponent(sessionId), {
+      id: 'topic-research:follow-up:finalization-head:' + encodeURIComponent(sessionId),
+      value: { sessionId, sequence: 2, updatedAt: at },
+    });
+    await expect(store.listFinalizations(sessionId)).rejects.toThrow(/cycle chronology is corrupted/);
+  });
+
+  it('rejects finalization history when its persisted head is missing or inconsistent', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const id = 'head-check';
+    const key = 'topic-research:follow-up:finalization:' + encodeURIComponent(sessionId) + ':' + id;
+    mocks.rows.set(key, {
+      id: key,
+      value: { ...finalization(id), sequence: 1 },
+    });
+    await expect(store.listFinalizations(sessionId)).rejects.toThrow(/head does not match/);
+    mocks.rows.set('topic-research:follow-up:finalization-head:' + encodeURIComponent(sessionId), {
+      id: 'topic-research:follow-up:finalization-head:' + encodeURIComponent(sessionId),
+      value: { sessionId, sequence: 2, updatedAt: at },
+    });
+    await expect(store.listFinalizations(sessionId)).rejects.toThrow(/head does not match/);
+  });
+
   it('rejects finalizations with missing cycles, inconsistent counts, or stale session revisions', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await expect(store.appendFinalization(finalization(), 0, [])).rejects.toThrow(/cycle snapshot/);
