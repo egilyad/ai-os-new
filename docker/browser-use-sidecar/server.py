@@ -572,7 +572,8 @@ async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
             role: inferRole(el),
             name: String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
             visible,
-            disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true')
+            disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true'),
+            password: el instanceof HTMLInputElement && el.type.toLowerCase() === 'password'
         };
     }""")
 
@@ -627,7 +628,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
 
     ref_handles: dict[str, dict[str, Any]] = {}
     try:
-        elements = await page.evaluate("""(selector) => {
+        node_array_handle = await page.evaluate_handle("""(selector) => {
             const inferRole = (el) => {
                 const explicit = el.getAttribute('role');
                 if (explicit) return explicit.slice(0, 32);
@@ -662,9 +663,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                     el.getAttribute('title') || el.getAttribute('placeholder') || '';
             };
             const out = [];
-            const candidates = document.querySelectorAll(selector);
-            for (let domIndex = 0; domIndex < candidates.length; domIndex++) {
-                const el = candidates[domIndex];
+            for (const el of document.querySelectorAll(selector)) {
                 const style = getComputedStyle(el);
                 const rect = el.getBoundingClientRect();
                 if (style.display === 'none' || style.visibility === 'hidden' ||
@@ -674,36 +673,31 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 if (el instanceof HTMLInputElement && el.type.toLowerCase() === 'password') continue;
                 const name = String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120);
                 if (!name) continue;
-                out.push({
-                    domIndex,
-                    role: inferRole(el),
-                    name,
-                    disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true')
-                });
+                out.push(el);
                 if (out.length >= 200) break;
             }
             return out;
         }""", _SEMANTIC_ELEMENT_SELECTOR)
-        parsed = urllib.parse.urlparse(validated_url)
-        snapshot_id = uuid.uuid4().hex
+        properties = await node_array_handle.get_properties()
+        await node_array_handle.dispose()
         safe_elements: list[dict[str, Any]] = []
-        candidate_locator = page.locator(_SEMANTIC_ELEMENT_SELECTOR)
-        for item in elements[:200]:
-            if not isinstance(item, dict) or not isinstance(item.get('domIndex'), int):
-                continue
-            handle = await candidate_locator.nth(item['domIndex']).element_handle()
+        ref_handles: dict[str, dict[str, Any]] = {}
+        for key in sorted((key for key in properties if key.isdigit()), key=int):
+            node_ref = properties[key]
+            handle = node_ref.as_element()
             if handle is None:
+                await node_ref.dispose()
                 continue
             try:
                 identity = await _semantic_handle_state(handle)
             except Exception:
-                await handle.dispose()
+                await node_ref.dispose()
                 continue
-            # Bind each ref to the actual node, not a future role/name lookup.
+            # Each ref keeps the exact node object returned by the same JS
+            # evaluation; no later selector/index lookup can substitute a peer.
             if (not identity.get('connected') or not identity.get('visible') or
-                    identity.get('role') != item.get('role') or
-                    identity.get('name') != item.get('name')):
-                await handle.dispose()
+                    identity.get('password') or not identity.get('name')):
+                await node_ref.dispose()
                 continue
             ref = f"e{len(safe_elements) + 1}"
             safe_elements.append({
@@ -714,10 +708,12 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 "untrusted": True,
             })
             ref_handles[ref] = {
-                'handle': handle,
+                'handle': node_ref,
                 'role': identity['role'],
                 'name': identity['name'],
             }
+        parsed = urllib.parse.urlparse(validated_url)
+        snapshot_id = uuid.uuid4().hex
         _semantic_snapshots[snapshot_id] = {
             'page': page, 'url': page.url, 'origin': f'{parsed.scheme}://{parsed.netloc}',
             'createdAt': time.monotonic(),
@@ -778,7 +774,11 @@ async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
     if not item:
         raise HTTPException(status_code=404, detail="unknown element ref in this snapshot")
     try:
-        handle = item['handle']
+        node_ref = item['handle']
+        handle = node_ref.as_element()
+        if handle is None:
+            await _dispose_semantic_snapshot(req.snapshotId)
+            raise HTTPException(status_code=409, detail="original DOM element handle is no longer available")
         identity = await _semantic_handle_state(handle)
         if not identity.get('connected'):
             await _dispose_semantic_snapshot(req.snapshotId)
