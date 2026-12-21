@@ -278,7 +278,9 @@ describe('BrowserUseService (phase70)', () => {
     });
 
     it('fillSemantic sends one exact approved field and value to the sidecar', async () => {
+        let observedOperationId = '';
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            observedOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
             expect(url).toBe('http://localhost:3100/fill');
             expect(JSON.parse(String(init?.body))).toEqual({
                 snapshotId: '0123456789abcdef0123456789abcdef',
@@ -301,12 +303,6 @@ describe('BrowserUseService (phase70)', () => {
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
-        let observedOperationId = '';
-        const originalFetch = fetchMock;
-        originalFetch.mockImplementation(async (url: string, init?: RequestInit) => {
-            if (url.endsWith('/fill')) observedOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
-            return jsonResponse({ ok: true, output: \"Filled textbox 'Search' (text, 19 characters); form was not submitted\", screenshot: 'iVBOR=' });
-        });
         await expect(svc.fillSemantic(
             '0123456789abcdef0123456789abcdef',
             'e2',
@@ -324,7 +320,6 @@ describe('BrowserUseService (phase70)', () => {
             screenshot: 'iVBOR=',
         });
         expect(observedOperationId).toMatch(/^[a-f0-9]{32}$/);
-        expect(observedClickOperationId).toMatch(/^[a-f0-9]{32}$/);
         expect(fetchMock).toHaveBeenCalledTimes(1);
         await svc.destroy();
     });
@@ -379,7 +374,9 @@ describe('BrowserUseService (phase70)', () => {
     });
 
     it('clickSemantic sends one exact approved link target to the sidecar', async () => {
+        let observedClickOperationId = '';
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            observedClickOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
             expect(url).toBe('http://localhost:3100/click');
             expect(JSON.parse(String(init?.body))).toEqual({
                 snapshotId: '0123456789abcdef0123456789abcdef',
@@ -401,11 +398,6 @@ describe('BrowserUseService (phase70)', () => {
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
-        let observedClickOperationId = '';
-        fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-            observedClickOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
-            return jsonResponse({ ok: true, output: 'Activated same-origin link e2; current origin https://example.com', screenshot: 'iVBOR=' });
-        });
         await expect(svc.clickSemantic(
             '0123456789abcdef0123456789abcdef',
             'e2',
@@ -421,6 +413,7 @@ describe('BrowserUseService (phase70)', () => {
             output: 'Activated same-origin link e2; current origin https://example.com',
             screenshot: 'iVBOR=',
         });
+        expect(observedClickOperationId).toMatch(/^[a-f0-9]{32}$/);
         expect(fetchMock).toHaveBeenCalledTimes(1);
         await svc.destroy();
     });
