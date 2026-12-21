@@ -1,3 +1,4 @@
+import hashlib
 import sys
 import time
 import unittest
@@ -34,6 +35,7 @@ class FakeElementHandle:
         self.is_enabled = AsyncMock(return_value=True)
         self.click = AsyncMock()
         self.fill = AsyncMock()
+        self.input_value = AsyncMock(return_value='')
         self.dispose = AsyncMock()
 
     async def get_attribute(self, name):
@@ -289,6 +291,7 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
                     "role": "textbox",
                     "name": "Search",
                     "inputKind": "text",
+                    "valueDigest": hashlib.sha256(b"").hexdigest(),
                 }
             },
         }
@@ -337,6 +340,15 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
             await server.fill_semantic(self.request())
 
         self.assertEqual(raised.exception.status_code, 403)
+        self.handle.fill.assert_not_awaited()
+
+    async def test_fill_refuses_field_value_changed_after_snapshot(self):
+        self.handle.input_value = AsyncMock(return_value="changed after snapshot")
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.fill_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 409)
         self.handle.fill.assert_not_awaited()
 
     async def test_fill_refuses_changed_field_type(self):
