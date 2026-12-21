@@ -81,6 +81,24 @@ describe('ResearchFollowUpCycleExecutionLifecycle', () => {
     expect(snapshot.status).toBe('completed');
   });
 
+  it('carries prior review decisions across feedback-generated queue IDs', async () => {
+    const nextQueue = { ...queue, id: 'queue-1:feedback:review-1', tasks: queue.tasks.map(task => ({
+      ...task, signals: [...task.signals, 'review_accepted_signal_persists'],
+    })) };
+    const nextPlan = { ...plan, id: 'plan-2', queueId: nextQueue.id };
+    const record: TopicResearchOperationRecord = {
+      idempotencyKey: 'trs:follow-up:v1:session-1:c2:pplan-1:ttask-a',
+      sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a', requestHash: 'hash',
+      status: 'completed', ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+      createdAt: at, updatedAt: at, result: { taskId: 'task-a', status: 'completed' }, resultRef: 'checkpoint:answer-1',
+    };
+    const { lifecycle } = setup([record], [history]);
+    const snapshot = await lifecycle.inspect({ sessionId: 'session-1', queue: nextQueue, plan: nextPlan, updatedAt: at });
+    expect(snapshot.tasks[0]?.status).toBe('accepted');
+    expect(snapshot.tasks[0]?.retryAssessment.decision).toBe('accepted');
+    expect(snapshot.reviewHistoryIds).toEqual(['review-1']);
+  });
+
   it('rejects mismatched plan and queue identities', async () => {
     const { lifecycle } = setup();
     await expect(lifecycle.inspect({
