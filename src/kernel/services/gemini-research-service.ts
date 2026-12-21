@@ -236,11 +236,11 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                             typeof source.snippet !== 'string' ||
                             !source.snippet.trim() ||
                             typeof source.url !== 'string' ||
-                            !/^https?:\\/\\//i.test(source.url) ||
+                            !/^https?:\/\//i.test(source.url) ||
                             !Number.isFinite(source.relevanceScore) ||
                             !Number.isFinite(source.timestamp)
                         ) continue;
-                        const key = source.url.trim().replace(/\\/$/, '').toLowerCase();
+                        const key = source.url.trim().replace(/\/$/, '').toLowerCase();
                         if (!seen.has(key)) {
                             seen.add(key);
                             retrievedSources.push(source);
