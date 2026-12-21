@@ -73,3 +73,17 @@ Do not run live paid requests to satisfy any gate. Do not log, export or commit 
 The runtime capture hardening baseline at `f12617aff689c76eac706233dd9f8641ad2606dc` passed the E1 offline suite (51 tests, [run 50853430436](https://github.com/egilyad/ai-os-new/actions/runs/50853430436)) and the KGD focused workflow ([run 50853430540](https://github.com/egilyad/ai-os-new/actions/runs/50853430540), completed successfully). This is focused CI evidence only, not a runtime or full-build acceptance.
 
 Next gate: obtain a sanitized local runtime inspection export using `E1_RUNTIME_CAPTURE.md`. Do not infer Analyst/Judge bindings or billing from defaults. Until evidence is available, P1–P5 retain the limitations above and E1 remains pending; no production EK integration or E2 GO is authorized.
+
+
+## Confusion experiment implementation checkpoint
+
+A deterministic offline runner now evaluates both synthetic trap corpora at low, medium and high proposed confidence:
+
+- Runner: `scripts/kgd_pilot/confusion_experiment.py`
+- Tests: `scripts/kgd_pilot/tests/test_confusion_experiment.py`
+- Reproduction: `python -m scripts.kgd_pilot.confusion_experiment`
+- The fixtures deliberately show 100% coverage of supplied records while retaining six and ten known missing directions respectively. The fixture-only discovery ratio is 4/(4+6) = 40% and 6/(6+10) = 37.5%.
+- The guard rejects high confidence for these trap fixtures; invalid confidence labels and inconsistent/overlapping fixture truth are rejected.
+- Evidence class: synthetic/offline only. This is a harness invariant, not a real-world discovery recall estimate or an LLM quality result.
+
+The added runner and tests are committed on this branch (latest experiment/docs checkpoint: `e6394d2`). CI for these latest commits has not yet been confirmed. Do not count the new tests as passed until a workflow run completes successfully.
