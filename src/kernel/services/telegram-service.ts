@@ -167,7 +167,7 @@ export class TelegramService {
                     signal: AbortSignal.timeout(8000),
                 });
                 const payload = await response.json().catch(() => null) as
-                    | { ok?: boolean; result?: { message_id?: number } ; description?: string }
+                    | { ok?: boolean; result?: { message_id?: number }; description?: string; parameters?: { retry_after?: number } }
                     | null;
 
                 if (response.ok && payload?.ok === true && typeof payload.result?.message_id === 'number') {
@@ -179,12 +179,21 @@ export class TelegramService {
 
                 const status = response.status;
                 lastError = new Error(payload?.description || `Telegram send failed: HTTP ${status}`);
-                if (status !== 429 && (status < 500 || status > 599)) break;
+                // Retry only an explicit Telegram 429 rejection. A timeout,
+                // network error or 5xx may have happened after Telegram accepted
+                // the message, so retrying could create a duplicate.
+                if (status !== 429 || attempt >= 2) break;
+                const retryAfterMs = Math.min(
+                    Math.max((payload?.parameters?.retry_after ?? 1) * 1000, 200),
+                    5000,
+                );
+                await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
+                continue;
             } catch (error) {
                 lastError = error;
-                if (error instanceof DOMException && error.name === 'TimeoutError') break;
+                // Transport failures are ambiguous: do not automatically resend.
+                break;
             }
-            if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 200 * 2 ** attempt));
         }
 
         throw new Error(
