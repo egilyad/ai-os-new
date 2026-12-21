@@ -79,7 +79,12 @@ export const ConceptBlenderPanel: React.FC = () => {
                         borderRadius: 10,
                     }}
                 >
-                    No agents available — register agents in the topology to blend concepts.
+                    No agents available — the legacy debate helper requires registered agents.
+                    <div style={{ marginTop: 12 }}>
+                        <Button variant="primary" onClick={() => setActiveView('standalone')}>
+                            Open standalone six-phase workspace
+                        </Button>
+                    </div>
                 </div>
             </div>
         );
