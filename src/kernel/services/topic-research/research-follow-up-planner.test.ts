@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
+import type { ResearchFollowUpQueue, ResearchFollowUpTask } from './research-follow-up-prioritizer';
+import { planResearchFollowUps } from './research-follow-up-planner';
+
+const task = (id: string, questionId: string, priority: number): ResearchFollowUpTask => ({
+  id, kind: 'fill_coverage_gap', profileNodeId: 'p1', questionIds: [questionId],
+  contradictionIds: [], sourceIds: [], dimensions: ['evidence'], priority,
+  explanation: id, signals: [],
+});
+const session = {
+  id: 's1', revision: 5,
+  grid: { nodes: [
+    { id: 'q1', topicId: 't', dimension: 'x', text: 'Prerequisite', dependsOn: [], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
+    { id: 'q2', topicId: 't', dimension: 'x', text: 'Dependent', dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' }], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
+    { id: 'q3', topicId: 't', dimension: 'x', text: 'Independent', dependsOn: [], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
+  ] },
+} as unknown as TopicResearchSessionRecord;
+const queue: ResearchFollowUpQueue = {
+  id: 'queue-1', sessionId: 's1', sessionRevision: 5, calculatedAt: '2026-12-21T00:00:00Z',
+  tasks: [task('task-q2', 'q2', 0.99), task('task-q1', 'q1', 0.7), task('task-q3', 'q3', 0.8)],
+};
+
+describe('research follow-up planner', () => {
+  it('places prerequisites before dependent tasks and sorts ready tasks by priority', () => {
+    const plan = planResearchFollowUps({ session, queue, calculatedAt: '2026-12-21T01:00:00Z', maxTasksPerWave: 2 });
+    expect(plan.waves.map(wave => wave.taskIds)).toEqual([['task-q3', 'task-q1'], ['task-q2']]);
+    expect(plan.dependencies.find(item => item.taskId === 'task-q2')?.dependsOnTaskIds).toEqual(['task-q1']);
+  });
+  it('blocks downstream tasks when an unfinished prerequisite has no queued work', () => {
+    const noPrerequisiteTask = { ...queue, tasks: [task('task-q2', 'q2', 0.9), task('task-q3', 'q3', 0.5)] };
+    const plan = planResearchFollowUps({ session, queue: noPrerequisiteTask, calculatedAt: '2026-12-21T01:00:00Z' });
+    expect(plan.blocked).toHaveLength(1);
+    expect(plan.blocked[0]).toMatchObject({ taskId: 'task-q2', dependencyQuestionId: 'q1', reason: 'dependency_not_satisfied' });
+    expect(plan.deferredTaskIds).toEqual(['task-q2']);
+    expect(plan.waves.flatMap(wave => wave.taskIds)).toEqual(['task-q3']);
+  });
+  it('rejects a queue from an older session revision', () => {
+    expect(() => planResearchFollowUps({
+      session, queue: { ...queue, sessionRevision: 4 }, calculatedAt: '2026-12-21T01:00:00Z',
+    })).toThrow(/stale/);
+  });
+});
