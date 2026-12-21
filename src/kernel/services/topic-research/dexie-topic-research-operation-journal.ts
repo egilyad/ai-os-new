@@ -6,6 +6,7 @@ import type {
 import { getDexieDb } from '../database-service';
 
 const PREFIX = 'topic-research:operation:';
+const FINALIZATION_PREFIX = 'topic-research:follow-up:finalization:';
 const keyFor = (key: string) => PREFIX + encodeURIComponent(key);
 type JournalRow = { id: string; value: unknown; version?: number };
 
@@ -38,9 +39,28 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
   }): Promise<TopicResearchOperationAcquireResult<TResult>> {
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
+      const assertCycleNotFinalized = async () => {
+        const finalizationPrefix = FINALIZATION_PREFIX + encodeURIComponent(input.sessionId) + ':';
+        const rows = await db.keyValue.where('id').startsWith(finalizationPrefix).toArray() as JournalRow[];
+        for (const finalizationRow of rows) {
+          const finalization = finalizationRow.value as {
+            id?: unknown; sessionId?: unknown; cycleNumber?: unknown;
+          } | null;
+          if (!finalization || typeof finalization.id !== 'string'
+              || finalization.sessionId !== input.sessionId
+              || !Number.isInteger(finalization.cycleNumber)
+              || finalizationRow.id !== finalizationPrefix + encodeURIComponent(finalization.id)) {
+            throw new Error('Topic Research follow-up finalization record is corrupted or incompatible.');
+          }
+          if (finalization.cycleNumber === input.cycleNumber) {
+            throw new Error('Topic Research cycle is finalized; new operation attempts are not allowed.');
+          }
+        }
+      };
       const id = keyFor(input.idempotencyKey);
       const row = await db.keyValue.get(id) as JournalRow | undefined;
       if (!row) {
+        await assertCycleNotFinalized();
         const record: TopicResearchOperationRecord<TResult> = {
           idempotencyKey: input.idempotencyKey, sessionId: input.sessionId,
           cycleNumber: input.cycleNumber, questionId: input.questionId,
@@ -62,6 +82,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
         return { kind: 'busy', record: current };
       }
 
+      await assertCycleNotFinalized();
       const reclaimed: TopicResearchOperationRecord<TResult> = {
         ...current,
         status: current.status === 'result_ready' ? 'result_ready' : 'running',
