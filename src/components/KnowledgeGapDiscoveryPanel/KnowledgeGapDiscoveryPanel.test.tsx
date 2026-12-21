@@ -104,11 +104,18 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     expect(await screen.findByText('No architecture evidence.')).toBeTruthy();
     expect(screen.getByText(/open$/)).toBeTruthy();
 
+    // The status write succeeds, but the subsequent history refresh is temporarily unavailable.
+    mocks.listAnalyses
+      .mockRejectedValueOnce(new Error('history refresh unavailable'))
+      .mockImplementation(async () => [structuredClone(persisted)]);
+
     fireEvent.click(screen.getByRole('button', { name: 'resolved' }));
     await waitFor(() => expect(mocks.updateGapStatus).toHaveBeenCalledWith(
       'analysis-persisted', 'gap-persisted', 'resolved',
     ));
     await waitFor(() => expect(persisted.gaps[0]?.status).toBe('resolved'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('history refresh unavailable');
+    expect(screen.getByText(/resolved$/)).toBeTruthy();
     firstMount.unmount();
 
     render(<KnowledgeGapDiscoveryPanel />);
