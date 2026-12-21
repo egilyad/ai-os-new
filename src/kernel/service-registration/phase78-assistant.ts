@@ -689,6 +689,8 @@ export const registerPhase78: Phase = ({ register }) => {
             createAssistantActions({
                 knowledge,
                 navigation,
+                kgd: optional<import('../services/kgd/kgd-service').KgdService>('kgdService'),
+                ek: optional<import('../services/ek/dexie-ek-material-store').EkMaterialStore>('ekMaterialStore'),
                 diagnosis,
                 guide,
                 get exam() {
