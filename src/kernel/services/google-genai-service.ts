@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI, type GenerativeModel, type Part } from '@google/generative-ai';
 import { rootLogger } from './logger-service';
+import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 import type {
     ChatMessage,
     SendMessageOptions,
@@ -119,7 +120,7 @@ export class GoogleGenAIService {
         this.#lastKeyFetch = Date.now();
     }
 
-    #model(modelName = 'gemini-3.1-flash-lite', options?: SendMessageOptions): GenerativeModel {
+    #model(modelName = GEMINI_MODEL_CONFIG.chat, options?: SendMessageOptions): GenerativeModel {
         if (!this.#client) throw new Error('GoogleGenAI not configured — call setApiKey() first');
         const generationConfig: Record<string, unknown> = {};
         if (options?.temperature !== undefined) generationConfig.temperature = options.temperature;
@@ -179,7 +180,7 @@ export class GoogleGenAIService {
 
     async generateContent(
         messages: ChatMessage[],
-        model = 'gemini-3.1-flash-lite',
+        model = GEMINI_MODEL_CONFIG.chat,
         options?: SendMessageOptions,
         signal?: AbortSignal,
     ): Promise<ProviderResponse> {
@@ -229,7 +230,7 @@ export class GoogleGenAIService {
     async streamContent(
         messages: ChatMessage[],
         onChunk: (text: string) => void,
-        model = 'gemini-3.1-flash-lite',
+        model = GEMINI_MODEL_CONFIG.chat,
         options?: SendMessageOptions,
         signal?: AbortSignal,
     ): Promise<ProviderResponse> {
@@ -282,7 +283,7 @@ export class GoogleGenAIService {
         }
     }
 
-    async countTokens(text: string, model = 'gemini-3.1-flash-lite'): Promise<number> {
+    async countTokens(text: string, model = GEMINI_MODEL_CONFIG.chat): Promise<number> {
         await this.ensureConfigured();
         try {
             const m = this.#model(model);
@@ -337,7 +338,7 @@ export class GoogleGenAIService {
         await this.ensureConfigured();
         if (!this.#client) throw new Error('GoogleGenAI not configured');
         try {
-            const m = this.#client.getGenerativeModel({ model: 'text-embedding-004' });
+            const m = this.#client.getGenerativeModel({ model: GEMINI_MODEL_CONFIG.embedding });
             const result = await m.embedContent(text);
             const embedding = result.embedding?.values;
             return embedding ?? [];
@@ -412,7 +413,7 @@ export class GoogleGenAIService {
     async getModels(): Promise<string[]> {
         await this.ensureConfigured();
         const apiKey = this.#apiKey;
-        if (!apiKey) return ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+        if (!apiKey) return [GEMINI_MODEL_CONFIG.chat, 'gemini-3.1-pro'];
         try {
             const res = await fetch('https://generativelanguage.googleapis.com/v1/models', {
                 headers: { 'x-goog-api-key': apiKey },
@@ -420,7 +421,7 @@ export class GoogleGenAIService {
             });
             if (!res.ok) {
                 res.body?.cancel()?.catch(() => {});
-                return ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+                return [GEMINI_MODEL_CONFIG.chat, 'gemini-3.1-pro'];
             }
             const data = (await res.json()) as {
                 models?: Array<{ name?: string }>;
@@ -430,9 +431,9 @@ export class GoogleGenAIService {
                 .filter((m) => m.length > 0);
             // gemini-3.1-flash is NOT available via the v1beta generateContent API
             // (live 404s) — keep only models actually returned by the API.
-            return models.length > 0 ? models : ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+            return models.length > 0 ? models : [GEMINI_MODEL_CONFIG.chat, 'gemini-3.1-pro'];
         } catch {
-            return ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+            return [GEMINI_MODEL_CONFIG.chat, 'gemini-3.1-pro'];
         }
     }
 }
