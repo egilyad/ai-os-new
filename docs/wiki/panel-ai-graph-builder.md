@@ -4,7 +4,7 @@
 
 > Раздел: **Панели** · Статус: documented · Теги: knowledge graph, mind map, AI, sources, Memory Mesh, local-first
 
-Источники: `src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx`, `src/components/AIGraphBuilderPanel/GraphCanvas.tsx`, `src/components/AIGraphBuilderPanel/GraphChatSidebar.tsx`, `src/kernel/contracts/graph/types.ts`, `src/kernel/contracts/graph-builder.ts`, `src/kernel/services/graph-builder/graph-builder-service.ts`, `src/kernel/dal/graph-builder-repository.ts`, `src/kernel/service-registration/phase114-graph-builder.ts`
+Источники: `src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx`, `src/components/AIGraphBuilderPanel/GraphCanvas.tsx`, `src/components/AIGraphBuilderPanel/GraphChatSidebar.tsx`, `src/kernel/contracts/graph/types.ts`, `src/kernel/contracts/graph-builder.ts`, `src/kernel/contracts/graph-citation-location.ts`, `src/kernel/services/graph-builder/graph-builder-service.ts`, `src/kernel/services/graph-builder/graph-source-merger.ts`, `src/kernel/dal/graph-builder-repository.ts`, `src/kernel/service-registration/phase114-graph-builder.ts`
 
 ## Назначение
 
@@ -84,8 +84,11 @@ JSON export сохраняет весь граф. Markdown export формиру
 
 ## Границы текущей версии
 
-- Слияние URL/YouTube/PDF/image источника в текущий граф доступно через **Merge into current graph**.
-- URL/YouTube text spans относятся к сохранённому текстовому снимку и измеряются в UTF-16 code units. Контракт PDF page evidence уже добавлен: номер страницы и offsets валидируются по сохранённому тексту страницы.
+- Слияние URL/YouTube/PDF/image источника в текущий граф доступно через **Merge into current graph** и выполняется через отдельный `GraphSourceMerger`. Слияние консервативное: нормализованный заголовок только выбирает кандидатов; одного совпадения заголовка недостаточно. Требуется точное совпадение нормализованного содержимого, длинная точная цитата либо высокий token-overlap (Jaccard >= 0.82) при совпадающем родителе. Для разных родителей требуется точное содержимое или длинная точная цитата.
+- При совпадении узлы сохраняют пользовательский текст и идентичность, объединяют source IDs, проверенные evidence, tags и image references. Второй родитель выражается reference edge, а не скрытым переподчинением. ID источников/узлов/связей переназначаются при конфликте; self-edges и дубликаты связей отбрасываются. Обновление идёт через существующий `GraphBuilderRepository`, поэтому снимок версии сохраняется штатной Dexie-транзакцией.
+- `GraphEvidence` поддерживает необязательную rich location: `pdf_page`, `youtube_timestamp`, `web_selector`, `text_offset`. Старый `locator` остаётся обязательным и совместимым. Zod связывает rich location с canonical quote и source snapshot: проверяет страницу PDF, тип YouTube, origin web selector и точное совпадение text offsets. PDF bbox, если появится, задаётся нормализованным прямоугольником [x, y, width, height] в диапазоне 0..1.
+- Текущие extractors автоматически создают только проверенные PDF page и text-offset locations. Таймкоды YouTube, CSS selectors, OCR regions и image coordinates пока не генерируются; система не подменяет их догадками.
+- URL/YouTube text spans относятся к сохранённому текстовому снимку и измеряются в UTF-16 code units. Контракт PDF page evidence проверяет номер страницы и offsets по сохранённому тексту страницы.
 - PDF ingestion извлекает текст постранично через `pdfjs-dist` 5.4.394, сохраняет `pages[]` с реальными 1-based номерами страниц и передаёт эти фрагменты Gemini вместе с исходным PDF. `evidenceQuote` принимается только при точном совпадении с текстом конкретной страницы; offsets вычисляются приложением как UTF-16 code units. Ограничения снимка: до 500 страниц и 50 000 символов суммарно; превышение приводит к явной ошибке, а не к незаметному усечению.
 - Для сканированных PDF без текстового слоя PDF.js не выполняет OCR: Gemini может понять изображение страниц, но page evidence не создаётся, если цитату нельзя подтвердить извлечённым текстом. Для изображений пока нет координат регионов/OCR; YouTube transcript extraction пока не возвращает таймкоды. Система не придумывает локаторы и не создаёт неподтверждённые цитаты.
 - Нет совместного real-time редактирования и облачной синхронизации.
@@ -101,7 +104,7 @@ JSON export сохраняет весь граф. Markdown export формиру
 - Контракты: `src/kernel/contracts/graph/` и `src/kernel/contracts/graph-builder.ts`.
 - Регистрация: `src/kernel/service-registration/phase114-graph-builder.ts`.
 - PDF extraction: `src/kernel/services/graph-builder/pdf-text-extractor.ts`.
-- Тесты: GraphBuilderRepository, GraphBuilderService, PDF text extractor, GraphBuilderTools, AIGraphBuilderPanel и GraphCanvas.
+- Тесты: GraphBuilderRepository, GraphBuilderService, GraphSourceMerger, RichCitationLocation, PDF text extractor, GraphBuilderTools, AIGraphBuilderPanel и GraphCanvas.
 
 ---
 
