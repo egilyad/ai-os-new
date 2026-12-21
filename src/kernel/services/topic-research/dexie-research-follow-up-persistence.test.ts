@@ -107,7 +107,10 @@ describe('DexieResearchFollowUpPersistence', () => {
     await expect(store.appendFinalization(finalization('final-2'), 0)).rejects.toThrow(/sequence changed/);
     const second = await store.appendFinalization(finalization('final-2'), 1);
     expect(second.sequence).toBe(2);
-    await expect(store.appendFinalization({ ...finalization(), status: 'failed' }, 2))
+    await expect(store.appendFinalization({
+      ...finalization(), status: 'needs_review',
+      taskCounts: { ...finalization().taskCounts, accepted: 0, needsReview: 1 },
+    }, 2))
       .rejects.toThrow(/cannot be overwritten/);
   });
 
