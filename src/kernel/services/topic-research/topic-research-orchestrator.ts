@@ -8,6 +8,7 @@ import { computeCoverageMatrix } from './coverage-matrix';
 import { buildExecutionPlan } from './question-grid-planner';
 
 export interface TopicResearchAnswerDraft {
+  readonly contradictions?: TopicAnswerRevision['contradictions'];
   readonly evidenceVerifications?: TopicAnswerRevision['evidenceVerifications'];
   readonly quoteEvidence?: TopicAnswerRevision['quoteEvidence'];
   readonly epistemicStatus: EpistemicResearchStatus;
