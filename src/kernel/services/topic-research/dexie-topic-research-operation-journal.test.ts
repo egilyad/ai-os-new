@@ -134,6 +134,22 @@ describe('DexieTopicResearchOperationJournal', () => {
     await expect(journal.acquire(base)).rejects.toThrow(/history is corrupted or incomplete/);
   });
 
+  it('rejects operation records with a malformed retryable flag', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const id = 'topic-research:operation:' + encodeURIComponent(base.idempotencyKey);
+    mocks.rows.set(id, {
+      id,
+      value: {
+        idempotencyKey: base.idempotencyKey, sessionId: base.sessionId,
+        cycleNumber: base.cycleNumber, questionId: base.questionId,
+        requestHash: base.requestHash, status: 'failed', ownerId: base.ownerId,
+        fencingEpoch: 1, attempts: 1, createdAt: base.at, updatedAt: base.at,
+        retryable: 'yes',
+      },
+    });
+    await expect(journal.listBySession(base.sessionId)).rejects.toThrow(/corrupted or incompatible/);
+  });
+
   it('rejects idempotency-key collisions and allows explicitly retryable failures', async () => {
     const journal = new DexieTopicResearchOperationJournal();
     const first = await journal.acquire(base);
