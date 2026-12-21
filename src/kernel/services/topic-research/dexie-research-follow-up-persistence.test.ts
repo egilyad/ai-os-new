@@ -196,6 +196,19 @@ describe('DexieResearchFollowUpPersistence', () => {
     await expect(store.listFinalizations(sessionId)).rejects.toThrow(/head does not match/);
   });
 
+  it('refuses finalization when the persisted cycle history head is corrupt', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    const headId = 'topic-research:follow-up:head:' + encodeURIComponent(sessionId);
+    mocks.rows.set(headId, {
+      id: headId,
+      value: { sessionId, sequence: 2, updatedAt: at },
+    });
+    await expect(store.appendFinalization(finalization(), 0, []))
+      .rejects.toThrow(/cycle head does not match/);
+    expect(await store.listFinalizations(sessionId)).toHaveLength(0);
+  });
+
   it('rejects finalizations with missing cycles, inconsistent counts, or stale session revisions', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await expect(store.appendFinalization(finalization(), 0, [])).rejects.toThrow(/cycle snapshot/);
