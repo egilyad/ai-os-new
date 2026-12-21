@@ -171,7 +171,7 @@ export const registerPhase78: Phase = ({ register }) => {
             ): Promise<{ id: string; status?: string }>;
         }>('debateService');
         const browserUse = optional<{
-            inspectOperation(operationId: string): Promise<string>;
+            inspectOperation(operationId: string, opts?: { signal?: AbortSignal }): Promise<string>;
             readPage(opts?: { signal?: AbortSignal; maxChars?: number }): Promise<{
                 urlOrigin: string; text: string; truncated: boolean;
             }>;
@@ -259,7 +259,7 @@ export const registerPhase78: Phase = ({ register }) => {
                         };
                     }
                     const operationStatus = marker.operationId
-                        ? await browserUse.inspectOperation(marker.operationId)
+                        ? await browserUse.inspectOperation(marker.operationId, { signal: context?.signal })
                         : 'unknown (marker has no valid operation ID)';
                     let pageEvidence = 'Fresh page inspection unavailable.';
                     let recoveryTicket: string | undefined;
@@ -365,7 +365,7 @@ export const registerPhase78: Phase = ({ register }) => {
                                 current.operationId !== ticket.operationId || current.action !== ticket.action) {
                                 return { ok: false, detail: 'Recovery refused: quarantine marker changed since inspection. Inspect again.' };
                             }
-                            const status = await browserUse.inspectOperation(ticket.operationId);
+                            const status = await browserUse.inspectOperation(ticket.operationId, { signal: context?.signal });
                             if (status !== ticket.sidecarStatus ||
                                 (status !== 'completed' && status !== 'not_started')) {
                                 return { ok: false, detail: 'Recovery refused: Sidecar status changed or is not releasable (' + status + ').' };
