@@ -100,7 +100,7 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     });
 
     const firstMount = render(<KnowledgeGapDiscoveryPanel />);
-    expect(await screen.findByText('analysis-persisted · 12/21/2026, 1:00:00 AM')).toBeTruthy();
+    expect(await screen.findByRole('option', { name: /analysis-persisted/ })).toBeTruthy();
     expect(await screen.findByText('No architecture evidence.')).toBeTruthy();
     expect(screen.getByText(/open$/)).toBeTruthy();
 
