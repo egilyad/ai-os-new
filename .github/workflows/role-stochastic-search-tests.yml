@@ -1,0 +1,52 @@
+name: Role Stochastic Search Tests
+
+on:
+  push:
+    branches: [feat/component-registry-core]
+    paths:
+      - 'src/kernel/contracts/role-stochastic-search.ts'
+      - 'src/kernel/contracts/role-experiment-store.ts'
+      - 'src/kernel/services/role-stochastic-search/**'
+      - 'src/kernel/service-registration/phase115-role-stochastic-search.ts'
+      - 'src/kernel/service-registration/index.ts'
+      - 'src/kernel/instances/services-extras.ts'
+      - 'package.json'
+      - '.github/workflows/role-stochastic-search-tests.yml'
+  pull_request:
+    paths:
+      - 'src/kernel/contracts/role-stochastic-search.ts'
+      - 'src/kernel/contracts/role-experiment-store.ts'
+      - 'src/kernel/services/role-stochastic-search/**'
+      - 'src/kernel/service-registration/phase115-role-stochastic-search.ts'
+      - 'src/kernel/service-registration/index.ts'
+      - 'src/kernel/instances/services-extras.ts'
+      - 'package.json'
+      - '.github/workflows/role-stochastic-search-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  role-stochastic-search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fast TypeScript check (existing unrelated errors are non-blocking)
+        run: npm run typecheck:fast
+        continue-on-error: true
+      - name: Focused Role Stochastic Search tests
+        run: >-
+          npx vitest run
+          src/kernel/services/role-stochastic-search/role-budget-tracker.test.ts
+          src/kernel/services/role-stochastic-search/role-lease-coordinator.test.ts
+          src/kernel/services/role-stochastic-search/dexie-role-lease-store.test.ts
+          src/kernel/services/role-stochastic-search/role-experiment-store.test.ts
+          src/kernel/services/role-stochastic-search/role-experiment-store.integration.test.ts
+          src/kernel/services/role-stochastic-search/role-experiment-runner.test.ts
+          src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts
+          src/kernel/services/role-stochastic-search/role-service-reader.test.ts
+          src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts
