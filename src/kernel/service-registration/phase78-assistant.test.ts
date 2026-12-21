@@ -43,7 +43,7 @@ function makeLock() {
     };
 }
 
-function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[] }) {
+function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; sidecarStatuses?: string[] }) {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
         getItem: (key: string) => values.get(key) ?? null,
@@ -64,8 +64,9 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[] })
         text: pageTexts.length > 1 ? pageTexts.shift()! : pageTexts[0]!,
         truncated: false,
     }));
+    const sidecarStatuses = [...(opts.sidecarStatuses ?? ['completed'])];
     const browser = {
-        inspectOperation: vi.fn(async () => 'completed'),
+        inspectOperation: vi.fn(async () => sidecarStatuses.length > 1 ? sidecarStatuses.shift()! : sidecarStatuses[0]!),
         readPage,
         snapshot: vi.fn(),
         act: vi.fn(),
@@ -206,6 +207,28 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.lock.acquire).not.toHaveBeenCalled();
         expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only; no release intent
+    });
+
+
+    it('does not issue a release approval when Sidecar status is unknown', async () => {
+        const h = makeHarness({ approval: 'allow', sidecarStatuses: ['unknown'] });
+        const result = await h.service.ask({ text: 'inspect browser recovery quarantine and release it' });
+
+        expect(result.toolCalls).toContain('assistant.browser.recovery.inspect');
+        expect(result.toolCalls).not.toContain('assistant.browser.recovery.release');
+        expect(h.approvalService.request).not.toHaveBeenCalled();
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses release when Sidecar status changes after inspection', async () => {
+        const h = makeHarness({ approval: 'allow', sidecarStatuses: ['completed', 'unknown'] });
+        await h.service.ask({ text: 'inspect browser recovery quarantine and release it' });
+
+        expect(h.approvalService.request).toHaveBeenCalledTimes(1);
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only; no release intent
+        expect(h.browser.act).not.toHaveBeenCalled();
     });
 
     it('refuses release when page evidence changes after inspection', async () => {
