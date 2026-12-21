@@ -118,7 +118,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 id: 'assistant.browser',
                 group: 'work',
                 description:
-                    'Use the browser (браузер) on the user’s behalf: open websites, navigate pages, inspect content, click and type when the browser runtime is configured. Uses the existing Playwright browser sidecar; no paid Gemini Computer Use or paid fallback. Do not enter passwords, payment details, or one-time codes.',
+                    'Use the browser (браузер) on the user’s behalf: open websites, navigate pages, inspect content, click and type when the browser runtime is configured. Uses the existing Playwright browser sidecar; no paid Gemini Computer Use or paid fallback. Read and navigate by default; do not complete purchases, payments, account changes, deletions, or send/publish actions. Never enter passwords, payment details, or one-time codes.',
                 parameters: {
                     type: 'object',
                     properties: {
@@ -140,6 +140,9 @@ export const registerPhase78: Phase = ({ register }) => {
                     if (!task) return { ok: false, detail: 'Browser task is required.' };
                     if (task.length > 8000) {
                         return { ok: false, detail: 'Browser task is too long (maximum 8000 characters).' };
+                    }
+                    if (/\b(?:purchase|buy|checkout|pay|payment|transfer|withdraw|deposit|place order|submit order|delete account|change password|send email|send message|publish|post publicly)\b|(?:купить|покупк|оплат|перевод средств|снять деньги|удалить аккаунт|сменить пароль|отправить письмо|отправить сообщение|опубликовать|разместить заказ)/i.test(task)) {
+                        return { ok: false, detail: 'This browser action is restricted: purchases, payments, account changes, deletions, and sending or publishing are not enabled in this first Assistant browser integration.' };
                     }
                     if (context?.signal?.aborted) {
                         return { ok: false, detail: 'Browser task cancelled before start.' };
