@@ -3,6 +3,7 @@ import type { Phase } from './helpers';
 import { DexieTopicResearchSessionStore } from '../services/topic-research/dexie-topic-research-session-store';
 import { DexieTopicResearchOperationJournal } from '../services/topic-research/dexie-topic-research-operation-journal';
 import { DexieResearchFollowUpPersistence } from '../services/topic-research/dexie-research-follow-up-persistence';
+import { ResearchFollowUpRecoveryService } from '../services/topic-research/research-follow-up-recovery';
 import { TopicResearchSessionService } from '../services/topic-research/topic-research-session-service';
 
 import { TopicResearchRunService } from '../services/topic-research/topic-research-run-service';
@@ -21,6 +22,9 @@ export const registerPhase118: Phase = ({ register }) => {
     register('topicResearchSessionStore', () => new DexieTopicResearchSessionStore());
     register('topicResearchOperationJournal', () => new DexieTopicResearchOperationJournal());
     register('researchFollowUpPersistence', () => new DexieResearchFollowUpPersistence());
+    register('researchFollowUpRecoveryService', (container) => new ResearchFollowUpRecoveryService(
+        container.get<import('../contracts/topic-research-follow-up-persistence').ResearchFollowUpPersistence>('researchFollowUpPersistence'),
+    ));
     register('topicResearchSessionService', (container) => new TopicResearchSessionService(
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
     ));
