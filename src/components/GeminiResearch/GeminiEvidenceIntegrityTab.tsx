@@ -6,7 +6,7 @@ import type {
     IGeminiResearchService,
 } from '../../kernel/contracts/gemini-research';
 import { buildGeminiEvidenceIntegrityReport } from '../../kernel/services/gemini-evidence-integrity';
-import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph, traceGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
+import { analyzeGeminiEvidenceGraph, buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph, traceGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
 import type { GeminiEvidenceGraphNode, GeminiEvidenceGraphNodeType } from '../../kernel/services/gemini-evidence-graph';
 
 interface Props {
@@ -32,7 +32,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
     const [traceRootId, setTraceRootId] = useState<string | null>(null);
     const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
-    const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
+    const graphInsights = graph ? analyzeGeminiEvidenceGraph(graph) : null;\n    const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
     const visibleGraphNodes = filteredGraph?.nodes ?? [];
     const visibleGraphEdges = filteredGraph?.edges ?? [];
     const selectedGraphNode = graph?.nodes.find((node) => node.id === selectedGraphNodeId) ?? null;
@@ -138,6 +138,33 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                     </div>
                                 )}
                             </div>
+                            {graphInsights && (
+                                <div style={{ marginBottom: 14, padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.025)' }}>
+                                    <strong style={{ color: 'var(--slate-200)', fontSize: '0.82rem' }}>Graph insights</strong>
+                                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '8px 0', color: 'var(--slate-400)', fontSize: '0.7rem' }}>
+                                        <span>{graphInsights.connectedNodeCount} connected</span>
+                                        <span>{graphInsights.isolatedNodeCount} isolated</span>
+                                        <span>{graphInsights.connectorCount} cross-type connectors</span>
+                                        <span>{graphInsights.claimsWithoutEvidence} claims without evidence links</span>
+                                        <span>{graphInsights.claimsWithSingleEvidence} claims with one evidence link</span>
+                                    </div>
+                                    <div style={{ color: 'var(--slate-500)', fontSize: '0.68rem', marginBottom: 8 }}>
+                                        Structural signals only. Connector degree does not measure importance; evidence-link counts do not assess truth, source quality or independence.
+                                    </div>
+                                    {graphInsights.insights.length === 0 && (
+                                        <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem' }}>No structural insights for this graph.</div>
+                                    )}
+                                    {graphInsights.insights.map((insight, index) => (
+                                        <div key={`${insight.code}:${insight.nodeId}:${index}`} style={{ display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid var(--border-subtle)', padding: '7px 0' }}>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <div style={{ color: 'var(--slate-300)', fontSize: '0.72rem', fontWeight: 600 }}>{insight.title} · {insight.nodeId}</div>
+                                                <div style={{ color: 'var(--slate-500)', fontSize: '0.68rem' }}>{insight.detail}</div>
+                                            </div>
+                                            <button type="button" onClick={() => setSelectedGraphNodeId(insight.nodeId)} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.68rem' }}>Inspect</button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
                                 <input
                                     aria-label="Search graph nodes"
