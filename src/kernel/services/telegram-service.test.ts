@@ -143,7 +143,7 @@ describe('TelegramService explicit chat sending', () => {
 
     it('returns the Telegram platform message ID for the exact requested chat', async () => {
         await telegramService.setBot('agent-send', { botToken: GOOD_TOKEN, allowedChatIds: [-100123456] });
-        const fetchMock = vi.fn(async () => ({
+        const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => ({
             ok: true,
             status: 200,
             json: async () => ({ ok: true, result: { message_id: 987 } }),
