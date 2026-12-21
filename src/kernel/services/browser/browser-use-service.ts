@@ -102,6 +102,14 @@ export interface BrowserSemanticResolution {
     valid: true;
 }
 
+/** Error raised after a browser mutation was assigned a Sidecar operation ID. */
+export class BrowserOperationError extends Error {
+    constructor(readonly operationId: string, message: string, options?: ErrorOptions) {
+        super(message, options);
+        this.name = 'BrowserOperationError';
+    }
+}
+
 export interface BrowserActResult {
     /** Sidecar operation identity for bounded reconciliation; never contains page or form data. */
     operationId: string;
@@ -482,6 +490,12 @@ export class BrowserUseService {
                 output: parsed.output.slice(0, RESULT_SLICE),
                 screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
             };
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
         } finally {
             linked.cleanup();
         }
@@ -636,6 +650,7 @@ export class BrowserUseService {
             res = operation.response;
             operationId = operation.operationId;
         } catch (e) {
+            if (e instanceof BrowserOperationError) throw e;
             throw new Error(
                 `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
                     `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
@@ -645,7 +660,9 @@ export class BrowserUseService {
         } finally {
             linked.cleanup();
         }
-        const text = await this.readOperationBody(res, operationId, cfg);
+        let text: string;
+        try {
+            text = await this.readOperationBody(res, operationId, cfg);
         if (res.status >= 300 && res.status < 400)
             throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
         if (!res.ok) {
@@ -662,6 +679,10 @@ export class BrowserUseService {
         if (error) throw new Error(`sidecar ${action}: ${error}`);
         if (!output) throw new Error(`sidecar ${action}: пустой результат`);
         return { operationId, ok: true, via: 'sidecar', action, output, screenshot };
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+        }
     }
 
     /** A failed transport or response body is not evidence that a mutation did not execute. */
@@ -678,7 +699,7 @@ export class BrowserUseService {
             return { response, operationId };
         } catch (cause) {
             const status = await this.lookupOperationStatus(operationId, cfg);
-            throw new Error(`Browser operation ${operationId}: transport failed; status=${status}; inspect the page before retrying. No automatic replay.`, { cause });
+            throw new BrowserOperationError(operationId, `Browser operation ${operationId}: transport failed; status=${status}; inspect the page before retrying. No automatic replay.`, { cause });
         }
     }
 
@@ -690,7 +711,8 @@ export class BrowserUseService {
             return (await response.text()).slice(0, TRANSPORT_SLICE);
         } catch (cause) {
             const status = await this.lookupOperationStatus(operationId, cfg);
-            throw new Error(
+            throw new BrowserOperationError(
+                operationId,
                 `Browser operation ${operationId}: response body unavailable; status=${status}; inspect the page before retrying. No automatic replay.`,
                 { cause },
             );
