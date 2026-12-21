@@ -1174,6 +1174,83 @@ describe('AssistantService', () => {
         }
     });
 
+    it('fails closed before approval when quarantine storage cannot be written', async () => {
+        vi.stubGlobal('localStorage', {
+            getItem: vi.fn(() => null),
+            setItem: vi.fn(() => { throw new Error('storage quota exceeded'); }),
+            removeItem: vi.fn(),
+        });
+        try {
+            const registry = new AssistantActionRegistry();
+            const run = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
+            registry.register({
+                id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+                parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+                approvalRequired: true, run,
+            });
+            const llm = llmStub([
+                { content: '', toolCalls: [{ id: 'no-storage', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+                { content: 'Mutation blocked.' },
+            ]);
+            const approval = vi.fn(async () => 'allow' as const);
+            const service = new AssistantService({
+                llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
+                browserMutationLock: makeBrowserMutationLock() as never,
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: approval } as unknown as IToolApprovalService,
+            });
+            await service.ask({ text: 'navigate' });
+            expect(run).not.toHaveBeenCalled();
+            expect(approval).not.toHaveBeenCalled();
+            expect(JSON.stringify(llm.calls)).toContain('durable quarantine storage is unavailable');
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('serializes concurrent Assistant browser mutations through the shared lock', async () => {
+        const sharedLock = makeBrowserMutationLock();
+        let finishFirst: ((value: { ok: boolean; detail: string }) => void) | undefined;
+        const firstRun = vi.fn(() => new Promise<{ ok: boolean; detail: string }>((resolve) => {
+            finishFirst = resolve;
+        }));
+        const makeBrowserRegistry = (run: ReturnType<typeof vi.fn>) => {
+            const registry = new AssistantActionRegistry();
+            registry.register({
+                id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+                parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+                approvalRequired: true, run,
+            });
+            return registry;
+        };
+        const firstLlm = llmStub([
+            { content: '', toolCalls: [{ id: 'first-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'First finished.' },
+        ]);
+        const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute concurrently' }));
+        const secondLlm = llmStub([
+            { content: '', toolCalls: [{ id: 'second-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Second blocked.' },
+        ]);
+        const makeService = (llm: ReturnType<typeof llmStub>, run: ReturnType<typeof vi.fn>) =>
+            new AssistantService({
+                llm: llm.service, actions: makeBrowserRegistry(run), knowledge: makeKnowledge(),
+                events: makeEvents(), agentId: 'assistant', browserMutationLock: sharedLock as never,
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            });
+        const first = makeService(firstLlm, firstRun);
+        const second = makeService(secondLlm, secondRun);
+        const firstTurn = first.ask({ text: 'first navigation' });
+        await vi.waitFor(() => expect(firstRun).toHaveBeenCalledTimes(1));
+        await second.ask({ text: 'second navigation' });
+        expect(secondRun).not.toHaveBeenCalled();
+        expect(sharedLock.acquire).toHaveBeenCalledTimes(2);
+        finishFirst?.({ ok: true, detail: 'first completed' });
+        await firstTurn;
+        expect(sharedLock.release).toHaveBeenCalledTimes(1);
+    });
+
     it('fails closed before approval when browser mutation cross-tab locking is unavailable', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
