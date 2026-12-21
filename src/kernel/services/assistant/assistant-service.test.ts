@@ -1176,64 +1176,6 @@ describe('AssistantService', () => {
         }
     });
 
-    it('keeps failed-persistence quarantine visible in memory for inspection and later turns', async () => {
-        const values = new Map<string, string>();
-        vi.stubGlobal('localStorage', {
-            getItem: (key: string) => values.get(key) ?? null,
-            setItem: (key: string, value: string) => {
-                if (key === 'assistant.browser.uncertain.v2') throw new Error('write failed after preflight');
-                values.set(key, value);
-            },
-            removeItem: (key: string) => { values.delete(key); },
-        });
-        try {
-            const registry = new AssistantActionRegistry();
-            const firstRun = vi.fn(async () => ({
-                ok: false, detail: 'response uncertain', operationId: '0123456789abcdef0123456789abcdef',
-            }));
-            registry.register({
-                id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
-                parameters: { type: 'object', properties: {} }, action: 'tool:exec',
-                approvalRequired: true, run: firstRun,
-            });
-            const llm = llmStub([
-                { content: '', toolCalls: [{ id: 'persist-fail', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
-                { content: 'Outcome uncertain.' },
-            ]);
-            const service = new AssistantService({
-                llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(),
-                agentId: 'assistant', browserMutationLock: makeBrowserMutationLock() as never,
-                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
-                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
-            });
-            await service.ask({ text: 'navigate' });
-            expect(inspectBrowserUncertainMarker()).toMatchObject({
-                action: 'assistant.browser.navigate',
-                operationId: '0123456789abcdef0123456789abcdef',
-            });
-            const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
-            const secondRegistry = new AssistantActionRegistry();
-            secondRegistry.register({
-                id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
-                parameters: { type: 'object', properties: {} }, action: 'tool:exec', run: secondRun,
-            });
-            const secondLlm = llmStub([
-                { content: '', toolCalls: [{ id: 'blocked-after-write-fail', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
-                { content: 'Quarantined.' },
-            ]);
-            const second = new AssistantService({
-                llm: secondLlm.service, actions: secondRegistry, knowledge: makeKnowledge(), events: makeEvents(),
-                agentId: 'assistant', browserMutationLock: makeBrowserMutationLock() as never,
-                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
-                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
-            });
-            await second.ask({ text: 'navigate again' });
-            expect(secondRun).not.toHaveBeenCalled();
-        } finally {
-            vi.unstubAllGlobals();
-        }
-    });
-
     it('fails closed before approval when quarantine storage cannot be written', async () => {
         vi.stubGlobal('localStorage', {
             getItem: vi.fn(() => null),
@@ -1363,6 +1305,64 @@ describe('AssistantService', () => {
         await service.ask({ text: 'fill' });
         expect(append).toHaveBeenCalledWith('assistant', 'assistant:browser:approved-intent', 'assistant.browser.fill', '{"field":"Search"}');
         expect(run).not.toHaveBeenCalled();
+    });
+
+    it('keeps failed-persistence quarantine visible in memory for inspection and later turns', async () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => {
+                if (key === 'assistant.browser.uncertain.v2') throw new Error('write failed after preflight');
+                values.set(key, value);
+            },
+            removeItem: (key: string) => { values.delete(key); },
+        });
+        try {
+            const registry = new AssistantActionRegistry();
+            const firstRun = vi.fn(async () => ({
+                ok: false, detail: 'response uncertain', operationId: '0123456789abcdef0123456789abcdef',
+            }));
+            registry.register({
+                id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+                parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+                approvalRequired: true, run: firstRun,
+            });
+            const llm = llmStub([
+                { content: '', toolCalls: [{ id: 'persist-fail', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+                { content: 'Outcome uncertain.' },
+            ]);
+            const service = new AssistantService({
+                llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(),
+                agentId: 'assistant', browserMutationLock: makeBrowserMutationLock() as never,
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            });
+            await service.ask({ text: 'navigate' });
+            expect(inspectBrowserUncertainMarker()).toMatchObject({
+                action: 'assistant.browser.navigate',
+                operationId: '0123456789abcdef0123456789abcdef',
+            });
+            const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
+            const secondRegistry = new AssistantActionRegistry();
+            secondRegistry.register({
+                id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+                parameters: { type: 'object', properties: {} }, action: 'tool:exec', run: secondRun,
+            });
+            const secondLlm = llmStub([
+                { content: '', toolCalls: [{ id: 'blocked-after-write-fail', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+                { content: 'Quarantined.' },
+            ]);
+            const second = new AssistantService({
+                llm: secondLlm.service, actions: secondRegistry, knowledge: makeKnowledge(), events: makeEvents(),
+                agentId: 'assistant', browserMutationLock: makeBrowserMutationLock() as never,
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            });
+            await second.ask({ text: 'navigate again' });
+            expect(secondRun).not.toHaveBeenCalled();
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 
 });
