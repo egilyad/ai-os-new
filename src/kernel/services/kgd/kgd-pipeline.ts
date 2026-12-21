@@ -58,6 +58,7 @@ export class KgdPipeline {
       topicIds: input.topicIds,
       dimensions: input.dimensions,
       thresholds: input.thresholds,
+      evidence: { claims: extraction, crossCheck },
       claims: claims.map(({ claimId, topicId, dimension, text, sourceId, confidence, contradictsClaimIds }) => ({
         claimId, topicId, dimension, text, sourceId, confidence, contradictsClaimIds,
       })),
