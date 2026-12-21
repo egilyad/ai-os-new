@@ -335,3 +335,20 @@ The approval prompt identifies the field and displays the exact value (JSON-esca
 - Assistant service test verifies the exact value and field summary are passed to the existing approval service before the action runs.
 - Python sidecar tests cover original-node binding, exact field identity/type/origin, sensitive/read-only refusal, one fill only, no form submission, and no value echo in the result.
 - The existing CI Python sidecar job discovers the new tests automatically. Vitest and Python CI results are still pending; no local tests, browser session, or model API call were run during this increment.
+
+## B6 — bounded visible page reading
+
+The existing Assistant now has a separate read-only tool, `assistant.browser.read`, backed by sidecar `POST /read` and `BrowserUseService.readPage()`.
+
+- Uses Playwright `body.inner_text()`; does not retrieve raw HTML or execute page-provided scripts.
+- Returns at most 12,000 characters, strips control characters, and reports truncation.
+- Redacts visible text extracted from `textarea` and `[contenteditable=true]` regions before returning page text.
+- Returns only the HTTP(S) origin, never the full URL, path, query, or fragment.
+- Does not request hidden DOM, input values, cookies, local/session storage, or page title.
+- Sidecar serializes `/read` with `/snapshot`, `/resolve`, `/click`, `/fill`, and `/act` under the existing page-session lock.
+- Assistant wraps the returned text as a JSON string and marks it as untrusted page data. Text found on the page cannot grant permission, change policy, or authorize browser actions.
+- Reading is passive and does not require a ToolApprovalService prompt. It can still expose personal/confidential text visibly rendered by the website to the model context; this is a remaining privacy boundary, not a guarantee that visible text is harmless.
+- The endpoint requires the direct sidecar; gateway support is not added.
+- TypeScript transport tests and Python sidecar tests cover response validation, truncation, editable-region redaction, and active-page requirements. They are authored but not yet verified by CI.
+
+This stage does not add form submission, arbitrary keyboard input, buttons, downloads, popups, cross-origin activation, credential handling, or autonomous task execution.
