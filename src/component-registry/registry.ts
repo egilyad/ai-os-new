@@ -128,6 +128,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
+      panelId: 'role-stochastic-search',
+      panelPath: 'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx',
       servicePaths: [
         'src/kernel/services/role-stochastic-search/role-snapshot-builder.ts',
         'src/kernel/services/role-stochastic-search/role-experiment-store.ts',
@@ -151,6 +153,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       ],
       storeId: 'role-experiment-store',
       testPaths: [
+        'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx',
         'src/kernel/services/role-service.lifecycle.test.ts',
         'src/kernel/contracts/role-stochastic-search.test.ts',
         'src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts',
