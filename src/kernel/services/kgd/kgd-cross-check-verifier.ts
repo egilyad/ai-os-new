@@ -130,6 +130,9 @@ export class KgdCrossCheckVerifier {
           assessedAt,
         });
       }
+      if ([...allowedPairs].some((pair) => !seen.has(pair))) {
+        throw new KgdCrossCheckError('Cross-check output omitted one or more claim pairs.');
+      }
     }
     return { assessments, provider: input.provider, model: input.model, assessedAt };
   }
