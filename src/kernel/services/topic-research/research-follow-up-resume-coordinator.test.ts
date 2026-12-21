@@ -19,8 +19,9 @@ const session = {
 
 function setup(current: TopicResearchSessionRecord = session) {
   const sessions: TopicResearchSessionStore = {
-    create: vi.fn(), get: vi.fn(async () => current), list: vi.fn(async () => [current]),
-    saveCheckpoint: vi.fn(), claimForRun: vi.fn(), recoverRunningSession: vi.fn(), saveOwned: vi.fn(),
+    create: vi.fn(async () => undefined), get: vi.fn(async () => current), list: vi.fn(async () => [current]),
+    saveCheckpoint: vi.fn(async () => undefined), claimForRun: vi.fn(async () => null),
+    recoverRunningSession: vi.fn(async () => null), saveOwned: vi.fn(async () => false),
   };
   let seq = 0;
   const persisted: ResearchFollowUpPersistence = {
