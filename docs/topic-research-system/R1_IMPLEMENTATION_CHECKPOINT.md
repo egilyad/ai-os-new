@@ -28,11 +28,11 @@ A prerequisite appearing in a plan is **not** treated as completed. The planner 
 ## Not yet implemented
 
 - Full epistemic transition validator and immutable answer revisions.
-- Nine-dimension evidence-backed Coverage Matrix (R1-C).
+- R1-C Coverage Matrix is implemented as a deterministic calculation module; see `R1_COVERAGE_MATRIX_CHECKPOINT.md`.
 - Dexie repository and migrations (R1-D).
 - Budget reservation, idempotent operation journal and orchestrator (R1-E).
 - UI, route and deterministic export (R1-F).
 
 ## Verification status
 
-Tests have been authored but **not executed in this environment**. No CI workflow run has yet been confirmed for the latest implementation commit. This checkpoint is not an R1-A/B acceptance declaration and does not authorize DI/provider wiring.
+Tests for R1-A/B and R1-C have been authored but **not executed in this environment**. The KGD focused workflow is pending, but it does not execute the TRS test file. No TRS-specific CI evidence has been confirmed. These checkpoints are not R1 acceptance declarations and do not authorize DI/provider wiring.
