@@ -36,10 +36,10 @@ function parseCandidate(value: unknown, phase: string, index: number): BlendingC
         id: typeof value.id === 'string' && value.id.trim() ? value.id : `blend-${phase}-${index + 1}`,
         title: title.trim(),
         summary,
-        noveltyScore,
-        feasibilityScore,
-        coherenceScore,
-        risks,
+        noveltyScore: noveltyScore as number,
+        feasibilityScore: feasibilityScore as number,
+        coherenceScore: coherenceScore as number,
+        risks: risks as string[],
     };
 }
 
