@@ -57,3 +57,30 @@ describe('research claim attribution', () => {
     await expect(executor.execute({ session, question, idempotencyKey: 'op2' })).rejects.toThrow('unknown source');
   });
 });
+
+describe('optional semantic verification', () => {
+  it('carries validated assessments into the answer without promotion', async () => {
+    const reference = { id: 's1', uri: 'https://example.org/', title: 'Example', retrievedAt: at };
+    const collector = { collect: vi.fn().mockResolvedValue([{ reference, snippet: 'X works', sourceType: 'duckduckgo' }]) };
+    const extractor = { extract: vi.fn().mockResolvedValue({ status: 'read', sourceRefId: 's1',
+      document: { sourceRefId: 's1', uri: reference.uri, retrievedAt: at, text: 'X works', truncated: false } }) };
+    const execute = vi.fn().mockResolvedValue({ content: JSON.stringify({ content: 'Provisional', knownUnknowns: [],
+      claims: [{ text: 'X works', sourceIds: ['s1'], quotes: [{ sourceId: 's1', quote: 'X works' }] }] }) });
+    const assessor = { assess: vi.fn(async (claim: { id: string }) => [{
+      claimId: claim.id, sourceRefId: 's1', start: 0, end: 7, relation: 'supports', rationale: 'Explicit.' }] ) };
+    const executor = new TopicResearchLlmExecutor({ execute }, { provider: 'test', model: 'test',
+      sourceTypes: ['duckduckgo'], readSourceContent: true }, collector as never, extractor as never, assessor);
+    const result = await executor.execute({ session, question, idempotencyKey: 'op1' });
+    expect(result.answer.evidenceVerifications?.[0]?.status).toBe('supported');
+    expect(result.answer.quoteEvidence).toHaveLength(1);
+    expect(result.answer.epistemicStatus).toBe('answered_unverified');
+    expect(result.answer.crossCheckRecorded).toBe(false);
+  });
+  it('requires source content when assessment is enabled', async () => {
+    const execute = vi.fn();
+    const executor = new TopicResearchLlmExecutor({ execute }, { provider: 'test', model: 'test' },
+      undefined, undefined, { assess: async () => [] });
+    await expect(executor.execute({ session, question, idempotencyKey: 'op1' })).rejects.toThrow('requires source content');
+    expect(execute).not.toHaveBeenCalled();
+  });
+});
