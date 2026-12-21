@@ -474,7 +474,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'draft',
       repositoryAudit: 'completed',
-      implementation: 'planned',
+      implementation: 'partially-implemented',
       menu: 'visible',
     },
     documents: [
@@ -609,6 +609,12 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     implementation: {
       servicePaths: [
+        'src/kernel/services/ek/enrichment-service.ts',
+        'src/kernel/services/ek/syndication-cluster.ts',
+        'src/kernel/services/ek/kgd-enrichment-coordinator.ts',
+        'src/kernel/services/ek/dexie-ek-material-store.ts',
+        'src/kernel/services/ek/ek-workflow.ts',
+        'src/kernel/service-registration/phase119-ek.ts',
         'src/kernel/services/research-adapters/source-adapter-registry.ts',
         'src/kernel/services/research-adapters/source-adapters.ts',
         'src/kernel/services/wiki-brain/wiki-query.service.ts',
@@ -617,6 +623,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/crystal-vault/crystal-vault-service.ts',
       ],
       contractPaths: [
+        'src/kernel/contracts/ek.ts',
         'src/kernel/contracts/research-adapter.ts',
         'src/kernel/contracts/research-engine.ts',
         'src/kernel/contracts/wiki-brain/wiki-query.service.ts',
@@ -624,6 +631,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/contracts/knowledge-crystal.ts',
       ],
       testPaths: [
+        'src/kernel/services/ek/kgd-enrichment-coordinator.test.ts',
+        'src/kernel/services/ek/ek-workflow.test.ts',
         'src/kernel/services/wiki-brain/wiki-query.service.test.ts',
         'src/kernel/services/wiki-brain/wiki-ingest.service.test.ts',
         'src/kernel/services/knowledge-generator/knowledge-generator-service.test.ts',
@@ -632,6 +641,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     },
     tags: ['knowledge', 'retrieval', 'enrichment'],
     notes: [
+      'Phase 119 registers the KGD-to-EK workflow and append-only Dexie evidence store. Approval and source ports must be explicitly supplied; real adapter and UI integration and test execution remain pending.',
       'E0 audit completed: no EK gap-query, approval-gated retrieval, five-category EnrichmentService, source trust dossier, syndication clustering, or provenance-chain store exists. Listed paths are adjacent building blocks only.',
       'Research source adapters expose search() but no common fetch() contract. WikiResearchService searches the Wiki from a question; it is not gapId-directed enrichment.',
       'Knowledge Generator and Crystal Vault are not EK: the former uses deterministic placeholder evidence/reviews; the latter stores versioned crystals, not EK findings/materials.',
