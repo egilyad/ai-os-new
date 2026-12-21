@@ -59,7 +59,7 @@ describe('DexieResearchFollowUpPersistence', () => {
     mocks.rows.clear();
     mocks.rows.set('topic-research:session:' + sessionId, {
       id: 'topic-research:session:' + sessionId,
-      value: { id: sessionId, revision: 3 },
+      value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 2 }] },
     });
   });
 
