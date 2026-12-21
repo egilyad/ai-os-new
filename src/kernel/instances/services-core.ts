@@ -69,6 +69,7 @@ export const settingsService = lazyService<SettingsService>('settingsService', {
     subscribe: () => () => {},
 });
 
+export const topicResearchSessionService = lazyService<import('../contracts/topic-research-persistence').TopicResearchSessionCommandService>('topicResearchSessionService');
 export const memoryService = lazyService<IMemoryEngine>('memoryService');
 export const mcpService = lazyService<MCPService>('mcpService');
 export const routerService = lazyService<RouterService>('routerService');
