@@ -65,6 +65,22 @@ export class CrewService implements ICrewService {
     private executor: ICrewTaskExecutor;
     private authorization?: IAuthorizationService;
     private aborted = new Set<string>();
+    /** Monotonic run token prevents stale executors from committing after reset/delete/abort. */
+    private runVersions = new Map<string, number>();
+
+    private nextRunVersion(crewId: string): number {
+        const version = (this.runVersions.get(crewId) ?? 0) + 1;
+        this.runVersions.set(crewId, version);
+        return version;
+    }
+
+    private isRunCurrent(crewId: string, version: number): boolean {
+        return this.runVersions.get(crewId) === version;
+    }
+
+    private staleRunResult(crewId: string, startedAt: number, outputs: Record<string, string>): CrewRunResult {
+        return { crewId, status: 'aborted', outputs, startedAt, completedAt: now() };
+    }
 
     constructor(deps: CrewServiceDeps) {
         this.repo = deps.repository;
@@ -87,6 +103,7 @@ export class CrewService implements ICrewService {
 
     async destroy(): Promise<void> {
         this.aborted.clear();
+        this.runVersions.clear();
     }
 
     /** GAP E.1 — swap the deterministic executor for the real LLM bridge. */
@@ -189,6 +206,8 @@ export class CrewService implements ICrewService {
 
     async deleteCrew(id: string, callerId?: string): Promise<void> {
         await this.assertMutationAllowed('crew:delete', id, callerId);
+        this.nextRunVersion(id);
+        this.aborted.add(id);
         await this.repo.deleteCrew(id);
         this.events.emit(EVENTS.CREW_DELETED, { crewId: id });
     }
@@ -272,12 +291,13 @@ export class CrewService implements ICrewService {
         if (tasks.length === 0) throw new Error(`Crew ${crewId} has no tasks`);
 
         this.aborted.delete(crewId);
+        const runVersion = this.nextRunVersion(crewId);
         const startedAt = now();
         crew.status = 'running';
         crew.updatedAt = startedAt;
         await this.repo.putCrew(crew);
         this.events.emit(EVENTS.CREW_STARTED, { crewId, taskCount: tasks.length });
-        return this.drive(crewId, startedAt, {}, '');
+        return this.drive(crewId, startedAt, {}, '', runVersion);
     }
 
     /** GAP E.3 — resume a paused crew (human inputs submitted). */
@@ -296,10 +316,12 @@ export class CrewService implements ICrewService {
                 context += `\n--- ${role?.name ?? t.assigneeId}: ${t.description}\n${t.output}\n`;
             }
         }
+        const runVersion = this.nextRunVersion(crewId);
+        this.aborted.delete(crewId);
         crew.status = 'running';
         crew.updatedAt = now();
         await this.repo.putCrew(crew);
-        return this.drive(crewId, crew.createdAt, outputs, context);
+        return this.drive(crewId, crew.createdAt, outputs, context, runVersion);
     }
 
     /** GAP E.3 — human submits the output for an `awaiting_human` task. */
@@ -321,6 +343,7 @@ export class CrewService implements ICrewService {
     async resetTasks(crewId: string, fromTaskId?: string): Promise<void> {
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
+        const runVersion = this.nextRunVersion(crewId);
         const tasks = await this.repo.listTasks(crewId);
         const ordered = this.orderTasks(crew, tasks);
         let reset = !fromTaskId;
@@ -341,6 +364,8 @@ export class CrewService implements ICrewService {
         crew.currentTaskId = undefined;
         crew.updatedAt = now();
         await this.repo.putCrew(crew);
+        this.nextRunVersion(crewId);
+        this.aborted.add(crewId);
         if (resetTaskIds.length > 0) {
             this.events.emit(EVENTS.TASKS_RESET, { crewId, taskIds: resetTaskIds });
         }
@@ -351,11 +376,13 @@ export class CrewService implements ICrewService {
         startedAt: number,
         outputs: Record<string, string>,
         context: string,
+        runVersion: number,
     ): Promise<CrewRunResult> {
         let crew = (await this.repo.getCrew(crewId)) as Crew;
         const ordered = this.orderTasks(crew, await this.repo.listTasks(crewId));
 
         for (const task of ordered) {
+            if (!this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
             if (task.status === 'completed') continue;
             if (this.aborted.has(crewId)) {
                 crew = (await this.repo.getCrew(crewId)) ?? crew;
@@ -425,6 +452,11 @@ export class CrewService implements ICrewService {
                     crew.process === 'consensual'
                         ? await this.runConsensual(crew, task, effectiveContext)
                         : await this.runGuarded(crew, task, role, effectiveContext);
+                if (!this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
+                const latestCrew = await this.repo.getCrew(crewId);
+                if (!latestCrew || !this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
+                const latestTask = await this.repo.getTask(task.id);
+                if (!latestTask || latestTask.status !== 'running' || !this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
                 task.status = 'completed';
                 task.output = output;
                 task.completedAt = now();
@@ -434,6 +466,7 @@ export class CrewService implements ICrewService {
                 context += `\n--- ${role.name}: ${task.description}\n${output}\n`;
                 this.events.emit(EVENTS.TASK_COMPLETED, { crewId, taskId: task.id });
             } catch (e) {
+                if (!this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
                 const msg = e instanceof Error ? e.message : String(e);
                 task.status = 'failed';
                 task.error = msg;
@@ -444,7 +477,9 @@ export class CrewService implements ICrewService {
             }
         }
 
+        if (!this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
         crew = (await this.repo.getCrew(crewId)) ?? crew;
+        if (!crew || !this.isRunCurrent(crewId, runVersion)) return this.staleRunResult(crewId, startedAt, outputs);
         const failed = (await this.repo.listTasks(crewId)).filter((t) => t.status === 'failed');
         crew.status = failed.length > 0 ? 'failed' : 'completed';
         crew.currentTaskId = undefined;
@@ -553,6 +588,7 @@ export class CrewService implements ICrewService {
     async abortCrew(crewId: string, callerId?: string): Promise<void> {
         await this.assertMutationAllowed('crew:abort', crewId, callerId);
         this.aborted.add(crewId);
+        this.nextRunVersion(crewId);
         const crew = await this.repo.getCrew(crewId);
         if (crew && crew.status === 'running') {
             crew.status = 'aborted';
