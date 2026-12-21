@@ -354,7 +354,7 @@ export const CouncilPanel: React.FC = () => {
                                                 background:
                                                     m.channel === 'whisper'
                                                         ? 'rgba(245,158,11,0.08)'
-                                                        : 'rgba(255,255,255,0.03)',
+                                                        : 'var(--surface-alt)',
                                                 padding: '0.35rem 0.5rem',
                                                 borderRadius: 6,
                                             }}
