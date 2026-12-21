@@ -27,7 +27,7 @@ const DebateSessionCard: React.FC<Props> = ({ session, isExpanded, onToggle }) =
             style={{
                 padding: '0.65rem 0.75rem',
                 borderRadius: 10,
-                background: 'rgba(255,255,255,0.03)',
+                background: 'var(--surface-alt)',
                 border: '1px solid var(--border)',
                 cursor: 'pointer',
                 transition: 'all 0.15s',
