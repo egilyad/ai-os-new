@@ -531,4 +531,33 @@ describe('GeminiAugmentedResearchService', () => {
         expect(prompt).not.toContain('Non-allowlisted provider record');
     });
 
+
+    it('keeps cancellation distinct from retrieval failure', async () => {
+        let rejectRetrieval: ((reason: Error) => void) | undefined;
+        let capturedSignal: AbortSignal | undefined;
+        const searchBySource = vi.fn().mockImplementation((_query, _providers, signal) => {
+            capturedSignal = signal;
+            return new Promise((_resolve, reject) => {
+                rejectRetrieval = reject;
+            });
+        });
+        const generateContent = vi.fn();
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const pending = service.enhancedSearch('Cancel this research request.');
+        await Promise.resolve();
+        service.destroy();
+        rejectRetrieval?.(new Error('request aborted'));
+        const result = await pending;
+
+        expect(capturedSignal?.aborted).toBe(true);
+        expect(result.answer).toBe('Cancelled');
+        expect(result.retrievalWarning).toBeUndefined();
+        expect(generateContent).not.toHaveBeenCalled();
+    });
+
 });
