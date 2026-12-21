@@ -88,6 +88,9 @@ describe('StochasticExclusionSearchPanel', () => {
         const task = await screen.findByLabelText('ses.task');
         fireEvent.change(task, { target: { value: 'Find a distinct local-first retrieval method.' } });
 
+        fireEvent.change(screen.getByLabelText('stochastic_search.provider'), { target: { value: 'openai' } });
+        const modelSelect = await screen.findByLabelText('stochastic_search.model');
+        fireEvent.change(modelSelect, { target: { value: 'model-a' } });
         const createButton = await screen.findByRole('button', { name: 'ses.create_and_run' });
         await waitFor(() => expect(createButton).not.toBeDisabled());
         const form = createButton.closest('form');
