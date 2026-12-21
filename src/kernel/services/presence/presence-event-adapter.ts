@@ -228,6 +228,23 @@ export class PresenceEventAdapter {
             send({ ...base, kind: 'end', activityId: 'task:' + key });
             send({ ...base, kind: 'end', activityId: 'hitl:' + key });
         };
+        const clearCrewTasks = (crewId: string, sourceEvent: string, taskIds?: string[]) => {
+            const selected = taskIds ? new Set(taskIds) : null;
+            for (const key of [...this.taskOwners.keys()]) {
+                let identity: unknown;
+                try {
+                    identity = JSON.parse(key);
+                } catch {
+                    continue;
+                }
+                if (
+                    !Array.isArray(identity) ||
+                    identity[0] !== crewId ||
+                    (selected && !selected.has(String(identity[1])))
+                ) continue;
+                endTask(crewId, String(identity[1]), sourceEvent);
+            }
+        };
         const clearTrackedActivities = (agentId: string) => {
             for (const [key, ownerId] of this.taskOwners) {
                 if (ownerId === agentId) this.taskOwners.delete(key);
@@ -293,6 +310,10 @@ export class PresenceEventAdapter {
                 endTask(crewId, taskId, EVENTS.TASK_COMPLETED)),
             this.bus.on(EVENTS.TASK_FAILED, ({ crewId, taskId }) =>
                 endTask(crewId, taskId, EVENTS.TASK_FAILED)),
+            this.bus.on(EVENTS.TASKS_RESET, ({ crewId, taskIds }) =>
+                clearCrewTasks(crewId, EVENTS.TASKS_RESET, taskIds)),
+            this.bus.on(EVENTS.CREW_DELETED, ({ crewId }) =>
+                clearCrewTasks(crewId, EVENTS.CREW_DELETED)),
             this.bus.on(EVENTS.TOOL_APPROVAL_REQUESTED, ({ id, agentId }) => {
                 if (!agentId) return;
                 send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.TOOL_APPROVAL_REQUESTED,
