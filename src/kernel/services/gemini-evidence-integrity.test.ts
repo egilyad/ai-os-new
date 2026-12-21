@@ -146,4 +146,64 @@ describe('buildGeminiEvidenceIntegrityReport', () => {
         expect(report.status).toBe('inconclusive');
         expect(report.evidence).toEqual([]);
     });
+
+    it('reports retrieval-record age separately from publication age and keeps model confidence distinct', () => {
+        const asOf = Date.UTC(2026, 11, 21);
+        const claims: GeminiClaimAnalysis[] = [{
+            claimId: 'claim-lifecycle',
+            claim: 'Three records were retrieved.',
+            assessment: 'supported',
+            confidence: 0.91,
+            reasoning: 'Model assessment.',
+            evidenceMode: 'retrieved_context',
+            evidence: [
+                { evidenceId: 'E1', title: 'Record one', uri: 'https://www.example.org/paper/one', snippet: 'First.', relevanceScore: 0.8, sourceType: 'arxiv', retrievedAt: asOf - 2 * 86_400_000, corroboration: 'not_independently_verified' },
+                { evidenceId: 'E2', title: 'Record two', uri: 'https://example.org/paper/two', snippet: 'Second.', relevanceScore: 0.8, sourceType: 'arxiv', retrievedAt: asOf - 20 * 86_400_000, corroboration: 'not_independently_verified' },
+                { evidenceId: 'E3', title: 'Record three', uri: 'https://another.example.net/paper/three', snippet: 'Third.', relevanceScore: 0.8, sourceType: 'crossref', retrievedAt: asOf - 60 * 86_400_000, corroboration: 'not_independently_verified' },
+            ],
+        }];
+
+        const report = buildGeminiEvidenceIntegrityReport(claims, { status: 'complete', anomalies: [] }, [], asOf);
+
+        expect(report.evidence.map((item) => item.ageDays)).toEqual([2, 20, 60]);
+        expect(report.evidence.map((item) => item.freshness)).toEqual(['fresh', 'recent', 'stale']);
+        expect(report.evidence[0]?.sourceClusterId).toBe(report.evidence[1]?.sourceClusterId);
+        expect(report.evidence[0]?.sourceClusterReason).toBe('domain');
+        expect(report.evidence[2]?.sourceClusterId).not.toBe(report.evidence[0]?.sourceClusterId);
+        expect(report.claims[0]?.confidence).toBe(0.91);
+        expect(report.claims[0]?.evidenceContext).toEqual({
+            citedSourceCount: 3,
+            distinctDomainCount: 2,
+            sourceDiversity: 'multiple_domains_unverified',
+            freshness: 'fresh',
+        });
+    });
+
+    it('marks missing retrieval timestamps as unknown rather than fresh', () => {
+        const claims: GeminiClaimAnalysis[] = [{
+            claimId: 'claim-unknown-age',
+            claim: 'Timestamp is missing.',
+            assessment: 'unverifiable',
+            confidence: 0,
+            reasoning: 'No timestamp metadata.',
+            evidenceMode: 'retrieved_context',
+            evidence: [{
+                evidenceId: 'E1',
+                title: 'Untimestamped record',
+                uri: 'https://example.org/untimestamped',
+                snippet: 'No timestamp.',
+                relevanceScore: 0.5,
+                sourceType: 'web',
+                retrievedAt: 0,
+                corroboration: 'not_independently_verified',
+            }],
+        }];
+
+        const report = buildGeminiEvidenceIntegrityReport(claims, { status: 'complete', anomalies: [] }, [], Date.UTC(2026, 11, 21));
+
+        expect(report.evidence[0]?.ageDays).toBeNull();
+        expect(report.evidence[0]?.freshness).toBe('unknown');
+        expect(report.claims[0]?.evidenceContext.freshness).toBe('unknown');
+    });
+
 });
