@@ -162,12 +162,13 @@ function assertTask(task: string, blocked: RegExp[]): void {
     }
 }
 
-function parseActResult(text: string): { output: string; screenshot?: string } {
+function parseActResult(text: string): { output: string; screenshot?: string; error?: string } {
     try {
-        const p = JSON.parse(text) as { output?: unknown; screenshot?: string };
+        const p = JSON.parse(text) as { output?: unknown; screenshot?: string; error?: unknown };
         return {
             output: typeof p.output === 'string' ? p.output : text.slice(0, RESULT_SLICE),
             screenshot: p.screenshot,
+            error: typeof p.error === 'string' ? p.error.slice(0, 500) : undefined,
         };
     } catch {
         return { output: text.slice(0, RESULT_SLICE) };
@@ -330,7 +331,7 @@ export class BrowserUseService {
                     role: candidate.role,
                     name: candidate.name,
                     disabled: candidate.disabled,
-                    hrefPreview: typeof candidate.hrefPreview === 'string' ? candidate.hrefPreview : undefined,
+                    ...(typeof candidate.hrefPreview === 'string' ? { hrefPreview: candidate.hrefPreview } : {}),
                     untrusted: true,
                 });
             }
@@ -513,7 +514,8 @@ export class BrowserUseService {
             }
             throw new Error(msg);
         }
-        const { output, screenshot } = parseActResult(text);
+        const { output, screenshot, error } = parseActResult(text);
+        if (error) throw new Error(`sidecar ${action}: ${error}`);
         if (!output) throw new Error(`sidecar ${action}: пустой результат`);
         return { ok: true, via: 'sidecar', action, output, screenshot };
     }
