@@ -160,6 +160,6 @@ describe('independence evidence requirements', () => {
             request,
             { ...policy, requireVerifiedPricing: false, maxEstimatedCostUsd: 0.01 },
             { status: 'unknown', provider: 'gemini', model: 'gemini-approved' },
-        )).toEqual({ allowed: false, reason: 'PRICING_COST_INVALID' });
+        )).toEqual({ allowed: false, reason: 'PRICING_UNKNOWN' });
     });
 });
