@@ -475,3 +475,26 @@ The orchestrator currently invokes its executor with mission context but no per-
 The existing `ILLMClientService.chat()` is sufficient as the transport seam for a first pinned execution-port implementation, provided the port supplies explicit provider/model policy and records requested-vs-confirmed metadata honestly. The general OrchestratorService can remain the DAG host. Do not wire the existing generic planner callback, AgentRuntime's shared-key factory, or the heuristic Judge stub into the experiment as proof of independent execution.
 
 This audit authorizes design of a narrow execution-port contract only; no production code was changed. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+
+## 20. Pinned LLM execution-port contract — 2026-12-21
+
+The first isolated contract slice has been added under `src/kernel/contracts/llm-execution-port.ts`, with focused tests in `src/kernel/contracts/llm-execution-port.test.ts`. This is a contract/pure-policy layer only; it is not registered, does not invoke an LLM, and does not resolve credentials.
+
+### Contract capabilities
+
+- Every request requires explicit execution ID, mission ID, stage, prompt version, provider and model. There are no default-provider/default-model fields and no fallback-provider field.
+- `validateLlmExecutionRequest()` checks required identifiers, cancellation, exact provider/model allowlists, pricing identity, verified pricing evidence, and an optional estimated-cost ceiling. A policy requiring verified pricing or a cost ceiling fails closed on unknown pricing or missing/invalid estimates.
+- `ILlmExecutionPort` defines the future adapter boundary over the existing LLM client; its implementation contract requires policy validation before credential resolution/network activity and forbids silent default/cross-provider substitution.
+- Provenance distinguishes requested provider/model from provider-reported identity. Adapter ID is local registry evidence, not provider attestation. Account-boundary metadata is opaque and must never contain key material.
+- `evaluateLlmExecutionIndependence()` only accepts distinct provider/model as proven when those identities are actually reported; requested values alone return an UNKNOWN result. If policy requires separate account boundaries, missing identifiers also fail closed.
+
+### Important implementation boundary
+
+The current `ILLMClientService.chat()` response does not guarantee provider-reported provider/model, selected account identity or authoritative billing data. Consequently, a first adapter built only on that response must mark identity as `requested-only`; it cannot pass an independence policy requiring provider/model attestation. Likewise, a pricing assessment must come from a trusted pricing source; the pure validator checks its shape and request identity but cannot authenticate the source. No fake evidence or synthetic account identity may be introduced to make a gate pass.
+
+### Tests and status
+
+The focused test file covers allowlist rejection, model rejection, unknown/mismatched pricing, cost ceilings, cancellation, missing pricing evidence, provider/model independence evidence and account-boundary requirements. These tests have been added to the PR but have not been run locally in this workflow. No GitHub Actions run was returned for the latest head at the time of this note.
+
+No production service, DI registration, AgentRuntime or OrchestratorService was changed. This is the first contract slice only. Next step: review the contract against repository lint/type conventions, then implement a small adapter only after identifying trusted pricing and observed execution-identity sources. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
