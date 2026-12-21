@@ -54,6 +54,44 @@ describe('KgdPipeline', () => {
     expect(result).toEqual({ analysis: { analysisId: 'analysis-1' }, extraction, crossCheck });
   });
 
+  it('does not persist a partial analysis when extraction fails', async () => {
+    const failure = new Error('chunk extraction failed');
+    const extractor = { extract: vi.fn().mockRejectedValue(failure) };
+    const verifier = { verify: vi.fn() };
+    const analysisService = { analyze: vi.fn() };
+    const pipeline = new KgdPipeline(
+      extractor as unknown as KgdClaimsExtractor,
+      verifier as unknown as KgdCrossCheckVerifier,
+      analysisService as unknown as KgdService,
+    );
+
+    await expect(pipeline.run({
+      corpus, sources, topicIds: ['storage'], dimensions: ['architecture'],
+      provider: 'mock', model: 'm1',
+    })).rejects.toBe(failure);
+    expect(verifier.verify).not.toHaveBeenCalled();
+    expect(analysisService.analyze).not.toHaveBeenCalled();
+  });
+
+  it('does not persist a partial analysis when cross-check fails', async () => {
+    const failure = new Error('cross-check batch failed');
+    const extractor = { extract: vi.fn().mockResolvedValue(extraction) };
+    const verifier = { verify: vi.fn().mockRejectedValue(failure) };
+    const analysisService = { analyze: vi.fn() };
+    const pipeline = new KgdPipeline(
+      extractor as unknown as KgdClaimsExtractor,
+      verifier as unknown as KgdCrossCheckVerifier,
+      analysisService as unknown as KgdService,
+    );
+
+    await expect(pipeline.run({
+      corpus, sources, topicIds: ['storage'], dimensions: ['architecture'],
+      provider: 'mock', model: 'm1',
+    })).rejects.toBe(failure);
+    expect(extractor.extract).toHaveBeenCalledOnce();
+    expect(analysisService.analyze).not.toHaveBeenCalled();
+  });
+
   it('rejects source sets that do not exactly match the immutable snapshot before model calls', async () => {
     const extractor = { extract: vi.fn() };
     const verifier = { verify: vi.fn() };
