@@ -994,7 +994,7 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
 
 class SemanticFillRequest(BaseModel):
     snapshotId: str = Field(min_length=32, max_length=32)
-    ref: str = Field(pattern=r"^e\\d{1,3}$")
+    ref: str = Field(pattern=r"^e\d{1,3}$")
     expectedRole: str = Field(pattern=r"^(?:textbox|searchbox)$")
     expectedName: str = Field(min_length=1, max_length=120)
     expectedOrigin: str = Field(min_length=8, max_length=256)
