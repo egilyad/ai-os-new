@@ -430,6 +430,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/kgd/kgd-claims-extractor.ts',
         'src/kernel/services/kgd/kgd-cross-check-verifier.ts',
         'src/kernel/services/kgd/kgd-pipeline.ts',
+        'src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel.tsx',
         'src/kernel/service-registration/phase117-kgd.ts',
         'src/kernel/services/stochastic-search/finding-extractor.ts',
         'src/kernel/services/debate-runtime/debate-governor/claim-extractor.ts',
