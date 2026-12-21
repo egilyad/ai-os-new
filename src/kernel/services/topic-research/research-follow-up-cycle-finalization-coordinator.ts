@@ -111,10 +111,6 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
         .sort((a, b) => Date.parse(a.updatedAt) - Date.parse(b.updatedAt)
           || a.idempotencyKey.localeCompare(b.idempotencyKey));
       const latest = taskOperations.at(-1);
-      const attempts = taskOperations.reduce((total, record) => total + record.attempts, 0);
-      if (attempts !== task.attempts) {
-        throw new Error(`Follow-up finalization journal attempt count mismatch for task ${task.taskId}: expected ${attempts}, received ${task.attempts}.`);
-      }
       if (task.status === 'accepted' || task.status === 'needs_review' || task.status === 'rejected') {
         if (latest?.status !== 'completed') {
           throw new Error(`Follow-up finalization requires a durably acknowledged operation for reviewed task ${task.taskId}.`);
@@ -125,6 +121,10 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
         }
       } else if (latest && latest.status !== 'completed' && latest.status !== 'failed') {
         throw new Error(`Follow-up finalization found an unfinished journal operation for task ${task.taskId}: ${latest.status}.`);
+      }
+      const attempts = taskOperations.reduce((total, record) => total + record.attempts, 0);
+      if (attempts !== task.attempts) {
+        throw new Error(`Follow-up finalization journal attempt count mismatch for task ${task.taskId}: expected ${attempts}, received ${task.attempts}.`);
       }
     }
     const existing = finalizations.find(item => item.id === finalization.id);
