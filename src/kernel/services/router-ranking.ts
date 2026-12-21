@@ -285,9 +285,7 @@ export class RouterRankingService {
         keys = agentId ? filteredByPolicy : keys;
 
         if (strategy === 'free_first') {
-            const freeKeys = keys
-                .filter((k) => k.tags?.some((t) => t === 'tier:free'))
-                .sort(
+            const freeKeys = [...keys].sort(
                     (a, b) =>
                         FREE_TIER_ROUTING_PROVIDERS.indexOf(a.provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]) -
                         FREE_TIER_ROUTING_PROVIDERS.indexOf(b.provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]),
