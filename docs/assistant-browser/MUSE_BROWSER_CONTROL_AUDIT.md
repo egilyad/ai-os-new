@@ -342,7 +342,7 @@ The existing Assistant now has a separate read-only tool, `assistant.browser.rea
 
 - Uses Playwright `body.inner_text()`; does not retrieve raw HTML or execute page-provided scripts.
 - Returns at most 12,000 characters, strips control characters, and reports truncation.
-- Redacts visible text extracted from `textarea` and `[contenteditable=true]` regions before returning page text.
+- Redacts visible text extracted from `textarea`, `select`/`option`, and `[contenteditable=true]` regions before returning page text.
 - Returns only the HTTP(S) origin, never the full URL, path, query, or fragment.
 - Does not request hidden DOM, input values, cookies, local/session storage, or page title.
 - Sidecar serializes `/read` with `/snapshot`, `/resolve`, `/click`, `/fill`, and `/act` under the existing page-session lock.
