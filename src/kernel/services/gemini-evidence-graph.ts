@@ -187,3 +187,126 @@ export function buildGeminiEvidenceDependencyGraph(
 
     return { nodes, edges, diagnostics };
 }
+
+
+export interface GeminiEvidenceGraphInsight {
+    code: 'cross_type_connector' | 'isolated_node' | 'claim_no_evidence' | 'claim_single_evidence' | 'unresolved_tension' | 'anomaly_impact';
+    nodeId: string;
+    title: string;
+    detail: string;
+    metric: number;
+}
+
+export interface GeminiEvidenceGraphInsights {
+    nodeCount: number;
+    edgeCount: number;
+    connectedNodeCount: number;
+    isolatedNodeCount: number;
+    connectorCount: number;
+    claimsWithoutEvidence: number;
+    claimsWithSingleEvidence: number;
+    insights: GeminiEvidenceGraphInsight[];
+}
+
+/**
+ * Describes graph structure only. Degree and neighbor-type diversity are not
+ * measures of truth, evidence quality, source independence, or causal importance.
+ */
+export function analyzeGeminiEvidenceGraph(
+    graph: GeminiEvidenceDependencyGraph,
+): GeminiEvidenceGraphInsights {
+    const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
+    const neighbors = new Map<string, Set<string>>(graph.nodes.map((node) => [node.id, new Set<string>()]));
+    const claimEvidenceCounts = new Map<string, number>();
+
+    for (const edge of graph.edges) {
+        if (!nodeById.has(edge.from) || !nodeById.has(edge.to)) continue;
+        neighbors.get(edge.from)?.add(edge.to);
+        neighbors.get(edge.to)?.add(edge.from);
+        if (edge.type === 'supported_by' && nodeById.get(edge.from)?.type === 'claim'
+            && nodeById.get(edge.to)?.type === 'evidence') {
+            claimEvidenceCounts.set(edge.from, (claimEvidenceCounts.get(edge.from) ?? 0) + 1);
+        }
+    }
+
+    const insights: GeminiEvidenceGraphInsight[] = [];
+    let connectorCount = 0;
+    let isolatedNodeCount = 0;
+    let claimsWithoutEvidence = 0;
+    let claimsWithSingleEvidence = 0;
+
+    for (const node of graph.nodes) {
+        const adjacentIds = [...(neighbors.get(node.id) ?? [])];
+        const adjacentTypes = new Set(adjacentIds
+            .map((id) => nodeById.get(id)?.type)
+            .filter((type): type is GeminiEvidenceGraphNodeType => Boolean(type)));
+
+        if (adjacentIds.length === 0) {
+            isolatedNodeCount += 1;
+            insights.push({
+                code: 'isolated_node', nodeId: node.id, title: 'Isolated graph node',
+                detail: 'No recorded relationship connects this node to another graph node.',
+                metric: 0,
+            });
+        }
+
+        if (adjacentIds.length >= 2 && adjacentTypes.size >= 2) {
+            connectorCount += 1;
+            insights.push({
+                code: 'cross_type_connector', nodeId: node.id, title: 'Cross-type connector',
+                detail: `Connects to ${adjacentIds.length} distinct nodes across ${adjacentTypes.size} node types.`,
+                metric: adjacentIds.length,
+            });
+        }
+
+        if (node.type === 'claim') {
+            const count = claimEvidenceCounts.get(node.id) ?? 0;
+            if (count === 0) {
+                claimsWithoutEvidence += 1;
+                insights.push({
+                    code: 'claim_no_evidence', nodeId: node.id, title: 'Claim without linked evidence',
+                    detail: 'No supported_by edge links this claim to a unified evidence record.',
+                    metric: 0,
+                });
+            } else if (count === 1) {
+                claimsWithSingleEvidence += 1;
+                insights.push({
+                    code: 'claim_single_evidence', nodeId: node.id, title: 'Claim with one linked record',
+                    detail: 'Only one unified evidence record is linked; this is a coverage observation, not a quality score.',
+                    metric: 1,
+                });
+            }
+        }
+
+        if (node.type === 'tension' && node.status === 'unresolved') {
+            insights.push({
+                code: 'unresolved_tension', nodeId: node.id, title: 'Unresolved disagreement',
+                detail: `${adjacentIds.length} direct relationship(s) are recorded for this unresolved tension.`,
+                metric: adjacentIds.length,
+            });
+        }
+
+        if (node.type === 'anomaly') {
+            const affectedClaims = adjacentIds.filter((id) => nodeById.get(id)?.type === 'claim').length;
+            if (affectedClaims > 0) {
+                insights.push({
+                    code: 'anomaly_impact', nodeId: node.id, title: 'Anomaly linked to claims',
+                    detail: `References ${affectedClaims} affected claim(s) in the graph.`,
+                    metric: affectedClaims,
+                });
+            }
+        }
+    }
+
+    const connectedNodeCount = graph.nodes.length - isolatedNodeCount;
+    return {
+        nodeCount: graph.nodes.length,
+        edgeCount: graph.edges.filter((edge) => nodeById.has(edge.from) && nodeById.has(edge.to)).length,
+        connectedNodeCount,
+        isolatedNodeCount,
+        connectorCount,
+        claimsWithoutEvidence,
+        claimsWithSingleEvidence,
+        insights,
+    };
+}
