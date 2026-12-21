@@ -372,7 +372,7 @@ export class AssistantService {
         action: AssistantAction,
         args: Record<string, unknown>,
     ): Promise<AssistantActionResult | null> {
-        if (!/^assistant\\.browser\\.(navigate|click|fill)$/.test(action.id)) return null;
+        if (!/^assistant\.browser\.(navigate|click|fill)$/.test(action.id)) return null;
         if (!this.deps.audit) {
             return { ok: false, detail: 'Browser action blocked: audit service is unavailable.' };
         }
