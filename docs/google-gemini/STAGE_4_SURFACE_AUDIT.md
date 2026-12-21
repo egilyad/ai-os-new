@@ -328,3 +328,42 @@ Implemented on 2026-12-21.
 - Existing session claims and source snippets may themselves be incomplete or wrong.
 - Tests are authored but not executed; local npm and Actions execution remain unverified.
 - No paid API calls, live model/search requests, new dependencies, or database schema changes were introduced.
+
+
+## 13. Stage 4.9 — unified Evidence Integrity Layer
+
+Implemented on 2026-12-21.
+
+### Shared request-local evidence registry
+
+- Added `buildGeminiEvidenceIntegrityReport()`, a deterministic merge function that consumes existing Fact-Check results, anomaly results and optional search tensions. It makes no Gemini or retrieval call itself.
+- Sources are deduplicated by canonical HTTP(S) URL. URL host/scheme are normalized, trailing path slashes and fragments are ignored, while case-sensitive path segments are preserved.
+- Unified evidence receives request-local IDs (`EI1...`). Original references are retained with their surface and source-local ID: Fact-Check, tension, or anomaly.
+- Claim assessments, competing tension positions and anomaly findings now point to the same unified evidence IDs.
+- The original `not_independently_verified` marker is preserved. Deduplication does not imply independent corroboration.
+- Unsafe or malformed URLs are excluded from the unified registry.
+
+### Gemini Research UI
+
+- Added an Evidence Integrity tab to the research workspace.
+- The tab runs existing Fact-Check and Anomaly Detection operations in parallel, then merges their results locally. No third Gemini synthesis call is introduced.
+- The most recent search tensions are attached only when the search query exactly matches the selected session's initial research question. Otherwise, the report omits them rather than mixing unrelated research contexts.
+- UI sections: unified evidence register, claim assessments, unresolved retrieved-source disagreements, and anomaly findings.
+- Report status remains inconclusive if the anomaly scan was inconclusive or failed.
+
+### Mocked/unit regression tests
+
+- Same URL referenced by Fact-Check, a tension, and an anomaly becomes one `EI#` record while retaining all three provenance references.
+- Distinct case-sensitive URL paths are not merged.
+- Unsafe schemes are excluded.
+- An inconclusive anomaly scan remains an inconclusive integrity report.
+- Tests are deterministic and do not call Gemini or public retrieval providers.
+
+### Limits and verification
+
+- The registry is request-local and in-memory; it does not persist results or introduce a database table.
+- Search tensions are ephemeral and only included when their query exactly matches the selected session's initial question.
+- The Fact-Check service currently returns an empty array on some internal failures, so an empty claim list alone cannot distinguish “no claims” from a swallowed Fact-Check error. The overall status therefore follows the explicit anomaly scan status; this is a known contract limitation.
+- The UI triggers the existing Fact-Check and Anomaly Detection calls, both subject to the configured Gemini free-tier routing. The merge itself performs no model call.
+- Tests are authored but not executed; local npm and GitHub Actions execution remain unverified.
+- No paid API calls, new dependencies, or database schema changes were introduced.
