@@ -17,8 +17,8 @@ export class SocialGatewayService {
         private readonly eventBus: IEventBus,
     ) {}
 
-    getAdapter(platform: SocialPlatform): ISocialAdapter | undefined {
-        return this.registry.get(platform);
+    getAdapter(platform: SocialPlatform, accountId: string): ISocialAdapter | undefined {
+        return this.registry.get(platform, accountId);
     }
 
     listPlatforms(): SocialPlatform[] {
@@ -29,8 +29,9 @@ export class SocialGatewayService {
         platform: SocialPlatform,
         input: SocialSendMessageInput,
     ): Promise<SocialSendMessageResult> {
-        const adapter = this.registry.get(platform);
-        if (!adapter) throw new Error(`No social adapter registered for ${platform}`);
+        if (!input.accountId?.trim()) throw new Error('accountId is required');
+        const adapter = this.registry.get(platform, input.accountId);
+        if (!adapter) throw new Error(`No social adapter registered for ${platform}/${input.accountId}`);
 
         const capabilities = adapter.getCapabilities();
         if (!capabilities.sendText) {
