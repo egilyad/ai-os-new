@@ -70,9 +70,11 @@ describe('ResearchFollowUpCycleFinalizationCoordinator', () => {
     await expect(coordinator.finalize({
       snapshot: snapshot('waiting'), cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
     })).rejects.toThrow(/not terminal/);
-    const retryable = snapshot();
-    (retryable.tasks[0] as { retryAssessment: unknown }).retryAssessment = {
-      decision: 'retry_eligible', attempts: 1, maxAttempts: 3, remainingAttempts: 2, reason: 'Retry.',
+    const base = snapshot();
+    const retryable: ResearchFollowUpCycleLifecycleSnapshot = {
+      ...base, tasks: base.tasks.map(task => ({ ...task, retryAssessment: {
+        decision: 'retry_eligible' as const, attempts: 1, maxAttempts: 3, remainingAttempts: 2, reason: 'Retry.',
+      } })),
     };
     await expect(coordinator.finalize({
       snapshot: retryable, cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
