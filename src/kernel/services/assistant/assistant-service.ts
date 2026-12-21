@@ -183,9 +183,8 @@ function persistBrowserUncertainMarker(action: string, operationId?: string): vo
         recordedAt: Date.now(),
     };
     try {
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify(marker));
-        }
+        if (typeof localStorage === 'undefined') throw new Error('localStorage unavailable');
+        localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify(marker));
     } catch (e) {
         inMemoryBrowserUncertainMarker = marker;
         LOGGER.warn('Assistant', 'could not persist browser mutation quarantine; in-memory guard remains active', {
