@@ -362,4 +362,55 @@ describe('GeminiAugmentedResearchService', () => {
         }));
     });
 
+    it('does not allow one claim to cite another claim evidence', async () => {
+        const sourceA = {
+            id: 'source-a', title: 'Source A', url: 'https://example.org/a',
+            snippet: 'Evidence for claim A.', category: 'web', sourceType: 'duckduckgo',
+            relevanceScore: 0.7, timestamp: 123456,
+        };
+        const sourceB = {
+            id: 'source-b', title: 'Source B', url: 'https://example.org/b',
+            snippet: 'Evidence for claim B.', category: 'web', sourceType: 'wikipedia',
+            relevanceScore: 0.7, timestamp: 123457,
+        };
+        const claimA = {
+            id: 'claim-a', text: 'Claim A.', sourceId: 'source-a',
+            confidence: 0.8, contradictions: [], timestamp: 123455,
+        };
+        const claimB = {
+            id: 'claim-b', text: 'Claim B.', sourceId: 'source-b',
+            confidence: 0.8, contradictions: [], timestamp: 123455,
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                analyses: [
+                    { claimId: 'claim-a', claim: 'Claim A.', assessment: 'supported', confidence: 0.9, reasoning: 'Cross-cited.', evidenceIds: ['E2'] },
+                    { claimId: 'claim-b', claim: 'Claim B.', assessment: 'supported', confidence: 0.9, reasoning: 'Cross-cited.', evidenceIds: ['E1'] },
+                ],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-cross', title: 'Cross-reference test', initialQuestion: 'Test',
+                    status: 'complete', createdAt: 1, updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q-cross', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources: [sourceA, sourceB], claims: [claimA, claimB],
+                        synthesis: null, status: 'complete', startedAt: 1,
+                    }],
+                }),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-cross');
+
+        expect(result).toHaveLength(2);
+        expect(result.every((item) => item.assessment === 'unverifiable')).toBe(true);
+        expect(result.every((item) => item.evidence.length === 0)).toBe(true);
+    });
+
 });
