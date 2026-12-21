@@ -21,6 +21,7 @@ import type { AssistantNavigationService } from './assistant-navigation-service'
 /** Structural shapes of the services the actions use (kept minimal). */
 export interface AssistantActionDeps {
     /** Optional read-only research ports; no network or mutations are exposed. */
+    topicResearch?: Pick<import('../../contracts/topic-research-persistence').TopicResearchSessionStore, 'list' | 'get'>;
     kgd?: Pick<import('../kgd/kgd-service').KgdService, 'listAnalyses' | 'getAnalysis'>;
     ek?: Pick<import('../ek/dexie-ek-material-store').EkMaterialStore, 'list'>;
     knowledge: ProjectKnowledgeService;
@@ -279,6 +280,45 @@ function uiWorkActions(deps: AssistantUiActionDeps): AssistantAction[] {
                 `${skills.length} skill(s)`,
                 skills.map((s) => s.name).join(' | '),
             );
+        },
+    });
+
+    actions.push({
+        id: 'research.trs.sessions',
+        group: 'research',
+        description: 'List stored Topic Research sessions. Read-only; does not run research.',
+        parameters: { type: 'object', properties: {} },
+        action: 'tool:read',
+        run: async () => {
+            if (!deps.topicResearch) return fail('Topic Research store is not available');
+            const rows = await deps.topicResearch.list();
+            return ok(`${rows.length} research session(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, title: s.title, status: s.status, revision: s.revision,
+                questions: s.grid.nodes.length, answers: s.answerRevisions.length,
+                sources: s.sources.length, cycles: s.cycles.length,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.trs.session',
+        group: 'research',
+        description: 'Read a stored Topic Research session summary and question grid. Does not execute a cycle.',
+        parameters: { type: 'object', properties: { sessionId: { type: 'string' } }, required: ['sessionId'] },
+        action: 'tool:read',
+        run: async (args) => {
+            if (!deps.topicResearch) return fail('Topic Research store is not available');
+            const id = str(args['sessionId']).trim();
+            if (!id) return fail('sessionId is required');
+            const s = await deps.topicResearch.get(id);
+            if (!s) return fail('Research session not found');
+            return ok('Stored research session', JSON.stringify({
+                id: s.id, title: s.title, status: s.status, revision: s.revision,
+                grid: s.grid, answers: s.answerRevisions.map(a => ({
+                    id: a.id, questionId: a.questionId, revision: a.revision,
+                    epistemicStatus: a.epistemicStatus, content: a.content,
+                    sourceRefIds: a.sourceRefIds, knownUnknowns: a.knownUnknowns,
+                })), sources: s.sources, cycles: s.cycles,
+            }));
         },
     });
 
