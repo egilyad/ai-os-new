@@ -115,7 +115,7 @@ describe('GeminiAugmentedResearchService', () => {
 
         expect(searchBySource).toHaveBeenCalledWith(
             'Find research on the topic.',
-            expect.arrayContaining(['arxiv', 'pubmed', 'openalex']),
+            ['duckduckgo', 'wikipedia', 'arxiv', 'pubmed', 'openalex', 'crossref'],
             expect.any(AbortSignal),
         );
         expect(result.evidenceMode).toBe('retrieved_context');
