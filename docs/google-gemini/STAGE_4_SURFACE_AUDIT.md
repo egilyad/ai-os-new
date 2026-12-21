@@ -468,3 +468,17 @@ Implemented on 2026-12-21.
 - Filtering is a pure helper in the graph service and has unit coverage for text search, type selection, endpoint integrity and unchanged diagnostics.
 - No new dependency, database persistence, API request or model call was added.
 - Tests have been authored but not executed. No local npm runner or confirmed GitHub Actions run is available.
+
+
+## 18. Stage 4.14 — Evidence Traceability
+
+Implemented on 2026-12-21.
+
+- Added a deterministic breadth-first traversal from any selected graph node across its recorded connected component.
+- Traversal treats edges as navigable in either direction while preserving each edge's original direction and relationship type in the trace result.
+- Evidence Integrity UI adds a "Trace connected evidence" action and a trace panel with ordered node steps and the relationship used to discover each step.
+- Each trace step can be opened in the existing node inspector; trace can be cleared or reset.
+- Added tests for a claim-rooted trace through evidence, anomaly, source cluster and unresolved tension, plus unknown-root handling.
+- The trace is a navigational view of recorded references, not a causal path or proof of claim validity. Disconnected records remain outside the selected node's trace.
+- No new dependency, persistence, database schema, network request or model call was introduced.
+- Tests have been authored but not executed; no local npm runner or confirmed GitHub Actions run is available.
