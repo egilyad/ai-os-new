@@ -825,7 +825,7 @@ describe('GeminiAugmentedResearchService', () => {
 
         const result = await service.detectAnomalies('session-2');
 
-        expect(result.status).toBe('inconclusive');
+        expect(result.status).toBe('complete');
         expect(result.anomalies).toHaveLength(1);
         expect(result.anomalies[0]).toEqual(expect.objectContaining({
             evidenceBasis: 'hypothesis',
@@ -833,6 +833,44 @@ describe('GeminiAugmentedResearchService', () => {
             affectedClaims: [],
             unresolvedQuestions: ['Was this subgroup included in the study design?'],
         }));
+    });
+
+
+    it('marks a scan inconclusive when every proposed anomaly fails evidence validation', async () => {
+        const session = {
+            id: 'session-3',
+            title: 'Empty evidence session',
+            initialQuestion: 'What is established?',
+            status: 'complete',
+            createdAt: 1,
+            updatedAt: 2,
+            loops: [],
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                anomalies: [{
+                    type: 'source_bias',
+                    severity: 'warning',
+                    evidenceBasis: 'observed',
+                    description: 'A bias is claimed without any source evidence.',
+                    sourceIds: ['S404'],
+                    claimIds: [],
+                    unresolvedQuestions: [],
+                    recommendation: 'Review source selection.',
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: { getSession: vi.fn(() => session) } as never,
+        });
+
+        const result = await service.detectAnomalies('session-3');
+
+        expect(result.status).toBe('inconclusive');
+        expect(result.anomalies).toEqual([]);
     });
 
 });
