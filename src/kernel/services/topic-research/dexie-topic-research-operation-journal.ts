@@ -1,0 +1,135 @@
+import type {
+  TopicResearchOperationAcquireResult,
+  TopicResearchOperationJournal,
+  TopicResearchOperationRecord,
+} from '../../contracts/topic-research-persistence';
+import { getDexieDb } from '../database-service';
+
+const PREFIX = 'topic-research:operation:';
+const keyFor = (key: string) => PREFIX + encodeURIComponent(key);
+type JournalRow = { id: string; value: unknown; version?: number };
+
+function parseRecord(row: JournalRow): TopicResearchOperationRecord {
+  const value = row.value as Partial<TopicResearchOperationRecord> | null;
+  if (!value || typeof value !== 'object' || typeof value.idempotencyKey !== 'string' ||
+      row.id !== keyFor(value.idempotencyKey) || typeof value.sessionId !== 'string' ||
+      !Number.isInteger(value.cycleNumber) || typeof value.questionId !== 'string' ||
+      typeof value.requestHash !== 'string' ||
+      !['running', 'result_ready', 'completed', 'failed'].includes(String(value.status)) ||
+      typeof value.ownerId !== 'string' || !Number.isInteger(value.fencingEpoch) ||
+      !Number.isInteger(value.attempts) || typeof value.createdAt !== 'string' ||
+      typeof value.updatedAt !== 'string') {
+    throw new Error('Topic Research operation journal record is corrupted or incompatible.');
+  }
+  return value as TopicResearchOperationRecord;
+}
+
+function owned(
+  record: TopicResearchOperationRecord, ownerId: string, epoch: number,
+): boolean {
+  return record.ownerId === ownerId && record.fencingEpoch === epoch;
+}
+
+/** Durable idempotency journal stored in the existing namespaced Dexie keyValue table. */
+export class DexieTopicResearchOperationJournal implements TopicResearchOperationJournal {
+  async acquire<TResult = unknown>(input: {
+    idempotencyKey: string; sessionId: string; cycleNumber: number; questionId: string;
+    requestHash: string; ownerId: string; at: string; staleBefore: string;
+  }): Promise<TopicResearchOperationAcquireResult<TResult>> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(input.idempotencyKey);
+      const row = await db.keyValue.get(id) as JournalRow | undefined;
+      if (!row) {
+        const record: TopicResearchOperationRecord<TResult> = {
+          idempotencyKey: input.idempotencyKey, sessionId: input.sessionId,
+          cycleNumber: input.cycleNumber, questionId: input.questionId,
+          requestHash: input.requestHash, status: 'running', ownerId: input.ownerId,
+          fencingEpoch: 1, attempts: 1, createdAt: input.at, updatedAt: input.at,
+        };
+        await db.keyValue.add({ id, value: record, createdAt: Date.parse(input.at), version: 1 });
+        return { kind: 'acquired', record };
+      }
+
+      const current = parseRecord(row) as TopicResearchOperationRecord<TResult>;
+      if (current.sessionId !== input.sessionId || current.cycleNumber !== input.cycleNumber ||
+          current.questionId !== input.questionId || current.requestHash !== input.requestHash) {
+        throw new Error('Idempotency key collision: operation identity or request hash does not match.');
+      }
+      if (current.status === 'completed') return { kind: 'completed', record: current };
+      if (current.status === 'failed' && !current.retryable) return { kind: 'failed', record: current };
+      if (current.status === 'running' && current.updatedAt >= input.staleBefore) {
+        return { kind: 'busy', record: current };
+      }
+
+      const reclaimed: TopicResearchOperationRecord<TResult> = {
+        ...current,
+        status: current.status === 'result_ready' ? 'result_ready' : 'running',
+        ownerId: input.ownerId, fencingEpoch: current.fencingEpoch + 1,
+        attempts: current.attempts + 1, updatedAt: input.at,
+        error: undefined, retryable: undefined,
+      };
+      await db.keyValue.put({ ...row, value: reclaimed, version: (row.version ?? 0) + 1 });
+      return reclaimed.status === 'result_ready'
+        ? { kind: 'result_ready', record: reclaimed }
+        : { kind: 'acquired', record: reclaimed };
+    });
+  }
+
+  async saveResult<TResult>(
+    idempotencyKey: string, ownerId: string, fencingEpoch: number, result: TResult, at: string,
+  ): Promise<boolean> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(idempotencyKey);
+      const row = await db.keyValue.get(id) as JournalRow | undefined;
+      if (!row) return false;
+      const current = parseRecord(row);
+      if (!owned(current, ownerId, fencingEpoch) || current.status !== 'running') return false;
+      const next: TopicResearchOperationRecord<TResult> = {
+        ...current, status: 'result_ready', result, updatedAt: at,
+      };
+      await db.keyValue.put({ ...row, value: next, version: (row.version ?? 0) + 1 });
+      return true;
+    });
+  }
+
+  async complete(
+    idempotencyKey: string, ownerId: string, fencingEpoch: number, resultRef: string, at: string,
+  ): Promise<boolean> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(idempotencyKey);
+      const row = await db.keyValue.get(id) as JournalRow | undefined;
+      if (!row) return false;
+      const current = parseRecord(row);
+      if (!owned(current, ownerId, fencingEpoch) || current.status !== 'result_ready') return false;
+      const next = { ...current, status: 'completed' as const, resultRef, updatedAt: at };
+      await db.keyValue.put({ ...row, value: next, version: (row.version ?? 0) + 1 });
+      return true;
+    });
+  }
+
+  async fail(
+    idempotencyKey: string, ownerId: string, fencingEpoch: number,
+    error: string, retryable: boolean, at: string,
+  ): Promise<boolean> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(idempotencyKey);
+      const row = await db.keyValue.get(id) as JournalRow | undefined;
+      if (!row) return false;
+      const current = parseRecord(row);
+      if (!owned(current, ownerId, fencingEpoch) || current.status !== 'running') return false;
+      const next = { ...current, status: 'failed' as const, error, retryable, updatedAt: at };
+      await db.keyValue.put({ ...row, value: next, version: (row.version ?? 0) + 1 });
+      return true;
+    });
+  }
+
+  async listBySession(sessionId: string): Promise<readonly TopicResearchOperationRecord[]> {
+    const rows = await getDexieDb().keyValue.where('id').startsWith(PREFIX).toArray() as JournalRow[];
+    return rows.map(parseRecord).filter((record) => record.sessionId === sessionId)
+      .sort((a, b) => a.cycleNumber - b.cycleNumber || a.questionId.localeCompare(b.questionId));
+  }
+}
