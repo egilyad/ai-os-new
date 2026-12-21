@@ -27,6 +27,7 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
     if (!snapshot.sessionId.trim() || !snapshot.planId.trim() || !snapshot.queueId.trim()
         || !input.cycleId.trim() || !Number.isInteger(input.cycleNumber) || input.cycleNumber < 0
         || !Number.isInteger(snapshot.sessionRevision) || snapshot.sessionRevision < 1
+        || !Number.isInteger(snapshot.liveSessionRevision) || snapshot.liveSessionRevision < snapshot.sessionRevision
         || !Number.isFinite(Date.parse(input.finalizedAt))) {
       throw new Error('Follow-up finalization requires valid cycle identity, revision and timestamp.');
     }
@@ -61,7 +62,8 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
       cycleId: input.cycleId,
       planId: snapshot.planId,
       queueId: snapshot.queueId,
-      sessionRevision: snapshot.sessionRevision,
+      sessionRevision: snapshot.liveSessionRevision,
+      planSessionRevision: snapshot.sessionRevision,
       status,
       finalizedAt: input.finalizedAt,
       taskCounts,
