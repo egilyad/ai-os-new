@@ -111,6 +111,29 @@ export function planResearchFollowUps(input: {
     dependencies.set(task.id, deps);
   }
 
+  // A task depending on blocked prerequisite work is deferred as well; this is
+  // a dependency block, not a graph cycle.
+  let propagated = true;
+  while (propagated) {
+    propagated = false;
+    for (const task of queue.tasks) {
+      if (blockedTasks.has(task.id)) continue;
+      const blockedDependency = [...(dependencies.get(task.id) ?? [])].find(id => blockedTasks.has(id));
+      if (!blockedDependency) continue;
+      blockedTasks.add(task.id);
+      propagated = true;
+      const dependencyQuestionId = task.questionIds.find(questionId =>
+        (questions.get(questionId)?.dependsOn ?? []).some(edge =>
+          (tasksByQuestion.get(edge.questionId) ?? []).includes(blockedDependency)));
+      blocked.push({
+        taskId: task.id,
+        dependencyQuestionId: dependencyQuestionId ?? task.questionIds[0] ?? '',
+        reason: 'dependency_not_satisfied',
+        detail: `A prerequisite follow-up task (${blockedDependency}) is itself blocked.`,
+      });
+    }
+  }
+
   const active = new Set([...tasks.keys()].filter(id => !blockedTasks.has(id)));
   const emitted = new Set<string>();
   const waves: ResearchFollowUpWave[] = [];
