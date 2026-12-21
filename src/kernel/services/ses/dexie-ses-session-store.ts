@@ -13,15 +13,23 @@ export class DexieSesSessionStore implements SesSessionStore {
       await db.keyValue.add({ id, value: session, createdAt: Date.now(), version: 1 });
     });
   }
+
   async get(sessionId: string): Promise<SesPersistedSession | null> {
     const row = await getDexieDb().keyValue.get(PREFIX + sessionId);
     return (row?.value as SesPersistedSession | undefined) ?? null;
   }
+
   async list(): Promise<readonly SesPersistedSession[]> {
     const rows = await getDexieDb().keyValue.where('id').startsWith(PREFIX).toArray();
-    return rows.map((row) => row.value as SesPersistedSession).filter((value) => value && typeof value.id === 'string');
+    return rows.map((row) => row.value as SesPersistedSession)
+      .filter((value) => value && typeof value.id === 'string');
   }
-  async claimForRun(sessionId: string, startedAt: string): Promise<SesPersistedSession | null> {
+
+  async claimForRun(
+    sessionId: string,
+    startedAt: string,
+    ownerId = 'legacy-owner',
+  ): Promise<SesPersistedSession | null> {
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = PREFIX + sessionId;
@@ -31,6 +39,11 @@ export class DexieSesSessionStore implements SesSessionStore {
       const claimed: SesPersistedSession = {
         ...current,
         status: 'running',
+        runLease: {
+          ownerId,
+          fencingEpoch: (current.runLease?.fencingEpoch ?? 0) + 1,
+          acquiredAt: startedAt,
+        },
         errorMessage: undefined,
         updatedAt: startedAt,
       };
@@ -38,6 +51,59 @@ export class DexieSesSessionStore implements SesSessionStore {
       return claimed;
     });
   }
+
+  /**
+   * Explicit recovery is intentionally user-triggered rather than time-based:
+   * a long provider call or a throttled background tab must not be mistaken for a dead worker.
+   * Incrementing the epoch fences every checkpoint from the previous owner.
+   */
+  async recoverRunningSession(
+    sessionId: string,
+    expectedEpoch: number,
+    startedAt: string,
+    ownerId: string,
+  ): Promise<SesPersistedSession | null> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = PREFIX + sessionId;
+      const row = await db.keyValue.get(id);
+      const current = row?.value as SesPersistedSession | undefined;
+      if (!row || !current || current.status !== 'running' ||
+          (current.runLease?.fencingEpoch ?? 0) !== expectedEpoch) return null;
+      const recovered: SesPersistedSession = {
+        ...current,
+        status: 'running',
+        runLease: {
+          ownerId,
+          fencingEpoch: expectedEpoch + 1,
+          acquiredAt: startedAt,
+        },
+        errorMessage: undefined,
+        updatedAt: startedAt,
+      };
+      await db.keyValue.put({ ...row, value: recovered, version: (row.version ?? 0) + 1 });
+      return recovered;
+    });
+  }
+
+  async saveOwned(
+    session: SesPersistedSession,
+    ownerId: string,
+    fencingEpoch: number,
+  ): Promise<boolean> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = PREFIX + session.id;
+      const row = await db.keyValue.get(id);
+      const current = row?.value as SesPersistedSession | undefined;
+      if (!row || !current || current.status !== 'running' ||
+          current.runLease?.ownerId !== ownerId ||
+          current.runLease.fencingEpoch !== fencingEpoch) return false;
+      await db.keyValue.put({ ...row, value: session, version: (row.version ?? 0) + 1 });
+      return true;
+    });
+  }
+
   async save(session: SesPersistedSession): Promise<void> {
     const db = getDexieDb();
     await db.transaction('rw', db.keyValue, async () => {
