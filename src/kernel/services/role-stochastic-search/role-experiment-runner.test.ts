@@ -8,6 +8,7 @@ import type {
 import type { RoleSnapshotBuilder } from './role-snapshot-builder';
 import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-executor';
 import { RoleExperimentRunner } from './role-experiment-runner';
+import { RoleLeaseCoordinator, type LeaseStoreAdapter, type WorkerLeaseRecord } from './role-lease-coordinator';
 
 function config() {
     return {
@@ -20,7 +21,40 @@ function config() {
         scheduleMode: 'round_robin' as const,
         generation: { maxOutputTokens: 128, temperature: 0.2 },
         runner: { concurrency: 1, rpmLimit: 10, tpmLimit: 10000 },
-        budget: { maxTotalTokens: 1000 },
+        budget: { maxTotalTokens: 100_000 },
+    };
+}
+
+function createMemoryLeaseStore(): LeaseStoreAdapter {
+    const leases = new Map<string, WorkerLeaseRecord>();
+    return {
+        getLease: async (id) => leases.get(id) ?? null,
+        putLease: async (record) => { leases.set(record.experimentId, record); },
+        deleteLease: async (id) => { leases.delete(id); },
+        tryAcquireLease: async (record, nowMs) => {
+            const current = leases.get(record.experimentId);
+            if (current && current.ownerId !== record.ownerId && current.expiresAtMs > nowMs) {
+                return { acquired: false, reason: 'held_by_other_owner' };
+            }
+            const next = {
+                ...record,
+                fencingEpoch: Math.max(record.fencingEpoch, (current?.fencingEpoch ?? 0) + 1),
+            };
+            leases.set(record.experimentId, next);
+            return { acquired: true, lease: next };
+        },
+        renewLease: async (record, ownerId, epoch, nowMs) => {
+            const current = leases.get(record.experimentId);
+            if (!current || current.ownerId !== ownerId || current.fencingEpoch !== epoch || current.expiresAtMs <= nowMs) return false;
+            leases.set(record.experimentId, record);
+            return true;
+        },
+        releaseLease: async (id, ownerId, epoch) => {
+            const current = leases.get(id);
+            if (!current || current.ownerId !== ownerId || current.fencingEpoch !== epoch) return false;
+            leases.delete(id);
+            return true;
+        },
     };
 }
 
@@ -28,6 +62,9 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
     const experiments = new Map<string, RoleExperimentRecord>();
     const runs = new Map<string, RoleRunRecord>();
     const attempts = new Map<string, RoleRunAttempt[]>();
+    const now = (() => { let value = 1000; return () => value += 100; })();
+    const leaseStore = createMemoryLeaseStore();
+    const leaseCoordinator = new RoleLeaseCoordinator(leaseStore, 30_000, now);
     const store: IRoleExperimentStore = {
         createExperiment: async (record) => { experiments.set(record.experimentId, record); },
         createExperimentPlan: async (record, plannedRuns) => {
@@ -107,10 +144,12 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
         store,
         snapshotBuilder,
         executor,
-        now: (() => { let value = 1000; return () => value += 100; })(),
+        leaseCoordinator,
+        ownerId: 'tab-a',
+        now,
         createId: (() => { let value = 0; return () => `id-${++value}`; })(),
     });
-    return { runner, store, experiments, runs, attempts, snapshotBuilder, executor };
+    return { runner, store, experiments, runs, attempts, snapshotBuilder, executor, leaseStore, now };
 }
 
 describe('RoleExperimentRunner', () => {
@@ -282,16 +321,30 @@ describe('RoleExperimentRunner', () => {
             store: state.store,
             snapshotBuilder: {} as RoleSnapshotBuilder,
             executor: state.executor,
+            leaseCoordinator: new RoleLeaseCoordinator(state.leaseStore, 30_000, state.now),
+            ownerId: 'tab-b',
         });
-        const results = await Promise.all([
-            state.runner.executeExperiment(experiment.experimentId, new AbortController().signal),
-            secondRunner.executeExperiment(experiment.experimentId, new AbortController().signal),
-        ]);
+        let markStarted!: () => void;
+        const started = new Promise<void>((resolve) => { markStarted = resolve; });
+        (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            markStarted();
+            active += 1;
+            maximum = Math.max(maximum, active);
+            await Promise.resolve();
+            await Promise.resolve();
+            active -= 1;
+            return { content: 'shared launch result', latency: 1, tokens: 1 };
+        });
+        const first = state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        await started;
+        await expect(secondRunner.executeExperiment(experiment.experimentId, new AbortController().signal))
+            .rejects.toThrow('leased by another worker');
+        const result = await first;
 
-        expect(results).toHaveLength(2);
+        expect(result.succeeded).toBe(6);
         expect(state.executor.execute).toHaveBeenCalledTimes(6);
         expect((await state.store.listRuns(experiment.experimentId)).every((run) => run.status === 'succeeded')).toBe(true);
-        expect(maximum).toBeLessThanOrEqual(4);
+        expect(maximum).toBeLessThanOrEqual(2);
     });
 
     it('allows only one concurrent resume transition for a stopped experiment', async () => {
@@ -302,6 +355,8 @@ describe('RoleExperimentRunner', () => {
             store: state.store,
             snapshotBuilder: {} as RoleSnapshotBuilder,
             executor: state.executor,
+            leaseCoordinator: new RoleLeaseCoordinator(state.leaseStore, 30_000, state.now),
+            ownerId: 'tab-b',
         });
 
         const outcomes = await Promise.allSettled([
