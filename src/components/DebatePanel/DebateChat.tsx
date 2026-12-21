@@ -113,7 +113,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
 
                     const bg = isUser
                         ? 'linear-gradient(145deg, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.05) 100%)'
-                        : `linear-gradient(145deg, rgba(${isPro ? '59,130,246' : isCon ? '239,68,68' : '148,163,184'}, 0.15) 0%, rgba(0,0,0,0.2) 100%)`;
+                        : `linear-gradient(145deg, rgba(${isPro ? '59,130,246' : isCon ? '239,68,68' : '148,163,184'}, 0.15) 0%, var(--debate-overlay) 100%)`;
 
                     return (
                         <motion.div
