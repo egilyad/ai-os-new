@@ -49,6 +49,19 @@ describe('ProviderEmbeddingService', () => {
         expect(url).toBe(`${EMBEDDING_BASE_URLS['openai']}/embeddings`);
     });
 
+    it('uses the Gemini OpenAI-compatible embeddings endpoint and configured model', async () => {
+        const { service, fetchImpl } = makeService(
+            { provider: 'gemini', model: 'gemini-embedding-2' },
+            'AIza-test',
+        );
+        await service.embed(['hello']);
+        const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+        expect(url).toBe(`${EMBEDDING_BASE_URLS['gemini']}/embeddings`);
+        const body = JSON.parse(String(init.body)) as { model?: string; input?: string[] };
+        expect(body.model).toBe('gemini-embedding-2');
+        expect(body.input).toEqual(['hello']);
+    });
+
     it('honours an explicit baseUrl', async () => {
         const { service, fetchImpl } = makeService(
             {
