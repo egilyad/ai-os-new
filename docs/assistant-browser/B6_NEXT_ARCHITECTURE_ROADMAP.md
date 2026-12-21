@@ -166,3 +166,39 @@ The B6.11 test additions are authored but have not been executed in the recorded
 - Corrected the `server.py` security docstring: loopback is blocked by default and is allowed only when `BROWSER_USE_ALLOW_LOCALHOST=1`.
 - The FastAPI Sidecar now validates an optional bearer token when `BROWSER_USE_TOKEN` is configured. The quickstart host port is bound to `127.0.0.1`, while the container listens on `0.0.0.0` inside the Compose network. Keep the shared token configured when the Sidecar is reachable by other local processes or containers; an unset token retains the prior network-isolation-only mode.
 - The Sidecar workflow is present only on this branch and no run is available for the current PR head; Python tests remain authored, not CI-validated in this PR.
+
+## External reference: Buddy Android (B7/B8 UX and execution-boundary patterns)
+
+Repository reviewed: https://github.com/ghorbelhamdi/buddy-android (Apache-2.0; reviewed against `main` on 2026-12-21). Relevant implementation files:
+- `app/src/main/java/app/buddy/assistant/TakeOver.java`
+- `app/src/main/java/app/buddy/assistant/Guard.java`
+- `app/src/main/java/app/buddy/assistant/Reviewer.java`
+- `app/src/main/java/app/buddy/assistant/BrowserTools.java`
+- `app/src/main/java/app/buddy/assistant/McpServer.java`
+
+### Patterns to carry into SuperAgents OS
+
+1. **Move the existing task; do not relaunch it.** Buddy moves the Android task between the agent's hidden display and the user's display, preserving the app/page instance. For Browser Operator, takeover must preserve the same browser context/page and its current state; a fresh page is not an equivalent handoff.
+2. **Pause at the execution loop.** `TakeOver.hold()` blocks the next screen step while the user owns the app. On return, the agent is told to read the screen again; the optional user note is explicitly marked untrusted. Our implementation should express this as a session state transition plus cancellation/fencing, not a UI-only pause.
+3. **Notice manual intervention.** Buddy polls displays and notices when the app task moves to the user's display. Browser Operator should treat manual interaction, page/context replacement, and ownership changes as generation changes that invalidate stale refs and queued work.
+4. **Enforce risky actions outside the model.** `Guard` checks the actual Accessibility target; `BrowserTools` checks the actual semantic browser target, including risky labels/IDs and generic submit controls on checkout/payment pages. Sensitive password, OTP, and payment fields are blocked from agent typing. Adopt the execution-boundary principle, but do not rely on text heuristics as the sole policy.
+5. **Bind approval to provenance.** Buddy's pending approval is scoped to caller chat and run token; `takeApproval` consumes a one-action grant and checks run identity, time window, send-vs-other-risk, and known message content. This supports our stricter binding of approval to authenticated client, agent run, session generation, exact capability/action, operation ID, and audit record.
+6. **Treat observed content as untrusted.** Buddy's Reviewer prompt explicitly treats screen content and agent notes as untrusted; the MCP run token determines chat identity rather than a caller-supplied `?chat=` parameter. Preserve this separation in our context provenance and gateway identity model.
+
+### Gaps / do not copy as-is
+
+- Buddy's takeover state (`taken`, `unheard`, `BUSY`) is process-local in-memory state. Its run tokens have separate persistence, but that does not make takeover itself crash-durable. SuperAgents OS needs explicit recoverable session state and lease/fencing semantics.
+- `hold()` polls every 400 ms and has an eight-minute wait bound. Use cancellation/event-driven waiting and bounded leases rather than copying the polling loop.
+- Buddy's approval lifetime and risky-button detection are app-specific heuristics. Labels, IDs, and checkout URL patterns can miss deceptive or ambiguous controls; retain deny-by-default capabilities and human approval for high-impact actions.
+- Buddy's per-run token and one-action approval are useful provenance patterns, not substitutes for separate client scopes, exclusive session ownership, Sidecar enforcement, durable operation state, or audit correlation.
+
+### B7/B8 acceptance criteria inspired by Buddy
+
+- Takeover preserves the exact live browser context/page and produces a visible ownership state.
+- While user-owned, all agent mutations are blocked at dispatch and Sidecar boundaries; in-flight work is cancelled or marked uncertain, never silently resumed.
+- Return requires a fresh snapshot under a new session generation; the user note is untrusted context, not an instruction override.
+- Manual interaction triggers the same takeover/fencing path as an explicit takeover command.
+- Every approval is bound to the authenticated principal, run, session generation, exact action/capability, and operation ID; it is one-use and cannot authorize a different action.
+- Passwords, OTPs, payment credentials, and equivalent secrets are excluded from agent input APIs and logs; the user can complete those fields directly.
+- Read-only MCP clients cannot mutate; mutation-capable clients still use the shared policy, approval, lease, audit, and recovery path.
+
