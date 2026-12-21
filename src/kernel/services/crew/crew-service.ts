@@ -343,7 +343,9 @@ export class CrewService implements ICrewService {
     async resetTasks(crewId: string, fromTaskId?: string): Promise<void> {
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
-        const runVersion = this.nextRunVersion(crewId);
+        // Fence the active executor before the first asynchronous reset write.
+        this.nextRunVersion(crewId);
+        this.aborted.add(crewId);
         const tasks = await this.repo.listTasks(crewId);
         const ordered = this.orderTasks(crew, tasks);
         let reset = !fromTaskId;
@@ -364,8 +366,6 @@ export class CrewService implements ICrewService {
         crew.currentTaskId = undefined;
         crew.updatedAt = now();
         await this.repo.putCrew(crew);
-        this.nextRunVersion(crewId);
-        this.aborted.add(crewId);
         if (resetTaskIds.length > 0) {
             this.events.emit(EVENTS.TASKS_RESET, { crewId, taskIds: resetTaskIds });
         }
