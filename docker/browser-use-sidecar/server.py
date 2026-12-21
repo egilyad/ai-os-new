@@ -842,6 +842,7 @@ class SemanticClickRequest(BaseModel):
     ref: str = Field(pattern=r"^e\d{1,3}$")
     expectedRole: str = Field(min_length=1, max_length=32)
     expectedName: str = Field(min_length=1, max_length=120)
+    expectedOrigin: str = Field(min_length=8, max_length=256)
     allowedDomains: Optional[list[str]] = None
     ticketId: Optional[str] = Field(default=None, max_length=120)
 
@@ -862,8 +863,8 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
     item = snapshot['refs'].get(req.ref)
     if not item:
         raise HTTPException(status_code=404, detail="unknown semantic ref")
-    if item['role'] != req.expectedRole or item['name'] != req.expectedName:
-        raise HTTPException(status_code=409, detail="approved target does not match the snapshot ref")
+    if item['role'] != req.expectedRole or item['name'] != req.expectedName or snapshot['origin'] != req.expectedOrigin:
+        raise HTTPException(status_code=409, detail="approved target or origin does not match the snapshot ref")
     node_ref = item['handle']
     handle = node_ref.as_element()
     if handle is None:
