@@ -22,8 +22,8 @@ Endpoints:
     - allowed_domains: любой http(s) URL из task / редирект обязан совпадать
       с allowlist (если задана). Без allowlist — любой публичный http(s),
       но file://, ftp://, data:, javascript: запрещены всегда.
-    - Приватные/loopback/metadata хосты запрещены (SSRF), КРОМЕ loopback —
-      loopback разрешён, т.к. dev-стенды часто крутятся на localhost.
+    - Приватные/loopback/metadata хосты запрещены (SSRF) по умолчанию.
+      Loopback разрешается только при явном BROWSER_USE_ALLOW_LOCALHOST=1.
       Метадата 169.254.169.254 запрещён всегда.
     - maxSteps ограничен 50; task — 8000 символов.
 """
