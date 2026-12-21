@@ -431,7 +431,8 @@ export class RouterService {
     }
 
     getRaceCandidates(prompt: string): ApiKey[] {
-        return this.getRankedProviders('race', prompt).slice(0, 2);
+        // Free-only routing does not launch parallel provider calls; Groq is fallback only.
+        return this.getRankedProviders('race', prompt).slice(0, 1);
     }
 
     getRaceCandidateDetails(
@@ -440,7 +441,8 @@ export class RouterService {
         const cls = this.classifyRequest(prompt);
         const pbc = this.config.providerByComplexity;
         const ranked = this.getRankedProviders('race', prompt);
-        return ranked.slice(0, 3).map((key) => {
+        // Keep one candidate so ChatExecutor bypasses parallel race and uses normal Gemini-first fallback.
+        return ranked.slice(0, 1).map((key) => {
             let model = key.model || '';
             if (!model) {
                 if (cls.isMultimodal) model = pbc.multimodal.model;
