@@ -80,6 +80,24 @@ describe('ConceptBlendingSessionService', () => {
         expect((await service.getSession(created.id))?.status).toBe('paused');
     });
 
+    it('allows only one concurrent session claim across service instances', async () => {
+        const store = memoryStore();
+        let phaseCalls = 0;
+        const pipeline = new ConceptBlendingPipeline({
+            async runPhase({ phase }) { phaseCalls += 1; return { content: phase }; },
+        });
+        const firstService = new ConceptBlendingSessionService(store, pipeline, { createId: () => 'cb-shared' });
+        const secondService = new ConceptBlendingSessionService(store, pipeline, { createId: () => 'unused' });
+        const created = await firstService.createSession({ goal: 'g', inputConcepts: ['A', 'B'] });
+        const results = await Promise.allSettled([
+            firstService.runSession(created.id),
+            secondService.runSession(created.id),
+        ]);
+        expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+        expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+        expect(phaseCalls).toBe(6);
+    });
+
     it('allows selecting only a candidate present in the session', async () => {
         const store = memoryStore();
         const pipeline = new ConceptBlendingPipeline({ async runPhase() { return { content: 'x' }; } });
