@@ -11,6 +11,7 @@ on:
       - 'src/route-imports.ts'
       - 'src/route-registry-content.ts'
       - 'src/kernel/services/role-stochastic-search/**'
+      - 'src/components/RoleStochasticSearchPanel/**'
       - 'src/kernel/service-registration/phase115-role-stochastic-search.ts'
       - 'src/kernel/service-registration/index.ts'
       - 'src/kernel/instances/services-extras.ts'
@@ -49,6 +50,7 @@ jobs:
       - name: Focused Role Stochastic Search tests
         run: >-
           npx vitest run
+          src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx
           src/kernel/services/role-stochastic-search/role-budget-tracker.test.ts
           src/kernel/services/role-stochastic-search/role-lease-coordinator.test.ts
           src/kernel/services/role-stochastic-search/dexie-role-lease-store.test.ts
