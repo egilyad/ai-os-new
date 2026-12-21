@@ -240,6 +240,43 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('readPage returns bounded visible text and validates the origin', async () => {
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            expect(url).toBe('http://localhost:3100/read');
+            expect(JSON.parse(String(init?.body))).toEqual({ allowedDomains: undefined, maxChars: 12000 });
+            return jsonResponse({
+                urlOrigin: 'https://example.com',
+                text: 'Visible article text',
+                truncated: false,
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.readPage()).resolves.toEqual({
+            urlOrigin: 'https://example.com',
+            text: 'Visible article text',
+            truncated: false,
+        });
+        await svc.destroy();
+    });
+
+    it('readPage rejects malformed origins and text beyond the requested cap', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+            urlOrigin: 'https://example.com/path?secret=1',
+            text: 'x'.repeat(12001),
+            truncated: true,
+        })));
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.readPage()).rejects.toThrow(/invalid page-read result|invalid page-read origin/i);
+        await svc.destroy();
+    });
+
     it('fillSemantic sends one exact approved field and value to the sidecar', async () => {
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
             expect(url).toBe('http://localhost:3100/fill');
