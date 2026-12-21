@@ -288,6 +288,25 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.audit.append).toHaveBeenCalledTimes(1); // durable release intent only; direct registry invocation
     });
 
+    it('does not execute or acquire a browser lock when approval resolves after turn cancellation', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const controller = new AbortController();
+        h.approvalService.request.mockImplementation(async () => {
+            controller.abort();
+            return 'allow';
+        });
+
+        await h.service.ask({
+            text: 'inspect browser recovery quarantine and release it',
+            signal: controller.signal,
+        });
+
+        expect(h.approvalService.request).toHaveBeenCalledTimes(1);
+        expect(h.lock.acquire).not.toHaveBeenCalled();
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only
+    });
+
     it('keeps quarantine active when cancellation arrives during the final fencing check', async () => {
         let resolveFinalFence!: (valid: boolean) => void;
         const finalFence = new Promise<boolean>((resolve) => { resolveFinalFence = resolve; });
