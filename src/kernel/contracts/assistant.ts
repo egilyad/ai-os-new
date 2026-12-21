@@ -61,6 +61,8 @@ export interface AssistantAction {
     action: 'tool:read' | 'tool:write' | 'tool:exec' | 'tool:net' | 'tool:mcp' | 'tool:memory';
     /** When true, always require a ToolApprovalService approval, even if the permission profile allows execution. */
     approvalRequired?: boolean;
+    /** Optional action-specific text shown in the approval dialog. */
+    approvalReason?: (args: Record<string, unknown>) => string;
     /** Run the action. Must not throw — return a failed result instead. */
     run(args: Record<string, unknown>, context?: AssistantActionRunContext): Promise<AssistantActionResult>;
 }
