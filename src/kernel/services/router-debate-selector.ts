@@ -143,15 +143,15 @@ export class RouterDebateSelector {
         activeKeys = geminiKeys.length > 0 ? geminiKeys : activeKeys.filter((key) => key.provider.toLowerCase() === 'groq');
         // Audit R1: was collapse-to-1-key-per-provider — the other 16 keys
         // of a 20-key fleet only surfaced in last-resort brute-force.
-        // Keep up to 3 keys per provider so Step 4 failover has depth;
-        // provider-diversity ordering (PRIORITY sort) is preserved.
+        // Keep up to 3 Gemini keys so Step 4 same-provider failover has depth;
+        // Groq is selected only when no healthy Gemini key is available.
         const byProvider = new Map<string, ApiKey[]>();
         for (const k of activeKeys) {
             const arr = byProvider.get(k.provider) ?? [];
             if (arr.length < 3) arr.push(k);
             byProvider.set(k.provider, arr);
         }
-        // P4: provider-diversity ordering — google (gemini) first, then the rest.
+        // Free-only provider ordering — Gemini primary, Groq fallback.
         const PRIORITY = ['gemini', 'groq'];
         const sorted = Array.from(byProvider.entries()).sort(([a], [b]) => {
             const ia = PRIORITY.indexOf(a);
