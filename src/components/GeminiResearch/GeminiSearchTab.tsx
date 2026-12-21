@@ -90,7 +90,9 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
             >
                 <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent)' }} />
                 <span>Search uses free public indexes without paid API keys (including academic and open knowledge sources). Retrieved records are metadata/snippets, not independently corroborated full-text evidence.</span>
-            </div>\n\n            {!service && (
+            </div>
+
+            {!service && (
                 <div style={{ ...cardStyle, textAlign: 'center', padding: 40, color: 'var(--slate-500)' }}>
                     <Sparkles size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
                     <div>Gemini Research service not available</div>
