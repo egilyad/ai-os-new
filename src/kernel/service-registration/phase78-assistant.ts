@@ -142,7 +142,7 @@ export const registerPhase78: Phase = ({ register }) => {
                     if (task.length > 8000) {
                         return { ok: false, detail: 'Browser task is too long (maximum 8000 characters).' };
                     }
-                    if (/\b(?:purchase|buy|checkout|pay|payment|transfer|withdraw|deposit|place order|submit order|delete account|change password|send email|send message|publish|post publicly)\b|(?:купить|покупк|оплат|перевод средств|снять деньги|удалить аккаунт|сменить пароль|отправить письмо|отправить сообщение|опубликовать|разместить заказ)/i.test(task)) {
+                    if (/\b(?:purchase|buy|checkout|pay|payment|transfer|withdraw|deposit|place order|submit order|delete|remove|destroy|format|cancel subscription|close account|change password|send email|send message|publish|post publicly)\b|(?:купить|покупк|оплат|перевод средств|снять деньги|удалить|стереть|закрыть аккаунт|отменить подписку|сменить пароль|отправить письмо|отправить сообщение|опубликовать|разместить заказ)/i.test(task)) {
                         return { ok: false, detail: 'This browser action is restricted: purchases, payments, account changes, deletions, and sending or publishing are not enabled in this first Assistant browser integration.' };
                     }
                     if (context?.signal?.aborted) {
