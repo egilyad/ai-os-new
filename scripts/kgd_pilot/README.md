@@ -28,6 +28,16 @@ Post-capture common baseline: **48 E1 tests passed** in run [50852626612](https:
 
 No API keys, network access, model calls or paid services are used by the offline test stage. Safe-fetch tests use mocked network behavior; no live fetch smoke test is implied.
 
+## E1 confusion experiment
+
+Run the deterministic synthetic confusion experiment from the repository root:
+
+```powershell
+python -m scripts.kgd_pilot.confusion_experiment
+```
+
+It evaluates both trap corpora at low/medium/high proposed confidence. The fixture intentionally has 100% coverage of the supplied corpus while retaining known missing directions (6/10 for the two fixtures). The reported fixture discovery ratio is covered aspects divided by covered plus known-missing aspects; it is a property of the synthetic fixture, not a measured real-world discovery score. High confidence must be rejected by the trap guard. These checks do not invoke an LLM and do not demonstrate real research quality.
+
 ## E1 Runtime Capture
 
 See [E1_RUNTIME_CAPTURE.md](../../docs/knowledge-enrichment/E1_RUNTIME_CAPTURE.md). The existing app-side inspection exposes effective embedding configuration and routing/fallback metadata, but explicitly leaves Analyst/Judge unverified. The parser preserves unknown state. It does not infer role assignments from defaults or read a key to test credential presence.
