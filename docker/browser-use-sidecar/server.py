@@ -580,6 +580,16 @@ async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
     }""")
 
 
+_RESTRICTED_BROWSER_TARGET_RE = re.compile(
+    r"(?:delete|remove|destroy|logout|sign.?out|unsubscribe|cancel|payment|checkout|purchase|transfer|withdraw|deposit|оплат|удал|выход|отмен|перевод|плат[её]ж)",
+    re.IGNORECASE,
+)
+
+
+def _is_restricted_browser_target(value: str) -> bool:
+    return bool(_RESTRICTED_BROWSER_TARGET_RE.search(value or ""))
+
+
 def _semantic_link_preview(base_url: str, href: Optional[str], allowed: Optional[list[str]]) -> Optional[str]:
     """Return a safe origin+path preview; never expose query strings or fragments."""
     if not href:
@@ -920,7 +930,7 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
         if origin != snapshot['origin']:
             raise HTTPException(status_code=403, detail="cross-origin link navigation is not enabled")
         risk_text = f"{identity.get('name', '')} {validated_target}".lower()
-        if re.search(r"(?:delete|remove|destroy|logout|sign.?out|unsubscribe|cancel|payment|checkout|purchase|transfer|withdraw|deposit|оплат|удал|выход|отмен|перевод|плат[её]ж)", risk_text, re.IGNORECASE):
+        if _is_restricted_browser_target(risk_text):
             raise HTTPException(status_code=403, detail="potentially destructive or transactional link is blocked")
         async def guard_main_frame_navigation(route):
             request = route.request
@@ -985,6 +995,8 @@ async def _act_locked(req: ActRequest) -> dict[str, Any]:
             if not req.url:
                 raise HTTPException(status_code=422, detail="goto: url is required")
             target = _check_url(req.url, allowed)
+            if _is_restricted_browser_target(target):
+                raise HTTPException(status_code=403, detail="potentially destructive or transactional navigation is blocked")
             resp = await page.goto(target, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
             output = f"goto {target} (http {resp.status if resp else '?'})"
         elif action == "mouse_move":
