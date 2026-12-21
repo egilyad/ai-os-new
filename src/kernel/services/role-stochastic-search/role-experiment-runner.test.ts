@@ -33,8 +33,9 @@ function createMemoryLeaseStore(): LeaseStoreAdapter {
         deleteLease: async (id) => { leases.delete(id); },
         tryAcquireLease: async (record, nowMs) => {
             const current = leases.get(record.experimentId);
-            if (current && current.ownerId !== record.ownerId && current.expiresAtMs > nowMs) {
-                return { acquired: false, reason: 'held_by_other_owner' };
+            if (current && current.expiresAtMs > nowMs) {
+                if (current.ownerId !== record.ownerId) return { acquired: false, reason: 'held_by_other_owner' };
+                return { acquired: true, lease: current };
             }
             const next = {
                 ...record,
