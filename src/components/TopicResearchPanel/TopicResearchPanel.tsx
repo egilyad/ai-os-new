@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw, Layers } from 'lucide-react';
 import { topicResearchSessionStore, topicResearchSessionService } from '../../kernel/instances';
 import type { TopicResearchSessionRecord } from '../../kernel/contracts/topic-research-persistence';
+import { buildExecutionPlan } from '../../kernel/services/topic-research/question-grid-planner';
 import type { QuestionNode } from '../../kernel/contracts/topic-research-system';
 import { exportTopicResearchMarkdown } from '../../kernel/services/topic-research/topic-research-export';
 
@@ -36,6 +37,7 @@ const TopicResearchPanel: React.FC = () => {
     useEffect(() => { void refresh(); }, [refresh]);
 
     const selected = sessions.find((item) => item.id === selectedId) ?? null;
+    const plan = selected ? buildExecutionPlan(selected.grid.nodes) : null;
 
 
     const handleCreateSession = async () => {
@@ -72,7 +74,7 @@ const TopicResearchPanel: React.FC = () => {
         setCommandBusy(true);
         setError(null);
         try {
-            const at = new Date().toISOString();
+            const at = new Date(Math.max(Date.now(), Date.parse(selected.grid.updatedAt) + 1)).toISOString();
             await topicResearchSessionService.updateQuestionGrid({
                 sessionId: selected.id,
                 expectedRevision: selected.revision,
@@ -120,6 +122,19 @@ const TopicResearchPanel: React.FC = () => {
             delete next[question.id];
             return next;
         });
+    };
+
+    const handleDependency = async (question: QuestionNode, prerequisiteId: string, enabled: boolean, acceptNotFound = false) => {
+        if (!selected) return;
+        const edges = question.dependsOn.filter((edge) => edge.questionId !== prerequisiteId);
+        const existing = question.dependsOn.find((edge) => edge.questionId === prerequisiteId);
+        if (enabled) edges.push({
+            questionId: prerequisiteId,
+            kind: existing?.kind ?? 'answer_dependency',
+            acceptEpistemicStatuses: existing?.acceptEpistemicStatuses,
+            acceptNotFound,
+        });
+        await updateGrid(selected.grid.nodes.map((node) => node.id === question.id ? { ...node, dependsOn: edges } : node));
     };
 
     const handleRemoveQuestion = async (questionId: string) => {
@@ -236,6 +251,19 @@ const TopicResearchPanel: React.FC = () => {
                                                     <button type="button" onClick={() => void handleRemoveQuestion(question.id)}
                                                         disabled={commandBusy || selected.answerRevisions.some((answer) => answer.questionId === question.id)}>Remove</button>
                                                 </div>
+                                                <details style={{ marginTop: 8, fontSize: 12 }}>
+                                                    <summary>Dependencies ({question.dependsOn.length})</summary>
+                                                    {selected.grid.nodes.filter((other) => other.id !== question.id).map((other) => {
+                                                        const edge = question.dependsOn.find((item) => item.questionId === other.id);
+                                                        const locked = commandBusy || selected.answerRevisions.some((answer) => answer.questionId === question.id);
+                                                        return <div key={other.id} style={{ marginTop: 6 }}>
+                                                            <label><input type="checkbox" checked={Boolean(edge)} disabled={locked}
+                                                                onChange={(event) => void handleDependency(question, other.id, event.target.checked)} /> {other.text}</label>
+                                                            {edge && <label style={{ marginLeft: 14 }}><input type="checkbox" checked={Boolean(edge.acceptNotFound)} disabled={locked}
+                                                                onChange={(event) => void handleDependency(question, other.id, true, event.target.checked)} /> Accept not_found</label>}
+                                                        </div>;
+                                                    })}
+                                                </details>
                                                 <div style={{ color: 'var(--slate-500)', fontSize: 11, marginTop: 5 }}>
                                                     {question.dimension} · {question.epistemicStatus} · {question.executionState} · {question.disposition}
                                                 </div>
@@ -243,6 +271,11 @@ const TopicResearchPanel: React.FC = () => {
                                         ))}
                                     </div>
                                 )}
+                                {plan && <section style={{ marginTop: 16, fontSize: 12 }}>
+                                    <strong>Execution plan</strong>
+                                    <div>Ready now: {plan.waves.flatMap((wave) => wave.nodeIds).length} · Blocked: {plan.blocked.length} · Deferred: {plan.deferredNodeIds.length}</div>
+                                    {plan.blocked.map((block) => <div key={block.nodeId}>{block.nodeId}: {block.detail}</div>)}
+                                </section>}
                                 <h3 style={{ fontSize: 13, marginTop: 22 }}>Coverage snapshots</h3>
                                 {selected.coverageSnapshots.length === 0 ? <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>No coverage snapshots recorded.</div> : selected.coverageSnapshots.map((snapshot) => (
                                     <div key={snapshot.id} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', marginBottom: 7 }}>
