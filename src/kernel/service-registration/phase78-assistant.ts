@@ -290,6 +290,9 @@ export const registerPhase78: Phase = ({ register }) => {
                     } catch (error) {
                         pageEvidence += ' ' + (error instanceof Error ? error.message : String(error));
                     }
+                    if (context?.signal?.aborted) {
+                        return { ok: false, detail: 'Browser recovery inspection cancelled; quarantine remains active.' };
+                    }
                     const releaseReadiness = recoveryTicket
                         ? `A one-use recovery ticket was prepared: ${recoveryTicket}. It expires in five minutes and is bound to this exact marker, Sidecar status, and page evidence. A separate explicitly approved release action is still required.`
                         : 'No release ticket was issued. A valid operation ID, release lock, audit, and writable storage, Sidecar status completed/not_started, complete non-empty fresh page evidence, and secure evidence hashing are required.';
@@ -440,7 +443,12 @@ export const registerPhase78: Phase = ({ register }) => {
                             };
                         });
                     } catch (error) {
-                        return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+                        return {
+                            ok: false,
+                            detail: context?.signal?.aborted
+                                ? 'Recovery cancelled; quarantine remains active.'
+                                : error instanceof Error ? error.message : String(error),
+                        };
                     }
                 },
             });
