@@ -20,6 +20,9 @@ import type { AssistantNavigationService } from './assistant-navigation-service'
 
 /** Structural shapes of the services the actions use (kept minimal). */
 export interface AssistantActionDeps {
+    /** Optional read-only research ports; no network or mutations are exposed. */
+    kgd?: Pick<import('../kgd/kgd-service').KgdService, 'listAnalyses' | 'getAnalysis'>;
+    ek?: Pick<import('../ek/dexie-ek-material-store').EkMaterialStore, 'list'>;
     knowledge: ProjectKnowledgeService;
     navigation: AssistantNavigationService;
     agents?: {
@@ -1094,6 +1097,43 @@ export function createAssistantActions(deps: AssistantActionDeps): AssistantActi
     });
 
 
+
+    // Local research inspection. These actions do not run enrichment or change gaps.
+    actions.push({
+        id: 'research.kgd.list',
+        group: 'research',
+        description: 'List local KGD analyses (IDs, corpus and gap counts).',
+        parameters: { type: 'object', properties: {} },
+        action: 'tool:read',
+        run: async () => {
+            if (!deps.kgd) return fail('KGD service is not available');
+            const rows = await deps.kgd.listAnalyses();
+            return ok(`${rows.length} KGD analysis(es)`, JSON.stringify(rows.map(a => ({
+                analysisId: a.analysisId, corpusId: a.corpus.corpusId,
+                snapshotId: a.corpus.snapshotId, gaps: a.gaps.length,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.ek.materials',
+        group: 'research',
+        description: 'Read stored EK evidence metadata for a corpus, optionally filtered by gap. Does not fetch sources.',
+        parameters: { type: 'object', properties: {
+            corpusId: { type: 'string' }, gapId: { type: 'string' },
+        }, required: ['corpusId'] },
+        action: 'tool:read',
+        run: async (args) => {
+            if (!deps.ek) return fail('EK material store is not available');
+            const corpusId = str(args['corpusId']).trim();
+            if (!corpusId) return fail('corpusId is required');
+            if (args['gapId'] !== undefined && !str(args['gapId']).trim()) return fail('gapId must be non-empty');
+            const rows = await deps.ek.list(corpusId, str(args['gapId']).trim() || undefined);
+            return ok(`${rows.length} stored EK material(s)`, JSON.stringify(rows.map(m => ({
+                materialId: m.materialId, title: m.title, url: m.url,
+                category: m.category, gapId: m.provenance.gapId, fetchedAt: m.fetchedAt,
+            }))));
+        },
+    });
 
     return actions;
 }
