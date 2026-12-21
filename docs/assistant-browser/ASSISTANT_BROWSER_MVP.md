@@ -33,7 +33,7 @@ The sidecar serializes `/snapshot`, `/resolve`, `/click`, and `/act` operations 
 
 - Read-only snapshot: no approval.
 - Navigation: one approval per URL.
-- Link activation: one approval per link, showing the link label and page origin; the dialog receives a bounded projection rather than the opaque snapshot ID.
+- Link activation: one approval per link, showing the link label, page origin, and sanitized destination origin/path; query strings and fragments are never displayed. The sidecar also verifies that the underlying href has not changed since the snapshot. The dialog receives a bounded projection rather than the opaque snapshot ID.
 - The existing Assistant permission gate remains authoritative. Hard permission denies still win; missing/unattended approval channel fails closed.
 - The approval is not a blanket permission for subsequent browser operations. A later click or navigation is a separate Assistant tool call and requires a new approval.
 - The sidecar revalidates the snapshot and target after approval, so a stale page/ref is rejected rather than acted upon.
