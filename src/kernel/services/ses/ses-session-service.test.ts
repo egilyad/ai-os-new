@@ -72,6 +72,31 @@ describe('SesSessionService', () => {
     expect(completed.attempts).toHaveLength(3);
   });
 
+  it('stops an active session through the service-owned controller', async () => {
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const service = new SesSessionService(memoryStore(), () => ({
+      async generateCandidate(_context, signal) {
+        markStarted();
+        return new Promise((resolve) => {
+          const candidate = { summary: 'Interrupted', content: 'Candidate returned after pause.', score: 0.9 };
+          if (signal?.aborted) resolve(candidate);
+          else signal?.addEventListener('abort', () => resolve(candidate), { once: true });
+        });
+      },
+    }));
+    await service.createSession('ses-stop', { ...config, targetCount: 1 }, execution);
+    const running = service.runSession('ses-stop');
+    await started;
+    expect(service.stopSession('ses-stop')).toBe(true);
+    const paused = await running;
+    expect(paused.status).toBe('paused');
+    expect(paused.stopReason).toBe('aborted');
+    expect(paused.accepted).toHaveLength(0);
+    expect(paused.attempts[0]?.rejectionReason).toBe('aborted_before_acceptance');
+    expect(service.stopSession('ses-stop')).toBe(false);
+  });
+
   it('exposes stochastic and role datasets through the shared analysis port', async () => {
     const dataset = {
       datasetId: 'role-experiment:experiment-1',
