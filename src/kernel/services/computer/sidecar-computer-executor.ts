@@ -207,7 +207,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
 
     private async executeViaGateway(
         action: ComputerActionInput,
-        ctx: { ticketId?: string },
+        ctx: { ticketId?: string; signal?: AbortSignal },
         cfg: SidecarComputerConfig,
     ): Promise<ComputerActionResult> {
         // Зеркало BrowserUseService.viaGateway под adapter 'computer-act'.
