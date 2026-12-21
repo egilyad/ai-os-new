@@ -286,7 +286,7 @@ export class GraphBuilderService implements IGraphBuilderService {
             ];
             }));
             const generatedTitle = typeof generated.title === 'string' && generated.title.trim() ? generated.title.trim() : title.slice(0, 120);
-            const generatedGraphInput: CreateKnowledgeGraphInput = {
+            const generatedGraphInput: CreateKnowledgeGraphInput & { sourceType: GraphSourceKind; sourceRef: string } = {
                 title: generatedTitle,
                 rootId: typeof generated.rootId === 'string' ? generated.rootId : '',
                 nodes: nodes as CreateKnowledgeGraphInput['nodes'],
