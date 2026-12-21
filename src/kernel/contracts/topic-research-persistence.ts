@@ -97,3 +97,53 @@ export interface TopicResearchSessionStore {
     session: TopicResearchSessionRecord, ownerId: string, fencingEpoch: number,
   ): Promise<boolean>;
 }
+
+
+export type TopicResearchOperationStatus = 'running' | 'result_ready' | 'completed' | 'failed';
+
+export interface TopicResearchOperationRecord<TResult = unknown> {
+  readonly idempotencyKey: string;
+  readonly sessionId: string;
+  readonly cycleNumber: number;
+  readonly questionId: string;
+  readonly requestHash: string;
+  readonly status: TopicResearchOperationStatus;
+  readonly ownerId: string;
+  readonly fencingEpoch: number;
+  readonly attempts: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly result?: TResult;
+  readonly resultRef?: string;
+  readonly error?: string;
+  readonly retryable?: boolean;
+}
+
+export type TopicResearchOperationAcquireResult<TResult = unknown> =
+  | { readonly kind: 'acquired'; readonly record: TopicResearchOperationRecord<TResult> }
+  | { readonly kind: 'result_ready'; readonly record: TopicResearchOperationRecord<TResult> }
+  | { readonly kind: 'completed'; readonly record: TopicResearchOperationRecord<TResult> }
+  | { readonly kind: 'busy'; readonly record: TopicResearchOperationRecord<TResult> };
+
+export interface TopicResearchOperationJournal {
+  acquire<TResult = unknown>(input: {
+    readonly idempotencyKey: string;
+    readonly sessionId: string;
+    readonly cycleNumber: number;
+    readonly questionId: string;
+    readonly requestHash: string;
+    readonly ownerId: string;
+    readonly at: string;
+  }): Promise<TopicResearchOperationAcquireResult<TResult>>;
+  saveResult<TResult = unknown>(
+    idempotencyKey: string, ownerId: string, fencingEpoch: number, result: TResult, at: string,
+  ): Promise<boolean>;
+  complete(
+    idempotencyKey: string, ownerId: string, fencingEpoch: number, resultRef: string, at: string,
+  ): Promise<boolean>;
+  fail(
+    idempotencyKey: string, ownerId: string, fencingEpoch: number,
+    error: string, retryable: boolean, at: string,
+  ): Promise<boolean>;
+  listBySession(sessionId: string): Promise<readonly TopicResearchOperationRecord[]>;
+}
