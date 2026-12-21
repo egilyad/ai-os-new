@@ -276,7 +276,8 @@ New `POST /click` endpoint:
 - Shares `_act_session_lock` with `/snapshot`, `/resolve`, and `/act`; the snapshot/resolve/click/action sequence is serialized against the persistent Playwright page.
 - Revalidates the retained original `ElementHandle`, connected state, role/name, visibility, and enabled state.
 - Approval includes a sanitized destination origin/path; query strings/fragments are not shown, and the sidecar checks that the original full `href` has not changed since the snapshot.
-- Accepts only ordinary semantic links with HTTP(S) hrefs on the exact captured origin.
+- Accepts only ordinary semantic links with HTTP(S) hrefs on the exact captured origin; the sanitized destination origin/path is shown in the approval prompt, and the full href must still match the snapshot.
+- The `/act` navigation path also blocks the conservative destructive/transactional target pattern before `page.goto`.
 - Rejects buttons, form controls/submission, downloads, popups, cross-origin navigation, and link labels/targets matching a conservative destructive/transactional blocklist.
 - Installs a main-frame navigation guard for the click and disposes the snapshot after a successful activation.
 
@@ -299,3 +300,4 @@ Key B4 commits include:
 - `a30a970ee42938b7eb72f51b0b09ddadff614056`, `99d2b7b621d4c16a1572d0a7fabbb1da85bf60fd`, `9bb9bfaa889a20b909467c0eaf8b7d5a8ce7ad72`, `ce9aa541ac2f0bb221330972005bce7de3dc180c` — transport, Assistant approval, sidecar tests, and main CI job.
 - `80a0c1f25fb4db249003bc4249700cef406ef90a`, `1e634208c62325a8dcb36886016075ebe434e19c`, `191f0e06d91a382ac837539ffb5909ec22bc7537` — sanitized link destination preview and approval binding.
 - `bf30b7d05a5a2a27f76d74c02ee9fad48111ab3a`, `a2051fb440896d618890e67ede0166789c5b0794`, `d6dacde8071427e8e4be8d796be76a16919603a4`, `7461a9f9f2fc7bc349760ace1ff6abf51aae212c`, `b8e36733179b538c798c4d0fc12aec7fd0c32025` — tests and binding the original full href to the snapshot.
+- `cd6cf96a2d413bb8d4c265f7f630ad6e10cd9b26`, `c009dec5da342d7abe3230502d212b4f3bc0c9cf` — block destructive/transactional navigation and test the target filter.
