@@ -548,6 +548,7 @@ export class BrowserUseService {
                 throw new Error('sidecar returned an invalid semantic fill result');
             }
             return {
+                operationId: operation.operationId,
                 ok: true,
                 via: 'sidecar',
                 action: 'semantic_fill',
