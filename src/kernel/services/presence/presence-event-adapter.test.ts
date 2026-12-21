@@ -699,4 +699,59 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshot('role-worker')).toBeUndefined();
         adapter.destroy();
     });
+
+    it('re-runs reconciliation when a role changes during an in-flight read', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let currentMapping = new Map([['role-race', 'agent-old']]);
+        let roleLoads = 0;
+        let resolveStaleMapping!: (mapping: ReadonlyMap<string, string>) => void;
+        const activeTasks = [{
+            crewId: 'crew-race',
+            taskId: 'task-race',
+            assigneeId: 'role-race',
+            status: 'running' as const,
+        }];
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 7100,
+            () => {},
+            () => {},
+            async () => [
+                { id: 'agent-old', status: 'ready' },
+                { id: 'agent-new', status: 'ready' },
+            ],
+            async () => {
+                roleLoads++;
+                if (roleLoads === 1) return currentMapping;
+                if (roleLoads === 2) {
+                    return new Promise((resolve) => { resolveStaleMapping = resolve; });
+                }
+                return currentMapping;
+            },
+            async () => activeTasks,
+        );
+
+        await adapter.init();
+        expect(machine.getSnapshot('agent-old')?.state).toBe('working_laptop');
+
+        emit(EVENTS.ROLE_ASSIGNED, { roleId: 'role-race', agentId: 'agent-intermediate' });
+        await Promise.resolve();
+        expect(roleLoads).toBe(2);
+
+        currentMapping = new Map([['role-race', 'agent-new']]);
+        emit(EVENTS.ROLE_ASSIGNED, { roleId: 'role-race', agentId: 'agent-new' });
+        resolveStaleMapping(new Map([['role-race', 'agent-intermediate']]));
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(roleLoads).toBe(3);
+        expect(machine.getSnapshot('agent-old')?.state).toBe('idle');
+        expect(machine.getSnapshot('agent-intermediate')).toBeUndefined();
+        expect(machine.getSnapshot('agent-new')?.state).toBe('working_laptop');
+        adapter.destroy();
+    });
+
 });
