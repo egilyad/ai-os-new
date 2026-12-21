@@ -83,6 +83,9 @@ function validateFinalization(value: ResearchFollowUpFinalization): void {
     throw new Error('Follow-up finalization identity or status is invalid.');
   }
   assertTimestamp(value.finalizedAt, 'finalization');
+  if (value.taskIds.some(id => !id.trim())) {
+    throw new Error('Follow-up finalization task IDs must be non-empty.');
+  }
   const counts = value.taskCounts;
   const countValues = [counts.total, counts.accepted, counts.skipped, counts.needsReview,
     counts.rejected, counts.blocked, counts.failed];
@@ -96,6 +99,16 @@ function validateFinalization(value: ResearchFollowUpFinalization): void {
       || (value.status === 'blocked' && counts.blocked === 0)
       || (value.status === 'failed' && counts.failed === 0)) {
     throw new Error('Follow-up finalization task counts are inconsistent.');
+  }
+  const derivedStatus = counts.total === 0 || counts.accepted + counts.skipped === counts.total
+    ? 'completed'
+    : counts.needsReview + counts.rejected > 0
+      ? 'needs_review'
+      : counts.blocked > 0
+        ? 'blocked'
+        : 'failed';
+  if (value.status !== derivedStatus) {
+    throw new Error(`Follow-up finalization status does not match persisted task counts: expected ${derivedStatus}, received ${value.status}.`);
   }
   stableJson(value);
 }
