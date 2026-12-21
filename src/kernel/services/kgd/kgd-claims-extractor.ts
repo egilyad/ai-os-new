@@ -104,14 +104,14 @@ export class KgdClaimsExtractor {
           `Allowed dimensions: ${JSON.stringify(input.dimensions)}`,
           'SOURCE CHUNK TEXT:',
           chunk.text,
-        ].join('\\n\\n');
+        ].join('\n\n');
 
         let parsed: z.infer<typeof responseSchema> | null = null;
         let lastError = 'No valid structured response.';
         for (let attempt = 0; attempt < 2; attempt++) {
           const response = await this.llm.chat([{
             role: 'user',
-            content: attempt === 0 ? prompt : `${prompt}\\n\\nCorrect the previous output. Validation error: ${lastError}`,
+            content: attempt === 0 ? prompt : `${prompt}\n\nCorrect the previous output. Validation error: ${lastError}`,
           }], {
             provider: input.provider,
             model: input.model,
@@ -122,7 +122,7 @@ export class KgdClaimsExtractor {
             cacheScope: { sessionId: `kgd:${source.sourceId}:extract:chunk:${chunkIndex}:attempt:${attempt}`, role: 'kgd-claims-extraction' },
           });
           try {
-            const candidate: unknown = JSON.parse(response.content.replace(/^\\s*```(?:json)?\\s*/i, '').replace(/\\s*```\\s*$/, ''));
+            const candidate: unknown = JSON.parse(response.content.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''));
             const validated = responseSchema.safeParse(candidate);
             if (!validated.success) {
               lastError = validated.error.message;
