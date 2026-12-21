@@ -27,7 +27,7 @@ const responseSchema = z.object({
 }).strict();
 
 export class KgdClaimsExtractionError extends Error {
-  constructor(message: string, readonly sourceId: string) {
+  constructor(message: string, readonly sourceId: string, readonly chunkIndex: number) {
     super(message);
     this.name = 'KgdClaimsExtractionError';
   }
@@ -145,7 +145,11 @@ export class KgdClaimsExtractor {
             lastError = error instanceof Error ? error.message : String(error);
           }
         }
-        if (!parsed) throw new KgdClaimsExtractionError(lastError, source.sourceId);
+        if (!parsed) throw new KgdClaimsExtractionError(
+          `KGD extraction failed for source ${source.sourceId}, chunk ${chunkIndex + 1}/${chunks.length}: ${lastError}`,
+          source.sourceId,
+          chunkIndex,
+        );
 
         for (const claim of parsed.claims) {
           const startOffset = chunk.startOffset + claim.startOffset;
