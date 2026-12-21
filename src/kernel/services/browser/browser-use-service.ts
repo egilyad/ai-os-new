@@ -620,6 +620,7 @@ export class BrowserUseService {
         const url = `${base}/act`;
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         let res: Response;
+        let operationId: string;
         try {
             const operation = await this.operationFetch(url, {
                 method: 'POST',
@@ -629,7 +630,7 @@ export class BrowserUseService {
                 redirect: 'manual',
             }, cfg);
             res = operation.response;
-            var operationId = operation.operationId;
+            operationId = operation.operationId;
         } catch (e) {
             throw new Error(
                 `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
@@ -640,7 +641,7 @@ export class BrowserUseService {
         } finally {
             linked.cleanup();
         }
-        const text = await this.readOperationBody(res, operationId!, cfg);
+        const text = await this.readOperationBody(res, operationId, cfg);
         if (res.status >= 300 && res.status < 400)
             throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
         if (!res.ok) {
