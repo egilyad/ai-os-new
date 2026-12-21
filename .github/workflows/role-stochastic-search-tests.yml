@@ -7,6 +7,9 @@ on:
       - 'src/kernel/contracts/role-stochastic-search.ts'
       - 'src/kernel/contracts/role-experiment-store.ts'
       - 'src/component-registry/registry.ts'
+      - 'src/components/RoleStochasticSearchPanel/**'
+      - 'src/route-imports.ts'
+      - 'src/route-registry-content.ts'
       - 'src/kernel/services/role-stochastic-search/**'
       - 'src/kernel/service-registration/phase115-role-stochastic-search.ts'
       - 'src/kernel/service-registration/index.ts'
@@ -52,3 +55,4 @@ jobs:
           src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts
           src/kernel/services/role-stochastic-search/role-service-reader.test.ts
           src/kernel/services/role-stochastic-search/role-snapshot-builder.test.ts
+          src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx
