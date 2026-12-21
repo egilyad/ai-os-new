@@ -7,7 +7,6 @@ import ModuleInfo from '../ModuleInfo';
 import { Button } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
 import { useDebateArguments } from '../../hooks/useDebateArguments';
-import { ConceptBlendingPipelineSection } from './ConceptBlendingPipelineSection';
 
 type BlendArg = { agentId: string; content: string; round: number };
 
@@ -132,7 +131,6 @@ export const ConceptBlenderPanel: React.FC = () => {
             <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
                 Two complementary workflows: direct six-phase conceptual blending with persisted checkpoints, and the legacy debate-deadlock helper below.
             </p>
-            <ConceptBlendingPipelineSection />
 
             <div
                 style={{
