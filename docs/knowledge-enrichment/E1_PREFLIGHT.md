@@ -358,3 +358,49 @@ The current repository contains (1) an offline KGD/EK experiment harness, (2) de
 This narrows the next implementation/research question: identify the intended integration boundary for the future Analyst/Judge experiment rather than treating the existing KGD/EK service skeleton or general Research Engine as that runtime.
 
 No provider calls, credential resolution, model checks, or network requests were made. No production code was changed. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+
+## 17. KGD-to-EK integration boundary audit — 2026-12-21
+
+Source inspection at PR head `a1ae4155ac90c17da414a8b9f254ef87d44faf48`. This is a repository-source audit only; no runtime execution, provider calls, credential resolution, or network requests were performed.
+
+### Confirmed KGD boundary
+
+- `src/kernel/contracts/kgd.ts` defines corpus, extracted-claim, coverage-map and gap-record data contracts.
+- `src/kernel/services/kgd/coverage-map-builder.ts` builds deterministic coverage cells from caller-supplied topic IDs, dimensions, claims and thresholds.
+- `src/kernel/services/kgd/gap-detector.ts` deterministically converts non-covered cells into gap records and suggested queries.
+- These KGD functions have no LLM client, EK port, approval port, provider/model selection, credential resolver, or Judge dependency. They do not extract claims from source material; they consume already-extracted claims.
+
+### Confirmed EK boundary
+
+- `src/kernel/contracts/ek.ts` defines source-search/fetch, query-approval and optional trust-dossier ports, plus enrichment material and provenance contracts.
+- `src/kernel/services/ek/enrichment-service.ts` accepts a caller-supplied `corpusId`, `gapId`, query and category. It asks the approval port first, then searches/fetches bounded results, validates HTTPS and same-origin fetch results, optionally obtains a trust dossier, and returns clustered materials with provenance.
+- EK does not call KGD's gap detector, persist a corpus update, extract claims, rebuild a coverage map, or invoke an Analyst/Judge. The `gapId` is an input supplied by the caller, not a generated KGD execution result within this service.
+- `ResearchAdapterEkSourcePort` is a retrieval bridge to existing research source adapters. It does not add LLM orchestration or model selection.
+
+### Registration and orchestration boundary
+
+- The current registration tree contains `phase9-research-engine.ts`, which registers `ResearchEngineService` and `GeminiAugmentedResearchService`. The inspected ResearchEngine constructor receives an event bus and source-adapter registry, not a KGD/EK service, Analyst, Judge or generic LLM execution dependency.
+- The repository tree at this head contains the KGD and EK service modules and tests, but no dedicated KGD/EK registration phase. This is a bounded tree/registration inspection; it does not rule out an uninspected external caller or future dynamic wiring.
+- The existing general Research Engine is therefore not a proven orchestration host for the KGD/EK flow. Its source-adapter research loop must not be conflated with the proposed Analyst → EK → claim extraction → KGD recomputation → independent Judge experiment.
+
+### Minimal integration contract implied by the audit (proposal, not implemented)
+
+A future orchestration boundary should explicitly model the stages and their evidence rather than hide them in a single service call:
+
+1. Accept a versioned corpus snapshot and a declared topic/dimension schema.
+2. Run deterministic KGD coverage/gap detection and persist or retain the exact input/output snapshot identifiers.
+3. Invoke an Analyst through an injected execution port whose request and result carry explicit provider/model identifiers, prompt/version identifiers, execution ID, and a no-cost policy decision. The execution record must distinguish configured, selected and actually observed provider/model values.
+4. Send only approved gap queries through EK; preserve source URLs, fetch provenance, trust evidence and syndicated-cluster identity.
+5. Convert returned materials into source-grounded claims through a separately specified extraction stage, retaining source/material/claim links and uncertainty.
+6. Rebuild KGD coverage against a new immutable snapshot and calculate which gaps were actually closed, partially closed, contradicted or unchanged.
+7. Invoke Judge through a separate execution port with an explicit independence policy. Record whether it used a real LLM or a stub, and fail the independence gate if the model/provider identity is not demonstrably distinct under the experiment's policy.
+8. Emit a complete per-stage execution trace and reproducibility manifest; do not infer runtime routing from role labels, config declarations or service registration alone.
+
+This is an architectural boundary proposal only. No production implementation is authorized by this audit. In particular, do not add a broad new orchestration service until the intended ownership, storage lifecycle, cancellation semantics, approval boundary and reuse of existing execution infrastructure have been reviewed.
+
+### Decision
+
+The repository currently provides deterministic KGD primitives and a port-driven EK retrieval service, but no established end-to-end KGD→EK→claim extraction→KGD recomputation→independent Judge orchestration. The next implementation decision is to choose the narrowest integration owner and execution-port contract, not to wire Analyst/Judge into the general Research Engine by assumption.
+
+E1 remains **PENDING LOCAL CAPTURE**. P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS; E2 remains **NO-GO**. No production code was changed.
