@@ -97,6 +97,16 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/cannot be overwritten/);
   });
 
+  it('requires the previous session cycle to be finalized before persisting the next cycle', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    mocks.rows.set('topic-research:session:' + sessionId, {
+      id: 'topic-research:session:' + sessionId,
+      value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 1 }, { cycleNumber: 2 }] },
+    });
+    await expect(store.appendCycle(cycle('cycle-2'), 0))
+      .rejects.toThrow(/Previous Topic Research cycle must be durably finalized/);
+  });
+
   it('persists finalizations only against a stored cycle with sequence CAS and idempotent retries', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await store.appendCycle(cycle(), 0);
@@ -105,10 +115,11 @@ describe('DexieResearchFollowUpPersistence', () => {
     await store.appendFinalization(finalization(), 0, []);
     expect((await store.listFinalizations(sessionId)).map(item => item.sequence)).toEqual([1]);
     await expect(store.appendFinalization(finalization('final-2'), 0, [])).rejects.toThrow(/sequence changed/);
-    await store.appendCycle(cycle('cycle-2'), 1);
+    await expect(store.appendCycle(cycle('duplicate-cycle-2'), 1)).rejects.toThrow(/already finalized/);
     mocks.rows.set('topic-research:session:' + sessionId, {
       id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 2 }, { cycleNumber: 3 }] },
     });
+    await store.appendCycle(cycle('cycle-2'), 1);
     const second = await store.appendFinalization({ ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2' }, 1, []);
     expect(second.sequence).toBe(2);
     await expect(store.appendFinalization({
