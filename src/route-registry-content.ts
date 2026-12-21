@@ -23,6 +23,15 @@ export const CONTENT_SECTIONS: NavSection[] = [
                 experimental: true,
             },
             {
+                id: 'knowledge-gap-discovery',
+                labelKey: 'nav.wiki_brain',
+                label: 'Knowledge Gap Discovery',
+                icon: Icons.search,
+                color: '#0ea5e9',
+                lazy: true,
+                experimental: true,
+            },
+            {
                 id: 'architecture-map',
                 labelKey: 'nav.architecture_map',
                 icon: Icons.waypoints,
