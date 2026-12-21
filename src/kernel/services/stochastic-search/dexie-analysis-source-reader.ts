@@ -7,11 +7,13 @@ import type {
 } from '../../contracts/stochastic-analysis-dataset-port';
 import type { RoleExperimentRecord, RoleRunRecord } from '../../contracts/role-stochastic-search';
 import type { StochasticResearchRecord, StochasticRunRecord } from '../../contracts/stochastic-search';
+import type { SesPersistedSession } from '../../contracts/ses';
 import { stableHash } from '../../utils/hash';
 import { getDexieDb } from '../database-service';
 
 const STOCHASTIC_PREFIX = 'stochastic-search:';
 const ROLE_EXPERIMENT_PREFIX = 'role-experiment:';
+const SES_PREFIX = 'ses-session:';
 
 function toIso(value: number | string): string {
     const date = new Date(value);
@@ -103,6 +105,24 @@ async function stochasticDatasetMeta(research: StochasticResearchRecord): Promis
     };
 }
 
+function sesDatasetMeta(session: SesPersistedSession): AnalysisDatasetMeta {
+    return {
+        datasetId: SES_PREFIX + session.id,
+        sourceKind: 'ses-session',
+        title: session.execution.question.slice(0, 120),
+        createdAt: toIso(session.createdAt),
+        updatedAt: toIso(session.updatedAt),
+        totalItems: session.attempts.length,
+        acceptedItems: session.accepted.length,
+        metadata: {
+            provider: session.execution.provider,
+            model: session.execution.model,
+            status: session.status,
+            stopReason: session.stopReason,
+        },
+    };
+}
+
 async function roleDatasetMeta(experiment: RoleExperimentRecord): Promise<AnalysisDatasetMeta> {
     const runs = await getDexieDb().roleRuns.where('experimentId').equals(experiment.experimentId).toArray();
     const latestRunTime = runs.reduce((latest, run) => {
@@ -156,6 +176,13 @@ export class DexieStochasticAnalysisSourceReader
             const experiments = await db.roleExperiments.toArray();
             datasets.push(...await Promise.all(experiments.map(roleDatasetMeta)));
         }
+        if (!sourceKind || sourceKind === 'ses-session') {
+            const rows = await db.keyValue.where('id').startsWith(SES_PREFIX).toArray();
+            const sessions = rows
+                .map((row) => row.value as SesPersistedSession | undefined)
+                .filter((session): session is SesPersistedSession => Boolean(session && typeof session.id === 'string'));
+            datasets.push(...sessions.map(sesDatasetMeta));
+        }
         return datasets.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
     }
 
@@ -170,6 +197,11 @@ export class DexieStochasticAnalysisSourceReader
             const id = datasetId.slice(ROLE_EXPERIMENT_PREFIX.length);
             const experiment = await db.roleExperiments.get(id);
             return experiment ? roleDatasetMeta(experiment) : null;
+        }
+        if (datasetId.startsWith(SES_PREFIX)) {
+            const row = await db.keyValue.get(datasetId);
+            const session = row?.value as SesPersistedSession | undefined;
+            return session ? sesDatasetMeta(session) : null;
         }
         return null;
     }
@@ -187,6 +219,20 @@ export class DexieStochasticAnalysisSourceReader
             if (!experiment) throw new Error('Analysis dataset not found: ' + datasetId);
             const runs = await db.roleRuns.where('experimentId').equals(id).sortBy('slotSeq');
             items = runs.map((run) => mapRoleRun(run, experiment));
+        } else if (datasetId.startsWith(SES_PREFIX)) {
+            const row = await db.keyValue.get(datasetId);
+            const session = row?.value as SesPersistedSession | undefined;
+            if (!session) throw new Error('Analysis dataset not found: ' + datasetId);
+            items = session.attempts.map((attempt) => ({
+                itemId: session.id + ':' + attempt.step + ':' + attempt.attempt,
+                runId: session.id,
+                attemptIndex: attempt.attempt,
+                outputText: attempt.candidateContent,
+                status: attempt.accepted ? 'accepted' : 'rejected',
+                score: attempt.score,
+                ...(attempt.rejectionReason ? { rejectionReason: attempt.rejectionReason } : {}),
+                createdAt: toIso(attempt.attemptedAt),
+            }));
         } else {
             throw new Error('Unsupported analysis dataset: ' + datasetId);
         }
