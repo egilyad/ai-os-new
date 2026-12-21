@@ -50,7 +50,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                 <ShieldCheck size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
                 <div style={{ flex: 1, color: 'var(--slate-400)', fontSize: '0.8rem', lineHeight: 1.5 }}>
                     Unifies Fact-Check, contradiction positions and anomaly findings into one request-local evidence register.
-                    Existing source records are deduplicated by canonical HTTP(S) URL; no new model call is made for the merge.
+                    Existing source records are deduplicated by canonical HTTP(S) URL. Freshness describes when the adapter retrieved a record, not when its publication was written. Domain clusters are hints, not proof of independent publishers; no new model call is made for the merge.
                 </div>
                 <button
                     onClick={handleRun}
@@ -125,7 +125,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                         {item.snippet}
                                     </div>
                                     <div style={{ color: 'var(--slate-500)', fontSize: '0.68rem', marginTop: 5 }}>
-                                        {item.sourceType} · not independently corroborated · {item.references.length} references
+                                        {item.sourceType} · record age: {item.ageDays === null ? 'unknown' : `${item.ageDays}d`} ({item.freshness}) · cluster {item.sourceClusterId} ({item.sourceClusterReason}) · not independently corroborated · {item.references.length} references
                                     </div>
                                 </div>
                             ))}
@@ -139,7 +139,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                             <div key={claim.claimId} style={{ padding: '8px 0', borderTop: '1px solid var(--border-subtle)' }}>
                                 <div style={{ color: 'var(--slate-200)', fontSize: '0.82rem' }}>{claim.claim}</div>
                                 <div style={{ color: 'var(--slate-400)', fontSize: '0.72rem', marginTop: 4 }}>
-                                    {claim.assessment} · {Math.round(claim.confidence * 100)}% model confidence · {claim.integrityEvidenceIds.map((id) => `[${id}]`).join(', ') || 'no linked evidence'}
+                                    {claim.assessment} · {Math.round(claim.confidence * 100)}% model confidence (not calibrated) · {claim.evidenceContext.citedSourceCount} cited records · {claim.evidenceContext.distinctDomainCount} domains ({claim.evidenceContext.sourceDiversity}) · record freshness: {claim.evidenceContext.freshness} · {claim.integrityEvidenceIds.map((id) => `[${id}]`).join(', ') || 'no linked evidence'}
                                 </div>
                             </div>
                         ))}
