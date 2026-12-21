@@ -223,16 +223,23 @@ export class DexieStochasticAnalysisSourceReader
             const row = await db.keyValue.get(datasetId);
             const session = row?.value as SesPersistedSession | undefined;
             if (!session) throw new Error('Analysis dataset not found: ' + datasetId);
-            items = session.attempts.map((attempt) => ({
-                itemId: session.id + ':' + attempt.step + ':' + attempt.attempt,
-                runId: session.id,
-                attemptIndex: attempt.attempt,
-                outputText: attempt.candidateContent,
-                status: attempt.accepted ? 'accepted' as const : 'rejected' as const,
-                score: attempt.score,
-                ...(attempt.rejectionReason ? { rejectionReason: attempt.rejectionReason } : {}),
-                createdAt: toIso(attempt.attemptedAt ?? session.updatedAt),
-            }));
+            items = session.attempts.map((attempt) => {
+                const isError = attempt.rejectionReason?.startsWith('executor_error:') ||
+                    attempt.rejectionReason?.startsWith('invalid_candidate:') ||
+                    attempt.rejectionReason?.startsWith('aborted_before');
+                const status: AnalysisDatasetItem['status'] = attempt.accepted
+                    ? 'accepted' : isError ? 'error' : 'rejected';
+                return {
+                    itemId: session.id + ':' + attempt.step + ':' + attempt.attempt,
+                    runId: session.id,
+                    attemptIndex: attempt.attempt,
+                    outputText: attempt.candidateContent,
+                    status,
+                    score: attempt.score,
+                    ...(attempt.rejectionReason ? { rejectionReason: attempt.rejectionReason } : {}),
+                    createdAt: toIso(attempt.attemptedAt ?? session.updatedAt),
+                };
+            });
         } else {
             throw new Error('Unsupported analysis dataset: ' + datasetId);
         }
