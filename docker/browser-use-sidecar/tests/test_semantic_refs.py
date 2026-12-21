@@ -25,6 +25,9 @@ class FakeElementHandle:
         self.evaluate = AsyncMock(return_value=identity)
         self.is_enabled = AsyncMock(return_value=True)
 
+    def as_element(self):
+        return self
+
 
 class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
