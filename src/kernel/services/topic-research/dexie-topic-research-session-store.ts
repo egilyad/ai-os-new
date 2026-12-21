@@ -33,7 +33,11 @@ const answerSchema = z.object({
     'unresearched', 'answered_shallow', 'answered_unverified', 'verified_single',
     'verified_multi', 'contradicted', 'outdated', 'partial', 'hypothesis_flagged', 'complete',
   ]),
-  content: z.string(), claimIds: stringList, sourceRefIds: stringList,
+  content: z.string(), claimIds: stringList,
+  claimSourceLinks: z.array(z.object({ claimId: nonEmpty, sourceRefId: nonEmpty }).strict()),
+  sourceRefIds: stringList, depthLevel: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  perspectiveTags: stringList, implementationEvidenceIds: stringList,
+  unresolvedContradictionIds: stringList, crossCheckRecorded: z.boolean(),
   knownUnknowns: stringList, createdAt: timestamp, createdBy: nonEmpty,
 }).strict();
 const questionNodeSchema = z.object({
@@ -124,8 +128,10 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
   const answerIds = new Set<string>();
   const revisionsByQuestion = new Map<string, Set<number>>();
   for (const answer of session.answerRevisions) {
+    const claimIds = new Set(answer.claimIds);
     if (!gridNodeIds.has(answer.questionId) || answerIds.has(answer.id) ||
-        answer.sourceRefIds.some((id) => !sourceIds.has(id))) {
+        answer.sourceRefIds.some((id) => !sourceIds.has(id)) ||
+        answer.claimSourceLinks.some((link) => !claimIds.has(link.claimId) || !answer.sourceRefIds.includes(link.sourceRefId))) {
       throw new Error('Topic Research answer revision has duplicate identity or an unknown source reference.');
     }
     answerIds.add(answer.id);
