@@ -689,6 +689,9 @@ export const registerPhase78: Phase = ({ register }) => {
             createAssistantActions({
                 knowledge,
                 navigation,
+                ses: optional<import('../contracts/ses').SesSessionStore>('sesSessionStore'),
+                blending: optional<import('../contracts/concept-blending-pipeline').ConceptBlendingSessionStore>('conceptBlendingSessionStore'),
+                stochastic: optional<import('../contracts/stochastic-search').IStochasticSearchService>('stochasticSearchService'),
                 topicResearch: optional<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
                 kgd: optional<import('../services/kgd/kgd-service').KgdService>('kgdService'),
                 ek: optional<import('../services/ek/dexie-ek-material-store').EkMaterialStore>('ekMaterialStore'),
