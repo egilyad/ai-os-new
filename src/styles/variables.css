@@ -29,7 +29,7 @@
   --bg-main: #0d1117;
   --bg-panel: #141922;
   --bg-sidebar: #111720;
-  --accent-color: #3b82f6;
+  --accent-color: #2563eb;
   --accent-glow: rgba(59, 130, 246, 0.5);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
@@ -58,7 +58,7 @@
   --border: #e2e8f0;
   --success: #10b981;
   --error: #ef4444;
-  --header-bg: rgba(248, 250, 252, 0.8);
+  --header-bg: rgba(255, 255, 255, 0.88);
 }
 
 [data-high-contrast='true'] {
@@ -447,7 +447,7 @@
 :root {
   --error-tint: rgba(239, 68, 68, 0.1);
   --success-tint: rgba(16, 185, 129, 0.1);
-  --accent-tint: rgba(59, 130, 246, 0.1);
+  --accent-tint: rgba(37, 99, 235, 0.1);
   --warning-tint: rgba(245, 158, 11, 0.1);
   --purple-tint: rgba(139, 92, 246, 0.1);
   --info-tint: rgba(56, 189, 248, 0.1);
@@ -456,7 +456,7 @@
 [data-theme='light'] {
   --error-tint: rgba(239, 68, 68, 0.12);
   --success-tint: rgba(16, 185, 129, 0.12);
-  --accent-tint: rgba(59, 130, 246, 0.12);
+  --accent-tint: rgba(37, 99, 235, 0.10);
   --warning-tint: rgba(245, 158, 11, 0.14);
   --purple-tint: rgba(139, 92, 246, 0.12);
   --info-tint: rgba(56, 189, 248, 0.12);
