@@ -98,6 +98,17 @@ class SemanticPageReadTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(raised.exception.status_code, 409)
 
 
+    async def test_read_rejects_navigation_during_extraction(self):
+        async def navigate_during_read(timeout=None):
+            self.page.url = "https://other.example/"
+            return "text from the previous page"
+
+        self.page.body_locator.inner_text = AsyncMock(side_effect=navigate_during_read)
+        with self.assertRaises(server.HTTPException) as raised:
+            await server._read_page_locked(server.PageReadRequest())
+        self.assertEqual(raised.exception.status_code, 409)
+
+
 class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.page = FakePage()
