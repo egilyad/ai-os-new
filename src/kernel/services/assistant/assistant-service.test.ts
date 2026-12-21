@@ -225,6 +225,28 @@ describe('AssistantService', () => {
         vi.unstubAllGlobals();
     });
 
+    it('aborts a recovery transition when its fencing lease expires before clear', async () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+        });
+        const lock = makeBrowserMutationLock();
+        lock.isFenceValid.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+        const clear = vi.fn();
+        try {
+            await expect(withBrowserMutationSerialization(lock as never, async (assertLease) => {
+                await assertLease();
+                clear();
+            })).rejects.toThrow(/lease is no longer valid/);
+            expect(clear).not.toHaveBeenCalled();
+            expect(lock.release).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('fails closed when recovery has no distributed lock', async () => {
         await expect(withBrowserMutationSerialization(undefined, async () => 'unsafe'))
             .rejects.toThrow(/cross-tab serialization is unavailable/);
