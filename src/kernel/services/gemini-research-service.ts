@@ -323,13 +323,13 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             for (let i = 0; i < claimEntries.length; i += batchSize) {
                 if (this._abortController.signal.aborted) break;
                 const batch = claimEntries.slice(i, i + batchSize);
-                const evidenceRecords = new Map<string, ResearchSource>();
+                const evidenceRecords = new Map<string, { claimId: string; source: ResearchSource }>();
                 let evidenceCounter = 0;
                 const context = batch.map(({ claim }) => {
                     const evidence = evidenceByClaim.get(claim.id) ?? [];
                     const evidenceContext = evidence.map((source) => {
                         const evidenceId = `E${++evidenceCounter}`;
-                        evidenceRecords.set(evidenceId, source);
+                        evidenceRecords.set(evidenceId, { claimId: claim.id, source });
                         return `[${evidenceId}] Provider: ${source.sourceType}
 Title: ${source.title}
 URL: ${source.url}
@@ -358,8 +358,11 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                     if (!batchClaimIds.has(analysis.claimId) || seenClaimIds.has(analysis.claimId)) continue;
                     seenClaimIds.add(analysis.claimId);
                     const validEvidence = (analysis.evidenceIds ?? [])
-                        .filter((id, index, all) => all.indexOf(id) === index && evidenceRecords.has(id))
-                        .map((id) => ({ id, source: evidenceRecords.get(id)! }));
+                        .filter((id, index, all) => {
+                            const record = evidenceRecords.get(id);
+                            return all.indexOf(id) === index && record?.claimId === analysis.claimId;
+                        })
+                        .map((id) => ({ id, source: evidenceRecords.get(id)!.source }));
                     const evidenceMode = validEvidence.length > 0
                         ? 'retrieved_context' as const
                         : 'model_knowledge_only' as const;
