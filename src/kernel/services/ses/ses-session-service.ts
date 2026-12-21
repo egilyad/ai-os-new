@@ -2,7 +2,6 @@ import type { SesConfig, SesExecutionSettings, SesPersistedSession, SesSessionSt
 import { SesLoopEngine } from './ses-loop-engine';
 
 export class SesSessionService {
-  private readonly engine: SesLoopEngine;
   constructor(
     private readonly store: SesSessionStore,
     private readonly createExecutor: (session: SesPersistedSession) => SesIterationExecutor,
