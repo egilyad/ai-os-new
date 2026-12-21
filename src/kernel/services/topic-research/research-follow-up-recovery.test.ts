@@ -112,6 +112,21 @@ describe('ResearchFollowUpRecoveryService', () => {
       .rejects.toThrow(/finalization/);
   });
 
+  it('rejects a finalization timestamp earlier than its persisted cycle snapshot', async () => {
+    const finalization = {
+      id: 'final-1', sessionId: 's1', cycleNumber: 2, cycleId: 'old-cycle', planId: 'old-plan', queueId: 'old-queue',
+      sessionRevision: 3, planSessionRevision: 3, sequence: 1, status: 'completed',
+      finalizedAt: '2026-12-21T00:59:59Z',
+      taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
+      taskIds: [], reasons: [],
+    } as ResearchFollowUpFinalizationRecord;
+    const currentSession = { ...session, cycles: [{ cycleNumber: 2 }] } as unknown as TopicResearchSessionRecord;
+    const { service } = setup([], [oldCycle(3, 1)], [finalization]);
+    await expect(service.recover({
+      session: currentSession, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z',
+    })).rejects.toThrow(/finalization/);
+  });
+
   it('rejects finalization records whose cycle numbers move backwards', async () => {
     const first = {
       id: 'final-3', sessionId: 's1', cycleNumber: 3, cycleId: 'cycle-3', planId: 'old-plan',
