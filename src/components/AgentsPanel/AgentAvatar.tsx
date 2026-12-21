@@ -99,6 +99,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     size = 40,
     ring = false,
     color,
+    emoji,
     url,
     status,
     showStatus = false,
@@ -127,6 +128,34 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                     }}
                 />
                 {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)` }} />}
+            </div>
+        );
+    }
+
+    if (emoji) {
+        return (
+            <div style={{ position: 'relative', width: px, height: px, flexShrink: 0 }}>
+                <span
+                    title={tip}
+                    role="img"
+                    aria-label={tip}
+                    style={{
+                        width: px,
+                        height: px,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: 'var(--radius-md)',
+                        border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
+                        background: 'var(--surface-alt)',
+                        fontSize: Math.round(px * 0.62),
+                        lineHeight: 1,
+                        userSelect: 'none',
+                    }}
+                >
+                    {emoji}
+                </span>
+                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)`, zIndex: 2 }} />}
             </div>
         );
     }
