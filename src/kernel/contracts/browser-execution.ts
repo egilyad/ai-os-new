@@ -38,6 +38,27 @@ export interface BrowserSessionIdentity {
     generation: number;
 }
 
+export interface BrowserSessionRecord {
+    sessionId: string;
+    generation: number;
+    status: 'active' | 'paused' | 'closed' | 'expired';
+    agentId: string;
+    createdAt: number;
+    updatedAt: number;
+}
+
+export interface BrowserSessionRegistry {
+    createOrGetActive(agentId: string): Promise<BrowserSessionRecord>;
+    get(sessionId: string): Promise<BrowserSessionRecord | null>;
+    getActiveForAgent(agentId: string): Promise<BrowserSessionRecord | null>;
+    advanceGeneration(
+        sessionId: string,
+        expectedGeneration: number,
+        reason: string,
+    ): Promise<BrowserSessionRecord>;
+    close(sessionId: string, reason: string): Promise<void>;
+}
+
 export interface BrowserExecutionIdentity {
     caller: BrowserExecutionCaller;
     browser: BrowserSessionIdentity;
