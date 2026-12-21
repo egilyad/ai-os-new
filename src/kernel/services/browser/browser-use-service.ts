@@ -70,6 +70,22 @@ export interface BrowserUseResult {
     finalState?: unknown;
 }
 
+/** Bounded semantic data from one read-only page snapshot. Names are untrusted page content. */
+export interface BrowserSemanticElement {
+    ref: string;
+    role: string;
+    name: string;
+    disabled: boolean;
+    untrusted: true;
+}
+
+export interface BrowserSemanticSnapshot {
+    snapshotId: string;
+    urlOrigin: string;
+    elements: BrowserSemanticElement[];
+    truncated: boolean;
+}
+
 export interface BrowserActResult {
     ok: boolean;
     via: 'sidecar';
@@ -234,6 +250,71 @@ export class BrowserUseService {
         throw new Error(
             'browser-use not configured: set browserUse.sidecarUrl (direct) or companyGateway.url/secret + browserUse.companyId (gateway)',
         );
+    }
+
+    /**
+     * Read-only semantic snapshot. Available only through the direct sidecar;
+     * gateway adapters do not expose this endpoint yet.
+     */
+    async snapshot(opts: { signal?: AbortSignal } = {}): Promise<BrowserSemanticSnapshot> {
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) {
+            throw new Error('semantic browser snapshot requires the direct sidecar');
+        }
+        const base = cfg.sidecarUrl.replace(/\\/$/, '').replace(/\\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/snapshot`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({ allowedDomains: cfg.allowedDomains }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = (await response.text()).slice(0, 64 * 1024);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as Partial<BrowserSemanticSnapshot>;
+            if (typeof parsed.snapshotId !== 'string' ||
+                typeof parsed.urlOrigin !== 'string' ||
+                !Array.isArray(parsed.elements) ||
+                parsed.elements.length > 200) {
+                throw new Error('sidecar returned an invalid semantic snapshot');
+            }
+            const elements: BrowserSemanticElement[] = [];
+            for (const item of parsed.elements) {
+                if (!item || typeof item !== 'object') continue;
+                const candidate = item as Partial<BrowserSemanticElement>;
+                if (typeof candidate.ref !== 'string' || !/^e\\d{1,3}$/.test(candidate.ref) ||
+                    typeof candidate.role !== 'string' || candidate.role.length > 32 ||
+                    typeof candidate.name !== 'string' || candidate.name.length > 120 ||
+                    typeof candidate.disabled !== 'boolean') continue;
+                elements.push({
+                    ref: candidate.ref,
+                    role: candidate.role,
+                    name: candidate.name,
+                    disabled: candidate.disabled,
+                    untrusted: true,
+                });
+            }
+            return {
+                snapshotId: parsed.snapshotId,
+                urlOrigin: parsed.urlOrigin.slice(0, 256),
+                elements,
+                truncated: parsed.truncated === true,
+            };
+        } finally {
+            linked.cleanup();
+        }
     }
 
     /**
