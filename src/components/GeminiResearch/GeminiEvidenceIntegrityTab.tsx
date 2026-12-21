@@ -6,7 +6,7 @@ import type {
     IGeminiResearchService,
 } from '../../kernel/contracts/gemini-research';
 import { buildGeminiEvidenceIntegrityReport } from '../../kernel/services/gemini-evidence-integrity';
-import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
+import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph, traceGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
 import type { GeminiEvidenceGraphNode, GeminiEvidenceGraphNodeType } from '../../kernel/services/gemini-evidence-graph';
 
 interface Props {
@@ -30,6 +30,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [graphQuery, setGraphQuery] = useState('');
     const [graphType, setGraphType] = useState<GeminiEvidenceGraphNodeType | 'all'>('all');
     const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
+    const [traceRootId, setTraceRootId] = useState<string | null>(null);
     const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
     const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
     const visibleGraphNodes = filteredGraph?.nodes ?? [];
@@ -39,6 +40,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
         ? graph?.edges.filter((edge) => edge.from === selectedGraphNode.id || edge.to === selectedGraphNode.id) ?? []
         : [];
     const graphNodeById = new Map<string, GeminiEvidenceGraphNode>(graph?.nodes.map((node) => [node.id, node] as const) ?? []);
+    const graphTrace = graph && traceRootId ? traceGeminiEvidenceDependencyGraph(graph, traceRootId) : null;
 
     const handleRun = useCallback(async () => {
         if (!sessionId || !service || loading) return;
@@ -161,7 +163,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                 </select>
                                 <button
                                     type="button"
-                                    onClick={() => { setGraphQuery(''); setGraphType('all'); setSelectedGraphNodeId(null); }}
+                                    onClick={() => { setGraphQuery(''); setGraphType('all'); setSelectedGraphNodeId(null); setTraceRootId(null); }}
                                     style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'transparent', color: 'var(--slate-300)', cursor: 'pointer' }}
                                 >
                                     Reset
@@ -213,6 +215,20 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                     <strong style={{ color: 'var(--slate-200)', fontSize: '0.8rem' }}>Selected: {selectedGraphNode.type} · {selectedGraphNode.id}</strong>
                                     <div style={{ color: 'var(--slate-300)', fontSize: '0.78rem', marginTop: 5 }}>{selectedGraphNode.label}</div>
                                     {selectedGraphNode.detail && <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem', marginTop: 4, overflowWrap: 'anywhere' }}>{selectedGraphNode.detail}</div>}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setTraceRootId(selectedGraphNode.id)}
+                                            style={{ padding: '6px 9px', borderRadius: 7, border: '1px solid var(--border-subtle)', background: 'rgba(13,148,136,0.12)', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.7rem' }}
+                                        >
+                                            Trace connected evidence
+                                        </button>
+                                        {traceRootId && (
+                                            <button type="button" onClick={() => setTraceRootId(null)} style={{ border: 'none', background: 'transparent', color: 'var(--slate-400)', cursor: 'pointer', fontSize: '0.7rem' }}>
+                                                Clear trace
+                                            </button>
+                                        )}
+                                    </div>
                                     <div style={{ color: 'var(--slate-400)', fontSize: '0.72rem', marginTop: 8 }}>Direct relationships ({selectedGraphEdges.length})</div>
                                     {selectedGraphEdges.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem' }}>No direct relationships.</div>}
                                     {selectedGraphEdges.map((edge) => {
@@ -228,6 +244,27 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                                         Open
                                                     </button>
                                                 )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                            {graphTrace && (
+                                <div style={{ marginTop: 14, padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }} aria-label="Evidence trace">
+                                    <strong style={{ color: 'var(--slate-200)', fontSize: '0.8rem' }}>Connected trace from {graphTrace.rootNodeId}</strong>
+                                    <div style={{ color: 'var(--slate-500)', fontSize: '0.68rem', marginTop: 4 }}>
+                                        Breadth-first traversal of the recorded connected component · {graphTrace.nodes.length} nodes · {graphTrace.edges.length} traversed links. Relationships are navigated in either direction; their original direction is retained.
+                                    </div>
+                                    {graphTrace.nodes.map((node, index) => {
+                                        const incomingTraceEdge = graphTrace.edges.find((edge) => edge.to === node.id || edge.from === node.id);
+                                        return (
+                                            <div key={node.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderTop: '1px solid var(--border-subtle)' }}>
+                                                <span style={{ color: 'var(--slate-500)', fontSize: '0.68rem', width: 18 }}>{index + 1}.</span>
+                                                <div style={{ flex: 1, minWidth: 0 }}>
+                                                    <div style={{ color: 'var(--slate-200)', fontSize: '0.74rem' }}>{node.type.replace('_', ' ')} · {node.label}</div>
+                                                    {index > 0 && incomingTraceEdge && <div style={{ color: 'var(--slate-500)', fontSize: '0.66rem' }}>via {incomingTraceEdge.type.replace('_', ' ')}</div>}
+                                                </div>
+                                                <button type="button" onClick={() => setSelectedGraphNodeId(node.id)} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.68rem' }}>Inspect</button>
                                             </div>
                                         );
                                     })}
