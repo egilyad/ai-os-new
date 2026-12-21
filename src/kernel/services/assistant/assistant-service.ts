@@ -138,6 +138,23 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
     };
 }
 
+/** Verify quarantine metadata can be persisted before allowing a browser mutation. */
+function canPersistBrowserUncertainMarker(): boolean {
+    try {
+        if (typeof localStorage === 'undefined') return false;
+        const key = 'assistant.browser.uncertain.probe';
+        const previous = localStorage.getItem(key);
+        const probe = `probe:${Date.now()}:${Math.random()}`;
+        localStorage.setItem(key, probe);
+        const writable = localStorage.getItem(key) === probe;
+        if (previous === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+        return writable;
+    } catch {
+        return false;
+    }
+}
+
 function persistBrowserUncertainMarker(action: string, operationId?: string): void {
     const marker: BrowserUncertainMarker = {
         version: 2, action,
@@ -648,7 +665,10 @@ export class AssistantService {
                     const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
                     if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
                     const persistedQuarantine = browserMutation ? readBrowserUncertainMarker() : null;
-                    let blocked = browserMutation && !this.deps.browserMutationLock
+                    const quarantineStorageWritable = browserMutation && canPersistBrowserUncertainMarker();
+                    let blocked = browserMutation && !quarantineStorageWritable
+                        ? { ok: false, detail: 'Browser mutation blocked: durable quarantine storage is unavailable.' }
+                        : browserMutation && !this.deps.browserMutationLock
                         ? { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' }
                         : browserMutation && (this.browserOutcomeUncertain || persistedQuarantine)
                         ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
