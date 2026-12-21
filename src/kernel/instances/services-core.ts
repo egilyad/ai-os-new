@@ -76,6 +76,9 @@ export const researchFollowUpReviewCoordinator = lazyService<
 export const researchFollowUpCycleExecutionLifecycle = lazyService<
     import('../services/topic-research/research-follow-up-cycle-execution-lifecycle').ResearchFollowUpCycleExecutionLifecycle
 >('researchFollowUpCycleExecutionLifecycle');
+export const researchFollowUpCycleFinalizationCoordinator = lazyService<
+    import('../services/topic-research/research-follow-up-cycle-finalization-coordinator').ResearchFollowUpCycleFinalizationCoordinator
+>('researchFollowUpCycleFinalizationCoordinator');
 export const memoryService = lazyService<IMemoryEngine>('memoryService');
 export const mcpService = lazyService<MCPService>('mcpService');
 export const routerService = lazyService<RouterService>('routerService');
