@@ -453,6 +453,7 @@ export class BrowserUseService {
         if (!cfg.sidecarUrl) throw new Error('semantic browser click requires the direct sidecar');
         const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        let operationId: string | undefined;
         try {
             const operation = await this.operationFetch(`${base}/click`, {
                 method: 'POST',
@@ -464,6 +465,7 @@ export class BrowserUseService {
                 signal: linked.signal,
                 redirect: 'manual',
             }, cfg);
+            operationId = operation.operationId;
             const response = operation.response;
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
@@ -492,7 +494,8 @@ export class BrowserUseService {
             };
         } catch (cause) {
             if (cause instanceof BrowserOperationError) throw cause;
-            throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+            if (!operationId) throw cause;
+            throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
         } finally {
             linked.cleanup();
         }
@@ -529,6 +532,7 @@ export class BrowserUseService {
         if (!cfg.sidecarUrl) throw new Error('semantic browser fill requires the direct sidecar');
         const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        let operationId: string | undefined;
         try {
             const operation = await this.operationFetch(`${base}/fill`, {
                 method: 'POST',
@@ -540,6 +544,7 @@ export class BrowserUseService {
                 signal: linked.signal,
                 redirect: 'manual',
             }, cfg);
+            operationId = operation.operationId;
             const response = operation.response;
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
@@ -568,7 +573,8 @@ export class BrowserUseService {
             };
         } catch (cause) {
             if (cause instanceof BrowserOperationError) throw cause;
-            throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+            if (!operationId) throw cause;
+            throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
         } finally {
             linked.cleanup();
         }
