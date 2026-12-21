@@ -17,6 +17,8 @@ describe('RoleLeaseCoordinator', () => {
     const first = await coordinator.acquire('exp-1', 'tab-a');
     expect(first.acquired).toBe(true);
     expect(first.lease?.fencingEpoch).toBe(1);
+    const sameOwner = await coordinator.acquire('exp-1', 'tab-a');
+    expect(sameOwner).toMatchObject({ acquired: true, lease: { fencingEpoch: 1 } });
     const blocked = await coordinator.acquire('exp-1', 'tab-b');
     expect(blocked).toEqual({ acquired: false, reason: 'held_by_other_owner' });
     now = 10_000;
