@@ -67,10 +67,13 @@ export class ResearchFollowUpRecoveryService {
     let previousSequence = 0;
     for (const record of storedCycles) {
       if (record.sessionId !== session.id || record.cycle.sessionId !== session.id ||
-          record.sessionRevision !== record.cycle.sessionRevision ||
-          !Number.isInteger(record.sequence) || record.sequence <= previousSequence ||
+          record.id !== record.cycle.id || record.sessionRevision !== record.cycle.sessionRevision ||
+          !Number.isInteger(record.sequence) || record.sequence !== previousSequence + 1 ||
           !Number.isInteger(record.sessionRevision) || record.sessionRevision < 1 ||
-          record.sessionRevision > session.revision) {
+          record.sessionRevision > session.revision || !Number.isFinite(Date.parse(record.calculatedAt)) ||
+          record.calculatedAt !== record.cycle.calculatedAt ||
+          record.cycle.plan.sessionId !== session.id || record.cycle.plan.sessionRevision !== record.sessionRevision ||
+          record.cycle.freshQueue.sessionId !== session.id || record.cycle.freshQueue.sessionRevision !== record.sessionRevision) {
         throw new Error('Follow-up recovery found a corrupted, unordered, future, or foreign cycle snapshot.');
       }
       previousSequence = record.sequence;
