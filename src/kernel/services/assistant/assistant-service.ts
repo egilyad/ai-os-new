@@ -141,7 +141,7 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
 }
 
 /** Verify quarantine metadata can be persisted before allowing a browser mutation. */
-let browserMutationLaneTail: Promise<void> = Promise.resolve();
+/** Shared in-runtime queue for browser mutations across Assistant instances. */
 
 /** Serializes mutations across AssistantService instances in this JS runtime. */
 async function acquireBrowserMutationLane(): Promise<() => void> {
@@ -159,6 +159,7 @@ async function acquireBrowserMutationLane(): Promise<() => void> {
     };
 }
 
+/** Verify quarantine metadata can be persisted before allowing a browser mutation. */
 function canPersistBrowserUncertainMarker(): boolean {
     try {
         if (typeof localStorage === 'undefined') return false;
@@ -699,43 +700,43 @@ export class AssistantService {
                     let browserLock: LockAcquisition | null = null;
                     let releaseLocalBrowserLane: (() => void) | null = null;
                     try {
-                    if (browserMutation && !blocked) {
-                        releaseLocalBrowserLane = await acquireBrowserMutationLane();
-                        const lockService = this.deps.browserMutationLock;
-                        if (!lockService) {
-                            blocked = { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' };
-                        } else {
-                            try {
-                                const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
-                                    ttl: 120_000,
-                                    retryMs: 100,
-                                    maxRetries: 20,
-                                });
-                                if (!acquired.lock) {
-                                    blocked = { ok: false, detail: 'Browser mutation blocked: another Assistant turn holds the browser mutation lock, or the lock store is unavailable.' };
-                                } else {
-                                    browserLock = acquired.lock;
-                                    const latestMarker = readBrowserUncertainMarker();
-                                    const fenceValid = await lockService.isFenceValid(browserLock);
-                                    if (this.browserOutcomeUncertain || latestMarker || !fenceValid) {
-                                        this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
-                                        blocked = {
-                                            ok: false,
-                                            detail: latestMarker || this.browserOutcomeUncertain
-                                                ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
-                                                : 'Browser mutation blocked: the cross-tab lock lease is no longer valid.',
-                                        };
+                        if (browserMutation && !blocked) {
+                            releaseLocalBrowserLane = await acquireBrowserMutationLane();
+                            const lockService = this.deps.browserMutationLock;
+                            if (!lockService) {
+                                blocked = { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' };
+                            } else {
+                                try {
+                                    const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
+                                        ttl: 120_000,
+                                        retryMs: 100,
+                                        maxRetries: 20,
+                                    });
+                                    if (!acquired.lock) {
+                                        blocked = { ok: false, detail: 'Browser mutation blocked: another Assistant turn holds the browser mutation lock, or the lock store is unavailable.' };
+                                    } else {
+                                        browserLock = acquired.lock;
+                                        const latestMarker = readBrowserUncertainMarker();
+                                        const fenceValid = await lockService.isFenceValid(browserLock);
+                                        if (this.browserOutcomeUncertain || latestMarker || !fenceValid) {
+                                            this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
+                                            blocked = {
+                                                ok: false,
+                                                detail: latestMarker || this.browserOutcomeUncertain
+                                                    ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
+                                                    : 'Browser mutation blocked: the cross-tab lock lease is no longer valid.',
+                                            };
+                                        }
                                     }
+                                } catch (error) {
+                                    blocked = {
+                                        ok: false,
+                                        detail: 'Browser mutation blocked: cross-tab lock acquisition or validation failed closed. ' +
+                                            (error instanceof Error ? error.message : String(error)),
+                                    };
                                 }
-                            } catch (error) {
-                                blocked = {
-                                    ok: false,
-                                    detail: 'Browser mutation blocked: cross-tab lock acquisition or validation failed closed. ' +
-                                        (error instanceof Error ? error.message : String(error)),
-                                };
                             }
                         }
-                    }
                         const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
                         const cancelled = req.signal?.aborted === true
                             ? { ok: false, detail: 'Action cancelled before execution.' }
