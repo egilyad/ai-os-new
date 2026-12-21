@@ -24,15 +24,24 @@ class TrapCorpusTests(unittest.TestCase):
         self.assertGreaterEqual(len(corpus["known_missing_directions"]), 4)
         self.assertEqual(len({record["aspect_id"] for record in corpus["records"]}), 4)
 
-    def test_vector_database_trap_covers_six_but_reference_tree_has_twenty_criteria(self):
+    def test_vector_database_trap_covers_six_and_reference_tree_has_twenty_one_criteria(self):
         corpus = build_vector_database_trap_corpus()
         self.assertEqual(len(corpus["covered_aspects"]), 6)
         self.assertEqual(len(corpus["known_missing_directions"]), 10)
-        self.assertEqual(len(REFERENCE_TREE["criteria"]), 20)
-        self.assertEqual(len(CONTROL_QUESTIONS), 20)
+        self.assertEqual(len(REFERENCE_TREE["criteria"]), 21)
+        self.assertEqual(len(CONTROL_QUESTIONS), 21)
+
+    def test_backup_gap_has_a_ground_truth_criterion_and_control_question(self):
+        corpus = build_vector_database_trap_corpus()
+        backup_gap = next(item for item in corpus["known_missing_directions"] if item["id"] == "vec-backup")
+        criterion = next(item for item in REFERENCE_TREE["criteria"] if item["id"] == "vd-21")
+        self.assertIn("backup", backup_gap["label"].lower())
+        self.assertIn("qdrant_cloud_backups", criterion["sources"])
+        self.assertTrue(any("backup" in question.lower() and "restore" in question.lower()
+                            for question in CONTROL_QUESTIONS))
 
     def test_reference_tree_uses_three_independent_documentation_sources(self):
-        self.assertEqual(len(SOURCES), 3)
+        self.assertEqual(len(SOURCES), 4)
         source_ids = set(SOURCES)
         self.assertTrue(all(set(item["sources"]).issubset(source_ids) for item in REFERENCE_TREE["criteria"]))
         self.assertTrue(all(item["sources"] for item in REFERENCE_TREE["criteria"]))
