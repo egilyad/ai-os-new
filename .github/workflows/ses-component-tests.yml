@@ -52,6 +52,8 @@ jobs:
         run: |
           npx vitest run \
             src/kernel/services/ses/ses-loop-engine.test.ts \
+            src/kernel/services/ses/ses-session-service.test.ts \
+            src/kernel/services/ses/dexie-ses-session-store.test.ts \
             src/kernel/services/ses/stochastic-ses-iteration-executor.test.ts \
             src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts \
             src/kernel/services/stochastic-search/provider-capacity-gate.test.ts \
