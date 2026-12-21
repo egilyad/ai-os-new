@@ -299,3 +299,43 @@ div:focus:not(:focus-visible) {
     animation: none !important;
   }
 }
+
+
+/* TipTap editor surfaces follow the active semantic theme. */
+.rich-text-editor__content .tiptap {
+  min-height: 8rem;
+  color: var(--text-main);
+  background: var(--surface);
+  line-height: 1.6;
+  outline: none;
+}
+.rich-text-editor__content .tiptap p.is-editor-empty:first-child::before {
+  color: var(--text-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.rich-text-editor__content .tiptap pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  color: var(--text-main);
+  background: var(--surface-alt);
+}
+.rich-text-editor__content .tiptap code {
+  color: var(--text-main);
+  background: var(--surface-alt);
+  border-radius: 4px;
+  padding: 0.1rem 0.25rem;
+}
+.rich-text-editor__content .tiptap blockquote {
+  border-left: 3px solid var(--accent);
+  margin: 0.75rem 0;
+  padding-left: 0.9rem;
+  color: var(--text-secondary);
+}
+.rich-text-editor__content .tiptap hr {
+  border: 0;
+  border-top: 1px solid var(--border-default);
+}
