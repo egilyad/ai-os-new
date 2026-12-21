@@ -436,3 +436,42 @@ Prefer evaluating `OrchestratorService + MissionExecutor` as the experiment work
 This recommendation is provisional. The next step is to inspect the orchestrator registration and existing LLM adapter call surfaces to determine whether the narrow execution port can be introduced as a small adapter over existing services, without altering unrelated agent-runtime behavior.
 
 No production code was changed. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+
+## 19. Explicit LLM execution-port feasibility audit — 2026-12-21
+
+Source inspection at PR head `dffdf33ebac822bf8116f87566d1e233dcd2c17b`. No LLM call, key resolution, health check or network request was performed.
+
+### Existing explicit-provider call surface
+
+- `ILLMClientService.chat(messages, options)` already accepts `provider`, `model` and `signal` in `src/kernel/contracts/provider-adapter.ts`.
+- `LLMClientService.chat()` in `src/kernel/services/llm-client-service.ts` chooses the explicitly supplied provider before the configured default, obtains that provider's adapter through `IAdapterRegistry.getAdapter(provider)`, uses the explicitly supplied model before the configured default, resolves a key for that provider, and calls that adapter. The inspected normal `getAdapter(provider)` path is distinct from the registry's separately named `getOrCreateWithFallback(primary, fallback)` composite path. This is a viable narrow adapter seam for explicit provider/model requests; it is not evidence of end-to-end free-tier enforcement or provider-side model confirmation.
+- The phase-5 registration resolves keys from the requested provider's own key pool using `selectWithBurst(pool) ?? selectFromPool(pool)`. The special `gemini-computer` alias maps to the Gemini key pool. This is provider-pool selection, not a cross-provider fallback in the inspected LLMClientService call path. The selected key ID/account and billing tier are not exposed by the public LLM client response.
+- `AdapterResponse` exposes content, token/latency and related response metadata, but the public `ILLMClientService.chat()` response does not carry an execution ID, resolved key identity, adapter ID, explicit provider/model provenance, or authoritative provider-reported model identity. Therefore a wrapper can record the requested provider/model and successful adapter boundary, but must not label those values as provider-confirmed actual execution metadata without additional instrumentation.
+
+### Existing orchestrator registration is not pinned
+
+- `phase87-orchestrator.ts` injects the shared `llmClientService` into `OrchestratorService` as a minimal `chat(messages)` callback and calls `llm.sendMessage(messages)` without provider/model options. The mission planner therefore uses the shared default LLM configuration; it is not a stage-specific Analyst/Judge execution binding.
+- The executor callback remains the appropriate place to run explicitly configured stage work. The orchestrator's planner LLM should be treated as a separate concern and must not silently become the Analyst or Judge.
+
+### Minimal port design now supported by source evidence
+
+A small domain-level port can be built over the existing LLM client, without changing AgentRuntime or creating another LLM client:
+
+- Request: `executionId`, `missionId`, `stage` (Analyst/Judge/claim extraction), `promptVersion`, messages, explicit provider and model, allowed-provider/model policy, cancellation signal and declared cost ceiling/policy.
+- Preflight: validate provider/model against the stage policy before touching the key resolver; reject missing/ambiguous provider or model; never fall back to the default provider or another provider.
+- Dispatch: call `llmClientService.chat(messages, { provider, model, signal, cacheScope: { sessionId: missionId, role: stage } })`. Do not use the AgentRuntime `createAgentCallLlm()` path for this experiment because its current callback does not receive per-run provider/model configuration.
+- Result: return output, requested provider/model, response token/latency metadata, execution/mission/stage IDs, prompt version, and a clear `mode: 'llm'` marker. If a stage uses a stub, it must return `mode: 'stub'` and must fail any gate requiring real LLM execution.
+- Provenance: separately record `requestedProvider`, `adapterId` (obtained from a matching adapter-registry lookup or explicit instrumentation), and `requestedModel`. Treat provider-reported model, selected key/account, actual billing tier and actual cost as unknown unless the underlying adapter/accounting layer explicitly returns them. Do not fabricate them from config.
+- Independence: compare the Analyst and Judge execution records against a declared policy (for example, distinct provider/model and optionally distinct account/key boundary). A different role name or prompt is insufficient. The policy must state whether distinct models on one provider/account qualify.
+- Cost: an allowlist of Gemini/Groq provider IDs is not a price guarantee. The gate must require an explicit approved model list and cost policy, and should fail closed when pricing/billing evidence is unavailable for the experiment's required guarantee.
+
+### Remaining design issue before implementation
+
+The orchestrator currently invokes its executor with mission context but no per-node `AbortSignal`; its cancellation flag is checked between attempts/nodes and cannot forcibly abort an in-flight LLM request or EK fetch. If this host is selected, a narrowly scoped cancellation propagation change or an executor-owned signal bridge is required and must be covered by tests. Also, `RunHistoryStep` has no structured execution metadata field, so per-stage provenance should be preserved in typed `MissionArtifact.meta` and/or a dedicated execution record rather than silently dropped by current history serialization.
+
+### Decision
+
+The existing `ILLMClientService.chat()` is sufficient as the transport seam for a first pinned execution-port implementation, provided the port supplies explicit provider/model policy and records requested-vs-confirmed metadata honestly. The general OrchestratorService can remain the DAG host. Do not wire the existing generic planner callback, AgentRuntime's shared-key factory, or the heuristic Judge stub into the experiment as proof of independent execution.
+
+This audit authorizes design of a narrow execution-port contract only; no production code was changed. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
