@@ -63,6 +63,8 @@ export interface AssistantAction {
     approvalRequired?: boolean;
     /** Optional action-specific text shown in the approval dialog. */
     approvalReason?: (args: Record<string, unknown>) => string;
+    /** Optional bounded projection of action arguments shown for approval. */
+    approvalInput?: (args: Record<string, unknown>) => unknown;
     /** Run the action. Must not throw — return a failed result instead. */
     run(args: Record<string, unknown>, context?: AssistantActionRunContext): Promise<AssistantActionResult>;
 }
