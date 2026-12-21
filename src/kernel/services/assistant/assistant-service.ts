@@ -367,6 +367,40 @@ export class AssistantService {
         return { ok: false, detail: 'The user did not allow this action.' };
     }
 
+    /** Browser mutations require a durable audit intent before the sidecar is invoked. */
+    private async appendBrowserMutationIntent(
+        action: AssistantAction,
+        args: Record<string, unknown>,
+    ): Promise<AssistantActionResult | null> {
+        if (!/^assistant\\.browser\\.(navigate|click|fill)$/.test(action.id)) return null;
+        if (!this.deps.audit) {
+            return { ok: false, detail: 'Browser action blocked: audit service is unavailable.' };
+        }
+        try {
+            const projected = action.approvalInput?.(args);
+            let safeInput: Record<string, unknown> = {};
+            if (projected && typeof projected === 'object' && !Array.isArray(projected)) {
+                safeInput = { ...(projected as Record<string, unknown>) };
+            }
+            // Never persist field contents, even in escaped approval previews.
+            delete safeInput['value'];
+            delete safeInput['valueJson'];
+            await this.deps.audit.append(
+                this.deps.agentId,
+                'assistant:browser:approved-intent',
+                action.id,
+                JSON.stringify(safeInput).slice(0, 1200),
+            );
+            return null;
+        } catch (error) {
+            LOGGER.warn('Assistant', 'browser action blocked because audit intent could not be persisted', {
+                action: action.id,
+                error: error instanceof Error ? error.message : String(error),
+            });
+            return { ok: false, detail: 'Browser action blocked: audit intent could not be persisted.' };
+        }
+    }
+
     /**
      * Which provider/model a turn runs on.
      *
@@ -517,7 +551,8 @@ export class AssistantService {
                         status: 'started',
                     });
                     const blocked = await this.gate(action, args);
-                    const result = blocked ?? (await this.deps.actions.run(name, args, { signal: req.signal }));
+                    const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
+                    const result = blocked ?? auditBlocked ?? (await this.deps.actions.run(name, args, { signal: req.signal }));
                     used.push(name);
                     // M0.2 — hash-chained audit for write/exec actions.
                     if (result.ok && this.deps.audit && action.group !== 'research') {
