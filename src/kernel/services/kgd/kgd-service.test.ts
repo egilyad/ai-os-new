@@ -99,6 +99,40 @@ describe('KgdService', () => {
     expect(updated.corpus.snapshotId).toBe(created.corpus.snapshotId);
   });
 
+  it('persists immutable extraction and cross-check evidence with the analysis', async () => {
+    const store = new MemoryKgdStore();
+    const service = new KgdService(store, { createId: () => 'kgd-evidence', now: () => '2026-12-21T12:00:00.000Z' });
+    const evidence = {
+      claims: {
+        claims: [{
+          claimId: 'claim-1', topicId: 'memory', dimension: 'architecture',
+          text: 'Graph memory', sourceId: 'article-1', confidence: 0.9,
+          category: 'fact' as const, normalizedText: 'graph memory', qualifiers: null,
+          evidence: { quote: 'Graph memory', startOffset: 0, endOffset: 13, sourceVersion: 'v1', sourceHash: 'sha256:abc' },
+          extraction: { provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T11:00:00.000Z' },
+        }],
+        provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T11:00:00.000Z',
+      },
+      crossCheck: {
+        assessments: [{
+          assessmentId: 'assessment-1', leftClaimId: 'claim-1', rightClaimId: 'claim-2',
+          relation: 'insufficient_evidence' as const, rationale: 'No comparison available.',
+          confidence: 0.2, provider: 'test-provider', model: 'test-model', assessedAt: '2026-12-21T11:01:00.000Z',
+        }],
+        provider: 'test-provider', model: 'test-model', assessedAt: '2026-12-21T11:01:00.000Z',
+      },
+    };
+    const record = await service.analyze({
+      corpus, topicIds: ['memory'], dimensions: ['architecture'], claims: [],
+      evidence,
+    });
+    expect(record.evidence).toEqual(evidence);
+    expect(await service.getAnalysis(record.analysisId)).toEqual(record);
+    expect(await service.updateGapStatus(record.analysisId, record.gaps[0]!.gapId, 'resolved')).toMatchObject({
+      evidence,
+    });
+  });
+
   it('refuses status changes for unknown gaps and analyses', async () => {
     const service = new KgdService(new MemoryKgdStore(), { createId: () => 'kgd-empty' });
     await expect(service.updateGapStatus('missing', 'gap', 'resolved')).rejects.toThrow(/analysis not found/);
