@@ -249,6 +249,7 @@ describe('BrowserUseService (phase70)', () => {
                 expectedRole: 'link',
                 expectedName: 'Documentation',
                 expectedOrigin: 'https://example.com',
+                expectedHrefPreview: 'https://example.com/docs',
                 allowedDomains: undefined,
             });
             return jsonResponse({
@@ -268,6 +269,7 @@ describe('BrowserUseService (phase70)', () => {
             'link',
             'Documentation',
             'https://example.com',
+            'https://example.com/docs',
         )).resolves.toEqual({
             ok: true,
             via: 'sidecar',
