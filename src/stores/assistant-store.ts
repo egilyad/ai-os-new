@@ -261,8 +261,8 @@ function ensureSubscribed(set: (fn: (s: AssistantState) => Partial<AssistantStat
                         detail: payload.detail,
                     },
                 ],
-                browserPreview: payload.action === 'assistant.browser' ? payload.browserPreview : m.browserPreview,
-                browserActivity: payload.action === 'assistant.browser' ? payload.browserActivity : m.browserActivity,
+                browserPreview: payload.action.startsWith('assistant.browser') ? payload.browserPreview : m.browserPreview,
+                browserActivity: payload.action.startsWith('assistant.browser') ? payload.browserActivity : m.browserActivity,
             })),
         }));
     });
