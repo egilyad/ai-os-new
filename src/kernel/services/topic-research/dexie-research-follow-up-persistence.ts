@@ -250,8 +250,15 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
 
       const priorFinalizations = await db.keyValue.where('id')
         .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
-      if (priorFinalizations.some(row => (row.value as ResearchFollowUpFinalizationRecord).cycleNumber === finalization.cycleNumber)) {
+      const priorRecords = priorFinalizations
+        .map(row => row.value as ResearchFollowUpFinalizationRecord)
+        .sort((a, b) => a.sequence - b.sequence);
+      if (priorRecords.some(record => record.cycleNumber === finalization.cycleNumber)) {
         throw new Error('Follow-up cycle already has an immutable finalization record.');
+      }
+      const latestFinalizedCycleNumber = priorRecords.at(-1)?.cycleNumber;
+      if (latestFinalizedCycleNumber !== undefined && finalization.cycleNumber <= latestFinalizedCycleNumber) {
+        throw new Error('Follow-up finalization cycle number must increase monotonically.');
       }
       const record: ResearchFollowUpFinalizationRecord = {
         ...finalization, sequence: currentSequence + 1,
