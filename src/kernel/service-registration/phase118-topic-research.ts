@@ -7,11 +7,15 @@ import { TopicResearchSessionService } from '../services/topic-research/topic-re
 import { TopicResearchRunService } from '../services/topic-research/topic-research-run-service';
 import type { StochasticRunExecutor } from '../services/stochastic-search/stochastic-run-executor';
 
+import { TopicResearchSourceCollector } from '../services/topic-research/topic-research-source-collector';
+import { SourceAdapterRegistry } from '../services/research-adapters/source-adapter-registry';
+
 export const registerPhase118: Phase = ({ register }) => {
     register('topicResearchRunService', (container) => new TopicResearchRunService(
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
         container.get<import('../contracts/topic-research-persistence').TopicResearchOperationJournal>('topicResearchOperationJournal'),
         container.get<StochasticRunExecutor>('stochasticRunExecutor'),
+        new TopicResearchSourceCollector(new SourceAdapterRegistry()),
     ));
     register('topicResearchSessionStore', () => new DexieTopicResearchSessionStore());
     register('topicResearchOperationJournal', () => new DexieTopicResearchOperationJournal());
