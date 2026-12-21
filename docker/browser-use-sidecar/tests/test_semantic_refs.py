@@ -113,8 +113,12 @@ class BrowserOperationLedgerTests(unittest.IsolatedAsyncioTestCase):
         request.headers = {"x-browser-operation-id": operation_id}
         started = asyncio.Event()
         finish = asyncio.Event()
-        execute = AsyncMock(side_effect=self._wait_for_finish(started, finish))
+        async def execute_operation():
+            started.set()
+            await finish.wait()
+            return {"ok": True}
 
+        execute = AsyncMock(side_effect=execute_operation)
         first = asyncio.create_task(server._run_browser_operation(request, execute))
         await started.wait()
         with self.assertRaises(server.HTTPException) as raised:
@@ -124,12 +128,6 @@ class BrowserOperationLedgerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await first)["ok"])
         execute.assert_awaited_once()
         self.assertEqual((await server.browser_operation_status(operation_id))["status"], "completed")
-
-    @staticmethod
-    async def _wait_for_finish(started, finish):
-        started.set()
-        await finish.wait()
-        return {"ok": True}
 
     async def test_full_ledger_refuses_new_operation_before_dispatch(self):
         server._browser_operations.update({
