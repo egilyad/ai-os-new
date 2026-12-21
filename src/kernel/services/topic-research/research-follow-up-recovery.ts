@@ -92,10 +92,12 @@ export class ResearchFollowUpRecoveryService {
           || !Number.isInteger(record.cycleNumber) || record.cycleNumber < 0
           || !Number.isInteger(record.sessionRevision) || record.sessionRevision < 1
           || record.sessionRevision > session.revision
+          || !Number.isInteger(record.planSessionRevision) || record.planSessionRevision < 1
+          || record.planSessionRevision > record.sessionRevision
           || !Number.isInteger(record.sequence) || record.sequence !== previousFinalizationSequence + 1
           || !Number.isFinite(Date.parse(record.finalizedAt)) || !cycle
           || finalizedCycleNumbers.has(record.cycleNumber)
-          || cycle.sessionRevision !== record.sessionRevision
+          || cycle.sessionRevision !== record.planSessionRevision
           || cycle.cycle.plan.id !== record.planId || cycle.cycle.plan.queueId !== record.queueId
           || !session.cycles.some(item => item.cycleNumber === record.cycleNumber)) {
         throw new Error('Follow-up recovery found a corrupted, unordered, future, or foreign finalization record.');
