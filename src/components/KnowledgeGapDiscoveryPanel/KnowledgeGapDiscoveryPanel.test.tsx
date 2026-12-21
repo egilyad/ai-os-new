@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import KnowledgeGapDiscoveryPanel from './KnowledgeGapDiscoveryPanel';
 
 const mocks = vi.hoisted(() => ({
@@ -55,6 +55,66 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     expect(document.body.textContent).toContain('Selected: 0');
     expect(screen.getByRole('button', { name: 'Run Knowledge Gap Analysis' })).toBeDisabled();
     await waitFor(() => expect(mocks.listAnalyses).toHaveBeenCalledOnce());
+  });
+
+  it('reloads saved analyses and persisted gap status after remount', async () => {
+    const savedAnalysis = {
+      analysisId: 'analysis-persisted',
+      corpus: {
+        corpusId: 'wiki-brain', snapshotId: 'snapshot-persisted',
+        sourceIds: ['page:page-1'], documentCount: 1,
+        createdAt: '2026-12-21T00:00:00.000Z',
+      },
+      topicIds: ['agents'],
+      coverageMap: {
+        corpusId: 'wiki-brain', snapshotId: 'snapshot-persisted',
+        dimensions: ['architecture'],
+        cells: [{
+          topicId: 'agents', dimension: 'architecture', claimCount: 0,
+          uniqueSourceCount: 0, avgConfidence: 0, hasContradiction: false, status: 'missing',
+        }],
+        generatedAt: '2026-12-21T01:00:00.000Z',
+      },
+      gaps: [{
+        gapId: 'gap-persisted', corpusId: 'wiki-brain', topicId: 'agents',
+        dimension: 'architecture', kind: 'missing_coverage', severity: 'high',
+        reason: 'No architecture evidence.', suggestedQuery: 'agent architecture evidence',
+        status: 'open', createdAt: '2026-12-21T01:00:00.000Z',
+      }],
+      evidence: {
+        claims: { claims: [], provider: 'openai', model: 'gpt-test-model', extractedAt: '2026-12-21T01:00:00.000Z' },
+        crossCheck: { assessments: [], provider: 'openai', model: 'gpt-test-model', assessedAt: '2026-12-21T01:00:00.000Z' },
+      },
+      createdAt: '2026-12-21T01:00:00.000Z',
+      updatedAt: '2026-12-21T01:00:00.000Z',
+    };
+    let persisted = structuredClone(savedAnalysis);
+    mocks.listAnalyses.mockImplementation(async () => [structuredClone(persisted)]);
+    mocks.updateGapStatus.mockImplementation(async (_analysisId: string, gapId: string, status: string) => {
+      persisted = {
+        ...persisted,
+        gaps: persisted.gaps.map((gap) => gap.gapId === gapId ? { ...gap, status } : gap),
+        updatedAt: '2026-12-21T02:00:00.000Z',
+      };
+      return structuredClone(persisted);
+    });
+
+    const firstMount = render(<KnowledgeGapDiscoveryPanel />);
+    expect(await screen.findByText('analysis-persisted · 12/21/2026, 1:00:00 AM')).toBeTruthy();
+    expect(await screen.findByText('No architecture evidence.')).toBeTruthy();
+    expect(screen.getByText(/open$/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'resolved' }));
+    await waitFor(() => expect(mocks.updateGapStatus).toHaveBeenCalledWith(
+      'analysis-persisted', 'gap-persisted', 'resolved',
+    ));
+    await waitFor(() => expect(persisted.gaps[0]?.status).toBe('resolved'));
+    firstMount.unmount();
+
+    render(<KnowledgeGapDiscoveryPanel />);
+    expect(await screen.findByText('No architecture evidence.')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/resolved$/)).toBeTruthy());
+    expect(mocks.listAnalyses).toHaveBeenCalledTimes(3);
   });
 
   it('requires explicit provider and model before starting analysis', async () => {
