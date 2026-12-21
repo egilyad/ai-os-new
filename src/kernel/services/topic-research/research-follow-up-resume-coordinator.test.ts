@@ -86,7 +86,7 @@ describe('ResearchFollowUpResumeCoordinator', () => {
     ] } as unknown as TopicResearchSessionRecord;
     const finalized = {
       id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'queue-1',
-      sessionRevision: 2, sequence: 1, status: 'completed', finalizedAt: '2026-12-21T02:00:00Z',
+      sessionRevision: 2, planSessionRevision: 2, sequence: 1, status: 'completed', finalizedAt: '2026-12-21T02:00:00Z',
       taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
       taskIds: [], reasons: [],
     } as ResearchFollowUpFinalizationRecord;
@@ -109,7 +109,7 @@ describe('ResearchFollowUpResumeCoordinator', () => {
 
   it('refuses to resume a cycle that already has an immutable finalization', async () => {
     const finalized = {
-      id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'queue-1', sessionRevision: 2,
+      id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'queue-1', sessionRevision: 2, planSessionRevision: 2,
       sequence: 1, status: 'completed', finalizedAt: '2026-12-21T02:00:00Z',
       taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
       taskIds: [], reasons: [],
