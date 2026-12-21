@@ -31,28 +31,34 @@ export function isValidBotToken(token: unknown): token is string {
     return typeof token === 'string' && BOT_TOKEN_RE.test(token.trim());
 }
 export class TelegramService {
-    private async sealToken(token: string): Promise<{ encrypted: boolean; data: string }> {
+    private async sealToken(token: string): Promise<{ encrypted: true; data: string }> {
+        // Never persist a secret unless the vault is available and unlocked.
+        let locked: boolean;
         try {
-            if (!vault.isLocked()) {
-                const sealed = await vault.encryptKey(token);
-                if (sealed) return { encrypted: true, data: sealed };
-            }
+            locked = vault.isLocked();
         } catch {
-            // vault не зарегистрирован/заблокирован — legacy plaintext
+            throw new Error('Telegram token cannot be stored: Key Vault is unavailable');
         }
-        return { encrypted: false, data: token };
+        if (locked) throw new Error('Telegram token cannot be stored: Key Vault is locked');
+
+        let sealed: string | null;
+        try {
+            sealed = await vault.encryptKey(token);
+        } catch {
+            throw new Error('Telegram token encryption failed');
+        }
+        if (!sealed) throw new Error('Telegram token encryption failed');
+        return { encrypted: true, data: sealed };
     }
 
     private async unsealToken(payload: { encrypted: boolean; data: string }): Promise<string | null> {
-        if (payload.encrypted) {
-            try {
-                if (vault.isLocked()) return null;
-                return await vault.decryptKey(payload.data);
-            } catch {
-                return null;
-            }
+        if (!payload || payload.encrypted !== true || typeof payload.data !== 'string') return null;
+        try {
+            if (vault.isLocked()) return null;
+            return await vault.decryptKey(payload.data);
+        } catch {
+            return null;
         }
-        return payload.data;
     }
 
     async setBot(agentId: string, cfg: { botToken: string; allowedChatIds?: number[]; channelId?: string }): Promise<void> {
@@ -70,20 +76,57 @@ export class TelegramService {
     }
 
     async getBot(agentId: string): Promise<TelegramBridge | null> {
-        const rows = (await getDexieDb().agentMemory.where('agentId').equals(agentId).toArray()) as Array<{ content: string }>;
+        const table = getDexieDb().agentMemory;
+        const rows = (await table.where('agentId').equals(agentId).toArray()) as Array<{
+            id?: number;
+            content: string;
+        }>;
         for (let i = rows.length - 1; i >= 0; i--) {
+            const row = rows[i]!;
             try {
-                const obj = JSON.parse(rows[i]!.content) as TelegramBridge & { kind?: string; botToken?: unknown };
+                const obj = JSON.parse(row.content) as TelegramBridge & {
+                    kind?: string;
+                    botToken?: unknown;
+                };
                 if (obj.kind !== 'telegram') continue;
+
                 if (typeof obj.botToken === 'object' && obj.botToken !== null) {
-                    const unsealed = await this.unsealToken(obj.botToken as { encrypted: boolean; data: string });
+                    const payload = obj.botToken as { encrypted?: unknown; data?: unknown };
+                    if (payload.encrypted !== true || typeof payload.data !== 'string') continue;
+                    const unsealed = await this.unsealToken({ encrypted: true, data: payload.data });
                     if (unsealed && isValidBotToken(unsealed)) {
-                        return { agentId, botToken: unsealed, channelId: obj.channelId, allowedChatIds: obj.allowedChatIds };
+                        return {
+                            agentId,
+                            botToken: unsealed,
+                            channelId: obj.channelId,
+                            allowedChatIds: obj.allowedChatIds,
+                        };
                     }
                     continue;
                 }
-                if (typeof obj.botToken === 'string' && isValidBotToken(obj.botToken)) return obj;
-            } catch { /* best-effort */ }
+
+                // Legacy plaintext is never returned directly. Migrate it only
+                // while the vault is unlocked; otherwise leave it untouched.
+                if (typeof obj.botToken === 'string' && isValidBotToken(obj.botToken)) {
+                    const sealed = await this.sealToken(obj.botToken);
+                    if (typeof row.id !== 'number') {
+                        LOGGER.warn('Telegram', 'legacy token row has no primary key; migration skipped', { agentId });
+                        continue;
+                    }
+                    await table.update(row.id, {
+                        content: JSON.stringify({ ...obj, botToken: sealed }),
+                    });
+                    return {
+                        agentId,
+                        botToken: obj.botToken.trim(),
+                        channelId: obj.channelId,
+                        allowedChatIds: obj.allowedChatIds,
+                    };
+                }
+            } catch {
+                // Locked/unavailable vault, malformed rows and failed migration
+                // are skipped. No plaintext fallback is permitted.
+            }
         }
         return null;
     }
