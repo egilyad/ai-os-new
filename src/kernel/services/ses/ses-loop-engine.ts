@@ -1,5 +1,6 @@
 import type {
     SesAcceptedItem,
+    SesCandidateProposal,
     SesConfig,
     SesIterationAttempt,
     SesIterationExecutor,
@@ -119,7 +120,7 @@ export class SesLoopEngine {
                 }
 
                 totalAttempts += 1;
-                let proposal;
+                let proposal: SesCandidateProposal;
                 try {
                     proposal = await this.executor.generateCandidate({
                         step,
