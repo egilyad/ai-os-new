@@ -179,7 +179,9 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     if (!session) throw new Error(`Topic Research session not found: ${input.sessionId}`);
     const cycleNumber = Math.max(0, ...session.cycles.map(cycle => cycle.cycleNumber));
     const cycleRecords = records.filter(record => record.cycleNumber === cycleNumber);
+    const queueCalculatedAt = Date.parse(input.queue.calculatedAt);
     const matchingHistories = (histories as readonly ResearchFollowUpReviewHistory[])
+      .filter(history => history.queueId === input.queue.id || Date.parse(history.reviewedAt) <= queueCalculatedAt)
       .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
     const entries = new Map<string, ResearchFollowUpReviewHistory['entries'][number]>();
     for (const history of matchingHistories) {
