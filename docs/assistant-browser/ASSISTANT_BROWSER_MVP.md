@@ -242,3 +242,16 @@ The recovery inspection and release paths pass the turn signal into the bounded 
 The semantic click and fill action adapters now preserve the operationId carried by BrowserOperationError. Without that identity, a post-dispatch transport/body failure could create an uncertain marker that could not be reconciled through the normal operation-status inspection path.
 
 The Phase 78 suite now contains fifteen action-level cases, including approval-service failure, cancellation during permission evaluation and approval, cancellation during the final fencing check, operation-ID preservation for semantic click/fill failures, and the distinction between a required durable release-intent audit and best-effort completion audit. These tests are authored but have not been run locally. CI validation remains pending.
+
+### B6.11 — Sidecar lifecycle and bounded-response audit
+
+The final BrowserUseService transport audit found that `act()` removed its linked abort/timeout signal as soon as HTTP headers arrived, before the response body had been consumed. A stalled response body could therefore outlive the normal 90-second request bound. The linked signal now remains active through body consumption, parsing, and status reconciliation, and is cleaned up in the outer `finally`. The same operation ID is retained throughout; cancellation or timeout after dispatch remains an uncertain outcome and never causes a mutation replay.
+
+The Sidecar operation-ledger tests now cover:
+- concurrent requests using the same operation ID: only the first request may dispatch; the second is rejected with HTTP 409;
+- a full 256-entry process-local ledger: a new identified operation is refused with HTTP 503 before dispatch;
+- process restart semantics: an operation that previously reported completed becomes unknown when the in-memory ledger is lost.
+
+The ledger remains deliberately process-local and has no terminal-entry eviction or durable persistence. Reaching its 256-entry capacity therefore blocks new identified mutations until the Sidecar process restarts. Restart clears prior status evidence to unknown; it does not clear the Assistant's local quarantine marker. This is safe but operationally restrictive and remains a known limitation rather than an exactly-once guarantee.
+
+The BrowserUseService test suite now contains 33 cases, including cancellation while an `/act` response body is pending. The Sidecar Python suite contains 31 tests, including the three ledger lifecycle/concurrency cases. These tests are authored but have not been executed in this environment; local execution and CI verification remain required before treating B6.11 as runtime-validated.
