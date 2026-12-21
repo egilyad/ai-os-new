@@ -67,29 +67,71 @@ describe('DexieTopicResearchOperationJournal', () => {
   it('refuses new and retryable operation attempts after the cycle is finalized', async () => {
     const journal = new DexieTopicResearchOperationJournal();
     const finalizationId = 'finalized-cycle-1';
-    const finalizationKey = 'topic-research:follow-up:finalization:' +
-      encodeURIComponent(base.sessionId) + ':' + encodeURIComponent(finalizationId);
-    mocks.rows.set(finalizationKey, {
+    const finalizationPrefix = 'topic-research:follow-up:finalization:' +
+      encodeURIComponent(base.sessionId) + ':';
+    const finalizationKey = finalizationPrefix + encodeURIComponent(finalizationId);
+    const finalizationHeadKey = 'topic-research:follow-up:finalization-head:' +
+      encodeURIComponent(base.sessionId);
+    const finalizationRow = {
       id: finalizationKey,
-      value: { id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber },
+      value: {
+        id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber,
+        sequence: 1, finalizedAt: base.at,
+      },
+    };
+    mocks.rows.set(finalizationKey, finalizationRow);
+    mocks.rows.set(finalizationHeadKey, {
+      id: finalizationHeadKey,
+      value: { sessionId: base.sessionId, sequence: 1, updatedAt: base.at },
     });
 
     await expect(journal.acquire(base)).rejects.toThrow(/cycle is finalized/);
 
     mocks.rows.delete(finalizationKey);
+    mocks.rows.delete(finalizationHeadKey);
     const acquired = await journal.acquire(base);
     if (acquired.kind !== 'acquired') throw new Error('expected initial acquisition');
     expect(await journal.fail(base.idempotencyKey, 'worker-a', acquired.record.fencingEpoch,
       'temporary failure', true, base.at)).toBe(true);
 
-    mocks.rows.set(finalizationKey, {
-      id: finalizationKey,
-      value: { id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber },
+    mocks.rows.set(finalizationKey, finalizationRow);
+    mocks.rows.set(finalizationHeadKey, {
+      id: finalizationHeadKey,
+      value: { sessionId: base.sessionId, sequence: 1, updatedAt: base.at },
     });
     await expect(journal.acquire({
       ...base, ownerId: 'worker-b', at: '2026-12-21T10:02:00.000Z',
       staleBefore: '2026-12-21T10:01:00.000Z',
     })).rejects.toThrow(/cycle is finalized/);
+  });
+
+  it('fails closed when finalization history or its head is incomplete or corrupted', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const finalizationId = 'finalized-cycle-1';
+    const prefix = 'topic-research:follow-up:finalization:' +
+      encodeURIComponent(base.sessionId) + ':';
+    const finalizationKey = prefix + encodeURIComponent(finalizationId);
+    const headKey = 'topic-research:follow-up:finalization-head:' + encodeURIComponent(base.sessionId);
+    const record = {
+      id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber,
+      sequence: 1, finalizedAt: base.at,
+    };
+    mocks.rows.set(finalizationKey, { id: finalizationKey, value: record });
+
+    await expect(journal.acquire(base)).rejects.toThrow(/head does not match/);
+
+    mocks.rows.set(headKey, {
+      id: headKey, value: { sessionId: base.sessionId, sequence: 2, updatedAt: base.at },
+    });
+    await expect(journal.acquire(base)).rejects.toThrow(/head does not match/);
+
+    mocks.rows.set(headKey, {
+      id: headKey, value: { sessionId: base.sessionId, sequence: 1, updatedAt: base.at },
+    });
+    mocks.rows.set(finalizationKey, {
+      id: finalizationKey, value: { ...record, sequence: 2 },
+    });
+    await expect(journal.acquire(base)).rejects.toThrow(/history is corrupted or incomplete/);
   });
 
   it('rejects idempotency-key collisions and allows explicitly retryable failures', async () => {
