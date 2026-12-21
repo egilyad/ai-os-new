@@ -349,12 +349,12 @@ export class BrowserUseService {
         ref: string,
         opts: { signal?: AbortSignal } = {},
     ): Promise<BrowserSemanticResolution> {
-        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\\d{1,3}$/.test(ref)) {
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref)) {
             throw new Error('invalid semantic snapshot reference');
         }
         const cfg = this.config();
         if (!cfg.sidecarUrl) throw new Error('semantic browser reference validation requires the direct sidecar');
-        const base = cfg.sidecarUrl.replace(/\\/$/, '').replace(/\\/execute$/, '');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         try {
             const response = await fetch(`${base}/resolve`, {
