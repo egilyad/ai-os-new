@@ -207,7 +207,7 @@ The next implementation decision is limited to whether to add a development-only
 A narrow diagnostic was added to the existing Diagnostics panel:
 
 - `src/components/RuntimeConfigInspection.tsx` collects an allowlisted report and displays/copies JSON.
-- The panel renders it only under `import.meta.env.DEV`; production builds do not render this section.
+- The panel uses a DEV-gated dynamic import under `import.meta.env.DEV`; the inspection module is not loaded by the production panel.
 - Embeddings reads only `CONFIG.services.memory.providerEmbeddings` fields: enabled, provider, model and dimensions. Endpoint/base URL is intentionally omitted.
 - Fallback reads only the saved `fallbackEnabled`, provider/model pairs in `fallbackChains`, and model names in `modelDowngradeChains`.
 - Router reads only active profile and weight-profile names from `getRawConfig()`.
