@@ -34,10 +34,25 @@ describe('KgdCrossCheckVerifier', () => {
     const malformed = new KgdCrossCheckVerifier(service({ nope: [] }));
     await expect(malformed.verify({ claims, provider: 'mock', model: 'm1' }))
       .rejects.toBeInstanceOf(KgdCrossCheckError);
+
+    const incomplete = new KgdCrossCheckVerifier(service({ assessments: [] }));
+    await expect(incomplete.verify({ claims: [claims[0]!, claims[1]!], provider: 'mock', model: 'm1' }))
+      .rejects.toThrow(/omitted one or more claim pairs/);
   });
 
   it('splits large in-cell pair sets into bounded model requests', async () => {
-    const llm = { chat: vi.fn(async () => ({ content: JSON.stringify({ assessments: [] }), latency: 1, tokens: 10 })) } as unknown as ILLMClientService;
+    const chat = vi.fn(async (messages: Array<{ content: string }>) => {
+      const serializedPairs = messages[0]?.content.split('CLAIM PAIRS:\\n\\n')[1] ?? '[]';
+      const pairs = JSON.parse(serializedPairs) as Array<{ left: { claimId: string }; right: { claimId: string } }>;
+      return {
+        content: JSON.stringify({ assessments: pairs.map(({ left, right }) => ({
+          leftClaimId: left.claimId, rightClaimId: right.claimId,
+          relation: 'related', rationale: 'Same cell; no contradiction established.', confidence: 0.8,
+        })) }),
+        latency: 1, tokens: 10,
+      };
+    });
+    const llm = { chat } as unknown as ILLMClientService;
     const verifier = new KgdCrossCheckVerifier(llm, { now: () => '2026-12-21T12:30:00.000Z' });
     const manyClaims = Array.from({ length: 9 }, (_, index) => ({
       claimId: `claim-${index}`, topicId: 'memory', dimension: 'architecture',
@@ -46,8 +61,8 @@ describe('KgdCrossCheckVerifier', () => {
 
     const result = await verifier.verify({ claims: manyClaims, provider: 'mock', model: 'm1' });
 
-    expect(llm.chat).toHaveBeenCalledTimes(2);
-    expect(result.assessments).toEqual([]);
+    expect(chat).toHaveBeenCalledTimes(2);
+    expect(result.assessments).toHaveLength(36);
   });
 
   it('maps only explicit contradiction assessments into symmetric claim references', () => {
