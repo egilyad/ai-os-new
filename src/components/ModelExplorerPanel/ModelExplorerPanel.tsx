@@ -5,6 +5,7 @@ import { keyService } from '../../kernel/instances';
 import { useKeyList } from '../../stores/useKeyStore';
 import type { ApiKey } from '../../kernel/types/metrics-types';
 import { MODELS_CATALOG } from '../../llm/catalog/models-catalog-detail';
+import { GEMINI_FREE_TEXT_MODELS } from '../../kernel/utils/provider-default-models';
 import PanelLoader from '../PanelLoader';
 import { input } from '../../styles/common';
 
@@ -91,7 +92,13 @@ const ModelExplorerContent: React.FC = () => {
         if (!selectedKey) return [];
         const providers = catalogProvidersForKey(selectedKey);
         if (!providers.length) return [];
-        return MODELS_CATALOG.filter((m) => providers.includes(m.provider) && !m.deprecated).sort(
+        const isGeminiCatalog = providers.includes('google') || providers.includes('gemini');
+        return MODELS_CATALOG.filter(
+            (m) =>
+                providers.includes(m.provider) &&
+                !m.deprecated &&
+                (!isGeminiCatalog || GEMINI_FREE_TEXT_MODELS.includes(m.model)),
+        ).sort(
             (a, b) => a.name.localeCompare(b.name),
         );
     }, [selectedKey]);
