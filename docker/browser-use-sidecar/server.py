@@ -885,7 +885,7 @@ async def _read_page_locked(req: PageReadRequest) -> dict[str, Any]:
                 text = text.replace(candidate, "[editable content omitted]")
         if not isinstance(text, str):
             raise ValueError("body text is not a string")
-        text = re.sub(r"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]", "", text)
+        text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
         text = text.strip()
         parsed = urllib.parse.urlparse(validated_url)
         origin = f"{parsed.scheme}://{parsed.netloc}"
