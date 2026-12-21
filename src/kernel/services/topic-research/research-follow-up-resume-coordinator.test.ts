@@ -80,6 +80,24 @@ describe('ResearchFollowUpResumeCoordinator', () => {
     expect(persisted.appendCycle).not.toHaveBeenCalled();
   });
 
+  it('allows the next cycle after the previous cycle has a durable finalization', async () => {
+    const previousCycle = { ...session, cycles: [
+      ...session.cycles, { cycleNumber: 2, status: 'paused', gridVersion: 1, startedAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z' },
+    ] } as unknown as TopicResearchSessionRecord;
+    const finalized = {
+      id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'queue-1',
+      sessionRevision: 2, sequence: 1, status: 'completed', finalizedAt: '2026-12-21T02:00:00Z',
+      taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
+      taskIds: [], reasons: [],
+    } as ResearchFollowUpFinalizationRecord;
+    const { coordinator, persisted } = setup(previousCycle, [finalized]);
+    const result = await coordinator.resume({
+      sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
+    });
+    expect(result.cycle.sessionRevision).toBe(2);
+    expect(persisted.appendCycle).toHaveBeenCalledTimes(1);
+  });
+
   it('refuses to resume a cycle that already has an immutable finalization', async () => {
     const finalized = {
       id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', sessionRevision: 2,
