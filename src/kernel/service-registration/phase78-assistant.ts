@@ -49,7 +49,6 @@ import type { TraceService } from '../services/trace-service';
 import type { RoleService } from '../services/role-service';
 import type { SettingsService } from '../services/settings-service';
 import type { IAuditService } from '../contracts/ops';
-import type { BrowserActivityStep } from '../contracts/assistant';
 
 /** The assistant acts as a system agent; its permission state gates writes. */
 import { ASSISTANT_AGENT_ID } from '../services/assistant/assistant-agent';
@@ -66,53 +65,6 @@ function toBrowserPreview(raw: unknown): { dataUrl: string; alt: string } | unde
     if (!/^[A-Za-z0-9+/=]+$/.test(value)) return undefined;
     const mime = value.startsWith('iVBOR') ? 'image/png' : value.startsWith('UklGR') ? 'image/webp' : 'image/jpeg';
     return { dataUrl: `data:${mime};base64,${value}`, alt: 'Последний скриншот браузера' };
-}
-
-/** Convert opaque sidecar history into a small, non-sensitive UI projection. */
-function toBrowserActivity(value: unknown): BrowserActivityStep[] {
-    if (!Array.isArray(value)) return [];
-    const steps: BrowserActivityStep[] = [];
-    for (const item of value.slice(-50)) {
-        const rawUrl =
-            typeof item === 'string'
-                ? item
-                : item && typeof item === 'object' && 'url' in item
-                  ? (item as { url?: unknown }).url
-                  : item && typeof item === 'object' && 'goto' in item
-                    ? (item as { goto?: unknown }).goto
-                    : undefined;
-        if (typeof rawUrl === 'string') {
-            try {
-                const parsed = new URL(rawUrl);
-                if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-                    !parsed.username && !parsed.password) {
-                    steps.push({
-                        index: steps.length + 1,
-                        kind: 'navigation',
-                        label: 'Открыта страница',
-                        origin: parsed.origin,
-                    });
-                    continue;
-                }
-            } catch {
-                // Not a URL: only allow a conservative action identifier below.
-            }
-        }
-        const actionName =
-            typeof item === 'string'
-                ? item
-                : item && typeof item === 'object' && 'action' in item
-                  ? (item as { action?: unknown }).action
-                  : undefined;
-        if (typeof actionName === 'string' && /^[a-z][a-z0-9_.:-]{0,47}$/i.test(actionName)) {
-            steps.push({
-                index: steps.length + 1,
-                kind: 'action',
-                label: actionName.replace(/[_.:-]+/g, ' '),
-            });
-        }
-    }
-    return steps.slice(0, 50).map((step, index) => ({ ...step, index: index + 1 }));
 }
 
 export const registerPhase78: Phase = ({ register }) => {
