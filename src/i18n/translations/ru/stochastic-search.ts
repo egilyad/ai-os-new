@@ -34,6 +34,8 @@ const stochasticSearch: Record<string, string> = {
     'ses.rejected_label': 'Отклонено',
     'ses.error_label': 'Ошибка',
     'ses.no_candidate': 'Кандидат не получен',
+    'ses.reference_dataset': 'Набор данных для контекста (необязательно)',
+    'ses.no_reference_dataset': 'Без внешнего набора данных',
     'ses.datasets': 'Доступные аналитические наборы',
     'ses.select_dataset': 'Выберите набор для просмотра',
     'ses.datasets_read_only_note': 'Предпросмотр только для чтения. Результаты других запусков не становятся принятыми кандидатами SES автоматически.',
