@@ -15,15 +15,28 @@ SNAPSHOT_ID = "0123456789abcdef0123456789abcdef"
 class FakePage:
     url = "https://example.com/"
 
+    def __init__(self):
+        self.main_frame = object()
+        self.route = AsyncMock()
+        self.unroute = AsyncMock()
+        self.wait_for_load_state = AsyncMock()
+        self.screenshot = AsyncMock(return_value=b"fake-image")
+
     def is_closed(self):
         return False
 
 
 class FakeElementHandle:
-    def __init__(self, identity):
+    def __init__(self, identity, attributes=None):
         self.identity = identity
+        self.attributes = attributes or {}
         self.evaluate = AsyncMock(return_value=identity)
         self.is_enabled = AsyncMock(return_value=True)
+        self.click = AsyncMock()
+        self.dispose = AsyncMock()
+
+    async def get_attribute(self, name):
+        return self.attributes.get(name)
 
     def as_element(self):
         return self
@@ -46,6 +59,7 @@ class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
             "page": self.page,
             "url": self.page.url,
             "createdAt": time.monotonic(),
+            "origin": "https://example.com",
             "refs": {
                 "e1": {
                     "handle": self.handle,
@@ -108,6 +122,105 @@ class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(raised.exception.status_code, 409)
         self.assertIn(SNAPSHOT_ID, server._semantic_snapshots)
+
+
+
+class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.page = FakePage()
+        self.handle = FakeElementHandle(
+            {
+                "connected": True,
+                "role": "link",
+                "name": "Documentation",
+                "visible": True,
+                "disabled": False,
+                "password": False,
+            },
+            {
+                "href": "/docs",
+                "target": None,
+                "download": None,
+            },
+        )
+        self.url_guard_patch = patch.object(server, '_check_url', side_effect=lambda url, allowed: url)
+        self.url_guard_patch.start()
+        self.shot_patch = patch.object(server, '_compact_shot', return_value="fake-shot")
+        self.shot_patch.start()
+        server._act_page = self.page
+        server._semantic_snapshots[SNAPSHOT_ID] = {
+            "page": self.page,
+            "url": self.page.url,
+            "origin": "https://example.com",
+            "createdAt": time.monotonic(),
+            "refs": {
+                "e1": {
+                    "handle": self.handle,
+                    "role": "link",
+                    "name": "Documentation",
+                }
+            },
+        }
+
+    def tearDown(self):
+        self.shot_patch.stop()
+        self.url_guard_patch.stop()
+        server._semantic_snapshots.pop(SNAPSHOT_ID, None)
+        server._act_page = None
+
+    def request(self, **overrides):
+        values = {
+            "snapshotId": SNAPSHOT_ID,
+            "ref": "e1",
+            "expectedRole": "link",
+            "expectedName": "Documentation",
+        }
+        values.update(overrides)
+        return server.SemanticClickRequest(**values)
+
+    async def test_click_activates_exact_same_origin_link_once(self):
+        result = await server.click_semantic(self.request())
+
+        self.assertTrue(result["ok"])
+        self.assertIn("same-origin link", result["output"])
+        self.handle.click.assert_awaited_once()
+        self.page.route.assert_awaited_once()
+        self.page.unroute.assert_awaited_once()
+        self.assertNotIn(SNAPSHOT_ID, server._semantic_snapshots)
+
+    async def test_click_refuses_non_link_elements(self):
+        self.handle.identity["role"] = "button"
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.click_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.handle.click.assert_not_awaited()
+
+    async def test_click_refuses_cross_origin_links(self):
+        self.handle.attributes["href"] = "https://other.example/path"
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.click_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 403)
+        self.handle.click.assert_not_awaited()
+
+    async def test_click_refuses_popup_and_download_links(self):
+        self.handle.attributes["target"] = "_blank"
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.click_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 403)
+        self.handle.click.assert_not_awaited()
+
+    async def test_click_requires_approved_role_and_name_to_match_snapshot(self):
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.click_semantic(self.request(expectedName="Different link"))
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.handle.click.assert_not_awaited()
 
 
 if __name__ == "__main__":
