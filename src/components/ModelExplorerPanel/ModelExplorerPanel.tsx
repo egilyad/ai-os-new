@@ -109,7 +109,7 @@ const ModelExplorerContent: React.FC = () => {
         const isGeminiCatalog = providers.includes('google') || providers.includes('gemini');
         if (!isGeminiCatalog) return selectedKey.availableModels;
         return selectedKey.availableModels.filter((model) => {
-            const normalized = model.replace(/^models\\//, '').replace(/^google\\//, '');
+            const normalized = model.replace(/^models\//, '').replace(/^google\//, '');
             return GEMINI_FREE_TEXT_MODELS.includes(normalized);
         });
     }, [selectedKey]);
