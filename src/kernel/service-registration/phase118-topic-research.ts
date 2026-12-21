@@ -57,6 +57,7 @@ export const registerPhase118: Phase = ({ register }) => {
     ));
     register('researchFollowUpCycleFinalizationCoordinator', (container) => new ResearchFollowUpCycleFinalizationCoordinator(
         container.get<import('../contracts/topic-research-follow-up-persistence').ResearchFollowUpPersistence>('researchFollowUpPersistence'),
+        container.get<import('../contracts/topic-research-persistence').TopicResearchOperationJournal>('topicResearchOperationJournal'),
     ));
     register('topicResearchSessionService', (container) => new TopicResearchSessionService(
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
