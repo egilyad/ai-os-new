@@ -302,6 +302,7 @@ Implemented on 2026-12-21.
 - Observed findings require at least one valid source reference. Inferences require a valid source or claim reference. Hypotheses require an explicit unresolved question.
 - The prompt requires concrete signals for source-bias and methodology concerns; source category alone is not evidence of bias.
 - Result count is capped at 20 anomalies and eight unresolved questions per anomaly.
+- The anomaly context has a 12,000-character budget. Source/claim IDs are entered into the validation maps only when their complete bounded record is actually included in the prompt, preventing references to truncated or unseen records.
 
 ### Result states and UI
 
