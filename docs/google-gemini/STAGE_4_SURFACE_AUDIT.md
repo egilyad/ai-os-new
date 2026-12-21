@@ -287,3 +287,43 @@ Implemented on 2026-12-21.
 - Individual provider failures are still not exposed as a per-source diagnostics list.
 - Tests are authored but not executed; no local npm runner or GitHub Actions result is available.
 - No paid APIs, live API calls, dependencies, or database schema changes were introduced.
+
+
+## 12. Stage 4.8 — evidence-grounded anomaly detection
+
+Implemented on 2026-12-21.
+
+### Evidence model
+
+- Anomaly results now distinguish `observed`, `inferred`, and `hypothesis` as separate evidence bases.
+- Session sources receive request-local IDs (`S1...`) and session claims receive request-local IDs (`C1...`). The model is instructed to cite only these IDs.
+- The analysis context includes source titles, URLs, provider types and bounded snippets, plus claim text, source linkage, recorded contradiction notes, synthesis findings and known gaps.
+- Returned source and claim references are resolved against the session maps. Unknown or invented IDs are discarded; original source metadata and snippets are attached to accepted references.
+- Observed findings require at least one valid source reference. Inferences require a valid source or claim reference. Hypotheses require an explicit unresolved question.
+- The prompt requires concrete signals for source-bias and methodology concerns; source category alone is not evidence of bias.
+- Result count is capped at 20 anomalies and eight unresolved questions per anomaly.
+
+### Result states and UI
+
+- `complete`: the scan returned no anomalies, or at least one anomaly passed evidence validation.
+- `inconclusive`: the model output could not be parsed or every proposed anomaly failed evidence validation.
+- `failed`: the service encountered an execution error.
+- The UI no longer renders an empty/invalid scan as a clean bill of health. It distinguishes “No anomalies detected in the supplied session records” from inconclusive and failed scans.
+- Each finding displays its epistemic basis, exact source/claim IDs, unresolved questions and bounded recommendation.
+
+### Mocked regression tests
+
+- A valid observed contradiction maps `S1` and `C1` back to the actual session source and claim; invented IDs are dropped.
+- A hypothesis remains explicitly a hypothesis and requires a question to verify.
+- Observed/inferred findings without valid references are rejected.
+- A scan where every proposed finding is rejected returns `inconclusive`, not “no anomalies”.
+- Tests use mocked Gemini responses and session data; no external API is called.
+
+### Limits and verification
+
+- This is evidence-linked triage, not an automated scientific adjudicator. “Observed” means present in the supplied record/snippet, not independently verified against a full paper.
+- Severity is still a model-assigned triage label, not a calibrated risk score.
+- Hypotheses are displayed as questions to investigate, never as established facts.
+- Existing session claims and source snippets may themselves be incomplete or wrong.
+- Tests are authored but not executed; local npm and Actions execution remain unverified.
+- No paid API calls, live model/search requests, new dependencies, or database schema changes were introduced.
