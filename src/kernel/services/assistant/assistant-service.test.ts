@@ -589,4 +589,39 @@ describe('AssistantService', () => {
             expect.objectContaining({ kind: 'interrupted', outcome: 'partial' }),
         );
     });
+    it('passes the Assistant turn abort signal into action execution', async () => {
+        const controller = new AbortController();
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async (_args: Record<string, unknown>, context?: { signal?: AbortSignal }) => ({
+            ok: true,
+            detail: 'browser executed',
+            evidence: context?.signal === controller.signal ? 'signal propagated' : 'missing signal',
+        }));
+        registry.register({
+            id: 'assistant.browser',
+            group: 'work',
+            description: 'browser',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            run,
+        });
+        const llm = llmStub([
+            {
+                content: '',
+                toolCalls: [{ id: 'browser-1', type: 'function', function: { name: 'assistant.browser', arguments: '{}' } }],
+            },
+            { content: 'Browser task complete.' },
+        ]);
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+        });
+        await service.ask({ text: 'open browser', signal: controller.signal });
+        expect(run).toHaveBeenCalledWith({}, { signal: controller.signal });
+    });
+
 });
