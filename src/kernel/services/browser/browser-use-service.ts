@@ -391,7 +391,7 @@ export class BrowserUseService {
             }
             const parsed = JSON.parse(raw) as { urlOrigin?: unknown; text?: unknown; truncated?: unknown };
             if (typeof parsed.urlOrigin !== 'string' || typeof parsed.text !== 'string' ||
-                parsed.text.length > maxChars || typeof parsed.truncated !== 'boolean') {
+                Array.from(parsed.text).length > maxChars || typeof parsed.truncated !== 'boolean') {
                 throw new Error('sidecar returned an invalid page-read result');
             }
             let origin: string;
