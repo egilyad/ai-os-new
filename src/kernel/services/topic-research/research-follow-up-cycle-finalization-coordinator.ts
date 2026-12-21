@@ -34,6 +34,23 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
     if (!['completed', 'needs_review', 'blocked', 'failed'].includes(snapshot.status)) {
       throw new Error(`Follow-up cycle is not terminal and cannot be finalized: ${snapshot.status}.`);
     }
+    const taskIds = snapshot.tasks.map(task => task.taskId);
+    if (taskIds.some(id => !id.trim()) || new Set(taskIds).size !== taskIds.length) {
+      throw new Error('Follow-up finalization requires unique, non-empty task identities.');
+    }
+    const derivedStatus = snapshot.tasks.length === 0
+      || snapshot.tasks.every(task => task.status === 'accepted' || task.status === 'skipped')
+      ? 'completed'
+      : snapshot.tasks.some(task => task.status === 'needs_review' || task.status === 'rejected')
+        ? 'needs_review'
+        : snapshot.tasks.some(task => task.status === 'blocked')
+          ? 'blocked'
+          : snapshot.tasks.some(task => task.status === 'failed')
+            ? 'failed'
+            : 'ready';
+    if (derivedStatus !== snapshot.status) {
+      throw new Error(`Follow-up finalization status does not match task outcomes: expected ${derivedStatus}, received ${snapshot.status}.`);
+    }
     const nonTerminal = snapshot.tasks.filter(task => !TERMINAL_TASK_STATUSES.has(task.status));
     if (nonTerminal.length) {
       throw new Error(`Follow-up finalization rejected non-terminal tasks: ${nonTerminal.map(task => task.taskId).join(', ')}.`);
