@@ -1168,7 +1168,7 @@ export const summaryMetricCard: CSSProperties = {
     padding: '1.5rem',
     borderRadius: 16,
     border: '1px solid var(--surface-alt)',
-    background: 'linear-gradient(145deg, var(--surface-alt) 0%, rgba(0,0,0,0.2) 100%)',
+    background: 'linear-gradient(145deg, var(--surface-alt) 0%, var(--debate-overlay) 100%)',
     position: 'relative',
     overflow: 'hidden',
 };
@@ -1265,7 +1265,7 @@ export const providerBadge: CSSProperties = {
 export const scoreRowDefault: CSSProperties = {
     padding: '1rem',
     borderRadius: 12,
-    background: 'rgba(0,0,0,0.15)',
+    background: 'var(--surface-alt)',
     border: '1px solid var(--surface-alt)',
 };
 export const winnerRow: CSSProperties = {
