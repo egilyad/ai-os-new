@@ -113,3 +113,50 @@ describe('buildGeminiEvidenceDependencyGraph', () => {
     });
 
 });
+
+
+describe('analyzeGeminiEvidenceGraph', () => {
+    it('identifies cross-type connectors, isolated nodes and structural claim coverage', async () => {
+        const { analyzeGeminiEvidenceGraph } = await import('./gemini-evidence-graph');
+        const graph = buildGeminiEvidenceDependencyGraph({
+            ...baseReport,
+            claims: [
+                ...baseReport.claims,
+                {
+                    claimId: 'C2', claim: 'A claim with no evidence.', assessment: 'unverifiable', confidence: 0,
+                    evidenceContext: { citedSourceCount: 0, distinctDomainCount: 0, sourceDiversity: 'none', freshness: 'unknown' },
+                    integrityEvidenceIds: [],
+                },
+                {
+                    claimId: 'C3', claim: 'A claim with one record.', assessment: 'uncertain', confidence: 0.2,
+                    evidenceContext: { citedSourceCount: 1, distinctDomainCount: 1, sourceDiversity: 'single_domain', freshness: 'fresh' },
+                    integrityEvidenceIds: ['EI1'],
+                },
+            ],
+        });
+        const insights = analyzeGeminiEvidenceGraph(graph);
+        expect(insights.connectorCount).toBeGreaterThan(0);
+        expect(insights.claimsWithoutEvidence).toBe(1);
+        expect(insights.claimsWithSingleEvidence).toBe(2);
+        expect(insights.insights.some((item) => item.code === 'isolated_node' && item.nodeId === 'claim:C2')).toBe(true);
+        expect(insights.insights.some((item) => item.code === 'claim_no_evidence' && item.nodeId === 'claim:C2')).toBe(true);
+        expect(insights.insights.some((item) => item.code === 'unresolved_tension' && item.nodeId === 'tension:1')).toBe(true);
+        expect(insights.insights.some((item) => item.code === 'anomaly_impact' && item.nodeId === 'anomaly:1')).toBe(true);
+    });
+
+    it('returns stable empty insights for an empty graph', async () => {
+        const { analyzeGeminiEvidenceGraph } = await import('./gemini-evidence-graph');
+        expect(analyzeGeminiEvidenceGraph({ nodes: [], edges: [], diagnostics: [] })).toEqual({
+            nodeCount: 0, edgeCount: 0, connectedNodeCount: 0, isolatedNodeCount: 0,
+            connectorCount: 0, claimsWithoutEvidence: 0, claimsWithSingleEvidence: 0, insights: [],
+        });
+    });
+
+    it('is deterministic and ignores dangling edges when counting structure', async () => {
+        const { analyzeGeminiEvidenceGraph } = await import('./gemini-evidence-graph');
+        const graph = buildGeminiEvidenceDependencyGraph(baseReport);
+        const withDangling = { ...graph, edges: [...graph.edges, { id: 'bad', from: 'claim:missing', to: 'evidence:EI1', type: 'supported_by' as const }] };
+        expect(analyzeGeminiEvidenceGraph(withDangling)).toEqual(analyzeGeminiEvidenceGraph(withDangling));
+        expect(analyzeGeminiEvidenceGraph(withDangling).edgeCount).toBe(graph.edges.length);
+    });
+});
