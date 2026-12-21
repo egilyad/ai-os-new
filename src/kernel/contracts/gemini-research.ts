@@ -98,6 +98,7 @@ export interface GeminiAnomalyClaimRef {
 }
 
 export interface GeminiAnomalyResult {
+    status: 'complete' | 'inconclusive' | 'failed';
     anomalies: Array<{
         type: 'contradiction' | 'data_gap' | 'methodology_flaw' | 'source_bias';
         severity: 'critical' | 'warning' | 'info';
