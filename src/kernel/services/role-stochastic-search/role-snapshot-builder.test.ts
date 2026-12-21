@@ -17,9 +17,9 @@ function makeRole(overrides: Partial<Role> = {}): Role {
     };
 }
 
-function makeBuilder(role: Role | undefined = makeRole()) {
+function makeBuilder(role: Role | undefined = makeRole(), missingRole = false) {
     const whenReady = vi.fn(async () => undefined);
-    const getRole = vi.fn(() => role);
+    const getRole = vi.fn(() => missingRole ? undefined : role);
     const resolveAgent = vi.fn(() => ({
         id: 'agent-a',
         name: 'Agent A',
@@ -66,7 +66,7 @@ describe('RoleSnapshotBuilder', () => {
     });
 
     it('rejects missing roles and empty role instructions', async () => {
-        await expect(makeBuilder(undefined).builder.build('agent-a', 'missing')).rejects.toThrow(
+        await expect(makeBuilder(undefined, true).builder.build('agent-a', 'missing')).rejects.toThrow(
             'does not exist',
         );
         await expect(
