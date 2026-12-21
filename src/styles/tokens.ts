@@ -14,7 +14,7 @@ import type { CSSProperties } from 'react';
  */
 
 export function cssVar(name: string): string {
-    return `var(${name})`;
+    return `var(--${name.replace(/^--/, '')})`;
 }
 
 /** Pre-resolved `var(--token)` strings for use inside TS-composed style objects. */
