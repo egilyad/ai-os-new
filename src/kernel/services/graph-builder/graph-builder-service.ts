@@ -16,6 +16,7 @@ import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
 import { extractGraphPdfPages, type GraphPdfPageText } from './pdf-text-extractor';
 import { mergeSourceIntoGraph as mergeGraphSource } from './graph-source-merger';
+import { formatCitationLocation } from '../../contracts/graph-citation-location';
 
 
 function parseModelJson(content: string): unknown {
@@ -250,6 +251,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                             sourceRef,
                             quote: evidenceQuote,
                             locator: { kind: 'pdf_page', pageNumber: matchedPage.pageNumber, startOffset: pageOffset, endOffset: pageOffset + evidenceQuote.length },
+                            location: { kind: 'pdf_page', page: matchedPage.pageNumber, quote: evidenceQuote },
                         }];
                     }
                 } else {
@@ -261,11 +263,12 @@ export class GraphBuilderService implements IGraphBuilderService {
                             sourceRef,
                             quote: evidenceQuote,
                             locator: { kind: 'text', startOffset: evidenceStart, endOffset: evidenceStart + evidenceQuote.length },
+                            location: { kind: 'text_offset', startOffset: evidenceStart, endOffset: evidenceStart + evidenceQuote.length, quote: evidenceQuote },
                         }];
                     }
                 }
                 const { evidenceQuote: _untrustedEvidenceQuote, ...nodeData } = node;
-                const { evidence: _untrustedNodeEvidence, ...safeNodeMetadata } = node.metadata && typeof node.metadata === 'object' ? node.metadata as Record<string, unknown> : {};
+                const { evidence: _untrustedNodeEvidence, sourceIds: _untrustedSourceIds, ...safeNodeMetadata } = node.metadata && typeof node.metadata === 'object' ? node.metadata as Record<string, unknown> : {};
                 return [
                 id,
                 {
@@ -275,6 +278,7 @@ export class GraphBuilderService implements IGraphBuilderService {
                         ...safeNodeMetadata,
                         source: input.kind,
                         sourceRef,
+                        sourceIds: [sourceId],
                         ...(evidence.length ? { evidence } : {}),
                         createdBy: 'ai',
                     },
@@ -723,7 +727,12 @@ export class GraphBuilderService implements IGraphBuilderService {
             for (const evidence of node.metadata?.evidence ?? []) {
                 lines.push(indent + '  - Evidence: “' + evidence.quote.replace(/\n/g, ' ') + '”');
                 lines.push(indent + '    - Source: ' + evidence.sourceRef);
-                lines.push(indent + '    - ' + (evidence.locator.kind === 'pdf_page' ? 'PDF page ' + evidence.locator.pageNumber + ' offsets: ' : 'Text offsets: ') + evidence.locator.startOffset + '–' + evidence.locator.endOffset);
+                const citationLocation = evidence.location
+                    ? formatCitationLocation(evidence.location)
+                    : evidence.locator.kind === 'pdf_page'
+                        ? 'PDF page ' + evidence.locator.pageNumber + ' offsets: ' + evidence.locator.startOffset + '–' + evidence.locator.endOffset
+                        : 'Text offsets: ' + evidence.locator.startOffset + '–' + evidence.locator.endOffset;
+                lines.push(indent + '    - ' + citationLocation);
             }
             for (const childId of node.children) render(childId, depth + 1);
         };
