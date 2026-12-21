@@ -324,6 +324,7 @@ export class CrewService implements ICrewService {
         const tasks = await this.repo.listTasks(crewId);
         const ordered = this.orderTasks(crew, tasks);
         let reset = !fromTaskId;
+        const resetTaskIds: string[] = [];
         for (const t of ordered) {
             if (fromTaskId && t.id === fromTaskId) reset = true;
             if (!reset) continue;
@@ -334,11 +335,15 @@ export class CrewService implements ICrewService {
             t.completedAt = undefined;
             t.updatedAt = now();
             await this.repo.putTask(t);
+            resetTaskIds.push(t.id);
         }
         crew.status = 'ready';
         crew.currentTaskId = undefined;
         crew.updatedAt = now();
         await this.repo.putCrew(crew);
+        if (resetTaskIds.length > 0) {
+            this.events.emit(EVENTS.TASKS_RESET, { crewId, taskIds: resetTaskIds });
+        }
     }
 
     private async drive(
