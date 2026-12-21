@@ -1,0 +1,107 @@
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const mocks = vi.hoisted(() => ({
+    sessions: [] as Array<Record<string, any>>,
+    createSession: vi.fn(),
+    runSession: vi.fn(),
+    resumeSession: vi.fn(),
+    listDatasets: vi.fn(),
+    readDatasetItems: vi.fn(),
+}));
+
+vi.mock('../../i18n/useTranslation', () => ({
+    useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('../../kernel/instances', () => ({
+    keyService: {
+        getKeys: () => [{
+            provider: 'openai',
+            status: 'active',
+            key: 'test-key',
+            availableModels: ['model-a'],
+            stats: { lastModel: 'model-a' },
+        }],
+    },
+    adapterRegistry: {
+        getAdapter: () => ({ getAvailableModels: async () => ['model-a'] }),
+    },
+    sesSessionService: {
+        listSessions: async () => mocks.sessions,
+        listDatasets: mocks.listDatasets,
+        readDatasetItems: mocks.readDatasetItems,
+        createSession: mocks.createSession,
+        runSession: mocks.runSession,
+        resumeSession: mocks.resumeSession,
+    },
+}));
+
+import StochasticExclusionSearchPanel from './StochasticExclusionSearchPanel';
+
+describe('StochasticExclusionSearchPanel', () => {
+    beforeEach(() => {
+        mocks.sessions = [];
+        mocks.listDatasets.mockResolvedValue([]);
+        mocks.readDatasetItems.mockResolvedValue([]);
+        mocks.createSession.mockImplementation(async (id, config, execution) => {
+            const created = {
+                id, config, execution, status: 'created',
+                accepted: [], attempts: [], totalAttempts: 0, rejectedDuplicates: 0,
+                createdAt: '2026-12-21T10:00:00.000Z',
+                updatedAt: '2026-12-21T10:00:00.000Z',
+            };
+            mocks.sessions = [created];
+            return created;
+        });
+        mocks.runSession.mockImplementation(async (id) => {
+            const completed = {
+                ...mocks.sessions.find((session) => session.id === id),
+                status: 'completed',
+                accepted: [{
+                    id: 'accepted-1', step: 1, summary: 'Candidate alpha',
+                    fingerprint: 'candidate|alpha', score: 0.91,
+                    content: 'A distinct accepted candidate.',
+                    acceptedAt: '2026-12-21T10:01:00.000Z',
+                }],
+                attempts: [{
+                    step: 1, attempt: 1, candidateSummary: 'Candidate alpha',
+                    candidateContent: 'A distinct accepted candidate.',
+                    fingerprint: 'candidate|alpha', score: 0.91,
+                    accepted: true, attemptedAt: '2026-12-21T10:01:00.000Z',
+                }],
+                totalAttempts: 1,
+                updatedAt: '2026-12-21T10:01:00.000Z',
+                stopReason: 'target_reached',
+            };
+            mocks.sessions = [completed];
+            return completed;
+        });
+    });
+
+    it('creates a persisted SES session, runs it and renders accepted history', async () => {
+        render(<StochasticExclusionSearchPanel />);
+        const task = await screen.findByLabelText('ses.task');
+        fireEvent.change(task, { target: { value: 'Find a distinct local-first retrieval method.' } });
+
+        const createButton = await screen.findByRole('button', { name: 'ses.create_and_run' });
+        await waitFor(() => expect(createButton).not.toBeDisabled());
+        fireEvent.click(createButton);
+
+        await waitFor(() => expect(mocks.createSession).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(mocks.runSession).toHaveBeenCalledTimes(1));
+        expect(mocks.createSession.mock.calls[0][1]).toMatchObject({
+            targetCount: 8,
+            maxAttemptsPerStep: 3,
+            maxTotalAttempts: 24,
+        });
+        expect(mocks.createSession.mock.calls[0][2]).toMatchObject({
+            question: 'Find a distinct local-first retrieval method.',
+            provider: 'openai',
+            model: 'model-a',
+        });
+        expect(await screen.findByText(/Candidate alpha/)).toBeTruthy();
+        expect(screen.getByText('ses.accepted_history')).toBeTruthy();
+    });
+});
