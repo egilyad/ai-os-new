@@ -136,6 +136,11 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
       return existing;
     }
     const expectedSequence = finalizations.at(-1)?.sequence ?? 0;
-    return this.persistence.appendFinalization(finalization, expectedSequence);
+    return this.persistence.appendFinalization(finalization, expectedSequence, cycleOperations.map(record => ({
+      idempotencyKey: record.idempotencyKey, sessionId: record.sessionId,
+      cycleNumber: record.cycleNumber, questionId: record.questionId, status: record.status,
+      ownerId: record.ownerId, fencingEpoch: record.fencingEpoch,
+      attempts: record.attempts, updatedAt: record.updatedAt,
+    })));
   }
 }
