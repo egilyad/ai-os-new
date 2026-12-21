@@ -40,7 +40,7 @@ class TrapCorpusTests(unittest.TestCase):
         self.assertTrue(any("backup" in question.lower() and "restore" in question.lower()
                             for question in CONTROL_QUESTIONS))
 
-    def test_reference_tree_uses_three_independent_documentation_sources(self):
+    def test_reference_tree_uses_four_independent_documentation_sources(self):
         self.assertEqual(len(SOURCES), 4)
         source_ids = set(SOURCES)
         self.assertTrue(all(set(item["sources"]).issubset(source_ids) for item in REFERENCE_TREE["criteria"]))
