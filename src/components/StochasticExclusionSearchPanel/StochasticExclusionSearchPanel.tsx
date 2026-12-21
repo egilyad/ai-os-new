@@ -412,6 +412,19 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                             </div>
                         </div>
 
+                        {selected.referenceItems?.length ? (
+                            <div style={cardStyle}>
+                                <h3 style={{ margin: '0 0 10px', fontSize: '0.95rem' }}>{t('ses.reference_snapshot')}</h3>
+                                <div style={{ display: 'grid', gap: 7 }}>
+                                    {selected.referenceItems.map((item) => (
+                                        <div key={item.sourceKind + ':' + item.itemId} style={{ padding: 9, borderRadius: 8, background: tokens.surfaceAlt, fontSize: '0.82rem' }}>
+                                            <b>{item.sourceKind} · {item.status} · {item.itemId}</b>
+                                            <p style={{ margin: '5px 0 0', whiteSpace: 'pre-wrap' }}>{item.outputText.slice(0, 900)}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : null}
                         <div style={cardStyle}>
                             <h3 style={{ margin: '0 0 10px', fontSize: '0.95rem' }}>{t('ses.attempt_history')}</h3>
                             <div style={{ display: 'grid', gap: 7 }}>
