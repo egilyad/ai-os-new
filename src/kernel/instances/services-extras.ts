@@ -721,6 +721,7 @@ export const sesSessionService = lazyService<import('../services/ses/ses-session
 export const roleExperimentRunner = lazyService<import('../services/role-stochastic-search/role-experiment-runner').RoleExperimentRunner>('roleExperimentRunner');
 export const conceptBlendingService = lazyService<import('../services/concept-blending/concept-blending-session-service').ConceptBlendingSessionService>('conceptBlendingService');
 export const kgdService = lazyService<import('../services/kgd/kgd-service').KgdService>('kgdService');
+export const kgdPipeline = lazyService<import('../services/kgd/kgd-pipeline').KgdPipeline>('kgdPipeline');
 export const roleExperimentStore = lazyService<import('../services/role-stochastic-search/role-experiment-store').DexieRoleExperimentStore>('roleExperimentStore');
 export const geminiResearchService = lazyService<IGeminiResearchService>('geminiResearchService');
 export const audienceService = lazyService<IAudienceService>('audienceService');
