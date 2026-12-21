@@ -25,7 +25,7 @@ const stochasticSearch: Record<string, string> = {
     'ses.stop_reason': 'Причина остановки',
     'ses.run': 'Запустить',
     'ses.stop': 'Приостановить',
-    'ses.stop_unavailable': 'Эта сессия не выполняется в текущем экземпляре приложения.'
+    'ses.stop_unavailable': 'Эта сессия не выполняется в текущем экземпляре приложения.',
     'ses.resume': 'Продолжить с увеличенным лимитом',
     'ses.accepted_history': 'Принятая история',
     'ses.no_accepted_items': 'Пока нет принятых кандидатов.',
