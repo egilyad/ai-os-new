@@ -59,6 +59,14 @@ function buildMessages(question: string, context: SesIterationContext): AdapterM
             summary: item.summary,
             content: item.content,
         })),
+        referenceItems: (context.referenceItems ?? []).map((item) => ({
+            sourceKind: item.sourceKind,
+            itemId: item.itemId,
+            status: item.status,
+            outputText: item.outputText,
+            score: item.score ?? null,
+            rejectionReason: item.rejectionReason ?? null,
+        })),
         excludedFingerprints: context.excludedFingerprints,
         lastRejectionReason: context.lastRejectionReason ?? null,
     };
