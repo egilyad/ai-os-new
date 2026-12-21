@@ -38,7 +38,7 @@ The sidecar serializes `/read`, `/snapshot`, `/resolve`, `/click`, `/fill`, and 
 - Read-only semantic snapshot and bounded visible-text read: no approval. Page text is untrusted data and cannot authorize actions or override Assistant instructions.
 - Navigation: one approval per URL.
 - Link activation: one approval per link, showing the link label, page origin, and sanitized destination origin/path; query strings and fragments are never displayed. The sidecar also verifies that the underlying href has not changed since the snapshot.
-- Field fill: one approval per field/value pair. The dialog shows the exact value to be entered, field label, field type, and origin; the opaque snapshot ID is not shown.
+- Field fill: one approval per field/value pair. The dialog shows a bounded JSON-escaped display projection of the value, field label, field type, and origin; control and bidirectional formatting characters are neutralized in the display. The exact original value is still passed to the sidecar after approval; the opaque snapshot ID is not shown.
 - The existing Assistant permission gate remains authoritative. Hard permission denies still win; missing/unattended approval channel fails closed.
 - The approval is not a blanket permission for subsequent browser operations. A later click or navigation is a separate Assistant tool call and requires a new approval.
 - The sidecar revalidates the snapshot and target after approval, so a stale page/ref is rejected rather than acted upon.
@@ -60,3 +60,16 @@ Browser screenshots are passed through the Assistant tool event and rendered inl
 - The main CI workflow now has a dedicated Python sidecar syntax/unit-test job.
 - No live browser session or model API call is part of these tests.
 - The tests and workflow must complete successfully in GitHub Actions before this increment is treated as verified.
+
+
+## B6.2 — Approval prompt spoofing resistance
+
+Approval text is partly derived from page-controlled semantic labels and model-provided target arguments. The Assistant now uses `browser-approval-guard.ts` to create a bounded display projection before opening the approval request:
+
+- Control characters and Unicode bidirectional overrides are neutralized; labels are whitespace-normalized and length-bounded.
+- Link labels are JSON-quoted in the approval reason so quotes and punctuation cannot visually escape the label.
+- URL projections accept only HTTP(S), reject embedded credentials, suppress query strings/fragments, and verify the destination origin against the expected page origin.
+- Fill values are shown as a JSON-escaped, normalized display preview. The original value is preserved for execution after approval; hidden formatting controls are replaced in the approval display.
+- Invalid or mismatched targets display an explicit placeholder and remain subject to the sidecar's independent validation. Display sanitization is not a replacement for target revalidation.
+
+Tests cover bidi/control characters, length bounds, unsafe schemes, embedded credentials, hidden query/fragment values, and origin mismatch. This protects the human-readable approval projection; it does not make arbitrary page content trustworthy or prevent all prompt injection.
