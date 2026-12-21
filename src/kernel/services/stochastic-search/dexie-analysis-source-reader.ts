@@ -228,7 +228,7 @@ export class DexieStochasticAnalysisSourceReader
                 runId: session.id,
                 attemptIndex: attempt.attempt,
                 outputText: attempt.candidateContent,
-                status: attempt.accepted ? 'accepted' : 'rejected',
+                status: attempt.accepted ? 'accepted' as const : 'rejected' as const,
                 score: attempt.score,
                 ...(attempt.rejectionReason ? { rejectionReason: attempt.rejectionReason } : {}),
                 createdAt: toIso(attempt.attemptedAt),
