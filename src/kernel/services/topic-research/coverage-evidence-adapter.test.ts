@@ -55,7 +55,7 @@ describe('buildCoverageEvidenceRecords', () => {
   it('does not assign unprofiled questions to an arbitrary profile direction', () => {
     const unprofiled = {
       ...session,
-      grid: { ...session.grid, nodes: session.grid.nodes.map(({ profileNodeId: _profileNodeId, ...node }) => node) },
+      grid: { ...session.grid, nodes: session.grid.nodes.map((node) => ({ ...node, profileNodeId: '' })) },
     };
     expect(buildCoverageEvidenceRecords(unprofiled)).toEqual([]);
   });
