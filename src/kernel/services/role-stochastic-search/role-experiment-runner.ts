@@ -312,6 +312,9 @@ export class RoleExperimentRunner {
 
         const experiment = await this.deps.store.getExperiment(existing.experimentId);
         if (!experiment) throw new Error(`Role experiment not found: ${existing.experimentId}`);
+        if (!context && this.activeExperiments.has(existing.experimentId)) {
+            throw new Error('Use the active experiment worker; standalone run execution is blocked while the batch is active.');
+        }
         if (['stopping', 'stopped', 'cancelled', 'paused_role_drift', 'budget_exhausted'].includes(experiment.status)) {
             throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
         }
