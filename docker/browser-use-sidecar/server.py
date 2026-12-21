@@ -929,7 +929,7 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
         origin = f"{target_parsed.scheme}://{target_parsed.netloc}"
         if origin != snapshot['origin']:
             raise HTTPException(status_code=403, detail="cross-origin link navigation is not enabled")
-        risk_text = f"{identity.get('name', '')} {validated_target}".lower()
+        risk_text = urllib.parse.unquote(f"{identity.get('name', '')} {validated_target}").lower()
         if _is_restricted_browser_target(risk_text):
             raise HTTPException(status_code=403, detail="potentially destructive or transactional link is blocked")
         async def guard_main_frame_navigation(route):
