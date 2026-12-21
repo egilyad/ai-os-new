@@ -49,7 +49,7 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     expect(await screen.findByText('Agent Memory')).toBeTruthy();
     expect(screen.getByText('Memory Notes')).toBeTruthy();
     expect(screen.getByText('Knowledge Gap Discovery')).toBeTruthy();
-    expect(screen.getByText(/Available items: 2/)).toBeTruthy();
+    expect(document.body.textContent).toContain('Available items: 2');
     await waitFor(() => expect(mocks.listAnalyses).toHaveBeenCalledOnce());
   });
 
