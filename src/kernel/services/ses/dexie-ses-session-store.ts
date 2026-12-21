@@ -98,7 +98,9 @@ export class DexieSesSessionStore implements SesSessionStore {
       const current = row?.value as SesPersistedSession | undefined;
       if (!row || !current || current.status !== 'running' ||
           current.runLease?.ownerId !== ownerId ||
-          current.runLease.fencingEpoch !== fencingEpoch) return false;
+          current.runLease?.fencingEpoch !== fencingEpoch ||
+          session.runLease?.ownerId !== ownerId ||
+          session.runLease?.fencingEpoch !== fencingEpoch) return false;
       await db.keyValue.put({ ...row, value: session, version: (row.version ?? 0) + 1 });
       return true;
     });
