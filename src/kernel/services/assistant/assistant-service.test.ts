@@ -717,6 +717,73 @@ describe('AssistantService', () => {
         expect(run).toHaveBeenCalledTimes(1);
     });
 
+    it('requires a separate approval showing the exact value for one browser field fill', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'field filled' }));
+        registry.register({
+            id: 'assistant.browser.fill',
+            group: 'work',
+            description: 'one semantic field fill',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalReason: (args) => 'Approve fill: ' + String(args['expectedName']) + '=' + JSON.stringify(args['value']),
+            approvalInput: (args) => ({
+                field: args['expectedName'],
+                origin: args['expectedOrigin'],
+                inputKind: args['expectedInputKind'],
+                value: args['value'],
+            }),
+            run,
+        });
+        const llm = llmStub([
+            {
+                content: '',
+                toolCalls: [{
+                    id: 'semantic-fill',
+                    type: 'function',
+                    function: {
+                        name: 'assistant.browser.fill',
+                        arguments: JSON.stringify({
+                            snapshotId: '0123456789abcdef0123456789abcdef',
+                            ref: 'e2',
+                            expectedRole: 'textbox',
+                            expectedName: 'Search',
+                            expectedOrigin: 'https://example.com',
+                            expectedInputKind: 'text',
+                            value: 'multi agent systems',
+                        }),
+                    },
+                }],
+            },
+            { content: 'The field was filled.' },
+        ]);
+        const request = vi.fn(async () => 'allow' as const);
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+        });
+
+        await service.ask({ text: 'fill the search field' });
+
+        expect(request).toHaveBeenCalledWith(expect.objectContaining({
+            toolId: 'assistant.browser.fill',
+            reason: 'Approve fill: Search="multi agent systems"',
+            input: {
+                field: 'Search',
+                origin: 'https://example.com',
+                inputKind: 'text',
+                value: 'multi agent systems',
+            },
+        }));
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
     it('forwards browser screenshots to the UI event without putting image data in the model transcript', async () => {
         const image = 'data:image/png;base64,iVBORw0KGgo=';
         const registry = new AssistantActionRegistry();
