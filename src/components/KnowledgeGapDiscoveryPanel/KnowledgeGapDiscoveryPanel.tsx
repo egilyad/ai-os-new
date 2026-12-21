@@ -66,6 +66,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const providerKeys = useKeyStore((state) => state.keys);
+  const providersLoaded = useKeyStore((state) => state.isLoaded);
 
   const activeProviderKeys = useMemo(
     () => providerKeys.filter((key) => key.status === 'active' && key.key),
@@ -223,7 +224,9 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
                 <small style={{ color: 'var(--text-secondary)' }}>{availableModels.length} model(s) available from active keys; custom IDs are also accepted.</small>
               </label>
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 12 }}>KGD uses only the provider and model entered here; it does not silently select a fallback.</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 12 }}>
+              {providersLoaded ? (activeProviders.length ? 'KGD uses only the provider and model entered here; it does not silently select a fallback.' : 'No active provider keys are loaded. Add or activate a provider key in Provider Manager.') : 'Loading configured provider keys…'}
+            </p>
             <button type="button" disabled={busy || loading || !selectedItems.length} onClick={() => void runAnalysis()} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>
               {busy ? 'Analysis running…' : 'Run Knowledge Gap Analysis'}
             </button>
