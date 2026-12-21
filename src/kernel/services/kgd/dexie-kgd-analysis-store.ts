@@ -240,7 +240,7 @@ const analysisRecordSchema = z.object({
       const right = evidenceClaims[rightIndex]!;
       if (left.topicId === right.topicId && left.dimension === right.dimension) {
         const [first, second] = [left.claimId, right.claimId].sort();
-        expectedAssessmentPairs.add(`${first}\\u0000${second}`);
+        expectedAssessmentPairs.add(`${first}\u0000${second}`);
       }
     }
   }
