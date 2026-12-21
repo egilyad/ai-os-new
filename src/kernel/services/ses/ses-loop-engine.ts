@@ -126,6 +126,38 @@ export class SesLoopEngine {
             }
         };
 
+        const persistFailedAttempt = async (
+            step: number,
+            attempt: number,
+            reason: string,
+            proposal?: SesCandidateProposal,
+        ): Promise<boolean> => {
+            const summary = typeof proposal?.summary === 'string' ? proposal.summary.slice(0, 500) : '';
+            const content = typeof proposal?.content === 'string' ? proposal.content.slice(0, 20_000) : '';
+            const score = typeof proposal?.score === 'number' &&
+                Number.isFinite(proposal.score) && proposal.score >= 0 && proposal.score <= 1
+                ? proposal.score : 0;
+            const attemptRecord: SesIterationAttempt = {
+                step,
+                attempt,
+                candidateSummary: summary,
+                candidateContent: content,
+                fingerprint: buildFingerprint(summary, content),
+                score,
+                accepted: false,
+                attemptedAt: now(),
+                rejectionReason: reason,
+            };
+            if (!await persistCheckpoint({
+                accepted,
+                attempts: [...attempts, attemptRecord],
+                totalAttempts,
+                rejectedDuplicates,
+            })) return false;
+            attempts.push(attemptRecord);
+            return true;
+        };
+
         while (accepted.length < config.targetCount) {
             if (signal?.aborted) {
                 stopReason = 'aborted';
@@ -166,19 +198,21 @@ export class SesLoopEngine {
                         lastRejectionReason,
                     }, signal);
                 } catch (error) {
+                    const message = error instanceof Error ? error.message : String(error);
                     if (signal?.aborted) {
                         stopReason = 'aborted';
+                        await persistFailedAttempt(step, attempt, 'aborted_before_candidate');
                     } else {
                         stopReason = 'executor_error';
-                        errorMessage = error instanceof Error ? error.message : String(error);
+                        errorMessage = message;
+                        await persistFailedAttempt(step, attempt, 'executor_error:' + message);
                     }
-                    await persistCheckpoint({ accepted, attempts, totalAttempts, rejectedDuplicates });
                     break;
                 }
 
                 if (signal?.aborted) {
                     stopReason = 'aborted';
-                    await persistCheckpoint({ accepted, attempts, totalAttempts, rejectedDuplicates });
+                    await persistFailedAttempt(step, attempt, 'aborted_before_acceptance', proposal);
                     break;
                 }
 
@@ -186,7 +220,7 @@ export class SesLoopEngine {
                 if (invalidProposal) {
                     stopReason = 'executor_error';
                     errorMessage = invalidProposal;
-                    await persistCheckpoint({ accepted, attempts, totalAttempts, rejectedDuplicates });
+                    await persistFailedAttempt(step, attempt, 'invalid_candidate:' + invalidProposal, proposal);
                     break;
                 }
 
