@@ -119,4 +119,23 @@ describe('TopicResearchSessionService', () => {
       grid: { ...store.value.grid, updatedAt: later, nodes: [{ ...answered, text: 'Rewritten question?' }] },
     })).rejects.toThrow(/answer history/);
   });
+  it('does not allow edits that would mutate an active paused cycle', async () => {
+    const store = new MemoryStore();
+    const service = new TopicResearchSessionService(store);
+    await service.createSession({
+      id: 'session-1', gridId: 'grid-1', profileNodeId: 'profile-topic',
+      title: 'Research local-first systems', topicTitle: 'Local-first systems', at: now,
+    });
+    const current = store.value!;
+    store.value = {
+      ...current,
+      status: 'paused',
+      cycles: [{ cycleNumber: 1, status: 'running', gridVersion: 1, startedAt: now, updatedAt: now }],
+    };
+    await expect(service.updateQuestionGrid({
+      sessionId: current.id, expectedRevision: 1, at: later,
+      grid: { ...current.grid, updatedAt: later, nodes: [question('q1')] },
+    })).rejects.toThrow(/research cycle is running/);
+  });
+
 });
