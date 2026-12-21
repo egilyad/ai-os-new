@@ -87,12 +87,26 @@ export interface GeminiPeerReviewOutput {
     }>;
 }
 
+export interface GeminiAnomalyEvidenceRef {
+    evidenceId: string;
+    source: GeminiResearchSource;
+}
+
+export interface GeminiAnomalyClaimRef {
+    claimId: string;
+    text: string;
+}
+
 export interface GeminiAnomalyResult {
     anomalies: Array<{
         type: 'contradiction' | 'data_gap' | 'methodology_flaw' | 'source_bias';
         severity: 'critical' | 'warning' | 'info';
+        /** observed = directly present in retrieved/session evidence; inferred = reasoned from evidence; hypothesis = requires verification. */
+        evidenceBasis: 'observed' | 'inferred' | 'hypothesis';
         description: string;
-        affectedClaims: string[];
+        evidence: GeminiAnomalyEvidenceRef[];
+        affectedClaims: GeminiAnomalyClaimRef[];
+        unresolvedQuestions: string[];
         recommendation: string;
     }>;
 }
