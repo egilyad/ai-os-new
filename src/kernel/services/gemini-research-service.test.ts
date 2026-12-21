@@ -739,6 +739,7 @@ describe('GeminiAugmentedResearchService', () => {
 
         const result = await service.detectAnomalies('session-1');
 
+        expect(result.status).toBe('complete');
         expect(result.anomalies).toHaveLength(1);
         expect(result.anomalies[0]).toEqual(expect.objectContaining({
             evidenceBasis: 'observed',
@@ -824,6 +825,7 @@ describe('GeminiAugmentedResearchService', () => {
 
         const result = await service.detectAnomalies('session-2');
 
+        expect(result.status).toBe('inconclusive');
         expect(result.anomalies).toHaveLength(1);
         expect(result.anomalies[0]).toEqual(expect.objectContaining({
             evidenceBasis: 'hypothesis',
