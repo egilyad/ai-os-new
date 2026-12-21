@@ -103,6 +103,8 @@ export interface BrowserSemanticResolution {
 }
 
 export interface BrowserActResult {
+    /** Sidecar operation identity for bounded reconciliation; never contains page or form data. */
+    operationId: string;
     ok: boolean;
     via: 'sidecar';
     action: string;
@@ -473,6 +475,7 @@ export class BrowserUseService {
                 throw new Error('sidecar returned an invalid semantic click result');
             }
             return {
+                operationId: operation.operationId,
                 ok: true,
                 via: 'sidecar',
                 action: 'semantic_click',
@@ -657,7 +660,7 @@ export class BrowserUseService {
         const { output, screenshot, error } = parseActResult(text);
         if (error) throw new Error(`sidecar ${action}: ${error}`);
         if (!output) throw new Error(`sidecar ${action}: пустой результат`);
-        return { ok: true, via: 'sidecar', action, output, screenshot };
+        return { operationId, ok: true, via: 'sidecar', action, output, screenshot };
     }
 
     /** A failed transport or response body is not evidence that a mutation did not execute. */
