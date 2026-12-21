@@ -139,6 +139,9 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/role-stochastic-search/dexie-role-lease-store.ts',
         'src/kernel/services/role-stochastic-search/role-budget-tracker.ts',
         'src/kernel/services/role-stochastic-search/role-experiment-analysis-reader.ts',
+        'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx',
+        'src/route-imports.ts',
+        'src/route-registry-content.ts',
         'src/kernel/service-registration/phase115-role-stochastic-search.ts',
         'src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts',
         'src/kernel/services/role-stochastic-search/role-schedule-planner.ts',
@@ -151,6 +154,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/contracts/role-experiment-store.ts',
         'src/kernel/contracts/role-reader.ts',
       ],
+      panelId: 'role-stochastic-search',
       storeId: 'role-experiment-store',
       testPaths: [
         'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx',
@@ -165,6 +169,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/role-stochastic-search/dexie-role-lease-store.test.ts',
         'src/kernel/services/role-stochastic-search/role-budget-tracker.test.ts',
         'src/kernel/services/role-stochastic-search/role-experiment-store.integration.test.ts',
+        'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx',
         'src/kernel/services/role-stochastic-search/role-schedule-planner.test.ts',
         'src/kernel/services/stochastic-search/provider-capacity-gate.test.ts',
         'src/kernel/services/stochastic-search/stochastic-run-executor.test.ts',
@@ -180,7 +185,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'The runner acquires one durable experiment lease shared by its parallel workers. Each run also has a claimToken. DexieRoleExperimentStore.finishRun validates ownerId + fencingEpoch + lease expiry in the same transaction that writes the terminal run and attempt. Lease release preserves an expired tombstone so fencing epochs remain monotonic.',
       'RoleBudgetTracker reserves estimated prompt tokens plus max output tokens before provider execution, settles actual prompt/completion usage afterwards, and persists a budget snapshot. maxRuns, maxInputTokens, maxOutputTokens and maxTotalTokens are enforced; cost limits are deferred because StochasticRunExecutor does not yet expose priced usage.',
       'The shared AnalysisDatasetPort already reads Role Experiment records through DexieStochasticAnalysisSourceReader, so SES can consume them as external reference data without synthetic Stochastic Search rows. The separate RoleExperimentAnalysisReader remains an alternate adapter and is not on the canonical registered path.',
-      'RSS remains partially implemented: a dedicated panel, explicit retry/stop/resume/recovery UX, and full browser-level multi-tab/UI verification are still outstanding. The component must remain hidden from navigation until that panel exists.',
+      'The dedicated RoleStochasticSearchPanel is already registered in Research navigation and route imports. It supports experiment creation, role selection, run/stop/resume, explicit failed-slot retry, abandoned-run recovery confirmation, and budget/status visibility.'
+      'RSS remains partially implemented pending real-browser multi-tab and end-to-end UI verification. Current coverage includes runner-level cross-tab ownership simulation, Dexie lease atomicity/fencing tests, and a Dexie store integration test.',
     ],
   },
 
