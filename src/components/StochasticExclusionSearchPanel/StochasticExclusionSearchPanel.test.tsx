@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     runSession: vi.fn(),
     resumeSession: vi.fn(),
     stopSession: vi.fn(),
+    recoverStaleSession: vi.fn(),
     listDatasets: vi.fn(),
     readDatasetItems: vi.fn(),
 }));
@@ -38,6 +39,7 @@ vi.mock('../../kernel/instances', () => ({
         runSession: mocks.runSession,
         resumeSession: mocks.resumeSession,
         stopSession: mocks.stopSession,
+        recoverStaleSession: mocks.recoverStaleSession,
     },
 }));
 
@@ -94,6 +96,43 @@ describe('StochasticExclusionSearchPanel', () => {
             mocks.sessions = [completed];
             return completed;
         });
+    });
+
+    it('offers explicit recovery for a persisted running session and passes its fencing epoch', async () => {
+        const stale = {
+            id: 'ses-stale',
+            config: {
+                targetCount: 1, maxAttemptsPerStep: 2, maxTotalAttempts: 4,
+                maxHistoryItems: 3, minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+            },
+            execution: {
+                question: 'Recover a run left active after reload.',
+                provider: 'openai', model: 'model-a', maxTokens: 512,
+                requestsPerMinute: 30, tokensPerMinute: 20000,
+            },
+            status: 'running',
+            runLease: { ownerId: 'old-tab', fencingEpoch: 7, acquiredAt: '2026-12-21T10:00:00.000Z' },
+            accepted: [], attempts: [], totalAttempts: 0, rejectedDuplicates: 0,
+            createdAt: '2026-12-21T10:00:00.000Z',
+            updatedAt: '2026-12-21T10:00:00.000Z',
+        };
+        mocks.sessions = [stale];
+        mocks.recoverStaleSession.mockImplementation(async (id: string, epoch: number) => {
+            const recovered = {
+                ...stale, status: 'completed',
+                runLease: { ownerId: 'new-tab', fencingEpoch: epoch + 1, acquiredAt: '2026-12-21T10:02:00.000Z' },
+            };
+            mocks.sessions = [recovered];
+            return recovered;
+        });
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+        render(<StochasticExclusionSearchPanel />);
+
+        fireEvent.click(await screen.findByRole('button', { name: /Recover a run left active/ }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Recover stale run' }));
+
+        await waitFor(() => expect(mocks.recoverStaleSession).toHaveBeenCalledWith('ses-stale', 7));
+        confirm.mockRestore();
     });
 
     it('creates a persisted SES session, runs it and renders accepted history', async () => {
