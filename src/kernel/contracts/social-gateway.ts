@@ -14,6 +14,8 @@ export interface SocialCapabilities {
 }
 
 export interface SocialSendMessageInput {
+    /** Stable local account identifier selecting the configured platform identity. */
+    accountId: string;
     /** Platform-native recipient identifier; never infer it from display names. */
     recipientId: string;
     text: string;
@@ -36,6 +38,7 @@ export interface SocialHealthResult {
 
 export interface ISocialAdapter {
     readonly platform: SocialPlatform;
+    readonly accountId: string;
     getCapabilities(): Readonly<SocialCapabilities>;
     sendText(input: SocialSendMessageInput): Promise<SocialSendMessageResult>;
     checkHealth(): Promise<SocialHealthResult>;
@@ -44,7 +47,7 @@ export interface ISocialAdapter {
 export interface ISocialChannelRegistry {
     register(adapter: ISocialAdapter): void;
     unregister(platform: SocialPlatform): boolean;
-    get(platform: SocialPlatform): ISocialAdapter | undefined;
-    has(platform: SocialPlatform): boolean;
+    get(platform: SocialPlatform, accountId: string): ISocialAdapter | undefined;
+    has(platform: SocialPlatform, accountId: string): boolean;
     listPlatforms(): SocialPlatform[];
 }
