@@ -216,7 +216,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
             startedAt: experiment.createdAt,
             status: 'succeeded',
             answer: 'must not persist',
-        }, proof('tab-a', 1)));
+        }, proof('tab-a', 1)))).rejects.toThrow('claim no longer owned');
 
         expect((await onConnection(dbA, () => store.getRun(runId)))?.answer).toBeUndefined();
         expect(await onConnection(dbA, () => store.listAttempts(runId))).toHaveLength(0);
