@@ -744,3 +744,29 @@ jobs:
                     src/components/PresencePanel/PresencePanel.test.tsx \
                     src/components/Assistant/AssistantPanel.test.tsx \
                     --pool=forks --no-coverage
+
+    browser-sidecar-tests:
+        name: Browser Sidecar Unit Tests
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Create isolated Python environment
+              run: python3 -m venv .venv
+
+            - name: Install minimal sidecar test dependencies
+              run: .venv/bin/python -m pip install "fastapi==0.143.0"
+
+            - name: Compile sidecar modules
+              working-directory: docker/browser-use-sidecar
+              run: ../../.venv/bin/python -m py_compile server.py ssrf_guard.py
+
+            - name: Run sidecar unit tests
+              working-directory: docker/browser-use-sidecar
+              run: ../../.venv/bin/python -m unittest discover -s tests -v
+
