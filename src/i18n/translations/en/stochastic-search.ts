@@ -25,6 +25,7 @@ const stochasticSearch: Record<string, string> = {
     'ses.stop_reason': 'Stop reason',
     'ses.run': 'Run',
     'ses.stop': 'Pause',
+    'ses.stop_unavailable': 'This session is not running in the current app instance.',
     'ses.resume': 'Resume with extended budget',
     'ses.accepted_history': 'Accepted history',
     'ses.no_accepted_items': 'No candidates have been accepted yet.',
