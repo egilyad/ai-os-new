@@ -5,7 +5,13 @@ import argparse
 import json
 import re
 from pathlib import Path
+import sys
+
+# Support both direct script invocation and module invocation from the repository root.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from typing import Any
+from datetime import datetime
 
 from scripts.kgd_pilot.pricing_evidence import assess_pricing_evidence
 
@@ -120,7 +126,7 @@ def _status_p2(analyst: dict, judge: dict, independence: dict) -> str:
 def _status_p3(embeddings: dict) -> str:
     if embeddings["enabled"] is False:
         return "blocked"
-    if not embeddings["provider"] or not embeddings["modelId"] or not embeddings["dimensions"]:
+    if embeddings["enabled"] is not True or not embeddings["provider"] or not embeddings["modelId"] or not embeddings["dimensions"]:
         return "unknown"
     return "unverified"
 
@@ -138,6 +144,12 @@ def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = No
     _identifier(runtime.get("phase"), optional=False)
     captured_at = report.get("capturedAt")
     if not isinstance(captured_at, str) or len(captured_at) > 64 or _SECRET_VALUE.search(captured_at):
+        raise ValueError("Invalid capture timestamp")
+    try:
+        timestamp = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError("Invalid capture timestamp") from None
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
         raise ValueError("Invalid capture timestamp")
 
     emb = _keys(report.get("embeddings"), {"source", "enabled", "provider", "model", "dimensions", "status"}, "embeddings")
@@ -216,6 +228,8 @@ def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = No
         "hasCredential": "unknown",
         "pricingStatus": _pricing_status(prices.get("embeddings"), provider, model),
     }
+    if not runtime["ready"]:
+        embeddings["enabled"] = None
     independence = assess_judge_independence(analyst, judge)
     return {
         "schemaVersion": 1, "capturedAt": captured_at,
