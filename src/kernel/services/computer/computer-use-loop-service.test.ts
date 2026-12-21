@@ -872,4 +872,29 @@ describe('ComputerUseLoopService P1 durable trail (run-level)', () => {
             expect.anything(),
         );
     });
+
+    it('propagates the Assistant abort signal to Gemini and the browser executor', async () => {
+        const controller = new AbortController();
+        const llm = scriptedLlm([
+            {
+                content: '',
+                toolCalls: [computerCall('abort_1', { action: 'screenshot' })],
+                latency: 1,
+                tokens: 3,
+            } as AdapterResponse,
+            { content: 'done', latency: 1, tokens: 2 } as AdapterResponse,
+        ]);
+        const execute = vi.fn(async () => ({}));
+        const svc = new ComputerUseLoopService({
+            events: { emit: vi.fn() } as never,
+            llm: llm as never,
+            executor: { execute } as never,
+        });
+        await svc.run(baseOpts({ provider: 'gemini-computer', signal: controller.signal }));
+        expect((llm.seen[0]?.options as { signal?: AbortSignal }).signal).toBe(controller.signal);
+        expect(execute).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'screenshot' }),
+            expect.objectContaining({ signal: controller.signal }),
+        );
+    });
 });
