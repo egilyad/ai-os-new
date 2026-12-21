@@ -18,6 +18,9 @@ on:
       - '.github/workflows/role-stochastic-search-tests.yml'
   pull_request:
     paths:
+      - 'src/components/RoleStochasticSearchPanel/**'
+      - 'src/route-imports.ts'
+      - 'src/route-registry-content.ts'
       - 'src/kernel/contracts/role-stochastic-search.ts'
       - 'src/kernel/contracts/role-experiment-store.ts'
       - 'src/component-registry/registry.ts'
