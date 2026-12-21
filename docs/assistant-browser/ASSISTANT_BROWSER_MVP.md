@@ -134,3 +134,10 @@ The operation ID now remains attached to the response-handling path after HTTP h
 A completed status means only that the sidecar handler completed; it does not prove the website accepted or persisted the intended effect. unknown, running, and uncertain remain non-retryable without inspection. The lookup is diagnostic and process-local, with the B6.7 retention/capacity limitations unchanged.
 
 This increment does not yet persist uncertain-operation quarantine across Assistant turns or provide an operator recovery workflow. Those remain explicit follow-up work; no exactly-once or rollback guarantee is claimed. A regression test was authored for a fill whose response body stream fails and verifies that only a status lookup follows, never a second mutation request. Test execution and CI validation remain pending.
+## B6.9 — cross-turn uncertain-mutation quarantine
+
+AssistantService now loads a minimal quarantine marker from localStorage at construction and before each turn. A dispatched browser navigate/click/fill action that returns a failed result, or throws, marks the service uncertain and persists only a versioned marker containing the action ID and timestamp. It does not persist the URL, page text, field name, form value, tool arguments, or response body. Corrupt/unknown marker data fails closed. A subsequent Assistant instance therefore blocks further browser mutations as well; read-only browser tools remain available.
+
+The marker is intentionally sticky in this increment. There is no automatic expiry, automatic clear, or operator recovery UI yet; clearing it safely requires a separate explicit recovery workflow. If browser storage is unavailable or write-protected, the current service instance still quarantines in memory and logs the persistence failure, but a reload cannot be guaranteed to retain that state. This is a fail-closed guard, not durable exactly-once execution or proof of website state.
+
+A regression test was added to create a second AssistantService instance after an uncertain mutation and verify that its browser mutation is blocked before approval or execution. Test execution and CI validation remain pending.
