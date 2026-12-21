@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildExecutionPlan, buildExecutionWaves } from './question-grid-planner';
+import { buildExecutionPlan } from './question-grid-planner';
 import type { QuestionNode } from '../../contracts/topic-research-system';
 
 const question = (overrides: Partial<QuestionNode> & Pick<QuestionNode, 'id'>): QuestionNode => ({
@@ -46,7 +46,7 @@ describe('Topic Research System Question Grid planner', () => {
       question({ id: 'q1', epistemicStatus: 'complete', executionState: 'pending' }),
       question({ id: 'q2', dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' }] }),
     ]);
-    expect(plan.waves[0]?.nodeIds).toEqual(['q1', 'q2']);
+    expect(plan.waves[0]?.nodeIds).toEqual(['q2']);
     expect(plan.blocked).toEqual([]);
   });
 
@@ -70,7 +70,7 @@ describe('Topic Research System Question Grid planner', () => {
       }),
     ]);
     expect(explicitPolicy.blocked).toEqual([]);
-    expect(explicitPolicy.waves[0]?.nodeIds).toEqual(['q1', 'q2']);
+    expect(explicitPolicy.waves[0]?.nodeIds).toEqual(['q2']);
   });
 
   it('does not allow not_found to satisfy a dependency unless explicitly accepted', () => {
@@ -146,11 +146,5 @@ describe('Topic Research System Question Grid planner', () => {
     expect(plan.deferredNodeIds).toEqual(['already-complete', 'multi-verified', 'not-found']);
   });
 
-  it('keeps the deprecated wave helper state-aware', () => {
-    const waves = buildExecutionWaves([
-      question({ id: 'q1', epistemicStatus: 'answered_unverified', executionState: 'running' }),
-      question({ id: 'q2', dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' }] }),
-    ]);
-    expect(waves).toEqual([]);
-  });
+
 });
