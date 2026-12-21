@@ -658,6 +658,7 @@ export class AssistantService {
                     });
                                     /^assistant\.browser\.(navigate|click|fill)$/.test(name)
                     // Tool arguments are flat JSON objects. Sort keys so equivalent calls
+                    const browserMutation = /^assistant\.browser\.(navigate|click|fill)$/.test(name);
                     // with different property order cannot bypass the duplicate guard.
                     const mutationKey = browserMutation
                         ? JSON.stringify([name, Object.entries(args).sort(([a], [b]) => a.localeCompare(b))])
@@ -742,7 +743,7 @@ export class AssistantService {
                                     this.deps.agentId,
                                     `assistant:${name}`,
                                     name,
-                                    /^assistant\\.browser\\.(navigate|click|fill)$/.test(name)
+                                    /^assistant\.browser\.(navigate|click|fill)$/.test(name)
                                         ? 'Browser action completed.'
                                         : JSON.stringify(args).slice(0, 500),
                                 );
