@@ -97,62 +97,79 @@ export const registerPhase78: Phase = ({ register }) => {
                 maxRounds?: number,
             ): Promise<{ id: string; status?: string }>;
         }>('debateService');
-        const computerUse = optional<{
-            requestAndRun(options: {
-                agentId: string;
-                task: string;
-                provider: 'gemini-computer';
-                maxTurns?: number;
+        const browserUse = optional<{
+            execute(task: string, options?: {
+                ticketId?: string;
+                maxSteps?: number;
                 signal?: AbortSignal;
             }): Promise<{
-                stopReason: string;
-                turns: number;
-                output: string;
-                computerCalls: number;
-                maxTurnsApplied: number;
+                ok: boolean;
+                via: 'sidecar' | 'gateway';
+                stdout: string;
+                screenshot?: string;
+                actions?: unknown;
+                finalState?: unknown;
             }>;
-        }>('computerUseLoopService');
+        }>('browserUseService');
 
         const registry = new AssistantActionRegistry();
-        if (computerUse) {
+        if (browserUse) {
             registry.register({
                 id: 'assistant.browser',
                 group: 'work',
                 description:
-                    'Use the browser (браузер) on the user’s behalf: navigate websites, inspect page content, and perform browser actions needed for the requested task. Uses Gemini Computer Use only. High-risk actions require a separate computer-use approval; never enter passwords, payment details, or one-time codes.',
+                    'Use the browser (браузер) on the user’s behalf: open websites, navigate pages, inspect content, click and type when the browser runtime is configured. Uses the existing Playwright browser sidecar; no paid Gemini Computer Use or paid fallback. Do not enter passwords, payment details, or one-time codes.',
                 parameters: {
                     type: 'object',
                     properties: {
-                        task: { type: 'string', description: 'A specific browser task, including the target website and desired result.' },
-                        maxTurns: { type: 'number', description: 'Optional upper bound on browser interaction turns.' },
+                        task: {
+                            type: 'string',
+                            description: 'A specific browser task, including the target website and the information or outcome requested.',
+                        },
+                        maxSteps: {
+                            type: 'number',
+                            description: 'Optional maximum number of browser steps (1–50).',
+                        },
                     },
                     required: ['task'],
                     additionalProperties: false,
                 },
                 action: 'tool:exec',
-                approvalDelegated: true,
                 run: async (args, context) => {
                     const task = typeof args['task'] === 'string' ? args['task'].trim() : '';
                     if (!task) return { ok: false, detail: 'Browser task is required.' };
-                    if (task.length > 8000) return { ok: false, detail: 'Browser task is too long (maximum 8000 characters).' };
-                    if (context?.signal?.aborted) return { ok: false, detail: 'Browser task cancelled before start.' };
-                    const requestedTurns = typeof args['maxTurns'] === 'number' && Number.isFinite(args['maxTurns'])
-                        ? Math.max(1, Math.min(20, Math.floor(args['maxTurns'])))
-                        : undefined;
+                    if (task.length > 8000) {
+                        return { ok: false, detail: 'Browser task is too long (maximum 8000 characters).' };
+                    }
+                    if (context?.signal?.aborted) {
+                        return { ok: false, detail: 'Browser task cancelled before start.' };
+                    }
+                    const maxSteps =
+                        typeof args['maxSteps'] === 'number' && Number.isFinite(args['maxSteps'])
+                            ? Math.max(1, Math.min(50, Math.floor(args['maxSteps'])))
+                            : undefined;
                     try {
-                        const result = await computerUse.requestAndRun({
-                            agentId: ASSISTANT_AGENT_ID,
-                            task,
-                            provider: 'gemini-computer',
-                            maxTurns: requestedTurns,
+                        const result = await browserUse.execute(task, {
+                            maxSteps,
                             signal: context?.signal,
                         });
-                        const evidence = `provider=gemini-computer; turns=${result.turns}; computerCalls=${result.computerCalls}; stopReason=${result.stopReason}`;
+                        const actionSummary = Array.isArray(result.actions)
+                            ? `${result.actions.length} browser actions`
+                            : 'action details unavailable';
+                        const finalState = typeof result.finalState === 'string'
+                            ? result.finalState
+                            : result.finalState === undefined
+                                ? ''
+                                : JSON.stringify(result.finalState);
                         return {
-                            ok: result.stopReason === 'done',
-                            detail: result.output.slice(0, 4000) || `Browser stopped: ${result.stopReason}`,
-                            evidence,
-                            verification: 'verified',
+                            ok: result.ok,
+                            detail: [
+                                result.stdout.slice(0, 3500),
+                                finalState.slice(0, 1000),
+                                `Browser runtime: ${result.via}; ${actionSummary}; screenshot=${Boolean(result.screenshot)}`,
+                            ].filter(Boolean).join('\\n'),
+                            evidence: `via=${result.via}; screenshot=${Boolean(result.screenshot)}; ${actionSummary}`,
+                            verification: result.ok ? 'verified' : 'discovered',
                         };
                     } catch (error) {
                         return {
