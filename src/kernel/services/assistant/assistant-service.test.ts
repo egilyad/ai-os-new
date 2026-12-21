@@ -1224,11 +1224,14 @@ describe('AssistantService', () => {
         const firstTurn = first.ask({ text: 'first navigation' });
         await vi.waitFor(() => expect(firstRun).toHaveBeenCalledTimes(1));
         const secondTurn = second.ask({ text: 'second navigation' });
-        await vi.waitFor(() => expect(secondApproval).toHaveBeenCalledTimes(1));
-        expect(secondRun).not.toHaveBeenCalled();
-        expect(sharedLock.acquire).toHaveBeenCalledTimes(1);
-        finishFirst?.({ ok: true, detail: 'first completed' });
-        await Promise.all([firstTurn, secondTurn]);
+        try {
+            await vi.waitFor(() => expect(secondApproval).toHaveBeenCalledTimes(1));
+            expect(secondRun).not.toHaveBeenCalled();
+            expect(sharedLock.acquire).toHaveBeenCalledTimes(1);
+        } finally {
+            finishFirst?.({ ok: true, detail: 'first completed' });
+            await Promise.all([firstTurn, secondTurn]);
+        }
         expect(secondRun).toHaveBeenCalledTimes(1);
         expect(sharedLock.acquire).toHaveBeenCalledTimes(2);
         expect(sharedLock.release).toHaveBeenCalledTimes(2);
