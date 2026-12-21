@@ -296,7 +296,7 @@ export const registerPhase78: Phase = ({ register }) => {
                             pageEvidence,
                             'Sidecar status is diagnostic only. Even completed does not prove the website reached the intended state. Unknown, queued, running, uncertain, and missing-ID states cannot be released.',
                             releaseReadiness,
-                        ].join('\\n'),
+                        ].join('\n'),
                         evidence: `action=${marker.action}; operationId=${marker.operationId ?? 'missing'}; markerRevision=${marker.markerRevision}; sidecarStatus=${operationStatus}; release=not-performed`,
                         verification: 'discovered',
                     };
