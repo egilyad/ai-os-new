@@ -117,6 +117,16 @@ function pruneBrowserRecoveryTickets(): void {
     }
 }
 
+function getFreshBrowserRecoveryTicket(value: unknown): BrowserRecoveryTicket | undefined {
+    if (typeof value !== 'string') return undefined;
+    const ticket = browserRecoveryTickets.get(value);
+    if (!ticket || Date.now() - ticket.createdAt > BROWSER_RECOVERY_TICKET_TTL_MS) {
+        browserRecoveryTickets.delete(value);
+        return undefined;
+    }
+    return ticket;
+}
+
 export const registerPhase78: Phase = ({ register }) => {
     register('projectKnowledgeService', () => new ProjectKnowledgeService());
 
@@ -317,7 +327,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 action: 'tool:write',
                 approvalRequired: true,
                 approvalReason: (args) => {
-                    const ticket = typeof args['ticket'] === 'string' ? browserRecoveryTickets.get(args['ticket']) : undefined;
+                    const ticket = getFreshBrowserRecoveryTicket(args['ticket']);
                     if (!ticket) return 'Refuse browser quarantine release: recovery ticket is missing, expired, or unknown.';
                     return 'Approve clearing the browser quarantine marker only? Action=' + ticket.action +
                         '; operationId=' + ticket.operationId + '; sidecarStatus=' + ticket.sidecarStatus +
@@ -340,7 +350,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 },
                 run: async (args, context) => {
                     const ticketId = typeof args['ticket'] === 'string' ? args['ticket'] : '';
-                    const ticket = browserRecoveryTickets.get(ticketId);
+                    const ticket = getFreshBrowserRecoveryTicket(ticketId);
                     if (!ticket || Date.now() - ticket.createdAt > BROWSER_RECOVERY_TICKET_TTL_MS) {
                         browserRecoveryTickets.delete(ticketId);
                         return { ok: false, detail: 'Recovery refused: ticket missing or expired. Run a fresh read-only inspection.' };
