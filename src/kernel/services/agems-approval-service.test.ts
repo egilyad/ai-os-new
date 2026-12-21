@@ -105,6 +105,125 @@ describe('AgemsApprovalService HITL guards', () => {
         expect(await svc.list('a1', 'CONSUMED')).toHaveLength(1);
     });
 
+
+    it('claimBound consumes only the exact agent, tool and canonical input', async () => {
+        const { digestApprovalInput } = await import('./agems-approval-service');
+        const approvedInput = { task: 'open https://example.com', options: { wait: 2, mode: 'read' } };
+        const req = await svc.requestApproval({
+            agentId: 'agent-browser-1',
+            toolName: 'browser.act',
+            toolInput: approvedInput,
+            category: 'browser',
+            riskLevel: 'high',
+        });
+        await svc.resolve(req.id as number, 'APPROVED', undefined, 'human:42');
+        const digest = await digestApprovalInput({ options: { mode: 'read', wait: 2 }, task: 'open https://example.com' });
+        const claim = await svc.claimBound({
+            approvalRequestId: req.id as number,
+            expectedAgentId: 'agent-browser-1',
+            expectedToolName: 'browser.act',
+            expectedInputDigest: digest,
+        });
+        expect(claim).toMatchObject({
+            approvalRequestId: req.id,
+            agentId: 'agent-browser-1',
+            toolName: 'browser.act',
+            inputDigest: digest,
+            resolvedBy: 'human:42',
+        });
+        const stored = await getDexieDb().approvalRequests.get(req.id as number);
+        expect(stored?.status).toBe('CONSUMED');
+        expect(stored?.consumedAt).toBeTypeOf('number');
+        expect(stored?.resolvedAt).toBe(req.resolvedAt);
+    });
+
+    it('claimBound rejects a mismatched digest or identity without consuming approval', async () => {
+        const { digestApprovalInput } = await import('./agems-approval-service');
+        const req = await svc.requestApproval({
+            agentId: 'agent-browser-2',
+            toolName: 'browser.act',
+            toolInput: { task: 'read only' },
+            category: 'browser',
+            riskLevel: 'high',
+        });
+        await svc.resolve(req.id as number, 'APPROVED', undefined, 'human:42');
+        const digest = await digestApprovalInput({ task: 'read only' });
+        await expect(svc.claimBound({
+            approvalRequestId: req.id as number,
+            expectedAgentId: 'different-agent',
+            expectedToolName: 'browser.act',
+            expectedInputDigest: digest,
+        })).rejects.toThrow(/identity binding mismatch/);
+        await expect(svc.claimBound({
+            approvalRequestId: req.id as number,
+            expectedAgentId: 'agent-browser-2',
+            expectedToolName: 'browser.act',
+            expectedInputDigest: '0'.repeat(64),
+        })).rejects.toThrow(/digest mismatch/);
+        expect((await getDexieDb().approvalRequests.get(req.id as number))?.status).toBe('APPROVED');
+    });
+
+    it('claimBound commits EXPIRED before reporting an expired approval', async () => {
+        const { digestApprovalInput } = await import('./agems-approval-service');
+        const req = await svc.requestApproval({
+            agentId: 'agent-browser-3',
+            toolName: 'browser.act',
+            toolInput: { task: 'expired' },
+            category: 'browser',
+            riskLevel: 'high',
+            expiresAt: Date.now() + 1000,
+        });
+        await svc.resolve(req.id as number, 'APPROVED', undefined, 'human:42');
+        const digest = await digestApprovalInput({ task: 'expired' });
+        await expect(svc.claimBound({
+            approvalRequestId: req.id as number,
+            expectedAgentId: 'agent-browser-3',
+            expectedToolName: 'browser.act',
+            expectedInputDigest: digest,
+            now: (req.expiresAt as number) + 1,
+        })).rejects.toThrow(/expired/);
+        expect((await getDexieDb().approvalRequests.get(req.id as number))?.status).toBe('EXPIRED');
+    });
+
+    it('claimBound rejects AUTO_APPROVED and allows only one concurrent claimant', async () => {
+        const { digestApprovalInput } = await import('./agems-approval-service');
+        const auto = await svc.requestApproval({
+            agentId: 'agent-browser-4',
+            toolName: 'browser.act',
+            toolInput: { task: 'auto' },
+            category: 'browser',
+            riskLevel: 'high',
+        });
+        await getDexieDb().approvalRequests.update(auto.id as number, { status: 'AUTO_APPROVED' });
+        const autoDigest = await digestApprovalInput({ task: 'auto' });
+        await expect(svc.claimBound({
+            approvalRequestId: auto.id as number,
+            expectedAgentId: 'agent-browser-4',
+            expectedToolName: 'browser.act',
+            expectedInputDigest: autoDigest,
+        })).rejects.toThrow(/AUTO_APPROVED/);
+
+        const req = await svc.requestApproval({
+            agentId: 'agent-browser-4',
+            toolName: 'browser.act',
+            toolInput: { task: 'once' },
+            category: 'browser',
+            riskLevel: 'high',
+        });
+        await svc.resolve(req.id as number, 'APPROVED', undefined, 'human:42');
+        const digest = await digestApprovalInput({ task: 'once' });
+        const input = {
+            approvalRequestId: req.id as number,
+            expectedAgentId: 'agent-browser-4',
+            expectedToolName: 'browser.act',
+            expectedInputDigest: digest,
+        };
+        const results = await Promise.allSettled([svc.claimBound(input), svc.claimBound(input)]);
+        expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+        expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+        expect((await getDexieDb().approvalRequests.get(req.id as number))?.status).toBe('CONSUMED');
+    });
+
     it('bulkResolve skips settled items (best-effort)', async () => {
         const r1 = await svc.requestApproval({
             agentId: 'a1',
