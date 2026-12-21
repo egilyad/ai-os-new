@@ -6,6 +6,10 @@ import { StochasticSearchService } from '../services/stochastic-search/stochasti
 import { ProviderCapacityGate } from '../services/stochastic-search/provider-capacity-gate';
 import { StochasticRunExecutor } from '../services/stochastic-search/stochastic-run-executor';
 import { StochasticSearchAnalysisService } from '../services/stochastic-search/stochastic-analysis-service';
+import type { SesSessionStore } from '../contracts/ses';
+import { DexieSesSessionStore } from '../services/ses/dexie-ses-session-store';
+import { SesSessionService } from '../services/ses/ses-session-service';
+import { StochasticSesIterationExecutor } from '../services/ses/stochastic-ses-iteration-executor';
 
 export const registerPhase112: Phase = ({ register }) => {
     register('providerCapacityGate', () => new ProviderCapacityGate());
@@ -35,6 +39,20 @@ export const registerPhase112: Phase = ({ register }) => {
                 container.get<ILLMClientService>('llmClientService'),
                 container.get<IEmbeddingPort>('embeddingService'),
                 container.get<IEventBus>('eventBus'),
+            ),
+    );
+
+    register('sesSessionStore', () => new DexieSesSessionStore());
+    register(
+        'sesSessionService',
+        (container) =>
+            new SesSessionService(
+                container.get<SesSessionStore>('sesSessionStore'),
+                (session) =>
+                    new StochasticSesIterationExecutor(
+                        container.get<StochasticRunExecutor>('stochasticRunExecutor'),
+                        { ...session.execution, sessionId: session.id },
+                    ),
             ),
     );
 };
