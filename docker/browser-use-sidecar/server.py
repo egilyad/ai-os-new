@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import os
 import re
 import urllib.parse
@@ -761,9 +762,17 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
             }
             if href_preview:
                 safe_item["hrefPreview"] = href_preview
-            if identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea'):
+            if (identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea') and
+                    not identity.get('readOnly') and not identity.get('disabled')):
                 safe_item['inputKind'] = identity['inputKind']
             safe_elements.append(safe_item)
+            value_digest = None
+            if identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea'):
+                try:
+                    current_value = await handle.input_value()
+                    value_digest = hashlib.sha256(current_value.encode('utf-8')).hexdigest()
+                except Exception:
+                    value_digest = None
             ref_handles[ref] = {
                 'handle': node_ref,
                 'role': identity['role'],
@@ -771,6 +780,7 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
                 'href': href,
                 'hrefPreview': href_preview,
                 'inputKind': identity.get('inputKind'),
+                'valueDigest': value_digest,
             }
         parsed = urllib.parse.urlparse(validated_url)
         snapshot_id = uuid.uuid4().hex
@@ -1036,6 +1046,16 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
         if (identity.get('sensitive') or identity.get('password') or identity.get('readOnly') or
                 not identity.get('visible') or identity.get('disabled') or not await handle.is_enabled()):
             raise HTTPException(status_code=403, detail="sensitive, read-only, disabled, or hidden fields cannot be filled")
+        # Refuse to overwrite a field that changed after the snapshot/approval context.
+        # Store only a digest, never the prior field value in the semantic registry.
+        expected_digest = item.get('valueDigest')
+        if not isinstance(expected_digest, str):
+            raise HTTPException(status_code=409, detail="field value state was unavailable; request a fresh snapshot")
+        current_value = await handle.input_value()
+        current_digest = hashlib.sha256(current_value.encode('utf-8')).hexdigest()
+        if current_digest != expected_digest:
+            await _dispose_semantic_snapshot(req.snapshotId)
+            raise HTTPException(status_code=409, detail="field value changed since the snapshot; request a fresh snapshot")
         # Playwright fill changes only the value; it does not submit the form.
         # Page input handlers may still run, so each fill is separately approved.
         await handle.fill(req.value, timeout=NAV_TIMEOUT_MS)
@@ -1043,7 +1063,10 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
         if not matches:
             raise HTTPException(status_code=409, detail="field value could not be verified after fill")
         await _dispose_semantic_snapshot(req.snapshotId)
-        screenshot = await _compact_shot(page)
+        try:
+            screenshot = await _compact_shot(page)
+        except Exception:
+            screenshot = None
         return {
             "ok": True,
             "output": f"Filled {req.expectedRole} '{req.expectedName}' ({req.expectedInputKind}, {len(req.value)} characters); form was not submitted",
