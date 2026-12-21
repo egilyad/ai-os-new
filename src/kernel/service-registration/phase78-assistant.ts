@@ -66,7 +66,9 @@ function toBrowserActivity(value: unknown): BrowserActivityStep[] {
                 ? item
                 : item && typeof item === 'object' && 'url' in item
                   ? (item as { url?: unknown }).url
-                  : undefined;
+                  : item && typeof item === 'object' && 'goto' in item
+                    ? (item as { goto?: unknown }).goto
+                    : undefined;
         if (typeof rawUrl === 'string') {
             try {
                 const parsed = new URL(rawUrl);
