@@ -99,6 +99,32 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 - `/click` and `/fill` are the semantic mutation endpoints with per-operation IDs; `/read`, `/snapshot`, and `/resolve` are read-only. `/operation/{id}` is read-only reconciliation. The in-memory operation ledger wraps `/act`, `/click`, and `/fill`, but not `/execute`.
 - The optional Sidecar bearer token is enforced by FastAPI when configured. With no `BROWSER_USE_TOKEN`, the service relies on the local host port binding and Docker network isolation; do not expose it on a wider network in that mode.
 
+## Additional cross-phase design constraints (Gemini review, verified against this branch)
+
+### B6.12 — close the autonomous execution boundary
+
+- Phase 78 registers no `assistant.browser.execute` action and its three mutations call `BrowserUseService.act`, `clickSemantic`, and `fillSemantic`; the recovery flow is separate. `BrowserUseService.execute()` nevertheless remains a public service method that posts to `/execute`, and the Sidecar route remains mounted. This confirms the boundary at the Phase 78 registry, but does not prove that no other module can call the service directly; complete the branch-wide call-site audit before declaring `/execute` unreachable.
+- `/execute` has bearer authentication only when `BROWSER_USE_TOKEN` is configured; it has no per-operation `X-Browser-Operation-Id` ledger, Assistant approval, shared mutation lock, durable intent audit, or quarantine integration. The route performs initial task URL extraction/checks, but the full-agent path relies on prompt text for subsequent domain restrictions. Treat it as a separate privileged capability.
+- Before B6 closes, either disable `/execute` by default for the Assistant deployment (feature flag / explicit opt-in) or give it a separately approved policy boundary with request-level SSRF/domain enforcement, exclusive browser-session ownership, operation identity/status reconciliation, and audit/quarantine. Do not assume the `/act` stepwise controls protect it.
+
+### B7 — Session & Takeover fencing
+
+- Add a monotonically increasing session generation (epoch/fencing token) owned by the browser-session controller. Increment it whenever control changes between agent and user, a browser context/page is replaced, or the session is reset.
+- Bind every semantic snapshot/ref, pending browser operation, and agent command to the generation that created it. At dispatch and again at the Sidecar boundary, reject stale generations; clear/dispose all outstanding semantic snapshots on generation change.
+- On user takeover, stop accepting agent mutations, cancel in-flight work where possible, invalidate old refs immediately, and grant the user exclusive control. On return, capture a fresh read-only snapshot under a new generation; never resume old ElementHandles or automatically replay queued work.
+- The existing snapshot TTL, page identity, URL, and DOM-element identity checks are useful but do not replace a generation fence: the page can return to the same URL and still represent a different user-controlled state.
+
+### B8 — Shared Gateway: separate identity from session ownership
+
+- Model two independent controls: (1) authenticated client identity with explicit scopes (read/snapshot, request navigation, request click/fill, takeover request, administrative control); and (2) an exclusive session lease for the active operation/turn, with queueing and cancellation semantics.
+- A client scope is not ownership. A client permitted to request a click must still pass the common approval/audit/quarantine pipeline and acquire the session lease; a read-only client must never gain mutation rights by sharing the browser connection.
+- MCP is a thin adapter over the Browser Operator capability contract. It must not call raw `/execute` or `/act` around the policy layer, and must preserve client identity, scopes, session generation, operation ID, approval provenance, and audit correlation.
+
+### B9 — Preserve the four-state operation contract
+
+- Keep `completed`, `not_started`, `uncertain`, and `unknown` as distinct externally meaningful states. `unknown` is not equivalent to `not_started`; a Sidecar restart or missing ledger record must never authorize retry.
+- Define the state machine independently of storage before replacing the in-memory ledger with SQLite. Storage must preserve atomic operation-ID reservation, duplicate rejection, transition ordering, restart semantics, bounded retention/cleanup, and fail-closed behavior. Never persist credentials, cookies, page contents, or form values in the ledger.
+
 ## Validation commands (not yet executed)
 
 - `npm run test:stable` — includes `assistant-service.test.ts`, `phase78-assistant.test.ts`, and `browser-use-service.test.ts`.
