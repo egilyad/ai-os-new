@@ -8,6 +8,32 @@ import type { IToolApprovalService } from '../../contracts/tool-approval';
 import type { AgentPermissionService } from '../permissions/permission-service';
 import type { IEventBus } from '../../types/interfaces';
 
+function makeBrowserMutationLock() {
+    let held = false;
+    const lock = {
+        resourceId: 'chat:assistant-browser-mutations' as const,
+        ownerId: 'assistant-test',
+        acquiredAt: 1,
+        ttl: 120_000,
+        heartbeatAt: 1,
+        fencingToken: 1,
+    };
+    return {
+        acquire: vi.fn(async () => {
+            if (held) return { lock: null, error: 'already held' };
+            held = true;
+            return { lock };
+        }),
+        release: vi.fn(async () => { held = false; }),
+        isFenceValid: vi.fn(async () => held),
+        heartbeat: vi.fn(async () => held),
+        isLocked: vi.fn(async () => held),
+        getOwner: vi.fn(async () => held ? 'assistant-test' : null),
+        onEvent: vi.fn(() => () => {}),
+        destroy: vi.fn(),
+    };
+}
+
 function makeRegistry() {
     const registry = new AssistantActionRegistry();
     registry.register({
@@ -108,6 +134,7 @@ describe('AssistantService', () => {
             knowledge: makeKnowledge(),
             events: makeEvents(),
             agentId: 'assistant',
+            browserMutationLock: makeBrowserMutationLock() as never,
         });
 
         const prompt = service.systemPrompt();
