@@ -5,6 +5,7 @@ import { DexieTopicResearchOperationJournal } from '../services/topic-research/d
 import { DexieResearchFollowUpPersistence } from '../services/topic-research/dexie-research-follow-up-persistence';
 import { ResearchFollowUpRecoveryService } from '../services/topic-research/research-follow-up-recovery';
 import { ResearchFollowUpResumeCoordinator } from '../services/topic-research/research-follow-up-resume-coordinator';
+import { ResearchFollowUpExecutionDispatcher } from '../services/topic-research/research-follow-up-execution-dispatcher';
 import { TopicResearchSessionService } from '../services/topic-research/topic-research-session-service';
 
 import { TopicResearchRunService } from '../services/topic-research/topic-research-run-service';
@@ -30,6 +31,10 @@ export const registerPhase118: Phase = ({ register }) => {
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
         container.get<ResearchFollowUpRecoveryService>('researchFollowUpRecoveryService'),
         container.get<import('../contracts/topic-research-follow-up-persistence').ResearchFollowUpPersistence>('researchFollowUpPersistence'),
+    ));
+    register('researchFollowUpExecutionDispatcher', (container) => new ResearchFollowUpExecutionDispatcher(
+        container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
+        container.get<import('../contracts/topic-research-persistence').TopicResearchOperationJournal>('topicResearchOperationJournal'),
     ));
     register('topicResearchSessionService', (container) => new TopicResearchSessionService(
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
