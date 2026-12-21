@@ -112,8 +112,8 @@ describe('DexieResearchFollowUpPersistence', () => {
     const second = await store.appendFinalization({ ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2' }, 1);
     expect(second.sequence).toBe(2);
     await expect(store.appendFinalization({
-      ...finalization(), status: 'needs_review',
-      taskCounts: { ...finalization().taskCounts, accepted: 0, needsReview: 1 },
+      ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2', status: 'needs_review',
+      taskCounts: { ...finalization('final-2').taskCounts, accepted: 0, needsReview: 1 },
     }, 2))
       .rejects.toThrow(/cannot be overwritten/);
   });
