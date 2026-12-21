@@ -15,6 +15,7 @@ _PRICE_FIELDS = {
     "input_price_per_million", "output_price_per_million",
 }
 _PRICE_ROLES = {"analyst", "judge", "embeddings"}
+_SENSITIVE_KEY = re.compile(r"(api.?key|secret|token|password|credential|authorization|cookie|header|vault)", re.IGNORECASE)
 _SECRET_VALUE = re.compile(
     r"(?:bearer\s+|sk-[A-Za-z0-9_-]{12,}|AIza[A-Za-z0-9_-]{20,}|"
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----)", re.IGNORECASE
@@ -48,7 +49,9 @@ def _reject_unsafe_values(value: Any) -> None:
         if _SECRET_VALUE.search(value) or _URL.search(value):
             raise ValueError("Sensitive value or URL is not permitted")
     elif isinstance(value, dict):
-        for child in value.values():
+        for key, child in value.items():
+            if _SENSITIVE_KEY.search(str(key)) or _URL.search(str(key)):
+                raise ValueError("Sensitive field name or URL is not permitted")
             _reject_unsafe_values(child)
     elif isinstance(value, list):
         for child in value:
