@@ -82,6 +82,7 @@ jobs:
           src/kernel/services/topic-research/research-follow-up-feedback.test.ts
           src/kernel/services/topic-research/research-follow-up-cycle.test.ts
           src/kernel/services/topic-research/dexie-research-follow-up-persistence.test.ts
+          src/kernel/services/topic-research/research-follow-up-recovery.test.ts
           src/kernel/services/topic-research/contradiction-state-projection.test.ts
           src/kernel/services/topic-research/contradiction-resolution-history.test.ts
           src/kernel/services/topic-research/contradiction-resolution-evaluator.test.ts
