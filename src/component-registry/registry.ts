@@ -100,7 +100,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       documentation: 'draft',
       repositoryAudit: 'completed',
       implementation: 'partially-implemented',
-      menu: 'hidden',
+      menu: 'visible',
     },
     documents: [
       {
@@ -170,6 +170,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     },
     tags: ['roles', 'stochastic-search'],
     notes: [
+      'RSS now has a dedicated experiment panel for creating experiments, starting/stopping/resuming runs, retrying failed slots, and explicitly recovering abandoned slots. Recovery warns that provider outcome is unknown and does not retry automatically.',
       'Repository audit: RoleService owns the editable role list and reads/writes through RolesStore. Role Stochastic Search remains a distinct experiment component; it does not replace or mutate the Roles panel.',
       'RoleSnapshotBuilder freezes the agent and role prompt inputs, requires explicit provider/model targeting, hashes the exact role prompt, supports baseline slots and builds immutable per-run messages.',
       'Phase 115 now registers RoleExperimentRunner, DexieRoleExperimentStore, DexieRoleLeaseStore, RoleLeaseCoordinator and RoleSnapshotBuilder, reusing the shared StochasticRunExecutor from Phase 112.',
