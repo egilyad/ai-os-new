@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
     createSession: vi.fn(),
     runSession: vi.fn(),
     resumeSession: vi.fn(),
+    stopSession: vi.fn(),
     listDatasets: vi.fn(),
     readDatasetItems: vi.fn(),
 }));
@@ -36,6 +37,7 @@ vi.mock('../../kernel/instances', () => ({
         createSession: mocks.createSession,
         runSession: mocks.runSession,
         resumeSession: mocks.resumeSession,
+        stopSession: mocks.stopSession,
     },
 }));
 
