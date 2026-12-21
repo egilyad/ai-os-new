@@ -80,6 +80,22 @@ describe('research follow-up review', () => {
     expect(unresolved.resolutionHistory?.[0].outcome).toBe('unresolved');
   });
 
+  it('uses append order, not timestamps, when checking the latest contradiction decision', () => {
+    const appendedReopen = {
+      ...session,
+      resolutionHistory: [
+        ...session.resolutionHistory!,
+        { id: 'rh-reopen', contradictionId: 'c1', action: 'reopen', outcome: 'unresolved',
+          reason: 'New evidence needed', reviewedBy: 'reviewer', at: '2026-12-21T03:00:00Z', evidenceRefs: [] },
+      ],
+    } as unknown as TopicResearchSessionRecord;
+    const result = reviewResearchFollowUpBatch({
+      session: appendedReopen, queue, reviewedAt, reviewId: 'review-reopen',
+      outcomes: [{ taskId: 'conflict', status: 'completed', resolutionHistoryEntryIds: ['rh1'] }],
+    });
+    expect(result.needsReviewTaskIds).toEqual(['conflict']);
+  });
+
   it('keeps failure, blocked and skipped outcomes distinct', () => {
     const result = reviewResearchFollowUpBatch({
       session, queue, reviewedAt, reviewId: 'review-4',
