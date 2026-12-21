@@ -131,6 +131,14 @@ describe('DexieResearchFollowUpPersistence', () => {
     await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/Stale follow-up finalization/);
   });
 
+  it('rejects finalization timestamps earlier than their persisted cycle snapshot', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    await expect(store.appendFinalization({
+      ...finalization(), finalizedAt: '2026-12-21T11:59:59.999Z',
+    }, 0)).rejects.toThrow(/timestamp cannot precede/);
+  });
+
   it('rejects a finalization status that conflicts with its persisted task counts', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await store.appendCycle(cycle(), 0);
