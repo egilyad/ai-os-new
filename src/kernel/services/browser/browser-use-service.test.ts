@@ -240,6 +240,18 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('rejects malformed semantic refs before contacting the sidecar', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.resolveRef('bad-id', 'e1')).rejects.toThrow(/invalid semantic/i);
+        await expect(svc.resolveRef('0123456789abcdef0123456789abcdef', 'selector')).rejects.toThrow(/invalid semantic/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+        await svc.destroy();
+    });
     it('revalidates a semantic ref without performing a browser action', async () => {
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
             expect(url).toBe('http://localhost:3100/resolve');
