@@ -956,6 +956,7 @@ export const EVENT_REGISTRY_GROUP_1 = {
             args: z.unknown().optional(),
             status: z.enum(['started', 'done', 'error', 'denied']),
             detail: z.string().optional(),
+            browserPreview: z.object({ dataUrl: z.string().max(200_000), alt: z.string().optional() }).optional(),
         }),
     ),
     ASSISTANT_DONE: event(
