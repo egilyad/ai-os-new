@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Download, FileJson, FileText, Layers3, Pause, Play, RefreshCw, RotateCcw } from 'lucide-react';
+import { CheckCircle2, FileJson, FileText, Layers3, Pause, Play, RefreshCw, RotateCcw } from 'lucide-react';
 import { adapterRegistry, conceptBlendingService, keyService } from '../../kernel/instances';
 import type { ConceptBlendingSession } from '../../kernel/contracts/concept-blending-pipeline';
 import { BLENDING_PHASE_ORDER } from '../../kernel/contracts/concept-blending-pipeline';
