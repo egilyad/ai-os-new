@@ -4,6 +4,7 @@ import type {
     SesConfig,
     SesIterationAttempt,
     SesIterationExecutor,
+    SesRunCheckpoint,
     SesRunResult,
     SesStopReason,
 } from '../../contracts/ses';
@@ -58,17 +59,30 @@ function validateConfig(config: SesConfig): void {
     }
 }
 
-function proposalError(summary: string, content: string, score: number): string | undefined {
-    if (typeof summary !== 'string' || !summary.trim() || summary.length > 500) {
+function proposalError(proposal: SesCandidateProposal): string | undefined {
+    if (typeof proposal.summary !== 'string' || !proposal.summary.trim() || proposal.summary.length > 500) {
         return 'SES executor returned an invalid candidate summary.';
     }
-    if (typeof content !== 'string' || !content.trim() || content.length > 20_000) {
+    if (typeof proposal.content !== 'string' || !proposal.content.trim() || proposal.content.length > 20_000) {
         return 'SES executor returned invalid candidate content.';
     }
-    if (!Number.isFinite(score) || score < 0 || score > 1) {
+    if (!Number.isFinite(proposal.score) || proposal.score < 0 || proposal.score > 1) {
         return 'SES executor returned a score outside the 0..1 range.';
     }
     return undefined;
+}
+
+function validateResumeState(
+    attempts: readonly SesIterationAttempt[],
+    totalAttempts: number,
+    rejectedDuplicates: number,
+): void {
+    if (!Number.isInteger(totalAttempts) || totalAttempts < attempts.length) {
+        throw new Error('SES initialTotalAttempts must be an integer at least as large as persisted attempts.');
+    }
+    if (!Number.isInteger(rejectedDuplicates) || rejectedDuplicates < 0) {
+        throw new Error('SES initialRejectedDuplicates must be a non-negative integer.');
+    }
 }
 
 export class SesLoopEngine {
@@ -78,22 +92,39 @@ export class SesLoopEngine {
         config: SesConfig,
         options?: {
             initialAccepted?: readonly SesAcceptedItem[];
+            initialAttempts?: readonly SesIterationAttempt[];
+            initialTotalAttempts?: number;
+            initialRejectedDuplicates?: number;
             signal?: AbortSignal;
             now?: () => string;
-            onAccepted?: (item: SesAcceptedItem) => void | Promise<void>;
+            onCheckpoint?: (snapshot: SesRunCheckpoint) => void | Promise<void>;
         },
     ): Promise<SesRunResult> {
         validateConfig(config);
         const now = options?.now ?? (() => new Date().toISOString());
         const signal = options?.signal;
         const accepted: SesAcceptedItem[] = [...(options?.initialAccepted ?? [])];
-        const attempts: SesIterationAttempt[] = [];
+        const attempts: SesIterationAttempt[] = [...(options?.initialAttempts ?? [])];
+        let totalAttempts = options?.initialTotalAttempts ?? attempts.length;
+        let rejectedDuplicates = options?.initialRejectedDuplicates ??
+            attempts.filter((attempt) => attempt.rejectionReason?.startsWith('duplicate_similarity:')).length;
+        validateResumeState(attempts, totalAttempts, rejectedDuplicates);
         const excludedFingerprints = accepted.map((item) => item.fingerprint);
 
-        let totalAttempts = 0;
-        let rejectedDuplicates = 0;
         let stopReason: SesStopReason = 'target_reached';
         let errorMessage: string | undefined;
+
+        const persistCheckpoint = async (snapshot: SesRunCheckpoint): Promise<boolean> => {
+            try {
+                await options?.onCheckpoint?.(snapshot);
+                return true;
+            } catch (error) {
+                stopReason = 'executor_error';
+                errorMessage = 'Could not persist SES checkpoint: ' +
+                    (error instanceof Error ? error.message : String(error));
+                return false;
+            }
+        };
 
         while (accepted.length < config.targetCount) {
             if (signal?.aborted) {
@@ -106,10 +137,15 @@ export class SesLoopEngine {
             }
 
             const step = accepted.length + 1;
-            let lastRejectionReason: string | undefined;
+            const priorStepAttempts = attempts.filter((item) => item.step === step).length;
+            if (priorStepAttempts >= config.maxAttemptsPerStep) {
+                stopReason = 'max_attempts_per_step';
+                break;
+            }
+            let lastRejectionReason = [...attempts].reverse().find((item) => item.step === step)?.rejectionReason;
             let stepAccepted = false;
 
-            for (let attempt = 1; attempt <= config.maxAttemptsPerStep; attempt += 1) {
+            for (let attempt = priorStepAttempts + 1; attempt <= config.maxAttemptsPerStep; attempt += 1) {
                 if (signal?.aborted) {
                     stopReason = 'aborted';
                     break;
@@ -132,22 +168,25 @@ export class SesLoopEngine {
                 } catch (error) {
                     if (signal?.aborted) {
                         stopReason = 'aborted';
-                        break;
+                    } else {
+                        stopReason = 'executor_error';
+                        errorMessage = error instanceof Error ? error.message : String(error);
                     }
-                    stopReason = 'executor_error';
-                    errorMessage = error instanceof Error ? error.message : String(error);
+                    await persistCheckpoint({ accepted, attempts, totalAttempts, rejectedDuplicates });
                     break;
                 }
 
                 if (signal?.aborted) {
                     stopReason = 'aborted';
+                    await persistCheckpoint({ accepted, attempts, totalAttempts, rejectedDuplicates });
                     break;
                 }
 
-                const invalidProposal = proposalError(proposal.summary, proposal.content, proposal.score);
+                const invalidProposal = proposalError(proposal);
                 if (invalidProposal) {
                     stopReason = 'executor_error';
                     errorMessage = invalidProposal;
+                    await persistCheckpoint({ accepted, attempts, totalAttempts, rejectedDuplicates });
                     break;
                 }
 
@@ -165,11 +204,11 @@ export class SesLoopEngine {
                         proposal.score.toFixed(2) + '<' + config.minScoreThreshold.toFixed(2);
                 } else if (maxSimilarity >= config.similarityDuplicateThreshold) {
                     rejectionReason = 'duplicate_similarity:' + maxSimilarity.toFixed(2);
-                    rejectedDuplicates += 1;
                 }
 
+                const attemptedAt = now();
                 if (rejectionReason) {
-                    attempts.push({
+                    const attemptRecord: SesIterationAttempt = {
                         step,
                         attempt,
                         candidateSummary: summary,
@@ -177,8 +216,20 @@ export class SesLoopEngine {
                         fingerprint,
                         score: proposal.score,
                         accepted: false,
+                        attemptedAt,
                         rejectionReason,
-                    });
+                    };
+                    const nextAttempts = [...attempts, attemptRecord];
+                    const nextRejectedDuplicates = rejectedDuplicates +
+                        (rejectionReason.startsWith('duplicate_similarity:') ? 1 : 0);
+                    if (!await persistCheckpoint({
+                        accepted,
+                        attempts: nextAttempts,
+                        totalAttempts,
+                        rejectedDuplicates: nextRejectedDuplicates,
+                    })) break;
+                    attempts.push(attemptRecord);
+                    rejectedDuplicates = nextRejectedDuplicates;
                     lastRejectionReason = rejectionReason;
                     continue;
                 }
@@ -190,29 +241,9 @@ export class SesLoopEngine {
                     fingerprint,
                     score: proposal.score,
                     content,
-                    acceptedAt: now(),
+                    acceptedAt: attemptedAt,
                 };
-
-                try {
-                    await options?.onAccepted?.(item);
-                } catch (error) {
-                    const message = error instanceof Error ? error.message : String(error);
-                    attempts.push({
-                        step,
-                        attempt,
-                        candidateSummary: summary,
-                        candidateContent: content,
-                        fingerprint,
-                        score: proposal.score,
-                        accepted: false,
-                        rejectionReason: 'persistence_error:' + message,
-                    });
-                    stopReason = 'executor_error';
-                    errorMessage = 'Could not persist accepted SES candidate: ' + message;
-                    break;
-                }
-
-                attempts.push({
+                const attemptRecord: SesIterationAttempt = {
                     step,
                     attempt,
                     candidateSummary: summary,
@@ -220,8 +251,18 @@ export class SesLoopEngine {
                     fingerprint,
                     score: proposal.score,
                     accepted: true,
-                });
+                    attemptedAt,
+                };
+                const nextAccepted = [...accepted, item];
+                const nextAttempts = [...attempts, attemptRecord];
+                if (!await persistCheckpoint({
+                    accepted: nextAccepted,
+                    attempts: nextAttempts,
+                    totalAttempts,
+                    rejectedDuplicates,
+                })) break;
                 accepted.push(item);
+                attempts.push(attemptRecord);
                 excludedFingerprints.push(fingerprint);
                 stepAccepted = true;
                 break;
@@ -231,9 +272,16 @@ export class SesLoopEngine {
                 stopReason === 'max_total_attempts') {
                 break;
             }
-            if (!stepAccepted && totalAttempts >= config.maxTotalAttempts) {
-                stopReason = 'max_total_attempts';
-                break;
+            if (!stepAccepted) {
+                const attemptsForStep = attempts.filter((item) => item.step === step).length;
+                if (attemptsForStep >= config.maxAttemptsPerStep) {
+                    stopReason = 'max_attempts_per_step';
+                    break;
+                }
+                if (totalAttempts >= config.maxTotalAttempts) {
+                    stopReason = 'max_total_attempts';
+                    break;
+                }
             }
         }
 
