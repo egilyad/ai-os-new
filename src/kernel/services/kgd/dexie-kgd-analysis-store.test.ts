@@ -56,6 +56,66 @@ describe('DexieKgdAnalysisStore', () => {
     await expect(new DexieKgdAnalysisStore().list()).rejects.toThrow(/corrupted or incompatible/);
   });
 
+  it('rejects internally inconsistent coverage and evidence relationships', async () => {
+    const baseEvidence = {
+      claims: { claims: [], provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T10:01:00.000Z' },
+      crossCheck: { assessments: [], provider: 'test-provider', model: 'test-model', assessedAt: '2026-12-21T10:01:00.000Z' },
+    };
+
+    mocks.get.mockResolvedValueOnce({
+      id: 'kgd:analysis:analysis-1',
+      value: {
+        ...record,
+        coverageMap: {
+          ...record.coverageMap,
+          cells: [{ ...record.coverageMap.cells[0], claimCount: 1, uniqueSourceCount: 1 }],
+        },
+        evidence: baseEvidence,
+      },
+    });
+    await expect(new DexieKgdAnalysisStore().get('analysis-1')).rejects.toThrow(/corrupted or incompatible/);
+
+    mocks.get.mockResolvedValueOnce({
+      id: 'kgd:analysis:analysis-1',
+      value: {
+        ...record,
+        evidence: {
+          ...baseEvidence,
+          claims: {
+            ...baseEvidence.claims,
+            claims: [{
+              claimId: 'foreign-claim', topicId: 'memory', dimension: 'architecture',
+              text: 'Claim', sourceId: 'not-in-snapshot', confidence: 0.8,
+              category: 'fact', normalizedText: 'claim', qualifiers: null,
+              evidence: { quote: 'Claim', startOffset: 0, endOffset: 5 },
+              extraction: { provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T10:01:00.000Z' },
+            }],
+          },
+        },
+      },
+    });
+    await expect(new DexieKgdAnalysisStore().get('analysis-1')).rejects.toThrow(/corrupted or incompatible/);
+
+    mocks.get.mockResolvedValueOnce({
+      id: 'kgd:analysis:analysis-1',
+      value: {
+        ...record,
+        evidence: {
+          ...baseEvidence,
+          crossCheck: {
+            ...baseEvidence.crossCheck,
+            assessments: [{
+              assessmentId: 'orphan-assessment', leftClaimId: 'missing-a', rightClaimId: 'missing-b',
+              relation: 'related', rationale: 'Unknown claims.', confidence: 0.5,
+              provider: 'test-provider', model: 'test-model', assessedAt: '2026-12-21T10:01:00.000Z',
+            }],
+          },
+        },
+      },
+    });
+    await expect(new DexieKgdAnalysisStore().get('analysis-1')).rejects.toThrow(/corrupted or incompatible/);
+  });
+
   it('allows gap status changes while preserving immutable snapshot metadata', async () => {
     const updated: KgdAnalysisRecord = {
       ...record,
