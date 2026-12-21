@@ -563,6 +563,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'meta-agent': MetaAgentPanelLazy,
     'outcome-forecaster': OutcomeForecasterPanelLazy,
     'concept-blender': ConceptBlenderPanelLazy,
+    'knowledge-gap-discovery': KnowledgeGapDiscoveryPanelLazy,
     'belief-mining': BeliefMiningPanelLazy,
     'minimax-planner': MinimaxPlannerPanelLazy,
     'expert-witness': ExpertWitnessPanelLazy,
@@ -605,3 +606,5 @@ export const PanelLoader: React.FC<{ name: string; children: React.ReactNode }> 
         children: inner,
     });
 };
+const KnowledgeGapDiscoveryPanelLazy = React.lazy(() => import('./components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel'));
+
