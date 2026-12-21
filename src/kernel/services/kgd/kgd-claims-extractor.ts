@@ -37,6 +37,22 @@ export class KgdClaimsExtractionError extends Error {
  * Extracts only claims that can be located verbatim in the immutable source text.
  * This service deliberately has no heuristic fallback: invalid model output is an error.
  */
+const MAX_CHUNK_CHARS = 10_000;
+const CHUNK_OVERLAP_CHARS = 1_200;
+
+function splitSourceText(text: string): Array<{ text: string; startOffset: number }> {
+  if (text.length <= MAX_CHUNK_CHARS) return [{ text, startOffset: 0 }];
+  const chunks: Array<{ text: string; startOffset: number }> = [];
+  const step = MAX_CHUNK_CHARS - CHUNK_OVERLAP_CHARS;
+  for (let startOffset = 0; startOffset < text.length; startOffset += step) {
+    chunks.push({
+      text: text.slice(startOffset, Math.min(text.length, startOffset + MAX_CHUNK_CHARS)),
+      startOffset,
+    });
+  }
+  return chunks;
+}
+
 export class KgdClaimsExtractor {
   constructor(
     private readonly llm: ILLMClientService,
@@ -71,84 +87,94 @@ export class KgdClaimsExtractor {
     const claims: KgdClaimsExtractionResult['claims'][number][] = [];
 
     for (const source of input.sources) {
-      const prompt = [
-        'Extract atomic claims from the source text below.',
-        'Do not infer facts or add information not stated by the source.',
-        'Keep hypotheses, interpretations, recommendations and questions in their own categories.',
-        'For every claim return an exact verbatim quote and its zero-based UTF-16 startOffset/endOffset in the supplied source text.',
-        'Offsets must satisfy sourceText.slice(startOffset, endOffset) === quote.',
-        'Choose topicId and dimension only from the supplied allowed lists.',
-        'Return JSON only: {"claims":[{"text":"...","normalizedText":"...","category":"fact|observation|hypothesis|interpretation|recommendation|limitation|question|other","qualifiers":null,"quote":"...","startOffset":0,"endOffset":1,"topicId":"...","dimension":"...","confidence":0.0}]}.',
-        `Allowed topicIds: ${JSON.stringify(input.topicIds)}`,
-        `Allowed dimensions: ${JSON.stringify(input.dimensions)}`,
-        'SOURCE TEXT:',
-        source.text,
-      ].join('\n\n');
+      const seenClaims = new Set<string>();
+      const chunks = splitSourceText(source.text);
+      for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+        const chunk = chunks[chunkIndex]!;
+        const prompt = [
+          'Extract atomic claims from the source text below.',
+          'Do not infer facts or add information not stated by the source.',
+          'Keep hypotheses, interpretations, recommendations and questions in their own categories.',
+          'For every claim return an exact verbatim quote and its zero-based UTF-16 startOffset/endOffset in the supplied CHUNK text.',
+          'Offsets are relative to this chunk, not the full source. The application will translate them to source offsets.',
+          'Offsets must satisfy chunkText.slice(startOffset, endOffset) === quote.',
+          'Choose topicId and dimension only from the supplied allowed lists.',
+          'Return JSON only: {"claims":[{"text":"...","normalizedText":"...","category":"fact|observation|hypothesis|interpretation|recommendation|limitation|question|other","qualifiers":null,"quote":"...","startOffset":0,"endOffset":1,"topicId":"...","dimension":"...","confidence":0.0}]}.',
+          `Allowed topicIds: ${JSON.stringify(input.topicIds)}`,
+          `Allowed dimensions: ${JSON.stringify(input.dimensions)}`,
+          'SOURCE CHUNK TEXT:',
+          chunk.text,
+        ].join('\\n\\n');
 
-      let parsed: z.infer<typeof responseSchema> | null = null;
-      let lastError = 'No valid structured response.';
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const response = await this.llm.chat([{
-          role: 'user',
-          content: attempt === 0 ? prompt : `${prompt}\n\nCorrect the previous output. Validation error: ${lastError}`,
-        }], {
-          provider: input.provider,
-          model: input.model,
-          temperature: 0,
-          maxTokens: 8192,
-          priority: 'low',
-          responseFormat: { type: 'json_object' },
-          cacheScope: { sessionId: `kgd:${source.sourceId}:extract:${attempt}`, role: 'kgd-claims-extraction' },
-        });
-        try {
-          const candidate: unknown = JSON.parse(response.content.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''));
-          const validated = responseSchema.safeParse(candidate);
-          if (!validated.success) {
-            lastError = validated.error.message;
-            continue;
+        let parsed: z.infer<typeof responseSchema> | null = null;
+        let lastError = 'No valid structured response.';
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const response = await this.llm.chat([{
+            role: 'user',
+            content: attempt === 0 ? prompt : `${prompt}\\n\\nCorrect the previous output. Validation error: ${lastError}`,
+          }], {
+            provider: input.provider,
+            model: input.model,
+            temperature: 0,
+            maxTokens: 8192,
+            priority: 'low',
+            responseFormat: { type: 'json_object' },
+            cacheScope: { sessionId: `kgd:${source.sourceId}:extract:chunk:${chunkIndex}:attempt:${attempt}`, role: 'kgd-claims-extraction' },
+          });
+          try {
+            const candidate: unknown = JSON.parse(response.content.replace(/^\\s*```(?:json)?\\s*/i, '').replace(/\\s*```\\s*$/, ''));
+            const validated = responseSchema.safeParse(candidate);
+            if (!validated.success) {
+              lastError = validated.error.message;
+              continue;
+            }
+            const invalid = validated.data.claims.find((claim) =>
+              !topicIds.has(claim.topicId) ||
+              !dimensions.has(claim.dimension) ||
+              claim.endOffset <= claim.startOffset ||
+              claim.endOffset > chunk.text.length ||
+              chunk.text.slice(claim.startOffset, claim.endOffset) !== claim.quote
+            );
+            if (invalid) {
+              lastError = 'A claim has an unknown topic/dimension or its quote/offsets do not exactly match the supplied chunk.';
+              continue;
+            }
+            parsed = validated.data;
+            break;
+          } catch (error) {
+            lastError = error instanceof Error ? error.message : String(error);
           }
-          const invalid = validated.data.claims.find((claim) =>
-            !topicIds.has(claim.topicId) ||
-            !dimensions.has(claim.dimension) ||
-            claim.endOffset <= claim.startOffset ||
-            claim.endOffset > source.text.length ||
-            source.text.slice(claim.startOffset, claim.endOffset) !== claim.quote
-          );
-          if (invalid) {
-            lastError = 'A claim has an unknown topic/dimension or its quote/offsets do not exactly match the source.';
-            continue;
-          }
-          parsed = validated.data;
-          break;
-        } catch (error) {
-          lastError = error instanceof Error ? error.message : String(error);
+        }
+        if (!parsed) throw new KgdClaimsExtractionError(lastError, source.sourceId);
+
+        for (const claim of parsed.claims) {
+          const startOffset = chunk.startOffset + claim.startOffset;
+          const endOffset = chunk.startOffset + claim.endOffset;
+          const dedupeKey = `${startOffset}:${endOffset}:${claim.normalizedText}`;
+          if (seenClaims.has(dedupeKey)) continue;
+          seenClaims.add(dedupeKey);
+          claims.push({
+            claimId: createId(),
+            topicId: claim.topicId,
+            dimension: claim.dimension,
+            text: claim.text,
+            sourceId: source.sourceId,
+            confidence: claim.confidence,
+            category: claim.category as KgdClaimCategory,
+            normalizedText: claim.normalizedText,
+            qualifiers: claim.qualifiers,
+            evidence: {
+              quote: claim.quote,
+              startOffset,
+              endOffset,
+              ...(source.version ? { sourceVersion: source.version } : {}),
+              ...(source.contentHash ? { sourceHash: source.contentHash } : {}),
+            },
+            extraction: { provider: input.provider, model: input.model, extractedAt },
+          });
         }
       }
-      if (!parsed) throw new KgdClaimsExtractionError(lastError, source.sourceId);
-
-      for (const claim of parsed.claims) {
-        claims.push({
-          claimId: createId(),
-          topicId: claim.topicId,
-          dimension: claim.dimension,
-          text: claim.text,
-          sourceId: source.sourceId,
-          confidence: claim.confidence,
-          category: claim.category as KgdClaimCategory,
-          normalizedText: claim.normalizedText,
-          qualifiers: claim.qualifiers,
-          evidence: {
-            quote: claim.quote,
-            startOffset: claim.startOffset,
-            endOffset: claim.endOffset,
-            ...(source.version ? { sourceVersion: source.version } : {}),
-            ...(source.contentHash ? { sourceHash: source.contentHash } : {}),
-          },
-          extraction: { provider: input.provider, model: input.model, extractedAt },
-        });
-      }
     }
-
     return { claims, provider: input.provider, model: input.model, extractedAt };
   }
 }
