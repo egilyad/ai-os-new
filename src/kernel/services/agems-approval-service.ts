@@ -208,6 +208,7 @@ export class AgemsApprovalService {
         const table = getDexieDb().approvalRequests;
         const stored = await table.get(approvalRequestId) as unknown as ApprovalRequest | undefined;
         if (!stored) throw new Error(`Approval request not found: ${approvalRequestId}`);
+        const approvedCanonicalInput = canonicalApprovalJson(stored.toolInput);
         const actualDigest = await digestApprovalInput(stored.toolInput);
         if (actualDigest !== expectedInputDigest.toLowerCase()) {
             throw new Error('approval input digest mismatch');
@@ -220,6 +221,12 @@ export class AgemsApprovalService {
             await db.approvalRequests.where('id').equals(approvalRequestId).modify((record) => {
                 if (record.status !== 'APPROVED') {
                     failure = `Approval request ${approvalRequestId} is already ${record.status}`;
+                    return;
+                }
+                // Re-check the exact approved payload inside the write transaction;
+                // a concurrent edit between the initial hash and claim must not slip through.
+                if (canonicalApprovalJson(record.toolInput) !== approvedCanonicalInput) {
+                    failure = 'approval input changed during claim';
                     return;
                 }
                 if (record.agentId !== expectedAgentId || record.toolName !== expectedToolName) {
