@@ -119,3 +119,11 @@ After a dispatched browser mutation returns failure, the Assistant conservativel
 This is not proof that the action failed or succeeded. A new turn is not a durable reconciliation mechanism; the operator must inspect the live page before deciding whether to retry. A persistent operation ID and sidecar outcome ledger remain future work.
 
 Fixed the pre-dispatch audit matcher so that it actually applies to navigate/click/fill. Added a regression test for audit failure blocking dispatch and redacting the fill value. Tests are authored, not yet CI-verified.
+
+## B6.7 — operation status reconciliation (initial, process-local)
+
+The direct sidecar accepts an optional X-Browser-Operation-Id header on /act, /click and /fill. The browser service generates a random 128-bit ID for each request. On a transport exception before response headers, it performs one bounded read-only status lookup, never replays the mutation, and reports the ID and observed status. This is diagnostic only; the Assistant's uncertain-outcome quarantine still applies.
+
+GET /operation/{id} returns queued, running, completed, not_started, uncertain or unknown. Completed means the sidecar handler returned, not that an external website transaction was verified. Unknown includes absent entries and sidecar restarts. An exception after dispatch is uncertain. The ledger stores no payloads or results, is process-local, and has a hard capacity of 256 entries; when full it refuses new identified operations. It is not durable across restarts. A missing entry does not prove non-execution. Existing callers without an ID remain supported and are not tracked.
+
+The initial implementation does not reconcile response-body failures, persist IDs across turns, or provide exactly-once execution. A future durable ledger needs lifecycle/retention, authentication review, and explicit operator reconciliation. Status must never trigger automatic replay. Tests for duplicate IDs, successful completion, failure after dispatch and disconnect before dispatch are authored but not yet CI-verified.
