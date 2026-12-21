@@ -1,10 +1,15 @@
 import type { ILifecycle } from './lifecycle';
 
+export interface GeminiResearchEvidenceRef {
+    evidenceId: string;
+    source: GeminiResearchSource;
+}
+
 export interface GeminiResearchPosition {
     label: string;
     summary: string;
     /** Exact retrieved source IDs supporting this position. */
-    evidence: GeminiResearchSource[];
+    evidence: GeminiResearchEvidenceRef[];
 }
 
 export interface GeminiResearchTension {
