@@ -97,6 +97,26 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/cannot be overwritten/);
   });
 
+  it('rejects cycle history with sequence gaps or a missing or inconsistent head', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const prefix = 'topic-research:follow-up:cycle:' + encodeURIComponent(sessionId) + ':';
+    const headId = 'topic-research:follow-up:head:' + encodeURIComponent(sessionId);
+    const record = (id: string, sequence: number) => ({
+      id, sessionId, sessionRevision: 3, sequence, calculatedAt: at, cycle: cycle(id),
+    });
+
+    mocks.rows.set(prefix + 'first', { id: prefix + 'first', value: record('first', 1) });
+    await expect(store.listCycles(sessionId)).rejects.toThrow(/head does not match/);
+
+    mocks.rows.set(headId, { id: headId, value: { sessionId, sequence: 2, updatedAt: at } });
+    await expect(store.listCycles(sessionId)).rejects.toThrow(/head does not match/);
+
+    mocks.rows.set(prefix + 'second', { id: prefix + 'second', value: record('second', 3) });
+    mocks.rows.set(headId, { id: headId, value: { sessionId, sequence: 2, updatedAt: at } });
+    await expect(store.listCycles(sessionId)).rejects.toThrow(/sequence contains a gap or duplicate/);
+    await expect(store.appendCycle(cycle('third'), 2)).rejects.toThrow(/sequence contains a gap or duplicate/);
+  });
+
   it('requires the previous session cycle to be finalized before persisting the next cycle', async () => {
     const store = new DexieResearchFollowUpPersistence();
     mocks.rows.set('topic-research:session:' + sessionId, {
