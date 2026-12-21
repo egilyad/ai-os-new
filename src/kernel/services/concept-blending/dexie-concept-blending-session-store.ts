@@ -45,6 +45,13 @@ export class DexieConceptBlendingSessionStore implements ConceptBlendingSessionS
             const id = sessionKey(session.id);
             const row = await db.keyValue.get(id) as SessionKvRow | undefined;
             if (!row) throw new Error(`Concept Blending session not found: ${session.id}`);
+            const current = row.value as ConceptBlendingSession;
+            if (session.currentPhaseIndex < current.currentPhaseIndex) {
+                throw new Error('Stale Concept Blending checkpoint cannot move the phase index backwards.');
+            }
+            if (current.status === 'completed' && session.status !== 'completed') {
+                throw new Error('Completed Concept Blending sessions are immutable.');
+            }
             await db.keyValue.put({
                 ...row,
                 value: session,
