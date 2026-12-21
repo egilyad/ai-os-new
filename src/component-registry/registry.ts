@@ -23,7 +23,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'draft',
       repositoryAudit: 'completed',
-      implementation: 'planned',
+      implementation: 'partially-implemented',
       menu: 'visible',
     },
     documents: [
@@ -51,13 +51,35 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       },
     ],
     relations: [],
-    implementation: {},
+    implementation: {
+      contractPaths: [
+        'src/kernel/contracts/ses.ts',
+        'src/kernel/contracts/stochastic-analysis-dataset-port.ts',
+      ],
+      servicePaths: [
+        'src/kernel/services/ses/ses-loop-engine.ts',
+        'src/kernel/services/ses/ses-session-service.ts',
+        'src/kernel/services/ses/dexie-ses-session-store.ts',
+        'src/kernel/services/ses/stochastic-ses-iteration-executor.ts',
+        'src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts',
+        'src/kernel/service-registration/phase112-stochastic-search.ts',
+      ],
+      testPaths: [
+        'src/kernel/services/ses/ses-loop-engine.test.ts',
+        'src/kernel/services/ses/ses-session-service.test.ts',
+        'src/kernel/services/ses/dexie-ses-session-store.test.ts',
+        'src/kernel/services/ses/stochastic-ses-iteration-executor.test.ts',
+        'src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts',
+      ],
+    },
     tags: ['stochastic-search', 'novelty', 'exclusion'],
     notes: [
       'Repository audit completed for the adjacent Stochastic Search baseline. These references are reusable infrastructure, not an SES implementation.',
       'Confirmed baseline: repeated identical-question runs, configurable concurrency 1–10, persisted runs/findings, the original private per-instance rate limiter (subsequently extracted into shared ProviderCapacityGate), resume/stop, immutable answer hashes and post-run analysis.',
       'R0 integration audit: actual provider boundary is ILLMClientService/llmClientService; runResearch uses a fixed question and cannot accept SES feedback prompts. SS analysis is coupled to stochastic Dexie tables; define a generic analysis dataset port before sharing it. Current SS schema is v46.',
-      'Shared RPM/TPM ProviderCapacityGate is now extracted and registered as a singleton in Phase 112; existing StochasticSearchService uses it. Next: generalize analysis/finding storage behind component-owned adapters, then implement SES as its own sequential accepted-history loop; the shared dynamic-message executor and source metadata reader are available. Full details are in the linked R0 integration audit.',
+      'Shared RPM/TPM ProviderCapacityGate and StochasticRunExecutor are registered as Phase 112 singletons. SES now has a sequential accepted-history engine, score/novelty filtering, per-attempt durable checkpoints, atomic Dexie session claims, resumable attempt budgets, an LLM adapter using the shared executor, and a generic AnalysisDatasetPort exposing Stochastic Search, Role Experiment and SES session records without writing synthetic SS rows.',
+      'SES remains partially implemented: a dedicated panel and session list/create/run/pause/resume controls, dataset selection UX, visible audit/history surfaces and end-to-end UI coverage are still outstanding.',
+      'Verification: SES Component Tests workflow #50829814534 passed 7 suites / 34 tests. The repository-wide typecheck continues to report an unrelated TS1127/TS1434 syntax error in GeminiResearch/GeminiEvidenceIntegrityTab.tsx; no SES-focused tests failed.',
     ],
   },
 
