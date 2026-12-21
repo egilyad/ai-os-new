@@ -211,18 +211,21 @@ describe('AssistantService', () => {
         });
         const lock = makeBrowserMutationLock();
         const order: string[] = [];
-        const result = await withBrowserMutationSerialization(lock as never, async (assertLease) => {
-            order.push('entered');
-            await assertLease();
-            order.push('validated');
-            return 'released';
-        });
-        expect(result).toBe('released');
-        expect(order).toEqual(['entered', 'validated']);
-        expect(lock.acquire).toHaveBeenCalledTimes(1);
-        expect(lock.isFenceValid).toHaveBeenCalledTimes(2);
-        expect(lock.release).toHaveBeenCalledTimes(1);
-        vi.unstubAllGlobals();
+        try {
+            const result = await withBrowserMutationSerialization(lock as never, async (assertLease) => {
+                order.push('entered');
+                await assertLease();
+                order.push('validated');
+                return 'released';
+            });
+            expect(result).toBe('released');
+            expect(order).toEqual(['entered', 'validated']);
+            expect(lock.acquire).toHaveBeenCalledTimes(1);
+            expect(lock.isFenceValid).toHaveBeenCalledTimes(2);
+            expect(lock.release).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 
     it('aborts a recovery transition when its fencing lease expires before clear', async () => {
@@ -294,7 +297,7 @@ describe('AssistantService', () => {
             const markerBeforeRelease = inspectBrowserUncertainMarker();
             expect(markerBeforeRelease).not.toBeNull();
             expect(clearBrowserUncertainMarker(markerBeforeRelease!.markerRevision)).toBe(true);
-            await service.ask({ text: 'continue browser work' });
+            await service.ask({ text: 'assistant.browser.navigate' });
             expect(run).toHaveBeenCalledTimes(1);
         } finally {
             vi.unstubAllGlobals();
