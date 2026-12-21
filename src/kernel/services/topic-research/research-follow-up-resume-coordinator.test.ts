@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { TopicResearchSessionRecord, TopicResearchSessionStore } from '../../contracts/topic-research-persistence';
-import type { ResearchFollowUpPersistence, ResearchFollowUpCycleRecord } from '../../contracts/topic-research-follow-up-persistence';
+import type { ResearchFollowUpPersistence, ResearchFollowUpCycleRecord, ResearchFollowUpFinalizationRecord } from '../../contracts/topic-research-follow-up-persistence';
 import { ResearchFollowUpRecoveryService } from './research-follow-up-recovery';
 import { ResearchFollowUpResumeCoordinator } from './research-follow-up-resume-coordinator';
 import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
@@ -17,7 +17,7 @@ const session = {
   createdAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z',
 } as unknown as TopicResearchSessionRecord;
 
-function setup(current: TopicResearchSessionRecord = session) {
+function setup(current: TopicResearchSessionRecord = session, finalizations: readonly ResearchFollowUpFinalizationRecord[] = []) {
   const sessions: TopicResearchSessionStore = {
     create: vi.fn(async () => undefined), get: vi.fn(async () => current), list: vi.fn(async () => [current]),
     saveCheckpoint: vi.fn(async () => undefined), claimForRun: vi.fn(async () => null),
@@ -27,7 +27,7 @@ function setup(current: TopicResearchSessionRecord = session) {
   const persisted: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
     listCycles: vi.fn(async () => []),
-    appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => []),
+    appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => finalizations),
     appendCycle: vi.fn(async (cycle: ResearchFollowUpCycle, expected: number) => {
       expect(expected).toBe(seq);
       seq += 1;
@@ -67,6 +67,31 @@ describe('ResearchFollowUpResumeCoordinator', () => {
     })).rejects.toThrow(/terminal/);
     expect(missing.persisted.appendCycle).not.toHaveBeenCalled();
     expect(terminal.persisted.appendCycle).not.toHaveBeenCalled();
+  });
+
+  it('requires the prior session cycle to have a durable finalization before starting the next', async () => {
+    const previousCycle = { ...session, cycles: [
+      ...session.cycles, { cycleNumber: 2, status: 'paused', gridVersion: 1, startedAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z' },
+    ] } as unknown as TopicResearchSessionRecord;
+    const { coordinator, persisted } = setup(previousCycle);
+    await expect(coordinator.resume({
+      sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
+    })).rejects.toThrow(/Previous Topic Research cycle/);
+    expect(persisted.appendCycle).not.toHaveBeenCalled();
+  });
+
+  it('refuses to resume a cycle that already has an immutable finalization', async () => {
+    const finalized = {
+      id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', sessionRevision: 2,
+      sequence: 1, status: 'completed', finalizedAt: '2026-12-21T02:00:00Z',
+      taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
+      taskIds: [], reasons: [],
+    } as ResearchFollowUpFinalizationRecord;
+    const { coordinator, persisted } = setup(session, [finalized]);
+    await expect(coordinator.resume({
+      sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
+    })).rejects.toThrow(/already finalized/);
+    expect(persisted.appendCycle).not.toHaveBeenCalled();
   });
 
   it('rejects invalid freshness settings before persistence', async () => {
