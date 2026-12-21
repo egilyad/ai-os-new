@@ -664,4 +664,39 @@ describe('PresenceEventAdapter', () => {
         expect(machine.getSnapshots()).toHaveLength(0);
         adapter.destroy();
     });
+
+    it('reconciles active task ownership when a role is reassigned to another agent', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let roleAgentIds = new Map([['role-worker', 'agent-before']]);
+        const activeTasks = [
+            { crewId: 'crew-reassign', taskId: 'task-reassign', assigneeId: 'role-worker', status: 'running' as const },
+        ];
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 7000,
+            () => {},
+            () => {},
+            async () => [
+                { id: 'agent-before', status: 'ready' },
+                { id: 'agent-after', status: 'ready' },
+            ],
+            async () => roleAgentIds,
+            async () => activeTasks,
+        );
+
+        await adapter.init();
+        expect(machine.getSnapshot('agent-before')?.state).toBe('working_laptop');
+        expect(machine.getSnapshot('agent-after')?.state).toBe('idle');
+
+        roleAgentIds = new Map([['role-worker', 'agent-after']]);
+        emit(EVENTS.ROLE_ASSIGNED, { roleId: 'role-worker', agentId: 'agent-after' });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(machine.getSnapshot('agent-before')?.state).toBe('idle');
+        expect(machine.getSnapshot('agent-after')?.state).toBe('working_laptop');
+        expect(machine.getSnapshot('role-worker')).toBeUndefined();
+        adapter.destroy();
+    });
 });
