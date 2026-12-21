@@ -310,7 +310,7 @@ The existing Assistant gains one additional explicit tool, `assistant.browser.fi
 
 ### Snapshot field classification
 
-The read-only semantic snapshot may annotate a native field with one supported type: `text`, `search`, `email`, `url`, `tel`, or `textarea`. It does not expose current field values, raw HTML, arbitrary attributes, or field contents. The sidecar excludes password fields and conservatively rejects fields whose name, ID, autocomplete, placeholder, or accessible label indicates passwords, OTP/verification codes, tokens/secrets, payment-card data, CVV/CVC, IBAN/routing/security codes, or PINs. Unsupported controls (number/date/file/checkbox/radio/select/contenteditable/etc.) are not fillable.
+The read-only semantic snapshot may annotate a native field with one supported type: `text`, `search`, `email`, `url`, `tel`, or `textarea`. It does not expose current field values, raw HTML, arbitrary attributes, or field contents. The sidecar excludes password fields and conservatively rejects fields whose name, ID, autocomplete, placeholder, or accessible label indicates passwords, OTP/verification codes, tokens/secrets, payment/billing data, card numbers/expiry, CVV/CVC, IBAN/routing/bank-account data, security codes, or PINs. Sensitive fields are not even advertised as fillable in the snapshot. Unsupported controls (number/date/file/checkbox/radio/select/contenteditable/etc.) are not fillable.
 
 ### Fill operation
 
