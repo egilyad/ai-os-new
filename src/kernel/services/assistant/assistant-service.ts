@@ -90,7 +90,9 @@ interface BrowserUncertainMarker {
 
 function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
     try {
-        if (typeof localStorage === 'undefined') return null;
+        if (typeof localStorage === 'undefined') {
+            return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+        }
         const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
         if (!raw) {
             // A v1 marker predates operation IDs; preserve its quarantine during migration.
