@@ -265,8 +265,15 @@ async def _run_agent(req: ExecuteRequest, allowed: Optional[list[str]]) -> dict[
             status_code=501,
             detail="browser_use package not installed but BROWSER_USE_LLM_API_KEY is set",
         )
-    provider = os.environ.get("BROWSER_USE_LLM_PROVIDER", "openai").lower()
-    model = os.environ.get("BROWSER_USE_LLM_MODEL", "gpt-4o-mini")
+    # The SuperAgents OS browser sidecar is Gemini-only: never silently route
+    # browser work through a paid OpenAI/Anthropic provider.
+    provider = os.environ.get("BROWSER_USE_LLM_PROVIDER", "google").lower()
+    if provider not in ("google", "gemini"):
+        raise HTTPException(
+            status_code=403,
+            detail="browser-use sidecar is configured for Gemini only; paid provider fallback is disabled",
+        )
+    model = os.environ.get("BROWSER_USE_LLM_MODEL", "gemini-3.8-flash")
     llm = _make_llm(provider, model)
     steps = req.maxSteps or 15
     task = req.task
