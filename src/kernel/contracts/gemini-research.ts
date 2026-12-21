@@ -3,8 +3,10 @@ import type { ILifecycle } from './lifecycle';
 export interface GeminiEnhancedSearchResult {
     query: string;
     answer: string;
+    /** Explicitly indicates that this answer was generated without external retrieval. */
+    evidenceMode: 'model_knowledge_only';
+    /** Empty until a retrieval adapter supplies fetched, independently inspectable sources. */
     sources: GeminiResearchSource[];
-    confidence: number;
     latency: number;
 }
 
