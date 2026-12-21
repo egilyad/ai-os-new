@@ -94,5 +94,5 @@ export function buildGeminiEvidenceDependencyGraph(
         }
     });
 
-    return { nodes, edges };
+    return { nodes, edges, diagnostics };
 }
