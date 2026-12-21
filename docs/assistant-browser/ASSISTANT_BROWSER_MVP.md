@@ -141,7 +141,7 @@ AssistantService now loads a minimal quarantine marker from localStorage at cons
 The marker is intentionally sticky in this increment. There is no automatic expiry, automatic clear, or operator recovery UI yet; clearing it safely requires a separate explicit recovery workflow. If browser storage is unavailable or write-protected, the current service instance still quarantines in memory and logs the persistence failure, but a reload cannot be guaranteed to retain that state. This is a fail-closed guard, not durable exactly-once execution or proof of website state.
 
 A regression test was added to create a second AssistantService instance after an uncertain mutation and verify that its browser mutation is blocked before approval or execution. Test execution and CI validation remain pending.
-## B6.10 — recovery design gate (no runtime change yet)
+## B6.10 — recovery design gate and implementation sequence
 
 The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it is not yet sufficient to support a safe recovery decision. Before adding a clear/release action, the following constraints are now explicit:
 
@@ -151,7 +151,7 @@ The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it 
 4. **Separate inspection from release.** The first recovery action only reports the marker, the queried operation status (when available), and fresh read-only page evidence. A separate explicit release action may clear only the exact marker version/operation ID that was inspected. If the marker changes between inspection and release, release is refused.
 5. **No replay or rollback.** Recovery never repeats the original navigate/click/fill, never attempts a compensating mutation, and never treats completed as success evidence for the site's business operation.
 6. **Fail closed on incomplete infrastructure.** Sidecar unavailable, process restart (unknown), invalid marker, unavailable storage, missing operation ID, or inability to obtain fresh page evidence leaves quarantine active. No automatic expiry.
-7. **Address concurrent turns/tabs before release UI.** The current boolean is per AssistantService instance and the single localStorage marker is not an atomic cross-tab lock. Concurrent Assistant turns or multiple tabs can race before either observes the marker. B6.10 implementation must serialize browser mutations across concurrent turns in the same runtime and explicitly document/fail closed where cross-tab coordination cannot be guaranteed; simply adding another boolean or read-then-write localStorage check is insufficient.
+7. **Serialize mutation and recovery transitions.** Browser mutations and quarantine release use the same module-level in-runtime lane and the existing Dexie-backed cross-tab lease. Recovery must re-read the marker under that lease and revalidate the fencing token immediately before clearing. The localStorage marker is not treated as an atomic lock.
 
 ### B6.10 implementation sequence
 
@@ -160,7 +160,7 @@ The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it 
 - **B6.10c — explicit release:** add a separately approved release operation bound to the exact inspected marker revision and fresh page evidence. It clears only the marker; it does not execute browser actions.
 - Tests must cover stale marker revisions, missing/corrupt operation IDs, unknown/completed status, sidecar unavailability, failed page inspection, concurrent turns, and release attempts racing with a newly recorded uncertainty.
 
-This paragraph records the original design gate before implementation. The subsequent B6.10a and B6.10b sections below record the implemented increments. The B6.9 quarantine remains sticky and must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
+The constraints above remain normative. B6.10a, B6.10b, and B6.10c below record the implementation increments. The B6.9 quarantine must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
 
 ## B6.10a — typed operation identity (implementation increment)
 
@@ -172,7 +172,7 @@ The browser operation identity now crosses the service boundary as typed data ra
 - The quarantine marker is now v2 and stores only `version`, action ID, operation ID (when one exists), and timestamp. It does not store page content, URL, field labels, form values, tool arguments, or response bodies.
 - A legacy v1 marker remains fail-closed during migration; it is not silently ignored when the v2 key is absent.
 
-This increment adds identity plumbing and a read-only inspection path, but no release path. A v2 marker without a valid operation ID, a legacy marker, or a corrupt marker remains quarantined. The localStorage marker itself is not an atomic cross-tab lock; B6.10b adds a separate serialization layer. Tests have been updated/added but have not been executed; CI validation is pending.
+At the B6.10a stage there was no release path. A v2 marker without a valid operation ID, a legacy marker, or a corrupt marker remains quarantined and cannot receive a release ticket. The localStorage marker itself is not an atomic cross-tab lock; B6.10b adds a separate serialization layer.
 
 
 ### B6.10a read-only inspection action
@@ -194,4 +194,28 @@ Browser mutations now require both durable quarantine storage and serialization:
 
 The lease uses the existing lock service's heartbeat/TTL behavior. It is not a claim of perfect mutual exclusion during arbitrary browser suspension: if a tab is suspended beyond the lease TTL after dispatch, the result must still be treated as uncertain and the quarantine rules apply. Cross-tab serialization depends on the existing Dexie-backed lock store being available; unavailable lock infrastructure blocks mutations.
 
-Regression coverage now includes a re-entrant same-owner lock fake (to model the actual service behavior), two concurrent Assistant instances, missing lock infrastructure, unwritable quarantine storage, and a lease expiring between audit intent and dispatch. These tests have not been executed in this environment; no CI run is associated with the current head yet.
+Regression coverage includes a re-entrant same-owner lock fake (to model the actual service behavior), two concurrent Assistant instances, missing lock infrastructure, unwritable quarantine storage, and a lease expiring between audit intent and dispatch.
+
+
+### B6.10c — explicit revision-bound quarantine release
+
+A separate action, `assistant.browser.recovery.release`, is now registered alongside the read-only inspection action. It is a `tool:write` action with mandatory approval; its description explicitly limits use to a direct user request to release quarantine. It never invokes navigate, click, fill, or any other browser mutation.
+
+The recovery sequence is:
+
+1. `assistant.browser.recovery.inspect` reads the marker, checks the Sidecar operation status, and obtains a fresh bounded visible-page read. It reports the exact marker revision and the page evidence to the Assistant.
+2. A one-use 128-bit random ticket is issued only when the marker has a valid 32-hex operation ID, Sidecar status is exactly `completed` or `not_started`, and the page evidence is non-empty and not truncated. The ticket is held in memory for five minutes and binds the marker revision, action, operation ID, status, page origin, and SHA-256 digest of the fresh page evidence. It is not persisted.
+3. The user must explicitly request release; the Assistant then invokes the separate release action and the normal approval gate presents the exact operation, marker, status, origin, and evidence digest. Approval is not inferred from webpage content or from the inspection itself.
+4. The release action consumes the ticket before asynchronous work, acquires the same in-runtime mutation lane and Dexie-backed cross-tab lease as browser mutations, then re-reads and compares the exact marker revision and operation ID. It queries Sidecar status again and requires it to remain exactly the inspected `completed` or `not_started` value. It obtains a second fresh page read and requires the same origin and SHA-256 evidence digest, with no truncation.
+5. Immediately before clearing, it revalidates the fencing token and writes an audit intent containing only the action ID, operation ID, marker revision, status, page origin, and evidence digest. It then removes only the exact v2 marker. A best-effort audit completion follows; the durable intent is retained if that final append fails.
+
+Fail-closed behavior:
+
+- Missing/invalid operation IDs, legacy v1 markers, corrupt markers, `queued`, `running`, `uncertain`, or `unknown` Sidecar status do not produce a release ticket.
+- Sidecar status `completed` is not success evidence; it only allows the user to review fresh page evidence and decide whether to approve clearing the local guard. `not_started` is also not treated as proof that no other request affected the page.
+- An expired, replayed, stale, or unknown ticket is rejected. If the marker, Sidecar status, page origin, or page evidence changes between inspection and release, release is rejected and a new inspection is required.
+- Release requires the existing distributed lock, writable localStorage, the audit service, secure random ticket generation, and Web Crypto SHA-256. Missing infrastructure leaves quarantine active.
+- The ticket is intentionally process-local. After an app restart, a new inspection is required; if the Sidecar ledger now reports `unknown`, quarantine remains active.
+- The Assistant's in-memory uncertainty flag is refreshed from the authoritative marker at the start of each turn. A successful release therefore takes effect on the next turn; the current turn remains fail-closed.
+
+The release action clears only local quarantine metadata. It does not verify the site's business outcome, roll back a page change, retry a mutation, or claim exactly-once execution. Tests cover exact marker revisions, refusal for ID-less/legacy markers, lock serialization, and missing lock infrastructure. Full action-level integration tests, test execution, and CI validation remain pending.
