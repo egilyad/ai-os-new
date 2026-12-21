@@ -160,7 +160,7 @@ The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it 
 - **B6.10c — explicit release:** add a separately approved release operation bound to the exact inspected marker revision and fresh page evidence. It clears only the marker; it does not execute browser actions.
 - Tests must cover stale marker revisions, missing/corrupt operation IDs, unknown/completed status, sidecar unavailability, failed page inspection, concurrent turns, and release attempts racing with a newly recorded uncertainty.
 
-No B6.10 runtime behavior is claimed by this design note. The existing B6.9 quarantine remains sticky and must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
+This paragraph records the original design gate before implementation. The subsequent B6.10a and B6.10b sections below record the implemented increments. The B6.9 quarantine remains sticky and must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
 
 ## B6.10a — typed operation identity (implementation increment)
 
@@ -172,7 +172,7 @@ The browser operation identity now crosses the service boundary as typed data ra
 - The quarantine marker is now v2 and stores only `version`, action ID, operation ID (when one exists), and timestamp. It does not store page content, URL, field labels, form values, tool arguments, or response bodies.
 - A legacy v1 marker remains fail-closed during migration; it is not silently ignored when the v2 key is absent.
 
-This is identity plumbing only. No recovery/inspection action or release path has been added. A v2 marker without a valid operation ID, a legacy marker, or a corrupt marker remains quarantined. The current storage mechanism still does not provide atomic cross-tab serialization. Tests have been updated/added but have not been executed; CI validation is pending.
+This increment adds identity plumbing and a read-only inspection path, but no release path. A v2 marker without a valid operation ID, a legacy marker, or a corrupt marker remains quarantined. The localStorage marker itself is not an atomic cross-tab lock; B6.10b adds a separate serialization layer. Tests have been updated/added but have not been executed; CI validation is pending.
 
 
 ### B6.10a read-only inspection action
@@ -180,3 +180,18 @@ This is identity plumbing only. No recovery/inspection action or release path ha
 The Assistant registry now exposes `assistant.browser.recovery.inspect` as a read-only action. It reports the v2 marker metadata, performs a bounded Sidecar status lookup when a valid operation ID exists, and attempts a fresh bounded visible-page read. It explicitly states that `completed` is diagnostic only and that quarantine remains active. Missing/corrupt/legacy markers remain visible as an unknown quarantined state. The action has no release or replay path.
 
 The marker metadata reader is exported as a narrow safe projection; it never returns raw storage JSON. `BrowserUseService.inspectOperation()` accepts only a 32-hex ID and performs only the existing bounded GET status lookup. Inspection failure leaves the quarantine untouched.
+
+
+### B6.10b — serialized browser mutation lane
+
+Browser mutations now require both durable quarantine storage and serialization:
+
+- A preflight write/read/restore probe checks that localStorage can persist a small quarantine marker before the Assistant requests approval or dispatches a browser mutation. If storage is unavailable or unwritable, the mutation fails closed.
+- A module-level promise lane serializes browser mutations across all `AssistantService` instances in the same JavaScript runtime. This is necessary because the existing `DistributedLockService` treats concurrent callers in one tab as the same owner and permits same-owner reacquisition.
+- The existing `distributedLock` service provides the cross-tab lease under `chat:assistant-browser-mutations`. No new database or table is introduced. The lease is acquired after approval and before audit intent/dispatch, with a bounded acquisition window; a contending tab fails closed rather than dispatching concurrently.
+- After acquiring the lease, the Assistant re-reads the quarantine marker and validates the lock fencing token immediately before proceeding. If another turn recorded uncertainty while this turn was waiting, the waiting mutation is blocked.
+- The local lane and distributed lease are released in `finally`, including audit failure and action failure paths. Lock acquisition/validation errors fail closed.
+
+The lease uses the existing lock service's heartbeat/TTL behavior. It is not a claim of perfect mutual exclusion during arbitrary browser suspension: if a tab is suspended beyond the lease TTL after dispatch, the result must still be treated as uncertain and the quarantine rules apply. Cross-tab serialization depends on the existing Dexie-backed lock store being available; unavailable lock infrastructure blocks mutations.
+
+Regression coverage now includes a re-entrant same-owner lock fake (to model the actual service behavior), two concurrent Assistant instances, missing lock infrastructure, and unwritable quarantine storage. These tests have not been executed in this environment; no CI run is associated with the current head yet.
