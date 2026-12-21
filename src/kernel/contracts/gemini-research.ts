@@ -1,5 +1,20 @@
 import type { ILifecycle } from './lifecycle';
 
+export interface GeminiResearchPosition {
+    label: string;
+    summary: string;
+    /** Exact retrieved source IDs supporting this position. */
+    evidence: GeminiResearchSource[];
+}
+
+export interface GeminiResearchTension {
+    topic: string;
+    description: string;
+    positions: GeminiResearchPosition[];
+    unresolvedQuestions: string[];
+    status: 'unresolved' | 'partially_resolved';
+}
+
 export interface GeminiEnhancedSearchResult {
     query: string;
     answer: string;
@@ -9,6 +24,8 @@ export interface GeminiEnhancedSearchResult {
     sources: GeminiResearchSource[];
     /** Present when the retrieval layer failed as a whole; synthesis may still be model-only. */
     retrievalWarning?: string;
+    /** Conflicting positions grounded in distinct retrieved records; never model-invented citations. */
+    tensions: GeminiResearchTension[];
     latency: number;
 }
 
