@@ -597,5 +597,80 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+class ActNavigationGuardTests(unittest.IsolatedAsyncioTestCase):
+    async def test_goto_guards_redirect_and_subresource_requests(self):
+        page = FakePage()
+        page.goto = AsyncMock(return_value=type("Response", (), {"status": 200})())
+        page.unroute = AsyncMock()
+        def check_url(url, allowed):
+            if "127.0.0.1" in url or "10.0.0.1" in url:
+                raise server.HTTPException(status_code=422, detail="internal address blocked")
+            return url
+
+        with (
+            patch.object(server, "_ensure_act_page", new=AsyncMock(return_value=page)),
+            patch.object(server, "_check_url", side_effect=check_url),
+            patch.object(server, "_compact_shot", return_value="fake-shot"),
+        ):
+            result = await server._act_locked(
+                server.ActRequest(action="goto", url="https://example.com/start")
+            )
+
+        self.assertIn("goto https://example.com/start", result["output"])
+        page.route.assert_awaited_once()
+        page.unroute.assert_awaited_once()
+        guard = page.route.await_args.args[1]
+
+        class Route:
+            def __init__(self, url):
+                self.request = type("Request", (), {"url": url})()
+                self.aborted = False
+                self.continued = False
+
+            async def abort(self):
+                self.aborted = True
+
+            async def continue_(self):
+                self.continued = True
+
+        blocked_redirect = Route("http://127.0.0.1/private")
+        await guard(blocked_redirect)
+        self.assertTrue(blocked_redirect.aborted)
+        self.assertFalse(blocked_redirect.continued)
+
+        blocked_subresource = Route("http://10.0.0.1/metadata")
+        await guard(blocked_subresource)
+        self.assertTrue(blocked_subresource.aborted)
+
+        public_request = Route("https://cdn.example.com/app.js")
+        await guard(public_request)
+        self.assertTrue(public_request.continued)
+
+    async def test_goto_rechecks_final_url_after_navigation(self):
+        page = FakePage()
+        async def redirected_to_private(url, **kwargs):
+            page.url = "http://127.0.0.1/private"
+            return type("Response", (), {"status": 302})()
+        page.goto = AsyncMock(side_effect=redirected_to_private)
+
+        def check_url(url, allowed):
+            if "127.0.0.1" in url:
+                raise server.HTTPException(status_code=422, detail="internal address blocked")
+            return url
+
+        with (
+            patch.object(server, "_ensure_act_page", new=AsyncMock(return_value=page)),
+            patch.object(server, "_check_url", side_effect=check_url),
+            patch.object(server, "_compact_shot", return_value="fake-shot"),
+        ):
+            with self.assertRaises(server.HTTPException):
+                await server._act_locked(
+                    server.ActRequest(action="goto", url="https://example.com/start")
+                )
+
+        page.route.assert_awaited_once()
+        page.unroute.assert_awaited_once()
+
+
 if __name__ == "__main__":
     unittest.main()
