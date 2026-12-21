@@ -51,13 +51,17 @@ export class DexieKgdAnalysisStore implements KgdAnalysisStore {
       if (current.updatedAt !== expectedUpdatedAt) {
         throw new Error('KGD analysis changed in another worker; stale write refused.');
       }
+      const stableGapMetadata = (gaps: KgdAnalysisRecord['gaps']) => gaps
+        .map(({ status: _status, ...gap }) => gap)
+        .sort((a, b) => a.gapId.localeCompare(b.gapId));
       if (record.analysisId !== current.analysisId ||
-          record.corpus.snapshotId !== current.corpus.snapshotId ||
-          record.corpus.corpusId !== current.corpus.corpusId ||
+          JSON.stringify(record.corpus) !== JSON.stringify(current.corpus) ||
+          JSON.stringify(record.topicIds) !== JSON.stringify(current.topicIds) ||
           record.createdAt !== current.createdAt ||
           JSON.stringify(record.coverageMap) !== JSON.stringify(current.coverageMap) ||
-          JSON.stringify(record.evidence) !== JSON.stringify(current.evidence)) {
-        throw new Error('KGD snapshot identity, creation time and coverage map are immutable.');
+          JSON.stringify(record.evidence) !== JSON.stringify(current.evidence) ||
+          JSON.stringify(stableGapMetadata(record.gaps)) !== JSON.stringify(stableGapMetadata(current.gaps))) {
+        throw new Error('KGD corpus snapshot, topics, creation time, coverage, evidence and gap metadata are immutable.');
       }
       await db.keyValue.put({
         ...row,
