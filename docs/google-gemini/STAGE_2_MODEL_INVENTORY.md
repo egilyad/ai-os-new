@@ -154,3 +154,12 @@ This is a source-level policy update. Runtime IndexedDB settings and real provid
 - Parallel provider race is also disabled at candidate resolution (`getRaceCandidates` / `getRaceCandidateDetails` return only the primary candidate). ChatExecutor therefore follows normal Gemini-first execution and invokes Groq only after Gemini fails.
 
 - Stage 2.3 follow-up (2026-12-21): default memory embedding provider changed from OpenAI to Gemini, model centralized as `GEMINI_MODEL_CONFIG.embedding`; the feature remains disabled by default. `MemoryEmbeddingsCard` now uses Gemini as its fallback selection. Provider-backed memory uses Google's documented OpenAI-compatible embeddings endpoint for `gemini-embedding-2`. Added tests for this endpoint, default config, and stale-vector re-embedding. Backfill now defaults to the configured memory cache capacity.
+
+
+## Stage 2.6 remaining Gemini default audit
+
+- `GeminiAdapter` had an independent hardcoded default `gemini-3.5-flash`, bypassing the central Free Tier chat model allowlist. Its default now resolves through `GEMINI_MODEL_CONFIG.chat`; explicit user-selected model IDs remain unchanged. Added a pure resolver test for empty, `auto`, and explicit model values.
+- `GeminiLiveService` previously inherited `PROVIDER_DEFAULT_MODELS.gemini` implicitly. It now reads `GEMINI_MODEL_CONFIG.liveConversation`, keeping Live/browser speech flow independently configurable. This remains browser SpeechRecognition + SpeechSynthesis around text generation, not the native Gemini Live API.
+- The legacy Imagen model ID remains in `GoogleGenAIService.generateImage` only because that method still uses the old SDK request shape; the central free-tier guard blocks the method before configuration/network access. It is not an active default path.
+- Computer Use keeps its capability-specific model setting but is blocked under the free-tier policy. Google Studio Grounding, Vertex Search, and Imagen tabs are disabled; the direct service also blocks those tool paths.
+- No live API requests were made. Static code checks only; the current branch tip still has no associated push or pull-request Actions runs, so Vitest/TypeScript execution is not confirmed.
