@@ -34,6 +34,8 @@ const stochasticSearch: Record<string, string> = {
     'ses.rejected_label': 'Rejected',
     'ses.error_label': 'Error',
     'ses.no_candidate': 'No candidate returned',
+    'ses.reference_dataset': 'Reference dataset for this session (optional)',
+    'ses.no_reference_dataset': 'No external reference dataset',
     'ses.datasets': 'Available analysis datasets',
     'ses.select_dataset': 'Select a dataset to preview',
     'ses.datasets_read_only_note': 'Read-only preview. Source runs are not silently promoted to accepted SES candidates.',
