@@ -7,6 +7,7 @@ import type {
 } from '../../kernel/contracts/gemini-research';
 import { buildGeminiEvidenceIntegrityReport } from '../../kernel/services/gemini-evidence-integrity';
 import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
+import type { GeminiEvidenceGraphNodeType } from '../../kernel/services/gemini-evidence-graph';
 
 interface Props {
     service: IGeminiResearchService;
@@ -27,7 +28,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [graphQuery, setGraphQuery] = useState('');
-    const [graphType, setGraphType] = useState('all');
+    const [graphType, setGraphType] = useState<GeminiEvidenceGraphNodeType | 'all'>('all');
     const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
     const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
     const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
@@ -37,7 +38,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const selectedGraphEdges = selectedGraphNode
         ? graph?.edges.filter((edge) => edge.from === selectedGraphNode.id || edge.to === selectedGraphNode.id) ?? []
         : [];
-    const graphNodeById = new Map(graph?.nodes.map((node) => [node.id, node]) ?? []);
+    const graphNodeById = new Map<string, (typeof graph.nodes)[number]>(graph?.nodes.map((node) => [node.id, node] as const) ?? []);
 
     const handleRun = useCallback(async () => {
         if (!sessionId || !service || loading) return;
