@@ -39,8 +39,7 @@ function setup(records: readonly TopicResearchOperationRecord[] = [], histories:
   const dispatcher = {
     dispatchWave: vi.fn(async () => ({ sessionId: 'session-1', planId: 'plan-1', waveIndex: 0, items: [] })),
   } as unknown as ResearchFollowUpExecutionDispatcher;
-  const checkpoints = { checkpoint: vi.fn(async () => ({ taskId: 'task-a', status: 'checkpointed' })) }
-    as unknown as ResearchFollowUpOutcomeCheckpointCoordinator;
+  const checkpoints = { checkpoint: vi.fn(async () => ({ taskId: 'task-a', status: 'checkpointed' })) } as unknown as ResearchFollowUpOutcomeCheckpointCoordinator;
   const reviews = {
     listHistories: vi.fn(async () => histories),
     review: vi.fn(async () => ({ history, acceptedTaskIds: ['task-a'], needsReviewTaskIds: [], rejectedTaskIds: [], blockedTaskIds: [], skippedTaskIds: [] })),
