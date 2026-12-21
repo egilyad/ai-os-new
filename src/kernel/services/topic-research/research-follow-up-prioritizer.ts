@@ -1,4 +1,4 @@
-import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
+import type { TopicResearchSessionRecord, TopicSourceReference } from '../../contracts/topic-research-persistence';
 import type { CoverageDimension, CoverageMatrixSnapshot } from '../../contracts/topic-research-system';
 import type { ContradictionCoverageSnapshot } from './contradiction-coverage-matrix';
 
@@ -99,7 +99,7 @@ export function prioritizeResearchFollowUps(input: {
       continue;
     }
     if (cell.dimension === 'source' && (cell.state === 'partial' || cell.state === 'unknown' || cell.state === 'gap')) {
-      const sources = unique(cell.sourceRefIds).map(id => sourceById.get(id)).filter((source): source is NonNullable<typeof source> => Boolean(source));
+      const sources = unique(cell.sourceRefIds).map(id => sourceById.get(id)).filter((source): source is TopicSourceReference => Boolean(source));
       const knownClusters = unique(sources.flatMap(source => source.originClusterId ? [source.originClusterId] : []));
       const signal = knownClusters.length === 1 ? 'single_origin_cluster'
         : knownClusters.length === 0 && sources.length ? 'origin_cluster_unknown' : 'no_source_evidence';
