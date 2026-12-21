@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
     roleExperimentGet: vi.fn(),
     roleExperimentToArray: vi.fn(),
     roleRunToArray: vi.fn(),
+    keyValueGet: vi.fn(),
+    keyValueToArray: vi.fn(),
 }));
 
 vi.mock('../database-service', () => ({
@@ -32,6 +34,14 @@ vi.mock('../database-service', () => ({
                 equals: (id: string) => ({
                     toArray: () => mocks.roleRunToArray(index, id),
                     sortBy: () => mocks.roleRunToArray(index, id),
+                }),
+            }),
+        },
+        keyValue: {
+            get: mocks.keyValueGet,
+            where: (index: string) => ({
+                startsWith: (prefix: string) => ({
+                    toArray: () => mocks.keyValueToArray(index, prefix),
                 }),
             }),
         },
@@ -107,6 +117,8 @@ describe('DexieStochasticAnalysisSourceReader', () => {
         mocks.roleExperimentToArray.mockResolvedValue([experiment]);
         mocks.roleRunToArray.mockImplementation((index: string, id: string) =>
             index === 'experimentId' && id === 'experiment-1' ? roleRuns : []);
+        mocks.keyValueGet.mockResolvedValue(undefined);
+        mocks.keyValueToArray.mockResolvedValue([]);
     });
 
     it('preserves the legacy stochastic source metadata reader', async () => {
@@ -160,6 +172,63 @@ describe('DexieStochasticAnalysisSourceReader', () => {
         });
         await expect(reader.readItems('stochastic-search:research-1', { statuses: ['error'] }))
             .resolves.toHaveLength(1);
+    });
+
+    it('exposes persisted SES checkpoints as a read-only analysis dataset', async () => {
+        const session = {
+            id: 'ses-1',
+            config: {
+                targetCount: 2, maxAttemptsPerStep: 2, maxTotalAttempts: 4, maxHistoryItems: 3,
+                minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+            },
+            execution: {
+                question: 'Find distinct retrieval strategies.',
+                provider: 'openai', model: 'model-a', maxTokens: 512,
+                requestsPerMinute: 30, tokensPerMinute: 20000,
+            },
+            status: 'paused',
+            accepted: [{
+                id: 'accepted-1', step: 1, summary: 'Graph retrieval', fingerprint: 'graph|retrieval',
+                score: 0.9, content: 'Use graph neighborhood context.', acceptedAt: '2026-12-21T10:00:00.000Z',
+            }],
+            attempts: [
+                {
+                    step: 1, attempt: 1, candidateSummary: 'Graph retrieval',
+                    candidateContent: 'Use graph neighborhood context.', fingerprint: 'graph|retrieval',
+                    score: 0.9, accepted: true, attemptedAt: '2026-12-21T10:00:00.000Z',
+                },
+                {
+                    step: 2, attempt: 1, candidateSummary: 'Weak result',
+                    candidateContent: 'Low-quality result.', fingerprint: 'weak|result',
+                    score: 0.2, accepted: false, attemptedAt: '2026-12-21T10:01:00.000Z',
+                    rejectionReason: 'score_below_threshold:0.20<0.50',
+                },
+            ],
+            totalAttempts: 2,
+            rejectedDuplicates: 0,
+            createdAt: '2026-12-21T09:59:00.000Z',
+            updatedAt: '2026-12-21T10:01:00.000Z',
+        };
+        mocks.keyValueToArray.mockResolvedValue([{ id: 'ses-session:ses-1', value: session }]);
+        mocks.keyValueGet.mockResolvedValue({ id: 'ses-session:ses-1', value: session });
+
+        const reader = new DexieStochasticAnalysisSourceReader();
+        const datasets = await reader.listDatasets('ses-session');
+        expect(datasets).toMatchObject([{
+            datasetId: 'ses-session:ses-1',
+            sourceKind: 'ses-session',
+            totalItems: 2,
+            acceptedItems: 1,
+            title: 'Find distinct retrieval strategies.',
+        }]);
+        await expect(reader.getDatasetMeta('ses-session:ses-1')).resolves.toMatchObject({
+            sourceKind: 'ses-session',
+            metadata: { provider: 'openai', model: 'model-a', status: 'paused' },
+        });
+        const items = await reader.readItems('ses-session:ses-1');
+        expect(items).toHaveLength(2);
+        expect(items[0]).toMatchObject({ status: 'accepted', outputText: 'Use graph neighborhood context.' });
+        expect(items[1]).toMatchObject({ status: 'rejected', rejectionReason: 'score_below_threshold:0.20<0.50' });
     });
 
     it('maps role experiment runs and rejects unknown dataset identifiers', async () => {
