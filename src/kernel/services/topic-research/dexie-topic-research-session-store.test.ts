@@ -39,8 +39,11 @@ const session = (): TopicResearchSessionRecord => ({
     createdAt: now, updatedAt: now,
   },
   grid: {
-    id: 'grid-1', topicTitle: 'Local-first systems', nodes: [], dimensions: ['architecture'],
-    createdAt: now, updatedAt: now,
+    id: 'grid-1', topicTitle: 'Local-first systems', nodes: [{
+      id: 'q1', topicId: 'topic-1', dimension: 'architecture', text: 'How is persistence handled?',
+      dependsOn: [], epistemicStatus: 'unresearched', executionState: 'pending',
+      disposition: 'none', priority: 0.5,
+    }], dimensions: ['architecture'], createdAt: now, updatedAt: now,
   },
   answerRevisions: [],
   sources: [],
