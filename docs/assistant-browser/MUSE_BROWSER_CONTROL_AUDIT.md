@@ -318,6 +318,7 @@ New `POST /fill` endpoint, serialized under the same persistent browser-session 
 - Requires a recent snapshot ID, exact ref, role, accessible name, captured origin, and input kind.
 - Resolves the retained original Playwright `ElementHandle`; no selector/name-based replacement is permitted.
 - Rechecks node connection, role/name/type, visible/enabled state, read-only state, and sensitive-field classification after the user approval.
+- Stores only a SHA-256 digest of the original field value in the short-lived in-memory snapshot; if the value changes after snapshot creation, the fill is refused rather than overwriting it. The previous value is not returned or stored in chat history.
 - Accepts at most 2,000 characters.
 - Uses Playwright `fill()` on exactly one field and internally verifies the resulting value; the value is not echoed in the sidecar result.
 - Does not press Enter, click submit, or call form submission APIs. The one-shot snapshot is disposed after a successful fill.
