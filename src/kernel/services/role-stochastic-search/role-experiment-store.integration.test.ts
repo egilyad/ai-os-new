@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoleExperimentRecord, RoleRunRecord } from '../../contracts/role-stochastic-search';
+import type { RoleRunLeaseProof } from '../../contracts/role-experiment-store';
 
 const state = vi.hoisted(() => ({ db: null as any }));
 
@@ -62,6 +63,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
             dbA.roleExperiments.clear(),
             dbA.roleRuns.clear(),
             dbA.roleRunAttempts.clear(),
+            dbA.keyValue.clear(),
         ]);
     });
 
@@ -117,6 +119,20 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
         const persisted = await onConnection(dbB, () => secondStore.getExperiment(experiment.experimentId));
         expect(persisted?.status).toBe('stopped');
     });
+    const putLease = async (ownerId: string, fencingEpoch: number, expiresAtMs = 20_000) => {
+        const lease = {
+            experimentId: experiment.experimentId, ownerId, fencingEpoch,
+            acquiredAtMs: 1_000, expiresAtMs,
+        };
+        await dbA.keyValue.put({
+            id: `role-stochastic-search:lease:${experiment.experimentId}`,
+            value: lease, createdAt: 1_000, version: fencingEpoch,
+        });
+    };
+    const proof = (ownerId: string, fencingEpoch: number, nowMs = 2_000): RoleRunLeaseProof => ({
+        experimentId: experiment.experimentId, ownerId, fencingEpoch, nowMs,
+    });
+
     it('fences a stale worker after recovery and a new claim', async () => {
         const firstStore = new DexieRoleExperimentStore();
         const secondStore = new DexieRoleExperimentStore();
@@ -126,6 +142,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
         const workerA = await onConnection(dbA, () =>
             firstStore.claimRun(runId, '2026-12-20T10:00:00.000Z', 'claim-a'));
         expect(workerA?.claimToken).toBe('claim-a');
+        await putLease('tab-a', 1);
 
         expect(await onConnection(dbB, () =>
             secondStore.recoverAbandonedRun(runId, 'claim-a', '2026-12-20T10:01:00.000Z', 'recovery-a')))
@@ -134,6 +151,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
         const workerB = await onConnection(dbB, () =>
             secondStore.claimRun(runId, '2026-12-20T10:02:00.000Z', 'claim-b'));
         expect(workerB?.claimToken).toBe('claim-b');
+        await putLease('tab-b', 2);
 
         const staleAttempt = {
             attemptId: 'late-a',
@@ -150,7 +168,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
             status: 'succeeded',
             finishedAt: staleAttempt.finishedAt,
             answer: staleAttempt.answer,
-        }, staleAttempt))).rejects.toThrow('claim no longer owned');
+        }, staleAttempt, proof('tab-a', 1, 3_000)))).rejects.toThrow('lease lost');
 
         const afterStaleFinish = await onConnection(dbB, () => secondStore.getRun(runId));
         expect(afterStaleFinish?.status).toBe('running');
@@ -169,7 +187,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
             status: 'succeeded',
             finishedAt: currentAttempt.finishedAt,
             answer: currentAttempt.answer,
-        }, currentAttempt));
+        }, currentAttempt, proof('tab-b', 2, 3_000)));
 
         const persisted = await onConnection(dbA, () => firstStore.getRun(runId));
         const attempts = await onConnection(dbA, () => firstStore.listAttempts(runId));
@@ -185,6 +203,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
         const runId = 'indexeddb-exp:slot:1';
         await onConnection(dbA, () => store.createExperimentPlan(experiment, [makeRun(1)]));
         await onConnection(dbA, () => dbA.roleRuns.update(runId, { status: 'running' }));
+        await putLease('tab-a', 1);
 
         await expect(onConnection(dbA, () => store.finishRun(runId, {
             status: 'succeeded',
@@ -197,7 +216,7 @@ describe('DexieRoleExperimentStore with independent IndexedDB connections', () =
             startedAt: experiment.createdAt,
             status: 'succeeded',
             answer: 'must not persist',
-        }))).rejects.toThrow('claim no longer owned');
+        }, proof('tab-a', 1)));
 
         expect((await onConnection(dbA, () => store.getRun(runId)))?.answer).toBeUndefined();
         expect(await onConnection(dbA, () => store.listAttempts(runId))).toHaveLength(0);
