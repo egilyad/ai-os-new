@@ -1,21 +1,19 @@
-import type { SesConfig, SesPersistedSession, SesSessionStore, SesIterationExecutor } from '../../contracts/ses';
+import type { SesConfig, SesExecutionSettings, SesPersistedSession, SesSessionStore, SesIterationExecutor } from '../../contracts/ses';
 import { SesLoopEngine } from './ses-loop-engine';
 
 export class SesSessionService {
   private readonly engine: SesLoopEngine;
   constructor(
     private readonly store: SesSessionStore,
-    executor: SesIterationExecutor,
+    private readonly createExecutor: (session: SesPersistedSession) => SesIterationExecutor,
     private readonly now: () => string = () => new Date().toISOString(),
-  ) {
-    this.engine = new SesLoopEngine(executor);
-  }
+  ) {}
 
-  async createSession(id: string, config: SesConfig): Promise<SesPersistedSession> {
+  async createSession(id: string, config: SesConfig, execution: SesExecutionSettings): Promise<SesPersistedSession> {
     if (!id.trim()) throw new Error('SES session ID is required.');
     const timestamp = this.now();
     const session: SesPersistedSession = {
-      id, config, status: 'created', accepted: [], attempts: [],
+      id, config, execution, status: 'created', accepted: [], attempts: [],
       totalAttempts: 0, rejectedDuplicates: 0, createdAt: timestamp, updatedAt: timestamp,
     };
     await this.store.create(session);
@@ -30,7 +28,8 @@ export class SesSessionService {
     const started: SesPersistedSession = { ...current, status: 'running', errorMessage: undefined, updatedAt: this.now() };
     await this.store.save(started);
     try {
-      const result = await this.engine.run(current.config, {
+      const engine = new SesLoopEngine(this.createExecutor(current));
+      const result = await engine.run(current.config, {
         initialAccepted: current.accepted,
         initialAttempts: current.attempts,
         initialTotalAttempts: current.totalAttempts,
