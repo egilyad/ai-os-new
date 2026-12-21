@@ -103,3 +103,11 @@ Regression tests were added for cancellation during intent persistence; executio
 The sidecar checks the HTTP client's disconnect state after acquiring the shared session lock and before dispatching /act, /click or /fill. A disconnected request is rejected with 499. This reduces stale queued actions but cannot undo an operation already dispatched, nor eliminate a disconnect race after the check. No automatic retry is safe when the outcome is unknown.
 
 Tests cover disconnected requests and a simulated disconnect while queued. These are authored tests, not a verified CI result.
+
+## B6.5 — duplicate mutation guard
+
+Within one Assistant turn, identical navigate/click/fill calls are attempted at most once, using a turn-local key built from the action name and sorted argument entries. A duplicate is rejected before approval or dispatch, including when the first result was unsuccessful or uncertain. The key is not persisted.
+
+This is a conservative guard, not exactly-once execution: a new turn, changed arguments, another client, or a sidecar restart can still repeat an operation. A timeout or disconnect after dispatch may leave the actual browser state unknown. Inspect the page before any new attempt; no automatic mutation retry is introduced.
+
+Regression test authored for reordered arguments and an uncertain first result. CI execution remains unverified.
