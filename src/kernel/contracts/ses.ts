@@ -89,6 +89,7 @@ export interface SesPersistedSession {
 export interface SesSessionStore {
   create(session: SesPersistedSession): Promise<void>;
   get(sessionId: string): Promise<SesPersistedSession | null>;
+  claim(sessionId: string, updatedAt: string): Promise<SesPersistedSession | null>;
   list(): Promise<readonly SesPersistedSession[]>;
   save(session: SesPersistedSession): Promise<void>;
 }
