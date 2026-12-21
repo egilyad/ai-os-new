@@ -501,6 +501,65 @@ _act_viewport: tuple[int, int] | None = None
 _semantic_snapshots: dict[str, dict[str, Any]] = {}
 _SEMANTIC_SNAPSHOT_TTL_SECONDS = 90
 _SEMANTIC_SNAPSHOT_LIMIT = 10
+_SEMANTIC_ELEMENT_SELECTOR = ','.join([
+    'a[href]', 'button', 'input:not([type="hidden"])', 'textarea',
+    'select', '[role="button"]', '[role="link"]', '[role="checkbox"]',
+    '[role="radio"]', '[role="tab"]', '[role="menuitem"]',
+    '[role="switch"]', '[role="option"]', '[role="combobox"]',
+    '[tabindex]:not([tabindex="-1"])',
+])
+
+
+async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
+    """Read identity and interactability from the exact DOM node held by Playwright."""
+    return await handle.evaluate("""(el) => {
+        const inferRole = (node) => {
+            const explicit = node.getAttribute('role');
+            if (explicit) return explicit.slice(0, 32);
+            const tag = node.tagName.toLowerCase();
+            if (tag === 'a') return 'link';
+            if (tag === 'button') return 'button';
+            if (tag === 'textarea') return 'textbox';
+            if (tag === 'select') return node.multiple ? 'listbox' : 'combobox';
+            if (tag === 'input') {
+                const type = (node.getAttribute('type') || 'text').toLowerCase();
+                if (['button','submit','reset','image'].includes(type)) return 'button';
+                if (type === 'checkbox') return 'checkbox';
+                if (type === 'radio') return 'radio';
+                if (type === 'search') return 'searchbox';
+                return 'textbox';
+            }
+            return 'generic';
+        };
+        const nameOf = (node) => {
+            const aria = node.getAttribute('aria-label');
+            if (aria) return aria;
+            const labelled = node.getAttribute('aria-labelledby');
+            if (labelled) {
+                const text = labelled.split(/\\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
+                if (text.trim()) return text;
+            }
+            if (node.labels?.length) {
+                const text = Array.from(node.labels).map(label => label.textContent || '').join(' ');
+                if (text.trim()) return text;
+            }
+            return node.innerText || node.textContent || node.getAttribute('alt') ||
+                node.getAttribute('title') || node.getAttribute('placeholder') || '';
+        };
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        const visible = el.isConnected && style.display !== 'none' &&
+            style.visibility !== 'hidden' && Number(style.opacity) !== 0 &&
+            rect.width > 0 && rect.height > 0 && rect.bottom >= 0 &&
+            rect.right >= 0 && rect.top <= innerHeight && rect.left <= innerWidth;
+        return {
+            connected: el.isConnected,
+            role: inferRole(el),
+            name: String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
+            visible,
+            disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true')
+        };
+    }""")
 
 
 async def _ensure_act_page(width: int, height: int):
@@ -552,14 +611,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
     validated_url = _check_url(page.url, allowed)
 
     try:
-        elements = await page.evaluate("""() => {
-            const selectors = [
-                'a[href]', 'button', 'input:not([type="hidden"])', 'textarea',
-                'select', '[role="button"]', '[role="link"]', '[role="checkbox"]',
-                '[role="radio"]', '[role="tab"]', '[role="menuitem"]',
-                '[role="switch"]', '[role="option"]', '[role="combobox"]',
-                '[tabindex]:not([tabindex="-1"])'
-            ].join(',');
+        elements = await page.evaluate("""(selector) => {
             const inferRole = (el) => {
                 const explicit = el.getAttribute('role');
                 if (explicit) return explicit.slice(0, 32);
@@ -583,7 +635,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 if (aria) return aria;
                 const labelled = el.getAttribute('aria-labelledby');
                 if (labelled) {
-                    const text = labelled.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
+                    const text = labelled.split(/\\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
                     if (text.trim()) return text;
                 }
                 if (el.labels?.length) {
@@ -593,11 +645,10 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 return el.innerText || el.textContent || el.getAttribute('alt') ||
                     el.getAttribute('title') || el.getAttribute('placeholder') || '';
             };
-            const seen = new Set();
             const out = [];
-            for (const el of document.querySelectorAll(selectors)) {
-                if (seen.has(el)) continue;
-                seen.add(el);
+            const candidates = document.querySelectorAll(selector);
+            for (let domIndex = 0; domIndex < candidates.length; domIndex++) {
+                const el = candidates[domIndex];
                 const style = getComputedStyle(el);
                 const rect = el.getBoundingClientRect();
                 if (style.display === 'none' || style.visibility === 'hidden' ||
@@ -605,9 +656,10 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                     rect.bottom < 0 || rect.right < 0 ||
                     rect.top > innerHeight || rect.left > innerWidth) continue;
                 if (el instanceof HTMLInputElement && el.type.toLowerCase() === 'password') continue;
-                const name = String(nameOf(el) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+                const name = String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120);
                 if (!name) continue;
                 out.push({
+                    domIndex,
                     role: inferRole(el),
                     name,
                     disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true')
@@ -615,18 +667,46 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 if (out.length >= 200) break;
             }
             return out;
-        }""")
+        }""", _SEMANTIC_ELEMENT_SELECTOR)
         parsed = urllib.parse.urlparse(validated_url)
         snapshot_id = uuid.uuid4().hex
-        safe_elements = [
-            {"ref": f"e{index + 1}", **item, "untrusted": True}
-            for index, item in enumerate(elements[:200])
-            if isinstance(item, dict)
-        ]
+        safe_elements: list[dict[str, Any]] = []
+        ref_handles: dict[str, dict[str, Any]] = {}
+        candidate_locator = page.locator(_SEMANTIC_ELEMENT_SELECTOR)
+        for item in elements[:200]:
+            if not isinstance(item, dict) or not isinstance(item.get('domIndex'), int):
+                continue
+            handle = await candidate_locator.nth(item['domIndex']).element_handle()
+            if handle is None:
+                continue
+            try:
+                identity = await _semantic_handle_state(handle)
+            except Exception:
+                await handle.dispose()
+                continue
+            # Bind each ref to the actual node, not a future role/name lookup.
+            if (not identity.get('connected') or not identity.get('visible') or
+                    identity.get('role') != item.get('role') or
+                    identity.get('name') != item.get('name')):
+                await handle.dispose()
+                continue
+            ref = f"e{len(safe_elements) + 1}"
+            safe_elements.append({
+                "ref": ref,
+                "role": identity['role'],
+                "name": identity['name'],
+                "disabled": bool(identity.get('disabled')),
+                "untrusted": True,
+            })
+            ref_handles[ref] = {
+                'handle': handle,
+                'role': identity['role'],
+                'name': identity['name'],
+            }
         _semantic_snapshots[snapshot_id] = {
             'page': page, 'url': page.url, 'origin': f'{parsed.scheme}://{parsed.netloc}',
             'createdAt': time.monotonic(),
-            'refs': {item['ref']: {'role': item['role'], 'name': item['name']} for item in safe_elements}
+            'refs': ref_handles,
         }
         now = time.monotonic()
         for key, value in list(_semantic_snapshots.items()):
@@ -673,18 +753,22 @@ async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
     if not item:
         raise HTTPException(status_code=404, detail="unknown element ref in this snapshot")
     try:
-        locator = page.get_by_role(item['role'], name=item['name'], exact=True)
-        count = await locator.count()
-        if count != 1:
+        handle = item['handle']
+        identity = await _semantic_handle_state(handle)
+        if not identity.get('connected'):
             _semantic_snapshots.pop(req.snapshotId, None)
-            raise HTTPException(status_code=409, detail="element reference is ambiguous or stale; request a fresh snapshot")
-        if not await locator.is_visible() or not await locator.is_enabled():
-            raise HTTPException(status_code=409, detail="element is not currently visible and enabled")
+            raise HTTPException(status_code=409, detail="original DOM element was detached; request a fresh snapshot")
+        if identity.get('role') != item['role'] or identity.get('name') != item['name']:
+            _semantic_snapshots.pop(req.snapshotId, None)
+            raise HTTPException(status_code=409, detail="original DOM element identity changed; request a fresh snapshot")
+        if not identity.get('visible') or identity.get('disabled'):
+            raise HTTPException(status_code=409, detail="original DOM element is not currently visible and enabled")
         return {"snapshotId": req.snapshotId, "ref": req.ref, "role": item["role"], "name": item["name"], "valid": True}
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=409, detail=f"element reference could not be validated: {str(e)[:160]}")
+        _semantic_snapshots.pop(req.snapshotId, None)
+        raise HTTPException(status_code=409, detail=f"original DOM element could not be validated: {str(e)[:160]}")
 
 
 @app.post("/act")
