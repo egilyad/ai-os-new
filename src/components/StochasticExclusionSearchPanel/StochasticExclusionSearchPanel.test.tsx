@@ -60,6 +60,11 @@ describe('StochasticExclusionSearchPanel', () => {
             const created = {
                 id, config, execution, status: 'created',
                 accepted: [], attempts: [], totalAttempts: 0, rejectedDuplicates: 0,
+                referenceItems: execution.referenceDatasetId ? [{
+                    sourceKind: 'role-experiment', itemId: 'run-1', status: 'pending',
+                    outputText: 'Role output used as external reference only.',
+                    createdAt: '2026-12-20T10:01:00.000Z',
+                }] : [],
                 createdAt: '2026-12-21T10:00:00.000Z',
                 updatedAt: '2026-12-21T10:00:00.000Z',
             };
@@ -122,5 +127,7 @@ describe('StochasticExclusionSearchPanel', () => {
         });
         expect((await screen.findAllByText(/Candidate alpha/)).length).toBeGreaterThan(0);
         expect(screen.getByText('ses.accepted_history')).toBeTruthy();
+        expect(screen.getByText('ses.reference_snapshot')).toBeTruthy();
+        expect(screen.getByText(/Role output used as external reference only/)).toBeTruthy();
     });
 });
