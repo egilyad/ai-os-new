@@ -1,0 +1,164 @@
+import type {
+  ResearchFollowUpPersistence,
+  ResearchFollowUpCycleRecord,
+} from '../../contracts/topic-research-follow-up-persistence';
+import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
+import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
+import { getDexieDb } from '../database-service';
+
+const REVIEW_PREFIX = 'topic-research:follow-up:review:';
+const CYCLE_PREFIX = 'topic-research:follow-up:cycle:';
+const HEAD_PREFIX = 'topic-research:follow-up:head:';
+const SESSION_PREFIX = 'topic-research:session:';
+type Row = { id: string; value: unknown; createdAt?: number; version?: number };
+type Head = { sessionId: string; sequence: number; updatedAt: string };
+
+const encode = (value: string) => encodeURIComponent(value);
+const reviewKey = (sessionId: string, id: string) => REVIEW_PREFIX + encode(sessionId) + ':' + encode(id);
+const cycleKey = (sessionId: string, id: string) => CYCLE_PREFIX + encode(sessionId) + ':' + encode(id);
+const headKey = (sessionId: string) => HEAD_PREFIX + encode(sessionId);
+
+function stableJson(value: unknown): string {
+  const json = JSON.stringify(value);
+  if (json === undefined) throw new Error('Follow-up persistence accepts JSON-serializable records only.');
+  return json;
+}
+
+function assertTimestamp(value: string, label: string): void {
+  if (!Number.isFinite(Date.parse(value))) throw new Error(`Follow-up ${label} timestamp is invalid.`);
+}
+
+function validateReview(history: ResearchFollowUpReviewHistory): void {
+  if (!history.id.trim() || !history.sessionId.trim() || !history.queueId.trim() ||
+      !Number.isInteger(history.sessionRevision) || history.sessionRevision < 1 ||
+      !Array.isArray(history.entries)) throw new Error('Follow-up review history is invalid.');
+  assertTimestamp(history.reviewedAt, 'review');
+  const ids = new Set<string>();
+  for (const entry of history.entries) {
+    if (!entry.id.trim() || !entry.taskId.trim() || ids.has(entry.id)) {
+      throw new Error('Follow-up review history contains empty or duplicate entry IDs.');
+    }
+    ids.add(entry.id);
+    if (!entry.id.startsWith(history.id + ':')) throw new Error('Follow-up review entry ID is outside its history batch.');
+    assertTimestamp(entry.reviewedAt, 'review entry');
+  }
+  stableJson(history);
+}
+
+function validateCycle(cycle: ResearchFollowUpCycle): void {
+  if (!cycle.id.trim() || !cycle.sessionId.trim() || !Number.isInteger(cycle.sessionRevision) ||
+      cycle.sessionRevision < 1 || cycle.plan.sessionId !== cycle.sessionId ||
+      cycle.plan.sessionRevision !== cycle.sessionRevision ||
+      cycle.freshQueue.sessionId !== cycle.sessionId ||
+      cycle.freshQueue.sessionRevision !== cycle.sessionRevision) {
+    throw new Error('Follow-up cycle identity or revision is invalid.');
+  }
+  assertTimestamp(cycle.calculatedAt, 'cycle');
+  stableJson(cycle);
+}
+
+function parseReview(row: Row, sessionId: string): ResearchFollowUpReviewHistory {
+  const value = row.value as ResearchFollowUpReviewHistory;
+  validateReview(value);
+  if (row.id !== reviewKey(sessionId, value.id) || value.sessionId !== sessionId) {
+    throw new Error('Stored follow-up review history is corrupted or belongs to another session.');
+  }
+  return value;
+}
+
+function parseCycle(row: Row, sessionId: string): ResearchFollowUpCycleRecord {
+  const value = row.value as ResearchFollowUpCycleRecord;
+  if (!value || typeof value !== 'object' || row.id !== cycleKey(sessionId, value.id) ||
+      value.sessionId !== sessionId || !Number.isInteger(value.sequence) || value.sequence < 1) {
+    throw new Error('Stored follow-up cycle is corrupted or belongs to another session.');
+  }
+  validateCycle(value.cycle);
+  if (value.cycle.id !== value.id || value.cycle.sessionId !== sessionId ||
+      value.cycle.sessionRevision !== value.sessionRevision) {
+    throw new Error('Stored follow-up cycle snapshot identity mismatch.');
+  }
+  return value;
+}
+
+/**
+ * Append-only follow-up persistence on the existing Dexie keyValue table.
+ * It stores immutable review batches and cycle snapshots; it never executes work
+ * or edits the Topic Research session, Question Grid, or evidence records.
+ */
+export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersistence {
+  async appendReviewHistory(history: ResearchFollowUpReviewHistory): Promise<void> {
+    validateReview(history);
+    const db = getDexieDb();
+    await db.transaction('rw', db.keyValue, async () => {
+      const sessionRow = await db.keyValue.get(SESSION_PREFIX + history.sessionId) as Row | undefined;
+      if (!sessionRow) throw new Error('Cannot persist follow-up review: Topic Research session does not exist.');
+      const session = sessionRow.value as { id?: string; revision?: number };
+      if (session.id !== history.sessionId || !Number.isInteger(session.revision) ||
+          history.sessionRevision > (session.revision as number)) {
+        throw new Error('Follow-up review references an invalid or future session revision.');
+      }
+      const id = reviewKey(history.sessionId, history.id);
+      const existing = await db.keyValue.get(id) as Row | undefined;
+      if (existing) {
+        const current = parseReview(existing, history.sessionId);
+        if (stableJson(current) !== stableJson(history)) {
+          throw new Error('Follow-up review ID collision: append-only history cannot be overwritten.');
+        }
+        return;
+      }
+      await db.keyValue.add({ id, value: history, createdAt: Date.parse(history.reviewedAt), version: 1 });
+    });
+  }
+
+  async listReviewHistories(sessionId: string): Promise<readonly ResearchFollowUpReviewHistory[]> {
+    const rows = await getDexieDb().keyValue.where('id').startsWith(REVIEW_PREFIX + encode(sessionId) + ':').toArray() as Row[];
+    return rows.map(row => parseReview(row, sessionId))
+      .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
+  }
+
+  async appendCycle(cycle: ResearchFollowUpCycle, expectedSequence: number): Promise<ResearchFollowUpCycleRecord> {
+    validateCycle(cycle);
+    if (!Number.isInteger(expectedSequence) || expectedSequence < 0) {
+      throw new Error('Expected follow-up cycle sequence must be a non-negative integer.');
+    }
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const sessionRow = await db.keyValue.get(SESSION_PREFIX + cycle.sessionId) as Row | undefined;
+      if (!sessionRow) throw new Error('Cannot persist follow-up cycle: Topic Research session does not exist.');
+      const session = sessionRow.value as { id?: string; revision?: number };
+      if (session.id !== cycle.sessionId || session.revision !== cycle.sessionRevision) {
+        throw new Error('Stale follow-up cycle rejected: session revision changed before persistence.');
+      }
+      const id = cycleKey(cycle.sessionId, cycle.id);
+      const existing = await db.keyValue.get(id) as Row | undefined;
+      if (existing) {
+        const record = parseCycle(existing, cycle.sessionId);
+        if (stableJson(record.cycle) !== stableJson(cycle)) {
+          throw new Error('Follow-up cycle ID collision: immutable snapshot cannot be overwritten.');
+        }
+        return record;
+      }
+      const headId = headKey(cycle.sessionId);
+      const headRow = await db.keyValue.get(headId) as Row | undefined;
+      const head = headRow?.value as Head | undefined;
+      const currentSequence = head?.sequence ?? 0;
+      if (head && head.sessionId !== cycle.sessionId) throw new Error('Follow-up cycle sequence head is corrupted.');
+      if (currentSequence !== expectedSequence) {
+        throw new Error('Follow-up cycle sequence changed in another tab; stale append refused.');
+      }
+      const record: ResearchFollowUpCycleRecord = {
+        id: cycle.id, sessionId: cycle.sessionId, sessionRevision: cycle.sessionRevision,
+        sequence: currentSequence + 1, calculatedAt: cycle.calculatedAt, cycle,
+      };
+      await db.keyValue.add({ id, value: record, createdAt: Date.parse(cycle.calculatedAt), version: 1 });
+      const nextHead: Head = { sessionId: cycle.sessionId, sequence: record.sequence, updatedAt: cycle.calculatedAt };
+      await db.keyValue.put({ id: headId, value: nextHead, version: (headRow?.version ?? 0) + 1 });
+      return record;
+    });
+  }
+
+  async listCycles(sessionId: string): Promise<readonly ResearchFollowUpCycleRecord[]> {
+    const rows = await getDexieDb().keyValue.where('id').startsWith(CYCLE_PREFIX + encode(sessionId) + ':').toArray() as Row[];
+    return rows.map(row => parseCycle(row, sessionId)).sort((a, b) => a.sequence - b.sequence);
+  }
+}
