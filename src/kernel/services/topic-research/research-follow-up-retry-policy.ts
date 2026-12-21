@@ -49,7 +49,7 @@ export function assessResearchFollowUpRetry(input: {
   }
   if (input.reviewDisposition === 'needs_review') {
     return remainingAttempts > 0
-      ? { decision: 'review_required', attempts, maxAttempts, remainingAttempts, reason: 'Evidence review requires another explicit evidence pass.' }
+      ? { decision: 'retry_eligible', attempts, maxAttempts, remainingAttempts, reason: 'Evidence review requires another explicit evidence pass.' }
       : { decision: 'retry_exhausted', attempts, maxAttempts, remainingAttempts, reason: 'The retry limit was reached before review requirements were satisfied.' };
   }
   if (input.reviewDisposition === 'rejected') {
