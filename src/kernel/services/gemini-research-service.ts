@@ -4,7 +4,6 @@ import { PROVIDER_DEFAULT_MODELS } from '../utils/provider-default-models';
 import type {
     IGeminiResearchService,
     GeminiEnhancedSearchResult,
-    GeminiResearchSource,
     GeminiClaimAnalysis,
     GeminiEnhancedSummary,
     GeminiAnomalyResult,
@@ -53,17 +52,6 @@ function extractJson<T>(text: string, schema: z.ZodType<T>): T | null {
 
 const SearchResponseSchema = z.object({
     answer: z.string(),
-    sources: z
-        .array(
-            z.object({
-                title: z.string(),
-                uri: z.string(),
-                snippet: z.string(),
-                relevanceScore: z.number().optional(),
-            }),
-        )
-        .optional(),
-    confidence: z.number().optional(),
 });
 
 const ClaimAnalysisResponseSchema = z.object({
@@ -124,11 +112,9 @@ const AnomalyResponseSchema = z.object({
     ),
 });
 
-const SEARCH_PROMPT = `You are a research assistant. Answer the question thoroughly using your knowledge. For each factual claim, provide a source reference. Return your answer as JSON:
+const SEARCH_PROMPT = `You are a knowledge-based assistant. Answer the user's question using only the knowledge available to you. Do not browse, claim to have searched the web, invent citations, URLs, source titles, excerpts, or publication details. If the answer depends on current or externally verifiable facts, clearly state that limitation and identify what would need external verification. Return JSON with only:
 {
-  "answer": "detailed answer",
-  "sources": [{"title": "source name", "uri": "url or reference", "snippet": "relevant excerpt", "relevanceScore": 0.0-1.0}],
-  "confidence": 0.0-1.0
+  "answer": "answer, including relevant uncertainty and knowledge limitations"
 }`;
 
 const CLAIM_ANALYSIS_PROMPT = `You are a fact-checking analyst. Evaluate each claim against available evidence. Return JSON:
@@ -217,16 +203,16 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 return {
                     query,
                     answer: parsed.answer,
-                    sources,
-                    confidence: parsed.confidence ?? 0.5,
+                    evidenceMode: 'model_knowledge_only',
+                    sources: [],
                     latency: Date.now() - start,
                 };
             }
             return {
                 query,
                 answer: resp.content || 'No answer generated',
+                evidenceMode: 'model_knowledge_only',
                 sources: [],
-                confidence: 0.3,
                 latency: Date.now() - start,
             };
         } catch (e) {
