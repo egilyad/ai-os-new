@@ -106,7 +106,7 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
             !/^assistant\.browser\.(navigate|click|fill)$/.test(parsed.action) ||
             (parsed.operationId !== undefined &&
                 (typeof parsed.operationId !== 'string' || !/^[a-f0-9]{32}$/i.test(parsed.operationId))) ||
-            typeof parsed.recordedAt !== 'number' || !Number.isFinite(parsed.recordedAt)) {
+            typeof parsed.recordedAt !== 'number' || !Number.isSafeInteger(parsed.recordedAt) || parsed.recordedAt < 0) {
             // Legacy v1, corrupt, or unknown state remains quarantined; never silently discard it.
             return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
         }
