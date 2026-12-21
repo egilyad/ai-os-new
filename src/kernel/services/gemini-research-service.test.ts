@@ -83,4 +83,56 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result.evidenceMode).toBe('model_knowledge_only');
         expect(result.sources).toEqual([]);
     });
+
+    it('grounds synthesis in records returned by the free source registry', async () => {
+        const retrieved = {
+            id: 'source-1',
+            title: 'A real public paper',
+            url: 'https://arxiv.org/abs/2601.01234',
+            snippet: 'A retrieved abstract snippet.',
+            category: 'academic',
+            sourceType: 'arxiv',
+            relevanceScore: 0.8,
+            timestamp: 123456,
+        };
+        const searchBySource = vi.fn().mockResolvedValue(new Map([['arxiv', [retrieved]]]));
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                answer: 'Synthesis based on the retrieved abstract.',
+                sources: [{ title: 'Invented citation', uri: 'https://example.invalid/invented' }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const result = await service.enhancedSearch('Find research on the topic.');
+
+        expect(searchBySource).toHaveBeenCalledWith(
+            'Find research on the topic.',
+            expect.arrayContaining(['arxiv', 'pubmed', 'openalex']),
+            expect.any(AbortSignal),
+        );
+        expect(result.evidenceMode).toBe('retrieved_context');
+        expect(result.sources).toEqual([
+            expect.objectContaining({
+                title: 'A real public paper',
+                uri: 'https://arxiv.org/abs/2601.01234',
+                sourceType: 'arxiv',
+                retrievedAt: 123456,
+                corroboration: 'not_independently_verified',
+            }),
+        ]);
+        expect(result.sources.some((source) => source.title === 'Invented citation')).toBe(false);
+        const messages = generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>;
+        expect(messages.map((message) => message.content).join('\n')).toContain(
+            'A retrieved abstract snippet.',
+        );
+    });
+
 });
