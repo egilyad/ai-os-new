@@ -750,7 +750,9 @@ export class AssistantService {
                     if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
                     const persistedQuarantine = browserMutation ? readBrowserUncertainMarker() : null;
                     const quarantineStorageWritable = browserMutation && canPersistBrowserUncertainMarker();
-                    let blocked = browserMutation && !quarantineStorageWritable
+                    let blocked = req.signal?.aborted
+                        ? { ok: false, detail: 'Action cancelled before approval.' }
+                        : browserMutation && !quarantineStorageWritable
                         ? { ok: false, detail: 'Browser mutation blocked: durable quarantine storage is unavailable.' }
                         : browserMutation && !this.deps.browserMutationLock
                         ? { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' }
@@ -759,6 +761,9 @@ export class AssistantService {
                         : duplicate
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
                         : await this.gate(action, args);
+                    if (!blocked && req.signal?.aborted) {
+                        blocked = { ok: false, detail: 'Action cancelled after approval; execution was not started.' };
+                    }
                     let browserLock: LockAcquisition | null = null;
                     let releaseLocalBrowserLane: (() => void) | null = null;
                     try {
@@ -799,7 +804,10 @@ export class AssistantService {
                                 }
                             }
                         }
-                        const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
+                        const cancelledBeforeAudit = req.signal?.aborted === true;
+                        const auditBlocked = blocked || cancelledBeforeAudit
+                            ? null
+                            : await this.appendBrowserMutationIntent(action, args);
                         const cancelled = req.signal?.aborted === true
                             ? { ok: false, detail: 'Action cancelled before execution.' }
                             : null;
