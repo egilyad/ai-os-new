@@ -508,7 +508,6 @@ export class RoleExperimentRunner {
             maxInputTokens: budget.maxInputTokens ?? budget.maxTotalTokens,
             maxOutputTokens: budget.maxOutputTokens ?? budget.maxTotalTokens,
             maxTotalTokens: budget.maxTotalTokens,
-            ...(budget.maxCostUsd !== undefined ? { maxCostUsd: budget.maxCostUsd } : {}),
         }, initial);
     }
 }
