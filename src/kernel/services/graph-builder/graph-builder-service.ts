@@ -323,7 +323,8 @@ export class GraphBuilderService implements IGraphBuilderService {
         if (!target) throw new Error('GraphBuilder: merge target graph was not found.');
         const parsed = CreateKnowledgeGraphInputSchema.parse(incoming);
         const sourceKind = parsed.sourceType;
-        if (!['youtube', 'url', 'pdf', 'image'].includes(sourceKind)) {
+        if (sourceKind !== 'youtube' && sourceKind !== 'url' &&
+            sourceKind !== 'pdf' && sourceKind !== 'image') {
             throw new Error('GraphBuilder: source merge requires a supported source modality.');
         }
         const sourceRef = parsed.sourceRef?.trim();
