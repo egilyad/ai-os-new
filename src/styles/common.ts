@@ -66,7 +66,7 @@ export const button: CSSProperties = {
     borderRadius: 8,
     border: 'none',
     background: 'var(--accent)',
-    color: '#fff',
+    color: 'var(--on-accent)',
     cursor: 'pointer',
     fontWeight: 600,
     fontSize: '0.8rem',
@@ -77,7 +77,7 @@ export const buttonSm: CSSProperties = {
     borderRadius: 6,
     border: 'none',
     background: 'var(--accent)',
-    color: '#fff',
+    color: 'var(--on-accent)',
     cursor: 'pointer',
     fontWeight: 600,
     fontSize: '0.75rem',
@@ -177,7 +177,7 @@ export const errorContainer: CSSProperties = {
     borderRadius: 8,
     background: 'var(--error-tint)',
     border: '1px solid rgba(239,68,68,0.3)',
-    color: '#fca5a5',
+    color: 'var(--error)',
     fontSize: '0.85rem',
     display: 'flex',
     alignItems: 'center',
@@ -196,7 +196,7 @@ export const inputBase: CSSProperties = {
     padding: '0.6rem 0.75rem',
     borderRadius: 8,
     border: '1px solid rgba(100,116,139,0.3)',
-    background: 'rgba(15,15,30,0.6)',
+    background: 'var(--surface)',
     color: 'var(--slate-200)',
     fontSize: '0.85rem',
     outline: 'none',
@@ -205,7 +205,7 @@ export const selectBase: CSSProperties = {
     padding: '0.6rem 0.75rem',
     borderRadius: 8,
     border: '1px solid rgba(100,116,139,0.3)',
-    background: 'rgba(15,15,30,0.6)',
+    background: 'var(--surface)',
     color: 'var(--slate-200)',
     fontSize: '0.85rem',
     outline: 'none',
@@ -405,7 +405,7 @@ export const iconBtnBlue: CSSProperties = {
     borderRadius: 6,
     border: '1px solid rgba(59,130,246,0.25)',
     background: 'var(--accent-tint)',
-    color: '#60a5fa',
+    color: 'var(--accent)',
     cursor: 'pointer',
     display: 'grid',
     placeItems: 'center',
@@ -455,7 +455,7 @@ export const metricBoxSmall: CSSProperties = {
     textAlign: 'center',
     padding: '0.3rem',
     borderRadius: 6,
-    background: 'rgba(255,255,255,0.03)',
+    background: 'var(--surface-alt)',
 };
 export const textXsSubtle: CSSProperties = { fontSize: '0.55rem', color: 'var(--slate-500)' };
 export const progressBgSmall: CSSProperties = {
@@ -533,7 +533,7 @@ export const inputDarkSm: CSSProperties = {
     padding: '0.45rem 0.5rem',
     borderRadius: 6,
     border: '1px solid var(--border-subtle)',
-    background: 'rgba(0,0,0,0.25)',
+    background: 'var(--surface-alt)',
     fontSize: '0.75rem',
 };
 
@@ -561,7 +561,7 @@ export const iconBtnMuted: CSSProperties = {
 
 /* From OverviewTab.tsx extraction (2026-05-27) */
 export const glassCard: CSSProperties = {
-    background: 'rgba(255,255,255,0.03)',
+    background: 'var(--surface-alt)',
     borderRadius: 16,
     padding: '1.25rem',
     border: '1px solid rgba(255,255,255,0.05)',
@@ -627,7 +627,7 @@ export const statusDot: CSSProperties = {
     height: 8,
     borderRadius: '50%',
     background: 'var(--success)',
-    boxShadow: '0 0 10px #10b981',
+    boxShadow: '0 0 10px var(--success)',
 };
 export const sectionHeaderRow: CSSProperties = {
     display: 'flex',
@@ -724,7 +724,7 @@ export const iconBtn36: CSSProperties = {
     justifyContent: 'center',
     padding: 0,
 };
-export const textErrorContent: CSSProperties = { fontSize: '0.85rem', color: '#fca5a5' };
+export const textErrorContent: CSSProperties = { fontSize: '0.85rem', color: 'var(--error)' };
 
 /* From DashboardPanel.tsx extraction */
 export const textLabelSmall: CSSProperties = {
@@ -756,7 +756,7 @@ export const errorBanner: CSSProperties = {
     background: 'var(--error-tint)',
     border: '1px solid var(--error-tint)',
     borderRadius: 10,
-    color: '#fca5a5',
+    color: 'var(--error)',
     fontSize: '0.85rem',
     display: 'flex',
     alignItems: 'center',
@@ -935,7 +935,7 @@ export const debateInjectButton: CSSProperties = {
     display: 'flex',
     alignItems: 'center',
     gap: 10,
-    background: 'linear-gradient(90deg, #10b981, #059669)',
+    background: 'linear-gradient(90deg, var(--success), var(--success-strong))',
     boxShadow: '0 4px 15px rgba(16,185,129,0.3)',
     fontWeight: 800,
 };
@@ -1159,7 +1159,7 @@ export const errorBannerLg: CSSProperties = {
     background: 'var(--error-tint)',
     border: '1px solid var(--error-tint)',
     borderRadius: 12,
-    color: '#fca5a5',
+    color: 'var(--error)',
     fontSize: '0.9rem',
 };
 
@@ -1167,8 +1167,8 @@ export const errorBannerLg: CSSProperties = {
 export const summaryMetricCard: CSSProperties = {
     padding: '1.5rem',
     borderRadius: 16,
-    border: '1px solid rgba(255,255,255,0.03)',
-    background: 'linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.2) 100%)',
+    border: '1px solid var(--surface-alt)',
+    background: 'linear-gradient(145deg, var(--surface-alt) 0%, rgba(0,0,0,0.2) 100%)',
     position: 'relative',
     overflow: 'hidden',
 };
@@ -1266,7 +1266,7 @@ export const scoreRowDefault: CSSProperties = {
     padding: '1rem',
     borderRadius: 12,
     background: 'rgba(0,0,0,0.15)',
-    border: '1px solid rgba(255,255,255,0.03)',
+    border: '1px solid var(--surface-alt)',
 };
 export const winnerRow: CSSProperties = {
     padding: '1rem',
@@ -1349,7 +1349,7 @@ export const dismissBtnRed: CSSProperties = {
     marginLeft: 'auto',
     background: 'none',
     border: 'none',
-    color: '#fca5a5',
+    color: 'var(--error)',
     cursor: 'pointer',
 };
 export const statBox: CSSProperties = {
@@ -1547,7 +1547,7 @@ export const textXsMutedLh: CSSProperties = {
     marginBottom: '0.25rem',
 };
 export const infoCardMini: CSSProperties = {
-    background: 'rgba(255,255,255,0.03)',
+    background: 'var(--surface-alt)',
     padding: '0.75rem',
     borderRadius: 12,
     border: '1px solid rgba(255,255,255,0.05)',
@@ -1613,7 +1613,7 @@ export const statBadgePill: CSSProperties = {
     gap: 8,
     fontSize: '0.95rem',
     color: 'var(--slate-400)',
-    background: 'rgba(0,0,0,0.25)',
+    background: 'var(--surface-alt)',
     padding: '0.5rem 1rem',
     borderRadius: 10,
 };
@@ -1825,7 +1825,7 @@ export const flexBetweenFont08: CSSProperties = {
 
 /* From CounterfactualPanel.tsx extraction */
 export const cardSubtle: CSSProperties = {
-    background: 'rgba(255,255,255,0.03)',
+    background: 'var(--surface-alt)',
     border: '1px solid rgba(255,255,255,0.06)',
     borderRadius: 12,
     padding: 16,
@@ -1958,11 +1958,11 @@ export const grid2Gap075: CSSProperties = {
 
 /* Provider colors (shared between AquariumPanel, HealthPanel, etc.) */
 export const providerColors: Record<string, string> = {
-    openrouter: '#a855f7',
-    gemini: '#3b82f6',
-    groq: '#10b981',
-    nvidia: '#76b900',
-    openai: '#10a37f',
-    anthropic: '#da7756',
-    default: '#94a3b8',
+    openrouter: 'var(--provider-openrouter)',
+    gemini: 'var(--provider-gemini)',
+    groq: 'var(--provider-groq)',
+    nvidia: 'var(--provider-nvidia)',
+    openai: 'var(--provider-openai)',
+    anthropic: 'var(--provider-anthropic)',
+    default: 'var(--provider-default)',
 };
