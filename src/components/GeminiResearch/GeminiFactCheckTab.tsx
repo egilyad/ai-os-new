@@ -168,7 +168,7 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
                                         return (
                                             <div key={`${source.sourceType}-${source.uri}-${index}`} style={{ marginBottom: 8, fontSize: '0.75rem' }}>
                                                 <div style={{ color: 'var(--slate-300)', fontWeight: 600 }}>
-                                                    [{index + 1}] {source.title} · {source.sourceType}
+                                                    [{source.evidenceId}] {source.title} · {source.sourceType}
                                                 </div>
                                                 <div style={{ color: 'var(--slate-500)', margin: '3px 0' }}>{source.snippet}</div>
                                                 {safeUrl && (
