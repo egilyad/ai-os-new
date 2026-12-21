@@ -470,7 +470,7 @@ export class BrowserUseService {
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
             }
-            const raw = await this.readOperationBody(response, operation.operationId, cfg);
+            const raw = await this.readOperationBody(response, operation.operationId, cfg, linked.signal);
             if (!response.ok) {
                 let message = `sidecar HTTP ${response.status}`;
                 try {
@@ -675,7 +675,7 @@ export class BrowserUseService {
         }
         let text: string;
         try {
-            text = await this.readOperationBody(res, operationId, cfg);
+            text = await this.readOperationBody(res, operationId, cfg, opts.signal);
         if (res.status >= 300 && res.status < 400)
             throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
         if (!res.ok) {
@@ -712,7 +712,7 @@ export class BrowserUseService {
             return { response, operationId };
         } catch (cause) {
             const causeText = cause instanceof Error ? cause.message.slice(0, 200) : String(cause).slice(0, 200);
-            const status = await this.lookupOperationStatus(operationId, cfg);
+            const status = await this.lookupOperationStatus(operationId, cfg, init.signal ?? undefined);
             throw new BrowserOperationError(
                 operationId,
                 `Browser operation ${operationId}: transport failed (${causeText}); status=${status}; inspect the page before retrying. No automatic replay.`,
@@ -723,12 +723,12 @@ export class BrowserUseService {
 
     /** Consume the response body under the same operation ID; never replay a mutation. */
     private async readOperationBody(
-        response: Response, operationId: string, cfg: BrowserUseConfig,
+        response: Response, operationId: string, cfg: BrowserUseConfig, signal?: AbortSignal,
     ): Promise<string> {
         try {
             return (await response.text()).slice(0, TRANSPORT_SLICE);
         } catch (cause) {
-            const status = await this.lookupOperationStatus(operationId, cfg);
+            const status = await this.lookupOperationStatus(operationId, cfg, signal);
             throw new BrowserOperationError(
                 operationId,
                 `Browser operation ${operationId}: response body unavailable; status=${status}; inspect the page before retrying. No automatic replay.`,
