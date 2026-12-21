@@ -147,11 +147,15 @@ export function reviewResearchFollowUpBatch(input: {
   readonly previousHistory?: ResearchFollowUpReviewHistory;
   readonly reviewedAt: string;
   readonly reviewId: string;
+  /** Allows a newer session revision only when a caller has checkpointed task outcomes first. */
+  readonly allowSessionRevisionAdvance?: boolean;
 }): ResearchFollowUpReviewResult {
   const { session, queue, outcomes, reviewedAt, reviewId } = input;
   if (!Number.isFinite(Date.parse(reviewedAt))) throw new Error('Follow-up review requires a valid timestamp.');
   if (!reviewId.trim()) throw new Error('Follow-up review ID must be non-empty.');
-  if (queue.sessionId !== session.id || queue.sessionRevision !== session.revision) {
+  if (queue.sessionId !== session.id || (input.allowSessionRevisionAdvance
+      ? queue.sessionRevision > session.revision
+      : queue.sessionRevision !== session.revision)) {
     throw new Error('Follow-up review rejected: queue/session revision mismatch.');
   }
   if (input.previousHistory && (input.previousHistory.sessionId !== session.id
