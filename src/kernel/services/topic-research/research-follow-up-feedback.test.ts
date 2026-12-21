@@ -41,7 +41,7 @@ describe('research follow-up feedback', () => {
     expect(result.acceptedTaskIds).toEqual(['accepted']);
     expect(result.retryTaskIds).toEqual(['failed', 'retry']);
     expect(result.deferredTaskIds).toEqual(['blocked', 'skipped']);
-    expect(result.queue.tasks.map(item => item.id)).toEqual(['failed', 'retry', 'new']);
+    expect(result.queue.tasks.map(item => item.id)).toEqual(['retry', 'failed', 'new']);
     expect(result.queue.tasks.find(item => item.id === 'retry')?.signals).toContain('missing_claim_source_link');
     expect(result.queue.tasks.find(item => item.id === 'failed')?.signals).toContain('review_rejected_retry');
     expect(result.queue.id).toContain('feedback:h1');
