@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { keyService, kgdPipeline, wikiBrainService } from '../../kernel/instances';
+import { keyService, kgdPipeline, kgdService, wikiBrainService } from '../../kernel/instances';
 import type { KgdAnalysisRecord, KgdSourceDocument } from '../../kernel/contracts/kgd';
 import type { TWikiPage, TWikiSource } from '../../kernel/contracts/wiki-brain';
 
@@ -79,7 +79,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
       const [pages, sources, records] = await Promise.all([
         brain.store.listPages({ limit: 10000 }),
         brain.store.listSources({ limit: 10000 }),
-        kgdPipeline ? (await import('../../kernel/instances')).kgdService.listAnalyses() : Promise.resolve([]),
+        kgdService.listAnalyses(),
       ]);
       const next = buildCorpusItems(pages, sources);
       setItems(next);
@@ -136,7 +136,6 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
     setBusy(true);
     setError('');
     try {
-      const { kgdService } = await import('../../kernel/instances');
       await kgdService.updateGapStatus(selectedAnalysis.analysisId, gapId, status);
       await refresh();
       setSelectedAnalysisId(selectedAnalysis.analysisId);
