@@ -67,3 +67,9 @@ Do not run live paid requests to satisfy any gate. Do not log, export or commit 
 - A zero catalogue price does not establish zero billed cost or exclude paid fallback.
 - Hash embeddings are not a substitute for real semantic embeddings.
 - No E1 acceptance or E2 GO decision is implied.
+
+## Post-hardening CI checkpoint
+
+The runtime capture hardening baseline at `f12617aff689c76eac706233dd9f8641ad2606dc` passed the E1 offline suite (51 tests, [run 50853430436](https://github.com/egilyad/ai-os-new/actions/runs/50853430436)) and the KGD focused workflow ([run 50853430540](https://github.com/egilyad/ai-os-new/actions/runs/50853430540), completed successfully). This is focused CI evidence only, not a runtime or full-build acceptance.
+
+Next gate: obtain a sanitized local runtime inspection export using `E1_RUNTIME_CAPTURE.md`. Do not infer Analyst/Judge bindings or billing from defaults. Until evidence is available, P1–P5 retain the limitations above and E1 remains pending; no production EK integration or E2 GO is authorized.
