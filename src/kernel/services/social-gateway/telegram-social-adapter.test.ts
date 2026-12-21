@@ -30,6 +30,19 @@ describe('TelegramSocialAdapter', () => {
         });
     });
 
+    it('rejects a mismatched account identity', async () => {
+        const adapter = new TelegramSocialAdapter({
+            sendTextToChat: vi.fn(),
+            checkBotHealth: vi.fn(),
+        }, 'agent-telegram-1');
+
+        await expect(adapter.sendText({
+            accountId: 'another-agent',
+            recipientId: '42',
+            text: 'hello',
+        })).rejects.toThrow('Telegram adapter accountId mismatch');
+    });
+
     it('declares only capabilities implemented by this adapter', () => {
         const adapter = new TelegramSocialAdapter({
             sendTextToChat: vi.fn(),
