@@ -236,6 +236,9 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
           || cycleRecord.cycle.plan.queueId !== finalization.queueId) {
         throw new Error('Follow-up finalization cycle snapshot revision mismatch.');
       }
+      if (Date.parse(finalization.finalizedAt) < Date.parse(cycleRecord.calculatedAt)) {
+        throw new Error('Follow-up finalization timestamp cannot precede its persisted cycle snapshot.');
+      }
 
       const headId = finalizationHeadKey(finalization.sessionId);
       const headRow = await db.keyValue.get(headId) as Row | undefined;
