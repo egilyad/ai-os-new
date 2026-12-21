@@ -61,6 +61,8 @@ describe('DexieRoleLeaseStore', () => {
         const store = new DexieRoleLeaseStore();
         const first = await store.tryAcquireLease(lease('tab-a'), 1_000);
         expect(first.lease?.fencingEpoch).toBe(1);
+        const sameOwner = await store.tryAcquireLease(lease('tab-a', 1, 5_000), 1_500);
+        expect(sameOwner).toMatchObject({ acquired: true, lease: { ownerId: 'tab-a', fencingEpoch: 1 } });
         const takeover = await store.tryAcquireLease(lease('tab-b', 1, 6_000), 3_000);
         expect(takeover).toMatchObject({ acquired: true, lease: { ownerId: 'tab-b', fencingEpoch: 2 } });
 
