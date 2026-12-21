@@ -13,6 +13,7 @@ import type { TelegramService } from '../telegram-service';
  */
 export class TelegramSocialAdapter implements ISocialAdapter {
     readonly platform = 'telegram' as const;
+    readonly accountId: string;
 
     private readonly capabilities: Readonly<SocialCapabilities> = Object.freeze({
         sendText: true,
@@ -27,6 +28,7 @@ export class TelegramSocialAdapter implements ISocialAdapter {
         private readonly telegram: Pick<TelegramService, 'sendTextToChat' | 'checkBotHealth'>,
         private readonly agentId: string,
     ) {
+        this.accountId = agentId;
         if (!agentId.trim()) throw new Error('Telegram adapter requires an agentId');
     }
 
