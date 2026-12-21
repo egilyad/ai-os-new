@@ -22,18 +22,18 @@ const btn: React.CSSProperties = {
     padding: '0.4rem 0.8rem',
     borderRadius: 6,
     cursor: 'pointer',
-    border: '1px solid #2a2a35',
+    border: '1px solid var(--border-default)',
     background: 'transparent',
     color: 'inherit',
 };
 const primaryBtn: React.CSSProperties = {
     ...btn,
-    background: '#a855f7',
-    color: '#fff',
+    background: 'var(--accent)',
+    color: 'var(--on-accent)',
     fontWeight: 700,
 };
 const card: React.CSSProperties = {
-    border: '1px solid #2a2a35',
+    border: '1px solid var(--border-default)',
     borderRadius: 8,
     padding: '0.6rem 0.8rem',
     marginBottom: '0.5rem',
@@ -41,9 +41,9 @@ const card: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
     padding: '0.4rem 0.6rem',
     borderRadius: 6,
-    border: '1px solid #2a2a35',
-    background: 'transparent',
-    color: 'inherit',
+    border: '1px solid var(--border-default)',
+    background: 'var(--surface)',
+    color: 'var(--text-main)',
     width: '100%',
     boxSizing: 'border-box',
 };
@@ -205,7 +205,7 @@ export const CouncilPanel: React.FC = () => {
                 <div
                     style={{
                         overflowY: 'auto',
-                        border: '1px solid #2a2a35',
+                        border: '1px solid var(--border-default)',
                         borderRadius: 8,
                         padding: '0.5rem',
                     }}
@@ -227,7 +227,7 @@ export const CouncilPanel: React.FC = () => {
                                 cursor: 'pointer',
                                 background:
                                     activeId === s.id ? 'rgba(168,85,247,0.12)' : 'transparent',
-                                borderColor: activeId === s.id ? '#a855f7' : '#2a2a35',
+                                borderColor: activeId === s.id ? 'var(--accent)' : 'var(--border-default)',
                             }}
                         >
                             <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
@@ -246,7 +246,7 @@ export const CouncilPanel: React.FC = () => {
                 <div
                     style={{
                         overflowY: 'auto',
-                        border: '1px solid #2a2a35',
+                        border: '1px solid var(--border-default)',
                         borderRadius: 8,
                         padding: '0.75rem',
                         display: 'flex',
@@ -323,7 +323,7 @@ export const CouncilPanel: React.FC = () => {
 
                             <div
                                 style={{
-                                    borderTop: '1px solid #2a2a35',
+                                    borderTop: '1px solid var(--border-default)',
                                     paddingTop: '0.5rem',
                                     marginTop: '0.25rem',
                                 }}
@@ -392,7 +392,7 @@ export const CouncilPanel: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div style={{ borderTop: '1px solid #2a2a35', paddingTop: '0.5rem' }}>
+                            <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem' }}>
                                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
                                     Facts ({(detail.facts ?? []).length})
                                 </div>
@@ -440,7 +440,7 @@ export const CouncilPanel: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div style={{ borderTop: '1px solid #2a2a35', paddingTop: '0.5rem' }}>
+                            <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem' }}>
                                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
                                     Judging ({(detail.scores ?? []).length})
                                 </div>
