@@ -212,7 +212,7 @@ describe('BrowserUseService (phase70)', () => {
         const fetchMock = vi.fn(async (url: string) => {
             expect(url).toBe('http://localhost:3100/snapshot');
             return jsonResponse({
-                snapshotId: 'snap-1',
+                snapshotId: '0123456789abcdef0123456789abcdef',
                 urlOrigin: 'https://example.com',
                 elements: [
                     { ref: 'e1', role: 'button', name: 'Continue', disabled: false },
@@ -230,13 +230,28 @@ describe('BrowserUseService (phase70)', () => {
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
         const snapshot = await svc.snapshot();
-        expect(snapshot.snapshotId).toBe('snap-1');
+        expect(snapshot.snapshotId).toBe('0123456789abcdef0123456789abcdef');
         expect(snapshot.urlOrigin).toBe('https://example.com');
         expect(snapshot.elements).toEqual([
             { ref: 'e1', role: 'button', name: 'Continue', disabled: false, untrusted: true },
             { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, untrusted: true },
             { ref: 'e5', role: 'button', name: 'Disabled', disabled: true, untrusted: true },
         ]);
+        await svc.destroy();
+    });
+
+    it('rejects a malformed snapshot origin and id', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+            snapshotId: 'not-a-snapshot-id',
+            urlOrigin: 'javascript:alert(1)',
+            elements: [],
+            truncated: false,
+        })));
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.snapshot()).rejects.toThrow(/invalid semantic snapshot/i);
         await svc.destroy();
     });
 
