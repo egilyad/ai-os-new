@@ -679,6 +679,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
             return out;
         }""", _SEMANTIC_ELEMENT_SELECTOR)
         properties = await node_array_handle.get_properties()
+        truncated = sum(1 for key in properties if key.isdigit()) >= 200
         await node_array_handle.dispose()
         safe_elements: list[dict[str, Any]] = []
         ref_handles: dict[str, dict[str, Any]] = {}
@@ -730,7 +731,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
             "snapshotId": snapshot_id,
             "urlOrigin": f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme in ("http", "https") else "",
             "elements": safe_elements,
-            "truncated": len(elements) >= 200,
+            "truncated": truncated,
             "ticketId": req.ticketId,
         }
     except HTTPException:
