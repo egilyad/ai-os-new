@@ -157,7 +157,7 @@ The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it 
 
 - **B6.10a — identity and inspection:** propagate the operation ID through the typed browser-action result/error boundary; version the marker schema; add a read-only inspection operation that cannot mutate or release state.
 - **B6.10b — serialization:** add a shared in-runtime mutation lane plus the existing Dexie-backed distributed lock for cross-tab coordination; do not treat localStorage as atomic compare-and-swap.
-- **B6.10c — explicit release:** add a separately approved release operation bound to the exact inspected marker revision and fresh page evidence. It clears only the marker; it does not execute browser actions.
+- **B6.10c — explicit release (implemented; validation pending):** a separately approved release operation is bound to the exact inspected marker revision and fresh page evidence. It clears only the marker; it does not execute browser actions.
 - Tests must cover stale marker revisions, missing/corrupt operation IDs, unknown/completed status, sidecar unavailability, failed page inspection, concurrent turns, and release attempts racing with a newly recorded uncertainty.
 
 The constraints above remain normative. B6.10a, B6.10b, and B6.10c below record the implementation increments. The B6.9 quarantine must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
