@@ -15,7 +15,9 @@
   - Plans only the currently runnable wave; dependent questions remain blocked until their prerequisite has a persisted accepted epistemic result.
   - Does not schedule already terminal `complete`, `verified_multi`, `not_found`, `out_of_scope` or `dismissed` question revisions again.
   - Returns blocker reason and prerequisite ID; callers must persist outcomes and re-run the planner before the next wave.
-  - Retains `buildExecutionWaves` as a deprecated state-aware wrapper for compatibility within the pilot.
+  - Removes the old waves-only API: callers must consume the full plan so blocked dependencies cannot be silently hidden.
+- `src/kernel/services/topic-research/coverage-matrix.ts`
+  - Updates the legacy prototype to read the new epistemic status field so the contract refactor remains type-consistent. Its scalar ratio is still explicitly legacy and is not the R1-C deliverable.
 - `src/kernel/services/topic-research/topic-research.test.ts`
   - Adds cases for unsatisfied/running prerequisites, accepted completed prerequisites, explicit `verified_multi` and `not_found` policy, failed/paused/blocked/skipped prerequisites, epistemic blockers, DAG validation, deterministic ordering and terminal revision exclusion.
 
