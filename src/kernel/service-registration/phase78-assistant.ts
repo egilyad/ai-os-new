@@ -97,8 +97,72 @@ export const registerPhase78: Phase = ({ register }) => {
                 maxRounds?: number,
             ): Promise<{ id: string; status?: string }>;
         }>('debateService');
+        const computerUse = optional<{
+            requestAndRun(options: {
+                agentId: string;
+                task: string;
+                provider: 'gemini-computer';
+                maxTurns?: number;
+                signal?: AbortSignal;
+            }): Promise<{
+                stopReason: string;
+                turns: number;
+                output: string;
+                computerCalls: number;
+                maxTurnsApplied: number;
+            }>;
+        }>('computerUseLoopService');
 
         const registry = new AssistantActionRegistry();
+        if (computerUse) {
+            registry.register({
+                id: 'assistant.browser',
+                group: 'work',
+                description:
+                    'Use the browser on the user’s behalf: navigate websites, inspect page content, and perform browser actions needed for the requested task. Uses Gemini Computer Use only. High-risk actions require a separate computer-use approval; never enter passwords, payment details, or one-time codes.',
+                parameters: {
+                    type: 'object',
+                    properties: {
+                        task: { type: 'string', description: 'A specific browser task, including the target website and desired result.' },
+                        maxTurns: { type: 'number', description: 'Optional upper bound on browser interaction turns.' },
+                    },
+                    required: ['task'],
+                    additionalProperties: false,
+                },
+                action: 'tool:exec',
+                approvalDelegated: true,
+                run: async (args, context) => {
+                    const task = typeof args['task'] === 'string' ? args['task'].trim() : '';
+                    if (!task) return { ok: false, detail: 'Browser task is required.' };
+                    if (task.length > 8000) return { ok: false, detail: 'Browser task is too long (maximum 8000 characters).' };
+                    if (context?.signal?.aborted) return { ok: false, detail: 'Browser task cancelled before start.' };
+                    const requestedTurns = typeof args['maxTurns'] === 'number' && Number.isFinite(args['maxTurns'])
+                        ? Math.max(1, Math.min(20, Math.floor(args['maxTurns'])))
+                        : undefined;
+                    try {
+                        const result = await computerUse.requestAndRun({
+                            agentId: ASSISTANT_AGENT_ID,
+                            task,
+                            provider: 'gemini-computer',
+                            maxTurns: requestedTurns,
+                            signal: context?.signal,
+                        });
+                        const evidence = `provider=gemini-computer; turns=${result.turns}; computerCalls=${result.computerCalls}; stopReason=${result.stopReason}`;
+                        return {
+                            ok: result.stopReason === 'done',
+                            detail: result.output.slice(0, 4000) || `Browser stopped: ${result.stopReason}`,
+                            evidence,
+                            verification: 'verified',
+                        };
+                    } catch (error) {
+                        return {
+                            ok: false,
+                            detail: error instanceof Error ? error.message : String(error),
+                        };
+                    }
+                },
+            });
+        }
         registry.registerAll(
             createPanelActions({
                 panels: c.get<PanelActionRegistry>('panelActionRegistry'),
