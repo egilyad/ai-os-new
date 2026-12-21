@@ -143,7 +143,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 expectedInputKind: string,
                 value: string,
                 opts?: { signal?: AbortSignal },
-            ): Promise<{ ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string }>;
+            ): Promise<{ operationId: string; ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string }>;
         }>('browserUseService');
 
         const registry = new AssistantActionRegistry();
