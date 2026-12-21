@@ -216,7 +216,7 @@ export function GoogleStudioPanel() {
                     { id: 'thinking' as const, label: 'Thinking', icon: Brain },
                     { id: 'multimodal' as const, label: 'Multimodal', icon: Image },
                     { id: 'imagen' as const, label: 'Imagen (Paid)', icon: Image, disabled: true },
-                    { id: 'vertex' as const, label: 'Vertex Search', icon: Building2 },
+                    { id: 'vertex' as const, label: 'Vertex Search (Paid)', icon: Building2, disabled: true },
                 ].map((tab) => (
                     <button
                         key={tab.id}
