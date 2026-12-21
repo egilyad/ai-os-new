@@ -91,6 +91,21 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 - A dedicated Edge profile exists for the local CDP path, but there is no complete live takeover workflow yet.
 - The operation ledger's 256-entry process-local limit is real and intentionally fail-closed; persistence is a future design decision, not a reason to weaken current behavior.
 
+## Assistant boundary versus raw Sidecar surface
+
+- Phase 78 exposes semantic snapshot/read and the individually approved Assistant mutations: `assistant.browser.navigate`, `assistant.browser.click`, and `assistant.browser.fill`. The Assistant mutation gate, durable intent audit, local lane, cross-tab lock/fence, and quarantine apply to these three action IDs.
+- Phase 78 does not call `BrowserUseService.execute()`. The Sidecar `POST /execute` endpoint is a separate autonomous full-agent/fallback path and is not covered by the Assistant's per-action approval/quarantine pipeline or the B6.7 operation ledger. Do not expose it through a future Shared Browser Gateway/MCP adapter without a separately designed policy and audit contract.
+- The raw `POST /act` endpoint accepts a broader computer-use action set than the Assistant currently exposes. Phase 78 uses it only for the approved `goto` navigation; it does not expose arbitrary click/type/key actions. A future gateway must expose typed semantic capabilities, not raw `/act`.
+- `/click` and `/fill` are the semantic mutation endpoints with per-operation IDs; `/read`, `/snapshot`, and `/resolve` are read-only. `/operation/{id}` is read-only reconciliation. The in-memory operation ledger wraps `/act`, `/click`, and `/fill`, but not `/execute`.
+- The optional Sidecar bearer token is enforced by FastAPI when configured. With no `BROWSER_USE_TOKEN`, the service relies on the local host port binding and Docker network isolation; do not expose it on a wider network in that mode.
+
+## Validation commands (not yet executed)
+
+- `npm run test:stable` — includes `assistant-service.test.ts`, `phase78-assistant.test.ts`, and `browser-use-service.test.ts`.
+- `npm run test:coverage` — includes the same Phase 78 and BrowserUseService suites in its configured coverage scope.
+- `npm run test:sidecar` — Python unittest discovery, including semantic references, SSRF guard, operation ledger, and bearer-token tests.
+- `docker compose -f docker-compose.quickstart.yml --profile browser build browser-use-sidecar` — validates the actual container build and dependency packaging.
+- `docker compose -f docker-compose.quickstart.yml --profile browser up -d browser-use-sidecar` followed by `curl http://127.0.0.1:3100/health` — validates startup/health in the local quickstart environment. If `BROWSER_USE_TOKEN` is configured, also verify an unauthenticated protected request returns 401 and a matching bearer token succeeds.
 ## Validation honesty
 
 The B6.11 test additions are authored but have not been executed in the recorded state. Do not report them as passing. A dedicated `.github/workflows/browser-sidecar-tests.yml` workflow exists on this feature branch, but the file is absent from `main`; therefore it cannot validate this PR through its `pull_request` trigger yet. No workflow run was returned for the current PR head. Once the workflow is present on the base branch, its path filters cover `docker/browser-use-sidecar/**` and the workflow file; it installs FastAPI, compiles `server.py` and `ssrf_guard.py`, and runs the Python unittest suite. `npm run test:sidecar` remains the documented local command and requires the Sidecar Python dependencies.
