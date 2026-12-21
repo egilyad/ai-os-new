@@ -19,6 +19,14 @@ export type AssistantActionGroup = 'research' | 'navigation' | 'work' | 'coordin
  */
 export type AssistantVerification = 'declared' | 'discovered' | 'verified';
 
+/** Safe, bounded browser activity for the live Assistant UI only. */
+export interface BrowserActivityStep {
+    index: number;
+    kind: 'navigation' | 'action';
+    label: string;
+    origin?: string;
+}
+
 export interface AssistantActionResult {
     /** Did the action succeed? */
     ok: boolean;
@@ -33,6 +41,8 @@ export interface AssistantActionResult {
     verification?: AssistantVerification;
     /** Ephemeral visual result for the Assistant UI; never sent back to the model or persisted in chat history. */
     browserPreview?: { dataUrl: string; alt?: string };
+    /** Sanitized live-only browser activity; never sent to the model or persisted. */
+    browserActivity?: BrowserActivityStep[];
 }
 
 export interface AssistantActionRunContext {
