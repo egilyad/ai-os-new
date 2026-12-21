@@ -35,8 +35,11 @@ export class RoleLeaseCoordinator {
     if (!experimentId.trim() || !ownerId.trim()) throw new Error('Experiment and owner IDs are required.');
     const now = this.nowMs();
     const current = await this.store.getLease(experimentId);
-    if (current && current.ownerId !== ownerId && current.expiresAtMs > now) {
-      return { acquired: false, reason: 'held_by_other_owner' };
+    if (current && current.expiresAtMs > now) {
+      if (current.ownerId !== ownerId) return { acquired: false, reason: 'held_by_other_owner' };
+      // Workers in the same orchestrator share one epoch; reacquiring must not
+      // fence sibling workers that are executing other slots concurrently.
+      return { acquired: true, lease: current };
     }
     const record: WorkerLeaseRecord = {
       experimentId, ownerId, fencingEpoch: (current?.fencingEpoch ?? 0) + 1,
