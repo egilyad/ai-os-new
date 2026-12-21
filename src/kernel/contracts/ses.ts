@@ -99,12 +99,20 @@ export interface SesExecutionSettings {
 
 export type SesSessionStatus = 'created' | 'running' | 'paused' | 'completed' | 'failed';
 
+export interface SesRunLease {
+  readonly ownerId: string;
+  readonly fencingEpoch: number;
+  readonly acquiredAt: string;
+}
+
 export interface SesPersistedSession {
   readonly id: string;
   readonly config: SesConfig;
   readonly execution: SesExecutionSettings;
   readonly referenceItems?: readonly SesReferenceItem[];
   readonly status: SesSessionStatus;
+  /** Durable ownership token; fencingEpoch increases on every claim or recovery. */
+  readonly runLease?: SesRunLease;
   readonly accepted: readonly SesAcceptedItem[];
   readonly attempts: readonly SesIterationAttempt[];
   readonly totalAttempts: number;
@@ -121,5 +129,11 @@ export interface SesSessionStore {
   list(): Promise<readonly SesPersistedSession[]>;
   save(session: SesPersistedSession): Promise<void>;
   /** Atomically claims a non-running session; returns null when another worker owns it. */
-  claimForRun(sessionId: string, startedAt: string): Promise<SesPersistedSession | null>;
+  claimForRun(sessionId: string, startedAt: string, ownerId?: string): Promise<SesPersistedSession | null>;
+  /** Explicit takeover of a stuck running session. The expected epoch prevents stale UI recovery. */
+  recoverRunningSession?(
+    sessionId: string, expectedEpoch: number, startedAt: string, ownerId: string,
+  ): Promise<SesPersistedSession | null>;
+  /** Atomically persists only while the caller still owns the current fencing epoch. */
+  saveOwned?(session: SesPersistedSession, ownerId: string, fencingEpoch: number): Promise<boolean>;
 }
