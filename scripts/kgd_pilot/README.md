@@ -23,7 +23,7 @@ python -m compileall -q scripts/kgd_pilot
 python -m unittest discover -s scripts/kgd_pilot/tests -v
 ```
 
-Previous verified result: **22 tests passed** in GitHub Actions run [50712721803](https://github.com/egilyad/ai-os-new/actions/runs/50712721803) (commit `3b226fd`). The pricing-evidence tests are new and await their own CI run.
+Latest verified result: **33 tests passed** in GitHub Actions run [50850576648](https://github.com/egilyad/ai-os-new/actions/runs/50850576648) (commit `fcc92d6`). The run compiled pilot scripts and executed the full offline test directory.
 
 No API keys, network access, model calls or paid services are used by this offline test stage. The safe-fetch tests use mocked network behavior; no live fetch smoke test is implied.
 
