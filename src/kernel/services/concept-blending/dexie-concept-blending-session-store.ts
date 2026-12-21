@@ -39,13 +39,16 @@ export class DexieConceptBlendingSessionStore implements ConceptBlendingSessionS
             .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
     }
 
-    async saveCheckpoint(session: ConceptBlendingSession): Promise<void> {
+    async saveCheckpoint(session: ConceptBlendingSession, expectedUpdatedAt?: string): Promise<void> {
         const db = getDexieDb();
         await db.transaction('rw', db.keyValue, async () => {
             const id = sessionKey(session.id);
             const row = await db.keyValue.get(id) as SessionKvRow | undefined;
             if (!row) throw new Error(`Concept Blending session not found: ${session.id}`);
             const current = row.value as ConceptBlendingSession;
+            if (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt) {
+                throw new Error('Concept Blending checkpoint changed in another worker; stale write refused.');
+            }
             if (session.currentPhaseIndex < current.currentPhaseIndex) {
                 throw new Error('Stale Concept Blending checkpoint cannot move the phase index backwards.');
             }
