@@ -76,6 +76,7 @@ export interface BrowserSemanticElement {
     role: string;
     name: string;
     disabled: boolean;
+    hrefPreview?: string;
     untrusted: true;
 }
 
@@ -321,11 +322,15 @@ export class BrowserUseService {
                     typeof candidate.name !== 'string' || candidate.name.length > 120 ||
                     typeof candidate.disabled !== 'boolean') continue;
                 seenRefs.add(candidate.ref);
+                if (candidate.hrefPreview !== undefined &&
+                    (typeof candidate.hrefPreview !== 'string' || candidate.hrefPreview.length > 256 ||
+                        candidate.hrefPreview.includes('?') || candidate.hrefPreview.includes('#'))) continue;
                 elements.push({
                     ref: candidate.ref,
                     role: candidate.role,
                     name: candidate.name,
                     disabled: candidate.disabled,
+                    hrefPreview: typeof candidate.hrefPreview === 'string' ? candidate.hrefPreview : undefined,
                     untrusted: true,
                 });
             }
@@ -350,16 +355,23 @@ export class BrowserUseService {
         expectedRole: string,
         expectedName: string,
         expectedOrigin: string,
+        expectedHrefPreview: string,
         opts: { signal?: AbortSignal } = {},
     ): Promise<BrowserActResult> {
         let originValid = false;
+        let destinationValid = false;
         try {
             const parsedOrigin = new URL(expectedOrigin);
             originValid = (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') &&
                 parsedOrigin.origin === expectedOrigin;
+            const parsedDestination = new URL(expectedHrefPreview);
+            destinationValid = (parsedDestination.protocol === 'http:' || parsedDestination.protocol === 'https:') &&
+                parsedDestination.origin === expectedOrigin &&
+                !parsedDestination.search && !parsedDestination.hash;
         } catch { /* invalid approval target */ }
         if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref) ||
-            expectedRole !== 'link' || !expectedName.trim() || expectedName.length > 120 || !originValid) {
+            expectedRole !== 'link' || !expectedName.trim() || expectedName.length > 120 ||
+            !originValid || !destinationValid || expectedHrefPreview.length > 256) {
             throw new Error('invalid semantic browser click target');
         }
         const cfg = this.config();
@@ -371,7 +383,7 @@ export class BrowserUseService {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({
-                    snapshotId, ref, expectedRole, expectedName, expectedOrigin,
+                    snapshotId, ref, expectedRole, expectedName, expectedOrigin, expectedHrefPreview,
                     allowedDomains: cfg.allowedDomains,
                 }),
                 signal: linked.signal,
