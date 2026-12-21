@@ -233,6 +233,9 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             await db.roleRunAttempts.add({
                 attemptId, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt: recoveredAt,
                 claimToken: expectedClaimToken, status: 'failed', errorText,
+                estimatedInputTokens: Math.max(1, Math.ceil(run.promptSent.length / 3)),
+                estimatedOutputTokens: typeof run.generationParams.maxOutputTokens === 'number'
+                    ? run.generationParams.maxOutputTokens : 0,
             });
             await db.roleRuns.update(runId, {
                 status: 'failed', finishedAt: recoveredAt, errorText,
