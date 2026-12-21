@@ -662,26 +662,34 @@ export class AssistantService {
                         if (!lockService) {
                             blocked = { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' };
                         } else {
-                            const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
-                                ttl: 120_000,
-                                retryMs: 100,
-                                maxRetries: 20,
-                            });
-                            if (!acquired.lock) {
-                                blocked = { ok: false, detail: 'Browser mutation blocked: another Assistant turn holds the browser mutation lock, or the lock store is unavailable.' };
-                            } else {
-                                browserLock = acquired.lock;
-                                const latestMarker = readBrowserUncertainMarker();
-                                const fenceValid = await lockService.isFenceValid(browserLock);
-                                if (this.browserOutcomeUncertain || latestMarker || !fenceValid) {
-                                    this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
-                                    blocked = {
-                                        ok: false,
-                                        detail: latestMarker || this.browserOutcomeUncertain
-                                            ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
-                                            : 'Browser mutation blocked: the cross-tab lock lease is no longer valid.',
-                                    };
+                            try {
+                                const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
+                                    ttl: 120_000,
+                                    retryMs: 100,
+                                    maxRetries: 20,
+                                });
+                                if (!acquired.lock) {
+                                    blocked = { ok: false, detail: 'Browser mutation blocked: another Assistant turn holds the browser mutation lock, or the lock store is unavailable.' };
+                                } else {
+                                    browserLock = acquired.lock;
+                                    const latestMarker = readBrowserUncertainMarker();
+                                    const fenceValid = await lockService.isFenceValid(browserLock);
+                                    if (this.browserOutcomeUncertain || latestMarker || !fenceValid) {
+                                        this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
+                                        blocked = {
+                                            ok: false,
+                                            detail: latestMarker || this.browserOutcomeUncertain
+                                                ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
+                                                : 'Browser mutation blocked: the cross-tab lock lease is no longer valid.',
+                                        };
+                                    }
                                 }
+                            } catch (error) {
+                                blocked = {
+                                    ok: false,
+                                    detail: 'Browser mutation blocked: cross-tab lock acquisition or validation failed closed. ' +
+                                        (error instanceof Error ? error.message : String(error)),
+                                };
                             }
                         }
                     }
