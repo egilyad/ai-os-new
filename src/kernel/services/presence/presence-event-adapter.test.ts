@@ -754,4 +754,32 @@ describe('PresenceEventAdapter', () => {
         adapter.destroy();
     });
 
+
+    it('releases only reset task leases and all leases when a crew is deleted', () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        let time = 8200;
+        const adapter = new PresenceEventAdapter(bus, machine, () => time);
+        adapter.start();
+
+        emit(EVENTS.TASK_STARTED, { crewId: 'crew-reset', taskId: 'task-a', assigneeId: 'agent-a' });
+        time++;
+        emit(EVENTS.TASK_STARTED, { crewId: 'crew-reset', taskId: 'task-b', assigneeId: 'agent-a' });
+        time++;
+        emit(EVENTS.TASKS_RESET, { crewId: 'crew-reset', taskIds: ['task-a'] });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('working_laptop');
+
+        time++;
+        emit(EVENTS.TASKS_RESET, { crewId: 'crew-reset', taskIds: ['task-b'] });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
+
+        time++;
+        emit(EVENTS.TASK_STARTED, { crewId: 'crew-delete', taskId: 'task-c', assigneeId: 'agent-a' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('working_laptop');
+        time++;
+        emit(EVENTS.CREW_DELETED, { crewId: 'crew-delete' });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
+        adapter.stop();
+    });
+
 });
