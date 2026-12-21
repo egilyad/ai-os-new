@@ -99,11 +99,11 @@ const StandaloneConceptBlendingWorkspace: React.FC<{ onBack: () => void }> = ({ 
         setBusy(true);
         setError('');
         try {
-            if (session.status === 'paused' || session.status === 'failed') {
-                await conceptBlendingService.resumeSession(session.id);
-            } else {
-                await conceptBlendingService.runSession(session.id);
-            }
+            const execution = session.status === 'paused' || session.status === 'failed'
+                ? conceptBlendingService.resumeSession(session.id)
+                : conceptBlendingService.runSession(session.id);
+            await refresh(session.id);
+            await execution;
         } catch (cause) {
             setError(errorText(cause));
         } finally {
@@ -159,6 +159,12 @@ const StandaloneConceptBlendingWorkspace: React.FC<{ onBack: () => void }> = ({ 
             ? exportSessionToMarkdown(session)
             : exportSessionToJson(session));
     };
+
+    useEffect(() => {
+        if (!busy || !selectedId) return;
+        const timer = window.setInterval(() => { void refresh(selectedId); }, 1_000);
+        return () => window.clearInterval(timer);
+    }, [busy, selectedId, refresh]);
 
     const phaseCount = selected?.currentPhaseIndex ?? 0;
     const isRunningHere = Boolean(selected && selected.status === 'running' && busy);
@@ -245,7 +251,7 @@ const StandaloneConceptBlendingWorkspace: React.FC<{ onBack: () => void }> = ({ 
                                     </button>
                                 )}
                                 {selected.status === 'running' && <>
-                                    <button type="button" disabled={busy} onClick={() => void handlePause(selected.id)} style={buttonStyle}>Pause</button>
+                                    <button type="button" onClick={() => void handlePause(selected.id)} style={buttonStyle}>Pause</button>
                                     {!busy && <button type="button" onClick={() => void handleRecover(selected)} style={{ ...buttonStyle, borderColor: 'var(--warning, #d97706)' }}>
                                         Recover after reload
                                     </button>}
