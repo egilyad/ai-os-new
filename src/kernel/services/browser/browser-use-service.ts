@@ -349,10 +349,17 @@ export class BrowserUseService {
         ref: string,
         expectedRole: string,
         expectedName: string,
+        expectedOrigin: string,
         opts: { signal?: AbortSignal } = {},
     ): Promise<BrowserActResult> {
+        let originValid = false;
+        try {
+            const parsedOrigin = new URL(expectedOrigin);
+            originValid = (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') &&
+                parsedOrigin.origin === expectedOrigin;
+        } catch { /* invalid approval target */ }
         if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref) ||
-            expectedRole !== 'link' || !expectedName.trim() || expectedName.length > 120) {
+            expectedRole !== 'link' || !expectedName.trim() || expectedName.length > 120 || !originValid) {
             throw new Error('invalid semantic browser click target');
         }
         const cfg = this.config();
@@ -364,7 +371,7 @@ export class BrowserUseService {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({
-                    snapshotId, ref, expectedRole, expectedName,
+                    snapshotId, ref, expectedRole, expectedName, expectedOrigin,
                     allowedDomains: cfg.allowedDomains,
                 }),
                 signal: linked.signal,
