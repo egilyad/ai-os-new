@@ -401,6 +401,39 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         self.page.unroute.assert_awaited_once()
         self.assertNotIn(SNAPSHOT_ID, server._semantic_snapshots)
 
+    async def test_click_request_guard_blocks_private_subresources(self):
+        await server.click_semantic(self.request(), ConnectedRequest())
+        guard = self.page.route.await_args.args[1]
+
+        class Route:
+            def __init__(self, url):
+                self.request = type("Request", (), {
+                    "url": url,
+                    "frame": None,
+                    "is_navigation_request": lambda self: False,
+                })()
+                self.aborted = False
+                self.continued = False
+
+            async def abort(self):
+                self.aborted = True
+
+            async def continue_(self):
+                self.continued = True
+
+        route = Route("http://127.0.0.1/private")
+        with patch.object(
+            server, "_check_url",
+            side_effect=lambda url, allowed: (
+                (_ for _ in ()).throw(server.HTTPException(status_code=422, detail="blocked"))
+                if "127.0.0.1" in url else url
+            ),
+        ):
+            await guard(route)
+
+        self.assertTrue(route.aborted)
+        self.assertFalse(route.continued)
+
     async def test_click_refuses_non_link_elements(self):
         self.handle.identity["role"] = "button"
 
@@ -595,6 +628,36 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+
+
+class PersistentRequestGuardTests(unittest.IsolatedAsyncioTestCase):
+    async def test_persistent_guard_blocks_private_requests_and_allows_public(self):
+        class Route:
+            def __init__(self, url):
+                self.request = type("Request", (), {"url": url})()
+                self.aborted = False
+                self.continued = False
+
+            async def abort(self):
+                self.aborted = True
+
+            async def continue_(self):
+                self.continued = True
+
+        def check_url(url, allowed):
+            if "169.254.169.254" in url:
+                raise server.HTTPException(status_code=422, detail="metadata blocked")
+            return url
+
+        with patch.object(server, "_check_url", side_effect=check_url):
+            private = Route("http://169.254.169.254/latest/meta-data")
+            await server._guard_browser_request(private, None)
+            public = Route("https://example.com/resource")
+            await server._guard_browser_request(public, None)
+
+        self.assertTrue(private.aborted)
+        self.assertFalse(private.continued)
+        self.assertTrue(public.continued)
 
 
 class ActNavigationGuardTests(unittest.IsolatedAsyncioTestCase):
