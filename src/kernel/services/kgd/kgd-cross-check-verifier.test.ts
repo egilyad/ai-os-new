@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import { attachKgdContradictions, KgdCrossCheckError, KgdCrossCheckVerifier } from './kgd-cross-check-verifier';
 
@@ -34,6 +34,20 @@ describe('KgdCrossCheckVerifier', () => {
     const malformed = new KgdCrossCheckVerifier(service({ nope: [] }));
     await expect(malformed.verify({ claims, provider: 'mock', model: 'm1' }))
       .rejects.toBeInstanceOf(KgdCrossCheckError);
+  });
+
+  it('splits large in-cell pair sets into bounded model requests', async () => {
+    const llm = { chat: vi.fn(async () => ({ content: JSON.stringify({ assessments: [] }), latency: 1, tokens: 10 })) } as unknown as ILLMClientService;
+    const verifier = new KgdCrossCheckVerifier(llm, { now: () => '2026-12-21T12:30:00.000Z' });
+    const manyClaims = Array.from({ length: 9 }, (_, index) => ({
+      claimId: `claim-${index}`, topicId: 'memory', dimension: 'architecture',
+      text: `Claim ${index}`, sourceId: `source-${index}`, confidence: 0.8,
+    }));
+
+    const result = await verifier.verify({ claims: manyClaims, provider: 'mock', model: 'm1' });
+
+    expect(llm.chat).toHaveBeenCalledTimes(2);
+    expect(result.assessments).toEqual([]);
   });
 
   it('maps only explicit contradiction assessments into symmetric claim references', () => {
