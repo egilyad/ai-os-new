@@ -246,4 +246,6 @@ The sidecar disposes handles on TTL expiry and cache eviction (90 seconds / 10 s
 
 A new Python unittest module, `docker/browser-use-sidecar/tests/test_semantic_refs.py`, covers: resolving through the retained original handle (without a fresh role/name lookup), detached-node invalidation, role/name drift invalidation, and hidden-node refusal. The fake handle exposes the same `as_element()` boundary used by the Playwright JSHandle returned from the one-shot DOM-node capture. URL validation is mocked so these unit tests do not depend on DNS or external network access.
 
-Validation status: GitHub source and test updates committed; the Python unittest suite, `py_compile`, browser smoke test, and local runtime test have not been run. GitHub Actions currently reports no workflow run for the updated PR head. No browser session or Gemini API request was started.
+A focused workflow, `.github/workflows/browser-sidecar-tests.yml`, was added to run `py_compile` and the sidecar's Python unittest suite on future matching PR/push events and via manual dispatch. Since this workflow file is newly introduced by the draft PR, GitHub has not yet reported a run for the current head; it may need to exist on the base branch before the pull-request event can execute it.
+
+Validation status: GitHub source, tests, and workflow updates committed; the Python unittest suite, `py_compile`, browser smoke test, and local runtime test have not been run. GitHub Actions currently reports no workflow run for the updated PR head. No browser session or Gemini API request was started.
