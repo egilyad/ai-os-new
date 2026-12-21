@@ -422,13 +422,13 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
                 self.continued = True
 
         route = Route("http://127.0.0.1/private")
-        with patch.object(
-            server, "_check_url",
-            side_effect=lambda url, allowed: (
-                (_ for _ in ()).throw(server.HTTPException(status_code=422, detail="blocked"))
-                if "127.0.0.1" in url else url
-            ),
-        ):
+
+        def check_url(url, allowed):
+            if "127.0.0.1" in url:
+                raise server.HTTPException(status_code=422, detail="blocked")
+            return url
+
+        with patch.object(server, "_check_url", side_effect=check_url):
             await guard(route)
 
         self.assertTrue(route.aborted)
