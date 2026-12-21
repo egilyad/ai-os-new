@@ -135,15 +135,16 @@ export class SesSessionService {
     if (this.activeControllers.has(sessionId)) {
       throw new Error('SES session is active in this tab and cannot be recovered here.');
     }
-    if (!this.store.recoverRunningSession) {
+    const recoverRunningSession = this.store.recoverRunningSession;
+    if (!recoverRunningSession) {
       throw new Error('SES store does not support fenced stale-session recovery.');
     }
     const current = await this.store.get(sessionId);
     if (!current) throw new Error('SES session not found: ' + sessionId);
     if (current.status !== 'running') throw new Error('Only a running SES session can be recovered.');
     const ownerId = createSesRunOwnerId();
-    const recovered = await this.store.recoverRunningSession(
-      sessionId, expectedEpoch, this.now(), ownerId,
+    const recovered = await recoverRunningSession.call(
+      this.store, sessionId, expectedEpoch, this.now(), ownerId,
     );
     if (!recovered) {
       throw new Error('SES recovery was rejected because the session changed in another tab.');
