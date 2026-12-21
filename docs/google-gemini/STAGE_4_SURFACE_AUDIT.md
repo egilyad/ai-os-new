@@ -215,3 +215,38 @@ Implemented on 2026-12-21.
 - This remains browser SpeechRecognition + SpeechSynthesis + ordinary Gemini text generation. It is not the native Gemini Live API and does not provide bidirectional realtime audio transport.
 - Tests have been authored but not executed: no local npm environment is currently available, and a GitHub Actions run must be observed before reporting a pass.
 - No API requests, paid features, dependencies, or database changes were introduced.
+
+
+## 10. Stage 4.6 — Gemini Research retrieval degradation and source hygiene
+
+Implemented on 2026-12-21.
+
+### Retrieval failure behavior
+
+- The retrieval call in `enhancedSearch()` is now isolated from the synthesis call. A non-abort registry-level failure no longer prevents Gemini from producing a clearly labelled model-only response.
+- The result contract exposes optional `retrievalWarning`; the Search UI displays it as a visible warning rather than silently implying external retrieval succeeded.
+- Abort remains a cancellation path and is not converted into a model-only answer.
+- The shared `SourceAdapterRegistry.searchBySource()` already isolates individual adapters with per-adapter try/catch and `Promise.allSettled`. One adapter rejection therefore does not reject the overall registry search; available adapters can still contribute results. This stage does not change that shared registry contract.
+
+### Source record hygiene
+
+Before records enter Gemini synthesis, the service now requires:
+- provider is in the explicit six-source no-key allowlist;
+- non-empty title and snippet;
+- HTTP(S) URL;
+- finite relevance score and retrieval timestamp.
+
+Duplicate URLs are normalized for trailing slash and case before de-duplication. Results remain capped at 12. Invalid records are discarded before they can be cited or rendered.
+
+### Mocked regression tests
+
+- Registry-level retrieval rejection still allows a model-only synthesis, with an explicit warning and no source records.
+- Unsafe URL and non-allowlisted provider records are excluded from the prompt and result; a valid record from the same retrieval response is retained.
+- Tests mock both registry and Gemini responses; no live public search or Gemini request is made.
+
+### Limits and verification
+
+- The registry currently logs individual adapter failures but does not return a per-provider failure report to the Search UI. A successful partial result therefore does not identify which providers failed. Adding per-provider diagnostics would require a deliberate registry result-contract extension and is left separate.
+- Retrieved snippets remain incomplete, uncorroborated metadata; this stage does not prove that sources agree or that a snippet supports the synthesized claim.
+- Tests are authored but not executed. No local npm runner is available and no GitHub Actions pass has been observed.
+- No paid providers, API calls, dependencies, or database changes were introduced.
