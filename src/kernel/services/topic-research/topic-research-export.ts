@@ -66,6 +66,14 @@ export function exportTopicResearchMarkdown(session: TopicResearchSessionRecord)
     lines.push('- Claims: ' + list(answer.claimIds));
     lines.push('- Claim/source links: ' + list(answer.claimSourceLinks.map((link) => link.claimId + ' → ' + link.sourceRefId)));
     lines.push('- Sources: ' + list(answer.sourceRefIds));
+    if (answer.quoteEvidence?.length) {
+      lines.push('- Exact quote matches (not semantic verification):');
+      for (const match of answer.quoteEvidence) {
+        lines.push('  - ' + cell(match.claimId) + ' → ' + cell(match.sourceRefId)
+          + ' [' + match.start + ',' + match.end + ') ' + cell(match.uri)
+          + ' · retrieved ' + cell(match.retrievedAt) + ' · ' + cell(match.quote));
+      }
+    }
     lines.push('- Depth: ' + answer.depthLevel);
     lines.push('- Perspectives: ' + list(answer.perspectiveTags));
     lines.push('- Implementation evidence: ' + list(answer.implementationEvidenceIds));
