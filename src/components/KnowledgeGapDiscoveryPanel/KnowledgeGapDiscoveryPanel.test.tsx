@@ -9,6 +9,11 @@ const mocks = vi.hoisted(() => ({
   run: vi.fn(),
   updateGapStatus: vi.fn(),
   getKeys: vi.fn(),
+  keys: [{ id: 'key-1', provider: 'openai', key: 'configured', status: 'active', availableModels: ['gpt-test-model'], stats: {} }],
+}));
+
+vi.mock('../../stores/useKeyStore', () => ({
+  useKeyStore: (selector: (state: { keys: typeof mocks.keys }) => unknown) => selector({ keys: mocks.keys }),
 }));
 
 vi.mock('../../kernel/instances', () => ({
@@ -57,6 +62,7 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     render(<KnowledgeGapDiscoveryPanel />);
     await screen.findByText('Agent Memory');
     expect(screen.getByText(/KGD uses only the provider and model entered here/)).toBeTruthy();
+    expect(screen.getByText(/1 model\(s\) available from active keys/)).toBeTruthy();
     expect(mocks.run).not.toHaveBeenCalled();
   });
 });
