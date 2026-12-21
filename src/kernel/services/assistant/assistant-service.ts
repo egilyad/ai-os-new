@@ -88,10 +88,12 @@ interface BrowserUncertainMarker {
     recordedAt: number;
 }
 
+let inMemoryBrowserUncertainMarker: BrowserUncertainMarker | null = null;
+
 function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
     try {
         if (typeof localStorage === 'undefined') {
-            return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+            return inMemoryBrowserUncertainMarker ?? { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
         }
         const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
         if (!raw) {
@@ -99,7 +101,7 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
             if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) {
                 return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
             }
-            return null;
+            return inMemoryBrowserUncertainMarker;
         }
         const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
         if (parsed.version !== 2 || typeof parsed.action !== 'string' ||
@@ -113,7 +115,7 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
         return parsed as BrowserUncertainMarker;
     } catch {
         // Storage access/parse failures must not turn a prior uncertain operation into permission.
-        return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+        return inMemoryBrowserUncertainMarker ?? { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
     }
 }
 
@@ -184,6 +186,7 @@ function persistBrowserUncertainMarker(action: string, operationId?: string): vo
             localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify(marker));
         }
     } catch (e) {
+        inMemoryBrowserUncertainMarker = marker;
         LOGGER.warn('Assistant', 'could not persist browser mutation quarantine; in-memory guard remains active', {
             error: e instanceof Error ? e.message : String(e),
         });
