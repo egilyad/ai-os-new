@@ -68,6 +68,7 @@ export const EVENT_REGISTRY_GROUP_5 = {
         z.object({ crewId: z.string(), taskId: z.string(), error: z.string() }),
     ),
     TASK_HITL: event('task:hitl', z.object({ crewId: z.string(), taskId: z.string() })),
+    TASKS_RESET: event('tasks:reset', z.object({ crewId: z.string(), taskIds: z.array(z.string()) })),
     FORGE_PROPOSED: event(
         'forge:proposed',
         z.object({
