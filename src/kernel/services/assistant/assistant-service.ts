@@ -552,7 +552,10 @@ export class AssistantService {
                     });
                     const blocked = await this.gate(action, args);
                     const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
-                    const result = blocked ?? auditBlocked ?? (await this.deps.actions.run(name, args, { signal: req.signal }));
+                    const cancelled = req.signal?.aborted === true
+                        ? { ok: false, detail: 'Action cancelled before execution.' }
+                        : null;
+                    const result = blocked ?? auditBlocked ?? cancelled ?? (await this.deps.actions.run(name, args, { signal: req.signal }));
                     used.push(name);
                     // M0.2 — hash-chained audit for write/exec actions.
                     if (result.ok && this.deps.audit && action.group !== 'research') {
@@ -561,7 +564,9 @@ export class AssistantService {
                                 this.deps.agentId,
                                 `assistant:${name}`,
                                 name,
-                                JSON.stringify(args).slice(0, 500),
+                                /^assistant\.browser\.(navigate|click|fill)$/.test(name)
+                                    ? 'Browser action completed.'
+                                    : JSON.stringify(args).slice(0, 500),
                             );
                         } catch (e) {
                             LOGGER.warn('Assistant', 'audit append failed', {
