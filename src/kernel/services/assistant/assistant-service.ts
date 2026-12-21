@@ -542,6 +542,7 @@ export class AssistantService {
                         status: result.ok ? 'done' : 'error',
                         detail: result.detail,
                         browserPreview: result.browserPreview,
+                        browserActivity: result.browserActivity,
                     });
                     return [
                         result.ok ? 'OK' : 'FAILED',
