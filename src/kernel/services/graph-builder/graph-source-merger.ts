@@ -25,7 +25,7 @@ export interface GraphSourceMergeOptions {
 }
 
 function normalizeText(value: string): string {
-    return value.normalize('NFKC').toLocaleLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, ' ');
+    return value.normalize('NFKC').toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, ' ');
 }
 
 function tokenSet(value: string | undefined): Set<string> {
