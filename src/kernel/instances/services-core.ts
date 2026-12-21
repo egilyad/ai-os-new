@@ -70,6 +70,9 @@ export const settingsService = lazyService<SettingsService>('settingsService', {
 });
 
 export const topicResearchSessionService = lazyService<import('../contracts/topic-research-persistence').TopicResearchSessionCommandService>('topicResearchSessionService');
+export const researchFollowUpReviewCoordinator = lazyService<
+    import('../services/topic-research/research-follow-up-review-coordinator').ResearchFollowUpReviewCoordinator
+>('researchFollowUpReviewCoordinator');
 export const memoryService = lazyService<IMemoryEngine>('memoryService');
 export const mcpService = lazyService<MCPService>('mcpService');
 export const routerService = lazyService<RouterService>('routerService');
