@@ -92,11 +92,13 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
         const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
-        if (parsed.version !== 1 || typeof parsed.action !== 'string' ||
+        if (parsed.version !== 2 || typeof parsed.action !== 'string' ||
             !/^assistant\.browser\.(navigate|click|fill)$/.test(parsed.action) ||
+            (parsed.operationId !== undefined &&
+                (typeof parsed.operationId !== 'string' || !/^[a-f0-9]{32}$/i.test(parsed.operationId))) ||
             typeof parsed.recordedAt !== 'number' || !Number.isFinite(parsed.recordedAt)) {
-            // Corrupt or unknown state fails closed; never silently discard it.
-            return { version: 1, action: 'assistant.browser.unknown', recordedAt: 0 };
+            // Legacy v1, corrupt, or unknown state remains quarantined; never silently discard it.
+            return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
         }
         return parsed as BrowserUncertainMarker;
     } catch {
