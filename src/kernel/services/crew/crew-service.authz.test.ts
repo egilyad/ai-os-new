@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CrewService } from './crew-service';
+import { EVENTS } from '../../events/event-names';
 
 function makeDeps() {
     const repo = {
@@ -42,5 +43,76 @@ describe('CrewService authorization', () => {
         const crew = await svc.createCrew({ name: 'x' } as never);
         expect(crew.name).toBe('x');
         expect(repo.putCrew).toHaveBeenCalled();
+    });
+});
+
+
+describe('CrewService stale executor fencing', () => {
+    function runningFixture() {
+        const crew = {
+            id: 'crew-race', name: 'race', process: 'sequential',
+            roles: [{ id: 'role-race', name: 'Worker', role: 'worker', goal: '', backstory: '', createdAt: 1, updatedAt: 1 }],
+            taskIds: ['task-race'], status: 'ready', createdAt: 1, updatedAt: 1,
+        };
+        const task = {
+            id: 'task-race', crewId: 'crew-race', description: 'work',
+            expectedOutput: 'result', assigneeId: 'role-race',
+            status: 'pending', createdAt: 1, updatedAt: 1,
+        };
+        const repo = {
+            getCrew: vi.fn(async () => ({ ...crew, roles: [...crew.roles], taskIds: [...crew.taskIds] })),
+            listTasks: vi.fn(async () => [{ ...task }]),
+            getTask: vi.fn(async () => ({ ...task })),
+            putCrew: vi.fn(async () => {}),
+            putTask: vi.fn(async (value: typeof task) => { Object.assign(task, value); }),
+            deleteCrew: vi.fn(async () => {}),
+        };
+        let resolveExecution!: (value: string) => void;
+        let markEntered!: () => void;
+        const entered = new Promise<void>((resolve) => { markEntered = resolve; });
+        const executor = {
+            execute: vi.fn(async () => {
+                markEntered();
+                return new Promise<string>((resolve) => { resolveExecution = resolve; });
+            }),
+        };
+        const events = { emit: vi.fn() };
+        const service = new CrewService({
+            repository: repo as never,
+            eventBus: events as never,
+            executor: executor as never,
+        });
+        return { service, repo, task, executor, events, entered, resolve: (v: string) => resolveExecution(v) };
+    }
+
+    it('does not let a late executor overwrite a reset task', async () => {
+        const f = runningFixture();
+        const running = f.service.startCrew('crew-race');
+        await f.entered;
+        await f.service.resetTasks('crew-race');
+        expect(f.task.status).toBe('pending');
+        f.resolve('late result');
+        const result = await running;
+        expect(result.status).toBe('aborted');
+        expect(f.task.status).toBe('pending');
+        expect(f.task.output).toBeUndefined();
+        expect(f.repo.putTask).toHaveBeenCalledTimes(2);
+        expect(f.events.emit).not.toHaveBeenCalledWith(
+            EVENTS.TASK_COMPLETED,
+            expect.objectContaining({ taskId: 'task-race' }),
+        );
+    });
+
+    it('does not write task or crew state after deletion during execution', async () => {
+        const f = runningFixture();
+        const running = f.service.startCrew('crew-race');
+        await f.entered;
+        await f.service.deleteCrew('crew-race');
+        const writesBeforeResolve = f.repo.putTask.mock.calls.length;
+        f.resolve('late result');
+        const result = await running;
+        expect(result.status).toBe('aborted');
+        expect(f.repo.putTask).toHaveBeenCalledTimes(writesBeforeResolve);
+        expect(f.events.emit).toHaveBeenCalledWith(EVENTS.CREW_DELETED, { crewId: 'crew-race' });
     });
 });
