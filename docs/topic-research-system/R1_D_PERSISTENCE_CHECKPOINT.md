@@ -32,7 +32,7 @@ The repository already has an established shared `keyValue` store and multiple d
 - Stale-owner fencing and current-owner persistence.
 - Coverage evidence adapter preserves answer/source provenance for the pure R1-C calculation.
 - Duplicate profile/source identity, unresolved profile parent, dependency-cycle and provenance rejection.
-- Added `.github/workflows/topic-research-tests.yml` to run the two TRS test files on relevant branch/PR changes; the typecheck step is informational because the repository currently has unrelated baseline type errors.
+- Added `.github/workflows/topic-research-tests.yml` to run the focused TRS planner, coverage, persistence, journal and orchestrator test files on relevant branch/PR changes; the typecheck step is informational because the repository currently has unrelated baseline type errors.
 
 Tests are authored. The dedicated TRS workflow has been added, but no completed run for the latest head has been observed yet. Do not treat the suite as passing until that workflow completes.
 
@@ -40,5 +40,5 @@ Tests are authored. The dedicated TRS workflow has been added, but no completed 
 
 - Added an IndexedDB integration suite using `fake-indexeddb` to verify close/reopen durability, atomic compare-and-swap and recovery after a simulated restart. It is included in the focused TRS workflow but has not yet completed in CI.
 - Tighten the domain validators for complete QuestionGrid and Coverage Matrix cell semantics before treating imported/exported records as trusted.
-- R1-E journal/orchestrator tests now cover idempotency, fencing, result replay and the first end-to-end cycle; full browser restart integration for the operation journal remains pending.
+- Full browser restart integration for the operation journal remains pending.
 - DI/service registration is deliberately not included in this storage checkpoint.
