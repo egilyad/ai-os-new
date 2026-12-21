@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, RefreshCw, Search, Layers } from 'lucide-react';
+import { Download, RefreshCw, Layers } from 'lucide-react';
 import { topicResearchSessionStore } from '../../kernel/instances';
 import type { TopicResearchSessionRecord } from '../../kernel/contracts/topic-research-persistence';
 import { exportTopicResearchMarkdown } from '../../kernel/services/topic-research/topic-research-export';
