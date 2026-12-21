@@ -301,6 +301,7 @@ export const registerPhase78: Phase = ({ register }) => {
                             snapshotId, ref, role, name, origin, inputKind, value, { signal: context?.signal },
                         );
                         return {
+                            operationId: result.operationId,
                             ok: result.ok,
                             detail: result.output,
                             evidence: result.output,
@@ -360,6 +361,7 @@ export const registerPhase78: Phase = ({ register }) => {
                     try {
                         const result = await browserUse.clickSemantic(snapshotId, ref, role, name, origin, destination, { signal: context?.signal });
                         return {
+                            operationId: result.operationId,
                             ok: result.ok,
                             detail: result.output,
                             evidence: result.output,
