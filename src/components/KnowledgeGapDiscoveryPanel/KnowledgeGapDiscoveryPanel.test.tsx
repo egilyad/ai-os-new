@@ -118,7 +118,7 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     const firstMount = render(<KnowledgeGapDiscoveryPanel />);
     expect(await screen.findByRole('option', { name: /analysis-persisted/ })).toBeTruthy();
     expect(await screen.findByText('No architecture evidence.')).toBeTruthy();
-    expect(screen.getByText(/open$/)).toBeTruthy();
+    expect(screen.getByText('missing_coverage · high · open')).toBeTruthy();
 
     // The status write succeeds, but the subsequent history refresh is temporarily unavailable.
     mocks.listAnalyses
@@ -131,20 +131,25 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     ));
     await waitFor(() => expect(persisted.gaps[0]?.status).toBe('resolved'));
     expect(await screen.findByRole('alert')).toHaveTextContent('history refresh unavailable');
-    expect(screen.getByText(/resolved$/)).toBeTruthy();
+    expect(screen.getByText('missing_coverage · high · resolved')).toBeTruthy();
     firstMount.unmount();
 
     render(<KnowledgeGapDiscoveryPanel />);
     expect(await screen.findByText('No architecture evidence.')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText(/resolved$/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('missing_coverage · high · resolved')).toBeTruthy());
     expect(mocks.listAnalyses).toHaveBeenCalledTimes(3);
   });
 
   it('requires explicit provider and model before starting analysis', async () => {
     render(<KnowledgeGapDiscoveryPanel />);
     await screen.findByText('Agent Memory');
-    expect(screen.getByText(/KGD uses only the provider and model entered here/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Provider'), { target: { value: 'openai' } });
     expect(screen.getByText(/1 model\(s\) available from active keys/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Agent Memory'));
+    fireEvent.click(screen.getByRole('button', { name: 'Run Knowledge Gap Analysis' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('specify provider and exact model');
     expect(mocks.run).not.toHaveBeenCalled();
   });
 });
