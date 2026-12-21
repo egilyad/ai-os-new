@@ -1,5 +1,6 @@
 ﻿import type { SemanticRouteRule } from '../types/routing-types';
 import type { RequestClassification } from './router-types';
+import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 
 export function matchSemanticRule(
     rules: SemanticRouteRule[],
@@ -22,14 +23,14 @@ export function matchSemanticRule(
 export const DEFAULT_SEMANTIC_RULES: SemanticRouteRule[] = [
     {
         id: 'code-ru',
-        label: 'Код на русском → Groq',
+        label: 'Код на русском → Gemini',
         condition: { intents: ['code'], languages: ['ru'] },
-        target: { provider: 'groq', model: 'llama-3.1-8b-instant' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 100,
     },
     {
         id: 'code-en',
-        label: 'Code → Groq',
+        label: 'Code → Gemini',
         condition: { intents: ['code'] },
         target: { provider: 'groq', model: 'llama-3.1-8b-instant' },
         priority: 90,
@@ -38,7 +39,7 @@ export const DEFAULT_SEMANTIC_RULES: SemanticRouteRule[] = [
         id: 'math',
         label: 'Math → Gemini',
         condition: { intents: ['math'] },
-        target: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 80,
     },
     {
@@ -50,16 +51,16 @@ export const DEFAULT_SEMANTIC_RULES: SemanticRouteRule[] = [
     },
     {
         id: 'analysis-ru',
-        label: 'Анализ на русском → Groq',
+        label: 'Анализ на русском → Gemini',
         condition: { intents: ['analysis'], languages: ['ru'] },
         target: { provider: 'groq', model: 'llama-3.1-8b-instant' },
         priority: 60,
     },
     {
         id: 'factual',
-        label: 'Factual → Groq',
+        label: 'Factual → Gemini',
         condition: { intents: ['factual'] },
-        target: { provider: 'groq', model: 'llama-3.3-70b-versatile' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 50,
     },
     {
