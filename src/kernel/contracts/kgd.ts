@@ -22,3 +22,23 @@ export interface GapRecord {
   readonly kind: GapKind; readonly severity: GapSeverity; readonly reason: string; readonly suggestedQuery: string;
   readonly status: 'open' | 'queued_for_enrichment' | 'resolved' | 'dismissed'; readonly createdAt: string;
 }
+
+
+export type KgdGapStatus = GapRecord['status'];
+
+export interface KgdAnalysisRecord {
+  readonly analysisId: string;
+  readonly corpus: CorpusRef;
+  readonly topicIds: readonly string[];
+  readonly coverageMap: CoverageMap;
+  readonly gaps: readonly GapRecord[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface KgdAnalysisStore {
+  create(record: KgdAnalysisRecord): Promise<void>;
+  get(analysisId: string): Promise<KgdAnalysisRecord | null>;
+  list(): Promise<KgdAnalysisRecord[]>;
+  save(record: KgdAnalysisRecord, expectedUpdatedAt: string): Promise<void>;
+}
