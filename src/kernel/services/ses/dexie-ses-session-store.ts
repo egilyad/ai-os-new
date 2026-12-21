@@ -39,7 +39,7 @@ export class DexieSesSessionStore implements SesSessionStore {
       const id = PREFIX + sessionId;
       const row = await db.keyValue.get(id);
       const current = row?.value as SesPersistedSession | undefined;
-      if (!current || current.status === 'running' || current.status === 'completed') return null;
+      if (!row || !current || current.status === 'running' || current.status === 'completed') return null;
       const claimed: SesPersistedSession = {
         ...current,
         status: 'running',
