@@ -5,9 +5,9 @@ import type { IKeyVaultService } from '../contracts/key-vault';
 
 const LOGGER = rootLogger.child('Telegram');
 
-// SPEC_01: botToken хранится либо в открытом виде (legacy, vault не активен),
-// либо как зашифрованный VaultPackage (через keyVault). При заблокированном
-// vault зашифрованные токены не расшифровываются (fail-closed).
+// Telegram bot tokens are stored only as KeyVault ciphertext. Legacy plaintext
+// rows are migrated on read only while the vault is unlocked; they are never
+// returned directly or used as a fallback.
 const vault = lazyService<IKeyVaultService>('keyVault');
 
 export interface TelegramBridge {
