@@ -75,3 +75,37 @@ Source: Google AI for Developers, Models catalog: https://ai.google.dev/gemini-a
 The official Gemini Developer API pricing table lists standard Gemini 3.8 Flash input and output as Free of charge, while Google Search Grounding is Not available on the Free Tier for this model. The global pricing table also lists Computer Use as Not available on Free Tier. This supports keeping the local Grounding and Computer Use guards in place; do not infer that a feature is free merely because its underlying text model has free standard inference.
 
 Source: Google AI for Developers, Gemini Developer API pricing: https://ai.google.dev/gemini-api/docs/pricing (checked 2026-12-21).
+
+
+## 6. Stage 4.2 — Gemini Research evidence contract and free retrieval integration
+
+Implemented on 2026-12-21.
+
+### Existing retrieval infrastructure reused
+
+- The repository already contains SourceAdapterRegistry and public-source adapters; no new search provider, dependency, database, or storage table was added.
+- Gemini Research now receives the existing registry through the Phase 9 lazy service registration.
+- The Gemini Research path explicitly queries only the no-key allowlist: DuckDuckGo, Wikipedia, arXiv, PubMed, OpenAlex and Crossref. Google Custom Search, Semantic Scholar, CORE and other key-requiring providers are not part of this allowlist.
+- Retrieval is metadata/snippet based. It does not claim to download or verify full texts.
+
+### Evidence/result contract
+
+- GeminiEnhancedSearchResult now has an explicit evidenceMode: retrieved_context or model_knowledge_only.
+- A returned GeminiResearchSource is created only from an actual ResearchSource returned by the source registry. Model-generated source arrays are ignored.
+- Source records retain provider/sourceType, URL, title, snippet, retrieval timestamp, and corroboration status not_independently_verified.
+- The former model-generated confidence percentage was removed from this search result contract and UI; self-reported model confidence is not independent validation.
+- The model receives retrieved records as untrusted data, is instructed to ignore instructions inside snippets, and must cite only supplied record IDs [R1], [R2], etc. It is instructed not to invent URLs or citations.
+- The UI now labels the operation Search + synthesize, distinguishes retrieved context from model-only answers, links only HTTP(S) URLs, and states that retrieved metadata/snippets are not independently corroborated full-text evidence.
+
+### Regression tests added
+
+- gemini-research-service.test.ts covers rejection of model-invented citations, model-only fallback, and provenance preservation for real registry results.
+- Tests use mocked service responses; they do not call public search APIs or Gemini.
+- GitHub Actions execution is not yet confirmed. These tests are authored but must not be described as passed until a runner executes them.
+
+### Remaining limitations
+
+- Public index availability, CORS, rate limits and response quality require runtime verification in the browser.
+- Source adapters return provider metadata/snippets; they do not establish that a paper's full text was read or independently corroborated.
+- The LLM synthesis can still make reasoning errors. Retrieved record IDs improve traceability but do not constitute independent fact-checking.
+- Gemini Research still requires a configured Gemini key for synthesis. Public retrieval itself uses the no-key allowlist.
