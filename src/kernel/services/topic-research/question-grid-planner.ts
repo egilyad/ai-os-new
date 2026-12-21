@@ -166,8 +166,3 @@ export function buildExecutionPlan(nodes: readonly QuestionNode[]): QuestionExec
 
   return { waves, blocked, deferredNodeIds };
 }
-
-/** @deprecated Use buildExecutionPlan and persist wave outcomes before replanning. */
-export function buildExecutionWaves(nodes: readonly QuestionNode[]) {
-  return buildExecutionPlan(nodes).waves;
-}
