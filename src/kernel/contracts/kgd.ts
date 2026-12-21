@@ -86,3 +86,25 @@ export interface KgdClaimsExtractionResult {
   readonly model: string;
   readonly extractedAt: string;
 }
+
+
+export type KgdClaimRelation = 'supports' | 'contradicts' | 'related' | 'insufficient_evidence';
+
+export interface KgdClaimAssessment {
+  readonly assessmentId: string;
+  readonly leftClaimId: string;
+  readonly rightClaimId: string;
+  readonly relation: KgdClaimRelation;
+  readonly rationale: string;
+  readonly confidence: number;
+  readonly provider: string;
+  readonly model: string;
+  readonly assessedAt: string;
+}
+
+export interface KgdCrossCheckResult {
+  readonly assessments: readonly KgdClaimAssessment[];
+  readonly provider: string;
+  readonly model: string;
+  readonly assessedAt: string;
+}
