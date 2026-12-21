@@ -23,6 +23,12 @@ describe('assessResearchFollowUpRetry', () => {
     expect(assessResearchFollowUpRetry({ records: [record({ retryable: undefined })] }).decision).toBe('terminal_failure');
   });
 
+  it('never overrides a non-retryable journal failure with a rejected review', () => {
+    expect(assessResearchFollowUpRetry({
+      records: [record({ retryable: false })], reviewDisposition: 'rejected',
+    }).decision).toBe('terminal_failure');
+  });
+
   it('requires checkpointing and review before retrying durable or completed results', () => {
     expect(assessResearchFollowUpRetry({ records: [record({ status: 'result_ready' })] }).decision).toBe('checkpoint_required');
     expect(assessResearchFollowUpRetry({ records: [record({ status: 'completed' })] }).decision).toBe('review_required');
