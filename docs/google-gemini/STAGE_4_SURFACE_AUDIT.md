@@ -408,3 +408,36 @@ Implemented on 2026-12-21.
 - Record freshness measures retrieval time because adapter timestamps are generated at retrieval. Publication-date freshness requires a separate verified publication-date field and is not inferred here.
 - Tests are authored but not executed; no local npm runner or GitHub Actions result is available.
 - No paid API calls, new dependencies, or database schema changes were introduced.
+
+
+## 15. Stage 4.11 — Evidence Dependency Graph
+
+Implemented on 2026-12-21.
+
+### Deterministic graph model
+
+- Added a pure request-local graph builder over the existing Evidence Integrity report.
+- Typed nodes represent claims, unified evidence records, source-origin clusters, unresolved tensions, competing positions and anomalies. Namespaced IDs prevent collisions between different node types.
+- Edges represent only validated report references: claims to cited evidence, evidence to source clusters, tensions to positions, positions to cited evidence, anomalies to cited evidence and anomalies to affected claims.
+- Missing evidence/claim references are ignored rather than materialized as orphan nodes or edges. Duplicate edges are suppressed.
+- Node and edge ordering follows the deterministic report order; no timestamps, network calls, AI synthesis or persistence are introduced.
+
+### Research UI
+
+- Evidence Integrity now includes an accessible relationship explorer with separate node and edge lists. It remains usable without a graph-rendering library and exposes IDs, node types, labels, details and relationship types.
+- Competing tension positions remain separate under an explicitly unresolved tension node.
+- The UI labels links as recorded references, not proof of truth or causality.
+
+### Regression tests
+
+- Deterministic graph output and expected claim/evidence/cluster/tension/position/anomaly relationships.
+- No dangling edges when report references point to missing evidence or claims.
+- Competing positions remain separate and unresolved.
+- Empty inconclusive reports produce an empty graph.
+
+### Limits and verification
+
+- This is a relationship explorer, not a force-directed spatial graph or a causal inference engine.
+- The graph is rebuilt from the current in-memory report and is not persisted.
+- Tests have been authored but not executed. No local npm runner or confirmed GitHub Actions run is available.
+- No paid APIs, new dependencies, or database schema changes were introduced.
