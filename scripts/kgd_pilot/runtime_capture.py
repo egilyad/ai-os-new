@@ -33,6 +33,28 @@ def _keys(value: Any, allowed: set[str], label: str) -> dict:
     return value
 
 
+def _safe_text(value: Any, *, optional: bool = False) -> str | None:
+    if value is None and optional:
+        return None
+    if not isinstance(value, str) or not value.strip() or len(value) > 240:
+        raise ValueError("Invalid text metadata")
+    if _SECRET_VALUE.search(value) or _URL.search(value):
+        raise ValueError("Sensitive value or URL is not permitted")
+    return value
+
+
+def _reject_unsafe_values(value: Any) -> None:
+    if isinstance(value, str):
+        if _SECRET_VALUE.search(value) or _URL.search(value):
+            raise ValueError("Sensitive value or URL is not permitted")
+    elif isinstance(value, dict):
+        for child in value.values():
+            _reject_unsafe_values(child)
+    elif isinstance(value, list):
+        for child in value:
+            _reject_unsafe_values(child)
+
+
 def _identifier(value: Any, *, optional: bool = True) -> str | None:
     if value is None and optional:
         return None
@@ -105,6 +127,7 @@ def _status_p3(embeddings: dict) -> str:
 def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = None) -> dict:
     """Project only allowlisted metadata from the existing app-side inspection."""
     _keys(report, _REPORT_KEYS, "runtime inspection")
+    _reject_unsafe_values(report)
     if report.get("schemaVersion") != 1:
         raise ValueError("Unsupported runtime inspection schema")
 
@@ -151,13 +174,13 @@ def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = No
         raise ValueError("Invalid routing profiles")
     for profile in routing["weightProfiles"]:
         _identifier(profile, optional=False)
-    _identifier(routing.get("note"), optional=False)
+    _safe_text(routing.get("note"))
 
     roles = _keys(report.get("roles"), {"analyst", "judge"}, "roles")
     for role in ("analyst", "judge"):
         item = _keys(roles.get(role), {"status", "reason"}, role)
         _identifier(item.get("status"), optional=False)
-        _identifier(item.get("reason"), optional=False)
+        _safe_text(item.get("reason"))
 
     safety = _keys(report.get("safety"), {
         "secretsIncluded", "networkRequestsMade", "providerCallsMade", "credentialResolutionAttempted"
@@ -169,6 +192,7 @@ def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = No
         raise ValueError("Runtime inspection safety assertions are not satisfied")
 
     prices = _keys(pricing_evidence or {}, _PRICE_ROLES, "pricing evidence map")
+    _reject_unsafe_values(prices)
     analyst = {
         "provider": None, "modelId": None, "configSource": "unknown",
         "endpointCategory": "unknown", "hasCredential": "unknown",
