@@ -29,7 +29,7 @@ Not enabled in this increment:
 - Passwords, payment details, OTPs, purchases, transfers, account changes, deletion, or sending/publishing actions.
 - Gateway mode for semantic snapshots/clicks; those endpoints currently require the direct sidecar.
 
-The sidecar serializes `/snapshot`, `/resolve`, `/click`, `/fill`, and `/act` operations against the persistent Playwright page. A semantic reference is bound to a retained Playwright handle for the original DOM node, expires after 90 seconds, and is invalidated if the page or node identity changes. The click endpoint rechecks the same node, requires an ordinary same-origin HTTP(S) anchor, rejects popups/downloads, and guards main-frame navigation against leaving the approved origin. The fill endpoint only accepts native text-like controls, excludes sensitive metadata and password fields, refuses read-only/disabled/hidden controls, verifies the resulting value internally without returning it, and never calls submit or presses Enter. Filling can still trigger page-defined input/change handlers, so it is not guaranteed side-effect-free. Potentially destructive/transactional labels and targets are blocked as an additional conservative check.
+The sidecar serializes `/snapshot`, `/resolve`, `/click`, `/fill`, and `/act` operations against the persistent Playwright page. A semantic reference is bound to a retained Playwright handle for the original DOM node, expires after 90 seconds, and is invalidated if the page or node identity changes. The click endpoint rechecks the same node, requires an ordinary same-origin HTTP(S) anchor, rejects popups/downloads, and guards main-frame navigation against leaving the approved origin. The fill endpoint only accepts native text-like controls, excludes sensitive metadata and password fields, refuses read-only/disabled/hidden controls, compares an ephemeral digest of the field's original value to prevent overwriting a field changed after the snapshot, verifies the resulting value internally without returning it, and never calls submit or presses Enter. Filling can still trigger page-defined input/change handlers, so it is not guaranteed side-effect-free. Potentially destructive/transactional labels and targets are blocked as an additional conservative check.
 
 ## Approval behavior
 
@@ -53,7 +53,7 @@ Browser screenshots are passed through the Assistant tool event and rendered inl
 
 - Added mocked TypeScript transport tests for semantic link clicks and field fills, sidecar action-level errors, and cancellation propagation.
 - Added Assistant approval-context coverage for one-click and one-field fill requests.
-- Added Python unit tests for original-node identity, same-origin click restrictions, sensitive/read-only field refusal, type/origin mismatch, and no-submit fill behavior.
+- Added Python unit tests for original-node identity, same-origin click restrictions, sensitive/read-only field refusal, type/origin mismatch, stale field-value refusal, and no-submit fill behavior.
 - The main CI workflow now has a dedicated Python sidecar syntax/unit-test job.
 - No live browser session or model API call is part of these tests.
 - The tests and workflow must complete successfully in GitHub Actions before this increment is treated as verified.
