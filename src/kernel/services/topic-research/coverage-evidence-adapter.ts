@@ -12,19 +12,8 @@ export function buildCoverageEvidenceRecords(
 ): readonly CoverageEvidenceRecord[] {
   const questions = new Map(session.grid.nodes.map((node) => [node.id, node]));
   const sources = new Map(session.sources.map((source) => [source.id, source]));
-  const unresolvedByClaim = new Map<string, Set<string>>();
-  const answerByClaim = new Map(session.answerRevisions.flatMap(answer =>
-    (answer.contradictions ?? []).map(conflict => [conflict.id, answer] as const)));
-  for (const state of projectSessionContradictions(session)) {
-    if (state.state === 'open') {
-      const answer = answerByClaim.get(state.contradictionId);
-      if (answer) {
-        const ids = unresolvedByClaim.get(answer.id) ?? new Set<string>();
-        ids.add(state.contradictionId);
-        unresolvedByClaim.set(answer.id, ids);
-      }
-    }
-  }
+  const projectedStates = projectSessionContradictions(session);
+  const stateById = new Map(projectedStates.map(state => [state.contradictionId, state]));
 
   return session.answerRevisions.flatMap((answer) => {
     const question = questions.get(answer.questionId);
@@ -54,9 +43,10 @@ export function buildCoverageEvidenceRecords(
       perspectiveTags: [...answer.perspectiveTags],
       implementationEvidenceIds: [...answer.implementationEvidenceIds],
       knownUnknowns: [...answer.knownUnknowns],
-      unresolvedContradictionIds: unresolvedByClaim.has(answer.id)
-        ? [...(unresolvedByClaim.get(answer.id) ?? [])] : [...answer.unresolvedContradictionIds.filter(id =>
-          !projectSessionContradictions(session).some(state => state.contradictionId === id && state.state !== 'open'))],
+      unresolvedContradictionIds: [...new Set([
+        ...answer.unresolvedContradictionIds.filter(id => !stateById.has(id) || stateById.get(id)?.state === 'open'),
+        ...(answer.contradictions ?? []).filter(conflict => stateById.get(conflict.id)?.state === 'open').map(conflict => conflict.id),
+      ])],
       crossCheckRecorded: answer.crossCheckRecorded,
     }];
   });
