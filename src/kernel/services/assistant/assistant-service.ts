@@ -92,7 +92,7 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
         if (!raw) return null;
         const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
         if (parsed.version !== 1 || typeof parsed.action !== 'string' ||
-            !/^assistant\\.browser\\.(navigate|click|fill)$/.test(parsed.action) ||
+            !/^assistant\.browser\.(navigate|click|fill)$/.test(parsed.action) ||
             typeof parsed.recordedAt !== 'number' || !Number.isFinite(parsed.recordedAt)) {
             // Corrupt or unknown state fails closed; never silently discard it.
             return { version: 1, action: 'assistant.browser.unknown', recordedAt: 0 };
