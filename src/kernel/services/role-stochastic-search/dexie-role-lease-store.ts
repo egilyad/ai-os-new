@@ -68,7 +68,12 @@ export class DexieRoleLeaseStore implements LeaseStoreAdapter {
       const row = await db.keyValue.get(id);
       const current = row?.value as WorkerLeaseRecord | undefined;
       if (!row || !current || current.ownerId !== expectedOwnerId || current.fencingEpoch !== expectedEpoch) return false;
-      await db.keyValue.delete(id);
+      // Keep an expired tombstone so fencingEpoch remains monotonic after release.
+      await db.keyValue.put({
+        ...row,
+        value: { ...current, expiresAtMs: 0 },
+        version: (row.version ?? 0) + 1,
+      });
       return true;
     });
   }
