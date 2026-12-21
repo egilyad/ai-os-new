@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/kernel/contracts/role-stochastic-search.ts'
       - 'src/kernel/contracts/role-experiment-store.ts'
+      - 'src/component-registry/registry.ts'
       - 'src/kernel/services/role-stochastic-search/**'
       - 'src/kernel/service-registration/phase115-role-stochastic-search.ts'
       - 'src/kernel/service-registration/index.ts'
