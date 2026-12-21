@@ -41,6 +41,9 @@ export function assessResearchFollowUpRetry(input: {
   const remainingAttempts = Math.max(0, maxAttempts - attempts);
   const latest = records.at(-1);
 
+  if (latest?.status === 'failed' && latest.retryable !== true) {
+    return { decision: 'terminal_failure', attempts, maxAttempts, remainingAttempts, reason: 'The journal marks the failure as non-retryable or does not explicitly permit retry.' };
+  }
   if (input.reviewDisposition === 'accepted') {
     return { decision: 'accepted', attempts, maxAttempts, remainingAttempts, reason: 'The latest review accepted this task.' };
   }
@@ -68,9 +71,6 @@ export function assessResearchFollowUpRetry(input: {
   }
   if (latest.status === 'result_ready') {
     return { decision: 'checkpoint_required', attempts, maxAttempts, remainingAttempts, reason: 'The durable result must be checkpointed and acknowledged before retry evaluation.' };
-  }
-  if (latest.retryable !== true) {
-    return { decision: 'terminal_failure', attempts, maxAttempts, remainingAttempts, reason: 'The journal marks the failure as non-retryable or does not explicitly permit retry.' };
   }
   return remainingAttempts > 0
     ? { decision: 'retry_eligible', attempts, maxAttempts, remainingAttempts, reason: 'The journal marks the failure retryable and attempts remain.' }
