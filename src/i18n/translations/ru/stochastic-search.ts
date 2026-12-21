@@ -28,6 +28,7 @@ const stochasticSearch: Record<string, string> = {
     'ses.stop_unavailable': 'Эта сессия не выполняется в текущем экземпляре приложения.',
     'ses.resume': 'Продолжить с увеличенным лимитом',
     'ses.accepted_history': 'Принятая история',
+    'ses.reference_snapshot': 'Внешний контекст (не является принятой историей)',
     'ses.no_accepted_items': 'Пока нет принятых кандидатов.',
     'ses.attempt_history': 'История попыток',
     'ses.accepted_label': 'Принято',
