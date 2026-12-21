@@ -620,6 +620,47 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('act: keeps its bounded timeout and cancellation signal active while reading the response body', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        let operationId = '';
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            if (url.endsWith('/act')) {
+                requestSignal = init?.signal as AbortSignal;
+                operationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+                return {
+                    ok: true,
+                    status: 200,
+                    text: async () => await new Promise<string>((_resolve, reject) => {
+                        requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+                    }),
+                } as Response;
+            }
+            expect(url).toBe(`http://localhost:3100/operation/${operationId}`);
+            return jsonResponse({ operationId, status: 'uncertain' });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+
+        const pending = svc.act('goto', { url: 'https://example.com' }, { signal: controller.signal });
+        await vi.waitFor(() => expect(requestSignal).toBeDefined());
+        await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        controller.abort();
+
+        await expect(pending).rejects.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            message: expect.stringMatching(/response body unavailable; status=uncertain/i),
+        });
+        expect(requestSignal?.aborted).toBe(true);
+        expect(fetchMock).toHaveBeenCalledTimes(2); // one mutation request, one read-only status lookup
+        expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[0]).toContain('/act');
+        expect((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[0]).toContain('/operation/');
+        await svc.destroy();
+    });
+
     it('act: propagates Assistant cancellation to the sidecar request', async () => {
         const controller = new AbortController();
         let requestSignal: AbortSignal | undefined;
