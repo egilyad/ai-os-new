@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { ConceptBlendingPipeline } from './concept-blending-pipeline';
+import { exportSessionToMarkdown } from './concept-blending-exporter';
+import type { ConceptBlendingLlmPort } from '../../contracts/concept-blending-pipeline';
+
+describe('ConceptBlendingPipeline', () => {
+  it('runs all six phases, ranks candidates and exports markdown', async () => {
+    const llm: ConceptBlendingLlmPort = {
+      async runPhase({ phase }) {
+        return {
+          content: `Output for ${phase}`,
+          candidates: phase === 'elaboration' ? [
+            { id: 'c1', title: 'Conservative blend', summary: 'Safe option', noveltyScore: 0.4, feasibilityScore: 0.9, coherenceScore: 0.8, risks: ['low differentiation'] },
+            { id: 'c2', title: 'Breakthrough blend', summary: 'High leverage option', noveltyScore: 0.95, feasibilityScore: 0.75, coherenceScore: 0.85, risks: ['needs prototyping'] },
+          ] : undefined,
+        };
+      },
+    };
+    const pipeline = new ConceptBlendingPipeline(llm);
+    const session = pipeline.createSession({ id: 'cb-1', goal: 'Hybrid agent memory', inputConcepts: ['Ebbinghaus decay', 'Git DAG'] });
+    const completed = await pipeline.runFromCheckpoint(session);
+    expect(completed.status).toBe('completed');
+    expect(completed.phaseOutputs).toHaveLength(6);
+    expect(completed.selectedCandidateId).toBe('c2');
+    expect(exportSessionToMarkdown(completed)).toContain('Breakthrough blend (selected)');
+  });
+
+  it('pauses at the last completed checkpoint and resumes without repeating phases', async () => {
+    let calls = 0;
+    const pipeline = new ConceptBlendingPipeline({
+      async runPhase({ phase }) {
+        calls += 1;
+        if (phase === 'projection') throw new Error('temporary');
+        return { content: phase };
+      },
+    });
+    const session = pipeline.createSession({ id: 'cb-2', goal: 'test', inputConcepts: ['A', 'B'] });
+    const paused = await pipeline.runFromCheckpoint(session);
+    expect(paused.status).toBe('failed');
+    expect(paused.currentPhaseIndex).toBe(1);
+    const resumed = await pipeline.runFromCheckpoint({ ...paused, status: 'paused', errorMessage: undefined });
+    expect(resumed.status).toBe('completed');
+    expect(resumed.phaseOutputs).toHaveLength(6);
+    expect(calls).toBe(7);
+  });
+
+  it('rejects a checkpoint whose output sequence is inconsistent', async () => {
+    const pipeline = new ConceptBlendingPipeline({ async runPhase() { return { content: 'x' }; } });
+    const session = pipeline.createSession({ id: 'cb-3', goal: 'test', inputConcepts: ['A', 'B'] });
+    await expect(pipeline.runFromCheckpoint({ ...session, currentPhaseIndex: 1 })).rejects.toThrow('checkpoint outputs');
+  });
+});
