@@ -221,3 +221,15 @@ Fail-closed behavior:
 The release action clears only local quarantine metadata. It does not verify the site's business outcome, roll back a page change, retry a mutation, or claim exactly-once execution. Tests cover exact and replaced marker revisions, refusal for ID-less/legacy markers (including a stale legacy key beside v2), lock serialization, missing lock infrastructure, fencing-lease expiry, and refreshing the Assistant's per-instance flag after a marker is cleared. Phase 78 integration tests now exercise inspect → mandatory approval → release through the real Assistant action registry and permission gate, including approval denial, unknown or changed Sidecar status, and changed page evidence. These tests have been added but not yet executed; test execution and CI validation remain pending.
 
 The marker revision check plus removal is not a storage-level atomic compare-and-swap. The existing distributed lease serializes cooperating Assistant actions, but it cannot prevent arbitrary external code or manual storage mutation from racing the check/remove sequence. This is a bounded application-level guard, not a claim of universal atomicity.
+
+
+### B6.10e — release replay and last-moment race coverage
+
+The Phase 78 integration suite now also covers:
+- a release ticket can be executed successfully only once; replay after the first release attempt is rejected before another lock acquisition;
+- replacing the quarantine marker after inspection invalidates the ticket, and no release audit intent is written;
+- losing the distributed fencing lease at the final pre-clear check leaves the marker intact, even though the durable release-intent audit record already exists.
+
+The ticket is consumed when the approved release action begins execution, before asynchronous checks. A denied approval does not execute the action and therefore does not consume the ticket; it remains bounded by its five-minute TTL and all state/evidence checks still run if a later explicit approval is granted. This is intentional: one-use applies to release execution, not to the number of approval dialogs shown.
+
+The test suite now contains eight action-level cases, including the original approval, Sidecar-status and page-evidence scenarios. These tests are authored but have not been run locally or in CI.
