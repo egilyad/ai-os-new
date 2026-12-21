@@ -136,8 +136,12 @@ export function attachKgdContradictions<T extends ExtractedClaim>(
   const contradictions = new Map<string, Set<string>>();
   for (const assessment of result.assessments) {
     if (assessment.relation !== 'contradicts') continue;
-    if (!byId.has(assessment.leftClaimId) || !byId.has(assessment.rightClaimId)) {
-      throw new KgdCrossCheckError('Cross-check assessment references a claim outside the supplied set.');
+    const leftClaim = byId.get(assessment.leftClaimId);
+    const rightClaim = byId.get(assessment.rightClaimId);
+    if (!leftClaim || !rightClaim ||
+        leftClaim.topicId !== rightClaim.topicId ||
+        leftClaim.dimension !== rightClaim.dimension) {
+      throw new KgdCrossCheckError('Cross-check assessment references an unknown or out-of-scope claim pair.');
     }
     const left = contradictions.get(assessment.leftClaimId) ?? new Set<string>();
     left.add(assessment.rightClaimId);
