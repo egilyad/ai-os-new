@@ -6,6 +6,7 @@ import type {
     KnowledgeGraph,
     KnowledgeGraphSource,
 } from '../../contracts/graph/types';
+import { KnowledgeGraphSchema } from '../../contracts/graph/types';
 
 export interface GraphSourceMergeResult {
     nodes: Record<string, GraphNode>;
@@ -112,6 +113,15 @@ export function mergeSourceIntoGraph(
     incoming: CreateKnowledgeGraphInput,
     options: GraphSourceMergeOptions,
 ): GraphSourceMergeResult {
+    // Validate source snapshots and evidence before allowing them to influence
+    // identity matching or enter the existing graph.
+    KnowledgeGraphSchema.parse({
+        ...incoming,
+        id: 'source-merge-validation',
+        version: 1,
+        createdAt: 0,
+        updatedAt: 0,
+    });
     const nodes: Record<string, GraphNode> = Object.fromEntries(
         Object.entries(existing.nodes).map(([id, node]) => [
             id,
