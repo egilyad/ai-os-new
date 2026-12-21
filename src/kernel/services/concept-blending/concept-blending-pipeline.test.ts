@@ -5,8 +5,10 @@ import type { ConceptBlendingLlmPort } from '../../contracts/concept-blending-pi
 
 describe('ConceptBlendingPipeline', () => {
   it('runs all six phases, ranks candidates and exports markdown', async () => {
+    const phaseCalls: Array<{ providerId?: string; modelId?: string }> = [];
     const llm: ConceptBlendingLlmPort = {
-      async runPhase({ phase }) {
+      async runPhase({ phase, providerId, modelId }) {
+        phaseCalls.push({ providerId, modelId });
         return {
           content: `Output for ${phase}`,
           candidates: phase === 'elaboration' ? [
@@ -17,10 +19,12 @@ describe('ConceptBlendingPipeline', () => {
       },
     };
     const pipeline = new ConceptBlendingPipeline(llm);
-    const session = pipeline.createSession({ id: 'cb-1', goal: 'Hybrid agent memory', inputConcepts: ['Ebbinghaus decay', 'Git DAG'] });
+    const session = pipeline.createSession({ id: 'cb-1', goal: 'Hybrid agent memory', inputConcepts: ['Ebbinghaus decay', 'Git DAG'], providerId: 'gemini', modelId: 'gemini-test' });
     const completed = await pipeline.runFromCheckpoint(session);
     expect(completed.status).toBe('completed');
     expect(completed.phaseOutputs).toHaveLength(6);
+    expect(phaseCalls).toHaveLength(6);
+    expect(phaseCalls.every((call) => call.providerId === 'gemini' && call.modelId === 'gemini-test')).toBe(true);
     expect(completed.selectedCandidateId).toBe('c2');
     expect(exportSessionToMarkdown(completed)).toContain('Breakthrough blend (selected)');
   });
