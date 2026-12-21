@@ -1,0 +1,36 @@
+# Gemini Components — implementation roadmap
+
+Date: 2026-12-21
+Source: email thread **Gemini components**, attachment `gemini-components.zip`.
+The original archive is preserved in the ChatGPT Library at:
+`/SuperAgents OS/Reference/Gemini Components/gemini-components.zip`.
+
+This is the control list for implementing the eight Gemini components one at a time. The archive remains the source specification; each implementation is adapted to SuperAgents OS architecture (Kernel → Services → Panels, EventBus, DI, Dexie, existing provider and tool infrastructure).
+
+## Component sequence
+
+| # | Component | Current state | Next action |
+|---:|---|---|---|
+| 1 | Stochastic Exclusion Search (SES) | Partially implemented: engine, provider adapter, Dexie sessions, shared dataset port, panel and 36 focused tests. | Harden stale-session recovery and cross-tab fencing. |
+| 2 | Role Stochastic Search (RSS) | Existing service/store/lease/budget foundations are present, but integration and panel status are incomplete. | Audit and integrate durable experiment lease, budget accounting and runner orchestration; then add panel. |
+| 3 | Concept Blending | Not yet audited against the archive. | Inspect source package and current repo before implementation. |
+| 4 | Knowledge Gap Discovery (KGD) | Not yet audited against the archive. | Implement as a distinct component. |
+| 5 | Enriched Knowledge (EK) | Not yet audited against the archive. | Implement as a distinct component coupled to KGD; do not merge KGD and EK into one component. |
+| 6 | Topic Research System | Not yet audited against the archive. | Inspect dependencies on KGD/EK outputs and integrate. |
+| 7 | Agent Presence System | Not yet audited against the archive. | Inspect role/presence contracts and integrate. |
+| 8 | AI Graph Builder | Previously integrated and verified through P7c3. | Audit parity against the archive's #8 guide; avoid rebuilding completed work. |
+
+## Shared architecture decisions
+
+- SES and RSS use the shared `AnalysisDatasetPort`; they must not create synthetic Stochastic Search records to exchange results.
+- Completed Stochastic Search or Role Experiment runs are not automatically accepted SES candidates. Only an explicit acceptance decision is represented as `accepted`; generated but unevaluated source outputs remain `pending`.
+- SES external datasets are snapshotted into the session and passed as untrusted reference context, separate from SES accepted history.
+- RSS experiment-level ownership and per-run claim fencing are separate concerns. Durable leases must be integrated with the runner; an in-memory budget tracker alone is not sufficient for cross-tab orchestration.
+- KGD and EK are separate components with a coupled workflow and contracts.
+- Review each component's source guide and code before changing architecture. Reuse existing SuperAgents OS services; do not introduce a parallel database/provider stack.
+
+## Current implementation checkpoint
+
+- SES Component Tests workflow #50833818502: 8 test files / 36 tests passed.
+- Repository-wide fast typecheck still reports an unrelated TS1127/TS1434 syntax error in `src/components/GeminiResearch/GeminiEvidenceIntegrityTab.tsx`; this must be fixed in its own component workstream, not hidden inside SES/RSS changes.
+- RSS is the next implementation target. The next audit should begin with `02-role-stochastic-search/INTEGRATION_GUIDE.md` and compare its `RoleLeaseCoordinator`, `RoleBudgetTracker`, and `RoleExperimentAnalysisReader` responsibilities with the existing runner/store and the shared dataset port.
