@@ -1,5 +1,6 @@
 import type {
   TopicResearchOperationJournal,
+  TopicResearchSessionStore,
 } from '../../contracts/topic-research-persistence';
 import type { ResearchFollowUpPlan } from './research-follow-up-planner';
 import type { ResearchFollowUpQueue } from './research-follow-up-prioritizer';
@@ -13,9 +14,9 @@ import { ResearchFollowUpOutcomeCheckpointCoordinator } from './research-follow-
 import { ResearchFollowUpReviewCoordinator } from './research-follow-up-review-coordinator';
 
 export type ResearchFollowUpTaskLifecycleStatus =
-  | 'queued' | 'running' | 'result_ready' | 'checkpointed' | 'acknowledgement_pending'
+  | 'queued' | 'running' | 'result_ready' | 'acknowledgement_pending'
   | 'completed_unreviewed' | 'accepted' | 'needs_review' | 'rejected'
-  | 'blocked' | 'skipped' | 'failed' | 'busy';
+  | 'blocked' | 'skipped' | 'failed';
 
 export interface ResearchFollowUpTaskLifecycle {
   readonly taskId: string;
@@ -50,8 +51,8 @@ function cycleStatus(tasks: readonly ResearchFollowUpTaskLifecycle[]): ResearchF
   const statuses = tasks.map(task => task.status);
   if (statuses.every(status => status === 'accepted' || status === 'skipped')) return 'completed';
   if (statuses.some(status => status === 'running' || status === 'result_ready'
-      || status === 'checkpointed' || status === 'acknowledgement_pending'
-      || status === 'busy' || status === 'queued' || status === 'completed_unreviewed')) return 'waiting';
+      || status === 'acknowledgement_pending'
+      || status === 'queued' || status === 'completed_unreviewed')) return 'waiting';
   if (statuses.some(status => status === 'needs_review' || status === 'rejected')) return 'needs_review';
   if (statuses.every(status => status === 'blocked' || status === 'skipped')) return 'blocked';
   if (statuses.some(status => status === 'failed')) return 'failed';
@@ -69,6 +70,7 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     private readonly checkpoints: ResearchFollowUpOutcomeCheckpointCoordinator,
     private readonly reviews: ResearchFollowUpReviewCoordinator,
     private readonly journal: TopicResearchOperationJournal,
+    private readonly sessions: TopicResearchSessionStore,
   ) {}
 
   async runWave(input: {
@@ -144,10 +146,12 @@ export class ResearchFollowUpCycleExecutionLifecycle {
       throw new Error('Follow-up lifecycle inspection rejected mismatched session, queue or plan identity.');
     }
     if (!Number.isFinite(Date.parse(input.updatedAt))) throw new Error('Follow-up lifecycle requires a valid timestamp.');
-    const [records, histories] = await Promise.all([
+    const [records, histories, session] = await Promise.all([
       this.journal.listBySession(input.sessionId),
       this.reviews.listHistories(input.sessionId),
+      this.sessions.get(input.sessionId),
     ]);
+    if (!session) throw new Error(`Topic Research session not found: ${input.sessionId}`);
     const planToken = `:p${encodeURIComponent(input.plan.id)}:`;
     const planRecords = records.filter(record => record.idempotencyKey.includes(planToken));
     const matchingHistories = (histories as readonly ResearchFollowUpReviewHistory[])
@@ -169,7 +173,21 @@ export class ResearchFollowUpCycleExecutionLifecycle {
       else if (blocked.has(task.id)) status = 'blocked';
       else if (!operation) status = 'queued';
       else if (operation.status === 'completed') status = 'completed_unreviewed';
-      else if (operation.status === 'result_ready') status = 'result_ready';
+      else if (operation.status === 'result_ready') {
+        const outcome = operation.result as ResearchFollowUpExecutionOutcome | undefined;
+        const answerIds = new Set(session.answerRevisions.map(item => item.id));
+        const sourceIds = new Set(session.sources.map(item => item.id));
+        const resolutionIds = new Set((session.resolutionHistory ?? []).map(item => item.id));
+        const answerRefs = outcome?.answerRevisionIds ?? [];
+        const sourceRefs = outcome?.sourceIds ?? [];
+        const resolutionRefs = outcome?.resolutionHistoryEntryIds ?? [];
+        const allRefs = [...answerRefs, ...sourceRefs, ...resolutionRefs];
+        const checkpointed = allRefs.length > 0
+          && answerRefs.every(id => answerIds.has(id))
+          && sourceRefs.every(id => sourceIds.has(id))
+          && resolutionRefs.every(id => resolutionIds.has(id));
+        status = checkpointed ? 'acknowledgement_pending' : 'result_ready';
+      }
       else if (operation.status === 'running') status = 'running';
       else status = 'failed';
       return {
