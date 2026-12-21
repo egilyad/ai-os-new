@@ -1,0 +1,33 @@
+import type { SesPersistedSession, SesSessionStore } from '../../contracts/ses';
+import { getDexieDb } from '../database-service';
+
+const PREFIX = 'ses-session:';
+
+/** Stores SES checkpoints in the existing Dexie keyValue table; no schema migration required. */
+export class DexieSesSessionStore implements SesSessionStore {
+  async create(session: SesPersistedSession): Promise<void> {
+    const db = getDexieDb();
+    await db.transaction('rw', db.keyValue, async () => {
+      const id = PREFIX + session.id;
+      if (await db.keyValue.get(id)) throw new Error(`SES session already exists: ${session.id}`);
+      await db.keyValue.add({ id, value: session, createdAt: Date.now(), version: 1 });
+    });
+  }
+  async get(sessionId: string): Promise<SesPersistedSession | null> {
+    const row = await getDexieDb().keyValue.get(PREFIX + sessionId);
+    return (row?.value as SesPersistedSession | undefined) ?? null;
+  }
+  async list(): Promise<readonly SesPersistedSession[]> {
+    const rows = await getDexieDb().keyValue.where('id').startsWith(PREFIX).toArray();
+    return rows.map((row) => row.value as SesPersistedSession).filter((value) => value && typeof value.id === 'string');
+  }
+  async save(session: SesPersistedSession): Promise<void> {
+    const db = getDexieDb();
+    await db.transaction('rw', db.keyValue, async () => {
+      const id = PREFIX + session.id;
+      const current = await db.keyValue.get(id);
+      if (!current) throw new Error(`SES session not found: ${session.id}`);
+      await db.keyValue.put({ ...current, value: session, version: (current.version ?? 0) + 1 });
+    });
+  }
+}
