@@ -8,6 +8,6 @@ export const registerPhase118: Phase = ({ register }) => {
     register('topicResearchSessionStore', () => new DexieTopicResearchSessionStore());
     register('topicResearchOperationJournal', () => new DexieTopicResearchOperationJournal());
     register('topicResearchSessionService', (container) => new TopicResearchSessionService(
-        container.get('topicResearchSessionStore'),
+        container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
     ));
 };
