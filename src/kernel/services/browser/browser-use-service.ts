@@ -341,6 +341,65 @@ export class BrowserUseService {
     }
 
     /**
+     * Activates one approved semantic link. The sidecar revalidates the exact
+     * retained DOM node and restricts navigation to the current origin.
+     */
+    async clickSemantic(
+        snapshotId: string,
+        ref: string,
+        expectedRole: string,
+        expectedName: string,
+        opts: { signal?: AbortSignal } = {},
+    ): Promise<BrowserActResult> {
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref) ||
+            expectedRole !== 'link' || !expectedName.trim() || expectedName.length > 120) {
+            throw new Error('invalid semantic browser click target');
+        }
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('semantic browser click requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/click`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({
+                    snapshotId, ref, expectedRole, expectedName,
+                    allowedDomains: cfg.allowedDomains,
+                }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = (await response.text()).slice(0, TRANSPORT_SLICE);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as { ok?: unknown; output?: unknown; screenshot?: unknown };
+            if (parsed.ok !== true || typeof parsed.output !== 'string' ||
+                (parsed.screenshot !== undefined && typeof parsed.screenshot !== 'string')) {
+                throw new Error('sidecar returned an invalid semantic click result');
+            }
+            return {
+                ok: true,
+                via: 'sidecar',
+                action: 'semantic_click',
+                output: parsed.output.slice(0, RESULT_SLICE),
+                screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
+            };
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
      * Revalidates a snapshot ref against the live page. Read-only: no click/type.
      * Ambiguous, stale, expired, hidden, or disabled targets are refused by the sidecar.
      */
