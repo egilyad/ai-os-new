@@ -96,7 +96,7 @@ describe('buildGeminiEvidenceDependencyGraph', () => {
         const trace = traceGeminiEvidenceDependencyGraph(graph, 'claim:C1');
         expect(trace?.rootNodeId).toBe('claim:C1');
         expect(trace?.nodes.map((node) => node.id)).toEqual([
-            'claim:C1', 'evidence:EI1', 'anomaly:1', 'cluster:SC1', 'tension:1', 'position:1:1',
+            'claim:C1', 'evidence:EI1', 'anomaly:1', 'cluster:SC1', 'position:1:1', 'tension:1',
         ]);
         expect(trace?.edges.every((edge) =>
             trace.nodes.some((node) => node.id === edge.from)
