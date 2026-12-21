@@ -344,12 +344,13 @@ export class AssistantService {
             };
         }
         const permissions = this.deps.permissionService;
-        if (!permissions) return null;
-        const decision = await permissions.evaluate(this.deps.agentId, action.action, action.id);
-        if (decision.effect === 'allow') return null;
+        const decision = permissions
+            ? await permissions.evaluate(this.deps.agentId, action.action, action.id)
+            : { effect: action.approvalRequired ? 'ask' as const : 'allow' as const, reason: 'approval required' };
         if (decision.effect === 'deny') {
             return { ok: false, detail: `Permission denied: ${decision.reason}` };
         }
+        if (decision.effect === 'allow' && !action.approvalRequired) return null;
         // Domain-specific approval (e.g. computer-use HITL) remains authoritative;
         // the Assistant still enforces hard denies before delegating.
         if (action.approvalDelegated) return null;
