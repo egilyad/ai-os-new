@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && playwright install --with-deps chromium || playwright install chromium
 
 COPY docker/browser-use-sidecar/server.py ./server.py
+COPY docker/browser-use-sidecar/ssrf_guard.py ./ssrf_guard.py
 
 # Non-root + no-new-privileges задаются в compose; порт только для loopback/дocker-сети.
 EXPOSE 3100
