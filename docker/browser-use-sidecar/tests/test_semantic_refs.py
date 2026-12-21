@@ -1,4 +1,5 @@
 import sys
+import asyncio
 import time
 import unittest
 from pathlib import Path
@@ -85,6 +86,26 @@ class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
                     await route(object(), request)
                 self.assertEqual(raised.exception.status_code, 499)
                 dispatch.assert_not_awaited()
+
+
+    async def test_disconnect_while_queued_is_checked_after_lock(self):
+        request = AsyncMock()
+        request.is_disconnected = AsyncMock(return_value=False)
+        await server._act_session_lock.acquire()
+        try:
+            with patch.object(server, "_act_locked", new_callable=AsyncMock) as dispatch:
+                task = asyncio.create_task(server.act(object(), request))
+                await asyncio.sleep(0)
+                request.is_disconnected.assert_not_awaited()
+                request.is_disconnected.return_value = True
+                server._act_session_lock.release()
+                with self.assertRaises(server.HTTPException) as raised:
+                    await task
+                self.assertEqual(raised.exception.status_code, 499)
+                dispatch.assert_not_awaited()
+        finally:
+            if server._act_session_lock.locked():
+                server._act_session_lock.release()
 
 
 class SemanticPageReadTests(unittest.IsolatedAsyncioTestCase):
