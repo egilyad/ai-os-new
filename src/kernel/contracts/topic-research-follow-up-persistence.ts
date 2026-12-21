@@ -50,7 +50,7 @@ export interface ResearchFollowUpCycleRecord {
 
 export type ResearchFollowUpJournalGuard = Pick<TopicResearchOperationRecord,
   'idempotencyKey' | 'sessionId' | 'cycleNumber' | 'questionId' | 'status'
-  | 'ownerId' | 'fencingEpoch' | 'attempts' | 'updatedAt'>;
+  | 'ownerId' | 'fencingEpoch' | 'attempts' | 'updatedAt' | 'retryable'>;
 
 export interface ResearchFollowUpPersistence {
   appendReviewHistory(history: ResearchFollowUpReviewHistory): Promise<void>;
