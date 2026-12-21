@@ -41,3 +41,27 @@ describe('local research inspection actions', () => {
         expect(list).toHaveBeenCalledWith('c', 'g');
     });
 });
+
+describe('topic research inspection', () => {
+    it('reports missing store and invalid or unknown session IDs', async () => {
+        expect((await find({}, 'research.trs.sessions').run({})).ok).toBe(false);
+        const topicResearch = { list: vi.fn(), get: vi.fn().mockResolvedValue(null) };
+        const action = find({ topicResearch }, 'research.trs.session');
+        expect(action.action).toBe('tool:read');
+        expect((await action.run({})).ok).toBe(false);
+        expect(topicResearch.get).not.toHaveBeenCalled();
+        expect((await action.run({ sessionId: 'missing' })).ok).toBe(false);
+    });
+    it('reads session metadata and preserves epistemic status', async () => {
+        const session = { id: 's', title: 'Topic', status: 'ready', revision: 1,
+            grid: { nodes: [] }, answerRevisions: [{ id: 'a', questionId: 'q', revision: 1,
+                epistemicStatus: 'hypothesis', content: 'Draft', sourceRefIds: [], knownUnknowns: [] }],
+            sources: [], cycles: [] };
+        const topicResearch = { list: vi.fn().mockResolvedValue([session]), get: vi.fn().mockResolvedValue(session) };
+        const list = await find({ topicResearch }, 'research.trs.sessions').run({});
+        expect(JSON.parse(list.evidence!)[0].id).toBe('s');
+        const detail = await find({ topicResearch }, 'research.trs.session').run({ sessionId: 's' });
+        expect(JSON.parse(detail.evidence!).answers[0].epistemicStatus).toBe('hypothesis');
+        expect(topicResearch.get).toHaveBeenCalledWith('s');
+    });
+});
