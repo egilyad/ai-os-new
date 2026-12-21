@@ -52,6 +52,8 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     expect(screen.getByText('Memory Notes')).toBeTruthy();
     expect(screen.getByText('Knowledge Gap Discovery')).toBeTruthy();
     expect(document.body.textContent).toContain('Available items: 2');
+    expect(document.body.textContent).toContain('Selected: 0');
+    expect(screen.getByRole('button', { name: 'Run Knowledge Gap Analysis' })).toBeDisabled();
     await waitFor(() => expect(mocks.listAnalyses).toHaveBeenCalledOnce());
   });
 
