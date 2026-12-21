@@ -114,3 +114,21 @@ The account/project's actual Free Tier eligibility and quota remain external sta
 
 - Gemini model lifecycle: https://ai.google.dev/gemini-api/docs/deprecations — `text-embedding-004` retired; `gemini-embedding-2` stable and recommended replacement.
 - Gemini Embedding 2 model page: https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2 — supported modalities, token limit, output dimensions, and Standard Free Tier pricing.
+
+
+## Stage 2.4 image generation audit and free-only guard
+
+- Current official Gemini Developer API pricing lists `gemini-nano-banana-3` as **not available on Free Tier**. Standard image output is paid: $0.0336 (1K), $0.0504 (2K), $0.113 (4K), and $0.3402 (8K). `gemini-3.1-flash-image` and `gemini-3.1-flash-lite-image` also show no Free Tier availability.
+- The ID `gemini-nano-banana-3` is a valid current image model and is supported through the Interactions API; however, it is not a free replacement. Keep `imageGenerationNext` as a migration target only; do not activate it in this free-only build.
+- The existing `GoogleGenAIService.generateImage` still uses the legacy Imagen SDK request shape and `imagen-3.0-generate-001`. It is not migrated to Nano Banana and is now blocked locally under the central `GEMINI_FREE_TIER_ONLY` policy.
+- Added a central `GEMINI_FREE_TIER_ONLY = true` policy. `GoogleGenAIService` now suppresses Google Search Grounding and Vertex Search Grounding, and blocks image generation before network access. `GeminiAugmentedResearchService` no longer requests paid Search Grounding.
+- `GeminiComputerAdapter` now blocks Computer Use locally by default (Free Tier does not include Computer Use). Its wire-format tests explicitly opt into a non-free test mode; production construction remains blocked by default.
+- Google Studio's Grounding, Imagen, and Vertex Search tabs remain disabled; its chat-level Search Grounding toggle remains disabled. Model Explorer filters Google/Gemini launch models to the free standard text allowlist, including the dynamic provider-model fallback path.
+
+### Stage 2.4 source checks (2026-12-21)
+
+- Gemini Nano Banana 3 pricing and Free Tier availability: https://ai.google.dev/gemini-api/docs/pricing — no Free Tier; standard image costs are documented per output resolution.
+- Gemini image generation API guide: https://ai.google.dev/gemini-api/docs/image-generation — Nano Banana image generation uses the Interactions API with `@google/genai`.
+- Computer Use is listed as not available on the Free Tier in the same pricing documentation.
+
+Static changes only. No image generation, grounding, computer-use, or other paid API requests were made. CI/Vitest execution is still not confirmed.
