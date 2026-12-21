@@ -1,5 +1,6 @@
 import type { ConfigRegistry, StorageConfigSection } from '../contracts/config-registry';
 import { readSecret, writeSecret } from '../utils/secret-storage';
+import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 
 export const rawConfig: ConfigRegistry = {
     version: '1.0.0',
@@ -89,12 +90,12 @@ export const rawConfig: ConfigRegistry = {
             low: { groq: -0.2 },
         },
         providerByComplexity: {
-            multimodal: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
-            long: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
-            complexCode: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
-            complex: { provider: 'openrouter', model: 'openai/gpt-4o-mini' },
-            medium: { provider: 'groq', model: 'meta-llama/llama-4-maverick-17b-128e-instruct' },
-            default: { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
+            multimodal: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            long: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            complexCode: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            complex: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            medium: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            default: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         },
     },
 
