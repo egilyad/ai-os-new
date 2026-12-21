@@ -36,6 +36,7 @@ import os
 import re
 import urllib.parse
 import uuid
+import time
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException
@@ -497,6 +498,9 @@ _act_pw = None
 _act_browser = None
 _act_page = None
 _act_viewport: tuple[int, int] | None = None
+_semantic_snapshots: dict[str, dict[str, Any]] = {}
+_SEMANTIC_SNAPSHOT_TTL_SECONDS = 90
+_SEMANTIC_SNAPSHOT_LIMIT = 10
 
 
 async def _ensure_act_page(width: int, height: int):
@@ -613,14 +617,28 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
             return out;
         }""")
         parsed = urllib.parse.urlparse(validated_url)
+        snapshot_id = uuid.uuid4().hex
+        safe_elements = [
+            {"ref": f"e{index + 1}", **item, "untrusted": True}
+            for index, item in enumerate(elements[:200])
+            if isinstance(item, dict)
+        ]
+        _semantic_snapshots[snapshot_id] = {
+            'page': page, 'url': page.url, 'origin': f'{parsed.scheme}://{parsed.netloc}',
+            'createdAt': time.monotonic(),
+            'refs': {item['ref']: {'role': item['role'], 'name': item['name']} for item in safe_elements}
+        }
+        now = time.monotonic()
+        for key, value in list(_semantic_snapshots.items()):
+            if now - value['createdAt'] > _SEMANTIC_SNAPSHOT_TTL_SECONDS:
+                _semantic_snapshots.pop(key, None)
+        while len(_semantic_snapshots) > _SEMANTIC_SNAPSHOT_LIMIT:
+            oldest = min(_semantic_snapshots, key=lambda key: _semantic_snapshots[key]['createdAt'])
+            _semantic_snapshots.pop(oldest, None)
         return {
-            "snapshotId": uuid.uuid4().hex,
+            "snapshotId": snapshot_id,
             "urlOrigin": f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme in ("http", "https") else "",
-            "elements": [
-                {"ref": f"e{index + 1}", **item, "untrusted": True}
-                for index, item in enumerate(elements[:200])
-                if isinstance(item, dict)
-            ],
+            "elements": safe_elements,
             "truncated": len(elements) >= 200,
             "ticketId": req.ticketId,
         }
@@ -628,6 +646,45 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
         raise
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"snapshot failed: {str(e)[:300]}")
+
+
+class ResolveRefRequest(BaseModel):
+    snapshotId: str = Field(min_length=32, max_length=32)
+    ref: str = Field(pattern=r"^e\d{1,3}$")
+    allowedDomains: Optional[list[str]] = None
+
+
+@app.post("/resolve")
+async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
+    """Read-only validation of a short-lived semantic element reference."""
+    snapshot = _semantic_snapshots.get(req.snapshotId)
+    if not snapshot:
+        raise HTTPException(status_code=409, detail="snapshot expired or unknown; request a fresh snapshot")
+    if time.monotonic() - snapshot['createdAt'] > _SEMANTIC_SNAPSHOT_TTL_SECONDS:
+        _semantic_snapshots.pop(req.snapshotId, None)
+        raise HTTPException(status_code=409, detail="snapshot expired; request a fresh snapshot")
+    page = snapshot['page']
+    if page is not _act_page or page.is_closed() or page.url != snapshot['url']:
+        _semantic_snapshots.pop(req.snapshotId, None)
+        raise HTTPException(status_code=409, detail="page changed; request a fresh snapshot")
+    allowed = req.allowedDomains or ([d.strip() for d in os.environ.get('BROWSER_USE_ALLOWED_DOMAINS', '').split(',') if d.strip()] or None)
+    _check_url(page.url, allowed)
+    item = snapshot['refs'].get(req.ref)
+    if not item:
+        raise HTTPException(status_code=404, detail="unknown element ref in this snapshot")
+    try:
+        locator = page.get_by_role(item['role'], name=item['name'], exact=True)
+        count = await locator.count()
+        if count != 1:
+            _semantic_snapshots.pop(req.snapshotId, None)
+            raise HTTPException(status_code=409, detail="element reference is ambiguous or stale; request a fresh snapshot")
+        if not await locator.is_visible() or not await locator.is_enabled():
+            raise HTTPException(status_code=409, detail="element is not currently visible and enabled")
+        return {"snapshotId": req.snapshotId, "ref": req.ref, "role": item["role"], "name": item["name"], "valid": True}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=409, detail=f"element reference could not be validated: {str(e)[:160]}")
 
 
 @app.post("/act")
