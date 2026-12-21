@@ -60,6 +60,7 @@ export class ResearchFollowUpExecutionDispatcher {
     readonly queue: ResearchFollowUpQueue;
     readonly plan: ResearchFollowUpPlan;
     readonly waveIndex: number;
+    readonly maxAttempts?: number;
     readonly execute: (task: ResearchFollowUpTask, idempotencyKey: string) => Promise<ResearchFollowUpExecutionOutcome>;
   }): Promise<ResearchFollowUpDispatchResult> {
     const sessionId = input.sessionId.trim();
@@ -82,6 +83,10 @@ export class ResearchFollowUpExecutionDispatcher {
     const wave = input.plan.waves[input.waveIndex];
     if (!wave) throw new Error(`Follow-up plan has no wave at index ${input.waveIndex}.`);
 
+    const maxAttempts = input.maxAttempts ?? 3;
+    if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 20) {
+      throw new Error('Follow-up maxAttempts must be an integer between 1 and 20.');
+    }
     const session = await this.sessions.get(sessionId);
     if (!session) throw new Error(`Topic Research session not found: ${sessionId}`);
     if (session.revision !== input.plan.sessionRevision) {
@@ -105,7 +110,20 @@ export class ResearchFollowUpExecutionDispatcher {
     const items: ResearchFollowUpDispatchItem[] = [];
 
     for (const task of waveTasks) {
+      const priorTaskRecords = records.filter(record => record.cycleNumber === cycleNumber && record.questionId === task.id);
+      const priorAttempts = priorTaskRecords.reduce((total, record) => total + record.attempts, 0);
+      const latestPrior = [...priorTaskRecords].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
       const key = this.operationKey(sessionId, cycleNumber, input.plan.id, task.id);
+      if (priorAttempts >= maxAttempts) {
+        items.push({ taskId: task.id, status: 'blocked', operationKey: key,
+          detail: `Retry limit reached (${priorAttempts}/${maxAttempts}) for this task in the current cycle.` });
+        continue;
+      }
+      if (latestPrior?.status === 'failed' && latestPrior.retryable !== true) {
+        items.push({ taskId: task.id, status: 'blocked', operationKey: key,
+          detail: 'The latest journal failure is not explicitly retryable.' });
+        continue;
+      }
       const dependencyIds = dependencies.get(task.id) ?? [];
       const incompleteDependency = dependencyIds.find(dependencyId => {
         // A checkpoint may advance the session revision and cause the caller to
