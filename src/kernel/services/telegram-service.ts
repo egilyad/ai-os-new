@@ -131,6 +131,84 @@ export class TelegramService {
         return null;
     }
 
+    /**
+     * Send to an explicit Telegram chat and return the platform message ID.
+     * Unlike bridgeMessage(), this method never substitutes the configured
+     * legacy channelId for the requested recipient.
+     */
+    async sendTextToChat(
+        agentId: string,
+        text: string,
+        recipientId: string,
+    ): Promise<{ platformMessageId: string; acceptedAt: number }> {
+        if (!recipientId || !/^-?\\d+$/.test(recipientId)) {
+            throw new Error('Telegram recipientId must be a numeric chat ID');
+        }
+        const chatId = Number(recipientId);
+        if (!Number.isSafeInteger(chatId)) throw new Error('Telegram recipientId is outside the safe integer range');
+        if (!text.trim()) throw new Error('Telegram message text is required');
+
+        const bot = await this.getBot(agentId);
+        if (!bot) throw new Error(`No bot for agent ${agentId}`);
+        if (bot.allowedChatIds && !bot.allowedChatIds.includes(chatId)) {
+            throw new Error(`Chat ${chatId} not whitelisted`);
+        }
+
+        const url = `https://api.telegram.org/bot${bot.botToken}/sendMessage`;
+        const body = JSON.stringify({ chat_id: chatId, text: text.slice(0, 4096) });
+        let lastError: unknown;
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body,
+                    signal: AbortSignal.timeout(8000),
+                });
+                const payload = await response.json().catch(() => null) as
+                    | { ok?: boolean; result?: { message_id?: number } ; description?: string }
+                    | null;
+
+                if (response.ok && payload?.ok === true && typeof payload.result?.message_id === 'number') {
+                    return {
+                        platformMessageId: String(payload.result.message_id),
+                        acceptedAt: Date.now(),
+                    };
+                }
+
+                const status = response.status;
+                lastError = new Error(payload?.description || `Telegram send failed: HTTP ${status}`);
+                if (status !== 429 && (status < 500 || status > 599)) break;
+            } catch (error) {
+                lastError = error;
+                if (error instanceof DOMException && error.name === 'TimeoutError') break;
+            }
+            if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 200 * 2 ** attempt));
+        }
+
+        throw new Error(
+            `Telegram send failed: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+            { cause: lastError },
+        );
+    }
+
+    async checkBotHealth(agentId: string): Promise<{ healthy: boolean; reason?: string }> {
+        const bot = await this.getBot(agentId);
+        if (!bot) return { healthy: false, reason: 'Bot is not configured or Key Vault is locked' };
+        try {
+            const response = await fetch(`https://api.telegram.org/bot${bot.botToken}/getMe`, {
+                method: 'GET',
+                signal: AbortSignal.timeout(8000),
+            });
+            const payload = await response.json().catch(() => null) as { ok?: boolean; description?: string } | null;
+            if (response.ok && payload?.ok === true) return { healthy: true };
+            return { healthy: false, reason: payload?.description || `Telegram API HTTP ${response.status}` };
+        } catch (error) {
+            return { healthy: false, reason: error instanceof Error ? error.message : String(error) };
+        }
+    }
+
     async bridgeMessage(agentId: string, text: string, chatId: number): Promise<void> {
         const bot = await this.getBot(agentId);
         if (!bot) throw new Error(`No bot for agent ${agentId}`);
