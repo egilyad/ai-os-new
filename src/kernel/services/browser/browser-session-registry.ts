@@ -99,11 +99,14 @@ export class BrowserSessionRegistry implements BrowserSessionRegistryPort {
     async getActiveForAgent(agentId: string): Promise<BrowserSessionRecord | null> {
         this.assertAgentId(agentId);
         const db = getDexieDb();
-        const pointer = await db.keyValue.get(agentKey(agentId)) as KeyValueRow | undefined;
-        const sessionId = typeof pointer?.value === 'string' ? pointer.value : null;
-        if (!sessionId) return null;
-        const record = await this.get(sessionId);
-        return record?.agentId === agentId && record.status === 'active' ? record : null;
+        return db.transaction('r', db.keyValue, async () => {
+            const pointer = await db.keyValue.get(agentKey(agentId)) as KeyValueRow | undefined;
+            const sessionId = typeof pointer?.value === 'string' ? pointer.value : null;
+            if (!sessionId) return null;
+            const row = await db.keyValue.get(recordKey(sessionId)) as KeyValueRow | undefined;
+            const record = asRecord(row?.value);
+            return record?.agentId === agentId && record.status === 'active' ? record : null;
+        });
     }
 
     async advanceGeneration(
