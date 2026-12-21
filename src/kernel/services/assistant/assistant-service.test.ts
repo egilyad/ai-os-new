@@ -1141,6 +1141,30 @@ describe('AssistantService', () => {
         }
     });
 
+    it('fails closed before approval when browser mutation cross-tab locking is unavailable', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
+        registry.register({
+            id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+            parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+            approvalRequired: true, run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'no-lock', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Mutation blocked.' },
+        ]);
+        const approval = vi.fn(async () => 'allow' as const);
+        const service = new AssistantService({
+            llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+            approvalService: { request: approval } as unknown as IToolApprovalService,
+        });
+        await service.ask({ text: 'navigate' });
+        expect(run).not.toHaveBeenCalled();
+        expect(approval).not.toHaveBeenCalled();
+        expect(JSON.stringify(llm.calls)).toContain('cross-tab serialization is unavailable');
+    });
+
     it('requires persisted audit intent before a browser mutation', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'filled' }));
