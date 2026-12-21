@@ -309,6 +309,11 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
         return current;
       }
 
+      const cycleRows = await db.keyValue.where('id')
+        .startsWith(CYCLE_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
+      const cycleHeadRow = await db.keyValue.get(headKey(finalization.sessionId)) as Row | undefined;
+      const cycleHistory = parseCycles(cycleRows, finalization.sessionId, cycleHeadRow);
+
       const sessionRow = await db.keyValue.get(SESSION_PREFIX + finalization.sessionId) as Row | undefined;
       if (!sessionRow) throw new Error('Cannot persist follow-up finalization: Topic Research session does not exist.');
       const session = sessionRow.value as { id?: string; revision?: number; cycles?: readonly { cycleNumber: number }[] };
@@ -317,9 +322,8 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
           || latestSessionCycle !== finalization.cycleNumber) {
         throw new Error('Stale follow-up finalization rejected: session revision or active cycle changed before persistence.');
       }
-      const cycleRow = await db.keyValue.get(cycleKey(finalization.sessionId, finalization.cycleId)) as Row | undefined;
-      if (!cycleRow) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
-      const cycleRecord = parseCycle(cycleRow, finalization.sessionId);
+      const cycleRecord = cycleHistory.find(record => record.id === finalization.cycleId);
+      if (!cycleRecord) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
       if (cycleRecord.sessionRevision !== finalization.planSessionRevision
           || cycleRecord.cycle.plan.id !== finalization.planId
           || cycleRecord.cycle.plan.queueId !== finalization.queueId) {
