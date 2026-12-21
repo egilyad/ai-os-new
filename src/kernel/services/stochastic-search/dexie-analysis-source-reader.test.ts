@@ -142,25 +142,25 @@ describe('DexieStochasticAnalysisSourceReader', () => {
         expect(datasets[0]).toMatchObject({
             sourceKind: 'role-experiment',
             totalItems: 1,
-            acceptedItems: 1,
+            acceptedItems: 0,
             metadata: { provider: 'anthropic', model: 'model-b', agentId: 'agent-1' },
         });
         expect(datasets[1]).toMatchObject({
             sourceKind: 'stochastic-search',
             totalItems: 2,
-            acceptedItems: 1,
+            acceptedItems: 0,
             metadata: { provider: 'openai', model: 'model-a' },
         });
     });
 
-    it('maps persisted stochastic runs to accepted/error dataset items and filters by status', async () => {
+    it('maps completed stochastic runs to pending/error dataset items and filters by status', async () => {
         const reader = new DexieStochasticAnalysisSourceReader();
         const items = await reader.readItems('stochastic-search:research-1');
 
         expect(items).toHaveLength(2);
         expect(items[0]).toMatchObject({
             itemId: 'research-1:run:1',
-            status: 'accepted',
+            status: 'pending',
             outputText: 'first answer',
             attemptIndex: 1,
         });
@@ -238,7 +238,7 @@ describe('DexieStochasticAnalysisSourceReader', () => {
         expect(items).toHaveLength(1);
         expect(items[0]).toMatchObject({
             itemId: 'experiment-1:slot:1',
-            status: 'accepted',
+            status: 'pending',
             outputText: 'A role-specific answer',
             tags: ['role:Researcher', 'agent:agent-1'],
         });
