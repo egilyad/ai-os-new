@@ -28,6 +28,8 @@ export interface BrowserActivityStep {
 }
 
 export interface AssistantActionResult {
+    /** Opaque sidecar operation ID for browser reconciliation; never a page or form payload. */
+    operationId?: string;
     /** Did the action succeed? */
     ok: boolean;
     /** Short human-readable outcome. */
