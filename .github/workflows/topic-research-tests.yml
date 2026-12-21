@@ -1,0 +1,49 @@
+name: Topic Research System Tests
+
+on:
+  push:
+    branches:
+      - feat/component-registry-core
+    paths:
+      - "src/kernel/contracts/topic-research-*.ts"
+      - "src/kernel/services/topic-research/**"
+      - ".github/workflows/topic-research-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/kernel/contracts/topic-research-*.ts"
+      - "src/kernel/services/topic-research/**"
+      - ".github/workflows/topic-research-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topic-research-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trs-focused:
+    name: TRS planner, coverage and persistence tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npm run typecheck:fast
+        continue-on-error: true
+      - name: Run focused TRS tests
+        run: >-
+          npx vitest run
+          src/kernel/services/topic-research/topic-research.test.ts
+          src/kernel/services/topic-research/dexie-topic-research-session-store.test.ts
+          --pool=forks --no-coverage
