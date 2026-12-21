@@ -19,6 +19,7 @@ import { diagnosticService, kernel, runHistoryService } from '../kernel/instance
 import { rootLogger } from '../kernel/instances';
 import { useTranslation } from '../i18n/useTranslation';
 import ModuleInfo from './ModuleInfo';
+import RuntimeConfigInspection from './RuntimeConfigInspection';
 import { getStatusColor } from './Common/status-vocabulary';
 import type { SystemDiagnostic, DiagnosticRunRecord, CognitiveIssue } from '../kernel/instances';
 import type { SystemState } from '../types/metrics';
@@ -633,6 +634,8 @@ const DiagnosticPanel: React.FC = () => {
                     </div>
                 </div>
             )}
+
+            {import.meta.env.DEV && <RuntimeConfigInspection />}
 
             <ModuleInfo
                 moduleKey="diagnostics"
