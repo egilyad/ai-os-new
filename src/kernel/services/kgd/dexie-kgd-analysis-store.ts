@@ -55,7 +55,8 @@ export class DexieKgdAnalysisStore implements KgdAnalysisStore {
           record.corpus.snapshotId !== current.corpus.snapshotId ||
           record.corpus.corpusId !== current.corpus.corpusId ||
           record.createdAt !== current.createdAt ||
-          JSON.stringify(record.coverageMap) !== JSON.stringify(current.coverageMap)) {
+          JSON.stringify(record.coverageMap) !== JSON.stringify(current.coverageMap) ||
+          JSON.stringify(record.evidence) !== JSON.stringify(current.evidence)) {
         throw new Error('KGD snapshot identity, creation time and coverage map are immutable.');
       }
       await db.keyValue.put({
