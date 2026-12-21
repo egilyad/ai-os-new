@@ -1,0 +1,59 @@
+name: SES Component Tests
+
+on:
+  push:
+    branches: [feat/component-registry-core]
+    paths:
+      - "src/kernel/contracts/ses.ts"
+      - "src/kernel/contracts/stochastic-analysis-dataset-port.ts"
+      - "src/kernel/contracts/stochastic-analysis-source.ts"
+      - "src/kernel/services/ses/**"
+      - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts"
+      - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts"
+      - "src/kernel/services/stochastic-search/provider-capacity-gate.ts"
+      - "src/kernel/services/stochastic-search/stochastic-run-executor.ts"
+      - ".github/workflows/ses-component-tests.yml"
+  pull_request:
+    branches: [feat/component-registry-core]
+    paths:
+      - "src/kernel/contracts/ses.ts"
+      - "src/kernel/contracts/stochastic-analysis-dataset-port.ts"
+      - "src/kernel/contracts/stochastic-analysis-source.ts"
+      - "src/kernel/services/ses/**"
+      - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts"
+      - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts"
+      - "src/kernel/services/stochastic-search/provider-capacity-gate.ts"
+      - "src/kernel/services/stochastic-search/stochastic-run-executor.ts"
+      - ".github/workflows/ses-component-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ses-component-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused-tests:
+    name: SES and shared stochastic infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: TypeScript check
+        run: npm run typecheck:fast
+        continue-on-error: true
+      - name: Run focused SES tests
+        run: |
+          npx vitest run \
+            src/kernel/services/ses/ses-loop-engine.test.ts \
+            src/kernel/services/ses/stochastic-ses-iteration-executor.test.ts \
+            src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts \
+            src/kernel/services/stochastic-search/provider-capacity-gate.test.ts \
+            src/kernel/services/stochastic-search/stochastic-run-executor.test.ts \
+            --pool=forks --no-coverage
