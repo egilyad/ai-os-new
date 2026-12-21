@@ -431,7 +431,9 @@ export class RoleExperimentRunner {
             }, attempt, leaseProof);
             await this.deps.store.updateExperiment(experiment.experimentId, {
                 budgetUsage: budgetTracker.snapshot(),
-                ...(!budgetCheck.allowed ? { budgetExceededReason: budgetCheck.exceededReason } : {}),
+                ...(!budgetCheck.allowed
+                    ? { status: 'budget_exhausted', budgetExceededReason: budgetCheck.exceededReason }
+                    : {}),
             });
             throw providerError;
         }
@@ -492,6 +494,9 @@ export class RoleExperimentRunner {
                     costUsd: initial.costUsd,
                 };
             }
+        }
+        if (initial.runs === 0 && experiment.budgetUsage?.runs) {
+            initial = experiment.budgetUsage;
         }
         initial = { ...initial, totalTokens: initial.inputTokens + initial.outputTokens };
         const budget = experiment.config.budget;
