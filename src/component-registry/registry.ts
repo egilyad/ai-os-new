@@ -237,6 +237,10 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/concept-blending/concept-blending-llm-adapter.ts',
         'src/kernel/services/concept-blending/concept-blending-exporter.ts',
         'src/kernel/service-registration/phase116-concept-blending.ts',
+        'src/kernel/service-registration/index.ts',
+        'src/kernel/instances/services-extras.ts',
+        'src/route-registry-content.ts',
+        'src/route-imports.ts',
         'src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx',
       ],
       contractPaths: [
@@ -249,6 +253,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/services/concept-blending/concept-blending-pipeline.test.ts',
         'src/kernel/services/concept-blending/concept-blending-session-service.test.ts',
         'src/kernel/services/concept-blending/concept-blending-llm-adapter.test.ts',
+        'src/kernel/services/concept-blending/dexie-concept-blending-session-store.test.ts',
       ],
     },
     tags: ['concepts', 'creativity', 'blending'],
@@ -257,7 +262,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'Current implementation uses deterministic keyword triggers and a fixed CONCEPT_PAIRS catalogue; it does not perform LLM-driven conceptual integration or structured input-space/projection/composition/completion/elaboration/unblending.',
       'The existing debate helper remains intact. A separate Standalone six-phase workspace is now available from the same panel: direct goal + multi-concept input, explicit provider/model, persisted sessions, run/pause/resume/recovery, six phase outputs, candidate comparison/selection, and Markdown/JSON export previews.',
       'The attached repository-audit document is a historical pre-access report; this current audit supersedes its "source unavailable" limitation without rewriting the original attachment.',
-      'Preserve the existing debate helper and panel. Build the standalone component as a distinct capability/service, reusing shared OS ports only after adapter contracts are verified. The six-phase pipeline, structured LLM adapter, Dexie keyValue session store, optimistic checkpoint versioning, and Phase 116 DI registration are now present. The workspace delegates generation through the shared StochasticRunExecutor and requires an explicit provider/model. Keep implementation partially complete until browser-level end-to-end validation is available.',
+      'Preserve the existing debate helper and panel. The separate standalone workspace now uses the six-phase pipeline, structured LLM adapter, Dexie keyValue session store, optimistic checkpoint compare-and-swap, and Phase 116 DI registration. It delegates generation through the shared StochasticRunExecutor and requires an explicit provider/model. Recovery preserves the last committed phase and may repeat an interrupted provider call. Optimistic versioning prevents stale checkpoint overwrite, but does not yet prevent two tabs from spending on the same in-flight phase; a durable session lease and browser-level end-to-end validation remain outstanding.',
     ],
   },
 
