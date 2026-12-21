@@ -48,6 +48,7 @@ export class EnrichmentService {
       rawMaterials.push({
         materialId, url: fetchedUrl.toString(), title: (fetched.title || hit.title).slice(0, 500),
         excerpt: fetched.text.slice(0, 1200), domain, category: input.category, trustScore,
+        ...(dossier ? { trustDossier: dossier } : {}),
         provenance: { corpusId: input.corpusId, gapId: input.gapId, query: input.query, materialId },
         fetchedAt: this.now(),
       });
