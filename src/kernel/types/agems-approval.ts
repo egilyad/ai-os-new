@@ -30,6 +30,8 @@ export interface ApprovalRequest {
     status: ApprovalStatus;
     resolvedBy?: string;
     resolvedAt?: number;
+    /** Timestamp of the one-time execution claim; preserves human resolution time. */
+    consumedAt?: number;
     rejectionReason?: string;
     expiresAt?: number;
     createdAt: number;
