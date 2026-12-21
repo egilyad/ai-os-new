@@ -251,3 +251,38 @@ Duplicate URLs are normalized for trailing slash and case before de-duplication.
 - Retrieved snippets remain incomplete, uncorroborated metadata; this stage does not prove that sources agree or that a snippet supports the synthesized claim.
 - Tests are authored but not executed. No local npm runner is available and no GitHub Actions pass has been observed.
 - No paid providers, API calls, dependencies, or database changes were introduced.
+
+
+## 11. Stage 4.7 — source-grounded disagreement preservation
+
+Implemented on 2026-12-21.
+
+### Structured synthesis output
+
+- Search responses now optionally include structured `tensions`: topic, description, competing positions, unresolved questions.
+- The prompt explicitly instructs Gemini not to force consensus when retrieved records disagree and to attach exact supplied evidence IDs to each position.
+- The UI renders competing positions separately and labels their supporting records with the same `[R#]` IDs used in the source list.
+- Each position carries the original retrieved source metadata/snippet and retains the `not_independently_verified` marker.
+
+### Evidence validation
+
+- A tension is retained only when at least two positions survive validation and together reference at least two distinct retrieved source URLs.
+- Only exact `R<number>` IDs within the current retrieved record list are accepted. Invented/out-of-range IDs are dropped.
+- A model-generated alternative without valid evidence is not displayed as a source-backed position.
+- Tensions are omitted entirely when there are no retrieved records.
+- Output is capped at eight tensions and eight unresolved questions per tension.
+
+### Mocked regression tests
+
+- Two retrieved records supporting different positions remain visible as a disagreement.
+- An invented third position citing `R999` is discarded.
+- A purported conflict with one valid source and one invented source is rejected.
+- Tests mock registry and Gemini output; no external search or model API is invoked.
+
+### Limits and verification
+
+- This is structured disagreement detection from retrieved snippets, not an adjudication engine. It does not establish which position is correct or prove that snippets represent full papers.
+- Evidence records may be methodologically incomparable; the UI preserves that uncertainty rather than ranking the positions.
+- Individual provider failures are still not exposed as a per-source diagnostics list.
+- Tests are authored but not executed; no local npm runner or GitHub Actions result is available.
+- No paid APIs, live API calls, dependencies, or database schema changes were introduced.
