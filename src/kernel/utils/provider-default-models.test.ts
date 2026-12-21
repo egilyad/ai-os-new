@@ -47,7 +47,7 @@ describe('Gemini capability model configuration', () => {
     });
 
     it('keeps specialized capability migrations explicit and separate', () => {
-        expect(GEMINI_MODEL_CONFIG.embeddingNext).toBe('gemini-embedding-001');
+        expect(GEMINI_MODEL_CONFIG.embedding).toBe('gemini-embedding-2');
         expect(GEMINI_MODEL_CONFIG.imageGenerationNext).toBe('gemini-nano-banana-3');
         expect(GEMINI_MODEL_CONFIG.computerUse).toBe('gemini-3.5-flash');
     });
