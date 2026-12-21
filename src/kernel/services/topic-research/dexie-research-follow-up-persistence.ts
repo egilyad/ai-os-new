@@ -358,6 +358,9 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       if (stableJson(currentOperations) !== stableJson(expected)) {
         throw new Error('Stale follow-up finalization rejected: operation journal changed after lifecycle inspection.');
       }
+      if (currentOperations.some(operation => operation.status === 'running' || operation.status === 'result_ready')) {
+        throw new Error('Follow-up finalization rejected: operation journal contains unfinished work.');
+      }
 
       if (currentSequence !== expectedSequence) {
         throw new Error('Follow-up finalization sequence changed in another tab; stale append refused.');
