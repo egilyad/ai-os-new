@@ -266,12 +266,14 @@ export class TopicResearchOrchestrator {
         profileNodeIds: current.profile.nodes.map((node) => node.id),
         evidence: buildCoverageEvidenceRecords(current),
       });
-      const unfinishedDeferred = plan.deferredNodeIds.some((id) => {
+      const isTerminal = (id: string) => {
         const node = current.grid.nodes.find((item) => item.id === id)!;
-        const terminal = node.epistemicStatus === 'complete' || node.epistemicStatus === 'verified_multi'
+        return node.epistemicStatus === 'complete' || node.epistemicStatus === 'verified_multi'
           || node.disposition !== 'none';
-        return !terminal;
-      });
+      };
+      const unfinishedDeferred = plan.deferredNodeIds.some((id) => !isTerminal(id))
+        || plan.waves.flatMap((wave) => wave.nodeIds).some((id) => !completedThisCycle.has(id))
+        || [...completedThisCycle].some((id) => !isTerminal(id));
       const finalStatus = blocked.length || unfinishedDeferred ? 'paused' : 'completed';
       const finished = nextSession(current, {
         status: finalStatus,
