@@ -11,6 +11,7 @@ import server
 
 
 class ConnectedRequest:
+    headers = {}
     async def is_disconnected(self):
         return False
 
@@ -67,9 +68,50 @@ class FakeElementHandle:
         return self
 
 
+class BrowserOperationLedgerTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        server._browser_operations.clear()
+
+    def tearDown(self):
+        server._browser_operations.clear()
+
+    async def test_status_and_duplicate_do_not_reexecute(self):
+        request = ConnectedRequest()
+        operation_id = "a" * 32
+        request.headers = {"x-browser-operation-id": operation_id}
+        execute = AsyncMock(return_value={"ok": True})
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "unknown")
+        self.assertTrue((await server._run_browser_operation(request, execute))["ok"])
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "completed")
+        with self.assertRaises(server.HTTPException) as raised:
+            await server._run_browser_operation(request, execute)
+        self.assertEqual(raised.exception.status_code, 409)
+        execute.assert_awaited_once()
+
+    async def test_failure_after_dispatch_is_uncertain(self):
+        request = ConnectedRequest()
+        operation_id = "b" * 32
+        request.headers = {"x-browser-operation-id": operation_id}
+        with self.assertRaises(RuntimeError):
+            await server._run_browser_operation(request, AsyncMock(side_effect=RuntimeError("failed")))
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "uncertain")
+
+    async def test_disconnect_before_dispatch_is_not_started(self):
+        request = ConnectedRequest()
+        operation_id = "c" * 32
+        request.headers = {"x-browser-operation-id": operation_id}
+        request.is_disconnected = AsyncMock(return_value=True)
+        execute = AsyncMock()
+        with self.assertRaises(server.HTTPException):
+            await server._run_browser_operation(request, execute)
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "not_started")
+        execute.assert_not_awaited()
+
+
 class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
     async def test_disconnected_request_does_not_dispatch_after_lock(self):
         request = AsyncMock()
+        request.headers = {}
         request.is_disconnected = AsyncMock(return_value=True)
         with patch.object(server, "_click_semantic_locked", new_callable=AsyncMock) as dispatch:
             with self.assertRaises(server.HTTPException) as raised:
@@ -79,6 +121,7 @@ class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_disconnected_fill_and_navigation_do_not_dispatch(self):
         request = AsyncMock()
+        request.headers = {}
         request.is_disconnected = AsyncMock(return_value=True)
         for route, inner in [(server.fill_semantic, "_fill_semantic_locked"), (server.act, "_act_locked")]:
             with patch.object(server, inner, new_callable=AsyncMock) as dispatch:
@@ -90,6 +133,7 @@ class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_disconnect_while_queued_is_checked_after_lock(self):
         request = AsyncMock()
+        request.headers = {}
         request.is_disconnected = AsyncMock(return_value=False)
         await server._act_session_lock.acquire()
         try:
