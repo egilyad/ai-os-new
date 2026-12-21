@@ -86,6 +86,14 @@ export interface BrowserSemanticSnapshot {
     truncated: boolean;
 }
 
+export interface BrowserSemanticResolution {
+    snapshotId: string;
+    ref: string;
+    role: string;
+    name: string;
+    valid: true;
+}
+
 export interface BrowserActResult {
     ok: boolean;
     via: 'sidecar';
@@ -332,6 +340,49 @@ export class BrowserUseService {
         }
     }
 
+    /**
+     * Revalidates a snapshot ref against the live page. Read-only: no click/type.
+     * Ambiguous, stale, expired, hidden, or disabled targets are refused by the sidecar.
+     */
+    async resolveRef(
+        snapshotId: string,
+        ref: string,
+        opts: { signal?: AbortSignal } = {},
+    ): Promise<BrowserSemanticResolution> {
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\\d{1,3}$/.test(ref)) {
+            throw new Error('invalid semantic snapshot reference');
+        }
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('semantic browser reference validation requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\\/$/, '').replace(/\\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/resolve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({ snapshotId, ref, allowedDomains: cfg.allowedDomains }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            const raw = (await response.text()).slice(0, 16 * 1024);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try { const parsed = JSON.parse(raw) as { detail?: unknown }; if (typeof parsed.detail === 'string') message = parsed.detail; }
+                catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as Partial<BrowserSemanticResolution>;
+            if (parsed.snapshotId !== snapshotId || parsed.ref !== ref || parsed.valid !== true ||
+                typeof parsed.role !== 'string' || parsed.role.length > 32 ||
+                typeof parsed.name !== 'string' || parsed.name.length > 120) {
+                throw new Error('sidecar returned an invalid semantic reference resolution');
+            }
+            return { snapshotId, ref, role: parsed.role, name: parsed.name, valid: true };
+        } finally {
+            linked.cleanup();
+        }
+    }
     /**
      * Низкоуровневое действие sidecar (только прямой sidecar, не gateway):
      * `click_selector`, `extract_text_selector`, `extract_table`,
