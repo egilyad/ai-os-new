@@ -146,3 +146,24 @@ The offline preflight tooling has advanced since the original fixture-stage note
 **Current gate decision:** P1–P5 remain unverified in the actual running OS environment; P6 expert review and P7 labelling-feasibility decision remain pending. The manual manifest/projection helpers do not change those statuses. No live or paid requests have been made as part of this offline work. E1 is not accepted; E2 remains **NO-GO**.
 
 Next bounded action: obtain a non-secret, read-only description of the currently selected Gemini analyst/model and any configured rotation/fallback identifiers from the OS runtime, without resolving keys or making provider calls. If that cannot be established safely from existing read-only configuration surfaces, record the gate as unknown rather than infer it from adapter support or settings defaults.
+
+## 10. Runtime configuration surface audit — 2026-12-21
+
+A bounded source inspection was performed at the current PR head. This is a source-code audit only; it does not inspect the user's running browser-backed OS instance.
+
+### Confirmed read surfaces and limits
+
+- `SettingsService.getSettings()` returns a shallow copy of `SystemSettings`. Its schema includes `fallbackChains` and `modelDowngradeChains`, but these are stored preferences, not proof of the route selected for a particular request. Do not serialize the complete settings object as a diagnostic export; use an explicit field allowlist and copy only selected scalar/array values.
+- The provider-embedding registration in `phase75-provider-embeddings.ts` reads `CONFIG.services.memory.providerEmbeddings` through a local `getConfig()` closure. Descriptive fields are `enabled`, `provider`, `model`, `baseUrl` (if present), and `dimensions`. The registration's key resolver calls `KeyService.selectWithBurst/selectFromPool`; E1 inspection must not call that resolver, `ProviderEmbeddingService.isAvailable()`, `embed()`, or any method that resolves a credential.
+- Checked-in config defaults set provider embeddings to `enabled: false`, with a Gemini provider/model default. This is only a default. Config overlays are applied to the in-memory `CONFIG` object by `ConfigService`; defaults cannot establish the current local value.
+- `RoleService.getAllRoles()` exposes role definitions. A role name such as Research Analyst does not establish a separately configured Judge, independent model, or execution assignment. No independent analyst/judge runtime binding was established by this inspection.
+- `RouterService.getRawConfig()` exposes a routing-policy snapshot and active profile/weight profiles. It does not, by itself, prove which provider/model will be used for a particular LLM call or whether a paid fallback can be reached. Router settings, fallback chains, key pools and actual call traces are distinct evidence categories.
+- `ConfigService.getServices()` and `getLlm()` return merged configuration sections, but are not execution traces. The embedding registration specifically reads the `CONFIG` registry; a diagnostic must inspect the same effective runtime surface rather than assume a separate getter is equivalent.
+
+### Safe inspection contract
+
+A future in-app diagnostic may expose only explicitly allowlisted, non-secret fields: configured provider/model identifiers, enabled flags, configured fallback provider/model identifiers, active routing profile identifiers, and boolean presence indicators where necessary. It must not read or emit key values, key IDs, key-pool contents, tokens, headers, secret-bearing config fields, or raw service objects. It must not invoke provider adapters, model validation/listing, health checks, key selection/resolution, embeddings, or network requests. It must label defaults, persisted settings, effective config and observed execution as separate evidence types.
+
+### E1 decision
+
+No existing verified mechanism was found that lets the remote GitHub inspection session read the actual local runtime's effective settings. The source surfaces above are candidates for a deliberately implemented in-app read-only projection, not proof that such a projection currently exists. No production accessor or UI was added in this audit. Until a local runtime report is captured through a trusted, read-only path, P1–P3 remain **UNKNOWN / NOT VERIFIED**; P2 independence and paid-fallback exclusion remain unproven. E1 is not accepted and E2 remains **NO-GO**.
