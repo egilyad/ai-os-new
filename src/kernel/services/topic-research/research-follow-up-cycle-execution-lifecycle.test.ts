@@ -98,6 +98,42 @@ describe('ResearchFollowUpCycleExecutionLifecycle', () => {
     expect(snapshot.reviewHistoryIds).toEqual(['review-1']);
   });
 
+
+  it('recovers checkpoint-required results without reviewing before acknowledgement succeeds', async () => {
+    const outcome = {
+      taskId: 'task-a', status: 'completed' as const,
+      answerRevisionIds: ['answer-1'], sourceIds: ['source-1'],
+    };
+    const pendingRecord: TopicResearchOperationRecord = {
+      idempotencyKey: 'trs:follow-up:v1:session-1:c2:pplan-1:ttask-a',
+      sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a', requestHash: 'hash',
+      status: 'result_ready', ownerId: 'worker', fencingEpoch: 2, attempts: 1,
+      createdAt: at, updatedAt: at, result: outcome,
+    };
+    const { lifecycle, dispatcher, checkpoints, reviews } = setup([pendingRecord]);
+    vi.mocked(dispatcher.dispatchWave).mockResolvedValue({
+      sessionId: 'session-1', planId: 'plan-1', waveIndex: 0,
+      items: [{
+        taskId: 'task-a', status: 'result_ready', operationKey: pendingRecord.idempotencyKey,
+        ownerId: 'worker', fencingEpoch: 3, outcome,
+      }],
+    });
+    vi.mocked(checkpoints.checkpoint).mockResolvedValue({
+      taskId: 'task-a', status: 'acknowledgement_pending',
+    });
+    const result = await lifecycle.runWave({
+      sessionId: 'session-1', ownerId: 'worker-recovery', at, staleBefore: at,
+      queue, plan, waveIndex: 0, execute: vi.fn(), project: vi.fn(),
+      reviewId: 'review-recovery', reviewedAt: at,
+    });
+    expect(dispatcher.dispatchWave).toHaveBeenCalledTimes(1);
+    expect(checkpoints.checkpoint).toHaveBeenCalledTimes(1);
+    expect(reviews.review).not.toHaveBeenCalled();
+    expect(result.checkpointResults).toEqual([
+      expect.objectContaining({ taskId: 'task-a', status: 'acknowledgement_pending' }),
+    ]);
+  });
+
   it('rejects mismatched plan and queue identities', async () => {
     const { lifecycle } = setup();
     await expect(lifecycle.inspect({
