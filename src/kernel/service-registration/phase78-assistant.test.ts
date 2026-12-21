@@ -289,6 +289,39 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.audit.append).toHaveBeenCalledTimes(1); // durable release intent only; direct registry invocation
     });
 
+    it('keeps quarantine active when the durable release-intent audit append fails', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const inspection = await h.actions.run('assistant.browser.recovery.inspect');
+        const ticket = /recovery ticket was prepared: ([a-f0-9]{32})/i.exec(inspection.detail)?.[1];
+        expect(ticket).toBeTruthy();
+        h.audit.append.mockRejectedValueOnce(new Error('audit storage unavailable'));
+
+        const release = await h.actions.run('assistant.browser.recovery.release', { ticket });
+
+        expect(release.ok).toBe(false);
+        expect(release.detail).toContain('audit storage unavailable');
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.lock.release).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a successful marker clear when only the completion audit append fails', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const inspection = await h.actions.run('assistant.browser.recovery.inspect');
+        const ticket = /recovery ticket was prepared: ([a-f0-9]{32})/i.exec(inspection.detail)?.[1];
+        expect(ticket).toBeTruthy();
+        h.audit.append.mockImplementation(async (_agent, event) => {
+            if (event === 'assistant:browser:recovery:released') throw new Error('completion audit unavailable');
+            return {};
+        });
+
+        const release = await h.actions.run('assistant.browser.recovery.release', { ticket });
+
+        expect(release.ok).toBe(true);
+        expect(h.values.has(MARKER_KEY)).toBe(false);
+        expect(h.audit.append).toHaveBeenCalledTimes(2);
+        expect(h.lock.release).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps quarantine active when the approval service throws', async () => {
         const h = makeHarness({ approval: 'allow' });
         h.approvalService.request.mockRejectedValue(new Error('approval channel unavailable'));
