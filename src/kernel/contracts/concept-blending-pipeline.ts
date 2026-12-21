@@ -13,6 +13,7 @@ export interface BlendingPhaseOutput {
 }
 export interface ConceptBlendingSession {
   readonly id: string; readonly goal: string; readonly inputConcepts: readonly string[];
+  readonly providerId?: string; readonly modelId?: string;
   readonly currentPhaseIndex: number;
   readonly status: 'draft' | 'running' | 'paused' | 'completed' | 'failed';
   readonly phaseOutputs: readonly BlendingPhaseOutput[]; readonly candidates: readonly BlendingCandidate[];
@@ -22,6 +23,7 @@ export interface ConceptBlendingSession {
 export interface ConceptBlendingLlmPort {
   runPhase(input: {
     phase: BlendingPhase; goal: string; inputConcepts: readonly string[];
+    providerId?: string; modelId?: string;
     previousOutputs: readonly BlendingPhaseOutput[]; signal?: AbortSignal;
   }): Promise<{
     content: string; structuredData?: Readonly<Record<string, unknown>>;
