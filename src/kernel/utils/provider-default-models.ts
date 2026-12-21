@@ -8,9 +8,8 @@
 export const GEMINI_MODEL_CONFIG = {
     chat: 'gemini-3.8-flash',
     chatFallbacks: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
-    // Keep current runtime model until stored-vector migration is planned.
-    embedding: 'text-embedding-004',
-    embeddingNext: 'gemini-embedding-001',
+    // Current native Gemini embedding model. Persisted vector spaces must be re-indexed on model changes.
+    embedding: 'gemini-embedding-2',
     // Nano Banana uses a different API surface; do not route through legacy Imagen SDK call.
     imageGeneration: 'imagen-3.0-generate-001',
     imageGenerationNext: 'gemini-nano-banana-3',
