@@ -168,9 +168,19 @@ const analysisRecordSchema = z.object({
     }
     if (gapCells.has(key)) issue(['gaps', index], 'Only one gap per topic/dimension cell is allowed.');
     gapCells.add(key);
-    if (cell && ((cell.status === 'missing' && gap.kind !== 'missing_coverage') ||
-        (cell.status === 'contradictory' && gap.kind !== 'contradiction'))) {
-      issue(['gaps', index, 'kind'], 'Gap kind does not match its coverage cell.');
+    if (cell) {
+      const expectedGap = cell.status === 'missing'
+        ? { kind: 'missing_coverage', severity: 'high' }
+        : cell.status === 'contradictory'
+          ? { kind: 'contradiction', severity: 'critical' }
+          : cell.status === 'thin' && cell.uniqueSourceCount < 2
+            ? { kind: 'single_source_bias', severity: 'medium' }
+            : cell.status === 'thin'
+              ? { kind: 'low_confidence', severity: 'low' }
+              : null;
+      if (expectedGap && (gap.kind !== expectedGap.kind || gap.severity !== expectedGap.severity)) {
+        issue(['gaps', index], 'Gap kind and severity must match the coverage cell classification.');
+      }
     }
   }
   for (const cell of record.coverageMap.cells) {
