@@ -28,6 +28,7 @@
   --provider-openai: #10a37f;
   --provider-anthropic: #da7756;
   --provider-default: #94a3b8;
+  --debate-overlay: rgba(15, 23, 42, 0.04);
   --sidebar-width: 280px;
   --sidebar-collapsed-width: 80px;
   --header-height: 72px;
@@ -51,6 +52,7 @@
   --on-warning: #0f172a;
   --warning-hover: #fbbf24;
   --error-hover: #f87171;
+  --debate-overlay: rgba(0, 0, 0, 0.2);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
