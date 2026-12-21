@@ -5,6 +5,7 @@ const { db } = vi.hoisted(() => {
         const rows = new Map<string, any>();
         return {
             rows,
+            put: vi.fn(async (record: any) => { rows.set(record.id, structuredClone(record)); }),
             add: vi.fn(async (record: any) => {
                 const key = record.attemptId ?? record.runId ?? record.experimentId;
                 if (rows.has(key)) throw new Error('ConstraintError');
@@ -47,6 +48,7 @@ const { db } = vi.hoisted(() => {
             roleExperiments: makeTable(),
             roleRuns: makeTable(),
             roleRunAttempts: makeTable(),
+            keyValue: makeTable(),
             transaction: vi.fn(async (_mode: string, ...args: any[]) => {
                 const callback = args[args.length - 1];
                 return callback();
@@ -90,9 +92,24 @@ const run = (overrides: Partial<RoleRunRecord> = {}): RoleRunRecord => ({
     ...overrides,
 });
 
+const putLease = async (ownerId = 'owner', fencingEpoch = 1) => {
+    await db.keyValue.put({
+        id: 'role-stochastic-search:lease:exp-1',
+        value: {
+            experimentId: 'exp-1', ownerId, fencingEpoch,
+            acquiredAtMs: 0, expiresAtMs: 10_000,
+        },
+        createdAt: 0,
+        version: fencingEpoch,
+    });
+};
+const leaseProof = (ownerId = 'owner', fencingEpoch = 1) => ({
+    experimentId: 'exp-1', ownerId, fencingEpoch, nowMs: 100,
+});
+
 describe('DexieRoleExperimentStore', () => {
     beforeEach(() => {
-        for (const table of [db.roleExperiments, db.roleRuns, db.roleRunAttempts]) {
+        for (const table of [db.roleExperiments, db.roleRuns, db.roleRunAttempts, db.keyValue]) {
             table.rows.clear();
             vi.clearAllMocks();
         }
@@ -153,6 +170,7 @@ describe('DexieRoleExperimentStore', () => {
         await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
+        await putLease();
         const attempt = {
             attemptId: 'attempt-1', claimToken: 'claim-1', runId: 'exp-1:slot:1', slotSeq: 1, attemptNo: 1,
             startedAt: '2026-12-20T10:00:00.000Z', finishedAt: '2026-12-20T10:00:01.000Z',
@@ -160,11 +178,11 @@ describe('DexieRoleExperimentStore', () => {
         };
         await store.finishRun(attempt.runId, {
             status: 'succeeded', answer: 'result', finishedAt: attempt.finishedAt,
-        }, attempt);
-        expect(db.transaction).toHaveBeenCalledWith('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, expect.any(Function));
+        }, attempt, leaseProof());
+        expect(db.transaction).toHaveBeenCalledWith('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, db.keyValue, expect.any(Function));
         expect(await store.getRun(attempt.runId)).toMatchObject({ status: 'succeeded', answer: 'result' });
         expect(await store.listAttempts(attempt.runId)).toMatchObject([{ attemptId: 'attempt-1', status: 'succeeded' }]);
-        await expect(store.finishRun(attempt.runId, { status: 'succeeded' }, attempt)).rejects.toThrow('not running');
+        await expect(store.finishRun(attempt.runId, { status: 'succeeded' }, attempt, leaseProof())).rejects.toThrow('not running');
     });
 
     it('rejects a completion for another slot', async () => {
@@ -172,10 +190,11 @@ describe('DexieRoleExperimentStore', () => {
         await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun('exp-1:slot:1', '2026-12-20T10:00:00.000Z', 'claim-1');
+        await putLease();
         await expect(store.finishRun('exp-1:slot:1', { status: 'failed' }, {
             attemptId: 'attempt-1', claimToken: 'claim-1', runId: 'exp-1:slot:1', slotSeq: 2, attemptNo: 1,
             startedAt: '2026-12-20T10:00:00.000Z', status: 'failed',
-        })).rejects.toThrow('Invalid role run completion');
+        }, leaseProof())).rejects.toThrow('Invalid role run completion');
         expect(await store.getRun('exp-1:slot:1')).toMatchObject({ status: 'running' });
         expect(await store.listAttempts('exp-1:slot:1')).toHaveLength(0);
     });
@@ -212,6 +231,7 @@ describe('DexieRoleExperimentStore', () => {
         await store.createExperiment(experiment);
         await store.createRuns([run()]);
         await store.claimRun(id, start, 'old');
+        await putLease();
         expect(await store.recoverAbandonedRun(id, 'other', end, 'recovery')).toBe(false);
         expect(await store.recoverAbandonedRun(id, 'old', end, 'recovery')).toBe(true);
         expect(await store.recoverAbandonedRun(id, 'old', end, 'duplicate')).toBe(false);
@@ -221,7 +241,7 @@ describe('DexieRoleExperimentStore', () => {
         await expect(store.finishRun(id, { status: 'succeeded' }, {
             attemptId: 'late', claimToken: 'old', runId: id, slotSeq: 1, attemptNo: 1,
             startedAt: start, status: 'succeeded',
-        })).rejects.toThrow('claim no longer owned');
+        }, leaseProof())).rejects.toThrow('claim no longer owned');
         expect(await store.getRun(id)).toMatchObject({ status: 'running', claimToken: 'new' });
         expect(await store.listAttempts(id)).toHaveLength(1);
     });
@@ -303,12 +323,13 @@ describe('DexieRoleExperimentStore', () => {
         await store.createRuns([a, b]);
         await store.claimRun(a.runId, experiment.createdAt, 'a');
         await store.claimRun(b.runId, experiment.createdAt, 'b');
+        await putLease();
         await store.requestStop('exp-1');
         const finish = async (r: RoleRunRecord, token: string) => store.finishRun(r.runId,
             { status: 'succeeded', answer: 'saved' }, {
                 attemptId: token, claimToken: token, runId: r.runId, slotSeq: r.slotSeq,
                 attemptNo: 1, startedAt: experiment.createdAt, status: 'succeeded', answer: 'saved',
-            });
+            }, leaseProof());
         await finish(a, 'a');
         expect((await store.getExperiment('exp-1'))?.status).toBe('stopping');
         await finish(b, 'b');
