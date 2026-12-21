@@ -14,7 +14,7 @@ const role: Role = {
 
 function makeReader(current: Role | undefined = role) {
     const whenReady = vi.fn(async () => undefined);
-    const getRole = vi.fn(() => current);
+    const getRole = vi.fn((): Role | undefined => current);
     const reader = new RoleServiceReader({
         whenReady,
         getRole,
@@ -40,7 +40,8 @@ describe('RoleServiceReader', () => {
     });
 
     it('returns undefined for a deleted role so drift policy can decide what to do', async () => {
-        const { reader } = makeReader(undefined);
+        const { reader, getRole } = makeReader();
+        getRole.mockReturnValue(undefined);
         await expect(reader.getRoleSnapshot('deleted-role')).resolves.toBeUndefined();
     });
 
