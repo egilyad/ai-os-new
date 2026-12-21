@@ -240,6 +240,43 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('revalidates a semantic ref without performing a browser action', async () => {
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            expect(url).toBe('http://localhost:3100/resolve');
+            expect(JSON.parse(String(init?.body))).toEqual({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                allowedDomains: undefined,
+            });
+            return jsonResponse({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2', role: 'button', name: 'Continue', valid: true,
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.resolveRef('0123456789abcdef0123456789abcdef', 'e2')).resolves.toEqual({
+            snapshotId: '0123456789abcdef0123456789abcdef',
+            ref: 'e2', role: 'button', name: 'Continue', valid: true,
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('rejects stale semantic refs surfaced by the sidecar', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+            detail: 'element reference is ambiguous or stale; request a fresh snapshot',
+        }, 409)));
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.resolveRef('0123456789abcdef0123456789abcdef', 'e1')).rejects.toThrow(/stale/i);
+        await svc.destroy();
+    });
     it('rejects a malformed snapshot origin and id', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
             snapshotId: 'not-a-snapshot-id',
