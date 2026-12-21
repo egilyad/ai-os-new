@@ -74,6 +74,16 @@ export function exportTopicResearchMarkdown(session: TopicResearchSessionRecord)
           + ' · retrieved ' + cell(match.retrievedAt) + ' · ' + cell(match.quote));
       }
     }
+    if (answer.evidenceVerifications?.length) {
+      lines.push('- Provisional semantic assessments (not independent verification):');
+      for (const verification of answer.evidenceVerifications) {
+        lines.push('  - ' + cell(verification.claimId) + ': ' + verification.status);
+        for (const assessment of verification.assessments) {
+          lines.push('    - ' + cell(assessment.sourceRefId) + ' [' + assessment.start + ',' + assessment.end
+            + '): ' + assessment.relation + ' — ' + cell(assessment.rationale));
+        }
+      }
+    }
     lines.push('- Depth: ' + answer.depthLevel);
     lines.push('- Perspectives: ' + list(answer.perspectiveTags));
     lines.push('- Implementation evidence: ' + list(answer.implementationEvidenceIds));
