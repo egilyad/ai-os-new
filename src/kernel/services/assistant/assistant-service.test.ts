@@ -141,6 +141,34 @@ describe('AssistantService', () => {
         }
     });
 
+    it('refuses to clear a newer quarantine marker that replaced the inspected revision', () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+        });
+        try {
+            values.set('assistant.browser.uncertain.v2', JSON.stringify({
+                version: 2, action: 'assistant.browser.navigate',
+                operationId: '0123456789abcdef0123456789abcdef', recordedAt: 100,
+            }));
+            const inspected = inspectBrowserUncertainMarker()!;
+            values.set('assistant.browser.uncertain.v2', JSON.stringify({
+                version: 2, action: 'assistant.browser.fill',
+                operationId: 'fedcba9876543210fedcba9876543210', recordedAt: 101,
+            }));
+            expect(clearBrowserUncertainMarker(inspected.markerRevision)).toBe(false);
+            expect(inspectBrowserUncertainMarker()).toMatchObject({
+                action: 'assistant.browser.fill',
+                operationId: 'fedcba9876543210fedcba9876543210',
+                recordedAt: 101,
+            });
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('refuses to clear legacy or operation-ID-less quarantine markers', () => {
         const values = new Map<string, string>();
         vi.stubGlobal('localStorage', {
