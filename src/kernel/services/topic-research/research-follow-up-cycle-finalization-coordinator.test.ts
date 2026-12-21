@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type {
   ResearchFollowUpPersistence, ResearchFollowUpCycleRecord, ResearchFollowUpFinalizationRecord,
 } from '../../contracts/topic-research-follow-up-persistence';
+import type { TopicResearchOperationJournal, TopicResearchOperationRecord } from '../../contracts/topic-research-persistence';
 import type { ResearchFollowUpCycleLifecycleSnapshot } from './research-follow-up-cycle-execution-lifecycle';
 import { ResearchFollowUpCycleFinalizationCoordinator } from './research-follow-up-cycle-finalization-coordinator';
 
@@ -19,7 +20,14 @@ const cycleRecord = {
   cycle: { id: 'cycle-1', sessionId: 'session-1', sessionRevision: 5, calculatedAt: at, plan: { id: 'plan-1', queueId: 'queue-1' } },
 } as unknown as ResearchFollowUpCycleRecord;
 
-function setup(existing: readonly ResearchFollowUpFinalizationRecord[] = []) {
+function setup(
+  existing: readonly ResearchFollowUpFinalizationRecord[] = [],
+  operations: readonly TopicResearchOperationRecord[] = [{
+    idempotencyKey: 'op-task-a', sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a',
+    requestHash: 'hash', status: 'completed', ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+    createdAt: at, updatedAt: at, resultRef: 'answer:task-a',
+  }],
+) {
   const stored: ResearchFollowUpFinalizationRecord[] = [...existing];
   const persistence: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
@@ -32,7 +40,11 @@ function setup(existing: readonly ResearchFollowUpFinalizationRecord[] = []) {
       return record;
     }),
   };
-  return { persistence, coordinator: new ResearchFollowUpCycleFinalizationCoordinator(persistence) };
+  const journal: TopicResearchOperationJournal = {
+    acquire: vi.fn(), saveResult: vi.fn(), complete: vi.fn(), fail: vi.fn(),
+    listBySession: vi.fn(async () => operations),
+  };
+  return { persistence, journal, coordinator: new ResearchFollowUpCycleFinalizationCoordinator(persistence, journal) };
 }
 
 describe('ResearchFollowUpCycleFinalizationCoordinator', () => {
@@ -104,6 +116,35 @@ describe('ResearchFollowUpCycleFinalizationCoordinator', () => {
     await expect(coordinator.finalize({
       snapshot: duplicate, cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
     })).rejects.toThrow(/unique, non-empty task identities/);
+    expect(persistence.appendFinalization).not.toHaveBeenCalled();
+  });
+
+  it('rejects accepted tasks without a completed journal operation', async () => {
+    const { persistence, coordinator } = setup([], []);
+    await expect(coordinator.finalize({
+      snapshot: snapshot(), cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
+    })).rejects.toThrow(/durably acknowledged operation/);
+    expect(persistence.appendFinalization).not.toHaveBeenCalled();
+  });
+
+  it('rejects unfinished journal operations even when the supplied snapshot is terminal', async () => {
+    const { persistence, coordinator } = setup([], [{
+      idempotencyKey: 'op-task-a', sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a',
+      requestHash: 'hash', status: 'result_ready', ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+      createdAt: at, updatedAt: at,
+    }]);
+    await expect(coordinator.finalize({
+      snapshot: snapshot(), cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
+    })).rejects.toThrow(/durably acknowledged operation/);
+    expect(persistence.appendFinalization).not.toHaveBeenCalled();
+  });
+
+  it('rejects lifecycle attempt counts that disagree with the durable journal', async () => {
+    const { persistence, coordinator } = setup();
+    const inconsistent = { ...snapshot(), tasks: snapshot().tasks.map(task => ({ ...task, attempts: 2 })) };
+    await expect(coordinator.finalize({
+      snapshot: inconsistent, cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
+    })).rejects.toThrow(/attempt count mismatch/);
     expect(persistence.appendFinalization).not.toHaveBeenCalled();
   });
 
