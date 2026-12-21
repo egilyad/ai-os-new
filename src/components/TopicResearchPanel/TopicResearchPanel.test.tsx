@@ -129,6 +129,8 @@ describe('TopicResearchPanel', () => {
     const { default: Panel } = await import('./TopicResearchPanel');
     render(<Panel />);
     await screen.findByLabelText('Edit question q2');
+    const summaries = screen.getAllByText('Dependencies (0)');
+    summaries[1]!.closest('details')!.open = true;
     const checkboxes = screen.getAllByRole('checkbox', { name: 'Find primary sources' });
     fireEvent.click(checkboxes[0]!);
     await waitFor(() => expect(mocks.updateQuestionGrid).toHaveBeenCalledTimes(1));
