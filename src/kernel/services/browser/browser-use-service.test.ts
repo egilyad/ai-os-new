@@ -240,6 +240,63 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('fillSemantic sends one exact approved field and value to the sidecar', async () => {
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            expect(url).toBe('http://localhost:3100/fill');
+            expect(JSON.parse(String(init?.body))).toEqual({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                expectedRole: 'textbox',
+                expectedName: 'Search',
+                expectedOrigin: 'https://example.com',
+                expectedInputKind: 'text',
+                value: 'multi agent systems',
+                allowedDomains: undefined,
+            });
+            return jsonResponse({
+                ok: true,
+                output: "Filled textbox 'Search' (text, 19 characters); form was not submitted",
+                screenshot: 'iVBOR=',
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.fillSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e2',
+            'textbox',
+            'Search',
+            'https://example.com',
+            'text',
+            'multi agent systems',
+        )).resolves.toEqual({
+            ok: true,
+            via: 'sidecar',
+            action: 'semantic_fill',
+            output: "Filled textbox 'Search' (text, 19 characters); form was not submitted",
+            screenshot: 'iVBOR=',
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('rejects sensitive field kinds, invalid refs, and oversized values before transport', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const base = ['0123456789abcdef0123456789abcdef', 'e1', 'textbox', 'Search', 'https://example.com'] as const;
+        await expect(svc.fillSemantic(...base, 'password', 'secret')).rejects.toThrow(/invalid semantic/i);
+        await expect(svc.fillSemantic(...base, 'text', 'x'.repeat(2001))).rejects.toThrow(/invalid semantic/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+        await svc.destroy();
+    });
+
     it('clickSemantic sends one exact approved link target to the sidecar', async () => {
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
             expect(url).toBe('http://localhost:3100/click');
