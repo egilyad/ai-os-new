@@ -35,6 +35,7 @@ const nav: Record<string, string> = {
     'nav.section_research': 'Исследования',
     'nav.section_components': 'КОМПОНЕНТЫ',
     'nav.stochastic_search': 'Стохастический поиск',
+    'nav.stochastic_exclusion_search': 'Стохастический поиск с исключением',
     'nav.section_patterns': 'Паттерны',
     'nav.section_settings': 'Настройки',
     'nav.overview': 'Обзор',
