@@ -53,12 +53,13 @@ export class KgdPipeline {
       model: input.model,
     });
     const claims = attachKgdContradictions(extraction.claims, crossCheck);
+    const persistedExtraction: KgdClaimsExtractionResult = { ...extraction, claims };
     const analysis = await this.analysisService.analyze({
       corpus: input.corpus,
       topicIds: input.topicIds,
       dimensions: input.dimensions,
       thresholds: input.thresholds,
-      evidence: { claims: extraction, crossCheck },
+      evidence: { claims: persistedExtraction, crossCheck },
       claims: claims.map(({ claimId, topicId, dimension, text, sourceId, confidence, contradictsClaimIds }) => ({
         claimId, topicId, dimension, text, sourceId, confidence, contradictsClaimIds,
       })),
