@@ -38,7 +38,7 @@ const review = (id = 'review-1'): ResearchFollowUpReviewHistory => ({
   }],
 });
 const finalization = (id = 'final-1'): ResearchFollowUpFinalization => ({
-  id, sessionId, cycleNumber: 2, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'feedback-queue', sessionRevision: 3,
+  id, sessionId, cycleNumber: 2, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'feedback-queue', sessionRevision: 3, planSessionRevision: 3,
   status: 'completed', finalizedAt: at,
   taskCounts: { total: 1, accepted: 1, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
   taskIds: ['task-1'], reasons: [],
