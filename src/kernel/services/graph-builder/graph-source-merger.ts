@@ -195,7 +195,7 @@ export function mergeSourceIntoGraph(
             }
             const sourceIds = [...new Set([
                 ...(target.metadata?.sourceIds ?? []),
-                ...(incomingNode.metadata?.sourceIds ?? []),
+                ...(incomingNode.metadata?.sourceIds ?? []).map((id) => sourceIdMap.get(id) ?? id),
                 ...incomingEvidence.map((item) => item.sourceId),
             ])];
             nodes[bestId] = {
