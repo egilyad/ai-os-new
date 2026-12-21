@@ -174,6 +174,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
             "ref": "e1",
             "expectedRole": "link",
             "expectedName": "Documentation",
+            "expectedOrigin": "https://example.com",
         }
         values.update(overrides)
         return server.SemanticClickRequest(**values)
