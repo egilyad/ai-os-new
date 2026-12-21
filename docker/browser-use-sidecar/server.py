@@ -839,7 +839,7 @@ async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
 
 class SemanticClickRequest(BaseModel):
     snapshotId: str = Field(min_length=32, max_length=32)
-    ref: str = Field(pattern=r"^e\\d{1,3}$")
+    ref: str = Field(pattern=r"^e\d{1,3}$")
     expectedRole: str = Field(min_length=1, max_length=32)
     expectedName: str = Field(min_length=1, max_length=120)
     allowedDomains: Optional[list[str]] = None
@@ -891,6 +891,9 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
         origin = f"{target_parsed.scheme}://{target_parsed.netloc}"
         if origin != snapshot['origin']:
             raise HTTPException(status_code=403, detail="cross-origin link navigation is not enabled")
+        risk_text = f"{identity.get('name', '')} {validated_target}".lower()
+        if re.search(r"(?:delete|remove|destroy|logout|sign.?out|unsubscribe|cancel|payment|checkout|purchase|transfer|withdraw|deposit|оплат|удал|выход|отмен|перевод|плат[её]ж)", risk_text, re.IGNORECASE):
+            raise HTTPException(status_code=403, detail="potentially destructive or transactional link is blocked")
         async def guard_main_frame_navigation(route):
             request = route.request
             if request.is_navigation_request() and request.frame == page.main_frame:
