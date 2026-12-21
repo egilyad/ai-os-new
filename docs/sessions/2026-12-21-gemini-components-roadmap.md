@@ -12,7 +12,7 @@ This is the control list for implementing the eight Gemini components one at a t
 | # | Component | Current state | Next action |
 |---:|---|---|---|
 | 1 | Stochastic Exclusion Search (SES) | Partially implemented: engine, provider adapter, Dexie sessions, shared dataset port, panel and 36 focused tests. | Harden stale-session recovery and cross-tab fencing. |
-| 2 | Role Stochastic Search (RSS) | Partially implemented: Phase 115 registers the runner; durable lease/fencing, token reservations and shared analysis-source integration are wired. | Build the dedicated panel, explicit retry/stop/resume/recovery controls and full multi-tab/UI verification. |
+| 2 | Role Stochastic Search (RSS) | Partially implemented: existing Research panel is registered; Phase 115 wires the runner, durable lease/fencing, token reservations and shared analysis-source integration. | Complete real-browser multi-tab and end-to-end UI verification; reconcile the alternate RoleExperimentAnalysisReader with the canonical shared dataset reader. |
 | 3 | Concept Blending | Not yet audited against the archive. | Inspect source package and current repo before implementation. |
 | 4 | Knowledge Gap Discovery (KGD) | Not yet audited against the archive. | Implement as a distinct component. |
 | 5 | Enriched Knowledge (EK) | Not yet audited against the archive. | Implement as a distinct component coupled to KGD; do not merge KGD and EK into one component. |
@@ -33,4 +33,4 @@ This is the control list for implementing the eight Gemini components one at a t
 
 - SES Component Tests workflow #50833818502: 8 test files / 36 tests passed.
 - Repository-wide fast typecheck still reports an unrelated TS1127/TS1434 syntax error in `src/components/GeminiResearch/GeminiEvidenceIntegrityTab.tsx`; this must be fixed in its own component workstream, not hidden inside SES/RSS changes.
-- RSS core integration is now in place; the next RSS task is the dedicated panel and UI/multi-tab verification. Its source-specific `RoleExperimentAnalysisReader` remains an alternate adapter because the canonical shared `DexieStochasticAnalysisSourceReader` already exposes Role Experiment runs through `AnalysisDatasetPort`.
+- RSS core integration and the existing Research panel are now in place; the next RSS task is real-browser multi-tab and end-to-end UI verification. Its source-specific `RoleExperimentAnalysisReader` remains an alternate adapter because the canonical shared `DexieStochasticAnalysisSourceReader` already exposes Role Experiment runs through `AnalysisDatasetPort`.
