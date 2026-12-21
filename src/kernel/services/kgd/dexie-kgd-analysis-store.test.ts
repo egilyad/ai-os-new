@@ -116,6 +116,59 @@ describe('DexieKgdAnalysisStore', () => {
     await expect(new DexieKgdAnalysisStore().get('analysis-1')).rejects.toThrow(/corrupted or incompatible/);
   });
 
+  it('accepts a coherent contradiction graph and matching coverage aggregates', async () => {
+    const contradictoryRecord: KgdAnalysisRecord = {
+      ...record,
+      coverageMap: {
+        ...record.coverageMap,
+        cells: [{
+          topicId: 'memory', dimension: 'architecture', claimCount: 2,
+          uniqueSourceCount: 1, avgConfidence: 0.8, hasContradiction: true, status: 'contradictory',
+        }],
+      },
+      gaps: [{
+        ...record.gaps[0]!,
+        kind: 'contradiction',
+        severity: 'critical',
+        reason: 'Conflicting claims detected.',
+        suggestedQuery: 'memory architecture evidence comparison',
+      }],
+      evidence: {
+        claims: {
+          claims: [{
+            claimId: 'claim-a', topicId: 'memory', dimension: 'architecture',
+            text: 'The store is append-only.', sourceId: 'page:1', confidence: 0.9,
+            category: 'fact', normalizedText: 'append-only', qualifiers: null,
+            evidence: { quote: 'One', startOffset: 0, endOffset: 3 },
+            contradictsClaimIds: ['claim-b'],
+            extraction: { provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T10:01:00.000Z' },
+          }, {
+            claimId: 'claim-b', topicId: 'memory', dimension: 'architecture',
+            text: 'The store is mutable.', sourceId: 'page:1', confidence: 0.7,
+            category: 'fact', normalizedText: 'mutable', qualifiers: null,
+            evidence: { quote: 'Two', startOffset: 4, endOffset: 7 },
+            contradictsClaimIds: ['claim-a'],
+            extraction: { provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T10:01:00.000Z' },
+          }],
+          provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T10:01:00.000Z',
+        },
+        crossCheck: {
+          assessments: [{
+            assessmentId: 'assessment-a-b', leftClaimId: 'claim-a', rightClaimId: 'claim-b',
+            relation: 'contradicts', rationale: 'The statements conflict.', confidence: 0.9,
+            provider: 'test-provider', model: 'test-model', assessedAt: '2026-12-21T10:02:00.000Z',
+          }],
+          provider: 'test-provider', model: 'test-model', assessedAt: '2026-12-21T10:02:00.000Z',
+        },
+      },
+    };
+    mocks.get.mockResolvedValueOnce({
+      id: 'kgd:analysis:analysis-1', value: contradictoryRecord, version: 1,
+    });
+
+    await expect(new DexieKgdAnalysisStore().get('analysis-1')).resolves.toEqual(contradictoryRecord);
+  });
+
   it('allows gap status changes while preserving immutable snapshot metadata', async () => {
     const updated: KgdAnalysisRecord = {
       ...record,
