@@ -75,6 +75,7 @@ jobs:
           src/kernel/services/topic-research/dexie-topic-research-operation-journal.test.ts
           src/kernel/services/topic-research/dexie-topic-research-operation-journal.integration.test.ts
           src/kernel/services/topic-research/topic-research-run-service.test.ts
+          src/kernel/services/topic-research/topic-claim-evidence-matcher.test.ts
           src/kernel/services/topic-research/topic-research-source-content.test.ts
           src/kernel/services/topic-research/topic-research-source-collector.test.ts
           src/kernel/services/topic-research/topic-research-llm-executor.test.ts
