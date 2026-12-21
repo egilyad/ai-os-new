@@ -52,6 +52,7 @@ function setup(histories: readonly ResearchFollowUpReviewHistory[] = [], cycles:
   const persistence: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => histories),
     appendCycle: vi.fn(), listCycles: vi.fn(async () => cycles),
+    appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => []),
   };
   return { persistence, service: new ResearchFollowUpRecoveryService(persistence) };
 }
