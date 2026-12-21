@@ -29,6 +29,11 @@ export interface RoleExperimentConfig {
     includeBaselineRun?: boolean;
     budget: {
         maxTotalTokens: number;
+        /** Maximum provider attempts, including explicit retries. Defaults to totalRuns * 2. */
+        maxRuns?: number;
+        maxInputTokens?: number;
+        maxOutputTokens?: number;
+        maxCostUsd?: number;
     };
 }
 
@@ -160,10 +165,17 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
         ['rpmLimit', config.runner?.rpmLimit],
         ['tpmLimit', config.runner?.tpmLimit],
         ['maxTotalTokens', config.budget?.maxTotalTokens],
+        ['maxRuns', config.budget?.maxRuns],
+        ['maxInputTokens', config.budget?.maxInputTokens],
+        ['maxOutputTokens', config.budget?.maxOutputTokens],
     ] as const) {
-        if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+        if (value !== undefined && (typeof value !== 'number' || !Number.isInteger(value) || value < 1)) {
             issues.push(`${field} must be a positive integer.`);
         }
+    }
+    if (config.budget?.maxCostUsd !== undefined &&
+        (!Number.isFinite(config.budget.maxCostUsd) || config.budget.maxCostUsd < 0)) {
+        issues.push('maxCostUsd must be a non-negative finite number.');
     }
 
     if (issues.length) throw new RoleExperimentConfigError(issues);
@@ -212,6 +224,7 @@ export type RoleExperimentStatus =
     | 'paused_role_drift'
     | 'completed'
     | 'completed_with_errors'
+    | 'budget_exhausted'
     | 'failed'
     | 'cancelled';
 
@@ -224,6 +237,14 @@ export interface RoleExperimentRecord {
     roleInstructions: RoleInstructionsSnapshotEntry[];
     roleDriftDecisions: RoleDriftDecision[];
     analysisVersion: number;
+    budgetUsage?: {
+        runs: number;
+        inputTokens: number;
+        outputTokens: number;
+        totalTokens: number;
+        costUsd: number;
+    };
+    budgetExceededReason?: string;
 }
 
 export type RoleRunStatus = 'planned' | 'running' | 'succeeded' | 'failed' | 'cancelled';
@@ -272,4 +293,8 @@ export interface RoleRunAttempt {
     status: RoleRunStatus;
     errorText?: string;
     answer?: string;
+    usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
+    estimatedInputTokens?: number;
+    estimatedOutputTokens?: number;
+    costUsd?: number;
 }
