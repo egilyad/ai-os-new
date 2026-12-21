@@ -46,7 +46,15 @@ import StochasticExclusionSearchPanel from './StochasticExclusionSearchPanel';
 describe('StochasticExclusionSearchPanel', () => {
     beforeEach(() => {
         mocks.sessions = [];
-        mocks.listDatasets.mockResolvedValue([]);
+        mocks.listDatasets.mockResolvedValue([{
+            datasetId: 'role-experiment:experiment-1',
+            sourceKind: 'role-experiment',
+            title: 'Role research',
+            createdAt: '2026-12-20T10:00:00.000Z',
+            updatedAt: '2026-12-20T10:01:00.000Z',
+            totalItems: 1,
+            acceptedItems: 0,
+        }]);
         mocks.readDatasetItems.mockResolvedValue([]);
         mocks.createSession.mockImplementation(async (id: string, config: SesConfig, execution: SesExecutionSettings) => {
             const created = {
@@ -91,6 +99,8 @@ describe('StochasticExclusionSearchPanel', () => {
         fireEvent.change(screen.getByLabelText('stochastic_search.provider'), { target: { value: 'openai' } });
         const modelSelect = await screen.findByLabelText('stochastic_search.model');
         fireEvent.change(modelSelect, { target: { value: 'model-a' } });
+        const referenceSelect = await screen.findByLabelText('ses.reference_dataset');
+        fireEvent.change(referenceSelect, { target: { value: 'role-experiment:experiment-1' } });
         const createButton = await screen.findByRole('button', { name: 'ses.create_and_run' });
         await waitFor(() => expect(createButton).not.toBeDisabled());
         const form = createButton.closest('form');
@@ -108,6 +118,7 @@ describe('StochasticExclusionSearchPanel', () => {
             question: 'Find a distinct local-first retrieval method.',
             provider: 'openai',
             model: 'model-a',
+            referenceDatasetId: 'role-experiment:experiment-1',
         });
         expect((await screen.findAllByText(/Candidate alpha/)).length).toBeGreaterThan(0);
         expect(screen.getByText('ses.accepted_history')).toBeTruthy();
