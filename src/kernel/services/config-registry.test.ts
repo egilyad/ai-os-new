@@ -60,6 +60,12 @@ describe('ConfigService', () => {
         expect(CONFIG.router.scoring.ttftMaxMs).toBe(2000);
     });
 
+    it('defaults optional provider embeddings to Gemini while keeping them disabled', () => {
+        expect(CONFIG.services.memory.providerEmbeddings.enabled).toBe(false);
+        expect(CONFIG.services.memory.providerEmbeddings.provider).toBe('gemini');
+        expect(CONFIG.services.memory.providerEmbeddings.model).toBe(GEMINI_MODEL_CONFIG.embedding);
+    });
+
     it('routes all complexity classes to the configured Gemini chat model', () => {
         const routes = Object.values(CONFIG.router.providerByComplexity);
         expect(routes.length).toBeGreaterThan(0);
