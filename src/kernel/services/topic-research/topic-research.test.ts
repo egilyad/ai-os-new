@@ -135,6 +135,17 @@ describe('Topic Research System Question Grid planner', () => {
     ])).toThrow(/Cycle detected/);
   });
 
+  it('does not schedule completed or terminally disposed question revisions again', () => {
+    const plan = buildExecutionPlan([
+      question({ id: 'already-complete', epistemicStatus: 'complete' }),
+      question({ id: 'multi-verified', epistemicStatus: 'verified_multi' }),
+      question({ id: 'not-found', disposition: 'not_found' }),
+      question({ id: 'still-open', epistemicStatus: 'verified_single' }),
+    ]);
+    expect(plan.waves[0]?.nodeIds).toEqual(['still-open']);
+    expect(plan.deferredNodeIds).toEqual(['already-complete', 'multi-verified', 'not-found']);
+  });
+
   it('keeps the deprecated wave helper state-aware', () => {
     const waves = buildExecutionWaves([
       question({ id: 'q1', epistemicStatus: 'answered_unverified', executionState: 'running' }),
