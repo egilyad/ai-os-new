@@ -140,7 +140,7 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
       idempotencyKey: record.idempotencyKey, sessionId: record.sessionId,
       cycleNumber: record.cycleNumber, questionId: record.questionId, status: record.status,
       ownerId: record.ownerId, fencingEpoch: record.fencingEpoch,
-      attempts: record.attempts, updatedAt: record.updatedAt,
+      attempts: record.attempts, updatedAt: record.updatedAt, retryable: record.retryable,
     })));
   }
 }
