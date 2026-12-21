@@ -115,4 +115,25 @@ describe('TopicResearchPanel', () => {
     expect(await screen.findByDisplayValue('How is data persisted locally?')).toBeDefined();
     expect(mocks.updateQuestionGrid.mock.calls[0]?.[0].grid.nodes[0]?.dimension).toBe('persistence');
   });
+  it('adds a dependency and displays the blocked question in the execution plan', async () => {
+    const session = makeSession();
+    const base = {
+      topicId: 'profile-1', profileNodeId: 'profile-1', dimension: 'topic',
+      dependsOn: [], epistemicStatus: 'unresearched' as const,
+      executionState: 'pending' as const, disposition: 'none' as const, priority: 0.5,
+    };
+    mocks.records = [{ ...session, grid: { ...session.grid, nodes: [
+      { ...base, id: 'q1', text: 'Find primary sources' },
+      { ...base, id: 'q2', text: 'Compare findings' },
+    ] } }];
+    const { default: Panel } = await import('./TopicResearchPanel');
+    render(<Panel />);
+    await screen.findByLabelText('Edit question q2');
+    const checkboxes = screen.getAllByRole('checkbox', { name: 'Find primary sources' });
+    fireEvent.click(checkboxes[0]!);
+    await waitFor(() => expect(mocks.updateQuestionGrid).toHaveBeenCalledTimes(1));
+    expect(mocks.updateQuestionGrid.mock.calls[0]?.[0].grid.nodes[1]?.dependsOn[0]?.questionId).toBe('q1');
+    expect(await screen.findByText(/q2: Dependency q1/)).toBeDefined();
+  });
+
 });
