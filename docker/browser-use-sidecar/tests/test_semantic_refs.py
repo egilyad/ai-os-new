@@ -310,7 +310,7 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
                     "role": "textbox",
                     "name": "Search",
                     "inputKind": "text",
-                    "valueDigest": hashlib.sha256(b"").hexdigest(),
+                    "valueDigest": server._semantic_value_digest(""),
                 }
             },
         }
