@@ -146,7 +146,7 @@ describe('KnowledgeGapDiscoveryPanel', () => {
 
     fireEvent.change(screen.getByLabelText('Provider'), { target: { value: 'openai' } });
     expect(screen.getByText(/1 model\(s\) available from active keys/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('Agent Memory'));
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
     fireEvent.click(screen.getByRole('button', { name: 'Run Knowledge Gap Analysis' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('specify provider and exact model');
