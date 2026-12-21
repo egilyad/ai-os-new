@@ -166,3 +166,16 @@ The Assistant browser action no longer serializes sidecar `actions` or `finalSta
 This is an intentionally narrow first B2 change. It does not yet expose sanitized activity to the UI. The next B2 increment should introduce a bounded typed activity record, validate it at the event boundary, and keep it ephemeral (not persisted and not appended to the model transcript).
 
 Validation status: source change committed; local tests have not been run. GitHub Actions status must be checked against the resulting head commit before claiming validation.
+
+### B2 increment — ephemeral browser activity projection
+
+The Assistant now projects sidecar history into a bounded `BrowserActivityStep[]` for the live chat UI:
+- Only recognized navigation URLs and conservative action identifiers are represented.
+- Navigation displays the HTTP(S) origin only; path, query, fragment, and credentials are never exposed.
+- Arbitrary page text, selectors, final-state strings, and opaque sidecar objects are not copied into the activity projection.
+- Event schema validates each item and caps the list at 50.
+- The store and chat panel render the activity as a collapsible list.
+- Activity and screenshots are excluded from `toChatEntry()`, so neither is persisted in Dexie chat history.
+- Activity is a presentation trace, not a security audit log and not proof that a browser action had the intended effect.
+
+Validation status: implementation committed in small increments; no local typecheck/tests have been run. GitHub Actions must be checked for the latest head before claiming test results.
