@@ -307,7 +307,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                                     style={{
                                         padding: '0.5rem 0.75rem',
                                         borderRadius: 8,
-                                        background: 'rgba(255,255,255,0.03)',
+                                        background: 'var(--surface-alt)',
                                         borderLeft: `3px solid ${STANCE_COLORS[arg.stance]}`,
                                     }}
                                 >
