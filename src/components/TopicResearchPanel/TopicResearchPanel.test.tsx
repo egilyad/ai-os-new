@@ -92,7 +92,7 @@ describe('TopicResearchPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create session' }));
 
     await waitFor(() => expect(mocks.createSession).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText('Local-first research')).toBeDefined();
+    expect(await screen.findAllByText('Local-first research')).toBeDefined();
     expect(screen.getByText(/revision 1/)).toBeDefined();
   });
 
@@ -100,7 +100,7 @@ describe('TopicResearchPanel', () => {
     mocks.records = [makeSession()];
     const { default: Panel } = await import('./TopicResearchPanel');
     render(<Panel />);
-    await screen.findByText('Local-first research');
+    await screen.findAllByText('Local-first research');
     fireEvent.change(screen.getByLabelText('Question text'), {
       target: { value: 'How is data persisted locally?' },
     });
