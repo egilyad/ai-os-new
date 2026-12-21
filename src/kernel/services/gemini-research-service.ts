@@ -595,38 +595,44 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
         if (!session) throw new Error(`Session ${sessionId} not found`);
 
         const sourceByEvidenceId = new Map<string, ResearchSource>();
-        const claimByEvidenceId = new Map<string, { id: string; text: string }>();
+        const claimByEvidenceId = new Map<string, { id: string; text: string; sourceId: string; contradictions: string[] }>();
+        const seenSourceIds = new Set<string>();
+        const seenClaimIds = new Set<string>();
         const contextParts: string[] = [
             `Research question: ${session.initialQuestion}`,
         ];
         for (const loop of session.loops) {
             contextParts.push(`Loop question: ${loop.question.text}`);
             for (const source of loop.sources) {
-                if (!source?.id || sourceByEvidenceId.has(source.id)) continue;
+                if (!source?.id || seenSourceIds.has(source.id)) continue;
+                seenSourceIds.add(source.id);
                 const evidenceId = `S${sourceByEvidenceId.size + 1}`;
                 sourceByEvidenceId.set(evidenceId, source);
             }
             for (const claim of loop.claims) {
-                if (!claim?.id || claimByEvidenceId.has(claim.id)) continue;
+                if (!claim?.id || seenClaimIds.has(claim.id)) continue;
+                seenClaimIds.add(claim.id);
                 const evidenceId = `C${claimByEvidenceId.size + 1}`;
-                claimByEvidenceId.set(evidenceId, { id: claim.id, text: claim.text });
+                claimByEvidenceId.set(evidenceId, {
+                    id: claim.id,
+                    text: claim.text,
+                    sourceId: claim.sourceId,
+                    contradictions: claim.contradictions,
+                });
             }
             if (loop.synthesis) {
                 contextParts.push(`Findings: ${loop.synthesis.keyFindings.join('; ')}`);
                 contextParts.push(`Known gaps: ${loop.synthesis.gaps.join('; ')}`);
             }
         }
-        const sourceIdByOriginalId = new Map<string, string>();
         for (const [evidenceId, source] of sourceByEvidenceId) {
-            sourceIdByOriginalId.set(source.id, evidenceId);
             contextParts.push(
                 `[${evidenceId}] Source: ${source.title}\nURL: ${source.url}\nType: ${source.sourceType}\nSnippet: ${source.snippet.slice(0, 500)}`,
             );
         }
-        const claimIdByOriginalId = new Map<string, string>();
         for (const [evidenceId, claim] of claimByEvidenceId) {
-            claimIdByOriginalId.set(claim.id, evidenceId);
-            contextParts.push(`[${evidenceId}] Claim: ${claim.text.slice(0, 500)}`);
+            const sourceRef = [...sourceByEvidenceId.entries()].find(([, source]) => source.id === claim.sourceId)?.[0];
+            contextParts.push(`[${evidenceId}] Claim: ${claim.text.slice(0, 500)}\nSource reference: ${sourceRef ?? 'unresolved'}\nRecorded contradictions: ${claim.contradictions.join('; ') || 'none'}`);
         }
 
         try {
