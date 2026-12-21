@@ -50,7 +50,7 @@ def assess_pricing_evidence(record: dict, *, now: datetime | None = None,
         reasons.append("provider_unknown")
     if not isinstance(model, str) or not model.strip():
         reasons.append("model_unknown")
-    if source not in _CATALOG_SOURCES:
+    if not isinstance(source, str) or source not in _CATALOG_SOURCES:
         reasons.append("source_not_approved_catalog")
     if not isinstance(revision, str) or not revision.strip():
         reasons.append("source_revision_missing")
@@ -67,7 +67,7 @@ def assess_pricing_evidence(record: dict, *, now: datetime | None = None,
 
     retrieved = _aware_datetime(record.get("retrieved_at"))
     current = now or datetime.now(timezone.utc)
-    if current.tzinfo is None or current.utcoffset() is None:
+    if not isinstance(current, datetime) or current.tzinfo is None or current.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
     if retrieved is None:
         reasons.append("per_model_retrieval_time_missing_or_invalid")
