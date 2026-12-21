@@ -1252,7 +1252,22 @@ async def _act_locked(req: ActRequest) -> dict[str, Any]:
             target = _check_url(req.url, allowed)
             if _is_restricted_browser_target(urllib.parse.unquote(target)):
                 raise HTTPException(status_code=403, detail="potentially destructive or transactional navigation is blocked")
-            resp = await page.goto(target, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
+
+            async def _guard_navigation_request(route):
+                try:
+                    _check_url(route.request.url, allowed)
+                    await route.continue_()
+                except HTTPException:
+                    await route.abort()
+
+            # Guard every request (including redirects and subresources), then
+            # verify the final document URL before reporting navigation success.
+            await page.route("**/*", _guard_navigation_request)
+            try:
+                resp = await page.goto(target, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
+                _check_url(page.url, allowed)
+            finally:
+                await page.unroute("**/*", _guard_navigation_request)
             output = f"goto {target} (http {resp.status if resp else '?'})"
         elif action == "mouse_move":
             x, y = _act_coord(req.coordinate, width, height, "coordinate")
