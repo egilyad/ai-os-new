@@ -76,7 +76,7 @@ export interface ComputerActionResult {
 }
 
 export interface ComputerExecutor {
-    execute(action: ComputerActionInput, ctx: { ticketId?: string }): Promise<ComputerActionResult>;
+    execute(action: ComputerActionInput, ctx: { ticketId?: string; signal?: AbortSignal }): Promise<ComputerActionResult>;
 }
 
 export type ComputerUseProvider = 'anthropic' | 'gemini-computer';
@@ -101,6 +101,8 @@ export interface ComputerUseLoopOptions {
      * в абсолютные пиксели — loop и sidecar без изменений.
      */
     provider?: ComputerUseProvider;
+    /** Cancels approval wait, model requests and in-flight browser execution. */
+    signal?: AbortSignal;
 }
 
 export interface ComputerUseLoopResult {
@@ -254,7 +256,14 @@ export class ComputerUseLoopService {
                     `computer.use: approval ${req.id} timed out waiting for human decision`,
                 );
             }
-            await new Promise((r) => setTimeout(r, pollMs));
+            if (opts.signal?.aborted) throw new DOMException('The operation was aborted', 'AbortError');
+            await new Promise<void>((resolve, reject) => {
+                const timer = setTimeout(() => { cleanup(); resolve(); }, pollMs);
+                const onAbort = () => { clearTimeout(timer); cleanup(); reject(new DOMException('The operation was aborted', 'AbortError')); };
+                const cleanup = () => opts.signal?.removeEventListener('abort', onAbort);
+                opts.signal?.addEventListener('abort', onAbort, { once: true });
+                if (opts.signal?.aborted) onAbort();
+            });
         }
         // Явно требуем проверку: человек только что одобрил ЭТУ заявку —
         // run() перепроверит binding и сожжёт её через claim при любой
@@ -264,6 +273,7 @@ export class ComputerUseLoopService {
             task,
             approvedRequestId: req.id as number,
             requireApproval: true,
+            signal: opts.signal,
         });
         return { ...res, approvedRequestId: req.id as number };
     }
@@ -411,12 +421,14 @@ export class ComputerUseLoopService {
                 : `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
 
         for (let turn = 0; turn < maxTurns; turn++) {
+            if (opts.signal?.aborted) throw new DOMException('The operation was aborted', 'AbortError');
             const res = await this.deps.llm.chat(messages, {
                 provider,
                 model: opts.model,
                 maxTokens: 1024,
                 computerUse: { displayWidthPx, displayHeightPx },
                 cacheScope: { agentId, sessionId },
+                signal: opts.signal,
             });
             messages.push({
                 role: 'assistant',
@@ -498,7 +510,7 @@ export class ComputerUseLoopService {
                 }
                 let result: ComputerActionResult;
                 try {
-                    result = await this.deps.executor.execute(input, { ticketId });
+                    result = await this.deps.executor.execute(input, { ticketId, signal: opts.signal });
                 } catch (e) {
                     // Транспорт мёртв — жечь оставшиеся turns бессмысленно.
                     const msg = e instanceof Error ? e.message : String(e);
