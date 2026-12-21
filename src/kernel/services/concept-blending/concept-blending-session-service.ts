@@ -61,7 +61,6 @@ export class ConceptBlendingSessionService {
             const runningSession: ConceptBlendingSession = {
                 ...session,
                 status: 'running',
-                errorMessage: undefined,
                 updatedAt: this.now(),
             };
             await this.store.saveCheckpoint(runningSession, expectedUpdatedAt);
