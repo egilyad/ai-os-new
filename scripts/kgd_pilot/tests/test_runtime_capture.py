@@ -98,6 +98,12 @@ class RuntimeCaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sanitize_runtime_inspection(source)
 
+    def test_rejects_sensitive_dynamic_map_keys(self):
+        source = report()
+        source["fallback"]["chains"]["apiKey"] = []
+        with self.assertRaises(ValueError):
+            sanitize_runtime_inspection(source)
+
     def test_rejects_unknown_top_level_fields(self):
         source = report()
         source["vaultDump"] = "CANARY_SECRET_DO_NOT_LEAK"
