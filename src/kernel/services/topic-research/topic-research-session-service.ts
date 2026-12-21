@@ -70,8 +70,9 @@ export class TopicResearchSessionService implements TopicResearchSessionCommandS
     if (current.revision !== input.expectedRevision) {
       throw new Error('Topic Research session changed in another tab; refresh before editing.');
     }
-    if (current.status === 'running' || current.status === 'completed' || current.status === 'failed') {
-      throw new Error(`Question Grid cannot be edited while session status is ${current.status}.`);
+    if (current.status === 'running' || current.status === 'completed' || current.status === 'failed' ||
+        current.cycles[current.cycles.length - 1]?.status === 'running') {
+      throw new Error('Question Grid cannot be edited while a research cycle is running or the session is terminal.');
     }
     if (input.grid.id !== current.grid.id || input.grid.createdAt !== current.grid.createdAt) {
       throw new Error('Question Grid identity and creation time are immutable.');
@@ -101,7 +102,10 @@ export class TopicResearchSessionService implements TopicResearchSessionCommandS
     const updated: TopicResearchSessionRecord = {
       ...current,
       status: current.status === 'draft' ? 'ready' : current.status,
-      grid: input.grid,
+      grid: {
+        ...input.grid,
+        dimensions: [...new Set([...input.grid.dimensions, ...input.grid.nodes.map((node) => node.dimension)])].sort(),
+      },
       revision: current.revision + 1,
       updatedAt: input.at,
     };
