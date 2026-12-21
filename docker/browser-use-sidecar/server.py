@@ -56,7 +56,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-Browser-Operation-Id"],
     max_age=600,
 )
 
@@ -1147,24 +1147,67 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail="semantic field fill failed; request a fresh snapshot and retry if appropriate") from exc
 
 
+# B6.7: bounded process-local operation status; never stores payloads or results.
+# Missing entries are UNKNOWN, including after restart; never proof of non-execution.
+_browser_operations: dict[str, str] = {}
+_BROWSER_OPERATION_LIMIT = 256
+
+
+def _valid_operation_id(operation_id: str) -> bool:
+    return len(operation_id) == 32 and all(c in "0123456789abcdef" for c in operation_id)
+
+
+def _begin_browser_operation(request: Request) -> str | None:
+    operation_id = request.headers.get("x-browser-operation-id")
+    if operation_id is None:
+        return None
+    if not _valid_operation_id(operation_id):
+        raise HTTPException(status_code=422, detail="invalid browser operation id")
+    if operation_id in _browser_operations:
+        raise HTTPException(status_code=409, detail="browser operation id already used")
+    if len(_browser_operations) >= _BROWSER_OPERATION_LIMIT:
+        raise HTTPException(status_code=503, detail="browser operation ledger full")
+    _browser_operations[operation_id] = "queued"
+    return operation_id
+
+
+@app.get("/operation/{operation_id}")
+async def browser_operation_status(operation_id: str) -> dict[str, Any]:
+    if not _valid_operation_id(operation_id):
+        raise HTTPException(status_code=422, detail="invalid browser operation id")
+    return {"operationId": operation_id, "status": _browser_operations.get(operation_id, "unknown")}
+
+
+async def _run_browser_operation(request: Request, execute: Any) -> dict[str, Any]:
+    operation_id = _begin_browser_operation(request)
+    try:
+        async with _act_session_lock:
+            if await request.is_disconnected():
+                if operation_id:
+                    _browser_operations[operation_id] = "not_started"
+                raise HTTPException(status_code=499, detail="client disconnected before browser action")
+            if operation_id:
+                _browser_operations[operation_id] = "running"
+            result = await execute()
+            if operation_id:
+                _browser_operations[operation_id] = "completed"
+            return result
+    except BaseException:
+        if operation_id and _browser_operations.get(operation_id) == "queued":
+            _browser_operations[operation_id] = "not_started"
+        elif operation_id and _browser_operations.get(operation_id) == "running":
+            _browser_operations[operation_id] = "uncertain"
+        raise
+
+
 @app.post("/fill")
 async def fill_semantic(req: SemanticFillRequest, request: Request) -> dict[str, Any]:
-    async with _act_session_lock:
-        # A client may disconnect while waiting for the shared browser session.
-        # Check after acquiring the lock, before dispatching any browser operation.
-        if await request.is_disconnected():
-            raise HTTPException(status_code=499, detail="client disconnected before browser action")
-        return await _fill_semantic_locked(req)
+    return await _run_browser_operation(request, lambda: _fill_semantic_locked(req))
 
 
 @app.post("/click")
 async def click_semantic(req: SemanticClickRequest, request: Request) -> dict[str, Any]:
-    async with _act_session_lock:
-        # A client may disconnect while waiting for the shared browser session.
-        # Check after acquiring the lock, before dispatching any browser operation.
-        if await request.is_disconnected():
-            raise HTTPException(status_code=499, detail="client disconnected before browser action")
-        return await _click_semantic_locked(req)
+    return await _run_browser_operation(request, lambda: _click_semantic_locked(req))
 
 
 async def _act_locked(req: ActRequest) -> dict[str, Any]:
@@ -1295,9 +1338,4 @@ async def _act_locked(req: ActRequest) -> dict[str, Any]:
 
 @app.post("/act")
 async def act(req: ActRequest, request: Request) -> dict[str, Any]:
-    async with _act_session_lock:
-        # A client may disconnect while waiting for the shared browser session.
-        # Check after acquiring the lock, before dispatching any browser operation.
-        if await request.is_disconnected():
-            raise HTTPException(status_code=499, detail="client disconnected before browser action")
-        return await _act_locked(req)
+    return await _run_browser_operation(request, lambda: _act_locked(req))
