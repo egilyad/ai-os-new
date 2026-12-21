@@ -289,6 +289,18 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.audit.append).toHaveBeenCalledTimes(1); // durable release intent only; direct registry invocation
     });
 
+    it('keeps quarantine active when the approval service throws', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        h.approvalService.request.mockRejectedValue(new Error('approval channel unavailable'));
+
+        await h.service.ask({ text: 'inspect browser recovery quarantine and release it' });
+
+        expect(h.approvalService.request).toHaveBeenCalledTimes(1);
+        expect(h.lock.acquire).not.toHaveBeenCalled();
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only
+    });
+
     it('preserves Sidecar operation identity when semantic click or fill throws after dispatch', async () => {
         const h = makeHarness({ approval: 'allow' });
         h.browser.fillSemantic.mockRejectedValue(new BrowserOperationError(OPERATION_ID, 'response body unavailable'));
