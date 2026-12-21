@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI, type GenerativeModel, type Part } from '@google/generative-ai';
 import { rootLogger } from './logger-service';
-import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
+import { GEMINI_FREE_TIER_ONLY, GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 import type {
     ChatMessage,
     SendMessageOptions,
@@ -140,10 +140,12 @@ export class GoogleGenAIService {
             model: modelName,
             generationConfig,
         };
-        if (options?.googleSearchGrounding) {
+        if (options?.googleSearchGrounding && !GEMINI_FREE_TIER_ONLY) {
             modelParams.tools = [{ googleSearch: {} }];
+        } else if (options?.googleSearchGrounding && GEMINI_FREE_TIER_ONLY) {
+            LOGGER.warn('GoogleGenAI', 'Blocked Google Search Grounding by Free Tier policy');
         }
-        if (options?.vertexSearchGrounding) {
+        if (options?.vertexSearchGrounding && !GEMINI_FREE_TIER_ONLY) {
             const tools = (modelParams.tools as Array<Record<string, unknown>>) || [];
             const vs: VertexSearchConfig =
                 typeof options.vertexSearchGrounding === 'object'
@@ -298,6 +300,9 @@ export class GoogleGenAIService {
         prompt: string,
         options?: { aspectRatio?: string; personGeneration?: string; safetyFilterLevel?: string },
     ): Promise<{ images: string[]; mimeType: string }> {
+        if (GEMINI_FREE_TIER_ONLY) {
+            throw new Error('Gemini image generation is blocked by the Free Tier policy');
+        }
         await this.ensureConfigured();
         if (!this.#client) throw new Error('GoogleGenAI not configured');
         const imagenConfig: Record<string, unknown> = {
