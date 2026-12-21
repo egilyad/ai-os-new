@@ -74,6 +74,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
     const [busyId, setBusyId] = useState<string | null>(null);
     const [error, setError] = useState('');
     const [datasets, setDatasets] = useState<AnalysisDatasetMeta[]>([]);
+    const [referenceDatasetId, setReferenceDatasetId] = useState('');
     const [selectedDatasetId, setSelectedDatasetId] = useState('');
     const [datasetItems, setDatasetItems] = useState<AnalysisDatasetItem[]>([]);
 
@@ -217,6 +218,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
             tokensPerMinute,
             temperature,
             topP,
+            ...(referenceDatasetId ? { referenceDatasetId } : {}),
         };
         try {
             const created = await sesSessionService.createSession(id, config, execution);
@@ -267,6 +269,15 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                         <span>{t('stochastic_search.model')}</span>
                         <select value={model} onChange={(event) => setModel(event.target.value)} disabled={loadingModels || !models.length} style={fieldStyle}>
                             {models.map((item) => <option key={item} value={item}>{item}</option>)}
+                        </select>
+                    </label>
+                    <label style={{ display: 'grid', gap: 5 }}>
+                        <span>{t('ses.reference_dataset')}</span>
+                        <select value={referenceDatasetId} onChange={(event) => setReferenceDatasetId(event.target.value)} style={fieldStyle}>
+                            <option value="">{t('ses.no_reference_dataset')}</option>
+                            {datasets.map((dataset) => <option key={dataset.datasetId} value={dataset.datasetId}>
+                                {dataset.sourceKind} · {dataset.title} ({dataset.totalItems})
+                            </option>)}
                         </select>
                     </label>
                     <label style={{ display: 'grid', gap: 5 }}>
