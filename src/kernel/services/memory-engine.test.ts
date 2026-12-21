@@ -212,6 +212,9 @@ describe('MemoryService provider embeddings', () => {
         });
         await new Promise((r) => setTimeout(r, 20));
 
+        const initial = await service.backfillProviderEmbeddings();
+        expect(initial.embedded).toBe(1);
+
         activeModel = 'gemini-embedding-2';
         const result = await service.backfillProviderEmbeddings();
 
