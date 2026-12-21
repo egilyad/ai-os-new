@@ -201,25 +201,6 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
     }
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
-      const sessionRow = await db.keyValue.get(SESSION_PREFIX + finalization.sessionId) as Row | undefined;
-      if (!sessionRow) throw new Error('Cannot persist follow-up finalization: Topic Research session does not exist.');
-      const session = sessionRow.value as { id?: string; revision?: number; cycles?: readonly { cycleNumber: number }[] };
-      const latestSessionCycle = Math.max(-1, ...(session.cycles ?? []).map(cycle => cycle.cycleNumber));
-      if (session.id !== finalization.sessionId || session.revision !== finalization.sessionRevision
-          || latestSessionCycle !== finalization.cycleNumber) {
-        throw new Error('Stale follow-up finalization rejected: session revision or active cycle changed before persistence.');
-      }
-      if (!session.cycles?.some(cycle => cycle.cycleNumber === finalization.cycleNumber)) {
-        throw new Error('Follow-up finalization references a cycle number absent from the current session.');
-      }
-      const cycleRow = await db.keyValue.get(cycleKey(finalization.sessionId, finalization.cycleId)) as Row | undefined;
-      if (!cycleRow) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
-      const cycleRecord = parseCycle(cycleRow, finalization.sessionId);
-      if (cycleRecord.sessionRevision !== finalization.planSessionRevision
-          || cycleRecord.cycle.plan.id !== finalization.planId
-          || cycleRecord.cycle.plan.queueId !== finalization.queueId) {
-        throw new Error('Follow-up finalization cycle snapshot revision mismatch.');
-      }
       const id = finalizationKey(finalization.sessionId, finalization.id);
       const existing = await db.keyValue.get(id) as Row | undefined;
       if (existing) {
@@ -229,11 +210,24 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
         }
         return current;
       }
-      const priorFinalizations = await db.keyValue.where('id')
-        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
-      if (priorFinalizations.some(row => (row.value as ResearchFollowUpFinalizationRecord).cycleNumber === finalization.cycleNumber)) {
-        throw new Error('Follow-up cycle already has an immutable finalization record.');
+
+      const sessionRow = await db.keyValue.get(SESSION_PREFIX + finalization.sessionId) as Row | undefined;
+      if (!sessionRow) throw new Error('Cannot persist follow-up finalization: Topic Research session does not exist.');
+      const session = sessionRow.value as { id?: string; revision?: number; cycles?: readonly { cycleNumber: number }[] };
+      const latestSessionCycle = Math.max(-1, ...(session.cycles ?? []).map(cycle => cycle.cycleNumber));
+      if (session.id !== finalization.sessionId || session.revision !== finalization.sessionRevision
+          || latestSessionCycle !== finalization.cycleNumber) {
+        throw new Error('Stale follow-up finalization rejected: session revision or active cycle changed before persistence.');
       }
+      const cycleRow = await db.keyValue.get(cycleKey(finalization.sessionId, finalization.cycleId)) as Row | undefined;
+      if (!cycleRow) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
+      const cycleRecord = parseCycle(cycleRow, finalization.sessionId);
+      if (cycleRecord.sessionRevision !== finalization.planSessionRevision
+          || cycleRecord.cycle.plan.id !== finalization.planId
+          || cycleRecord.cycle.plan.queueId !== finalization.queueId) {
+        throw new Error('Follow-up finalization cycle snapshot revision mismatch.');
+      }
+
       const headId = finalizationHeadKey(finalization.sessionId);
       const headRow = await db.keyValue.get(headId) as Row | undefined;
       const head = headRow?.value as Head | undefined;
@@ -243,6 +237,12 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       }
       if (currentSequence !== expectedSequence) {
         throw new Error('Follow-up finalization sequence changed in another tab; stale append refused.');
+      }
+
+      const priorFinalizations = await db.keyValue.where('id')
+        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
+      if (priorFinalizations.some(row => (row.value as ResearchFollowUpFinalizationRecord).cycleNumber === finalization.cycleNumber)) {
+        throw new Error('Follow-up cycle already has an immutable finalization record.');
       }
       const record: ResearchFollowUpFinalizationRecord = {
         ...finalization, sequence: currentSequence + 1,
