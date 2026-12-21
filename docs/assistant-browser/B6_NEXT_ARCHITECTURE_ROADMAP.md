@@ -107,6 +107,26 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 - `/execute` has bearer authentication only when `BROWSER_USE_TOKEN` is configured; it has no per-operation `X-Browser-Operation-Id` ledger, Assistant approval, shared mutation lock, durable intent audit, or quarantine integration. The route performs initial task URL extraction/checks, but the full-agent path relies on prompt text for subsequent domain restrictions. Treat it as a separate privileged capability.
 - Before B6 closes, either disable `/execute` by default for the Assistant deployment (feature flag / explicit opt-in) or give it a separately approved policy boundary with request-level SSRF/domain enforcement, exclusive browser-session ownership, operation identity/status reconciliation, and audit/quarantine. Do not assume the `/act` stepwise controls protect it.
 
+### B6.12 source audit — additional legacy execution paths found
+
+The branch-wide source audit found two additional browser execution paths beyond the Phase 78 semantic Assistant tools. The earlier statement that Phase 78 does not call `BrowserUseService.execute()` remains true, but it is not a complete inventory of browser mutations in the application.
+
+| Entry point | Registration / execution path | Sidecar endpoint | Approval model | Phase 78 protections |
+|---|---|---|---|---|
+| `assistant.browser.navigate/click/fill` | `phase78-assistant.ts` → `AssistantService` action gate | `/act`, `/click`, `/fill` | Per-action `ToolApprovalService` approval | Yes: local mutation lane, Dexie cross-tab lock/fence, intent audit, quarantine/recovery; operation ledger for `/act`/`click`/`fill` |
+| `browser.act` | `phase70-browser-use.ts` registers a ToolRunner tool → `BrowserUseService.execute()` | `/execute` (or company gateway run adapter `browser-use`) | Legacy ToolRunner governance/pipeline when gating applies to the agent; registration comment documents AgemsApproval/bridge, but this is task-level autonomous approval, not Phase 78 per-action approval | No: no Phase 78 browser mutation lane, lock, quarantine, recovery ticket, or operation ledger |
+| `computer.use` | `phase71-computer-use-loop.ts` → `ComputerUseLoopService.runApproved()` → `SidecarComputerExecutor` | raw `/act` (or company gateway `computer-act`) | Fresh, task-bound AgemsApproval request; one approval authorizes a bounded multi-turn computer loop, and the request is claimed once | No: separate approval subsystem; no Phase 78 mutation lane/quarantine/operation ledger; no per-action Assistant approval |
+| `BrowserHarnessService.act` | `BrowserHarnessService` → injected `IComputerService` | Depends on injected executor | Harness validation plus caller's ticket flow | Not proven to share Phase 78 controls; trace its concrete `IComputerService` wiring before treating it as an active route |
+
+Important distinctions:
+- `browser.act` is not an unapproved route by definition: it is designed to pass through the legacy ToolRunner governance/approval pipeline. However, that approval is not equivalent to the Phase 78 per-action gate and does not add the latter's lock, quarantine, recovery, or operation reconciliation.
+- `computer.use` is also explicitly approval-gated and binds the approval to agent, tool, task, and optionally provider. One approved task can nevertheless drive multiple raw `/act` actions in a computer-use loop. Those individual actions do not pass through Phase 78's approval gate or mutation serialization.
+- `POST /act` is wrapped by the Sidecar operation ledger only when called through the newer `BrowserUseService.act()` transport. `SidecarComputerExecutor` posts directly to `/act` without `X-Browser-Operation-Id`, so `computer.use` mutations do not get B6.7 operation reconciliation.
+- `POST /execute` is called by `BrowserUseService.execute()` and is not wrapped by the Sidecar operation ledger. The `browser.act` tool can also select the company-gateway `browser-use` adapter path, so auditing only the direct Sidecar URL would miss that route.
+- The Phase 70 tool registration and Phase 71 computer loop are active registrations in the branch; they are not merely dead service classes. The Phase 59 BrowserHarness registration does not expose a direct Sidecar call in its registration file, but its injected executor wiring still needs a concrete resolution trace.
+
+B6.12 must therefore produce a policy decision for all four entry points, not only the Phase 78 action IDs. Until a single Browser Operator control plane exists, the legacy paths must either be explicitly disabled in the Assistant-facing deployment or documented and enforced as separate privileged capabilities with their own approval, session-ownership, audit, cancellation, and recovery contracts. Do not describe the entire application as protected by the Phase 78 mutation gate.
+
 ### B7 — Session & Takeover fencing
 
 - Add a monotonically increasing session generation (epoch/fencing token) owned by the browser-session controller. Increment it whenever control changes between agent and user, a browser context/page is replaced, or the session is reset.
