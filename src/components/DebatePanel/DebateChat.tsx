@@ -233,7 +233,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                         borderTopRightRadius: isUser ? '4px' : '20px',
                                         fontSize: '1rem',
                                         lineHeight: 1.6,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         boxShadow: '0 10px 25px -5px rgba(0,0,0,0.3)',
                                         backdropFilter: 'blur(10px)',
                                         overflow: 'hidden',
