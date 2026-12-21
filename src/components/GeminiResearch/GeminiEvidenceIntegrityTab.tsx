@@ -256,7 +256,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                         Breadth-first traversal of the recorded connected component · {graphTrace.nodes.length} nodes · {graphTrace.edges.length} traversed links. Relationships are navigated in either direction; their original direction is retained.
                                     </div>
                                     {graphTrace.nodes.map((node, index) => {
-                                        const incomingTraceEdge = graphTrace.edges.find((edge) => edge.to === node.id || edge.from === node.id);
+                                        const incomingTraceEdge = graphTrace.edges[index - 1];
                                         return (
                                             <div key={node.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderTop: '1px solid var(--border-subtle)' }}>
                                                 <span style={{ color: 'var(--slate-500)', fontSize: '0.68rem', width: 18 }}>{index + 1}.</span>
