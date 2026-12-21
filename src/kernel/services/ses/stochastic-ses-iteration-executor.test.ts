@@ -28,6 +28,11 @@ const context: SesIterationContext = {
         acceptedAt: '2026-12-21T00:00:00.000Z',
     }],
     excludedFingerprints: ['local|vector|index'],
+    referenceItems: [{
+        sourceKind: 'role-experiment', itemId: 'role-run-1', status: 'pending',
+        outputText: 'Compare graph and keyword retrieval results.', score: 0.76,
+        createdAt: '2026-12-20T00:00:00.000Z',
+    }],
     lastRejectionReason: 'duplicate_similarity:0.91',
 };
 
@@ -80,6 +85,9 @@ describe('StochasticSesIterationExecutor', () => {
             lastRejectionReason: 'duplicate_similarity:0.91',
         });
         expect(payload.acceptedHistory).toHaveLength(1);
+        expect(payload.referenceItems).toMatchObject([{
+            sourceKind: 'role-experiment', itemId: 'role-run-1', status: 'pending', score: 0.76,
+        }]);
     });
 
     it('keeps provider-specific Anthropic sampling options compatible', async () => {
