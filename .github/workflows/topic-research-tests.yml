@@ -9,6 +9,10 @@ on:
       - "src/kernel/services/topic-research/**"
       - "src/kernel/service-registration/phase118-topic-research.ts"
       - "src/kernel/service-registration/index.ts"
+      - "src/kernel/instances/core-references.ts"
+      - "src/components/TopicResearchPanel/**"
+      - "src/route-registry-content.ts"
+      - "src/route-imports.ts"
       - ".github/workflows/topic-research-tests.yml"
   pull_request:
     branches:
@@ -16,6 +20,12 @@ on:
     paths:
       - "src/kernel/contracts/topic-research-*.ts"
       - "src/kernel/services/topic-research/**"
+      - "src/kernel/service-registration/phase118-topic-research.ts"
+      - "src/kernel/service-registration/index.ts"
+      - "src/kernel/instances/core-references.ts"
+      - "src/components/TopicResearchPanel/**"
+      - "src/route-registry-content.ts"
+      - "src/route-imports.ts"
       - ".github/workflows/topic-research-tests.yml"
 
 permissions:
@@ -42,7 +52,6 @@ jobs:
         run: npm ci
       - name: TypeScript check
         run: npm run typecheck:fast
-        continue-on-error: true
       - name: Run focused TRS tests
         run: >-
           npx vitest run
