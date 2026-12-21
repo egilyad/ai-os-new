@@ -331,3 +331,7 @@ export const providerTracker = lazyService<ProviderTracker>('providerTracker');
 // ── Agent Presence ──
 import type { PresenceStore as PresenceStoreType } from '../services/presence/presence-store';
 export const presenceStore = lazyService<PresenceStoreType>('presenceStore');
+
+export const topicResearchRunService = lazyService<
+    import('../services/topic-research/topic-research-run-service').TopicResearchRunService
+>('topicResearchRunService');
