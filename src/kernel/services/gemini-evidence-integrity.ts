@@ -106,7 +106,7 @@ export function buildGeminiEvidenceIntegrityReport(
         })),
     }));
 
-    const integrityAnomalies = anomalyResult.anomalies.map((anomaly, index) => ({
+    const integrityAnomalies = anomalyResult.anomalies.map((anomaly) => ({
         type: anomaly.type,
         severity: anomaly.severity,
         evidenceBasis: anomaly.evidenceBasis,
