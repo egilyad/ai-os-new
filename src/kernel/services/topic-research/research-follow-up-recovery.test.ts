@@ -121,10 +121,12 @@ describe('ResearchFollowUpRecoveryService', () => {
       taskIds: [], reasons: [],
     } as ResearchFollowUpFinalizationRecord;
     const second = { ...first, id: 'final-2', cycleNumber: 2, cycleId: 'cycle-2', sequence: 2 };
+    const secondCycle = oldCycle(3, 2);
+    const cycle2 = { ...secondCycle, id: 'cycle-2', cycle: { ...secondCycle.cycle, id: 'cycle-2' } };
     const currentSession = {
       ...session, cycles: [{ cycleNumber: 2 }, { cycleNumber: 3 }],
     } as unknown as TopicResearchSessionRecord;
-    const { service } = setup([], [oldCycle(3, 1)], [first, second]);
+    const { service } = setup([], [oldCycle(3, 1), cycle2], [first, second]);
     await expect(service.recover({
       session: currentSession, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z',
     })).rejects.toThrow(/finalization/);
