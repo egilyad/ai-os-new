@@ -514,7 +514,7 @@ export class CognitiveService {
             if (
                 !provider ||
                 provider === 'auto' ||
-                !FREE_TIER_ROUTING_PROVIDERS.some((allowed) => allowed === provider.toLowerCase())
+                provider.toLowerCase() !== FREE_TIER_ROUTING_PROVIDERS[0]
             ) return undefined;
             const rawModel = typeof cfg.model === 'string' ? cfg.model : '';
             const model =
