@@ -57,3 +57,26 @@ export interface SesIterationContext {
 export interface SesIterationExecutor {
   generateCandidate(ctx: SesIterationContext, signal?: AbortSignal): Promise<SesCandidateProposal>;
 }
+
+export type SesSessionStatus = 'created' | 'running' | 'paused' | 'completed' | 'failed';
+
+export interface SesPersistedSession {
+  readonly id: string;
+  readonly config: SesConfig;
+  readonly status: SesSessionStatus;
+  readonly accepted: readonly SesAcceptedItem[];
+  readonly attempts: readonly SesIterationAttempt[];
+  readonly totalAttempts: number;
+  readonly rejectedDuplicates: number;
+  readonly stopReason?: SesStopReason;
+  readonly errorMessage?: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface SesSessionStore {
+  create(session: SesPersistedSession): Promise<void>;
+  get(sessionId: string): Promise<SesPersistedSession | null>;
+  list(): Promise<readonly SesPersistedSession[]>;
+  save(session: SesPersistedSession): Promise<void>;
+}
