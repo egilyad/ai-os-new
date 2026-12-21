@@ -143,7 +143,27 @@ describe('DexieTopicResearchSessionStore', () => {
     expect((await store.get('trs-1'))?.revision).toBe(4);
   });
 
-  it('rejects duplicate profile/source identities and dangling profile parents', async () => {
+  it('rejects duplicate source IDs and invalid dependency graphs at the storage boundary', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    const duplicateSource = {
+      id: 'source-1', uri: 'https://example.test/a', title: 'Source A', retrievedAt: now,
+    };
+    await expect(store.create({
+      ...value, sources: [duplicateSource, { ...duplicateSource, uri: 'https://example.test/b' }],
+    })).rejects.toThrow(/source IDs must be unique/);
+
+    const cyclicGrid = {
+      ...value.grid,
+      nodes: [
+        { ...value.grid.nodes[0]!, dependsOn: [{ questionId: 'q2', kind: 'answer_dependency' as const }] },
+        { ...value.grid.nodes[0]!, id: 'q2', dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' as const }] },
+      ],
+    };
+    await expect(store.create({ ...value, grid: cyclicGrid })).rejects.toThrow(/Question Grid is invalid.*Cycle detected/);
+  });
+
+  it('rejects duplicate profile identities and dangling profile parents', async () => {
     const store = new DexieTopicResearchSessionStore();
     const duplicateProfile = session();
     await expect(store.create({
