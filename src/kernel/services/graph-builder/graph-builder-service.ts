@@ -1,5 +1,5 @@
 import type { IEventBus } from '../../types/interfaces';
-import { GraphSourceInputSchema, type IGraphBuilderService, type GenerateGraphOptions, type GraphSourceInput, type AutoExpandOptions, type AutoExpandResult, type AutoExpandPreview, type AutoExpandProposal, type AutoExpandAcceptResult } from '../../contracts/graph-builder';
+import { GraphSourceInputSchema, type IGraphBuilderService, type GenerateGraphOptions, type GraphSourceInput, type GraphSourceKind, type AutoExpandOptions, type AutoExpandResult, type AutoExpandPreview, type AutoExpandProposal, type AutoExpandAcceptResult } from '../../contracts/graph-builder';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { IMemoryEngine } from '../../contracts/memory';
 import type { GraphBuilderRepository } from '../../dal/graph-builder-repository';
@@ -311,10 +311,19 @@ export class GraphBuilderService implements IGraphBuilderService {
         }
     }
 
-    async mergeSourceIntoGraph(graphId: string, incoming: CreateKnowledgeGraphInput): Promise<KnowledgeGraph> {
+    async mergeSourceIntoGraph(
+        graphId: string,
+        incoming: CreateKnowledgeGraphInput & { sourceType: GraphSourceKind; sourceRef: string },
+    ): Promise<KnowledgeGraph> {
         const target = await this.get(graphId);
         if (!target) throw new Error('GraphBuilder: merge target graph was not found.');
         const parsed = CreateKnowledgeGraphInputSchema.parse(incoming);
+        const sourceKind = parsed.sourceType;
+        if (!['youtube', 'url', 'pdf', 'image'].includes(sourceKind)) {
+            throw new Error('GraphBuilder: source merge requires a supported source modality.');
+        }
+        const sourceRef = parsed.sourceRef?.trim();
+        if (!sourceRef) throw new Error('GraphBuilder: source merge requires source provenance.');
         const merged = mergeGraphSource(target, parsed, {
             createId: (prefix) => (this.deps.createId ?? genId)(prefix),
         });
@@ -323,13 +332,13 @@ export class GraphBuilderService implements IGraphBuilderService {
             edges: merged.edges,
             sources: merged.sources,
             tags: merged.tags,
-            sourceType: target.sourceType === parsed.sourceType ? target.sourceType : 'mixed',
+            sourceType: target.sourceType === sourceKind ? target.sourceType : 'mixed',
         });
         if (!updated) throw new Error('GraphBuilder: merge target graph no longer exists.');
         this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_SOURCE_MERGED, {
             targetGraphId: updated.id,
-            sourceKind: parsed.sourceType,
-            sourceRef: parsed.sourceRef ?? parsed.title,
+            sourceKind,
+            sourceRef,
             version: updated.version,
             nodesAdded: merged.addedNodes,
         });
