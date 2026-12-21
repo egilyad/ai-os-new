@@ -82,6 +82,31 @@ describe('ResearchFollowUpCycleFinalizationCoordinator', () => {
     expect(persistence.appendFinalization).not.toHaveBeenCalled();
   });
 
+  it('rejects a terminal label that disagrees with task outcomes', async () => {
+    const { persistence, coordinator } = setup();
+    const inconsistent: ResearchFollowUpCycleLifecycleSnapshot = {
+      ...snapshot(),
+      status: 'failed',
+    };
+    await expect(coordinator.finalize({
+      snapshot: inconsistent, cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
+    })).rejects.toThrow(/does not match task outcomes/);
+    expect(persistence.appendFinalization).not.toHaveBeenCalled();
+  });
+
+  it('rejects duplicate task identities before persisting a finalization', async () => {
+    const { persistence, coordinator } = setup();
+    const base = snapshot();
+    const duplicate: ResearchFollowUpCycleLifecycleSnapshot = {
+      ...base,
+      tasks: [...base.tasks, { ...base.tasks[0]! }],
+    };
+    await expect(coordinator.finalize({
+      snapshot: duplicate, cycleId: 'cycle-1', cycleNumber: 2, finalizedAt: at,
+    })).rejects.toThrow(/unique, non-empty task identities/);
+    expect(persistence.appendFinalization).not.toHaveBeenCalled();
+  });
+
   it('requires a persisted cycle snapshot matching the lifecycle revision', async () => {
     const { persistence, coordinator } = setup();
     vi.mocked(persistence.listCycles).mockResolvedValue([]);
