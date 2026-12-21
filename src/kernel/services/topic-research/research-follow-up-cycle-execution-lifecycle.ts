@@ -37,7 +37,10 @@ export interface ResearchFollowUpCycleLifecycleSnapshot {
   readonly sessionId: string;
   readonly planId: string;
   readonly queueId: string;
+  /** Revision used to calculate the immutable plan. */
   readonly sessionRevision: number;
+  /** Current live session revision after any checkpoints and reviews. */
+  readonly liveSessionRevision: number;
   readonly status: ResearchFollowUpCycleLifecycleStatus;
   readonly tasks: readonly ResearchFollowUpTaskLifecycle[];
   readonly reviewHistoryIds: readonly string[];
@@ -230,7 +233,8 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     });
     return {
       sessionId: input.sessionId, planId: input.plan.id, queueId: input.queue.id,
-      sessionRevision: input.plan.sessionRevision, status: cycleStatus(tasks),
+      sessionRevision: input.plan.sessionRevision, liveSessionRevision: session.revision,
+      status: cycleStatus(tasks),
       tasks, reviewHistoryIds: matchingHistories.map(history => history.id), updatedAt: input.updatedAt,
     };
   }
