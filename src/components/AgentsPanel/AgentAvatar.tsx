@@ -1,3 +1,5 @@
+import { generateCanonicalAgentAvatar } from '../../kernel/services/agent-avatar-palette';
+
 // Clawd (Claude Code mascot) icon set — `public/icons/clawd/*.svg`.
 // State icons used as deterministic per-agent avatars when no explicit status.
 const CLAWD_STATE_ICONS = [
@@ -21,59 +23,9 @@ const STATUS_TO_CLAWD: Record<string, string> = {
     error: 'error',
 };
 
-const COLORS = [
-    '#3b82f6',
-    '#10b981',
-    '#a855f7',
-    '#f59e0b',
-    '#ef4444',
-    '#06b6d4',
-    '#ec4899',
-    '#8b5cf6',
-    '#14b8a6',
-    '#f97316',
-    '#6366f1',
-    '#84cc16',
-];
-
-const EMOJIS = [
-    '🤖',
-    '🧠',
-    '⚡',
-    '🔧',
-    '📊',
-    '🛡️',
-    '🎯',
-    '💡',
-    '🔬',
-    '🎨',
-    '📝',
-    '🚀',
-    '🧪',
-    '🏗️',
-    '🔍',
-    '⚙️',
-    '🌐',
-    '🧩',
-    '💻',
-    '🎪',
-];
-
-function hashString(str: string): number {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash);
-}
-
 export function getAgentAvatar(agentId: string): { color: string; emoji: string } {
-    const safeId = agentId || 'unknown';
-    const h = hashString(safeId);
-    return {
-        color: COLORS[h % COLORS.length]!,
-        emoji: EMOJIS[h % EMOJIS.length]!,
-    };
+    const avatar = generateCanonicalAgentAvatar(agentId || 'unknown');
+    return { color: avatar.color, emoji: avatar.emoji };
 }
 
 interface AgentAvatarProps {
