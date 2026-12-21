@@ -88,7 +88,7 @@ describe('SesLoopEngine', () => {
         return { summary: 'Weak candidate', content: 'Insufficient evidence', score: 0.1 };
       },
     }).run({
-      targetCount: 1, maxAttemptsPerStep: 2, maxTotalAttempts: 3, maxHistoryItems: 2,
+      targetCount: 1, maxAttemptsPerStep: 5, maxTotalAttempts: 3, maxHistoryItems: 2,
       minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
     });
     expect(result.stopReason).toBe('max_total_attempts');
