@@ -116,6 +116,14 @@ describe('matchSemanticRule', () => {
     it('should match DEFAULT_SEMANTIC_RULES factual intent', () => {
         const result = matchSemanticRule(DEFAULT_SEMANTIC_RULES, cls({ intent: 'factual' }));
         expect(result?.id).toBe('factual');
-        expect(result?.target.provider).toBe('groq');
+        expect(result?.target.provider).toBe('gemini');
+    });
+});
+
+
+describe('Gemini-first routing policy', () => {
+    it('routes every default semantic intent to Gemini', () => {
+        expect(DEFAULT_SEMANTIC_RULES.length).toBeGreaterThan(0);
+        expect(DEFAULT_SEMANTIC_RULES.every((rule) => rule.target.provider === 'gemini')).toBe(true);
     });
 });
