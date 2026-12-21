@@ -208,6 +208,58 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('read-only semantic snapshot validates and bounds sidecar elements', async () => {
+        const fetchMock = vi.fn(async (url: string) => {
+            expect(url).toBe('http://localhost:3100/snapshot');
+            return jsonResponse({
+                snapshotId: 'snap-1',
+                urlOrigin: 'https://example.com',
+                elements: [
+                    { ref: 'e1', role: 'button', name: 'Continue', disabled: false },
+                    { ref: 'e2', role: 'textbox', name: 'Search', disabled: false },
+                    { ref: 'bad-ref', role: 'button', name: 'Ignored', disabled: false },
+                    { ref: 'e4', role: 'button', name: 'x'.repeat(121), disabled: false },
+                    { ref: 'e5', role: 'button', name: 'Disabled', disabled: true },
+                ],
+                truncated: false,
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const snapshot = await svc.snapshot();
+        expect(snapshot.snapshotId).toBe('snap-1');
+        expect(snapshot.urlOrigin).toBe('https://example.com');
+        expect(snapshot.elements).toEqual([
+            { ref: 'e1', role: 'button', name: 'Continue', disabled: false, untrusted: true },
+            { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, untrusted: true },
+            { ref: 'e5', role: 'button', name: 'Disabled', disabled: true, untrusted: true },
+        ]);
+        await svc.destroy();
+    });
+
+    it('semantic snapshot abort propagates to the sidecar request', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+            requestSignal = init?.signal as AbortSignal;
+            return new Promise((_resolve, reject) => {
+                requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            });
+        }) as unknown as typeof fetch);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const pending = svc.snapshot({ signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        await svc.destroy();
+    });
+
     it('act: POSTs to /act with action+params and parses output/screenshot', async () => {
         const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
             const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
