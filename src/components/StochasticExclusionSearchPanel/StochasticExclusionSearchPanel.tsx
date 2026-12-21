@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { tokens } from '../../styles/tokens';
 import { adapterRegistry, keyService, sesSessionService } from '../../kernel/instances';
@@ -76,7 +76,6 @@ const StochasticExclusionSearchPanel: React.FC = () => {
     const [datasets, setDatasets] = useState<AnalysisDatasetMeta[]>([]);
     const [selectedDatasetId, setSelectedDatasetId] = useState('');
     const [datasetItems, setDatasetItems] = useState<AnalysisDatasetItem[]>([]);
-    const controllers = useRef(new Map<string, AbortController>());
 
     const selected = useMemo(
         () => sessions.find((session) => session.id === selectedId) ?? null,
@@ -175,8 +174,6 @@ const StochasticExclusionSearchPanel: React.FC = () => {
         if (busyId) return;
         setBusyId(session.id);
         setError('');
-        const controller = new AbortController();
-        controllers.current.set(session.id, controller);
         try {
             if (resume) {
                 const currentStep = session.accepted.length + 1;
@@ -184,14 +181,13 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                 await sesSessionService.resumeSession(session.id, {
                     maxAttemptsPerStep: Math.max(maxAttemptsPerStep, session.config.maxAttemptsPerStep, usedForStep + 1),
                     maxTotalAttempts: Math.max(maxTotalAttempts, session.config.maxTotalAttempts, session.totalAttempts + 1),
-                }, controller.signal);
+                });
             } else {
-                await sesSessionService.runSession(session.id, controller.signal);
+                await sesSessionService.runSession(session.id);
             }
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
-            controllers.current.delete(session.id);
             setBusyId(null);
             await refresh(session.id);
         }
@@ -231,7 +227,9 @@ const StochasticExclusionSearchPanel: React.FC = () => {
     };
 
     const handleStop = (sessionId: string) => {
-        controllers.current.get(sessionId)?.abort();
+        if (!sesSessionService.stopSession(sessionId)) {
+            setError(t('ses.stop_unavailable'));
+        }
     };
 
     const statusLabel = (status: SesPersistedSession['status']) => t('ses.status.' + status);
@@ -357,7 +355,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                                     </p>
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, alignItems: 'center' }}>
-                                    {selected.status === 'running' && controllers.current.has(selected.id) && (
+                                    {selected.status === 'running' && (
                                         <button type="button" onClick={() => handleStop(selected.id)} style={buttonStyle}>{t('ses.stop')}</button>
                                     )}
                                     {(selected.status === 'created' || selected.status === 'paused' || selected.status === 'failed') && (
