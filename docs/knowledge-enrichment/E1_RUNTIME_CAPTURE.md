@@ -17,10 +17,18 @@ Verified source facts:
 ## Capture procedure
 
 1. Open the running SuperAgents OS instance.
-2. Open the existing **E1 · Runtime Configuration Inspection** panel (if it is present in this build).
-3. Press **Refresh**, then **Copy JSON**.
-4. Save the copied JSON locally as `runtime-inspection.json`. Do not edit it to add credentials, URLs, headers, cookies, or guessed role assignments.
-5. From the repository root run:
+2. In a Vite development build, the exact existing read-only collector can also be called from DevTools Console:
+
+   ```javascript
+   const { collectRuntimeConfigReport } = await import('/src/components/RuntimeConfigInspection.tsx');
+   const report = collectRuntimeConfigReport();
+   copy(JSON.stringify(report, null, 2));
+   ```
+
+   This imports the existing module and invokes its exported collector; it does not access a guessed `window` global. The import path is for the Vite dev server, not a production bundle. If the app build exposes the **E1 · Runtime Configuration Inspection** panel, its **Refresh** and **Copy JSON** controls call the same collector.
+
+3. Save the copied JSON locally as `runtime-inspection.json`. Do not edit it to add credentials, URLs, headers, cookies, or guessed role assignments.
+4. From the repository root run:
 
    ```powershell
    python scripts/kgd_pilot/runtime_capture.py runtime-inspection.json
@@ -28,7 +36,7 @@ Verified source facts:
 
 6. The command prints a sanitized JSON snapshot. Save it as a local pilot artifact if needed; do not commit any local secrets or unrelated browser data.
 
-The parser accepts the current panel's exact schema, rejects unknown fields and unsafe values, and prints only an explicit allowlist. It does not read browser storage itself and performs no network, provider, credential, or vault calls.
+The parser accepts the current collector's exact schema, rejects unknown fields, secret-like dynamic keys, canary token patterns, URLs and query/fragment-bearing values, and prints only an explicit allowlist. It does not read browser storage itself and performs no network, provider, credential, or vault calls.
 
 ## Honest interpretation
 
@@ -50,3 +58,13 @@ The inspected code does not expose `CONFIG`, the DI container, or a public runti
 - No credential-value inspection or key-store lookup.
 - No provider calls, health checks, model listing, embedding/chat calls or network requests.
 - No full endpoint URLs, query strings or URL fragments in the output.
+
+
+## Post-change CI baseline
+
+Both focused suites passed on the same commit `12975f2efb876200a5d0144b43a2271d53e27b77`:
+
+- E1 offline pilot: **48/48 tests**, run [50852626612](https://github.com/egilyad/ai-os-new/actions/runs/50852626612).
+- KGD focused tests: **34/34 tests**, run [50852626857](https://github.com/egilyad/ai-os-new/actions/runs/50852626857).
+
+This is the common post-capture validation SHA. It is not a full-repository TypeScript/build claim.
