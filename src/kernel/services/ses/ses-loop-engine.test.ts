@@ -107,9 +107,9 @@ describe('SesLoopEngine', () => {
       targetCount: 1, maxAttemptsPerStep: 1, maxTotalAttempts: 1, maxHistoryItems: 2,
       minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
     }, {
-      onAccepted: async (item) => {
+      onCheckpoint: async (snapshot) => {
         await Promise.resolve();
-        expect(item.summary).toBe('Persisted');
+        expect(snapshot.accepted[0]?.summary).toBe('Persisted');
         persisted = true;
       },
     });
@@ -127,14 +127,42 @@ describe('SesLoopEngine', () => {
       targetCount: 1, maxAttemptsPerStep: 1, maxTotalAttempts: 1, maxHistoryItems: 2,
       minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
     }, {
-      onAccepted: async () => { throw new Error('disk unavailable'); },
+      onCheckpoint: async (snapshot) => {
+        if (snapshot.accepted.length) throw new Error('disk unavailable');
+      },
     });
     expect(result.stopReason).toBe('executor_error');
     expect(result.accepted).toHaveLength(0);
-    expect(result.attempts[0]).toMatchObject({
-      accepted: false,
-      rejectionReason: 'persistence_error:disk unavailable',
+    expect(result.attempts).toHaveLength(0);
+    expect(result.errorMessage).toContain('disk unavailable');
+  });
+
+  it('stops after maxAttemptsPerStep and can resume with a larger per-step budget', async () => {
+    const executor: SesIterationExecutor = {
+      async generateCandidate(ctx) {
+        return ctx.attempt === 1
+          ? { summary: 'Weak', content: 'Below threshold candidate', score: 0.1 }
+          : { summary: 'Strong', content: 'Distinct candidate above threshold', score: 0.9 };
+      },
+    };
+    const first = await new SesLoopEngine(executor).run({
+      targetCount: 1, maxAttemptsPerStep: 1, maxTotalAttempts: 5, maxHistoryItems: 2,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
     });
+    expect(first.stopReason).toBe('max_attempts_per_step');
+    expect(first.totalAttempts).toBe(1);
+    const resumed = await new SesLoopEngine(executor).run({
+      targetCount: 1, maxAttemptsPerStep: 2, maxTotalAttempts: 5, maxHistoryItems: 2,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+    }, {
+      initialAccepted: first.accepted,
+      initialAttempts: first.attempts,
+      initialTotalAttempts: first.totalAttempts,
+      initialRejectedDuplicates: first.rejectedDuplicates,
+    });
+    expect(resumed.stopReason).toBe('target_reached');
+    expect(resumed.accepted).toHaveLength(1);
+    expect(resumed.attempts.map((attempt) => attempt.attempt)).toEqual([1, 2]);
   });
 
   it('rejects out-of-range model scores as executor errors', async () => {
