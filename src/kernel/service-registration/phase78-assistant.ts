@@ -135,6 +135,7 @@ export const registerPhase78: Phase = ({ register }) => {
                     additionalProperties: false,
                 },
                 action: 'tool:exec',
+                approvalRequired: true,
                 run: async (args, context) => {
                     const task = typeof args['task'] === 'string' ? args['task'].trim() : '';
                     if (!task) return { ok: false, detail: 'Browser task is required.' };
@@ -163,10 +164,10 @@ export const registerPhase78: Phase = ({ register }) => {
                             ? result.finalState
                             : result.finalState === undefined
                                 ? ''
-                                : JSON.stringify(result.finalState);
+                                : (JSON.stringify(result.finalState) ?? '');
                         const actionsText = result.actions === undefined
                             ? ''
-                            : JSON.stringify(result.actions).slice(0, 2500);
+                            : (JSON.stringify(result.actions) ?? '').slice(0, 2500);
                         return {
                             ok: result.ok,
                             detail: [
