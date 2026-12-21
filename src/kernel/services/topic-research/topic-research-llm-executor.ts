@@ -1,3 +1,4 @@
+import { detectTopicContradictions } from './topic-contradiction-detector';
 import { verifyTopicEvidence, type EvidenceAssessor } from './topic-evidence-verification';
 import { matchTopicClaimEvidence } from './topic-claim-evidence-matcher';
 import type { TopicSourceContentExtractor, TopicSourceDocument } from './topic-research-source-content';
@@ -125,8 +126,11 @@ export class TopicResearchLlmExecutor implements TopicResearchQuestionExecutor {
       claims.map((claim, index) => ({ id: linkedClaims[index]!.id, text: claim.text })),
       evidence.matches, this.assessor,
     ) : undefined;
+    const contradictions = detectTopicContradictions(evidenceVerifications ?? [],
+      claims.map((claim, index) => ({ id: linkedClaims[index]!.id, text: claim.text })));
     return {
       answer: {
+        contradictions,
         quoteEvidence: evidence.matches,
         ...(evidenceVerifications ? { evidenceVerifications } : {}),
         ...answer, content: answer.content + (claims.length ? '\n\nProposed claims:\n' + claims.map((claim, index) =>
@@ -134,7 +138,7 @@ export class TopicResearchLlmExecutor implements TopicResearchQuestionExecutor {
         epistemicStatus: 'answered_unverified', disposition: 'none',
         claimIds: linkedClaims.map(claim => claim.id), claimSourceLinks: links,
         sourceRefIds: [...new Set(links.map(link => link.sourceRefId))], depthLevel: 1,
-        perspectiveTags: [], implementationEvidenceIds: [], unresolvedContradictionIds: [],
+        perspectiveTags: [], implementationEvidenceIds: [], unresolvedContradictionIds: contradictions.map(c => c.id),
         crossCheckRecorded: false,
       },
       sources: candidates.map(c => c.reference),
