@@ -279,8 +279,8 @@ export const rawConfig: ConfigRegistry = {
             maxEntries: 1000,
             providerEmbeddings: {
                 enabled: false,
-                provider: 'openai',
-                model: 'text-embedding-3-small',
+                provider: 'gemini',
+                model: GEMINI_MODEL_CONFIG.embedding,
                 baseUrl: '',
             },
         },
