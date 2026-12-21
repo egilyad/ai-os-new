@@ -1,0 +1,88 @@
+import {
+  BLENDING_PHASE_ORDER,
+  type ConceptBlendingLlmPort, type ConceptBlendingSession, type BlendingCandidate,
+} from '../../contracts/concept-blending-pipeline';
+
+function validateSession(session: ConceptBlendingSession): void {
+  if (!session.id.trim() || !session.goal.trim()) throw new Error('Concept Blending session requires an ID and goal.');
+  if (session.inputConcepts.length < 2 || session.inputConcepts.some((item) => !item.trim())) {
+    throw new Error('Concept Blending requires at least two non-empty concepts.');
+  }
+  if (!Number.isInteger(session.currentPhaseIndex) || session.currentPhaseIndex < 0 ||
+      session.currentPhaseIndex > BLENDING_PHASE_ORDER.length) {
+    throw new Error('Concept Blending checkpoint index is invalid.');
+  }
+  if (session.phaseOutputs.length !== session.currentPhaseIndex) {
+    throw new Error('Concept Blending checkpoint outputs do not match the current phase index.');
+  }
+  for (let i = 0; i < session.phaseOutputs.length; i += 1) {
+    if (session.phaseOutputs[i]?.phase !== BLENDING_PHASE_ORDER[i]) {
+      throw new Error('Concept Blending checkpoint phase sequence is invalid.');
+    }
+  }
+}
+
+function scoreCandidate(candidate: BlendingCandidate): number {
+  return candidate.noveltyScore * 0.4 + candidate.feasibilityScore * 0.35 + candidate.coherenceScore * 0.25;
+}
+export function rankCandidates(session: ConceptBlendingSession): BlendingCandidate[] {
+  return [...session.candidates].sort((a, b) => scoreCandidate(b) - scoreCandidate(a));
+}
+
+export class ConceptBlendingPipeline {
+  constructor(private readonly llm: ConceptBlendingLlmPort, private readonly now: () => string = () => new Date().toISOString()) {}
+
+  createSession(input: { id: string; goal: string; inputConcepts: readonly string[] }): ConceptBlendingSession {
+    const concepts = input.inputConcepts.map((item) => item.trim()).filter(Boolean);
+    if (!input.id.trim() || !input.goal.trim()) throw new Error('Concept Blending requires a session ID and goal.');
+    if (concepts.length < 2) throw new Error('Concept Blending requires at least 2 non-empty input concepts.');
+    const ts = this.now();
+    return {
+      id: input.id, goal: input.goal.trim(), inputConcepts: concepts, currentPhaseIndex: 0,
+      status: 'draft', phaseOutputs: [], candidates: [], createdAt: ts, updatedAt: ts,
+    };
+  }
+
+  async runFromCheckpoint(
+    initialSession: ConceptBlendingSession,
+    options?: { signal?: AbortSignal; onCheckpoint?: (session: ConceptBlendingSession) => Promise<void> | void },
+  ): Promise<ConceptBlendingSession> {
+    validateSession(initialSession);
+    let session: ConceptBlendingSession = { ...initialSession, status: 'running', updatedAt: this.now(), errorMessage: undefined };
+    for (let idx = session.currentPhaseIndex; idx < BLENDING_PHASE_ORDER.length; idx += 1) {
+      if (options?.signal?.aborted) {
+        session = { ...session, status: 'paused', currentPhaseIndex: idx, updatedAt: this.now() };
+        await options.onCheckpoint?.(session);
+        return session;
+      }
+      const phase = BLENDING_PHASE_ORDER[idx]!;
+      try {
+        const result = await this.llm.runPhase({
+          phase, goal: session.goal, inputConcepts: session.inputConcepts,
+          previousOutputs: session.phaseOutputs, signal: options?.signal,
+        });
+        if (typeof result.content !== 'string' || !result.content.trim()) throw new Error(`Phase ${phase} returned empty content.`);
+        const phaseOutputs = [...session.phaseOutputs, {
+          phase, content: result.content, ...(result.structuredData ? { structuredData: result.structuredData } : {}),
+          completedAt: this.now(),
+        }];
+        session = {
+          ...session, currentPhaseIndex: idx + 1, phaseOutputs,
+          candidates: result.candidates ?? session.candidates, updatedAt: this.now(),
+        };
+        await options?.onCheckpoint?.(session);
+      } catch (err) {
+        session = {
+          ...session, status: options?.signal?.aborted ? 'paused' : 'failed', currentPhaseIndex: idx,
+          errorMessage: err instanceof Error ? err.message : String(err), updatedAt: this.now(),
+        };
+        await options?.onCheckpoint?.(session);
+        return session;
+      }
+    }
+    const ranked = rankCandidates(session);
+    session = { ...session, status: 'completed', selectedCandidateId: session.selectedCandidateId ?? ranked[0]?.id, updatedAt: this.now() };
+    await options?.onCheckpoint?.(session);
+    return session;
+  }
+}
