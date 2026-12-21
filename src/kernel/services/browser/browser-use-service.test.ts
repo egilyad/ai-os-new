@@ -287,4 +287,27 @@ describe('BrowserUseService (phase70)', () => {
         );
         await svc.destroy();
     });
+    it('aborts an in-flight browser sidecar task when the Assistant turn is stopped', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        vi.stubGlobal(
+            'fetch',
+            vi.fn((_url: string, init?: RequestInit) => {
+                requestSignal = init?.signal as AbortSignal;
+                return new Promise((_resolve, reject) => {
+                    requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+                });
+            }) as unknown as typeof fetch,
+        );
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const pending = svc.execute('open https://example.com', { signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        await svc.destroy();
+    });
+
 });
