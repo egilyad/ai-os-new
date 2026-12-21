@@ -88,3 +88,12 @@ The Assistant now requires a durable audit intent record before invoking any of 
 If AuditService is unavailable or the pre-action append fails, the browser mutation is blocked. The intent record stores only the action and a bounded safe projection; fill values are explicitly removed from the audit detail. Read-only snapshot and page-reading actions do not require this mutation-intent record. No parallel audit database or new Dexie table is introduced.
 
 Tests cover both failure-closed behavior (approval granted but audit persistence fails, so the action never runs) and ordering (approval → intent audit → execution → outcome audit). These tests are authored but remain unverified until the repository CI runs.
+
+
+## B6.4 — cancellation boundary
+
+After approval and the pre-action audit append, the Assistant checks the turn's AbortSignal immediately before invoking the action. A cancelled turn does not start the mutation at that boundary. Browser outcome audit entries no longer contain the raw action arguments (including fill values).
+
+This is not a rollback guarantee: cancellation after dispatch may race with an already-started browser operation. HTTP abort does not by itself prove that the sidecar stopped the operation. The sidecar currently serializes operations with a shared lock; disconnect-aware cancellation while waiting for that lock and explicit outcome reconciliation remain follow-up work. Do not automatically retry a mutation with an unknown outcome.
+
+Regression tests were added for cancellation during intent persistence; execution in CI has not yet been verified.
