@@ -84,6 +84,16 @@ export function exportTopicResearchMarkdown(session: TopicResearchSessionRecord)
         }
       }
     }
+    if (answer.contradictions?.length) {
+      lines.push('- Open evidence conflicts:');
+      for (const conflict of answer.contradictions) {
+        lines.push('  - ' + cell(conflict.id) + ' · claim ' + cell(conflict.claimId));
+        const refs = (items: typeof conflict.supporting) => items.map(e => e.sourceRefId + ' [' + e.start + ',' + e.end + ')');
+        lines.push('    - Supporting: ' + list(refs(conflict.supporting)));
+        lines.push('    - Opposing: ' + list(refs(conflict.opposing)));
+        lines.push('    - Follow-up: ' + cell(conflict.followUpQuestion));
+      }
+    }
     lines.push('- Depth: ' + answer.depthLevel);
     lines.push('- Perspectives: ' + list(answer.perspectiveTags));
     lines.push('- Implementation evidence: ' + list(answer.implementationEvidenceIds));
