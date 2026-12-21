@@ -29,7 +29,7 @@ const entry = (
 describe('research follow-up feedback', () => {
   it('suppresses accepted work, retries incomplete/rejected work and defers blocked/skipped work', () => {
     const result = applyResearchFollowUpFeedback({
-      freshQueue: queue,
+      freshQueue: { ...queue, tasks: queue.tasks.filter(item => item.id !== 'accepted') },
       reviewHistories: [history('h1', [
         entry('accepted', 'accepted'),
         entry('retry', 'needs_review', 'Missing source linkage', ['claim_source_link']),
@@ -45,6 +45,16 @@ describe('research follow-up feedback', () => {
     expect(result.queue.tasks.find(item => item.id === 'retry')?.signals).toContain('missing_claim_source_link');
     expect(result.queue.tasks.find(item => item.id === 'failed')?.signals).toContain('review_rejected_retry');
     expect(result.queue.id).toContain('feedback:h1');
+  });
+
+  it('does not suppress previously accepted work when the fresh queue still reports the same signal', () => {
+    const result = applyResearchFollowUpFeedback({
+      freshQueue: queue,
+      reviewHistories: [history('accepted-before', [entry('accepted', 'accepted')])],
+    });
+    expect(result.acceptedTaskIds).toEqual([]);
+    expect(result.retryTaskIds).toEqual(['accepted']);
+    expect(result.queue.tasks.find(item => item.id === 'accepted')?.signals).toContain('review_accepted_signal_persists');
   });
 
   it('uses append order across review batches so a later reopen/needs-review can re-enter the queue', () => {
