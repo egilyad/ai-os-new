@@ -378,7 +378,9 @@ export class BrowserUseService {
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
             }
-            const raw = (await response.text()).slice(0, 24 * 1024);
+            // UTF-8 page text can use multiple bytes per character; keep a generous
+            // bounded JSON envelope while still rejecting oversized sidecar output.
+            const raw = (await response.text()).slice(0, 96 * 1024);
             if (!response.ok) {
                 let message = `sidecar HTTP ${response.status}`;
                 try {
