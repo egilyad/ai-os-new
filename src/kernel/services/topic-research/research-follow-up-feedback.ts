@@ -59,6 +59,11 @@ export function applyResearchFollowUpFeedback(input: {
     if (review.disposition === 'accepted' && !freshTaskIds.has(taskId)) acceptedTaskIds.push(taskId);
   }
 
+  const freshTaskIds = new Set(freshQueue.tasks.map(task => task.id));
+  for (const [taskId, review] of latest) {
+    if (review.disposition === 'accepted' && !freshTaskIds.has(taskId)) acceptedTaskIds.push(taskId);
+  }
+
   for (const task of freshQueue.tasks) {
     if (!task.id.trim() || seen.has(task.id)) throw new Error('Fresh queue contains empty or duplicate task IDs.');
     seen.add(task.id);
