@@ -643,7 +643,7 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                 this._abortController.signal,
             );
             const parsed = extractJson(resp.content, AnomalyResponseSchema);
-            if (!parsed) return { anomalies: [] };
+            if (!parsed) return { status: 'inconclusive', anomalies: [] };
 
             const anomalies = parsed.anomalies.flatMap((anomaly) => {
                 const evidence = [...new Set(anomaly.sourceIds ?? [])]
@@ -689,13 +689,20 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                     recommendation: anomaly.recommendation.trim(),
                 }];
             }).slice(0, 20);
-            return { anomalies };
+            return {
+                status: anomalies.length > 0
+                    ? 'complete'
+                    : parsed.anomalies.length === 0
+                      ? 'complete'
+                      : 'inconclusive',
+                anomalies,
+            };
         } catch (e) {
             LOGGER.error('GeminiResearch', 'detectAnomalies failed', {
                 sessionId,
                 error: String(e),
             });
-            return { anomalies: [] };
+            return { status: 'failed', anomalies: [] };
         }
     }
 
