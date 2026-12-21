@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { AgentAvatar } from './AgentAvatar';
+import { AgentAvatar, getAgentAvatar } from './AgentAvatar';
+import { generateDeterministicAvatar } from '../../kernel/services/agent-avatar-service';
 
 describe('AgentAvatar', () => {
+    it('uses the same deterministic identity palette as the avatar service', () => {
+        expect(getAgentAvatar('agent-alpha')).toEqual(generateDeterministicAvatar('agent-alpha'));
+    });
+
     it('renders the canonical emoji identity with a circular shape', () => {
         const { container } = render(
             <AgentAvatar agentId="agent-alpha" name="Alpha" emoji="🧭" color="#64748b" size="lg" />,
