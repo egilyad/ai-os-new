@@ -5,6 +5,7 @@ import type { IKeyStateStore } from '../contracts/key-state';
 import type { ISessionAffinityStore } from '../contracts/session-affinity';
 import { EVENTS } from '../events/event-names';
 import { RouterDecisionRecorder } from './router-decision-recorder';
+import { FREE_TIER_ROUTING_PROVIDERS } from '../utils/provider-default-models';
 import {
     getEffectiveWeights,
     calculateProviderScore,
