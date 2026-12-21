@@ -98,7 +98,6 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     name,
     size = 40,
     ring = false,
-    emoji,
     color,
     url,
     status,
@@ -107,7 +106,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     const px = typeof size === 'string' ? SIZE_MAP[size] ?? 40 : size;
     const fallback = getAgentAvatar(agentId || 'unknown');
     const resolvedColor = color ?? fallback.color;
-    const tip = emoji ? `${name || agentId} ${emoji}` : name || agentId;
+    const tip = name || agentId;
     const dotColor = status === 'active' ? 'var(--success)' : status === 'paused' ? 'var(--warning)' : status === 'error' ? 'var(--error)' : null;
 
     if (url) {
@@ -155,7 +154,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                     userSelect: 'none',
                 }}
             />
-            {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid #0f172a`, zIndex: 2 }} />}
+            {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)`, zIndex: 2 }} />}
         </div>
     );
 };
