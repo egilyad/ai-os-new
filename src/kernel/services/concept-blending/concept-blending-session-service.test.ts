@@ -9,7 +9,7 @@ function memoryStore(): ConceptBlendingSessionStore {
         async create(session) { if (sessions.has(session.id)) throw new Error('duplicate'); sessions.set(session.id, session); },
         async get(id) { return sessions.get(id) ?? null; },
         async list() { return [...sessions.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)); },
-        async saveCheckpoint(session, expectedUpdatedAt) {
+        async saveCheckpoint(session, expectedUpdatedAt: string) {
             const current = sessions.get(session.id);
             if (!current) throw new Error('missing');
             if (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt) throw new Error('stale version');
@@ -74,7 +74,7 @@ describe('ConceptBlendingSessionService', () => {
         });
         const created = await service.createSession({ goal: 'g', inputConcepts: ['A', 'B'] });
         const running = { ...created, status: 'running' as const, updatedAt: '2026-12-21T11:00:00.000Z' };
-        await store.saveCheckpoint(running);
+        await store.saveCheckpoint(running, created.updatedAt);
         expect(await service.recoverAbandonedSession(created.id, 'stale-timestamp')).toBe(false);
         expect(await service.recoverAbandonedSession(created.id, running.updatedAt)).toBe(true);
         expect((await service.getSession(created.id))?.status).toBe('paused');
@@ -107,7 +107,7 @@ describe('ConceptBlendingSessionService', () => {
             ...created,
             candidates: [{ id: 'c1', title: 'Blend', summary: 'S', noveltyScore: 0.9, feasibilityScore: 0.8, coherenceScore: 0.9, risks: [] }],
         };
-        await store.saveCheckpoint(withCandidate);
+        await store.saveCheckpoint(withCandidate, created.updatedAt);
         expect((await service.selectCandidate(created.id, 'c1')).selectedCandidateId).toBe('c1');
         await expect(service.selectCandidate(created.id, 'missing')).rejects.toThrow('not found');
     });
