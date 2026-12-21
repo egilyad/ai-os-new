@@ -51,6 +51,7 @@ const PresenceCard: React.FC<{ snapshot: PresenceSnapshot }> = ({ snapshot }) =>
                     name={displayName}
                     size="lg"
                     color={identity.avatar.color}
+                    emoji={identity.avatar.emoji}
                     url={identity.avatar.url}
                     status={snapshot.state === 'offline' ? undefined : isActive(snapshot.state) ? 'active' : 'paused'}
                     showStatus
