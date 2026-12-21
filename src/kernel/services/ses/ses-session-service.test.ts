@@ -89,7 +89,7 @@ describe('SesSessionService', () => {
     }, execution);
     const paused = await service.runSession('ses-budget');
     expect(paused.status).toBe('paused');
-    expect(paused.stopReason).toBe('max_total_attempts');
+    expect(paused.stopReason).toBe('max_attempts_per_step');
     const completed = await service.resumeSession('ses-budget', {
       maxAttemptsPerStep: 2,
       maxTotalAttempts: 2,
