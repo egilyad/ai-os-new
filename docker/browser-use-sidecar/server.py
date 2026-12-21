@@ -879,7 +879,7 @@ async def _read_page_locked(req: PageReadRequest) -> dict[str, Any]:
         # inner_text returns rendered/visible text, not raw HTML or input values.
         # Editable regions are redacted before any text is returned to the Assistant.
         text = await page.locator("body").inner_text(timeout=5_000)
-        editable_texts = await page.locator("textarea, [contenteditable='true']").all_inner_texts()
+        editable_texts = await page.locator("textarea, select, option, [contenteditable='true']").all_inner_texts()
         for editable in editable_texts:
             candidate = editable.strip() if isinstance(editable, str) else ""
             if candidate:
