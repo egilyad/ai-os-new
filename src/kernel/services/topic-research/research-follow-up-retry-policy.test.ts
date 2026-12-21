@@ -35,7 +35,7 @@ describe('assessResearchFollowUpRetry', () => {
   });
 
   it('allows another evidence pass for needs-review outcomes, subject to the limit', () => {
-    expect(assessResearchFollowUpRetry({ records: [record()], reviewDisposition: 'needs_review' }).decision).toBe('review_required');
+    expect(assessResearchFollowUpRetry({ records: [record()], reviewDisposition: 'needs_review' }).decision).toBe('retry_eligible');
     expect(assessResearchFollowUpRetry({ records: [record({ attempts: 3 })], reviewDisposition: 'needs_review' }).decision).toBe('retry_exhausted');
   });
 
