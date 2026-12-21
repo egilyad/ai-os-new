@@ -75,7 +75,11 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
         fillSemantic: vi.fn(),
     };
     const lock = makeLock(opts.fenceResults);
-    const audit = { append: vi.fn(async () => ({})), list: vi.fn(), verify: vi.fn() };
+    const audit = {
+        append: vi.fn(async (_agent: string, _event: string, _action: string, _detail: string) => ({})),
+        list: vi.fn(),
+        verify: vi.fn(),
+    };
     const knowledge = {
         context: vi.fn(async () => ({ hits: [], markdown: '' })),
         panelsMatching: vi.fn(() => []),
