@@ -146,8 +146,7 @@ describe('Topic Research System Question Grid planner', () => {
     expect(plan.waves[0]?.nodeIds).toEqual(['still-open']);
     expect(plan.deferredNodeIds).toEqual(['already-complete', 'multi-verified', 'not-found']);
   });
-
-
+});
 
 describe('Topic Research System nine-dimension Coverage Matrix', () => {
   const baseInput = {
@@ -207,6 +206,8 @@ describe('Topic Research System nine-dimension Coverage Matrix', () => {
       ...baseInput,
       evidence: [{
         ...baseInput.evidence[0],
+        claimIds: ['claim-a'],
+        claimSourceLinks: [{ claimId: 'claim-a', sourceId: 'copy-a' }],
         sources: [
           { sourceId: 'copy-a', originClusterId: 'same-publisher' },
           { sourceId: 'copy-b', originClusterId: 'same-publisher' },
@@ -222,6 +223,7 @@ describe('Topic Research System nine-dimension Coverage Matrix', () => {
       ...baseInput,
       evidence: [{
         ...baseInput.evidence[0],
+        claimIds: [], claimSourceLinks: [],
         sources: [{ sourceId: 'old', originClusterId: 'old-publisher', publicationDate: '2020-01-01T00:00:00.000Z' }],
       }],
     };
@@ -229,6 +231,7 @@ describe('Topic Research System nine-dimension Coverage Matrix', () => {
       ...baseInput,
       evidence: [{
         ...baseInput.evidence[0],
+        claimIds: [], claimSourceLinks: [],
         sources: [{ sourceId: 'undated', originClusterId: 'unknown-date-publisher' }],
       }],
     };
