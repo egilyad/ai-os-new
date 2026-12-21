@@ -8,7 +8,6 @@ import type {
   ResearchFollowUpReviewDisposition,
   ResearchFollowUpReviewHistory,
 } from './research-follow-up-review';
-import type { ResearchFollowUpDispatchItem } from './research-follow-up-execution-dispatcher';
 import { ResearchFollowUpExecutionDispatcher } from './research-follow-up-execution-dispatcher';
 import { ResearchFollowUpOutcomeCheckpointCoordinator } from './research-follow-up-outcome-checkpoint-coordinator';
 import { ResearchFollowUpReviewCoordinator } from './research-follow-up-review-coordinator';
@@ -151,10 +150,13 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     ]);
     const planToken = `:p${encodeURIComponent(input.plan.id)}:`;
     const planRecords = records.filter(record => record.idempotencyKey.includes(planToken));
-    const latestHistory = (histories as readonly ResearchFollowUpReviewHistory[])
+    const matchingHistories = (histories as readonly ResearchFollowUpReviewHistory[])
       .filter(history => history.queueId === input.queue.id)
-      .sort((a, b) => Date.parse(b.reviewedAt) - Date.parse(a.reviewedAt) || b.id.localeCompare(a.id))[0];
-    const entries = new Map((latestHistory?.entries ?? []).map(entry => [entry.taskId, entry]));
+      .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
+    const entries = new Map<string, ResearchFollowUpReviewHistory['entries'][number]>();
+    for (const history of matchingHistories) {
+      for (const entry of history.entries) entries.set(entry.taskId, entry);
+    }
     const waveByTask = new Map<string, number>();
     input.plan.waves.forEach(wave => wave.taskIds.forEach(id => waveByTask.set(id, wave.waveIndex)));
     const blocked = new Set(input.plan.blocked.map(item => item.taskId));
@@ -180,7 +182,7 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     return {
       sessionId: input.sessionId, planId: input.plan.id, queueId: input.queue.id,
       sessionRevision: input.plan.sessionRevision, status: cycleStatus(tasks),
-      tasks, reviewHistoryIds: histories.map(history => history.id), updatedAt: input.updatedAt,
+      tasks, reviewHistoryIds: matchingHistories.map(history => history.id), updatedAt: input.updatedAt,
     };
   }
 }
