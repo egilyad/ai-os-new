@@ -1,4 +1,4 @@
-import type { IRoleExperimentStore } from '../../contracts/role-experiment-store';
+import type { IRoleExperimentStore, RoleRunLeaseProof } from '../../contracts/role-experiment-store';
 import type {
     FrozenRoleExperimentConfig,
     RoleExperimentConfig,
@@ -12,15 +12,38 @@ import type { AdapterMessage } from '../../contracts/provider-adapter';
 import { RoleSnapshotBuilder, RoleApplier } from './role-snapshot-builder';
 import { RoleSchedulePlanner } from './role-schedule-planner';
 import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-executor';
+import { RoleBudgetTracker, type RoleBudgetUsage } from './role-budget-tracker';
+import { RoleLeaseCoordinator, type WorkerLeaseRecord } from './role-lease-coordinator';
 
 export interface RoleExperimentRunnerDeps {
     store: IRoleExperimentStore;
     snapshotBuilder: RoleSnapshotBuilder;
     executor: Pick<StochasticRunExecutor, 'execute'>;
+    leaseCoordinator: RoleLeaseCoordinator;
+    ownerId?: string;
     schedulePlanner?: RoleSchedulePlanner;
     roleApplier?: RoleApplier;
     now?: () => number;
     createId?: () => string;
+}
+
+interface RunExecutionContext {
+    lease: WorkerLeaseRecord;
+    budgetTracker: RoleBudgetTracker;
+}
+
+export class RoleBudgetExceededError extends Error {
+    constructor(readonly reason: string) {
+        super(`Role experiment budget exhausted: ${reason}`);
+        this.name = 'RoleBudgetExceededError';
+    }
+}
+
+export class RoleLeaseLostError extends Error {
+    constructor(experimentId: string) {
+        super(`Role experiment lease lost; refusing to commit stale worker output: ${experimentId}`);
+        this.name = 'RoleLeaseLostError';
+    }
 }
 
 function iso(now: () => number): string {
@@ -34,21 +57,24 @@ function estimateTokens(value: string): number {
 }
 
 /**
- * First execution vertical slice for Role Stochastic Search.
- * It freezes the experiment, materializes every scheduled prompt and persists
- * planned slots before any provider call is made.
+ * Role Stochastic Search orchestration. The experiment lease serializes owners
+ * across tabs; per-run claim tokens and the lease fencing epoch jointly guard
+ * result writes. Budget reservations are shared synchronously by all workers.
  */
 export class RoleExperimentRunner {
     private readonly planner: RoleSchedulePlanner;
     private readonly applier: RoleApplier;
     private readonly now: () => number;
     private readonly createId: () => string;
+    private readonly ownerId: string;
+    private readonly activeExperiments = new Set<string>();
 
     constructor(private readonly deps: RoleExperimentRunnerDeps) {
         this.planner = deps.schedulePlanner ?? new RoleSchedulePlanner();
         this.applier = deps.roleApplier ?? new RoleApplier();
         this.now = deps.now ?? Date.now;
         this.createId = deps.createId ?? (() => globalThis.crypto.randomUUID());
+        this.ownerId = deps.ownerId ?? this.createId();
     }
 
     async createExperiment(input: RoleExperimentConfig): Promise<RoleExperimentRecord> {
@@ -121,6 +147,7 @@ export class RoleExperimentRunner {
             roleInstructions,
             roleDriftDecisions: [],
             analysisVersion: 1,
+            budgetUsage: { runs: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, costUsd: 0 },
         };
 
         // The experiment and its complete slot plan are one Dexie transaction.
@@ -173,54 +200,105 @@ export class RoleExperimentRunner {
     }> {
         const experiment = await this.deps.store.getExperiment(experimentId);
         if (!experiment) throw new Error(`Role experiment not found: ${experimentId}`);
-        if (['stopping', 'stopped', 'cancelled', 'paused_role_drift'].includes(experiment.status)) {
+        if (['stopping', 'stopped', 'cancelled', 'paused_role_drift', 'budget_exhausted'].includes(experiment.status)) {
             throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
         }
-        const runs = await this.deps.store.listRuns(experimentId);
-        let cursor = 0;
-        const worker = async () => {
-            while (!signal.aborted) {
-                // Re-read durable lifecycle state between slots. A stop request from
-                // another tab must drain current claims without walking the remaining queue.
-                const latestExperiment = await this.deps.store.getExperiment(experimentId);
-                if (
-                    !latestExperiment ||
-                    ['stopping', 'stopped', 'cancelled', 'paused_role_drift'].includes(latestExperiment.status)
-                ) return;
+        if (this.activeExperiments.has(experimentId)) {
+            throw new Error('This runner already owns an active execution for the experiment.');
+        }
+        const recoveryCandidates = await this.listRecoveryCandidates(experimentId);
+        if (recoveryCandidates.length) throw new Error('Resolve running claims before starting another worker.');
+        const acquired = await this.deps.leaseCoordinator.acquire(experimentId, this.ownerId);
+        if (!acquired.acquired || !acquired.lease) {
+            throw new Error('Role experiment is already leased by another worker.');
+        }
 
-                const index = cursor++;
-                if (index >= runs.length) return;
-                const run = runs[index];
-                // Batch execution does not implicitly retry failed or cancelled slots.
-                if (run.status !== 'planned') continue;
-                try {
-                    await this.executeRun(run.runId, signal);
-                } catch (error) {
-                    if (signal.aborted) return;
+        this.activeExperiments.add(experimentId);
+        const lease = acquired.lease;
+        const budgetTracker = await this.createBudgetTracker(experiment);
+        let budgetExceededReason: string | undefined;
+        let leaseLost = false;
+        try {
+            const runs = await this.deps.store.listRuns(experimentId);
+            let cursor = 0;
+            const worker = async () => {
+                while (!signal.aborted && !budgetExceededReason && !leaseLost) {
+                    const latestExperiment = await this.deps.store.getExperiment(experimentId);
+                    if (
+                        !latestExperiment ||
+                        ['stopping', 'stopped', 'cancelled', 'paused_role_drift', 'budget_exhausted'].includes(latestExperiment.status)
+                    ) return;
+
+                    const index = cursor++;
+                    if (index >= runs.length) return;
+                    const run = runs[index];
+                    if (run.status !== 'planned') continue;
+
+                    const renewed = await this.deps.leaseCoordinator.renew(
+                        experimentId, this.ownerId, lease.fencingEpoch,
+                    );
+                    if (!renewed.acquired || !renewed.lease) {
+                        leaseLost = true;
+                        return;
+                    }
+                    try {
+                        await this.executeRun(run.runId, signal, {
+                            lease: renewed.lease,
+                            budgetTracker,
+                        });
+                    } catch (error) {
+                        if (error instanceof RoleBudgetExceededError) {
+                            budgetExceededReason = error.reason;
+                            return;
+                        }
+                        if (error instanceof RoleLeaseLostError) {
+                            leaseLost = true;
+                            return;
+                        }
+                        if (signal.aborted) return;
+                    }
+                    const budgetCheck = budgetTracker.check();
+                    if (!budgetCheck.allowed) {
+                        budgetExceededReason = budgetCheck.exceededReason ?? 'unknown';
+                        return;
+                    }
                 }
-            }
-        };
-        const workerCount = Math.min(experiment.config.runner.concurrency, runs.length);
-        await Promise.all(Array.from({ length: workerCount }, () => worker()));
+            };
 
-        const finalRuns = await this.deps.store.listRuns(experimentId);
-        const succeeded = finalRuns.filter((run) => run.status === 'succeeded').length;
-        const failed = finalRuns.filter((run) => run.status === 'failed').length;
-        const cancelled = finalRuns.filter((run) => run.status === 'cancelled').length;
-        const notStarted = finalRuns.filter((run) => run.status === 'planned').length;
-        const stillRunning = finalRuns.some((run) => run.status === 'running');
-        const status = signal.aborted || stillRunning
-            ? 'stopped'
-            : notStarted > 0 || cancelled > 0
-              ? 'stopped'
-              : failed > 0
-                ? 'completed_with_errors'
-                : 'completed';
-        await this.deps.store.finalizeExperiment(experimentId, status);
-        return { succeeded, failed, cancelled, notStarted };
+            const workerCount = Math.min(experiment.config.runner.concurrency, runs.length);
+            await Promise.all(Array.from({ length: workerCount }, () => worker()));
+            if (leaseLost) throw new RoleLeaseLostError(experimentId);
+
+            const finalRuns = await this.deps.store.listRuns(experimentId);
+            const succeeded = finalRuns.filter((run) => run.status === 'succeeded').length;
+            const failed = finalRuns.filter((run) => run.status === 'failed').length;
+            const cancelled = finalRuns.filter((run) => run.status === 'cancelled').length;
+            const notStarted = finalRuns.filter((run) => run.status === 'planned').length;
+            const stillRunning = finalRuns.some((run) => run.status === 'running');
+            const status = budgetExceededReason
+                ? 'budget_exhausted'
+                : signal.aborted || stillRunning || notStarted > 0 || cancelled > 0
+                  ? 'stopped'
+                  : failed > 0
+                    ? 'completed_with_errors'
+                    : 'completed';
+            await this.deps.store.updateExperiment(experimentId, {
+                budgetUsage: budgetTracker.snapshot(),
+                ...(budgetExceededReason ? { budgetExceededReason } : {}),
+            });
+            await this.deps.store.finalizeExperiment(experimentId, status);
+            return { succeeded, failed, cancelled, notStarted };
+        } finally {
+            await this.deps.leaseCoordinator.release(experimentId, this.ownerId, lease.fencingEpoch);
+            this.activeExperiments.delete(experimentId);
+        }
     }
 
-    async executeRun(runId: string, signal: AbortSignal): Promise<RoleRunRecord> {
+    async executeRun(
+        runId: string,
+        signal: AbortSignal,
+        context?: RunExecutionContext,
+    ): Promise<RoleRunRecord> {
         const existing = await this.deps.store.getRun(runId);
         if (!existing) throw new Error(`Role run not found: ${runId}`);
         if (existing.status === 'succeeded') return existing;
@@ -230,29 +308,74 @@ export class RoleExperimentRunner {
 
         const experiment = await this.deps.store.getExperiment(existing.experimentId);
         if (!experiment) throw new Error(`Role experiment not found: ${existing.experimentId}`);
-        if (['stopping', 'stopped', 'cancelled', 'paused_role_drift'].includes(experiment.status)) {
+        if (['stopping', 'stopped', 'cancelled', 'paused_role_drift', 'budget_exhausted'].includes(experiment.status)) {
             throw new Error(`Role experiment is not executable in status ${experiment.status}.`);
         }
 
+        let lease = context?.lease;
+        let ownsLease = false;
+        if (!lease) {
+            const acquired = await this.deps.leaseCoordinator.acquire(existing.experimentId, this.ownerId);
+            if (!acquired.acquired || !acquired.lease) {
+                throw new Error('Role experiment is already leased by another worker.');
+            }
+            lease = acquired.lease;
+            ownsLease = true;
+        } else if (!(await this.deps.leaseCoordinator.assertValid(existing.experimentId, this.ownerId, lease.fencingEpoch))) {
+            throw new RoleLeaseLostError(existing.experimentId);
+        }
+
+        const budgetTracker = context?.budgetTracker ?? await this.createBudgetTracker(experiment);
+        try {
+            return await this.executeRunWithLease(existing, experiment, signal, lease, budgetTracker);
+        } finally {
+            if (ownsLease) {
+                await this.deps.leaseCoordinator.release(existing.experimentId, this.ownerId, lease.fencingEpoch);
+            }
+        }
+    }
+
+    private async executeRunWithLease(
+        existing: RoleRunRecord,
+        experiment: RoleExperimentRecord,
+        signal: AbortSignal,
+        lease: WorkerLeaseRecord,
+        budgetTracker: RoleBudgetTracker,
+    ): Promise<RoleRunRecord> {
+        const estimatedInputTokens = estimateTokens(existing.promptSent);
+        const estimatedOutputTokens = experiment.config.generation.maxOutputTokens;
+        const reservationResult = budgetTracker.reserve(estimatedInputTokens, estimatedOutputTokens);
+        if (!reservationResult.allowed || !reservationResult.reservation) {
+            throw new RoleBudgetExceededError(reservationResult.exceededReason ?? 'unknown');
+        }
+        const reservation = reservationResult.reservation;
         const startedAt = iso(this.now);
         const claimToken = this.createId();
-        const run = await this.deps.store.claimRun(runId, startedAt, claimToken);
+        const run = await this.deps.store.claimRun(existing.runId, startedAt, claimToken);
         if (!run) {
-            const latest = await this.deps.store.getRun(runId);
+            budgetTracker.cancel(reservation.id);
+            const latest = await this.deps.store.getRun(existing.runId);
             if (latest?.status === 'succeeded') return latest;
-            throw new Error(`Role run could not be claimed (status: ${latest?.status ?? 'missing'}): ${runId}`);
+            throw new Error(`Role run could not be claimed (status: ${latest?.status ?? 'missing'}): ${existing.runId}`);
         }
-        const messages = JSON.parse(run.promptSent) as AdapterMessage[];
-        const attemptNo = (await this.deps.store.listAttempts(runId)).length + 1;
-        const attemptId = this.createId();
 
-        let response: Awaited<ReturnType<StochasticRunExecutor['execute']>>;
+        const messages = JSON.parse(run.promptSent) as AdapterMessage[];
+        const attemptNo = (await this.deps.store.listAttempts(run.runId)).length + 1;
+        const attemptId = this.createId();
+        const renewed = await this.deps.leaseCoordinator.renew(
+            experiment.experimentId, this.ownerId, lease.fencingEpoch,
+        );
+        if (!renewed.acquired || !renewed.lease) throw new RoleLeaseLostError(experiment.experimentId);
+        lease = renewed.lease;
+
+        let response: Awaited<ReturnType<StochasticRunExecutor['execute']>> | undefined;
+        let providerError: unknown;
         try {
             response = await this.deps.executor.execute({
                 messages,
                 provider: run.providerId,
                 model: run.modelId,
-                estimatedTokens: estimateTokens(run.promptSent) + experiment.config.generation.maxOutputTokens,
+                estimatedTokens: estimatedInputTokens + estimatedOutputTokens,
                 requestsPerMinute: experiment.config.runner.rpmLimit,
                 tokensPerMinute: experiment.config.runner.tpmLimit,
                 signal,
@@ -260,47 +383,118 @@ export class RoleExperimentRunner {
                     temperature: experiment.config.generation.temperature,
                     topP: experiment.config.generation.topP,
                     maxTokens: experiment.config.generation.maxOutputTokens,
-                    cacheScope: { agentId: run.agentId, role: run.roleId ?? 'baseline' },
+                    cacheScope: { agentId: run.agentId, roleId: run.roleId ?? 'baseline' },
                 },
             });
-
         } catch (error) {
-            const finishedAt = iso(this.now);
-            const errorText = error instanceof Error ? error.message : String(error);
-            await this.deps.store.finishRun(runId, {
-                status: signal.aborted ? 'cancelled' : 'failed',
+            providerError = error;
+        }
+
+        if (!(await this.deps.leaseCoordinator.assertValid(
+            experiment.experimentId, this.ownerId, lease.fencingEpoch,
+        ))) {
+            throw new RoleLeaseLostError(experiment.experimentId);
+        }
+
+        const usage = response?.usage;
+        const actualInputTokens = usage?.promptTokens ?? reservation.inputTokens;
+        const actualOutputTokens = usage?.completionTokens ?? reservation.outputTokens;
+        const budgetCheck = budgetTracker.settle(reservation.id, actualInputTokens, actualOutputTokens);
+        const finishedAt = iso(this.now);
+        const leaseProof: RoleRunLeaseProof = {
+            experimentId: experiment.experimentId,
+            ownerId: this.ownerId,
+            fencingEpoch: lease.fencingEpoch,
+            nowMs: this.now(),
+        };
+
+        if (providerError !== undefined) {
+            const errorText = providerError instanceof Error ? providerError.message : String(providerError);
+            const status = signal.aborted ? 'cancelled' : 'failed';
+            const attempt: RoleRunAttempt = {
+                attemptId, claimToken, runId: run.runId, slotSeq: run.slotSeq, attemptNo,
+                startedAt, finishedAt, status, errorText,
+                estimatedInputTokens, estimatedOutputTokens,
+            };
+            await this.deps.store.finishRun(run.runId, {
+                status,
                 finishedAt,
                 durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
                 errorText,
                 retryCount: run.retryCount + 1,
-            }, {
-                attemptId, claimToken, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
-                status: signal.aborted ? 'cancelled' : 'failed', errorText,
+            }, attempt, leaseProof);
+            await this.deps.store.updateExperiment(experiment.experimentId, {
+                budgetUsage: budgetTracker.snapshot(),
+                ...(!budgetCheck.allowed ? { budgetExceededReason: budgetCheck.exceededReason } : {}),
             });
-            throw error;
+            throw providerError;
         }
 
-        const finishedAt = iso(this.now);
         const updated: RoleRunRecord = {
             ...run,
             status: 'succeeded',
             startedAt,
             finishedAt,
             durationMs: Math.max(0, this.now() - Date.parse(startedAt)),
-            answer: response.content,
-            usage: response.usage,
+            answer: response!.content,
+            usage,
         };
         const attempt: RoleRunAttempt = {
-            attemptId, claimToken, runId, slotSeq: run.slotSeq, attemptNo, startedAt, finishedAt,
-            status: 'succeeded', answer: response.content,
+            attemptId, claimToken, runId: run.runId, slotSeq: run.slotSeq, attemptNo,
+            startedAt, finishedAt, status: 'succeeded', answer: response!.content,
+            usage, estimatedInputTokens, estimatedOutputTokens,
         };
-        await this.deps.store.finishRun(runId, {
+        await this.deps.store.finishRun(run.runId, {
             status: updated.status,
             finishedAt: updated.finishedAt,
             durationMs: updated.durationMs,
             answer: updated.answer,
             usage: updated.usage,
-        }, attempt);
+        }, attempt, leaseProof);
+        await this.deps.store.updateExperiment(experiment.experimentId, {
+            budgetUsage: budgetTracker.snapshot(),
+            ...(!budgetCheck.allowed
+                ? { status: 'budget_exhausted', budgetExceededReason: budgetCheck.exceededReason }
+                : {}),
+        });
         return updated;
+    }
+
+    private async createBudgetTracker(experiment: RoleExperimentRecord): Promise<RoleBudgetTracker> {
+        const runs = await this.deps.store.listRuns(experiment.experimentId);
+        let initial: RoleBudgetUsage = {
+            runs: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, costUsd: 0,
+        };
+        for (const run of runs) {
+            const attempts = await this.deps.store.listAttempts(run.runId);
+            if (attempts.length) {
+                for (const attempt of attempts) {
+                    initial = {
+                        runs: initial.runs + 1,
+                        inputTokens: initial.inputTokens + (attempt.usage?.promptTokens ?? attempt.estimatedInputTokens ?? 0),
+                        outputTokens: initial.outputTokens + (attempt.usage?.completionTokens ?? attempt.estimatedOutputTokens ?? 0),
+                        totalTokens: 0,
+                        costUsd: initial.costUsd + (attempt.costUsd ?? 0),
+                    };
+                }
+            } else if (run.usage) {
+                initial = {
+                    runs: initial.runs + 1,
+                    inputTokens: initial.inputTokens + (run.usage.promptTokens ?? 0),
+                    outputTokens: initial.outputTokens + (run.usage.completionTokens ?? 0),
+                    totalTokens: 0,
+                    costUsd: initial.costUsd,
+                };
+            }
+        }
+        initial = { ...initial, totalTokens: initial.inputTokens + initial.outputTokens };
+        const budget = experiment.config.budget;
+        return new RoleBudgetTracker({
+            maxRuns: budget.maxRuns ?? experiment.config.totalRuns * 2,
+            maxInputTokens: budget.maxInputTokens ?? budget.maxTotalTokens,
+            maxOutputTokens: budget.maxOutputTokens ?? budget.maxTotalTokens,
+            maxTotalTokens: budget.maxTotalTokens,
+            ...(budget.maxCostUsd !== undefined ? { maxCostUsd: budget.maxCostUsd } : {}),
+        }, initial);
     }
 }
