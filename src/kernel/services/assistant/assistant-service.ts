@@ -648,7 +648,9 @@ export class AssistantService {
                     const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
                     if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
                     const persistedQuarantine = browserMutation ? readBrowserUncertainMarker() : null;
-                    let blocked = browserMutation && (this.browserOutcomeUncertain || persistedQuarantine)
+                    let blocked = browserMutation && !this.deps.browserMutationLock
+                        ? { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' }
+                        : browserMutation && (this.browserOutcomeUncertain || persistedQuarantine)
                         ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
                         : duplicate
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
