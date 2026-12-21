@@ -56,10 +56,14 @@ export class ConceptBlendingSessionService {
         if (externalSignal?.aborted) abortFromCaller();
         else externalSignal?.addEventListener('abort', abortFromCaller, { once: true });
         this.activeControllers.set(sessionId, controller);
+        let expectedUpdatedAt = session.updatedAt;
         try {
             return await this.pipeline.runFromCheckpoint(session, {
                 signal: controller.signal,
-                onCheckpoint: (checkpoint) => this.store.saveCheckpoint(checkpoint),
+                onCheckpoint: async (checkpoint) => {
+                    await this.store.saveCheckpoint(checkpoint, expectedUpdatedAt);
+                    expectedUpdatedAt = checkpoint.updatedAt;
+                },
             });
         } finally {
             externalSignal?.removeEventListener('abort', abortFromCaller);
@@ -96,7 +100,7 @@ export class ConceptBlendingSessionService {
             status: 'paused',
             errorMessage: 'Recovered after restart. The outcome of the in-flight phase is unknown; resuming may repeat that phase.',
             updatedAt: this.now(),
-        });
+        }, expectedUpdatedAt);
         return true;
     }
 
@@ -107,7 +111,7 @@ export class ConceptBlendingSessionService {
             throw new Error(`Concept Blending candidate not found: ${candidateId}`);
         }
         const updated = { ...session, selectedCandidateId: candidateId, updatedAt: this.now() };
-        await this.store.saveCheckpoint(updated);
+        await this.store.saveCheckpoint(updated, session.updatedAt);
         return updated;
     }
 }
