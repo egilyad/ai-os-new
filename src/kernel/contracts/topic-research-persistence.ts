@@ -27,7 +27,13 @@ export interface TopicAnswerRevision {
   readonly epistemicStatus: import('./topic-research-system').EpistemicResearchStatus;
   readonly content: string;
   readonly claimIds: readonly string[];
+  readonly claimSourceLinks: readonly { readonly claimId: string; readonly sourceRefId: string }[];
   readonly sourceRefIds: readonly string[];
+  readonly depthLevel: 0 | 1 | 2 | 3;
+  readonly perspectiveTags: readonly string[];
+  readonly implementationEvidenceIds: readonly string[];
+  readonly unresolvedContradictionIds: readonly string[];
+  readonly crossCheckRecorded: boolean;
   readonly knownUnknowns: readonly string[];
   readonly createdAt: string;
   readonly createdBy: string;
