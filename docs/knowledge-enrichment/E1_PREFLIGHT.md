@@ -222,3 +222,27 @@ A focused test file, `src/components/RuntimeConfigInspection.test.tsx`, checks t
 This is a development-only local inspection surface, not a production runtime API and not proof of provider execution. The fallback chains are saved settings; the router profile is policy metadata; neither establishes the route taken by an individual request. The report does not prove that paid fallback is impossible, nor does it establish independent Analyst/Judge model assignments. It performs no explicit provider, health, availability, model-catalog, embedding, or credential-resolution calls.
 
 E1 remains **PENDING LOCAL CAPTURE** until this branch is run in the user's local development build and the generated JSON is reviewed. E2 remains **NO-GO** until the required independent-role and fallback-exclusion evidence is established.
+
+## 13. Runtime routing and fallback source audit — 2026-12-21
+
+A focused source inspection was performed at PR head `6271de4b`. This is a source-code audit only; it does not establish the user's effective local settings or observe a live request.
+
+### Confirmed provider-level restrictions
+
+- `src/kernel/utils/provider-default-models.ts` declares `GEMINI_FREE_TIER_ONLY = true` and `FREE_TIER_ROUTING_PROVIDERS = ['gemini', 'groq']`.
+- `ProviderRouter.selectProviderByComplexity()` selects Gemini and the central chat model as its default primary route.
+- `RouterFallbackResolver.resolveWithFallback()` constructs its candidate provider chain from the two-provider free-tier allowlist, filters candidates against that allowlist again, and only then checks budget/key eligibility. Its fallback candidate provider set therefore excludes other provider IDs at this code path.
+- This is useful source-level evidence of a provider allowlist, but not proof of zero-cost use. Provider names do not establish the account's billing tier, quotas, model pricing, or whether a particular key belongs to an eligible free-tier project.
+
+### Remaining routing caveats
+
+- `ProviderRouter.trySelectProvider()` checks configured semantic route rules before falling back to `selectProviderByComplexity()`. A configured custom rule can therefore select a provider/model other than the default Gemini route. The default route alone is not proof that every primary request is pinned to the approved route.
+- The fallback resolver constrains provider IDs, but the inspected path does not itself establish that every model ID selected downstream is free-tier eligible. Model downgrade chains and adapter-level composites must be inspected separately; a provider allowlist is not a model allowlist.
+- Saved fallback settings and router policy snapshots remain declarations/policy metadata. They are not observed per-request provider/model execution traces.
+- Role definitions in `RoleService` are not sufficient evidence of a runtime Analyst/Judge assignment. This audit did not establish an independent Judge provider/model binding or execution trace.
+
+### E1 interpretation
+
+Source evidence now supports a narrower statement: the fallback resolver has a hard-coded provider-level allowlist of Gemini and Groq, and the default complexity route selects Gemini. It does **not** yet prove that all primary routes, model downgrades, adapter-level retries, embeddings, or the user's effective local configuration are restricted to verified zero-cost routes.
+
+P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS. P2 independence remains unproven. Paid-fallback exclusion is **partially supported at the provider fallback-resolver layer only**, not accepted end-to-end. No provider calls, health checks, key resolution, or network requests were made. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
