@@ -100,21 +100,21 @@ describe('DexieResearchFollowUpPersistence', () => {
   it('persists finalizations only against a stored cycle with sequence CAS and idempotent retries', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await store.appendCycle(cycle(), 0);
-    const first = await store.appendFinalization(finalization(), 0);
+    const first = await store.appendFinalization(finalization(), 0, []);
     expect(first.sequence).toBe(1);
     await store.appendFinalization(finalization(), 0);
     expect((await store.listFinalizations(sessionId)).map(item => item.sequence)).toEqual([1]);
-    await expect(store.appendFinalization(finalization('final-2'), 0)).rejects.toThrow(/sequence changed/);
+    await expect(store.appendFinalization(finalization('final-2'), 0, [])).rejects.toThrow(/sequence changed/);
     await store.appendCycle(cycle('cycle-2'), 1);
     mocks.rows.set('topic-research:session:' + sessionId, {
       id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 2 }, { cycleNumber: 3 }] },
     });
-    const second = await store.appendFinalization({ ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2' }, 1);
+    const second = await store.appendFinalization({ ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2' }, 1, []);
     expect(second.sequence).toBe(2);
     await expect(store.appendFinalization({
       ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2', status: 'needs_review',
       taskCounts: { ...finalization('final-2').taskCounts, accepted: 0, needsReview: 1 },
-    }, 2))
+    }, 2, []))
       .rejects.toThrow(/cannot be overwritten/);
   });
 
@@ -124,11 +124,47 @@ describe('DexieResearchFollowUpPersistence', () => {
     await store.appendCycle(cycle(), 0);
     await expect(store.appendFinalization({
       ...finalization(), taskCounts: { ...finalization().taskCounts, total: 2 },
-    }, 0)).rejects.toThrow(/counts/);
+    }, 0, [])).rejects.toThrow(/counts/);
     mocks.rows.set('topic-research:session:' + sessionId, {
       id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 4 },
     });
     await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/Stale follow-up finalization/);
+  });
+
+  it('rejects a stale journal snapshot inside the finalization transaction', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    const operation = {
+      idempotencyKey: 'op-task-1', sessionId, cycleNumber: 2, questionId: 'task-1',
+      requestHash: 'hash', status: 'result_ready', ownerId: 'worker', fencingEpoch: 2,
+      attempts: 2, createdAt: at, updatedAt: at,
+    };
+    mocks.rows.set('topic-research:operation:op-task-1', {
+      id: 'topic-research:operation:op-task-1', value: operation,
+    });
+    await expect(store.appendFinalization(finalization(), 0, [{
+      idempotencyKey: 'op-task-1', sessionId, cycleNumber: 2, questionId: 'task-1',
+      status: 'completed', ownerId: 'worker', fencingEpoch: 1, attempts: 1, updatedAt: at,
+    }])).rejects.toThrow(/journal changed/);
+    expect((await store.listFinalizations(sessionId))).toHaveLength(0);
+  });
+
+  it('accepts a matching journal snapshot and appends finalization atomically', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    const operation = {
+      idempotencyKey: 'op-task-1', sessionId, cycleNumber: 2, questionId: 'task-1',
+      requestHash: 'hash', status: 'completed', ownerId: 'worker', fencingEpoch: 1,
+      attempts: 1, createdAt: at, updatedAt: at, resultRef: 'answer:task-1',
+    };
+    mocks.rows.set('topic-research:operation:op-task-1', {
+      id: 'topic-research:operation:op-task-1', value: operation,
+    });
+    const result = await store.appendFinalization(finalization(), 0, [{
+      idempotencyKey: 'op-task-1', sessionId, cycleNumber: 2, questionId: 'task-1',
+      status: 'completed', ownerId: 'worker', fencingEpoch: 1, attempts: 1, updatedAt: at,
+    }]);
+    expect(result.sequence).toBe(1);
   });
 
   it('rejects finalization timestamps earlier than their persisted cycle snapshot', async () => {
@@ -136,7 +172,7 @@ describe('DexieResearchFollowUpPersistence', () => {
     await store.appendCycle(cycle(), 0);
     await expect(store.appendFinalization({
       ...finalization(), finalizedAt: '2026-12-21T11:59:59.999Z',
-    }, 0)).rejects.toThrow(/timestamp cannot precede/);
+    }, 0, [])).rejects.toThrow(/timestamp cannot precede/);
   });
 
   it('rejects a finalization status that conflicts with its persisted task counts', async () => {
@@ -148,7 +184,7 @@ describe('DexieResearchFollowUpPersistence', () => {
       taskCounts: {
         total: 1, accepted: 0, skipped: 0, needsReview: 1, rejected: 0, blocked: 0, failed: 0,
       },
-    }, 0)).rejects.toThrow(/status does not match persisted task counts/);
+    }, 0, [])).rejects.toThrow(/status does not match persisted task counts/);
   });
 
   it('rejects cycles calculated against an outdated session revision', async () => {
