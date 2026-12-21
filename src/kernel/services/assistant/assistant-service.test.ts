@@ -835,6 +835,7 @@ describe('AssistantService', () => {
             agentId: 'assistant',
             permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
             approvalService: { request } as unknown as IToolApprovalService,
+            audit: { append: vi.fn(async () => ({})) } as never,
         });
 
         await service.ask({ text: 'open the documentation link' });
