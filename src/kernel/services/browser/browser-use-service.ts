@@ -493,9 +493,6 @@ export class BrowserUseService {
         } catch (cause) {
             if (cause instanceof BrowserOperationError) throw cause;
             throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
-        } catch (cause) {
-            if (cause instanceof BrowserOperationError) throw cause;
-            throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
         } finally {
             linked.cleanup();
         }
@@ -569,6 +566,9 @@ export class BrowserUseService {
                 output: parsed.output.slice(0, RESULT_SLICE),
                 screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
             };
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            throw new BrowserOperationError(operation.operationId, cause instanceof Error ? cause.message : String(cause), { cause });
         } finally {
             linked.cleanup();
         }
