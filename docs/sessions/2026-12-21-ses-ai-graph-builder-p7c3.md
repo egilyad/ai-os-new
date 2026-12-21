@@ -31,7 +31,7 @@ Complete the two remaining AI Graph Builder items from the Gemini component pack
 - Added focused tests for conservative deduplication, title-only non-merges, edge remapping, second-parent references, self-edge removal, source/evidence preservation, location formatting, invalid coordinates, source-origin binding and quote consistency.
 - Extended GraphBuilderService assertions for URL text-offset and PDF page locations.
 - Added the new suites to `test:stable` and the AI Graph Builder focused workflow.
-- GitHub Actions run is pending at the time this note was written. Do not mark P7c3 or the component passport complete until the focused suites and changed-file TypeScript check are reviewed.
+- GitHub Actions run #50825753527 completed successfully: all nine focused suites passed, 89/89 tests. The changed Graph Builder files emitted no TypeScript diagnostics. The repository-wide `typecheck:fast` remains blocked by an unrelated pre-existing syntax error in `src/components/GeminiResearch/GeminiEvidenceIntegrityTab.tsx` (TS1127/TS1434 at line 35). P7c3 is complete within the documented v1 extractor boundaries.
 
 ## Boundaries
 
