@@ -74,6 +74,7 @@ describe('PresencePanel', () => {
         expect(screen.getByText('2 agents')).toBeDefined();
         expect(screen.getByText('1 active')).toBeDefined();
         expect(screen.getByText('Alpha')).toBeDefined();
+        expect(screen.getByRole('img', { name: 'Alpha' })).toBeDefined();
         expect(screen.getByText('Researcher')).toBeDefined();
         expect(screen.getByText('Working')).toBeDefined();
         expect(screen.getByText('Executing task')).toBeDefined();
