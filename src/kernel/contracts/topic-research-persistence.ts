@@ -76,6 +76,19 @@ export interface TopicResearchRunLease {
   readonly acquiredAt: string;
 }
 
+/** Append-only review history; reopening never erases earlier decisions. */
+export interface TopicResolutionHistoryEntry {
+  readonly id: string;
+  readonly contradictionId: string;
+  readonly action: 'review' | 'reopen';
+  readonly outcome: 'unresolved' | 'scope_difference' | 'resolved';
+  readonly reason: string;
+  readonly reviewedBy: string;
+  readonly at: string;
+  readonly followUpClaimId?: string;
+  readonly evidenceRefs: readonly { readonly sourceRefId: string; readonly start: number; readonly end: number }[];
+}
+
 export interface TopicResearchSessionRecord {
   readonly id: string;
   readonly title: string;
@@ -85,6 +98,7 @@ export interface TopicResearchSessionRecord {
   readonly answerRevisions: readonly TopicAnswerRevision[];
   readonly sources: readonly TopicSourceReference[];
   readonly coverageSnapshots: readonly CoverageMatrixSnapshot[];
+  readonly resolutionHistory?: readonly TopicResolutionHistoryEntry[];
   readonly cycles: readonly TopicResearchCycle[];
   readonly runLease?: TopicResearchRunLease;
   readonly revision: number;
