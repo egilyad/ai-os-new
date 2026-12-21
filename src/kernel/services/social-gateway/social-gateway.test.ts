@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ISocialAdapter } from '../../contracts/social-gateway';
 import { SocialChannelRegistry } from './social-channel-registry';
 import { SocialGatewayService } from './social-gateway-service';
+import { EVENTS } from '../../events/event-registry';
 
 function makeAdapter(platform: 'telegram' | 'facebook' | 'instagram' | 'whatsapp'): ISocialAdapter {
     return {
@@ -81,7 +82,7 @@ describe('SocialGatewayService', () => {
             text: 'hello',
         });
         expect(result.status).toBe('accepted');
-        expect(emit).toHaveBeenCalledWith('SOCIAL_MESSAGE_ACCEPTED', {
+        expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ACCEPTED, {
             platform: 'telegram',
             recipientId: 'chat-1',
             platformMessageId: 'platform-message-1',
