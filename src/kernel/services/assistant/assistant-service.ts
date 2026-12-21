@@ -741,6 +741,29 @@ export class AssistantService {
                         const cancelled = req.signal?.aborted === true
                             ? { ok: false, detail: 'Action cancelled before execution.' }
                             : null;
+                        if (browserMutation && !blocked && !auditBlocked && !cancelled) {
+                            try {
+                                const latestMarker = readBrowserUncertainMarker();
+                                const lockService = this.deps.browserMutationLock;
+                                const fenceValid = !!lockService && !!browserLock &&
+                                    await lockService.isFenceValid(browserLock);
+                                if (latestMarker || !fenceValid) {
+                                    this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
+                                    blocked = {
+                                        ok: false,
+                                        detail: latestMarker || this.browserOutcomeUncertain
+                                            ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
+                                            : 'Browser mutation blocked: the cross-tab lock lease expired before dispatch.',
+                                    };
+                                }
+                            } catch (error) {
+                                blocked = {
+                                    ok: false,
+                                    detail: 'Browser mutation blocked: final lock validation failed closed. ' +
+                                        (error instanceof Error ? error.message : String(error)),
+                                };
+                            }
+                        }
                         const dispatched = !blocked && !auditBlocked && !cancelled;
                         let result: AssistantActionResult;
                         try {
