@@ -192,7 +192,7 @@ The existing persistent Playwright page now has a read-only `/snapshot` endpoint
 
 Data intentionally omitted: raw HTML, input values (including password fields), cookies, arbitrary attributes, URL path/query/fragment, and page title. Element names are explicitly marked `untrusted: true`. The sidecar validates the current page URL against the same SSRF/allowed-domain policy before returning a snapshot. The TypeScript service validates and bounds the response and propagates cancellation.
 
-Important boundary: these refs are currently **read-only and non-actionable**. They are not yet mapped back to live DOM nodes and cannot be used to click or type. Snapshot content is not yet exposed to the Assistant model or chat UI; doing so waits for the page-content guard and a typed, stale-ref-safe controller path. The endpoint uses the existing `/act` persistent page, not the autonomous `/execute` browser-use agent session. Gateway mode does not expose this endpoint yet.
+Important boundary: these refs are currently **read-only and non-actionable**. They are stored server-side for a short period and revalidated against the same persistent page by exact role + accessible name. Missing or multiple matches are refused. This is not yet a durable DOM identity: if the page replaces an element with a different element having the same unique role/name, the resolver cannot prove that it is the original node. Snapshot content is not yet exposed to the Assistant model or chat UI; doing so waits for a stronger DOM-identity boundary and page-content guard. The endpoint uses the existing `/act` persistent page, not the autonomous `/execute` browser-use agent session. Gateway mode does not expose this endpoint yet.
 
 Validation status: tests were authored but have not been run locally or in GitHub Actions. No live browser or Gemini API call was made.
 
@@ -219,3 +219,11 @@ Each snapshot now creates a short-lived server-side reference registry (90-secon
 This is deliberately **validation only**: `/resolve` does not click, type, focus, or otherwise mutate the page. It is not yet a durable element handle: if the DOM changes but an identical unique role/name remains, Playwright may resolve that matching element. The next hardening increment should use a browser-owned element identity/DOM mutation generation and then add a narrowly scoped click operation behind a fresh per-action approval. No action is currently wired to the Assistant model.
 
 Validation status remains: authored tests have not been run locally or in GitHub Actions. No browser session or Gemini request was started.
+
+
+Additional client/test commits:
+- `0b2e7b185b134d7b4e9ebb5913d0105a3ab21e3b` — corrected semantic ref and sidecar path regexes.
+- `af34757bfcd748faa19f45feefc3130889d6e21e` — documented the current role/name revalidation boundary and its identity limitation.
+- `33e5c03588a628d456d6127585d59ed5fb762040` — rejects malformed refs before making a sidecar request.
+
+The resolver intentionally remains read-only. It does not authorize or perform a mutation; a later action endpoint must revalidate and act atomically under the same browser-session lock, with an Assistant approval immediately beforehand.
