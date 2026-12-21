@@ -51,7 +51,7 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
     return (
         <div>
             <div style={{ ...cardStyle, color: 'var(--slate-400)', fontSize: '0.75rem' }}>
-                Claims are compared with their original source records and additional results from free public indexes.
+                Up to 20 claims are compared with their original source records and additional results from free public indexes.
                 Evidence snippets are not full-text verification or independent corroboration. Claims without cited evidence remain unverifiable.
                 Model confidence is a subjective score, not a calibrated probability.
             </div>
