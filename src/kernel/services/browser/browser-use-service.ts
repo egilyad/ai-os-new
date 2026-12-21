@@ -711,8 +711,13 @@ export class BrowserUseService {
             const response = await fetch(url, { ...init, headers });
             return { response, operationId };
         } catch (cause) {
+            const causeText = cause instanceof Error ? cause.message.slice(0, 200) : String(cause).slice(0, 200);
             const status = await this.lookupOperationStatus(operationId, cfg);
-            throw new BrowserOperationError(operationId, `Browser operation ${operationId}: transport failed; status=${status}; inspect the page before retrying. No automatic replay.`, { cause });
+            throw new BrowserOperationError(
+                operationId,
+                `Browser operation ${operationId}: transport failed (${causeText}); status=${status}; inspect the page before retrying. No automatic replay.`,
+                { cause },
+            );
         }
     }
 
