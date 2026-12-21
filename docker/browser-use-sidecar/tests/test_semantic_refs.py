@@ -203,9 +203,15 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_click_refuses_cross_origin_links(self):
         self.handle.attributes["href"] = "https://other.example/path"
+        server._semantic_snapshots[SNAPSHOT_ID]["refs"]["e1"]["href"] = "https://other.example/path"
+        server._semantic_snapshots[SNAPSHOT_ID]["refs"]["e1"]["hrefPreview"] = "https://other.example/path"
+        request = self.request(
+            expectedOrigin="https://example.com",
+            expectedHrefPreview="https://other.example/path",
+        )
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.click_semantic(self.request())
+            await server.click_semantic(request)
 
         self.assertEqual(raised.exception.status_code, 403)
         self.handle.click.assert_not_awaited()
