@@ -137,6 +137,7 @@ describe('BrowserUseService (phase70)', () => {
             ticketId: 'sbx-1',
         });
         expect(res.ok).toBe(true);
+        expect(res.operationId).toMatch(/^[a-f0-9]{32}$/);
         expect(res.via).toBe('sidecar');
         expect(res.screenshot).toBe('iVBORw0KGgo=');
         expect(fetchMock).toHaveBeenCalledTimes(1);
