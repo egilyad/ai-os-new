@@ -11,6 +11,7 @@
 import type { Phase } from './helpers';
 import type { IContainer } from '../container';
 import type { IEventBus } from '../types/interfaces';
+import type { IDistributedLock } from '../contracts/cross-tab-lock';
 import type { ILLMClientService } from '../contracts/provider-adapter';
 import type { IWikiBrainService } from '../contracts/wiki-brain';
 import type { MemoryOrchestrator } from '../services/memory-orchestrator';
@@ -1314,6 +1315,9 @@ export const registerPhase78: Phase = ({ register }) => {
                 : undefined,
             approvalService: c.has('toolApprovalService')
                 ? c.get<ToolApprovalService>('toolApprovalService')
+                : undefined,
+            browserMutationLock: c.has('distributedLock')
+                ? c.get<IDistributedLock>('distributedLock')
                 : undefined,
             memory: c.has('memoryOrchestrator')
                 ? {
