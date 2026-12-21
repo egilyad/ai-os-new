@@ -112,6 +112,24 @@ describe('ResearchFollowUpRecoveryService', () => {
       .rejects.toThrow(/finalization/);
   });
 
+  it('rejects finalization records whose cycle numbers move backwards', async () => {
+    const first = {
+      id: 'final-3', sessionId: 's1', cycleNumber: 3, cycleId: 'cycle-3', planId: 'old-plan',
+      queueId: 'old-queue', sessionRevision: 3, planSessionRevision: 3, sequence: 1,
+      status: 'completed', finalizedAt: '2026-12-21T01:45:00Z',
+      taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
+      taskIds: [], reasons: [],
+    } as ResearchFollowUpFinalizationRecord;
+    const second = { ...first, id: 'final-2', cycleNumber: 2, cycleId: 'cycle-2', sequence: 2 };
+    const currentSession = {
+      ...session, cycles: [{ cycleNumber: 2 }, { cycleNumber: 3 }],
+    } as unknown as TopicResearchSessionRecord;
+    const { service } = setup([], [oldCycle(3, 1)], [first, second]);
+    await expect(service.recover({
+      session: currentSession, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z',
+    })).rejects.toThrow(/finalization/);
+  });
+
   it('rejects duplicate or non-monotonic cycle sequences', async () => {
     const { service } = setup([], [oldCycle(2, 1), oldCycle(3, 1)]);
     await expect(service.recover({ session, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' }))
