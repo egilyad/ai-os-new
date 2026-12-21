@@ -100,7 +100,8 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
   const answerIds = new Set<string>();
   const revisionsByQuestion = new Map<string, Set<number>>();
   for (const answer of session.answerRevisions) {
-    if (answerIds.has(answer.id) || answer.sourceRefIds.some((id) => !sourceIds.has(id))) {
+    if (!gridNodeIds.has(answer.questionId) || answerIds.has(answer.id) ||
+        answer.sourceRefIds.some((id) => !sourceIds.has(id))) {
       throw new Error('Topic Research answer revision has duplicate identity or an unknown source reference.');
     }
     answerIds.add(answer.id);
@@ -109,9 +110,14 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
     revisions.add(answer.revision);
     revisionsByQuestion.set(answer.questionId, revisions);
   }
-  if (session.coverageSnapshots.some((snapshot) => snapshot.sessionId !== session.id ||
-      snapshot.profileVersion > session.profile.version)) {
-    throw new Error('Topic Research coverage snapshot does not match its owning session/profile.');
+  for (const snapshot of session.coverageSnapshots) {
+    if (snapshot.sessionId !== session.id || snapshot.profileVersion > session.profile.version ||
+        snapshot.cells.some((cell) => !profileIds.has(cell.profileNodeId) ||
+          cell.questionIds.some((id) => !gridNodeIds.has(id)) ||
+          cell.answerRevisionIds.some((id) => !answerIds.has(id)) ||
+          cell.sourceRefIds.some((id) => !sourceIds.has(id)))) {
+      throw new Error('Topic Research coverage snapshot contains foreign session/profile/question/evidence references.');
+    }
   }
   return session;
 }
