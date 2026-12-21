@@ -128,6 +128,7 @@ export interface CoverageEvidenceRecord {
   readonly epistemicStatus: EpistemicResearchStatus;
   readonly answerRevisionId?: string;
   readonly claimIds: readonly string[];
+  readonly claimSourceLinks: readonly { readonly claimId: string; readonly sourceId: string }[];
   readonly sources: readonly CoverageSourceEvidence[];
   readonly depthLevel: 0 | 1 | 2 | 3;
   readonly perspectiveTags: readonly string[];
