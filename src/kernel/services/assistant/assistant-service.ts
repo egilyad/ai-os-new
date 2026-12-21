@@ -360,7 +360,7 @@ export class AssistantService {
             agentId: this.deps.agentId,
             action: action.action,
             resource: action.id,
-            reason: decision.reason,
+            reason: action.approvalReason?.(args) ?? decision.reason,
             input: args,
         });
         if (verdict === 'allow') return null;
