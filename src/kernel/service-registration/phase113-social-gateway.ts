@@ -1,6 +1,6 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
-import type { ISocialChannelRegistry } from '../contracts/social-gateway';
+import type { ISocialAdapter, ISocialChannelRegistry } from '../contracts/social-gateway';
 import { SocialChannelRegistry } from '../services/social-gateway/social-channel-registry';
 import { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
 import { TelegramSocialAdapter } from '../services/social-gateway/telegram-social-adapter';
@@ -13,7 +13,7 @@ export const registerPhase113: Phase = ({ register }) => {
         (container) => (agentId: string) => {
             const registry = container.get<ISocialChannelRegistry>('socialChannelRegistry');
             const existing = registry.get('telegram', agentId);
-            if (existing) return existing as TelegramSocialAdapter;
+            if (existing) return existing;
             const adapter = new TelegramSocialAdapter(telegramService, agentId);
             registry.register(adapter);
             return adapter;
