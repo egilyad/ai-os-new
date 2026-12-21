@@ -133,3 +133,16 @@ Run `python scripts/kgd_pilot/runtime_preflight.py manifest.json` from the repos
 Gemini's adapter lists models via a network request; its model validator warns about unknown names but does not guarantee model availability. The local OS uses browser-backed storage and runtime configuration, so a standalone Python script cannot infer its active settings. Live checks require separate authorization and a verified no-cost configuration. EmbeddingService can fall back across registered providers unless a provider ID is explicitly selected; any future live pilot must constrain this path.
 
 Next: verify the actual local analyst/judge/embedding configuration without exposing secrets, then decide on bounded free-only live checks. P6 expert review and P7 labelling decision remain pending. E2 remains NO-GO.
+
+## 9. Status update — 2026-12-21
+
+The offline preflight tooling has advanced since the original fixture-stage notes above:
+
+- `runtime_preflight.py` and its tests provide a manual, non-secret analyst/judge/embedding manifest check. This is declaration validation only; it does not inspect the running OS or prove provider availability, independence, pricing or routing.
+- `config_projection.py` and its tests provide a redacted projection of a manually supplied embedding-config object. It does not read runtime settings, resolve credentials or contact a provider.
+- The pilot README records the current offline suite: **22 tests passed** in GitHub Actions run [50712721803](https://github.com/egilyad/ai-os-new/actions/runs/50712721803), commit `3b226fd`. The subsequent README-only update passed run [50713162507](https://github.com/egilyad/ai-os-new/actions/runs/50713162507).
+- The latest CI run verifies compilation and the offline pilot test job. It does not verify any live model, embedding, search or fetch gate.
+
+**Current gate decision:** P1–P5 remain unverified in the actual running OS environment; P6 expert review and P7 labelling-feasibility decision remain pending. The manual manifest/projection helpers do not change those statuses. No live or paid requests have been made as part of this offline work. E1 is not accepted; E2 remains **NO-GO**.
+
+Next bounded action: obtain a non-secret, read-only description of the currently selected Gemini analyst/model and any configured rotation/fallback identifiers from the OS runtime, without resolving keys or making provider calls. If that cannot be established safely from existing read-only configuration surfaces, record the gate as unknown rather than infer it from adapter support or settings defaults.
