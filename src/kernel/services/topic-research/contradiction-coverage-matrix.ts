@@ -51,7 +51,7 @@ export function buildContradictionCoverage(
     const resolvedIds = [...bucket.resolved].sort();
     const scopeDifferenceIds = [...bucket.scope].sort();
     const count = openIds.length + resolvedIds.length + scopeDifferenceIds.length;
-    const state = openIds.length === 0 ? 'clear' : resolvedIds.length || scopeDifferenceIds.length ? 'mixed' : 'open';
+    const state: ContradictionCoverageCell['state'] = openIds.length === 0 ? 'clear' : resolvedIds.length || scopeDifferenceIds.length ? 'mixed' : 'open';
     const priority = openIds.length ? Math.min(1, 0.5 + Math.log2(openIds.length + 1) * 0.15) : 0;
     return { profileNodeId: profile.id, questionIds: [...bucket.questionIds].sort(), openIds,
       resolvedIds, scopeDifferenceIds, state, priority,
