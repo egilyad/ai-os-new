@@ -30,7 +30,7 @@ A prerequisite appearing in a plan is **not** treated as completed. The planner 
 - Full epistemic transition validator and immutable answer revisions.
 - R1-C Coverage Matrix is implemented as a deterministic calculation module; see `R1_COVERAGE_MATRIX_CHECKPOINT.md`.
 - Dexie session repository and revision/fencing recovery are implemented; see `R1_D_PERSISTENCE_CHECKPOINT.md`. It uses the existing namespaced `keyValue` store, so no Dexie schema migration is required.
-- R1-E idempotent operation journal and research orchestrator are implemented in code; **Budget Reservation is intentionally excluded** because the current workflow uses free APIs. Focused tests are authored; CI verification remains pending.
+- R1-E idempotent operation journal and research orchestrator are implemented in code; **Budget Reservation is intentionally excluded** because the current workflow uses free APIs. See `R1_E_JOURNAL_ORCHESTRATOR_CHECKPOINT.md`. Focused tests are authored; CI verification remains pending.
 - UI, route and deterministic export (R1-F).
 
 ## Verification status
