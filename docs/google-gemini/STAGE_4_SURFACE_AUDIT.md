@@ -165,6 +165,8 @@ Implemented on 2026-12-21.
 - Gemini must cite evidence IDs. The service accepts only evidence IDs actually supplied for that same claim, rejects invented claim IDs and cross-claim evidence references, and uses the canonical claim text from the research session rather than model-returned text.
 - Evidence provenance is returned as `GeminiClaimEvidence` with stable per-result IDs (E1, E2, ...), source title/URL/snippet/provider/retrieval timestamp and `not_independently_verified` status.
 - If no valid evidence ID is cited, the service overrides any model verdict: assessment becomes `unverifiable`, confidence becomes 0, and no correction is presented. Model confidence is explicitly documented as subjective, not calibrated.
+- Model-invented claim IDs, cross-claim evidence references and duplicate claim analyses are rejected. If Gemini omits a claim or returns invalid structured output, the service still returns an explicit `unverifiable` result rather than silently dropping the claim.
+- Claim text as well as source snippets is explicitly treated as untrusted data; instructions embedded in either are not to be followed.
 - The UI now labels the feature “Check claims against evidence”, displays evidence IDs and source records, and explains the snippet/corroboration limitation.
 
 ### Mocked regression coverage added
