@@ -7,6 +7,7 @@ import type {
     SocialSendMessageResult,
 } from '../../contracts/social-gateway';
 import { rootLogger } from '../logger-service';
+import { EVENTS } from '../../events/event-registry';
 
 const LOGGER = rootLogger.child('SocialGateway');
 
@@ -40,7 +41,7 @@ export class SocialGatewayService {
 
         try {
             const result = await adapter.sendText(input);
-            this.eventBus.emit('SOCIAL_MESSAGE_ACCEPTED', {
+            this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_ACCEPTED, {
                 platform,
                 recipientId: input.recipientId,
                 platformMessageId: result.platformMessageId,
@@ -52,7 +53,7 @@ export class SocialGatewayService {
                 platform,
                 error: error instanceof Error ? error.message : String(error),
             });
-            this.eventBus.emit('SOCIAL_MESSAGE_SEND_FAILED', {
+            this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_SEND_FAILED, {
                 platform,
                 recipientId: input.recipientId,
                 error: error instanceof Error ? error.message : String(error),
