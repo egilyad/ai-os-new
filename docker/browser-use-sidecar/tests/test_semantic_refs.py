@@ -33,6 +33,7 @@ class FakeElementHandle:
         self.evaluate = AsyncMock(return_value=identity)
         self.is_enabled = AsyncMock(return_value=True)
         self.click = AsyncMock()
+        self.fill = AsyncMock()
         self.dispose = AsyncMock()
 
     async def get_attribute(self, name):
@@ -254,6 +255,107 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.click.assert_not_awaited()
+
+
+class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.page = FakePage()
+        self.identity = {
+            "connected": True,
+            "role": "textbox",
+            "name": "Search",
+            "visible": True,
+            "disabled": False,
+            "password": False,
+            "sensitive": False,
+            "readOnly": False,
+            "inputKind": "text",
+        }
+        self.handle = FakeElementHandle(self.identity, {"type": "text", "name": "q"})
+        self.handle.evaluate = AsyncMock(side_effect=[self.identity, True])
+        self.url_guard_patch = patch.object(server, '_check_url', side_effect=lambda url, allowed: url)
+        self.url_guard_patch.start()
+        self.shot_patch = patch.object(server, '_compact_shot', return_value="fake-shot")
+        self.shot_patch.start()
+        server._act_page = self.page
+        server._semantic_snapshots[SNAPSHOT_ID] = {
+            "page": self.page,
+            "url": self.page.url,
+            "origin": "https://example.com",
+            "createdAt": time.monotonic(),
+            "refs": {
+                "e2": {
+                    "handle": self.handle,
+                    "role": "textbox",
+                    "name": "Search",
+                    "inputKind": "text",
+                }
+            },
+        }
+
+    def tearDown(self):
+        self.shot_patch.stop()
+        self.url_guard_patch.stop()
+        server._semantic_snapshots.pop(SNAPSHOT_ID, None)
+        server._act_page = None
+
+    def request(self, **overrides):
+        values = {
+            "snapshotId": SNAPSHOT_ID,
+            "ref": "e2",
+            "expectedRole": "textbox",
+            "expectedName": "Search",
+            "expectedOrigin": "https://example.com",
+            "expectedInputKind": "text",
+            "value": "multi agent systems",
+        }
+        values.update(overrides)
+        return server.SemanticFillRequest(**values)
+
+    async def test_fill_changes_exact_original_field_without_submitting_form(self):
+        result = await server.fill_semantic(self.request())
+
+        self.assertTrue(result["ok"])
+        self.assertIn("form was not submitted", result["output"])
+        self.handle.fill.assert_awaited_once_with("multi agent systems", timeout=server.NAV_TIMEOUT_MS)
+        self.assertNotIn("multi agent systems", str(result))
+        self.assertNotIn(SNAPSHOT_ID, server._semantic_snapshots)
+
+    async def test_fill_refuses_sensitive_fields(self):
+        self.identity["sensitive"] = True
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.fill_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 403)
+        self.handle.fill.assert_not_awaited()
+
+    async def test_fill_refuses_readonly_fields(self):
+        self.identity["readOnly"] = True
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.fill_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 403)
+        self.handle.fill.assert_not_awaited()
+
+    async def test_fill_refuses_changed_field_type(self):
+        self.identity["inputKind"] = "email"
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.fill_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.handle.fill.assert_not_awaited()
+
+    async def test_fill_refuses_mismatched_origin_or_role(self):
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.fill_semantic(self.request(expectedOrigin="https://other.example"))
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.handle.fill.assert_not_awaited()
+
+
 
 
 if __name__ == "__main__":
