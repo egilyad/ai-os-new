@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Loader2, Sparkles, Info } from 'lucide-react';
+import { Search, Loader2, Sparkles, Info, ExternalLink } from 'lucide-react';
 import type {
     IGeminiResearchService,
     GeminiEnhancedSearchResult,
@@ -73,7 +73,7 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                     }}
                 >
                     {loading ? <Loader2 size={16} className="spin" /> : <Search size={16} />}
-                    {loading ? 'Generating...' : 'Generate answer'}
+                    {loading ? 'Searching & synthesizing...' : 'Search + synthesize'}
                 </button>
             </div>
 
@@ -89,7 +89,7 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                 }}
             >
                 <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent)' }} />
-                <span>Model-only synthesis: Gemini answers from its available knowledge. This mode does not perform live web search, retrieve external documents, or verify citations.</span>
+                <span>Search uses free public indexes without paid API keys (including academic and open knowledge sources). Retrieved records are metadata/snippets, not independently corroborated full-text evidence.</span>
             </div>\n\n            {!service && (
                 <div style={{ ...cardStyle, textAlign: 'center', padding: 40, color: 'var(--slate-500)' }}>
                     <Sparkles size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
@@ -119,7 +119,8 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                                 color: 'var(--slate-500)',
                             }}
                         >
-                            <span>Model knowledge only</span>
+                            <span>{result.evidenceMode === 'retrieved_context' ? 'Retrieved source context' : 'Model knowledge only'}</span>
+                            <span>{result.sources.length} records</span>
                             <span>Latency: {result.latency}ms</span>
                         </div>
                     </div>
@@ -134,11 +135,45 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                     >
                         {result.answer}
                     </div>
-                    {result.sources.length > 0 && (
-                        <div style={{ marginTop: 12, color: 'var(--warning)', fontSize: '0.8rem' }}>
-                            Retrieved source display is not enabled in model-only mode.
+                    {result.sources.map((source, index) => (
+                        <div
+                            key={`${source.sourceType}:${source.uri || source.title}:${index}`}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: 8,
+                                padding: '8px 0',
+                                borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                fontSize: '0.8rem',
+                                color: 'var(--slate-400)',
+                            }}
+                        >
+                            <ExternalLink
+                                size={12}
+                                style={{ marginTop: 3, flexShrink: 0, color: 'var(--accent)' }}
+                            />
+                            <div>
+                                {source.uri ? (
+                                    <a
+                                        href={source.uri}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        style={{ color: '#60a5fa', fontWeight: 500 }}
+                                    >
+                                        {source.title}
+                                    </a>
+                                ) : (
+                                    <div style={{ color: '#60a5fa', fontWeight: 500 }}>{source.title}</div>
+                                )}
+                                <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)', marginTop: 2 }}>
+                                    {source.sourceType} · retrieved metadata, not independently corroborated
+                                </div>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--slate-500)', marginTop: 2 }}>
+                                    {source.snippet}
+                                </div>
+                            </div>
                         </div>
-                    )}
+                    ))}
                 </motion.div>
             )}
         </div>
