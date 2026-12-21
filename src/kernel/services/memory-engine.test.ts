@@ -194,6 +194,33 @@ describe('MemoryService provider embeddings', () => {
         service.destroy();
     });
 
+    it('re-embeds provider vectors when the configured model changes', async () => {
+        let activeModel = 'gemini-embedding-001';
+        const embedder = {
+            embed: vi.fn(async (texts: string[]) => texts.map(() => [0.5, 0.5])),
+            describe: () => ({ model: activeModel }),
+        };
+        const service = new MemoryService({
+            database: makeDatabase(),
+            eventBus: makeEventBus(),
+            getEmbedder: () => embedder,
+        });
+
+        await service.store({
+            content: 'Provider vector must be rebuilt after an embedding model change',
+            metadata: { source: 'test', type: 'note', timestamp: Date.now(), importance: 0.8 },
+        });
+        await new Promise((r) => setTimeout(r, 20));
+
+        activeModel = 'gemini-embedding-2';
+        const result = await service.backfillProviderEmbeddings();
+
+        expect(result.failed).toBe(false);
+        expect(result.embedded).toBe(1);
+        expect(embedder.embed).toHaveBeenCalledTimes(2);
+        service.destroy();
+    });
+
     it('reports failure when no embedder is configured', async () => {
         const service = new MemoryService({
             database: makeDatabase(),
