@@ -57,7 +57,7 @@ Browser screenshots are passed through the Assistant tool event and rendered inl
 - Added Assistant approval-context coverage for one-click and one-field fill requests, plus system-prompt coverage for the browser trust boundary.
 - Added formatter tests for JSON framing, forged-boundary escaping, control/bidirectional character handling, and malicious instruction-like page text. The formatter is defense-in-depth only; it does not detect or neutralize arbitrary prompt injection.
 - Added Python unit tests for bounded visible-text reads, editable-region redaction, truncation, active-page requirements, original-node identity, same-origin click restrictions, sensitive/read-only field refusal, type/origin mismatch, stale field-value refusal, and no-submit fill behavior.
-- The main CI workflow now has a dedicated Python sidecar syntax/unit-test job.
+- A separate GitHub Actions workflow (`.github/workflows/browser-sidecar-tests.yml`) runs Python Sidecar syntax compilation and unit tests on pull requests/pushes that change `docker/browser-use-sidecar/**` (or the workflow itself). It is separate from the main `ci.yml` workflow.
 - No live browser session or model API call is part of these tests.
 - The tests and workflow must complete successfully in GitHub Actions before this increment is treated as verified.
 
