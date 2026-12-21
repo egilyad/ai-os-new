@@ -83,7 +83,7 @@ describe('SesSessionService', () => {
       acceptedItems: 1,
     };
     const item = {
-      itemId: 'run-1', runId: 'experiment-1', attemptIndex: 1,
+      itemId: 'run-1', runId: 'experiment-1', attemptIndex: 1, promptDigest: 'prompt-digest',
       outputText: 'Role output', status: 'accepted' as const,
       createdAt: '2026-12-21T00:01:00.000Z',
     };
