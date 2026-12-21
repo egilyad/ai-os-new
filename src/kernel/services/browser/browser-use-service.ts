@@ -671,7 +671,7 @@ export class BrowserUseService {
             let status = 'unknown';
             const lookup = createLinkedAbortSignal(undefined, 3000);
             try {
-                const base = String(cfg.sidecarUrl).replace(/\\/$/, '').replace(/\\/execute$/, '');
+                const base = String(cfg.sidecarUrl).replace(/\/$/, '').replace(/\/execute$/, '');
                 const response = await fetch(`${base}/operation/${operationId}`, {
                     headers: this.authHeaders(cfg), signal: lookup.signal, redirect: 'manual',
                 });
