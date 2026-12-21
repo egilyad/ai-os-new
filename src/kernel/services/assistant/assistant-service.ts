@@ -139,6 +139,24 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
 }
 
 /** Verify quarantine metadata can be persisted before allowing a browser mutation. */
+let browserMutationLaneTail: Promise<void> = Promise.resolve();
+
+/** Serializes mutations across AssistantService instances in this JS runtime. */
+async function acquireBrowserMutationLane(): Promise<() => void> {
+    const previous = browserMutationLaneTail;
+    let release!: () => void;
+    browserMutationLaneTail = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await previous;
+    let released = false;
+    return () => {
+        if (released) return;
+        released = true;
+        release();
+    };
+}
+
 function canPersistBrowserUncertainMarker(): boolean {
     try {
         if (typeof localStorage === 'undefined') return false;
@@ -676,8 +694,10 @@ export class AssistantService {
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
                         : await this.gate(action, args);
                     let browserLock: LockAcquisition | null = null;
+                    let releaseLocalBrowserLane: (() => void) | null = null;
                     try {
                     if (browserMutation && !blocked) {
+                        releaseLocalBrowserLane = await acquireBrowserMutationLane();
                         const lockService = this.deps.browserMutationLock;
                         if (!lockService) {
                             blocked = { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' };
@@ -779,6 +799,7 @@ export class AssistantService {
                                 });
                             }
                         }
+                        releaseLocalBrowserLane?.();
                     }
                 },
             },
