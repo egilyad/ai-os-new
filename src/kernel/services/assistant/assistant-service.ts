@@ -87,18 +87,16 @@ interface BrowserUncertainMarker {
     recordedAt: number;
 }
 
-let inMemoryBrowserUncertainMarker: BrowserUncertainMarker | null = null;
-
 function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
     try {
-        if (typeof localStorage === 'undefined') return inMemoryBrowserUncertainMarker;
+        if (typeof localStorage === 'undefined') return null;
         const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
         if (!raw) {
             // A v1 marker predates operation IDs; preserve its quarantine during migration.
             if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) {
                 return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
             }
-            return inMemoryBrowserUncertainMarker;
+            return null;
         }
         const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
         if (parsed.version !== 2 || typeof parsed.action !== 'string' ||
@@ -143,7 +141,6 @@ function persistBrowserUncertainMarker(action: string, operationId?: string): vo
         ...(typeof operationId === 'string' && /^[a-f0-9]{32}$/i.test(operationId) ? { operationId } : {}),
         recordedAt: Date.now(),
     };
-    inMemoryBrowserUncertainMarker = marker;
     try {
         if (typeof localStorage !== 'undefined') {
             localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify(marker));
