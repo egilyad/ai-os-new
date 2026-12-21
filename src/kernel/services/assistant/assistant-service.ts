@@ -639,7 +639,7 @@ export class AssistantService {
                         args,
                         status: 'started',
                     });
-                    const browserMutation = /^assistant\.browser\.(navigate|click|fill)$/.test(name);
+                                    /^assistant\.browser\.(navigate|click|fill)$/.test(name)
                     // Tool arguments are flat JSON objects. Sort keys so equivalent calls
                     // with different property order cannot bypass the duplicate guard.
                     const mutationKey = browserMutation
