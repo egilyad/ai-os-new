@@ -15,6 +15,7 @@ import {
 import { EVENTS } from '../../events/event-registry';
 import { genId } from '../../../utils/gen-id';
 import { extractGraphPdfPages, type GraphPdfPageText } from './pdf-text-extractor';
+import { mergeSourceIntoGraph as mergeGraphSource } from './graph-source-merger';
 
 
 function parseModelJson(content: string): unknown {
@@ -293,54 +294,9 @@ export class GraphBuilderService implements IGraphBuilderService {
                 sources: [{ id: sourceSnapshotId, kind: input.kind, sourceRef, title: title.slice(0, 500), capturedAt: Date.now(), ...(sourcePages ? { pages: sourcePages } : sourceText ? { extractedText: sourceText } : {}) }],
                 tags: Array.isArray(generated.tags) ? generated.tags.filter((tag): tag is string => typeof tag === 'string') : [],
             };
-            let graph: KnowledgeGraph;
-            if (input.targetGraphId) {
-                const target = await this.get(input.targetGraphId);
-                if (!target) throw new Error('GraphBuilder: merge target graph was not found.');
-                const incomingRoot = generatedGraphInput.nodes[generatedGraphInput.rootId];
-                if (!incomingRoot) throw new Error('GraphBuilder: generated source graph root was not found.');
-                const idMap = new Map(Object.keys(generatedGraphInput.nodes).map((oldId) => [oldId, (this.deps.createId ?? genId)('source-node')]));
-                const mergedNodes = { ...target.nodes };
-                for (const [oldId, node] of Object.entries(generatedGraphInput.nodes)) {
-                    const newId = idMap.get(oldId)!;
-                    const parentId = oldId === generatedGraphInput.rootId ? target.rootId : (node.parentId ? idMap.get(node.parentId) ?? target.rootId : target.rootId);
-                    mergedNodes[newId] = {
-                        ...node,
-                        id: newId,
-                        parentId,
-                        children: node.children.map((childId) => idMap.get(childId)).filter((childId): childId is string => Boolean(childId)),
-                        metadata: { ...node.metadata, source: input.kind, sourceRef, createdBy: 'ai' },
-                    };
-                }
-                const mergedRootId = idMap.get(generatedGraphInput.rootId)!;
-                const targetRoot = mergedNodes[target.rootId];
-                if (!targetRoot) throw new Error('GraphBuilder: merge target root node was not found.');
-                mergedNodes[target.rootId] = { ...targetRoot, children: [...targetRoot.children, mergedRootId] };
-                const incomingEdges: CreateKnowledgeGraphInput['edges'] = generatedGraphInput.edges
-                    .filter((edge) => idMap.has(edge.source) && idMap.has(edge.target))
-                    .map((edge) => ({
-                    ...edge,
-                    id: (this.deps.createId ?? genId)('source-edge'),
-                    source: idMap.get(edge.source) ?? target.rootId,
-                    target: idMap.get(edge.target) ?? target.rootId,
-                }));
-                incomingEdges.push({ id: (this.deps.createId ?? genId)('source-edge'), source: target.rootId, target: mergedRootId, type: 'hierarchy' });
-                const updated = await this.update(target.id, {
-                    nodes: mergedNodes,
-                    edges: [...target.edges, ...incomingEdges],
-                    sourceType: target.sourceType === input.kind ? target.sourceType : 'mixed',
-                    sources: [...(target.sources ?? []), ...(generatedGraphInput.sources ?? [])],
-                    tags: [...new Set([...(target.tags ?? []), ...(generatedGraphInput.tags ?? [])])],
-                });
-                if (!updated) throw new Error('GraphBuilder: merge target graph no longer exists.');
-                graph = updated;
-                this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_SOURCE_MERGED, {
-                    targetGraphId: updated.id, sourceKind: input.kind, sourceRef, version: updated.version,
-                    nodesAdded: Object.keys(generatedGraphInput.nodes).length,
-                });
-            } else {
-                graph = await this.create(generatedGraphInput);
-            }
+            const graph = input.targetGraphId
+                ? await this.mergeSourceIntoGraph(input.targetGraphId, generatedGraphInput)
+                : await this.create(generatedGraphInput);
 
             this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_SOURCE_INGEST_COMPLETED, {
                 requestId, graphId: graph.id, kind: input.kind, nodeCount: Object.keys(graph.nodes).length,
@@ -353,6 +309,31 @@ export class GraphBuilderService implements IGraphBuilderService {
             });
             throw error;
         }
+    }
+
+    async mergeSourceIntoGraph(graphId: string, incoming: CreateKnowledgeGraphInput): Promise<KnowledgeGraph> {
+        const target = await this.get(graphId);
+        if (!target) throw new Error('GraphBuilder: merge target graph was not found.');
+        const parsed = CreateKnowledgeGraphInputSchema.parse(incoming);
+        const merged = mergeGraphSource(target, parsed, {
+            createId: (prefix) => (this.deps.createId ?? genId)(prefix),
+        });
+        const updated = await this.update(target.id, {
+            nodes: merged.nodes,
+            edges: merged.edges,
+            sources: merged.sources,
+            tags: merged.tags,
+            sourceType: target.sourceType === parsed.sourceType ? target.sourceType : 'mixed',
+        });
+        if (!updated) throw new Error('GraphBuilder: merge target graph no longer exists.');
+        this.deps.eventBus.emit(EVENTS.GRAPH_BUILDER_SOURCE_MERGED, {
+            targetGraphId: updated.id,
+            sourceKind: parsed.sourceType,
+            sourceRef: parsed.sourceRef ?? parsed.title,
+            version: updated.version,
+            nodesAdded: merged.addedNodes,
+        });
+        return updated;
     }
 
     get(id: string): Promise<KnowledgeGraph | undefined> {
