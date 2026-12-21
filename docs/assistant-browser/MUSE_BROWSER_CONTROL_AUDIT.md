@@ -227,3 +227,17 @@ Additional client/test commits:
 - `33e5c03588a628d456d6127585d59ed5fb762040` — rejects malformed refs before making a sidecar request.
 
 The resolver intentionally remains read-only. It does not authorize or perform a mutation; a later action endpoint must revalidate and act atomically under the same browser-session lock, with an Assistant approval immediately beforehand.
+
+### B2 increment — original DOM-node identity
+
+Commits:
+- `4ce5b707788e97eae66bf37b8e4b65b184c90e9e` — snapshot refs now retain Playwright `ElementHandle` objects for the exact DOM nodes enumerated in the snapshot.
+- `789fb79fe367246d33ba6bcfc135cabe1c01f98e` — dispose retained handles when snapshots expire, are evicted, become stale, or fail during construction.
+
+The snapshot now records each candidate's index in the same CSS-selector result set used to acquire its Playwright element handle. Before accepting the ref, the sidecar re-reads semantic identity from that exact handle and checks that it is connected, visible, and still has the same role/name. `/resolve` rechecks the same retained node; it no longer performs a fresh `get_by_role(role, name)` lookup. If the original node is detached or its role/name changes, the whole snapshot is invalidated. Hidden or disabled nodes are refused. The check also uses Playwright's enabled-state semantics, including disabled fieldset inheritance.
+
+This closes the specific replacement-node gap in the earlier resolver: a newly inserted element with the same role/name cannot satisfy a ref that points to the original detached node. It remains a short-lived, process-local identity handle, not a durable DOM identity or a security proof. Page scripts and browser lifecycle changes can still invalidate it, and the ref is still not actionable. No click/type endpoint or Assistant tool was added.
+
+The sidecar disposes handles on TTL expiry and cache eviction (90 seconds / 10 snapshots), and on stale-snapshot invalidation, to avoid retaining detached DOM nodes unnecessarily.
+
+Validation status: GitHub source updates committed; no Python sidecar test, `py_compile`, browser smoke test, or local runtime test has been run. No browser session or Gemini API request was started.
