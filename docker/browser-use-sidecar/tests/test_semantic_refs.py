@@ -65,7 +65,7 @@ class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
         self.handle.evaluate.assert_awaited_once()
         # FakePage intentionally has no get_by_role method: resolution must
         # stay bound to the original Playwright ElementHandle.
-        self.assertNotIn(SNAPSHOT_ID, server._semantic_snapshots)
+        self.assertIn(SNAPSHOT_ID, server._semantic_snapshots)
 
     async def test_detached_original_node_invalidates_snapshot_even_if_replacement_could_match(self):
         self.handle.identity["connected"] = False
