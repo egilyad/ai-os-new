@@ -18,6 +18,7 @@ export class PresenceEventAdapter {
     private lifecycleGeneration = 0;
     private roleAgentIds = new Map<string, string>();
     private knownAgentIds = new Set<string>();
+    private hasHydratedAgents = false;
     private eventRevision = 0;
     private reconciliationPromise: Promise<void> | null = null;
     private resumeUnsubscribe: (() => void) | null = null;
@@ -114,6 +115,7 @@ export class PresenceEventAdapter {
     hydrateAgents(agents: ReadonlyArray<{ id: string; status: string }>): void {
         this.machine.clearAll();
         this.knownAgentIds = new Set(agents.map((agent) => agent.id).filter(Boolean));
+        this.hasHydratedAgents = true;
         const now = this.now();
         for (const agent of agents) {
             if (!agent.id) continue;
@@ -156,7 +158,7 @@ export class PresenceEventAdapter {
             const mappedAgentId = this.roleAgentIds.get(task.assigneeId);
             const agentId = mappedAgentId ?? task.assigneeId;
             if (!agentId) continue;
-            if (this.knownAgentIds.size > 0 && !this.knownAgentIds.has(agentId)) continue;
+            if (this.hasHydratedAgents && !this.knownAgentIds.has(agentId)) continue;
             const key = JSON.stringify([task.crewId, task.taskId]);
             this.taskOwners.set(key, agentId);
             const base = {
@@ -232,7 +234,7 @@ export class PresenceEventAdapter {
                 // agent IDs from other producers remain supported.
                 const mappedAgentId = this.roleAgentIds.get(assigneeId);
                 const resolvedAgentId = mappedAgentId ?? assigneeId;
-                if (this.knownAgentIds.size > 0 && !this.knownAgentIds.has(resolvedAgentId)) return;
+                if (this.hasHydratedAgents && !this.knownAgentIds.has(resolvedAgentId)) return;
                 const key = taskKey(crewId, taskId);
                 const previousOwner = this.taskOwners.get(key);
                 if (previousOwner && previousOwner !== resolvedAgentId) {
