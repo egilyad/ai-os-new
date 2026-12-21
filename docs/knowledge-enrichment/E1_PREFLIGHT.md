@@ -54,7 +54,7 @@ If full manual labelling is not feasible, the plan permits a reduced pilot with 
 | P3 — real embeddings | ProviderEmbeddingService enabled and a real no-cost embedding model responds | Not yet verified; no hash-vector substitution |
 | P4 — search | At least one no-key search adapter returns usable source URLs for pilot queries | Code path exists; live reachability not verified |
 | P5 — fetch | Bounded public-page fetch succeeds for at least one selected source; provenance and extracted text retained | Pilot-only helper required; shared contract absent |
-| P6 — ground truth | Reference tree with about 20 subcriteria from three independent sources; 15–25 control questions | Drafted: 20 criteria and 20 questions; expert review pending |
+| P6 — ground truth | Reference tree with about 20 subcriteria from three independent sources; 15–25 control questions | Drafted: 21 criteria and 21 questions; expert review pending |
 | P7 — labelling | Feasibility decision for ~120 basic and ~40 discovery checks | Not yet decided |
 
 Do not run live paid requests to satisfy any gate. Do not log, export or commit credentials.
@@ -111,7 +111,7 @@ This verifies the fixture shape and statistical helper behavior only. The 100 mu
 | P3 — real provider embeddings | Not verified in local runtime |
 | P4 — live no-key search | Adapter code exists; live reachability not verified |
 | P5 — bounded page fetch | Helper implemented and unit-tested; live network reachability still unverified |
-| P6 — reference tree | 20 criteria / 20 questions drafted from three sources; expert review pending |
+| P6 — reference tree | 21 criteria / 21 questions drafted from four sources; expert review pending |
 | P7 — manual labelling feasibility | Not yet decided |
 
 ## 8. Offline role manifest preflight
