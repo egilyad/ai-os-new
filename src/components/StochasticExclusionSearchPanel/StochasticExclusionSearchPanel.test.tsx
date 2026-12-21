@@ -93,7 +93,9 @@ describe('StochasticExclusionSearchPanel', () => {
         fireEvent.change(modelSelect, { target: { value: 'model-a' } });
         const createButton = await screen.findByRole('button', { name: 'ses.create_and_run' });
         await waitFor(() => expect(createButton).not.toBeDisabled());
-        fireEvent.click(createButton);
+        const form = createButton.closest('form');
+        expect(form).not.toBeNull();
+        fireEvent.submit(form!);
 
         await waitFor(() => expect(mocks.createSession).toHaveBeenCalledTimes(1));
         await waitFor(() => expect(mocks.runSession).toHaveBeenCalledTimes(1));
