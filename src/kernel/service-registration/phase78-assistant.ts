@@ -173,7 +173,7 @@ export const registerPhase78: Phase = ({ register }) => {
                                 actionsText,
                                 finalState.slice(0, 1000),
                                 `Browser runtime: ${result.via}; ${actionSummary}; screenshot=${Boolean(result.screenshot)}`,
-                            ].filter(Boolean).join('\\n'),
+                            ].filter(Boolean).join('\n'),
                             evidence: `via=${result.via}; screenshot=${Boolean(result.screenshot)}; ${actionSummary}`,
                             verification: result.ok ? 'verified' : 'discovered',
                         };
