@@ -196,6 +196,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
     async enhancedSearch(query: string): Promise<GeminiEnhancedSearchResult> {
         const start = Date.now();
         let retrievedSources: ResearchSource[] = [];
+        let retrievalWarning: string | undefined;
         const toResultSources = (): GeminiResearchSource[] =>
             retrievedSources.map((source) => ({
                 title: source.title,
@@ -219,20 +220,40 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             }
 
             if (this.deps.sourceAdapterRegistry) {
-                const results = await this.deps.sourceAdapterRegistry.searchBySource(
-                    query,
-                    FREE_RESEARCH_SOURCE_TYPES,
-                    this._abortController.signal,
-                );
-                const seen = new Set<string>();
-                for (const source of [...results.values()].flat()) {
-                    const key = source.url || `${source.sourceType}:${source.title}`;
-                    if (!seen.has(key)) {
-                        seen.add(key);
-                        retrievedSources.push(source);
+                try {
+                    const results = await this.deps.sourceAdapterRegistry.searchBySource(
+                        query,
+                        FREE_RESEARCH_SOURCE_TYPES,
+                        this._abortController.signal,
+                    );
+                    const seen = new Set<string>();
+                    for (const source of [...results.values()].flat()) {
+                        if (
+                            !source ||
+                            !FREE_RESEARCH_SOURCE_TYPES.includes(source.sourceType) ||
+                            typeof source.title !== 'string' ||
+                            !source.title.trim() ||
+                            typeof source.snippet !== 'string' ||
+                            !source.snippet.trim() ||
+                            typeof source.url !== 'string' ||
+                            !/^https?:\\/\\//i.test(source.url) ||
+                            !Number.isFinite(source.relevanceScore) ||
+                            !Number.isFinite(source.timestamp)
+                        ) continue;
+                        const key = source.url.trim().replace(/\\/$/, '').toLowerCase();
+                        if (!seen.has(key)) {
+                            seen.add(key);
+                            retrievedSources.push(source);
+                        }
                     }
+                    retrievedSources = retrievedSources.slice(0, 12);
+                } catch (retrievalError) {
+                    if (this._abortController.signal.aborted) throw retrievalError;
+                    retrievalWarning = 'Public source retrieval was unavailable. The answer below uses model knowledge only.';
+                    LOGGER.warn('GeminiResearch', 'source retrieval failed; continuing without external records', {
+                        error: retrievalError instanceof Error ? retrievalError.message : String(retrievalError),
+                    });
                 }
-                retrievedSources = retrievedSources.slice(0, 12);
             }
 
             if (this._abortController.signal.aborted) {
@@ -266,6 +287,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 answer: (parsed?.answer ?? resp.content) || 'No answer generated',
                 evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
                 sources: toResultSources(),
+                retrievalWarning,
                 latency: Date.now() - start,
             };
         } catch (e) {
@@ -276,6 +298,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 answer: `Research synthesis failed: ${msg}`,
                 evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
                 sources: toResultSources(),
+                retrievalWarning,
                 latency: Date.now() - start,
             };
         }
