@@ -85,6 +85,7 @@ jobs:
           src/kernel/services/topic-research/research-follow-up-recovery.test.ts
           src/kernel/services/topic-research/research-follow-up-resume-coordinator.test.ts
           src/kernel/services/topic-research/research-follow-up-execution-dispatcher.test.ts
+          src/kernel/services/topic-research/research-follow-up-outcome-checkpoint-coordinator.test.ts
           src/kernel/services/topic-research/contradiction-state-projection.test.ts
           src/kernel/services/topic-research/contradiction-resolution-history.test.ts
           src/kernel/services/topic-research/contradiction-resolution-evaluator.test.ts
