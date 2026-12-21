@@ -498,3 +498,55 @@ The current `ILLMClientService.chat()` response does not guarantee provider-repo
 The focused test file covers allowlist rejection, model rejection, unknown/mismatched pricing, cost ceilings, cancellation, missing pricing evidence, provider/model independence evidence and account-boundary requirements. These tests have been added to the PR but have not been run locally in this workflow. No GitHub Actions run was returned for the latest head at the time of this note.
 
 No production service, DI registration, AgentRuntime or OrchestratorService was changed. This is the first contract slice only. Next step: review the contract against repository lint/type conventions, then implement a small adapter only after identifying trusted pricing and observed execution-identity sources. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+
+## 21. Pricing and usage evidence audit — 2026-12-21
+
+Source audit performed at PR head `6ca18143e3fbff4cdedb2694eafa36b0e633a3d7`. This is repository-source evidence only; no local runtime settings, provider requests, billing accounts or live usage records were accessed.
+
+### PricingService findings
+
+Files inspected: `src/kernel/contracts/pricing.ts`, `src/kernel/services/pricing-service.ts`, `src/kernel/services/pricing-service.test.ts`, `src/llm/catalog/catalog-lookup.ts`, and generated `src/llm/catalog/models-catalog.ts`.
+
+- The generated catalog declares models.dev (MIT) as its source. It contains per-1M-token prices, but the generated artifact inspected here does not expose a per-model retrieval timestamp, validity interval, provider account, billing tier, or a cryptographic/source revision attestation usable by an execution gate.
+- PricingService combines a hand-written fallback table and the generated catalog. It then may overlay a cached pricing snapshot and user overrides. The selected price is not accompanied by source/provenance metadata.
+- Unknown model IDs silently resolve to a generic `{ input: 0.15, output: 0.6 }` price after a warning. Prefix matching can also select a price for a model whose exact ID is not in the catalog. This is suitable only as a best-effort estimate; it must never be treated as verified pricing for a hard cost guarantee.
+- `syncFromOpenRouter()` fetches OpenRouter's public model catalogue and converts per-token prices to per-1M units. `lastFetch` records a global sync timestamp, not an independently versioned per-model price record, and the code does not retain the provider's actual billed route or account tier. Public catalogue prices are not proof that a given account/request was billed at that rate.
+- `getPricingForModel()`, `getAllPrices()`, `calculateCost()` and `predictCost()` return numeric values without indicating whether they came from exact catalog match, prefix match, static fallback, cached data, live sync or user override. `predictCost()` treats several local-looking model prefixes as zero cost; this is a prediction, not evidence that the request actually ran locally.
+
+### UsageTracker findings
+
+Files inspected: `src/kernel/contracts/pricing.ts`, `src/kernel/services/usage-tracker.ts`, and `src/kernel/services/usage-tracker.test.ts`.
+
+- UsageTracker persists caller-supplied `provider`, `model`, `tokens` and `cost` plus a local timestamp. It does not independently observe provider execution or calculate/verify billing.
+- Records do not include execution ID, mission ID, stage/role, request ID, adapter identity, account boundary, provider-reported model, input/output token split, pricing source, or cost evidence reference.
+- The tracker retains a bounded rolling list (default 10,000 records) and debounces persistence; quota checks operate over the retained records in a rolling 30-day window. This is application analytics/quota support, not a durable authoritative billing ledger.
+- Its aggregate API cannot establish that Analyst and Judge used separate provider accounts or that a request had zero monetary cost.
+
+### InvocationCostTracker findings
+
+Files inspected: `src/kernel/services/invocation/invocation-cost-tracker.ts` and `src/kernel/service-registration/phase22-cost-tracker.ts`.
+
+- It observes `STREAM_END` events carrying `invocationId` and `model`, then estimates cost through ICostCalculator and accumulates it by invocation ID.
+- If input/output token counts are missing, it imputes a 30%/70% split from total tokens. It does not independently confirm provider, model, actual token billing, or account.
+- It is a useful attribution/UX bridge, but not a source of provider-attested execution provenance or verified price.
+
+### LLM response/dispatch boundary
+
+Files inspected: `src/kernel/contracts/provider-adapter.ts`, `src/kernel/services/provider-adapter-registry.ts`, and `src/kernel/services/llm-client-service.ts`.
+
+- LLMClientService dispatches to the explicitly selected adapter and model when supplied, then resolves the provider's API key and calls the adapter. The returned public response has content, tokens, latency and other response metadata, but the inspected public contract does not guarantee provider-reported provider/model identity, selected account identity, billing tier or authoritative cost.
+- ProviderAdapterRegistry can construct a primary+fallback composite through a separate method. The ordinary `getAdapter(provider)` path returns the provider-specific adapter. Any execution port must keep using the ordinary pinned adapter path and must not call the composite factory.
+- No provider request, health check, model-list call or credential resolution was made during this audit.
+
+### Decision for Pinned LLM Execution Port
+
+1. Existing PricingService is **not** a trusted pricing attestation source. Its numeric estimates may inform UI and approximate budget analytics, but must not satisfy `requireVerifiedPricing` or a hard zero-cost guarantee.
+2. Existing UsageTracker and InvocationCostTracker are **not** authoritative execution provenance sources. They cannot prove provider/model/account identity or independent Analyst/Judge execution.
+3. The current LLMClientService public response cannot prove the actual billed model/account. An adapter over it must emit `identityEvidence: 'requested-only'` and cannot satisfy a policy requiring provider-reported identity.
+4. The first safe adapter may enforce explicit provider/model allowlists before invoking LLMClientService, prohibit fallback, and record requested configuration plus local adapter identity. It must fail closed when the requested policy requires verified price, zero cost or independently attested identity that the current runtime cannot provide.
+5. A future evidence layer needs explicit per-execution metadata and source semantics: exact requested route; observed adapter; provider-reported route/model if exposed by provider response; selected account-boundary identifier without secret material; usage token fields; pricing source/version/time; and clear separation of estimates from provider invoice/billing evidence. Do not retrofit these fields by guessing from current aggregate counters.
+
+### Status
+
+No production code changed in this audit step. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**. The next implementation slice should be a source-aware, fail-closed pricing assessment API (or a dedicated pricing-evidence contract) that reports `unknown` for generic fallback, prefix-only, stale/unversioned or user-overridden values unless a separately approved evidence policy explicitly accepts them. Do not mark any current catalog entry as guaranteed free solely because its price is zero.
