@@ -1205,12 +1205,12 @@ describe('AssistantService', () => {
             { content: '', toolCalls: [{ id: 'first-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
             { content: 'First finished.' },
         ]);
-        const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute concurrently' }));
+        const secondRun = vi.fn(async () => ({ ok: true, detail: 'second serialized mutation' }));
         const firstApproval = vi.fn(async () => 'allow' as const);
         const secondApproval = vi.fn(async () => 'allow' as const);
         const secondLlm = llmStub([
             { content: '', toolCalls: [{ id: 'second-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
-            { content: 'Second blocked.' },
+            { content: 'Second finished.' },
         ]);
         const makeService = (llm: ReturnType<typeof llmStub>, run: ReturnType<typeof vi.fn>, approval: ReturnType<typeof vi.fn>) =>
             new AssistantService({
