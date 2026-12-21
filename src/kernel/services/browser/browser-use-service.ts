@@ -725,6 +725,12 @@ export class BrowserUseService {
         }
     }
 
+    /** Read-only Sidecar status lookup for an existing operation; never dispatches a mutation. */
+    async inspectOperation(operationId: string): Promise<string> {
+        if (!/^[a-f0-9]{32}$/i.test(operationId)) return 'unknown';
+        return this.lookupOperationStatus(operationId, this.config());
+    }
+
     /** Bounded, read-only reconciliation. Unknown is never proof of non-execution. */
     private async lookupOperationStatus(operationId: string, cfg: BrowserUseConfig): Promise<string> {
         let status = 'unknown';
