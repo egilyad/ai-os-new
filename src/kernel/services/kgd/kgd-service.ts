@@ -47,6 +47,9 @@ export class KgdService {
       throw new Error('KGD corpus documentCount must be a non-negative integer.');
     }
     requireUniqueNonEmpty(corpus.sourceIds, 'corpus source IDs');
+    if (corpus.documentCount !== corpus.sourceIds.length) {
+      throw new Error('KGD corpus documentCount must equal the unique source ID count.');
+    }
     requireUniqueNonEmpty(input.topicIds, 'topic IDs');
     requireUniqueNonEmpty(input.dimensions, 'dimensions');
     if (input.topicIds.length === 0 || input.dimensions.length === 0) {
