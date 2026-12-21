@@ -528,6 +528,17 @@ _SEMANTIC_ELEMENT_SELECTOR = ','.join([
 ])
 
 
+def _is_fillable_semantic_identity(identity: dict[str, Any]) -> bool:
+    """Allow only visible, enabled, non-sensitive native text controls."""
+    return (
+        identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea') and
+        not identity.get('readOnly') and
+        not identity.get('disabled') and
+        not identity.get('password') and
+        not identity.get('sensitive')
+    )
+
+
 async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
     """Read identity and interactability from the exact DOM node held by Playwright."""
     return await handle.evaluate("""(el) => {
@@ -594,7 +605,7 @@ async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
                     el.getAttribute('aria-label') || ''
                 ].join(' ').toLowerCase();
                 return type === 'password' ||
-                    /(?:pass(?:word|wd)?|otp|one.?time|verification|auth.?code|token|secret|credit.?card|card.?number|cvv|cvc|iban|routing|security.?code|\bpin\b|парол|код.?подтверж|секрет|карт[аы]|cvv)/i.test(metadata) ||
+                    /(?:pass(?:word|wd)?|otp|one.?time|verification|auth.?code|token|secret|credit.?card|card.?number|card.?exp|cc-(?:number|name|exp|type|csc)|cvv|cvc|iban|routing|bank.?account|account.?number|payment|billing|security.?code|\bpin\b|парол|код.?подтверж|секрет|карт[аы]|срок.?действия.?карт|cvv)/i.test(metadata) ||
                     /^(?:cc-|current-password|new-password|one-time-code)/i.test(el.getAttribute('autocomplete') || '');
             })()
         };
@@ -762,8 +773,7 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
             }
             if href_preview:
                 safe_item["hrefPreview"] = href_preview
-            if (identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea') and
-                    not identity.get('readOnly') and not identity.get('disabled')):
+            if _is_fillable_semantic_identity(identity):
                 safe_item['inputKind'] = identity['inputKind']
             safe_elements.append(safe_item)
             value_digest = None
