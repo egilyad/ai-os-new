@@ -81,6 +81,7 @@ jobs:
           src/kernel/services/topic-research/research-follow-up-review.test.ts
           src/kernel/services/topic-research/research-follow-up-review-coordinator.test.ts
           src/kernel/services/topic-research/research-follow-up-cycle-execution-lifecycle.test.ts
+          src/kernel/services/topic-research/research-follow-up-cycle-finalization-coordinator.test.ts
           src/kernel/services/topic-research/research-follow-up-retry-policy.test.ts
           src/kernel/services/topic-research/research-follow-up-feedback.test.ts
           src/kernel/services/topic-research/research-follow-up-cycle.test.ts
