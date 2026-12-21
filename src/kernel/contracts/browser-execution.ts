@@ -170,6 +170,62 @@ export interface BrowserExecutionGate {
     revokeTask(taskGrantId: string, reason: string): Promise<void>;
 }
 
+
+/**
+ * Evidence returned only by the trusted AGEMS adapter after an atomic,
+ * binding-aware claim. UI-provided approval IDs or status flags are not
+ * evidence until this port has validated and consumed the approval.
+ */
+export interface BrowserApprovalClaim {
+    approvalRequestId: number;
+    agentId: string;
+    toolName: string;
+    inputDigest: string;
+    resolvedBy: string;
+    claimedAt: number;
+}
+
+/** Narrow adapter over AgemsApprovalService; never implemented in React UI. */
+export interface BrowserApprovalClaimPort {
+    claimBound(input: {
+        approvalRequestId: number;
+        expectedAgentId: string;
+        expectedToolName: string;
+        expectedInputDigest: string;
+        now: number;
+    }): Promise<BrowserApprovalClaim>;
+}
+
+export interface BrowserGrantIssueRequest {
+    request: BrowserExecutionRequest;
+    /** Required for capabilities whose policy requires human approval. */
+    approvalRequestId?: number;
+    /** Digest of the exact approval payload, computed by the trusted Kernel. */
+    approvalInputDigest?: string;
+}
+
+export interface VerifiedBrowserExecution {
+    grantId: string;
+    identity: BrowserExecutionIdentity;
+    capability: BrowserCapability;
+    argsDigest: string;
+    authorization: BrowserAuthorization;
+    verifiedAt: number;
+}
+
+/**
+ * Trust-boundary port implemented by a privileged local authority process.
+ * Signing keys and durable replay state must never be exposed to browser JS.
+ */
+export interface BrowserGrantAuthority {
+    issue(input: BrowserGrantIssueRequest): Promise<BrowserExecutionEnvelope>;
+    verifyAndConsume(input: {
+        envelope: BrowserExecutionEnvelope;
+        actual: BrowserExecutionRequest;
+    }): Promise<VerifiedBrowserExecution>;
+    revoke(grantId: string, reason: string): Promise<void>;
+}
+
 /** Stable, transport-independent result returned by the execution facade. */
 export interface BrowserExecutionResult {
     ok: boolean;
