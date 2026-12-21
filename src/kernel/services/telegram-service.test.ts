@@ -134,6 +134,57 @@ describe('TelegramService secure bot storage', () => {
     });
 });
 
+describe('TelegramService explicit chat sending', () => {
+    beforeEach(() => {
+        rows.length = 0;
+        vaultState.locked = false;
+        vi.unstubAllGlobals();
+    });
+
+    it('returns the Telegram platform message ID for the exact requested chat', async () => {
+        await telegramService.setBot('agent-send', { botToken: GOOD_TOKEN, allowedChatIds: [-100123456] });
+        const fetchMock = vi.fn(async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({ ok: true, result: { message_id: 987 } }),
+        }));
+        vi.stubGlobal('fetch', fetchMock);
+
+        const result = await telegramService.sendTextToChat('agent-send', 'hello', '-100123456');
+
+        expect(result.platformMessageId).toBe('987');
+        expect(result.acceptedAt).toBeGreaterThan(0);
+        expect(JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit)?.body))).toMatchObject({
+            chat_id: -100123456,
+            text: 'hello',
+        });
+    });
+
+    it('rejects invalid or non-whitelisted chat IDs before making a request', async () => {
+        await telegramService.setBot('agent-send', { botToken: GOOD_TOKEN, allowedChatIds: [7] });
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+
+        await expect(telegramService.sendTextToChat('agent-send', 'hello', 'not-a-chat'))
+            .rejects.toThrow(/numeric chat ID/i);
+        await expect(telegramService.sendTextToChat('agent-send', 'hello', '8'))
+            .rejects.toThrow(/not whitelisted/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('treats Telegram API ok:false as a failed send even when HTTP is 200', async () => {
+        await telegramService.setBot('agent-send', { botToken: GOOD_TOKEN });
+        vi.stubGlobal('fetch', vi.fn(async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({ ok: false, description: 'chat not found' }),
+        })));
+
+        await expect(telegramService.sendTextToChat('agent-send', 'hello', '42'))
+            .rejects.toThrow(/chat not found/i);
+    });
+});
+
 describe('TelegramService bridgeMessage', () => {
     beforeEach(() => {
         rows.length = 0;
