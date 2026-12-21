@@ -362,5 +362,6 @@ The formatUntrustedBrowserPage() helper:
 - Escapes exact copies of the wrapper's opening/closing markers so page text cannot forge those visual boundaries.
 - Removes control characters and replaces Unicode bidirectional override/isolation controls that can disguise text order.
 - Preserves instruction-like text as evidence rather than pretending it can be reliably detected or neutralized.
+- Caps the complete formatted tool detail at 5,000 characters, below the Tool Loop's 6,000-character cap, so truncation cannot remove the closing untrusted-content boundary. The sidecar read limit remains 12,000 characters; the model receives only the bounded excerpt.
 
 This is defense-in-depth, not a prompt-injection detector. The model still receives page content and may remain susceptible to sophisticated attacks; tool permission checks and per-operation approvals remain the security boundary. Tests cover forged markers, control/bidirectional characters, and hostile instruction-like text, plus an assertion that the system prompt carries the trust rule. Authored tests are not equivalent to executed tests; CI verification is still pending.
