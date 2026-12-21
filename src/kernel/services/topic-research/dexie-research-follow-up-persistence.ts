@@ -174,6 +174,32 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       if (session.id !== cycle.sessionId || session.revision !== cycle.sessionRevision) {
         throw new Error('Stale follow-up cycle rejected: session revision changed before persistence.');
       }
+
+      // Serialize cycle creation against finalization. Both operations use this
+      // keyValue read-write transaction, so a finalization cannot race past this guard.
+      const sessionCycles = session.cycles ?? [];
+      const activeCycleNumber = sessionCycles.at(-1)?.cycleNumber ?? 0;
+      if (!Number.isInteger(activeCycleNumber) || activeCycleNumber < 0) {
+        throw new Error('Follow-up cycle rejected: active Topic Research cycle number is invalid.');
+      }
+      const finalizationRows = await db.keyValue.where('id')
+        .startsWith(FINALIZATION_PREFIX + encode(cycle.sessionId) + ':').toArray() as Row[];
+      const finalizations = finalizationRows.map(row => {
+        const value = row.value as ResearchFollowUpFinalizationRecord;
+        validateFinalization(value);
+        if (row.id !== finalizationKey(cycle.sessionId, value.id) || value.sessionId !== cycle.sessionId
+            || !Number.isInteger(value.sequence) || value.sequence < 1) {
+          throw new Error('Stored follow-up finalization is corrupted or belongs to another session.');
+        }
+        return value;
+      }).sort((a, b) => a.sequence - b.sequence);
+      if (finalizations.some(item => item.cycleNumber === activeCycleNumber)) {
+        throw new Error('Follow-up cycle is already finalized; advance the Topic Research session cycle before creating another snapshot.');
+      }
+      const previousCycleExists = sessionCycles.some(item => item.cycleNumber === activeCycleNumber - 1);
+      if (previousCycleExists && !finalizations.some(item => item.cycleNumber === activeCycleNumber - 1)) {
+        throw new Error('Previous Topic Research cycle must be durably finalized before the next follow-up cycle can be created.');
+      }
       const id = cycleKey(cycle.sessionId, cycle.id);
       const existing = await db.keyValue.get(id) as Row | undefined;
       if (existing) {
