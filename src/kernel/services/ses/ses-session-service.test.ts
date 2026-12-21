@@ -126,6 +126,18 @@ describe('SesSessionService', () => {
     await expect(service.listDatasets('role-experiment')).resolves.toEqual([dataset]);
     await expect(service.getDatasetMeta(dataset.datasetId)).resolves.toEqual(dataset);
     await expect(service.readDatasetItems(dataset.datasetId)).resolves.toEqual([item]);
+    const session = await service.createSession('ses-reference', {
+      ...config, targetCount: 1,
+    }, {
+      ...execution, referenceDatasetId: dataset.datasetId,
+    });
+    expect(session.referenceItems).toMatchObject([{
+      sourceKind: 'role-experiment',
+      itemId: 'run-1',
+      status: 'accepted',
+      outputText: 'Role output',
+      score: undefined,
+    }]);
   });
 
   it('resumes an exhausted session only after its persisted budgets are increased', async () => {
