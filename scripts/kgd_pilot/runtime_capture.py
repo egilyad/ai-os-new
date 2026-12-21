@@ -16,10 +16,10 @@ _PRICE_FIELDS = {
 }
 _PRICE_ROLES = {"analyst", "judge", "embeddings"}
 _SECRET_VALUE = re.compile(
-    r"(?:bearer\\s+|sk-[A-Za-z0-9_-]{12,}|AIza[A-Za-z0-9_-]{20,}|"
+    r"(?:bearer\s+|sk-[A-Za-z0-9_-]{12,}|AIza[A-Za-z0-9_-]{20,}|"
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----)", re.IGNORECASE
 )
-_URL = re.compile(r"(?:https?://|wss?://|\\?|#)", re.IGNORECASE)
+_URL = re.compile(r"(?:https?://|wss?://|\?|#)", re.IGNORECASE)
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,159}$")
 _REPORT_KEYS = {
     "schemaVersion", "capturedAt", "runtime", "embeddings", "fallback",
