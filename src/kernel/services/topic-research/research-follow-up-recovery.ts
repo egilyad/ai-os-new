@@ -1,0 +1,94 @@
+import type {
+  TopicResearchSessionRecord,
+} from '../../contracts/topic-research-persistence';
+import type {
+  ResearchFollowUpPersistence,
+  ResearchFollowUpCycleRecord,
+} from '../../contracts/topic-research-follow-up-persistence';
+import type { CoverageMatrixSnapshot } from '../../contracts/topic-research-system';
+import type { ContradictionCoverageSnapshot } from './contradiction-coverage-matrix';
+import {
+  buildResearchFollowUpCycle,
+  type ResearchFollowUpCycle,
+} from './research-follow-up-cycle';
+import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
+
+export type ResearchFollowUpRecoveryStatus = 'fresh' | 'replayed' | 'rebuilt';
+
+export interface ResearchFollowUpRecoveryResult {
+  readonly status: ResearchFollowUpRecoveryStatus;
+  /** Newly calculated cycle; never the persisted plan reused as executable work. */
+  readonly cycle: ResearchFollowUpCycle;
+  readonly reviewHistories: readonly ResearchFollowUpReviewHistory[];
+  readonly latestPersistedCycle?: ResearchFollowUpCycleRecord;
+  readonly persistedCycleCount: number;
+  readonly expectedNextSequence: number;
+}
+
+/**
+ * Rehydrates append-only history and recalculates a plan against current inputs.
+ * Persisted plans are audit snapshots only: recovery never executes or persists.
+ */
+export class ResearchFollowUpRecoveryService {
+  constructor(private readonly persistence: ResearchFollowUpPersistence) {}
+
+  async recover(input: {
+    readonly session: TopicResearchSessionRecord;
+    readonly coverage: CoverageMatrixSnapshot;
+    readonly contradictions: ContradictionCoverageSnapshot;
+    readonly calculatedAt: string;
+    readonly maxTasksPerWave?: number;
+  }): Promise<ResearchFollowUpRecoveryResult> {
+    const { session, coverage, contradictions, calculatedAt } = input;
+    if (!session.id.trim() || !Number.isInteger(session.revision) || session.revision < 1) {
+      throw new Error('Follow-up recovery requires a valid current session.');
+    }
+    if (coverage.sessionId !== session.id) {
+      throw new Error('Follow-up recovery rejected coverage from another session.');
+    }
+    if (contradictions.sessionId !== session.id || contradictions.sessionRevision !== session.revision) {
+      throw new Error('Follow-up recovery rejected stale or foreign contradiction coverage.');
+    }
+
+    const [storedReviews, storedCycles] = await Promise.all([
+      this.persistence.listReviewHistories(session.id),
+      this.persistence.listCycles(session.id),
+    ]);
+    const reviewIds = new Set<string>();
+    for (const history of storedReviews) {
+      if (!history.id.trim() || reviewIds.has(history.id) || history.sessionId !== session.id ||
+          !Number.isInteger(history.sessionRevision) || history.sessionRevision < 1 ||
+          history.sessionRevision > session.revision || !Number.isFinite(Date.parse(history.reviewedAt))) {
+        throw new Error('Follow-up recovery found invalid, duplicate, future, or foreign review history.');
+      }
+      reviewIds.add(history.id);
+    }
+
+    let previousSequence = 0;
+    for (const record of storedCycles) {
+      if (record.sessionId !== session.id || record.cycle.sessionId !== session.id ||
+          record.sessionRevision !== record.cycle.sessionRevision ||
+          !Number.isInteger(record.sequence) || record.sequence <= previousSequence ||
+          !Number.isInteger(record.sessionRevision) || record.sessionRevision < 1 ||
+          record.sessionRevision > session.revision) {
+        throw new Error('Follow-up recovery found a corrupted, unordered, future, or foreign cycle snapshot.');
+      }
+      previousSequence = record.sequence;
+    }
+
+    const latestPersistedCycle = storedCycles.at(-1);
+    const cycle = buildResearchFollowUpCycle({
+      session, coverage, contradictions, reviewHistories: storedReviews,
+      calculatedAt, maxTasksPerWave: input.maxTasksPerWave,
+    });
+    return {
+      status: !latestPersistedCycle ? 'fresh'
+        : latestPersistedCycle.sessionRevision === session.revision ? 'replayed' : 'rebuilt',
+      cycle,
+      reviewHistories: storedReviews,
+      latestPersistedCycle,
+      persistedCycleCount: storedCycles.length,
+      expectedNextSequence: latestPersistedCycle?.sequence ?? 0,
+    };
+  }
+}
