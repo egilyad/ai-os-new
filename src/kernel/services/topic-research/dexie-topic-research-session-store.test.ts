@@ -1,0 +1,160 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
+import { DexieTopicResearchSessionStore } from './dexie-topic-research-session-store';
+
+const mocks = vi.hoisted(() => {
+  const rows = new Map<string, { id: string; value: unknown; createdAt?: number; version?: number }>();
+  const get = vi.fn(async (id: string) => rows.get(id));
+  const add = vi.fn(async (row: { id: string; value: unknown; createdAt?: number; version?: number }) => {
+    if (rows.has(row.id)) throw new Error('ConstraintError');
+    rows.set(row.id, row);
+  });
+  const put = vi.fn(async (row: { id: string; value: unknown; createdAt?: number; version?: number }) => {
+    rows.set(row.id, row);
+  });
+  const toArray = vi.fn(async () => [...rows.values()]);
+  const startsWith = vi.fn(() => ({ toArray }));
+  const where = vi.fn(() => ({ startsWith }));
+  const transaction = vi.fn(async (_mode: string, _table: unknown, callback: () => Promise<unknown>) => callback());
+  return { rows, get, add, put, toArray, startsWith, where, transaction };
+});
+
+vi.mock('../database-service', () => ({
+  getDexieDb: () => ({
+    keyValue: {
+      get: mocks.get, add: mocks.add, put: mocks.put, where: mocks.where,
+    },
+    transaction: mocks.transaction,
+  }),
+}));
+
+const now = '2026-12-21T10:00:00.000Z';
+const session = (): TopicResearchSessionRecord => ({
+  id: 'trs-1',
+  title: 'Research local-first systems',
+  status: 'ready',
+  profile: {
+    version: 1,
+    nodes: [{ id: 'architecture', title: 'Architecture', tags: [] }],
+    createdAt: now, updatedAt: now,
+  },
+  grid: {
+    id: 'grid-1', topicTitle: 'Local-first systems', nodes: [], dimensions: ['architecture'],
+    createdAt: now, updatedAt: now,
+  },
+  answerRevisions: [],
+  sources: [],
+  coverageSnapshots: [],
+  cycles: [],
+  revision: 1,
+  createdAt: now,
+  updatedAt: now,
+});
+
+describe('DexieTopicResearchSessionStore', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.rows.clear();
+  });
+
+  it('creates and reads a validated session in the shared keyValue table', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    await store.create(value);
+    await expect(store.get(value.id)).resolves.toEqual(value);
+    expect(mocks.transaction).toHaveBeenCalledWith('rw', expect.anything(), expect.any(Function));
+    expect(mocks.add).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'topic-research:session:trs-1', value, version: 1,
+    }));
+  });
+
+  it('rejects duplicate sessions and corrupted or mismatched stored records', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    await store.create(value);
+    await expect(store.create(value)).rejects.toThrow(/already exists|ConstraintError/);
+
+    mocks.rows.set('topic-research:session:bad', {
+      id: 'topic-research:session:bad', value: { ...value, id: 'different-id' },
+    });
+    await expect(store.get('bad')).rejects.toThrow(/corrupted or incompatible/);
+  });
+
+  it('uses revision compare-and-swap and keeps answer/source/coverage/cycle histories append-only', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    await store.create(value);
+    const next = { ...value, revision: 2, updatedAt: '2026-12-21T10:01:00.000Z' };
+    await store.saveCheckpoint(next, 1);
+    await expect(store.saveCheckpoint({ ...next, revision: 3 }, 1)).rejects.toThrow(/changed in another tab/);
+
+    const changedHistory = {
+      ...next, revision: 3,
+      answerRevisions: [{
+        id: 'answer-r1', questionId: 'q1', revision: 1, epistemicStatus: 'complete' as const,
+        content: 'Answer', claimIds: [], sourceRefIds: [], knownUnknowns: [],
+        createdAt: now, createdBy: 'researcher',
+      }],
+    };
+    await expect(store.saveCheckpoint(changedHistory, 2)).resolves.toBeUndefined();
+    const mutatedHistory = {
+      ...changedHistory, revision: 4,
+      answerRevisions: changedHistory.answerRevisions.map((answer) => ({ ...answer, content: 'rewritten' })),
+    };
+    await expect(store.saveCheckpoint(mutatedHistory, 3)).rejects.toThrow(/append-only/);
+  });
+
+  it('claims and explicitly recovers a running session with monotonically increasing fencing epochs', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    await store.create(session());
+    const claimed = await store.claimForRun('trs-1', now, 'worker-a');
+    expect(claimed?.runLease).toEqual({ ownerId: 'worker-a', fencingEpoch: 1, acquiredAt: now });
+    expect(await store.claimForRun('trs-1', now, 'worker-b')).toBeNull();
+
+    const recovered = await store.recoverRunningSession(
+      'trs-1', 1, '2026-12-21T10:05:00.000Z', 'worker-b',
+    );
+    expect(recovered?.runLease).toEqual({
+      ownerId: 'worker-b', fencingEpoch: 2, acquiredAt: '2026-12-21T10:05:00.000Z',
+    });
+    expect(await store.recoverRunningSession('trs-1', 1, now, 'worker-c')).toBeNull();
+  });
+
+  it('fences stale workers and persists only the current owner checkpoint', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    await store.create(session());
+    const claimed = await store.claimForRun('trs-1', now, 'worker-a');
+    expect(claimed).not.toBeNull();
+    const recovered = await store.recoverRunningSession(
+      'trs-1', 1, '2026-12-21T10:05:00.000Z', 'worker-b',
+    );
+    expect(recovered).not.toBeNull();
+
+    const stale = { ...claimed!, revision: claimed!.revision + 1, updatedAt: '2026-12-21T10:06:00.000Z' };
+    expect(await store.saveOwned(stale, 'worker-a', 1)).toBe(false);
+
+    const owned = {
+      ...recovered!, revision: recovered!.revision + 1, updatedAt: '2026-12-21T10:07:00.000Z',
+    };
+    expect(await store.saveOwned(owned, 'worker-b', 2)).toBe(true);
+    expect((await store.get('trs-1'))?.revision).toBe(4);
+  });
+
+  it('rejects duplicate profile/source identities and dangling profile parents', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const duplicateProfile = session();
+    await expect(store.create({
+      ...duplicateProfile,
+      profile: { ...duplicateProfile.profile, nodes: [
+        ...duplicateProfile.profile.nodes, duplicateProfile.profile.nodes[0]!,
+      ] },
+    })).rejects.toThrow(/duplicate IDs/);
+
+    await expect(store.create({
+      ...session(),
+      profile: { ...session().profile, nodes: [{
+        id: 'orphan', title: 'Orphan', parentId: 'missing', tags: [],
+      }] },
+    })).rejects.toThrow(/unresolved parent/);
+  });
+});
