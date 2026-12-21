@@ -234,6 +234,12 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.click.assert_not_awaited()
 
+    async def test_restricted_navigation_and_link_targets_are_detected(self):
+        self.assertTrue(server._is_restricted_browser_target("https://example.com/logout"))
+        self.assertTrue(server._is_restricted_browser_target("https://example.com/pay?intent=checkout"))
+        self.assertTrue(server._is_restricted_browser_target("https://example.com/удалить"))
+        self.assertFalse(server._is_restricted_browser_target("https://example.com/docs"))
+
     async def test_link_preview_hides_query_and_fragment(self):
         preview = server._semantic_link_preview(
             "https://example.com/start",
