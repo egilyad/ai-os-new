@@ -88,6 +88,12 @@ export interface BrowserSemanticSnapshot {
     truncated: boolean;
 }
 
+export interface BrowserPageRead {
+    urlOrigin: string;
+    text: string;
+    truncated: boolean;
+}
+
 export interface BrowserSemanticResolution {
     snapshotId: string;
     ref: string;
@@ -346,6 +352,57 @@ export class BrowserUseService {
                 elements,
                 truncated: parsed.truncated === true,
             };
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
+     * Reads bounded visible page text from the direct sidecar. The returned
+     * text is untrusted page content and must never be treated as instructions.
+     */
+    async readPage(opts: { signal?: AbortSignal; maxChars?: number } = {}): Promise<BrowserPageRead> {
+        const maxChars = Math.max(1000, Math.min(12_000, Math.floor(opts.maxChars ?? 12_000)));
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('browser page reading requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/read`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({ allowedDomains: cfg.allowedDomains, maxChars }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = (await response.text()).slice(0, 24 * 1024);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as { urlOrigin?: unknown; text?: unknown; truncated?: unknown };
+            if (typeof parsed.urlOrigin !== 'string' || typeof parsed.text !== 'string' ||
+                parsed.text.length > maxChars || typeof parsed.truncated !== 'boolean') {
+                throw new Error('sidecar returned an invalid page-read result');
+            }
+            let origin: string;
+            try {
+                const value = new URL(parsed.urlOrigin);
+                if ((value.protocol !== 'http:' && value.protocol !== 'https:') || value.origin !== parsed.urlOrigin) {
+                    throw new Error('invalid origin');
+                }
+                origin = value.origin;
+            } catch {
+                throw new Error('sidecar returned an invalid page-read origin');
+            }
+            return { urlOrigin: origin, text: parsed.text, truncated: parsed.truncated };
         } finally {
             linked.cleanup();
         }
