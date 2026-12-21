@@ -240,12 +240,16 @@ export const registerPhase78: Phase = ({ register }) => {
                 action: 'tool:exec',
                 approvalRequired: true,
                 approvalReason: (args) => {
-                    const field = typeof args['expectedName'] === 'string' ? args['expectedName'].slice(0, 120) : 'unnamed field';
+                    const field = typeof args['expectedName'] === 'string'
+                        ? args['expectedName'].replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').slice(0, 120)
+                        : 'unnamed field';
                     const value = typeof args['value'] === 'string' ? args['value'] : '';
                     return 'Разрешить заполнить поле «' + field + '» значением ' + JSON.stringify(value) + '? Форма не отправляется.';
                 },
                 approvalInput: (args) => ({
-                    field: typeof args['expectedName'] === 'string' ? args['expectedName'].slice(0, 120) : '',
+                    field: typeof args['expectedName'] === 'string'
+                        ? args['expectedName'].replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').slice(0, 120)
+                        : '',
                     origin: typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'].slice(0, 160) : '',
                     inputKind: typeof args['expectedInputKind'] === 'string' ? args['expectedInputKind'] : '',
                     value: typeof args['value'] === 'string' ? args['value'].slice(0, 2000) : '',
