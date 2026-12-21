@@ -42,9 +42,11 @@ export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
     inception: 'mercury-3',
 };
 
-/** Configured Gemini chat choices for the Google Studio selector.
- *  This list is not a statement about Free Tier eligibility or account quota. */
-export const GEMINI_CHAT_MODELS: readonly string[] = [
+/** Gemini models whose Standard text input/output are listed as Free Tier in the
+ *  Gemini Developer API pricing table. This does not include paid tools/features
+ *  such as Search Grounding, Computer Use, image generation, or explicit caching;
+ *  project-level Free Tier eligibility and quotas remain account-specific. */
+export const GEMINI_FREE_TEXT_MODELS: readonly string[] = [
     GEMINI_MODEL_CONFIG.chat,
     ...GEMINI_MODEL_CONFIG.chatFallbacks,
     'gemini-3.6-flash',
