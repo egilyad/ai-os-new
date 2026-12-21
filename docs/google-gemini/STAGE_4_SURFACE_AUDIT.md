@@ -455,3 +455,16 @@ Implemented on 2026-12-21.
 - Regression coverage asserts that malformed references are surfaced, excluded from edges, and that an empty report has no diagnostics.
 - Diagnostics are structural observations only. They do not invalidate the source report or change claim confidence, tension status, or anomaly severity.
 - Tests have been authored but not executed; no local npm runner or confirmed GitHub Actions run is available.
+
+
+## 17. Stage 4.13 — Evidence Graph Explorer
+
+Implemented on 2026-12-21.
+
+- Added deterministic graph filtering by case-insensitive query across node ID, label, detail and status, and by node type.
+- Filtered relationship lists retain only edges whose source and destination nodes are both visible; no dangling links are introduced by filtering.
+- The UI now provides a search field, node-type selector, reset action, selectable nodes and a direct-neighborhood inspector with navigation between connected nodes.
+- The selected-node inspector displays only direct recorded relationships; it does not infer transitive support, truth or causality.
+- Filtering is a pure helper in the graph service and has unit coverage for text search, type selection, endpoint integrity and unchanged diagnostics.
+- No new dependency, database persistence, API request or model call was added.
+- Tests have been authored but not executed. No local npm runner or confirmed GitHub Actions run is available.
