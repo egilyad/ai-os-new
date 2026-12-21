@@ -49,8 +49,6 @@ export interface AssistantAction {
     action: 'tool:read' | 'tool:write' | 'tool:exec' | 'tool:net' | 'tool:mcp' | 'tool:memory';
     /** When true, always require a ToolApprovalService approval, even if the permission profile allows execution. */
     approvalRequired?: boolean;
-    /** When true, the action owns its domain-specific approval after the Assistant permission deny-check. */
-    approvalDelegated?: boolean;
     /** Run the action. Must not throw — return a failed result instead. */
     run(args: Record<string, unknown>, context?: AssistantActionRunContext): Promise<AssistantActionResult>;
 }
