@@ -37,6 +37,7 @@ export interface TopicAnswerRevision {
   }[];
   /** Provisional semantic assessments, not independently verified facts. */
   readonly evidenceVerifications?: readonly import('../services/topic-research/topic-evidence-verification').ClaimVerification[];
+  readonly contradictions?: readonly import('../services/topic-research/topic-contradiction-detector').TopicContradiction[];
   readonly depthLevel: 0 | 1 | 2 | 3;
   readonly perspectiveTags: readonly string[];
   readonly implementationEvidenceIds: readonly string[];
