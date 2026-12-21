@@ -233,3 +233,12 @@ The Phase 78 integration suite now also covers:
 The ticket is consumed when the approved release action begins execution, before asynchronous checks. A denied approval does not execute the action and therefore does not consume the ticket; it remains bounded by its five-minute TTL and all state/evidence checks still run if a later explicit approval is granted. This is intentional: one-use applies to release execution, not to the number of approval dialogs shown.
 
 The test suite now contains eight action-level cases, including the original approval, Sidecar-status and page-evidence scenarios. These tests are authored but have not been run locally or in CI.
+### B6.10f — shared Assistant cancellation and operation identity
+
+The shared Assistant tool callback now checks the turn's AbortSignal before entering the permission/approval gate and again after approval resolves. If cancellation arrives while waiting for the approval decision, the action is not invoked. Cancellation detected before the browser intent audit also prevents writing an intent for an operation that will not be dispatched. Cancellation during the audit remains checked again before dispatch.
+
+The recovery release path now checks cancellation once more immediately after the final asynchronous fencing-lease validation and directly before the synchronous marker-clear operation. This closes the race where cancellation could arrive while assertLease() was pending, after the previous abort check but before the marker was removed. The marker remains active when that final check observes cancellation; the durable release-intent audit entry is retained.
+
+The semantic click and fill action adapters now preserve the operationId carried by BrowserOperationError. Without that identity, a post-dispatch transport/body failure could create an uncertain marker that could not be reconciled through the normal operation-status inspection path.
+
+The Phase 78 suite now contains eleven action-level cases, including cancellation after approval, cancellation during the final fencing check, and operation-ID preservation for semantic click/fill failures. These tests are authored but have not been run locally. CI validation remains pending.
