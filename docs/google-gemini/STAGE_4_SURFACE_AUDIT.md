@@ -150,3 +150,34 @@ The Gemini Research Fact-Check feature is currently a model-only claim assessmen
 - This commit records the audit findings only; no Fact-Check behavior or verdict semantics have been changed yet.
 - No paid providers, API keys, live search requests, or Gemini API calls were used during this audit.
 - No test execution is claimed. The current GitHub workflow configuration has not yet provided a confirmed Actions run for the recent branch commits.
+
+
+## 8. Stage 4.4 — Evidence-aware Gemini Fact-Check implementation
+
+Implemented on 2026-12-21.
+
+### Runtime behavior
+
+- `GeminiAugmentedResearchService.analyzeClaims()` now resolves each claim's original source by `sourceId` within its originating epistemic loop.
+- For each claim, it queries only the existing explicit no-key allowlist: DuckDuckGo, Wikipedia, arXiv, PubMed, OpenAlex and Crossref. It does not call key-requiring adapters, Google Search Grounding, or paid services.
+- Empty source snippets are excluded. Each claim receives at most five source records (original source first, then de-duplicated retrieval results); at most 20 claims are processed per invocation.
+- Claims are sent to Gemini in batches of five, with evidence grouped under the exact claim ID. Source records are presented as untrusted snippets, not as full-text verification.
+- Gemini must cite evidence IDs. The service accepts only evidence IDs actually supplied for that same claim, rejects invented claim IDs and cross-claim evidence references, and uses the canonical claim text from the research session rather than model-returned text.
+- Evidence provenance is returned as `GeminiClaimEvidence` with stable per-result IDs (E1, E2, ...), source title/URL/snippet/provider/retrieval timestamp and `not_independently_verified` status.
+- If no valid evidence ID is cited, the service overrides any model verdict: assessment becomes `unverifiable`, confidence becomes 0, and no correction is presented. Model confidence is explicitly documented as subjective, not calibrated.
+- The UI now labels the feature “Check claims against evidence”, displays evidence IDs and source records, and explains the snippet/corroboration limitation.
+
+### Mocked regression coverage added
+
+- Original claim source plus additional no-key retrieval results are included in the prompt and retained in the output.
+- The exact six-provider no-key allowlist is asserted.
+- A model response that says “supported” but cites no valid evidence is forced to `unverifiable`.
+- Invented claim IDs and invented evidence IDs are rejected.
+- Tests use mocked registry/Gemini responses; no live search or Gemini API calls are made.
+
+### Limits and verification
+
+- This remains snippet-based evidence assessment, not full-text verification or independent corroboration. A retrieved record can be irrelevant or misleading; the model can still misinterpret a snippet.
+- Source retrieval is performed per claim and is capped at 20 claims per run. Runtime latency, browser CORS, provider rate limits and actual public-index availability remain unverified.
+- The change is source-authored and documented, but tests/typecheck have not been executed in a local npm environment. Do not mark this stage as test-passed until a runner confirms it.
+- No paid provider, API key, Gemini request or real public search request was used during implementation.
