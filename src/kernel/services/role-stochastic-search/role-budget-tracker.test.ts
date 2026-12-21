@@ -23,7 +23,7 @@ describe('RoleBudgetTracker', () => {
             maxRuns: 2,
             maxInputTokens: 500,
             maxOutputTokens: 500,
-            maxTotalTokens: 500,
+            maxTotalTokens: 300,
             maxCostUsd: 1,
         });
         const reserved = tracker.reserve(100, 100);
