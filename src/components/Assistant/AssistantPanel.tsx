@@ -420,6 +420,17 @@ const AssistantPanel: React.FC = () => {
                     >
                         {m.role === 'assistant' && <ActionChips actions={m.actions} />}
                         <div className="assistant-msg__body">
+                            {m.browserPreview && (
+                                <figure className="assistant-browser-preview" style={{ margin: '12px 0', maxWidth: '100%' }}>
+                                    <img
+                                        src={m.browserPreview.dataUrl}
+                                        alt={m.browserPreview.alt ?? 'Скриншот браузера'}
+                                        loading="lazy"
+                                        style={{ display: 'block', maxWidth: '100%', maxHeight: 480, objectFit: 'contain', borderRadius: 8, border: '1px solid var(--border-color, #888)' }}
+                                    />
+                                    <figcaption style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>Последний скриншот браузера</figcaption>
+                                </figure>
+                            )}
                             {m.content ? (
                                 m.role === 'assistant' ? (
                                     <MarkdownRenderer content={m.content} isStreaming={m.pending} />
