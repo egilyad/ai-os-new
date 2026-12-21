@@ -673,6 +673,40 @@ describe('AssistantService', () => {
         expect(run).toHaveBeenCalledTimes(1);
     });
 
+    it('does not execute a browser mutation when the approval is denied, even if the permission profile allows it', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'link opened' }));
+        registry.register({
+            id: 'assistant.browser.click',
+            group: 'work',
+            description: 'one semantic link click',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'denied-click', type: 'function', function: { name: 'assistant.browser.click', arguments: '{}' } }] },
+            { content: 'The browser action was not approved.' },
+        ]);
+        const request = vi.fn(async () => 'deny' as const);
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+        });
+
+        await service.ask({ text: 'open the link' });
+
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(request).toHaveBeenCalledWith(expect.objectContaining({ toolId: 'assistant.browser.click' }));
+        expect(run).not.toHaveBeenCalled();
+    });
+
     it('shows a concrete one-click approval prompt and only a safe target summary', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'link opened' }));
