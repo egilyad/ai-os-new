@@ -240,6 +240,35 @@ describe('DexieResearchFollowUpPersistence', () => {
     expect((await store.listFinalizations(sessionId))).toHaveLength(0);
   });
 
+  it('refuses direct finalization while a journal operation is still running or result-ready', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    const operation = {
+      idempotencyKey: 'op-task-1', sessionId, cycleNumber: 2, questionId: 'task-1',
+      requestHash: 'hash', status: 'running', ownerId: 'worker', fencingEpoch: 1,
+      attempts: 1, createdAt: at, updatedAt: at,
+    };
+    mocks.rows.set('topic-research:operation:op-task-1', {
+      id: 'topic-research:operation:op-task-1', value: operation,
+    });
+    const guard = [{
+      idempotencyKey: 'op-task-1', sessionId, cycleNumber: 2, questionId: 'task-1',
+      status: 'running' as const, ownerId: 'worker', fencingEpoch: 1, attempts: 1, updatedAt: at,
+    }];
+    await expect(store.appendFinalization(finalization(), 0, guard))
+      .rejects.toThrow(/contains unfinished work/);
+    expect(await store.listFinalizations(sessionId)).toHaveLength(0);
+
+    mocks.rows.set('topic-research:operation:op-task-1', {
+      id: 'topic-research:operation:op-task-1',
+      value: { ...operation, status: 'result_ready' },
+    });
+    await expect(store.appendFinalization(finalization(), 0, [{
+      ...guard[0], status: 'result_ready',
+    }])).rejects.toThrow(/contains unfinished work/);
+    expect(await store.listFinalizations(sessionId)).toHaveLength(0);
+  });
+
   it('accepts a matching journal snapshot and appends finalization atomically', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await store.appendCycle(cycle(), 0);
