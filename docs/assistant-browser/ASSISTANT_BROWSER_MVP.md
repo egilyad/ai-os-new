@@ -111,3 +111,11 @@ Within one Assistant turn, identical navigate/click/fill calls are attempted at 
 This is a conservative guard, not exactly-once execution: a new turn, changed arguments, another client, or a sidecar restart can still repeat an operation. A timeout or disconnect after dispatch may leave the actual browser state unknown. Inspect the page before any new attempt; no automatic mutation retry is introduced.
 
 Regression test authored for reordered arguments and an uncertain first result. CI execution remains unverified.
+
+## B6.6 — uncertain outcome quarantine
+
+After a dispatched browser mutation returns failure, the Assistant conservatively treats its outcome as unknown. Further browser mutations in the same turn are blocked, including mutations with different arguments. Read-only inspection remains available. No automatic retry or rollback is performed.
+
+This is not proof that the action failed or succeeded. A new turn is not a durable reconciliation mechanism; the operator must inspect the live page before deciding whether to retry. A persistent operation ID and sidecar outcome ledger remain future work.
+
+Fixed the pre-dispatch audit matcher so that it actually applies to navigate/click/fill. Added a regression test for audit failure blocking dispatch and redacting the fill value. Tests are authored, not yet CI-verified.
