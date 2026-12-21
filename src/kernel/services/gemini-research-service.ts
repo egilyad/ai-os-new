@@ -203,7 +203,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             const resp = await this.deps.googleGenAI.generateContent(
                 buildMessages(SEARCH_PROMPT, query),
                 this._model,
-                { temperature: 0.3, googleSearchGrounding: true },
+                { temperature: 0.3 },
                 this._abortController.signal,
             );
             const parsed = extractJson(resp.content, SearchResponseSchema);
