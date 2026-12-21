@@ -35,6 +35,7 @@ import base64
 import os
 import re
 import urllib.parse
+import uuid
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException
@@ -518,6 +519,109 @@ async def _ensure_act_page(width: int, height: int):
         _act_page = await _act_browser.new_page(viewport={"width": width, "height": height})
         _act_viewport = (width, height)
         return _act_page
+
+
+class SnapshotRequest(BaseModel):
+    ticketId: Optional[str] = Field(default=None, max_length=120)
+    displayWidthPx: Optional[int] = Field(default=None, ge=1, le=7680)
+    displayHeightPx: Optional[int] = Field(default=None, ge=1, le=4320)
+
+
+@app.post("/snapshot")
+async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
+    """Read-only semantic snapshot of the current persistent Playwright page.
+
+    Element names are untrusted page content. Never include input values,
+    raw HTML, attributes, cookies, URL paths, query strings, or fragments.
+    References are scoped to this response and are not actionable yet.
+    """
+    width = req.displayWidthPx or ACT_VIEWPORT_W
+    height = req.displayHeightPx or ACT_VIEWPORT_H
+    page = await _ensure_act_page(width, height)
+    if not page.url or page.url == "about:blank":
+        raise HTTPException(status_code=409, detail="no active page; navigate before requesting a snapshot")
+
+    try:
+        elements = await page.evaluate("""() => {
+            const selectors = [
+                'a[href]', 'button', 'input:not([type="hidden"])', 'textarea',
+                'select', '[role="button"]', '[role="link"]', '[role="checkbox"]',
+                '[role="radio"]', '[role="tab"]', '[role="menuitem"]',
+                '[role="switch"]', '[role="option"]', '[role="combobox"]',
+                '[tabindex]:not([tabindex="-1"])'
+            ].join(',');
+            const inferRole = (el) => {
+                const explicit = el.getAttribute('role');
+                if (explicit) return explicit.slice(0, 32);
+                const tag = el.tagName.toLowerCase();
+                if (tag === 'a') return 'link';
+                if (tag === 'button') return 'button';
+                if (tag === 'textarea') return 'textbox';
+                if (tag === 'select') return el.multiple ? 'listbox' : 'combobox';
+                if (tag === 'input') {
+                    const type = (el.getAttribute('type') || 'text').toLowerCase();
+                    if (['button','submit','reset','image'].includes(type)) return 'button';
+                    if (type === 'checkbox') return 'checkbox';
+                    if (type === 'radio') return 'radio';
+                    if (type === 'search') return 'searchbox';
+                    return 'textbox';
+                }
+                return 'generic';
+            };
+            const nameOf = (el) => {
+                const aria = el.getAttribute('aria-label');
+                if (aria) return aria;
+                const labelled = el.getAttribute('aria-labelledby');
+                if (labelled) {
+                    const text = labelled.split(/\\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
+                    if (text.trim()) return text;
+                }
+                if (el.labels?.length) {
+                    const text = Array.from(el.labels).map(label => label.textContent || '').join(' ');
+                    if (text.trim()) return text;
+                }
+                return el.innerText || el.textContent || el.getAttribute('alt') ||
+                    el.getAttribute('title') || el.getAttribute('placeholder') || '';
+            };
+            const seen = new Set();
+            const out = [];
+            for (const el of document.querySelectorAll(selectors)) {
+                if (seen.has(el)) continue;
+                seen.add(el);
+                const style = getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                if (style.display === 'none' || style.visibility === 'hidden' ||
+                    Number(style.opacity) === 0 || rect.width <= 0 || rect.height <= 0 ||
+                    rect.bottom < 0 || rect.right < 0 ||
+                    rect.top > innerHeight || rect.left > innerWidth) continue;
+                if (el instanceof HTMLInputElement && el.type.toLowerCase() === 'password') continue;
+                const name = String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120);
+                if (!name) continue;
+                out.push({
+                    role: inferRole(el),
+                    name,
+                    disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true')
+                });
+                if (out.length >= 200) break;
+            }
+            return out;
+        }""")
+        parsed = urllib.parse.urlparse(page.url)
+        return {
+            "snapshotId": uuid.uuid4().hex,
+            "urlOrigin": f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme in ("http", "https") else "",
+            "elements": [
+                {"ref": f"e{index + 1}", **item, "untrusted": True}
+                for index, item in enumerate(elements[:200])
+                if isinstance(item, dict)
+            ],
+            "truncated": len(elements) >= 200,
+            "ticketId": req.ticketId,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"snapshot failed: {str(e)[:300]}")
 
 
 @app.post("/act")
