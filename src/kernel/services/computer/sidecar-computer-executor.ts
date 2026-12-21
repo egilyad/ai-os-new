@@ -118,7 +118,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
 
     async execute(
         action: ComputerActionInput,
-        ctx: { ticketId?: string },
+        ctx: { ticketId?: string; signal?: AbortSignal },
     ): Promise<ComputerActionResult> {
         let cfg: SidecarComputerConfig = {};
         try {
@@ -137,6 +137,9 @@ export class SidecarComputerExecutor implements ComputerExecutor {
         const url = this.actUrl();
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
+        const onAbort = () => ctl.abort();
+        ctx.signal?.addEventListener('abort', onAbort, { once: true });
+        if (ctx.signal?.aborted) ctl.abort();
         try {
             const headers: Record<string, string> = { 'Content-Type': 'application/json' };
             if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
@@ -183,6 +186,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
             throw new Error(`computer actuator failed: ${msg}`, { cause: e });
         } finally {
             clearTimeout(timer);
+            ctx.signal?.removeEventListener('abort', onAbort);
         }
     }
 
