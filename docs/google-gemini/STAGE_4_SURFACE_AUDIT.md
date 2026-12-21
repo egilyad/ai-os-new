@@ -68,3 +68,10 @@ Checked the current Google AI for Developers model catalog on 2026-12-21.
 - Google documents that Gemini 3.8 Flash is a GenerateContent model and lists separate Live models; this confirms the current implementation is a browser speech + text-generation prototype rather than a native Live API client.
 
 Source: Google AI for Developers, Models catalog: https://ai.google.dev/gemini-api/docs/models (redirects to https://aistudio.google.com/docs/models; checked 2026-12-21).
+
+
+## 5. Free-tier pricing cross-check
+
+The official Gemini Developer API pricing table lists standard Gemini 3.8 Flash input and output as Free of charge, while Google Search Grounding is Not available on the Free Tier for this model. The global pricing table also lists Computer Use as Not available on Free Tier. This supports keeping the local Grounding and Computer Use guards in place; do not infer that a feature is free merely because its underlying text model has free standard inference.
+
+Source: Google AI for Developers, Gemini Developer API pricing: https://ai.google.dev/gemini-api/docs/pricing (checked 2026-12-21).
