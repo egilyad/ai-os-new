@@ -131,6 +131,18 @@ describe('DexieResearchFollowUpPersistence', () => {
     await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/Stale follow-up finalization/);
   });
 
+  it('rejects a finalization status that conflicts with its persisted task counts', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    await expect(store.appendFinalization({
+      ...finalization(),
+      status: 'blocked',
+      taskCounts: {
+        total: 1, accepted: 0, skipped: 0, needsReview: 1, rejected: 0, blocked: 0, failed: 0,
+      },
+    }, 0)).rejects.toThrow(/status does not match persisted task counts/);
+  });
+
   it('rejects cycles calculated against an outdated session revision', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await expect(store.appendCycle(cycle('stale', 2), 0)).rejects.toThrow(/Stale follow-up cycle/);
