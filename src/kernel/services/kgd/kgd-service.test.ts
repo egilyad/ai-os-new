@@ -99,6 +99,20 @@ describe('KgdService', () => {
     expect(updated.corpus.snapshotId).toBe(created.corpus.snapshotId);
   });
 
+  it('advances updatedAt monotonically when the clock returns the same timestamp', async () => {
+    const store = new MemoryKgdStore();
+    const fixedNow = '2026-12-21T10:00:00.000Z';
+    const service = new KgdService(store, { createId: () => 'kgd-monotonic', now: () => fixedNow });
+    const created = await service.analyze({
+      corpus, topicIds: ['memory'], dimensions: ['architecture'], claims: [],
+    });
+    const gap = created.gaps[0]!;
+    const first = await service.updateGapStatus(created.analysisId, gap.gapId, 'resolved');
+    const second = await service.updateGapStatus(created.analysisId, gap.gapId, 'open');
+    expect(first.updatedAt).toBe('2026-12-21T10:00:00.001Z');
+    expect(second.updatedAt).toBe('2026-12-21T10:00:00.002Z');
+  });
+
   it('persists immutable extraction and cross-check evidence with the analysis', async () => {
     const store = new MemoryKgdStore();
     const service = new KgdService(store, { createId: () => 'kgd-evidence', now: () => '2026-12-21T12:00:00.000Z' });
