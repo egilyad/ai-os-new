@@ -10,6 +10,15 @@ interface Props {
     service: IGeminiResearchService;
 }
 
+function isSafeExternalUrl(value: string): boolean {
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' || url.protocol === 'http:';
+    } catch {
+        return false;
+    }
+}
+
 const cardStyle: React.CSSProperties = {
     background: 'rgba(255,255,255,0.04)',
     borderRadius: 12,
@@ -155,7 +164,7 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                                 style={{ marginTop: 3, flexShrink: 0, color: 'var(--accent)' }}
                             />
                             <div>
-                                {source.uri ? (
+                                {source.uri && isSafeExternalUrl(source.uri) ? (
                                     <a
                                         href={source.uri}
                                         target="_blank"
