@@ -720,9 +720,8 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
                 await node_ref.dispose()
                 continue
             ref = f"e{len(safe_elements) + 1}"
-            href_preview = None
-            if identity['role'] == 'link':
-                href_preview = _semantic_link_preview(page.url, await handle.get_attribute('href'), allowed)
+            href = await handle.get_attribute('href') if identity['role'] == 'link' else None
+            href_preview = _semantic_link_preview(page.url, href, allowed)
             safe_item = {
                 "ref": ref,
                 "role": identity['role'],
@@ -737,6 +736,7 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
                 'handle': node_ref,
                 'role': identity['role'],
                 'name': identity['name'],
+                'href': href,
                 'hrefPreview': href_preview,
             }
         parsed = urllib.parse.urlparse(validated_url)
@@ -905,6 +905,8 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
         if identity.get('role') != 'link':
             raise HTTPException(status_code=403, detail="only semantic links can be activated in this browser-control stage")
         href = await handle.get_attribute('href')
+        if href != item.get('href'):
+            raise HTTPException(status_code=409, detail="link destination changed after the snapshot")
         target = (await handle.get_attribute('target') or '').strip().lower()
         download = await handle.get_attribute('download')
         if not href or target == '_blank' or download is not None:
