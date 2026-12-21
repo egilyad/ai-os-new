@@ -1,3 +1,4 @@
+import type { AnalysisDatasetItem, AnalysisDatasetMeta, AnalysisDatasetPort, AnalysisDatasetQuery } from '../../contracts/stochastic-analysis-dataset-port';
 import type {
   SesConfig,
   SesExecutionSettings,
@@ -17,7 +18,24 @@ export class SesSessionService {
     private readonly store: SesSessionStore,
     private readonly createExecutor: (session: SesPersistedSession) => SesIterationExecutor,
     private readonly now: () => string = () => new Date().toISOString(),
+    private readonly datasetPort?: AnalysisDatasetPort,
   ) {}
+
+  async listDatasets(sourceKind?: AnalysisDatasetMeta['sourceKind']): Promise<readonly AnalysisDatasetMeta[]> {
+    return this.datasetPort ? this.datasetPort.listDatasets(sourceKind) : [];
+  }
+
+  async getDatasetMeta(datasetId: string): Promise<AnalysisDatasetMeta | null> {
+    return this.datasetPort ? this.datasetPort.getDatasetMeta(datasetId) : null;
+  }
+
+  async readDatasetItems(
+    datasetId: string,
+    query?: AnalysisDatasetQuery,
+  ): Promise<readonly AnalysisDatasetItem[]> {
+    if (!this.datasetPort) throw new Error('SES analysis dataset port is unavailable.');
+    return this.datasetPort.readItems(datasetId, query);
+  }
 
   async createSession(
     id: string,
