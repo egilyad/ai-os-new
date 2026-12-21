@@ -19,8 +19,10 @@ function makeBrowserMutationLock() {
         fencingToken: 1,
     };
     return {
+        // Mirrors DistributedLockService: same-tab callers share an owner ID,
+        // so this fake is intentionally re-entrant; the Assistant runtime lane
+        // must provide the in-tab serialization.
         acquire: vi.fn(async () => {
-            if (held) return { lock: null, error: 'already held' };
             held = true;
             return { lock };
         }),
@@ -1228,6 +1230,7 @@ describe('AssistantService', () => {
             { content: 'First finished.' },
         ]);
         const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute concurrently' }));
+        const secondApproval = vi.fn(async () => 'allow' as const);
         const secondLlm = llmStub([
             { content: '', toolCalls: [{ id: 'second-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
             { content: 'Second blocked.' },
@@ -1237,18 +1240,21 @@ describe('AssistantService', () => {
                 llm: llm.service, actions: makeBrowserRegistry(run), knowledge: makeKnowledge(),
                 events: makeEvents(), agentId: 'assistant', browserMutationLock: sharedLock as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
-                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+                approvalService: { request: secondApproval } as unknown as IToolApprovalService,
             });
         const first = makeService(firstLlm, firstRun);
         const second = makeService(secondLlm, secondRun);
         const firstTurn = first.ask({ text: 'first navigation' });
         await vi.waitFor(() => expect(firstRun).toHaveBeenCalledTimes(1));
-        await second.ask({ text: 'second navigation' });
+        const secondTurn = second.ask({ text: 'second navigation' });
+        await vi.waitFor(() => expect(secondApproval).toHaveBeenCalledTimes(1));
         expect(secondRun).not.toHaveBeenCalled();
-        expect(sharedLock.acquire).toHaveBeenCalledTimes(2);
+        expect(sharedLock.acquire).toHaveBeenCalledTimes(1);
         finishFirst?.({ ok: true, detail: 'first completed' });
-        await firstTurn;
-        expect(sharedLock.release).toHaveBeenCalledTimes(1);
+        await Promise.all([firstTurn, secondTurn]);
+        expect(secondRun).toHaveBeenCalledTimes(1);
+        expect(sharedLock.acquire).toHaveBeenCalledTimes(2);
+        expect(sharedLock.release).toHaveBeenCalledTimes(2);
     });
 
     it('fails closed before approval when browser mutation cross-tab locking is unavailable', async () => {
