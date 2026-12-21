@@ -57,7 +57,7 @@ import type { AgentEvalDriver } from '../services/eval/agent-eval-driver';
 import type { IProvenanceLinker } from '../contracts/provenance-link';
 import type { IBuilderNodeCatalog } from '../contracts/builder-node';
 
-export { database, keyService, adapterRegistry } from './core-references';
+export { database, keyService, adapterRegistry, topicResearchSessionStore } from './core-references';
 
 export const settingsService = lazyService<SettingsService>('settingsService', {
     getSettings: () => ({
