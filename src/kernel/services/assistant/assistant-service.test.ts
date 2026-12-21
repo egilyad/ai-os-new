@@ -624,4 +624,35 @@ describe('AssistantService', () => {
         expect(run).toHaveBeenCalledWith({}, { signal: controller.signal });
     });
 
+    it('requires explicit approval for browser actions even when permission mode allows execution', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'browser executed' }));
+        registry.register({
+            id: 'assistant.browser',
+            group: 'work',
+            description: 'browser',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'browser-approval', type: 'function', function: { name: 'assistant.browser', arguments: '{}' } }] },
+            { content: 'Browser done.' },
+        ]);
+        const request = vi.fn(async () => 'allow' as const);
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+        });
+        await service.ask({ text: 'open browser' });
+        expect(request).toHaveBeenCalledWith(expect.objectContaining({ toolId: 'assistant.browser' }));
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
 });
