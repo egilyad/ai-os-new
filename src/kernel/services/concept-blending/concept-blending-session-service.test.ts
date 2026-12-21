@@ -9,9 +9,10 @@ function memoryStore(): ConceptBlendingSessionStore {
         async create(session) { if (sessions.has(session.id)) throw new Error('duplicate'); sessions.set(session.id, session); },
         async get(id) { return sessions.get(id) ?? null; },
         async list() { return [...sessions.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)); },
-        async saveCheckpoint(session) {
+        async saveCheckpoint(session, expectedUpdatedAt) {
             const current = sessions.get(session.id);
             if (!current) throw new Error('missing');
+            if (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt) throw new Error('stale version');
             if (session.currentPhaseIndex < current.currentPhaseIndex) throw new Error('stale');
             sessions.set(session.id, session);
         },
