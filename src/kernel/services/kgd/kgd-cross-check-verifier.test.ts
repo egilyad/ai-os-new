@@ -42,7 +42,7 @@ describe('KgdCrossCheckVerifier', () => {
 
   it('splits large in-cell pair sets into bounded model requests', async () => {
     const chat = vi.fn(async (messages: Array<{ content: string }>) => {
-      const serializedPairs = messages[0]?.content.split('CLAIM PAIRS:\\n\\n')[1] ?? '[]';
+      const serializedPairs = messages[0]?.content.split('CLAIM PAIRS:\n\n')[1] ?? '[]';
       const pairs = JSON.parse(serializedPairs) as Array<{ left: { claimId: string }; right: { claimId: string } }>;
       return {
         content: JSON.stringify({ assessments: pairs.map(({ left, right }) => ({
