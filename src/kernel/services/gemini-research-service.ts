@@ -195,7 +195,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
 
     async enhancedSearch(query: string): Promise<GeminiEnhancedSearchResult> {
         const start = Date.now();
-        const signal = signal;
+        const signal = this._abortController.signal;
         let retrievedSources: ResearchSource[] = [];
         let retrievalWarning: string | undefined;
         const toResultSources = (): GeminiResearchSource[] =>
