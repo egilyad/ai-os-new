@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GeminiEvidenceIntegrityReport } from '../contracts/gemini-research';
-import { buildGeminiEvidenceDependencyGraph } from './gemini-evidence-graph';
+import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph } from './gemini-evidence-graph';
 
 const baseReport: GeminiEvidenceIntegrityReport = {
     status: 'complete',
@@ -66,4 +66,27 @@ describe('buildGeminiEvidenceDependencyGraph', () => {
             status: 'inconclusive', evidence: [], claims: [], tensions: [], anomalies: [],
         })).toEqual({ nodes: [], edges: [], diagnostics: [] });
     });
+    it('filters graph nodes by case-insensitive query and node type', () => {
+        const graph = buildGeminiEvidenceDependencyGraph(baseReport);
+        const byQuery = filterGeminiEvidenceDependencyGraph(graph, { query: 'STUDY ONE' });
+        expect(byQuery.nodes.map((node) => node.id)).toEqual(['evidence:EI1']);
+        expect(byQuery.edges).toHaveLength(0);
+
+        const byType = filterGeminiEvidenceDependencyGraph(graph, { type: 'position' });
+        expect(byType.nodes.map((node) => node.type)).toEqual(['position', 'position']);
+        expect(byType.edges).toHaveLength(0);
+    });
+
+    it('keeps only relationships whose endpoints remain visible', () => {
+        const graph = buildGeminiEvidenceDependencyGraph(baseReport);
+        const filtered = filterGeminiEvidenceDependencyGraph(graph);
+        expect(filtered.nodes).toEqual(graph.nodes);
+        expect(filtered.edges).toEqual(graph.edges);
+        expect(filtered.edges.every((edge) =>
+            filtered.nodes.some((node) => node.id === edge.from)
+            && filtered.nodes.some((node) => node.id === edge.to),
+        )).toBe(true);
+        expect(filtered.diagnostics).toEqual(graph.diagnostics);
+    });
+
 });
