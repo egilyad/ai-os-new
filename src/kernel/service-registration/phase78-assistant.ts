@@ -278,8 +278,9 @@ export const registerPhase78: Phase = ({ register }) => {
                         ref: { type: 'string', pattern: '^e[0-9]{1,3}$' },
                         expectedRole: { type: 'string', enum: ['link'] },
                         expectedName: { type: 'string', minLength: 1, maxLength: 120 },
+                        expectedOrigin: { type: 'string', minLength: 8, maxLength: 256 },
                     },
-                    required: ['snapshotId', 'ref', 'expectedRole', 'expectedName'],
+                    required: ['snapshotId', 'ref', 'expectedRole', 'expectedName', 'expectedOrigin'],
                     additionalProperties: false,
                 },
                 action: 'tool:exec',
@@ -289,11 +290,13 @@ export const registerPhase78: Phase = ({ register }) => {
                     const name = typeof args['expectedName'] === 'string'
                         ? args['expectedName'].replace(/[\r\n\t]/g, ' ').replace(/["']/g, '').slice(0, 80)
                         : 'unnamed link';
-                    return `Разрешить один клик по ссылке браузера ${ref}: «${name}»? Только переход в пределах текущего сайта.`;
+                    const origin = typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'].slice(0, 160) : 'unknown site';
+                    return `Разрешить один клик по ссылке «${name}» на ${origin}? Только переход внутри этого сайта.`;
                 },
                 approvalInput: (args) => ({
                     ref: typeof args['ref'] === 'string' ? args['ref'].slice(0, 8) : '',
                     role: 'link',
+                    origin: typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'].slice(0, 160) : '',
                     name: typeof args['expectedName'] === 'string'
                         ? args['expectedName'].replace(/[\r\n\t]/g, ' ').slice(0, 120)
                         : '',
@@ -303,12 +306,13 @@ export const registerPhase78: Phase = ({ register }) => {
                     const ref = typeof args['ref'] === 'string' ? args['ref'] : '';
                     const role = args['expectedRole'] === 'link' ? 'link' : '';
                     const name = typeof args['expectedName'] === 'string' ? args['expectedName'] : '';
-                    if (!snapshotId || !ref || !role || !name.trim()) {
+                    const origin = typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'] : '';
+                    if (!snapshotId || !ref || !role || !name.trim() || !origin) {
                         return { ok: false, detail: 'A snapshot ID, semantic ref, and exact link name are required.' };
                     }
                     if (context?.signal?.aborted) return { ok: false, detail: 'Browser click cancelled.' };
                     try {
-                        const result = await browserUse.clickSemantic(snapshotId, ref, role, name, { signal: context?.signal });
+                        const result = await browserUse.clickSemantic(snapshotId, ref, role, name, origin, { signal: context?.signal });
                         return {
                             ok: result.ok,
                             detail: result.output,
