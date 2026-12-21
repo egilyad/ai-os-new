@@ -49,6 +49,9 @@ function asRecord(value: unknown): BrowserSessionRecord | null {
         agentId: candidate.agentId,
         createdAt: candidate.createdAt!,
         updatedAt: candidate.updatedAt!,
+        ...(typeof candidate.lastTransitionReason === 'string'
+            ? { lastTransitionReason: candidate.lastTransitionReason.slice(0, MAX_REASON_LENGTH) }
+            : {}),
     };
 }
 
