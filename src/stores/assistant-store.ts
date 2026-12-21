@@ -21,6 +21,7 @@ export interface AssistantActionTrace {
     group: string;
     status: 'started' | 'done' | 'error' | 'denied';
     detail?: string;
+    browserPreview?: { dataUrl: string; alt?: string };
 }
 
 export interface AssistantMessage {
@@ -28,6 +29,8 @@ export interface AssistantMessage {
     role: 'user' | 'assistant';
     content: string;
     actions: AssistantActionTrace[];
+    /** Ephemeral screenshot from the latest browser action; intentionally excluded from persistence. */
+    browserPreview?: { dataUrl: string; alt?: string };
     pending?: boolean;
 }
 
@@ -254,6 +257,7 @@ function ensureSubscribed(set: (fn: (s: AssistantState) => Partial<AssistantStat
                         detail: payload.detail,
                     },
                 ],
+                browserPreview: payload.browserPreview ?? m.browserPreview,
             })),
         }));
     });
