@@ -321,9 +321,9 @@ export class BrowserUseService {
         const url = sidecarUrl.replace(/\/$/, '');
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
-        if (payload.signal) {
-            payload.signal.addEventListener('abort', () => ctl.abort(), { once: true });
-        }
+        const onAbort = () => ctl.abort();
+        payload.signal?.addEventListener('abort', onAbort, { once: true });
+        if (payload.signal?.aborted) ctl.abort();
         let res: Response;
         try {
             res = await fetch(url, {
@@ -347,6 +347,7 @@ export class BrowserUseService {
             );
         } finally {
             clearTimeout(timer);
+            payload.signal?.removeEventListener('abort', onAbort);
         }
         // Транспортный лимит — под скриншоты (sidecar шлёт JPEG ~5-30 КБ):
         // резать короче = рвать JSON и терять screenshot (баг: в историю
