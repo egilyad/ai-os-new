@@ -65,3 +65,31 @@ describe('topic research inspection', () => {
         expect(topicResearch.get).toHaveBeenCalledWith('s');
     });
 });
+
+describe('SES, blending and stochastic inspection', () => {
+    it('reports unavailable ports', async () => {
+        for (const id of ['research.ses.sessions', 'research.blending.sessions', 'research.rss.list', 'research.rss.findings']) {
+            const action = find({}, id);
+            expect(action.action).toBe('tool:read');
+            expect((await action.run({})).ok).toBe(false);
+        }
+    });
+    it('summarizes SES and blending without starting work', async () => {
+        const ses = { list: vi.fn().mockResolvedValue([{ id: 's', status: 'paused', accepted: [1], totalAttempts: 2, stopReason: 'aborted' }]), get: vi.fn() };
+        const blending = { list: vi.fn().mockResolvedValue([{ id: 'b', goal: 'G', status: 'draft', currentPhaseIndex: 0, candidates: [] }]), get: vi.fn() };
+        const a = await find({ ses, blending }, 'research.ses.sessions').run({});
+        expect(JSON.parse(a.evidence!)[0].stopReason).toBe('aborted');
+        const b = await find({ ses, blending }, 'research.blending.sessions').run({});
+        expect(JSON.parse(b.evidence!)[0].currentPhaseIndex).toBe(0);
+    });
+    it('checks research existence before reading findings', async () => {
+        const stochastic = { listResearches: vi.fn().mockResolvedValue([]), getResearch: vi.fn().mockResolvedValue(undefined), getRuns: vi.fn(), getFindings: vi.fn().mockResolvedValue([{ category: 'hypothesis' }]) };
+        const action = find({ stochastic }, 'research.rss.findings');
+        expect((await action.run({ researchId: 'missing' })).ok).toBe(false);
+        expect(stochastic.getFindings).not.toHaveBeenCalled();
+        stochastic.getResearch.mockResolvedValue({ id: 'r' });
+        const result = await action.run({ researchId: 'r' });
+        expect(JSON.parse(result.evidence!)[0].category).toBe('hypothesis');
+        expect(stochastic.getFindings).toHaveBeenCalledWith('r');
+    });
+});
