@@ -112,6 +112,22 @@ describe('KgdClaimsExtractor', () => {
     )).toBe(quote);
   });
 
+  it('fails the whole source extraction when a later chunk remains invalid after retry', async () => {
+    const longText = 'a'.repeat(11_000);
+    let call = 0;
+    const chat = vi.fn<ILLMClientService['chat']>(async () => {
+      call++;
+      if (call === 1) return { content: JSON.stringify({ claims: [] }), latency: 1, tokens: 1 };
+      return { content: '{invalid json', latency: 1, tokens: 1 };
+    });
+    const extractor = new KgdClaimsExtractor({ chat } as unknown as ILLMClientService);
+    await expect(extractor.extract({
+      sources: [{ sourceId: 'partial-doc', text: longText }],
+      topicIds: ['memory'], dimensions: ['architecture'], provider: 'mock', model: 'm1',
+    })).rejects.toMatchObject({ sourceId: 'partial-doc', chunkIndex: 1 });
+    expect(chat).toHaveBeenCalledTimes(3);
+  });
+
   it('requires an explicit provider and model', async () => {
     const extractor = new KgdClaimsExtractor(mockLlm({ claims: [] }).service);
     await expect(extractor.extract({
