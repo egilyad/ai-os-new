@@ -4,6 +4,7 @@ import {
     GEMINI_MODEL_CONFIG,
     GEMINI_FREE_TEXT_MODELS,
     GEMINI_FREE_TIER_ONLY,
+    FREE_TIER_ROUTING_PROVIDERS,
     PROVIDER_PREFERRED_MODELS,
     PROVIDER_DISPLAY_NAMES,
 } from './provider-default-models';
@@ -35,6 +36,7 @@ describe('provider-default-models', () => {
 describe('Gemini capability model configuration', () => {
     it('keeps paid-only Gemini features blocked by default', () => {
         expect(GEMINI_FREE_TIER_ONLY).toBe(true);
+        expect(FREE_TIER_ROUTING_PROVIDERS).toEqual(['gemini', 'groq']);
     });
 
     it('uses the Free Tier text default and ordered fallbacks', () => {
