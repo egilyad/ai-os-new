@@ -257,7 +257,7 @@ function ensureSubscribed(set: (fn: (s: AssistantState) => Partial<AssistantStat
                         detail: payload.detail,
                     },
                 ],
-                browserPreview: payload.browserPreview ?? m.browserPreview,
+                browserPreview: payload.action === 'assistant.browser' ? payload.browserPreview : m.browserPreview,
             })),
         }));
     });
