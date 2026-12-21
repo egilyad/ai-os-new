@@ -167,3 +167,36 @@ A future in-app diagnostic may expose only explicitly allowlisted, non-secret fi
 ### E1 decision
 
 No existing verified mechanism was found that lets the remote GitHub inspection session read the actual local runtime's effective settings. The source surfaces above are candidates for a deliberately implemented in-app read-only projection, not proof that such a projection currently exists. No production accessor or UI was added in this audit. Until a local runtime report is captured through a trusted, read-only path, P1–P3 remain **UNKNOWN / NOT VERIFIED**; P2 independence and paid-fallback exclusion remain unproven. E1 is not accepted and E2 remains **NO-GO**.
+
+
+## 11. Existing in-app access path audit — 2026-12-21
+
+A second, narrower source inspection checked the application entry points, runtime singleton, service barrels and existing diagnostics.
+
+### What exists
+
+- `src/kernel/runtime.ts` exports the live `runtime` singleton. `RuntimeManager` exposes `getContainer()`, `getService(name)`, `getServices()`, `getStatus()` and `isReady()`. The singleton is constructed around `defaultContainer` and `SystemBootstrap`.
+- `src/kernel/bootstrap.ts` exposes `SystemBootstrap.resolve(name)` as an instance method. It is not itself a browser global.
+- `src/kernel/instances/infra.ts` re-exports `CONFIG`; `src/kernel/instances/services-core.ts` exports lazy references including `settingsService`, `routerService` and `configService`. The ordinary `src/kernel/instances.ts` barrel re-exports these groups.
+- `CONFIG` is a read-only proxy over the mutable in-memory `rawConfig` registry. The embedding registration reads its effective provider-embedding section from this exact registry.
+- `settingsService.getSettings()` is reachable through the existing lazy service reference and returns saved settings. `routerService.getRawConfig()` returns routing policy/profile information.
+- The existing `DiagnosticService` and `DiagnosticPanel` report health/issues/history; inspection found no LLM/embedding configuration projection there.
+- Bootstrap globals found in the inspected code are temporary phase/key-count markers and are reset after startup. They are not a supported runtime configuration interface. Searches for `window.getContainer`, `globalThis.getContainer` and `window.CONFIG` found no matching source references.
+
+### Interpretation
+
+The previous conclusion needs one refinement: a code-level in-app read path does exist. A module running inside the application can import the runtime singleton and existing configuration/service references. This is different from a remote GitHub inspection session or browser-console global: no supported global export of the runtime/container/config registry was found.
+
+The broad `runtime.getContainer()` method must not be treated as a safe diagnostic API. It exposes the whole service container and can lead callers to arbitrary services. A future read-only report should instead use a narrow allowlist and read only already-initialized surfaces:
+- effective embedding settings from `CONFIG.services.memory.providerEmbeddings`;
+- saved fallback preferences from `settingsService.getSettings()`, with explicit field selection;
+- routing policy/profile metadata from `routerService.getRawConfig()`, without claiming this is a per-request execution trace;
+- role definitions only as role metadata, not evidence of independent model assignment.
+
+No diagnostic should call `getService()` or container `get()` for arbitrary names, resolve credentials, enumerate key pools, invoke availability/health/model-list checks, run embeddings, or make network requests. It must avoid dumping the full `CONFIG`, full settings object, raw container, or service instances.
+
+### E1 status and next safe step
+
+This source audit establishes a plausible implementation path for an in-app, development-only, allowlisted report, but it does not produce a snapshot from the user's running local application. No runtime accessor, UI, global hook or production behavior was added. P1–P3 remain **UNKNOWN / NOT VERIFIED**, P2 independence and paid-fallback exclusion remain unproven, E1 is not accepted, and E2 remains **NO-GO**.
+
+The next implementation decision is limited to whether to add a development-only diagnostic surface that renders/copies the allowlisted report locally. It must be explicitly gated to development builds and must never expose the container or secret-bearing values. Until that decision is made and the report is captured from the running local OS, no live pilot is authorized.
