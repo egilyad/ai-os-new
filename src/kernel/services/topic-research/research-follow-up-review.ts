@@ -56,8 +56,8 @@ const unique = (values: readonly string[] = []): string[] =>
   [...new Set(values.map(value => value.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
 function latestResolution(history: readonly TopicResolutionHistoryEntry[], contradictionId: string) {
-  return history.filter(entry => entry.contradictionId === contradictionId)
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id)).at(-1);
+  // Append order is authoritative, matching the contradiction-state projection.
+  return history.filter(entry => entry.contradictionId === contradictionId).at(-1);
 }
 
 function reviewTask(
@@ -101,7 +101,7 @@ function reviewTask(
     case 'resolve_contradiction': {
       const selected = new Set(resolutionHistoryEntryIds);
       const reviewed = task.contradictionIds.map(id => latestResolution(history, id));
-      require(reviewed.every(entry => Boolean(entry && selected.has(entry.id)
+      require(task.contradictionIds.length > 0 && reviewed.every(entry => Boolean(entry && selected.has(entry.id)
         && entry.action === 'review' && entry.outcome !== 'unresolved')),
       'each_contradiction_has_an_explicit_non_unresolved_review');
       break;
