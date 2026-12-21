@@ -86,6 +86,28 @@ describe('DexieSesSessionStore', () => {
     expect(await store.get('ses-1')).toMatchObject({ status: 'running' });
   });
 
+  it('fences the previous tab after explicit stale-session recovery', async () => {
+    const store = new DexieSesSessionStore();
+    await store.create(session);
+    const first = await store.claimForRun('ses-1', '2026-12-21T10:01:00.000Z', 'tab-a');
+    expect(first?.runLease).toMatchObject({ ownerId: 'tab-a', fencingEpoch: 1 });
+
+    const recovered = await store.recoverRunningSession(
+      'ses-1', 1, '2026-12-21T10:10:00.000Z', 'tab-b',
+    );
+    expect(recovered?.runLease).toMatchObject({ ownerId: 'tab-b', fencingEpoch: 2 });
+    expect(await store.saveOwned(
+      { ...first!, totalAttempts: 1 }, 'tab-a', 1,
+    )).toBe(false);
+    expect(await store.saveOwned(
+      { ...recovered!, totalAttempts: 2 }, 'tab-b', 2,
+    )).toBe(true);
+    expect(await store.get('ses-1')).toMatchObject({
+      status: 'running', totalAttempts: 2,
+      runLease: { ownerId: 'tab-b', fencingEpoch: 2 },
+    });
+  });
+
   it('saves checkpoints with a monotonically increasing row version', async () => {
     const store = new DexieSesSessionStore();
     await store.create(session);
