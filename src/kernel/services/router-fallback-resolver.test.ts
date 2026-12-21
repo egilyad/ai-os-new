@@ -41,6 +41,14 @@ describe('RouterFallbackResolver free-only policy', () => {
         });
     });
 
+    it('restores Gemini as primary even when a saved chain contains only Groq', () => {
+        const resolver = createResolver([{ provider: 'groq' }], [geminiKey, groqKey]);
+        expect(resolver.resolveWithFallback('free_first')).toEqual({
+            key: geminiKey,
+            provider: 'gemini',
+        });
+    });
+
     it('does not use a paid provider in the last-resort active-key scan', () => {
         const resolver = createResolver([{ provider: 'openrouter' }], [paidKey]);
         expect(resolver.resolveWithFallback('free_first')).toBeNull();
