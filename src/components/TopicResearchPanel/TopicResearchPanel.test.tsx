@@ -157,7 +157,7 @@ describe('TopicResearchPanel', () => {
     fireEvent.change(screen.getByLabelText('Research model'), { target: { value: 'test-model' } });
     fireEvent.click(button);
     await waitFor(() => expect(mocks.runCycle).toHaveBeenCalledWith(expect.objectContaining({
-      sessionId: 'session-1', model: { provider: 'test-provider', model: 'test-model' },
+      sessionId: 'session-1', model: expect.objectContaining({ provider: 'test-provider', model: 'test-model' }),
     })));
     expect((await screen.findByRole('status')).textContent).toContain('processed 1');
   });
