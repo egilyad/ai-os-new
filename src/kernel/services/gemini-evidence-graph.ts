@@ -18,9 +18,17 @@ export interface GeminiEvidenceGraphEdge {
     type: GeminiEvidenceGraphEdgeType;
 }
 
+export interface GeminiEvidenceGraphDiagnostic {
+    code: 'missing_reference' | 'duplicate_node_id';
+    severity: 'warning';
+    reference: string;
+    message: string;
+}
+
 export interface GeminiEvidenceDependencyGraph {
     nodes: GeminiEvidenceGraphNode[];
     edges: GeminiEvidenceGraphEdge[];
+    diagnostics: GeminiEvidenceGraphDiagnostic[];
 }
 
 /**
@@ -34,13 +42,33 @@ export function buildGeminiEvidenceDependencyGraph(
     const edges: GeminiEvidenceGraphEdge[] = [];
     const nodeIds = new Set<string>();
     const edgeKeys = new Set<string>();
-    const addNode = (node: GeminiEvidenceGraphNode) => {
-        if (nodeIds.has(node.id)) return;
+    const diagnostics: GeminiEvidenceGraphDiagnostic[] = [];
+
+    const addNode = (node: GeminiEvidenceGraphNode, allowShared = false) => {
+        if (nodeIds.has(node.id)) {
+            if (!allowShared) diagnostics.push({
+                code: 'duplicate_node_id',
+                severity: 'warning',
+                reference: node.id,
+                message: `Duplicate node identifier: ${node.id}`,
+            });
+            return;
+        }
         nodeIds.add(node.id);
         nodes.push(node);
     };
+
     const addEdge = (from: string, to: string, type: GeminiEvidenceGraphEdgeType) => {
-        if (!nodeIds.has(from) || !nodeIds.has(to)) return;
+        if (!nodeIds.has(from) || !nodeIds.has(to)) {
+            const missing = !nodeIds.has(from) ? from : to;
+            diagnostics.push({
+                code: 'missing_reference',
+                severity: 'warning',
+                reference: missing,
+                message: `Relationship ${type} references a missing node: ${missing}`,
+            });
+            return;
+        }
         const key = `${from}->${to}:${type}`;
         if (edgeKeys.has(key)) return;
         edgeKeys.add(key);
@@ -57,7 +85,7 @@ export function buildGeminiEvidenceDependencyGraph(
             type: 'source_cluster',
             label: evidence.sourceClusterId,
             detail: evidence.sourceClusterReason,
-        });
+        }, true);
         addEdge(`evidence:${evidence.integrityId}`, `cluster:${evidence.sourceClusterId}`, 'belongs_to_cluster');
     }
     for (const claim of report.claims) {
