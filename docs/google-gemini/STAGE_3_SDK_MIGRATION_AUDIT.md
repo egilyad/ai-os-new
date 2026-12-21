@@ -54,3 +54,9 @@ Static repository inspection only. No package install, no live Gemini API calls,
 - SDK package/docs: https://www.npmjs.com/package/@google/genai — new `GoogleGenAI` interface, Gemini Developer API/browser initialization, and legacy SDK status.
 - SDK HTTP options: https://googleapis.github.io/js-genai/release_docs/interfaces/types.HttpOptions.html — `baseUrl`, `apiVersion`, headers, fetch, timeout, and retry options.
 - SDK API client source: https://github.com/googleapis/js-genai/blob/main/src/_api_client.ts — SDK appends API version and resource path to `httpOptions.baseUrl`.
+
+
+## Stage 3.1 cleanup already applied
+
+- Removed the misleading `x-goog-api-client: genai-js/0.24.1` header from the custom REST `GeminiAdapter`; this adapter is not the legacy Google SDK.
+- Replaced the stale `SDK v0.24.1` label in Google Studio with a neutral `Google GenAI` label. The actual dependency remains on `@google/generative-ai@0.24.1` until the full SDK and lockfile migration is completed.
