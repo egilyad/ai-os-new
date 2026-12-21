@@ -413,4 +413,44 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result.every((item) => item.evidence.length === 0)).toBe(true);
     });
 
+    it('returns an explicit unverifiable result when Gemini omits a claim', async () => {
+        const claims = ['claim-one', 'claim-two'].map((id) => ({
+            id, text: `Text for ${id}`, sourceId: 'none',
+            confidence: 0.9, contradictions: [], timestamp: 123,
+        }));
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                analyses: [{
+                    claimId: 'claim-one',
+                    claim: 'Text for claim-one',
+                    assessment: 'supported',
+                    confidence: 0.9,
+                    reasoning: 'No evidence supplied.',
+                    evidenceIds: [],
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-omitted', title: 'Omitted claim test', initialQuestion: 'Test',
+                    status: 'complete', createdAt: 1, updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q-omitted', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources: [], claims, synthesis: null, status: 'complete', startedAt: 1,
+                    }],
+                }),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-omitted');
+
+        expect(result).toHaveLength(2);
+        expect(result.map((item) => item.assessment)).toEqual(['unverifiable', 'unverifiable']);
+        expect(result[1]?.reasoning).toContain('Gemini returned no analysis');
+    });
+
 });
