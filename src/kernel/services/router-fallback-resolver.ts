@@ -7,6 +7,7 @@ import type {
 } from '../contracts/routing-policy';
 import type { RoutingStrategy } from './router-types';
 import type { RouterDecisionRecorder } from './router-decision-recorder';
+import { FREE_TIER_ROUTING_PROVIDERS } from '../utils/provider-default-models';
 
 export interface FallbackResolverDeps {
     keyService: {
@@ -54,6 +55,9 @@ export class RouterFallbackResolver {
         const excludedSet = new Set(Array.from(rawSet).map((p) => p.toLowerCase()));
         const chain = this.getFallbackChain(strategy);
         for (const link of chain) {
+            if (!FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === link.provider.toLowerCase())) {
+                continue;
+            }
             if (excludedSet.has(link.provider.toLowerCase())) {
                 continue;
             }
@@ -78,7 +82,11 @@ export class RouterFallbackResolver {
                 return { key: selectedKey, provider: link.provider };
             }
         }
-        const allActive = this.deps.keyService.getKeys().filter((k) => k.status === 'active');
+        const allActive = this.deps.keyService.getKeys().filter(
+            (k) =>
+                k.status === 'active' &&
+                FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === k.provider.toLowerCase()),
+        );
         if (allActive.length > 0) {
             for (const k of allActive) {
                 if (excludeKeyId && k.id === excludeKeyId) continue;
