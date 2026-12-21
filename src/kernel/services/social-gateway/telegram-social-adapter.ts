@@ -37,6 +37,9 @@ export class TelegramSocialAdapter implements ISocialAdapter {
     }
 
     async sendText(input: SocialSendMessageInput): Promise<SocialSendMessageResult> {
+        if (input.accountId !== this.accountId) {
+            throw new Error('Telegram adapter accountId mismatch');
+        }
         const result = await this.telegram.sendTextToChat(
             this.agentId,
             input.text,
