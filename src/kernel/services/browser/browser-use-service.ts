@@ -444,7 +444,7 @@ export class BrowserUseService {
         const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         try {
-            const response = await this.operationFetch(`${base}/click`, {
+            const operation = await this.operationFetch(`${base}/click`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({
@@ -454,10 +454,11 @@ export class BrowserUseService {
                 signal: linked.signal,
                 redirect: 'manual',
             }, cfg);
+            const response = operation.response;
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
             }
-            const raw = (await response.text()).slice(0, TRANSPORT_SLICE);
+            const raw = await this.readOperationBody(response, operation.operationId, cfg);
             if (!response.ok) {
                 let message = `sidecar HTTP ${response.status}`;
                 try {
@@ -515,7 +516,7 @@ export class BrowserUseService {
         const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         try {
-            const response = await this.operationFetch(`${base}/fill`, {
+            const operation = await this.operationFetch(`${base}/fill`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({
@@ -525,10 +526,11 @@ export class BrowserUseService {
                 signal: linked.signal,
                 redirect: 'manual',
             }, cfg);
+            const response = operation.response;
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
             }
-            const raw = (await response.text()).slice(0, TRANSPORT_SLICE);
+            const raw = await this.readOperationBody(response, operation.operationId, cfg);
             if (!response.ok) {
                 let message = `sidecar HTTP ${response.status}`;
                 try {
@@ -619,13 +621,15 @@ export class BrowserUseService {
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         let res: Response;
         try {
-            res = await this.operationFetch(url, {
+            const operation = await this.operationFetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({ action, ...params }),
                 signal: linked.signal,
                 redirect: 'manual',
             }, cfg);
+            res = operation.response;
+            var operationId = operation.operationId;
         } catch (e) {
             throw new Error(
                 `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
@@ -636,7 +640,7 @@ export class BrowserUseService {
         } finally {
             linked.cleanup();
         }
-        const text = (await res.text()).slice(0, TRANSPORT_SLICE);
+        const text = await this.readOperationBody(res, operationId!, cfg);
         if (res.status >= 300 && res.status < 400)
             throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
         if (!res.ok) {
@@ -655,38 +659,59 @@ export class BrowserUseService {
         return { ok: true, via: 'sidecar', action, output, screenshot };
     }
 
-    /** A failed transport is not evidence that a mutation did not execute. */
+    /** A failed transport or response body is not evidence that a mutation did not execute. */
     private async operationFetch(
         url: string, init: RequestInit, cfg: BrowserUseConfig,
-    ): Promise<Response> {
+    ): Promise<{ response: Response; operationId: string }> {
         const bytes = new Uint8Array(16);
         crypto.getRandomValues(bytes);
         const operationId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
         const headers = new Headers(init.headers);
         headers.set('X-Browser-Operation-Id', operationId);
         try {
-            return await fetch(url, { ...init, headers });
+            const response = await fetch(url, { ...init, headers });
+            return { response, operationId };
         } catch (cause) {
-            // Independent, bounded read-only lookup. Never resend the mutation.
-            let status = 'unknown';
-            const lookup = createLinkedAbortSignal(undefined, 3000);
-            try {
-                const base = String(cfg.sidecarUrl).replace(/\/$/, '').replace(/\/execute$/, '');
-                const response = await fetch(`${base}/operation/${operationId}`, {
-                    headers: this.authHeaders(cfg), signal: lookup.signal, redirect: 'manual',
-                });
-                if (response.ok) {
-                    const data = await response.json() as { operationId?: unknown; status?: unknown };
-                    if (data.operationId === operationId &&
-                        typeof data.status === 'string' &&
-                        ['queued', 'running', 'completed', 'not_started', 'uncertain', 'unknown'].includes(data.status)) {
-                        status = data.status;
-                    }
-                }
-            } catch { /* unknown remains unknown */ }
-            finally { lookup.cleanup(); }
-            throw new Error(`Browser operation ${operationId}: status=${status}; inspect the page before retrying. No automatic replay.`, { cause });
+            const status = await this.lookupOperationStatus(operationId, cfg);
+            throw new Error(`Browser operation ${operationId}: transport failed; status=${status}; inspect the page before retrying. No automatic replay.`, { cause });
         }
+    }
+
+    /** Consume the response body under the same operation ID; never replay a mutation. */
+    private async readOperationBody(
+        response: Response, operationId: string, cfg: BrowserUseConfig,
+    ): Promise<string> {
+        try {
+            return (await response.text()).slice(0, TRANSPORT_SLICE);
+        } catch (cause) {
+            const status = await this.lookupOperationStatus(operationId, cfg);
+            throw new Error(
+                `Browser operation ${operationId}: response body unavailable; status=${status}; inspect the page before retrying. No automatic replay.`,
+                { cause },
+            );
+        }
+    }
+
+    /** Bounded, read-only reconciliation. Unknown is never proof of non-execution. */
+    private async lookupOperationStatus(operationId: string, cfg: BrowserUseConfig): Promise<string> {
+        let status = 'unknown';
+        const lookup = createLinkedAbortSignal(undefined, 3000);
+        try {
+            const base = String(cfg.sidecarUrl).replace(/\/$/, '').replace(/\/execute$/, '');
+            const response = await fetch(`${base}/operation/${operationId}`, {
+                headers: this.authHeaders(cfg), signal: lookup.signal, redirect: 'manual',
+            });
+            if (response.ok) {
+                const data = await response.json() as { operationId?: unknown; status?: unknown };
+                if (data.operationId === operationId &&
+                    typeof data.status === 'string' &&
+                    ['queued', 'running', 'completed', 'not_started', 'uncertain', 'unknown'].includes(data.status)) {
+                    status = data.status;
+                }
+            }
+        } catch { /* unknown remains unknown */ }
+        finally { lookup.cleanup(); }
+        return status;
     }
 
     private config(): BrowserUseConfig {
