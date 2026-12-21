@@ -55,3 +55,16 @@ Scope: static source audit only; no Gemini API requests, no paid features invoke
 2. Decide whether Gemini Live should remain a lightweight browser speech + text-model experiment, or become a true native Gemini Live API integration after SDK migration.
 3. If the current lightweight Live implementation remains, add regression tests for stop/restart and multi-turn context handling.
 4. Verify Thinking support against the actual selected model family and SDK request shape when runtime testing becomes possible.
+
+
+## 4. Official model-catalog cross-check
+
+Checked the current Google AI for Developers model catalog on 2026-12-21.
+
+- The catalog lists gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite and gemini-3.1-flash-lite. The current chat default and the two configured chat fallbacks therefore match published model IDs.
+- The catalog lists Nano Banana 3 as gemini-nano-banana-3, matching imageGenerationNext. The feature remains blocked by the local free-tier guard; catalog presence does not imply free access.
+- The catalog identifies Gemini Live 1 as gemini-live-1 and explicitly associates it with Live Interactions API (WebRTC/WebSocket) and BidiGenerateContent. The current liveConversation value gemini-3.8-flash is not the native Live model.
+- Do not merely change liveConversation to gemini-live-1 in the current service: GeminiLiveService calls streamContent/generateContent, whereas the published Live model requires the Live transport. A native Live migration must replace the transport and session lifecycle as a unit.
+- Google documents that Gemini 3.8 Flash is a GenerateContent model and lists separate Live models; this confirms the current implementation is a browser speech + text-generation prototype rather than a native Live API client.
+
+Source: Google AI for Developers, Models catalog: https://ai.google.dev/gemini-api/docs/models (redirects to https://aistudio.google.com/docs/models; checked 2026-12-21).
