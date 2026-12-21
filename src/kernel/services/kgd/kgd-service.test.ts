@@ -50,6 +50,16 @@ describe('KgdService', () => {
     expect(await service.listAnalyses()).toEqual([record]);
   });
 
+  it('rejects a corpus document count that differs from its source IDs', async () => {
+    const service = new KgdService(new MemoryKgdStore(), { createId: () => 'kgd-count' });
+    await expect(service.analyze({
+      corpus: { ...corpus, documentCount: 1 },
+      topicIds: ['memory'],
+      dimensions: ['architecture'],
+      claims: [],
+    })).rejects.toThrow(/documentCount must equal the unique source ID count/);
+  });
+
   it('rejects claims outside the immutable corpus snapshot', async () => {
     const service = new KgdService(new MemoryKgdStore(), { createId: () => 'kgd-x' });
     await expect(service.analyze({
