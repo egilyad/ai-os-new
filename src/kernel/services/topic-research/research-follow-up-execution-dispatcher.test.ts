@@ -196,6 +196,25 @@ describe('ResearchFollowUpExecutionDispatcher', () => {
     expect(execute).toHaveBeenCalledWith(expect.objectContaining({ id: 'task-b' }), expect.any(String));
   });
 
+  it('blocks dispatch when the current-cycle attempt limit has been reached', async () => {
+    const { dispatcher, journal } = setup();
+    journal.records.set('trs:follow-up:v1:session-1:c2:pold-plan:ttask-a', {
+      idempotencyKey: 'trs:follow-up:v1:session-1:c2:pold-plan:ttask-a',
+      sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a', requestHash: 'old',
+      status: 'failed', ownerId: 'worker', fencingEpoch: 1, attempts: 3,
+      createdAt: at, updatedAt: at, error: 'temporary', retryable: true,
+    });
+    const execute = vi.fn(async (item: ResearchFollowUpTask) => outcome(item.id));
+    const result = await dispatcher.dispatchWave({
+      sessionId: 'session-1', ownerId: 'worker-2', at,
+      staleBefore: '2026-12-21T11:00:00.000Z', queue, plan, waveIndex: 0,
+      maxAttempts: 3, execute,
+    });
+    expect(result.items[0]?.status).toBe('blocked');
+    expect(result.items[0]?.detail).toMatch(/Retry limit reached/);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it('preserves busy and non-retryable failed journal states', async () => {
     const busy = setup();
     busy.journal.nextKind = 'busy';
