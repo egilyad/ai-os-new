@@ -494,6 +494,8 @@ def _act_key_name(text: str) -> str:
 
 
 _act_lock = asyncio.Lock()
+# Serializes all operations against the persistent /act page, including semantic refs.
+_act_session_lock = asyncio.Lock()
 _act_pw = None
 _act_browser = None
 _act_page = None
@@ -607,8 +609,7 @@ class SnapshotRequest(BaseModel):
     allowedDomains: Optional[list[str]] = None
 
 
-@app.post("/snapshot")
-async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
+async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
     """Read-only semantic snapshot of the current persistent Playwright page.
 
     Element names are untrusted page content. Never include input values,
@@ -776,14 +777,19 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
         raise HTTPException(status_code=502, detail=f"snapshot failed: {str(e)[:300]}")
 
 
+@app.post("/snapshot")
+async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
+    async with _act_session_lock:
+        return await _snapshot_locked(req)
+
+
 class ResolveRefRequest(BaseModel):
     snapshotId: str = Field(min_length=32, max_length=32)
     ref: str = Field(pattern=r"^e\d{1,3}$")
     allowedDomains: Optional[list[str]] = None
 
 
-@app.post("/resolve")
-async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
+async def _resolve_ref_locked(req: ResolveRefRequest) -> dict[str, Any]:
     """Read-only validation of a short-lived semantic element reference."""
     snapshot = _semantic_snapshots.get(req.snapshotId)
     if not snapshot:
@@ -822,9 +828,113 @@ async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
         await _dispose_semantic_snapshot(req.snapshotId)
         raise HTTPException(status_code=409, detail=f"original DOM element could not be validated: {str(e)[:160]}")
 
+@app.post("/resolve")
+async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
+    async with _act_session_lock:
+        return await _resolve_ref_locked(req)
 
-@app.post("/act")
-async def act(req: ActRequest) -> dict[str, Any]:
+
+
+
+
+class SemanticClickRequest(BaseModel):
+    snapshotId: str = Field(min_length=32, max_length=32)
+    ref: str = Field(pattern=r"^e\\d{1,3}$")
+    expectedRole: str = Field(min_length=1, max_length=32)
+    expectedName: str = Field(min_length=1, max_length=120)
+    allowedDomains: Optional[list[str]] = None
+    ticketId: Optional[str] = Field(default=None, max_length=120)
+
+
+async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
+    snapshot = _semantic_snapshots.get(req.snapshotId)
+    if not snapshot:
+        raise HTTPException(status_code=409, detail="snapshot expired or unknown; request a fresh snapshot")
+    if time.monotonic() - snapshot['createdAt'] > _SEMANTIC_SNAPSHOT_TTL_SECONDS:
+        await _dispose_semantic_snapshot(req.snapshotId)
+        raise HTTPException(status_code=409, detail="snapshot expired; request a fresh snapshot")
+    page = snapshot['page']
+    if page is not _act_page or page.is_closed() or page.url != snapshot['url']:
+        await _dispose_semantic_snapshot(req.snapshotId)
+        raise HTTPException(status_code=409, detail="page changed; request a fresh snapshot")
+    allowed = req.allowedDomains or ([d.strip() for d in os.environ.get('BROWSER_USE_ALLOWED_DOMAINS', '').split(',') if d.strip()] or None)
+    _check_url(page.url, allowed)
+    item = snapshot['refs'].get(req.ref)
+    if not item:
+        raise HTTPException(status_code=404, detail="unknown semantic ref")
+    if item['role'] != req.expectedRole or item['name'] != req.expectedName:
+        raise HTTPException(status_code=409, detail="approved target does not match the snapshot ref")
+    node_ref = item['handle']
+    handle = node_ref.as_element()
+    if handle is None:
+        await _dispose_semantic_snapshot(req.snapshotId)
+        raise HTTPException(status_code=409, detail="original DOM element handle is no longer available")
+    try:
+        identity = await _semantic_handle_state(handle)
+        if not identity.get('connected') or identity.get('role') != item['role'] or identity.get('name') != item['name']:
+            await _dispose_semantic_snapshot(req.snapshotId)
+            raise HTTPException(status_code=409, detail="original DOM element identity changed; request a fresh snapshot")
+        if not identity.get('visible') or identity.get('disabled') or not await handle.is_enabled():
+            raise HTTPException(status_code=409, detail="original DOM element is not currently visible and enabled")
+        # First increment deliberately supports same-origin anchor navigation only.
+        # Buttons, form submits, downloads, popups and arbitrary page mutations remain disabled.
+        if identity.get('role') != 'link':
+            raise HTTPException(status_code=403, detail="only semantic links can be activated in this browser-control stage")
+        href = await handle.get_attribute('href')
+        target = (await handle.get_attribute('target') or '').strip().lower()
+        download = await handle.get_attribute('download')
+        if not href or target == '_blank' or download is not None:
+            raise HTTPException(status_code=403, detail="popup, download, or non-navigational links are not enabled")
+        target_url = urllib.parse.urljoin(page.url, href)
+        validated_target = _check_url(target_url, allowed)
+        target_parsed = urllib.parse.urlparse(validated_target)
+        origin = f"{target_parsed.scheme}://{target_parsed.netloc}"
+        if origin != snapshot['origin']:
+            raise HTTPException(status_code=403, detail="cross-origin link navigation is not enabled")
+        async def guard_main_frame_navigation(route):
+            request = route.request
+            if request.is_navigation_request() and request.frame == page.main_frame:
+                try:
+                    candidate = _check_url(request.url, allowed)
+                    parsed = urllib.parse.urlparse(candidate)
+                    candidate_origin = f"{parsed.scheme}://{parsed.netloc}"
+                    if candidate_origin != snapshot['origin']:
+                        await route.abort()
+                        return
+                except HTTPException:
+                    await route.abort()
+                    return
+            await route.continue_()
+        await page.route("**/*", guard_main_frame_navigation)
+        try:
+            await handle.click(timeout=NAV_TIMEOUT_MS)
+            try:
+                await page.wait_for_load_state("domcontentloaded", timeout=5_000)
+            except Exception:
+                pass
+        finally:
+            await page.unroute("**/*", guard_main_frame_navigation)
+        _check_url(page.url, allowed)
+        current = urllib.parse.urlparse(page.url)
+        current_origin = f"{current.scheme}://{current.netloc}"
+        if current_origin != snapshot['origin']:
+            raise HTTPException(status_code=403, detail="navigation left the approved origin")
+        shot = _compact_shot(await page.screenshot(full_page=False))
+        await _dispose_semantic_snapshot(req.snapshotId)
+        return {"ok": True, "output": f"Activated same-origin link {req.ref}; current origin {current_origin}", "screenshot": shot, "ticketId": req.ticketId}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=409, detail=f"semantic link activation failed: {str(e)[:160]}")
+
+
+@app.post("/click")
+async def click_semantic(req: SemanticClickRequest) -> dict[str, Any]:
+    async with _act_session_lock:
+        return await _click_semantic_locked(req)
+
+
+async def _act_locked(req: ActRequest) -> dict[str, Any]:
     action = req.action.strip().lower()
     if action not in ACT_ACTIONS:
         raise HTTPException(status_code=422, detail=f"unknown action: {req.action[:64]}")
@@ -946,3 +1056,9 @@ async def act(req: ActRequest) -> dict[str, Any]:
         except Exception:
             shot = None
         return {"screenshot": shot, "output": output, "error": str(e)[:500], "ticketId": req.ticketId}
+
+
+@app.post("/act")
+async def act(req: ActRequest) -> dict[str, Any]:
+    async with _act_session_lock:
+        return await _act_locked(req)
