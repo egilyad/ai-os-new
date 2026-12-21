@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { TopicResearchOperationJournal, TopicResearchOperationRecord } from '../../contracts/topic-research-persistence';
+import type { TopicResearchOperationJournal, TopicResearchOperationRecord, TopicResearchSessionRecord, TopicResearchSessionStore } from '../../contracts/topic-research-persistence';
 import type { ResearchFollowUpQueue } from './research-follow-up-prioritizer';
 import type { ResearchFollowUpPlan } from './research-follow-up-planner';
 import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
@@ -34,6 +34,7 @@ const history: ResearchFollowUpReviewHistory = {
     resolutionHistoryEntryIds: [], detail: 'Accepted', reviewedAt: at,
   }],
 };
+const session = { id: 'session-1', revision: 5, answerRevisions: [], sources: [], resolutionHistory: [] } as unknown as TopicResearchSessionRecord;
 function setup(records: readonly TopicResearchOperationRecord[] = [], histories: readonly ResearchFollowUpReviewHistory[] = []) {
   const dispatcher = {
     dispatchWave: vi.fn(async () => ({ sessionId: 'session-1', planId: 'plan-1', waveIndex: 0, items: [] })),
@@ -45,7 +46,8 @@ function setup(records: readonly TopicResearchOperationRecord[] = [], histories:
     review: vi.fn(async () => ({ history, acceptedTaskIds: ['task-a'], needsReviewTaskIds: [], rejectedTaskIds: [], blockedTaskIds: [], skippedTaskIds: [] })),
   } as unknown as ResearchFollowUpReviewCoordinator;
   const journal = { listBySession: vi.fn(async () => records) } as unknown as TopicResearchOperationJournal;
-  return { lifecycle: new ResearchFollowUpCycleExecutionLifecycle(dispatcher, checkpoints, reviews, journal), dispatcher, checkpoints, reviews };
+  const sessions = { get: vi.fn(async () => session) } as unknown as TopicResearchSessionStore;
+  return { lifecycle: new ResearchFollowUpCycleExecutionLifecycle(dispatcher, checkpoints, reviews, journal, sessions), dispatcher, checkpoints, reviews };
 }
 
 describe('ResearchFollowUpCycleExecutionLifecycle', () => {
