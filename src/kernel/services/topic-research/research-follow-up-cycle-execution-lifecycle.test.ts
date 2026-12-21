@@ -1,0 +1,97 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { TopicResearchOperationJournal, TopicResearchOperationRecord } from '../../contracts/topic-research-persistence';
+import type { ResearchFollowUpQueue } from './research-follow-up-prioritizer';
+import type { ResearchFollowUpPlan } from './research-follow-up-planner';
+import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
+import type { ResearchFollowUpExecutionDispatcher } from './research-follow-up-execution-dispatcher';
+import type { ResearchFollowUpOutcomeCheckpointCoordinator } from './research-follow-up-outcome-checkpoint-coordinator';
+import type { ResearchFollowUpReviewCoordinator } from './research-follow-up-review-coordinator';
+import { ResearchFollowUpCycleExecutionLifecycle } from './research-follow-up-cycle-execution-lifecycle';
+
+const at = '2026-12-21T19:00:00.000Z';
+const queue: ResearchFollowUpQueue = {
+  id: 'queue-1', sessionId: 'session-1', sessionRevision: 4, calculatedAt: at,
+  tasks: [
+    { id: 'task-a', kind: 'fill_coverage_gap', profileNodeId: 'p1', questionIds: ['q1'], contradictionIds: [], sourceIds: [], dimensions: ['evidence'], priority: 0.9, explanation: 'Fill gap', signals: [] },
+    { id: 'task-b', kind: 'refresh_stale_sources', profileNodeId: 'p1', questionIds: ['q2'], contradictionIds: [], sourceIds: [], dimensions: ['freshness'], priority: 0.7, explanation: 'Refresh', signals: [] },
+  ],
+};
+const plan: ResearchFollowUpPlan = {
+  id: 'plan-1', sessionId: 'session-1', sessionRevision: 4, queueId: 'queue-1', calculatedAt: at,
+  waves: [
+    { waveIndex: 0, taskIds: ['task-a'], requiresCheckpoint: true, priorityRange: { highest: 0.9, lowest: 0.9 } },
+    { waveIndex: 1, taskIds: ['task-b'], requiresCheckpoint: false, priorityRange: { highest: 0.7, lowest: 0.7 } },
+  ],
+  blocked: [], deferredTaskIds: [],
+  dependencies: [{ taskId: 'task-a', dependsOnTaskIds: [] }, { taskId: 'task-b', dependsOnTaskIds: ['task-a'] }],
+};
+const history: ResearchFollowUpReviewHistory = {
+  id: 'review-1', sessionId: 'session-1', sessionRevision: 5, queueId: 'queue-1', reviewedAt: at,
+  entries: [{
+    id: 'review-1:task-a', taskId: 'task-a', kind: 'fill_coverage_gap', disposition: 'accepted',
+    executionStatus: 'completed', acceptedCriteria: ['all_answer_revision_refs_exist'],
+    missingCriteria: [], answerRevisionIds: ['answer-1'], sourceIds: ['source-1'],
+    resolutionHistoryEntryIds: [], detail: 'Accepted', reviewedAt: at,
+  }],
+};
+function setup(records: readonly TopicResearchOperationRecord[] = [], histories: readonly ResearchFollowUpReviewHistory[] = []) {
+  const dispatcher = {
+    dispatchWave: vi.fn(async () => ({ sessionId: 'session-1', planId: 'plan-1', waveIndex: 0, items: [] })),
+  } as unknown as ResearchFollowUpExecutionDispatcher;
+  const checkpoints = { checkpoint: vi.fn(async () => ({ taskId: 'task-a', status: 'checkpointed' })) }
+    as unknown as ResearchFollowUpOutcomeCheckpointCoordinator;
+  const reviews = {
+    listHistories: vi.fn(async () => histories),
+    review: vi.fn(async () => ({ history, acceptedTaskIds: ['task-a'], needsReviewTaskIds: [], rejectedTaskIds: [], blockedTaskIds: [], skippedTaskIds: [] })),
+  } as unknown as ResearchFollowUpReviewCoordinator;
+  const journal = { listBySession: vi.fn(async () => records) } as unknown as TopicResearchOperationJournal;
+  return { lifecycle: new ResearchFollowUpCycleExecutionLifecycle(dispatcher, checkpoints, reviews, journal), dispatcher, checkpoints, reviews };
+}
+
+describe('ResearchFollowUpCycleExecutionLifecycle', () => {
+  it('reconstructs accepted and queued task state from journal plus append-only review history', async () => {
+    const record: TopicResearchOperationRecord = {
+      idempotencyKey: 'trs:follow-up:v1:session-1:c2:pplan-1:ttask-a',
+      sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a', requestHash: 'hash',
+      status: 'completed', ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+      createdAt: at, updatedAt: at, result: { taskId: 'task-a', status: 'completed' },
+      resultRef: 'checkpoint:answer-1',
+    };
+    const { lifecycle } = setup([record], [history]);
+    const snapshot = await lifecycle.inspect({ sessionId: 'session-1', queue, plan, updatedAt: at });
+    expect(snapshot.tasks.map(task => task.status)).toEqual(['accepted', 'queued']);
+    expect(snapshot.tasks[0]?.attempts).toBe(1);
+    expect(snapshot.status).toBe('waiting');
+    expect(snapshot.reviewHistoryIds).toEqual(['review-1']);
+  });
+
+  it('marks cycles completed only when all planned work is accepted or explicitly skipped', async () => {
+    const accepted = {
+      ...history,
+      entries: queue.tasks.map(task => ({
+        ...history.entries[0]!, id: `review-1:${task.id}`, taskId: task.id,
+      })),
+    };
+    const { lifecycle } = setup([], [accepted]);
+    const snapshot = await lifecycle.inspect({ sessionId: 'session-1', queue, plan, updatedAt: at });
+    expect(snapshot.status).toBe('completed');
+  });
+
+  it('rejects mismatched plan and queue identities', async () => {
+    const { lifecycle } = setup();
+    await expect(lifecycle.inspect({
+      sessionId: 'session-1', queue, plan: { ...plan, queueId: 'other' }, updatedAt: at,
+    })).rejects.toThrow(/identity/);
+  });
+
+  it('runs only the explicitly requested wave and returns a reconstructed lifecycle snapshot', async () => {
+    const { lifecycle, dispatcher } = setup();
+    const result = await lifecycle.runWave({
+      sessionId: 'session-1', ownerId: 'worker', at, staleBefore: at,
+      queue, plan, waveIndex: 1, execute: vi.fn(), project: vi.fn(),
+      reviewId: 'review-wave-1', reviewedAt: at,
+    });
+    expect(dispatcher.dispatchWave).toHaveBeenCalledWith(expect.objectContaining({ waveIndex: 1 }));
+    expect(result.snapshot.planId).toBe('plan-1');
+  });
+});
