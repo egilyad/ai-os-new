@@ -407,6 +407,11 @@ export const registerPhase78: Phase = ({ register }) => {
                                 return { ok: false, detail: 'Recovery cancelled before clear; quarantine remains active.' };
                             }
                             await assertLease();
+                            // The lease check is asynchronous: cancellation may arrive while it is pending.
+                            // Recheck synchronously at the last boundary before the marker is cleared.
+                            if (context?.signal?.aborted) {
+                                return { ok: false, detail: 'Recovery cancelled before clear; quarantine remains active.' };
+                            }
                             if (!clearBrowserUncertainMarker(ticket.markerRevision)) {
                                 return { ok: false, detail: 'Recovery refused: exact marker could not be cleared. Quarantine remains active.' };
                             }
@@ -576,7 +581,11 @@ export const registerPhase78: Phase = ({ register }) => {
                             verification: result.ok ? 'verified' : 'discovered',
                         };
                     } catch (error) {
-                        return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+                        return {
+                            ok: false,
+                            ...(error instanceof BrowserOperationError ? { operationId: error.operationId } : {}),
+                            detail: error instanceof Error ? error.message : String(error),
+                        };
                     }
                 },
             });
@@ -636,7 +645,11 @@ export const registerPhase78: Phase = ({ register }) => {
                             verification: result.ok ? 'verified' : 'discovered',
                         };
                     } catch (error) {
-                        return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+                        return {
+                            ok: false,
+                            ...(error instanceof BrowserOperationError ? { operationId: error.operationId } : {}),
+                            detail: error instanceof Error ? error.message : String(error),
+                        };
                     }
                 },
             });
