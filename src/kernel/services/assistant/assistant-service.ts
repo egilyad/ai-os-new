@@ -114,6 +114,25 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
     }
 }
 
+/** Safe metadata view for the read-only browser recovery inspection action. */
+export interface BrowserUncertainInspection {
+    action: string;
+    operationId?: string;
+    recordedAt: number;
+    markerVersion: 2;
+}
+
+export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | null {
+    const marker = readBrowserUncertainMarker();
+    if (!marker) return null;
+    return {
+        action: marker.action,
+        ...(marker.operationId ? { operationId: marker.operationId } : {}),
+        recordedAt: marker.recordedAt,
+        markerVersion: 2,
+    };
+}
+
 function persistBrowserUncertainMarker(action: string, operationId?: string): void {
     try {
         if (typeof localStorage !== 'undefined') {
