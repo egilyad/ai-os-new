@@ -1018,6 +1018,63 @@ describe('AssistantService', () => {
         expect(JSON.stringify(llm.calls)).toContain('previous outcome is unknown');
     });
 
+    it('keeps an uncertain browser mutation quarantined across Assistant instances', async () => {
+        const values = new Map<string, string>();
+        const storage = {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+            clear: () => values.clear(),
+        };
+        vi.stubGlobal('localStorage', storage);
+        try {
+            const makeBrowserRegistry = (run: ReturnType<typeof vi.fn>) => {
+                const registry = new AssistantActionRegistry();
+                registry.register({
+                    id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+                    parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+                    approvalRequired: true, approvalInput: () => ({ destination: 'approved target' }), run,
+                });
+                return registry;
+            };
+            const firstRun = vi.fn(async () => ({ ok: false, detail: 'transport outcome unknown' }));
+            const firstLlm = llmStub([
+                { content: '', toolCalls: [{ id: 'first-nav', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+                { content: 'Outcome uncertain.' },
+            ]);
+            const first = new AssistantService({
+                llm: firstLlm.service, actions: makeBrowserRegistry(firstRun), knowledge: makeKnowledge(),
+                events: makeEvents(), agentId: 'assistant',
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+                audit: { append: vi.fn(async () => ({})) } as never,
+            });
+            await first.ask({ text: 'navigate' });
+            expect(values.has('assistant.browser.uncertain.v1')).toBe(true);
+            expect(firstRun).toHaveBeenCalledTimes(1);
+
+            const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
+            const secondLlm = llmStub([
+                { content: '', toolCalls: [{ id: 'second-nav', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+                { content: 'Mutation quarantined.' },
+            ]);
+            const approval = vi.fn(async () => 'allow' as const);
+            const second = new AssistantService({
+                llm: secondLlm.service, actions: makeBrowserRegistry(secondRun), knowledge: makeKnowledge(),
+                events: makeEvents(), agentId: 'assistant',
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: approval } as unknown as IToolApprovalService,
+                audit: { append: vi.fn(async () => ({})) } as never,
+            });
+            await second.ask({ text: 'navigate again' });
+            expect(secondRun).not.toHaveBeenCalled();
+            expect(approval).not.toHaveBeenCalled();
+            expect(JSON.stringify(secondLlm.calls)).toContain('previous outcome is unknown');
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('requires persisted audit intent before a browser mutation', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'filled' }));
