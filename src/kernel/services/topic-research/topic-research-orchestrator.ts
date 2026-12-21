@@ -108,15 +108,6 @@ export class TopicResearchOrchestrator {
       session = await this.sessions.recoverRunningSession(
         session.id, lease.fencingEpoch, input.startedAt, input.ownerId,
       );
-      if (session) {
-        const resetGrid = {
-          ...session.grid, updatedAt: laterTimestamp(session.grid.updatedAt, input.startedAt),
-          nodes: session.grid.nodes.map((node) =>
-            node.executionState === 'running' || node.executionState === 'failed'
-              ? { ...node, executionState: 'pending' as const } : node),
-        };
-        session = { ...session, grid: resetGrid };
-      }
     } else {
       session = await this.sessions.claimForRun(session.id, input.startedAt, input.ownerId);
     }
@@ -126,7 +117,18 @@ export class TopicResearchOrchestrator {
     }
 
     const epoch = session.runLease!.fencingEpoch;
-    const activeCycle = [...session.cycles].reverse().find((cycle) => cycle.status === 'running');
+    const resetGrid = {
+      ...session.grid,
+      nodes: session.grid.nodes.map((node) =>
+        node.executionState === 'running' || node.executionState === 'failed'
+          ? { ...node, executionState: 'pending' as const } : node),
+    };
+    if (resetGrid.nodes.some((node, index) => node.executionState !== session!.grid.nodes[index]!.executionState)) {
+      resetGrid.updatedAt = laterTimestamp(session.grid.updatedAt, input.startedAt);
+      session = { ...session, grid: resetGrid };
+    }
+    const lastCycle = session.cycles[session.cycles.length - 1];
+    const activeCycle = lastCycle?.status === 'running' ? lastCycle : undefined;
     const cycleNumber = activeCycle?.cycleNumber ?? Math.max(0, ...session.cycles.map((cycle) => cycle.cycleNumber)) + 1;
     let current = activeCycle
       ? nextSession(session, { grid: session.grid }, input.startedAt)
@@ -264,7 +266,13 @@ export class TopicResearchOrchestrator {
         profileNodeIds: current.profile.nodes.map((node) => node.id),
         evidence: buildCoverageEvidenceRecords(current),
       });
-      const finalStatus = blocked.length ? 'paused' : 'completed';
+      const unfinishedDeferred = plan.deferredNodeIds.some((id) => {
+        const node = current.grid.nodes.find((item) => item.id === id)!;
+        const terminal = node.epistemicStatus === 'complete' || node.epistemicStatus === 'verified_multi'
+          || node.disposition !== 'none';
+        return !terminal;
+      });
+      const finalStatus = blocked.length || unfinishedDeferred ? 'paused' : 'completed';
       const finished = nextSession(current, {
         status: finalStatus,
         coverageSnapshots: [...current.coverageSnapshots, coverage],
