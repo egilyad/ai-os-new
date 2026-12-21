@@ -1,0 +1,218 @@
+import { z } from 'zod';
+import type {
+  TopicResearchSessionRecord,
+  TopicResearchSessionStore,
+} from '../../contracts/topic-research-persistence';
+import { getDexieDb } from '../database-service';
+
+const PREFIX = 'topic-research:session:';
+const keyFor = (id: string) => PREFIX + id;
+type SessionRow = { id: string; value: unknown; createdAt?: number; version?: number };
+
+const nonEmpty = z.string().refine((value) => value.trim().length > 0);
+const timestamp = nonEmpty.refine((value) => Number.isFinite(Date.parse(value)));
+const stringList = z.array(nonEmpty);
+const profileNodeSchema = z.object({
+  id: nonEmpty, title: nonEmpty, description: z.string().optional(),
+  parentId: nonEmpty.optional(), tags: stringList,
+}).strict();
+const profileSchema = z.object({
+  version: z.number().int().positive(), nodes: z.array(profileNodeSchema),
+  createdAt: timestamp, updatedAt: timestamp,
+}).strict();
+const sourceSchema = z.object({
+  id: nonEmpty, uri: nonEmpty, title: nonEmpty, publisher: z.string().optional(),
+  originClusterId: nonEmpty.optional(), publicationDate: timestamp.optional(),
+  retrievedAt: timestamp, contentHash: nonEmpty.optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+}).strict();
+const answerSchema = z.object({
+  id: nonEmpty, questionId: nonEmpty, revision: z.number().int().positive(),
+  epistemicStatus: z.enum([
+    'unresearched', 'answered_shallow', 'answered_unverified', 'verified_single',
+    'verified_multi', 'contradicted', 'outdated', 'partial', 'hypothesis_flagged', 'complete',
+  ]),
+  content: z.string(), claimIds: stringList, sourceRefIds: stringList,
+  knownUnknowns: stringList, createdAt: timestamp, createdBy: nonEmpty,
+}).strict();
+const cycleSchema = z.object({
+  cycleNumber: z.number().int().nonnegative(),
+  status: z.enum(['planned', 'running', 'paused', 'completed', 'failed']),
+  gridVersion: z.number().int().positive(), startedAt: timestamp, updatedAt: timestamp,
+  completedAt: timestamp.optional(), checkpoint: z.record(z.string(), z.unknown()).optional(),
+}).strict();
+const leaseSchema = z.object({
+  ownerId: nonEmpty, fencingEpoch: z.number().int().positive(), acquiredAt: timestamp,
+}).strict();
+const sessionSchema = z.object({
+  id: nonEmpty, title: nonEmpty,
+  status: z.enum(['draft', 'ready', 'running', 'paused', 'completed', 'failed']),
+  profile: profileSchema, grid: z.object({
+    id: nonEmpty, topicTitle: nonEmpty, nodes: z.array(z.unknown()),
+    dimensions: stringList, createdAt: timestamp, updatedAt: timestamp,
+  }).passthrough(),
+  answerRevisions: z.array(answerSchema), sources: z.array(sourceSchema),
+  coverageSnapshots: z.array(z.object({
+    id: nonEmpty, sessionId: nonEmpty, cycleNumber: z.number().int().nonnegative(),
+    profileVersion: z.number().int().positive(), gridVersion: z.number().int().positive(),
+    calculationVersion: z.literal(1), calculatedAt: timestamp,
+    dimensions: stringList, cells: z.array(z.unknown()), knownUnknowns: stringList,
+  }).passthrough()),
+  cycles: z.array(cycleSchema), runLease: leaseSchema.optional(),
+  revision: z.number().int().positive(), createdAt: timestamp, updatedAt: timestamp,
+  errorMessage: z.string().optional(),
+}).strict();
+
+function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessionRecord {
+  const parsed = sessionSchema.safeParse(row.value);
+  if (!parsed.success || (expectedId && row.id !== keyFor(expectedId)) ||
+      (parsed.success && expectedId && parsed.data.id !== expectedId)) {
+    throw new Error('Topic Research session record is corrupted or incompatible.');
+  }
+  const session = parsed.data as TopicResearchSessionRecord;
+  const profileIds = new Set(session.profile.nodes.map((node) => node.id));
+  if (profileIds.size !== session.profile.nodes.length ||
+      session.profile.nodes.some((node) => node.parentId && !profileIds.has(node.parentId))) {
+    throw new Error('Topic Research profile contains duplicate IDs or unresolved parent references.');
+  }
+  const sourceIds = new Set(session.sources.map((source) => source.id));
+  if (sourceIds.size !== session.sources.length) throw new Error('Topic Research source IDs must be unique.');
+  const answerIds = new Set<string>();
+  const revisionsByQuestion = new Map<string, Set<number>>();
+  for (const answer of session.answerRevisions) {
+    if (answerIds.has(answer.id) || answer.sourceRefIds.some((id) => !sourceIds.has(id))) {
+      throw new Error('Topic Research answer revision has duplicate identity or an unknown source reference.');
+    }
+    answerIds.add(answer.id);
+    const revisions = revisionsByQuestion.get(answer.questionId) ?? new Set<number>();
+    if (revisions.has(answer.revision)) throw new Error('Topic Research answer revision number is duplicated.');
+    revisions.add(answer.revision);
+    revisionsByQuestion.set(answer.questionId, revisions);
+  }
+  if (session.coverageSnapshots.some((snapshot) => snapshot.sessionId !== session.id ||
+      snapshot.profileVersion > session.profile.version)) {
+    throw new Error('Topic Research coverage snapshot does not match its owning session/profile.');
+  }
+  return session;
+}
+
+function assertAppendOnly<T>(previous: readonly T[], next: readonly T[], label: string): void {
+  if (next.length < previous.length || previous.some((item, index) =>
+    JSON.stringify(item) !== JSON.stringify(next[index]))) {
+    throw new Error(`Topic Research ${label} history is append-only.`);
+  }
+}
+
+function assertCheckpoint(current: TopicResearchSessionRecord, next: TopicResearchSessionRecord): void {
+  if (current.id !== next.id || current.createdAt !== next.createdAt) {
+    throw new Error('Topic Research session identity and creation time are immutable.');
+  }
+  if (next.revision !== current.revision + 1) {
+    throw new Error('Topic Research checkpoint revision must increment exactly once.');
+  }
+  if (next.profile.version < current.profile.version || next.grid.id !== current.grid.id ||
+      next.grid.updatedAt < current.grid.updatedAt) {
+    throw new Error('Topic Research profile/grid version cannot move backwards or change identity.');
+  }
+  assertAppendOnly(current.answerRevisions, next.answerRevisions, 'answer revision');
+  assertAppendOnly(current.sources, next.sources, 'source reference');
+  assertAppendOnly(current.coverageSnapshots, next.coverageSnapshots, 'coverage snapshot');
+  assertAppendOnly(current.cycles, next.cycles, 'cycle');
+}
+
+export class DexieTopicResearchSessionStore implements TopicResearchSessionStore {
+  async create(session: TopicResearchSessionRecord): Promise<void> {
+    const validated = parseSession({ id: keyFor(session.id), value: session });
+    const db = getDexieDb();
+    await db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(session.id);
+      if (await db.keyValue.get(id)) throw new Error(`Topic Research session already exists: ${session.id}`);
+      await db.keyValue.add({ id, value: validated, createdAt: Date.parse(session.createdAt), version: 1 });
+    });
+  }
+
+  async get(sessionId: string): Promise<TopicResearchSessionRecord | null> {
+    const row = await getDexieDb().keyValue.get(keyFor(sessionId)) as SessionRow | undefined;
+    return row ? parseSession(row, sessionId) : null;
+  }
+
+  async list(): Promise<readonly TopicResearchSessionRecord[]> {
+    const rows = await getDexieDb().keyValue.where('id').startsWith(PREFIX).toArray() as SessionRow[];
+    return rows.map((row) => parseSession(row))
+      .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  }
+
+  async saveCheckpoint(session: TopicResearchSessionRecord, expectedRevision: number): Promise<void> {
+    const db = getDexieDb();
+    await db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(session.id);
+      const row = await db.keyValue.get(id) as SessionRow | undefined;
+      if (!row) throw new Error(`Topic Research session not found: ${session.id}`);
+      const current = parseSession(row, session.id);
+      if (current.revision !== expectedRevision) {
+        throw new Error('Topic Research checkpoint changed in another tab; stale write refused.');
+      }
+      assertCheckpoint(current, session);
+      const validated = parseSession({ id, value: session }, session.id);
+      await db.keyValue.put({ ...row, value: validated, version: (row.version ?? 0) + 1 });
+    });
+  }
+
+  async claimForRun(
+    sessionId: string, startedAt: string, ownerId: string,
+  ): Promise<TopicResearchSessionRecord | null> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(sessionId);
+      const row = await db.keyValue.get(id) as SessionRow | undefined;
+      if (!row) return null;
+      const current = parseSession(row, sessionId);
+      if (current.status === 'running' || current.status === 'completed') return null;
+      const claimed: TopicResearchSessionRecord = {
+        ...current, status: 'running',
+        runLease: { ownerId, fencingEpoch: (current.runLease?.fencingEpoch ?? 0) + 1, acquiredAt: startedAt },
+        revision: current.revision + 1, updatedAt: startedAt, errorMessage: undefined,
+      };
+      await db.keyValue.put({ ...row, value: claimed, version: (row.version ?? 0) + 1 });
+      return claimed;
+    });
+  }
+
+  async recoverRunningSession(
+    sessionId: string, expectedEpoch: number, startedAt: string, ownerId: string,
+  ): Promise<TopicResearchSessionRecord | null> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(sessionId);
+      const row = await db.keyValue.get(id) as SessionRow | undefined;
+      if (!row) return null;
+      const current = parseSession(row, sessionId);
+      if (current.status !== 'running' || current.runLease?.fencingEpoch !== expectedEpoch) return null;
+      const recovered: TopicResearchSessionRecord = {
+        ...current, runLease: { ownerId, fencingEpoch: expectedEpoch + 1, acquiredAt: startedAt },
+        revision: current.revision + 1, updatedAt: startedAt, errorMessage: undefined,
+      };
+      await db.keyValue.put({ ...row, value: recovered, version: (row.version ?? 0) + 1 });
+      return recovered;
+    });
+  }
+
+  async saveOwned(
+    session: TopicResearchSessionRecord, ownerId: string, fencingEpoch: number,
+  ): Promise<boolean> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = keyFor(session.id);
+      const row = await db.keyValue.get(id) as SessionRow | undefined;
+      if (!row) return false;
+      const current = parseSession(row, session.id);
+      if (current.status !== 'running' || current.runLease?.ownerId !== ownerId ||
+          current.runLease.fencingEpoch !== fencingEpoch || session.runLease?.ownerId !== ownerId ||
+          session.runLease.fencingEpoch !== fencingEpoch) return false;
+      assertCheckpoint(current, session);
+      const validated = parseSession({ id, value: session }, session.id);
+      await db.keyValue.put({ ...row, value: validated, version: (row.version ?? 0) + 1 });
+      return true;
+    });
+  }
+}
