@@ -38,7 +38,7 @@ import { createPanelActions } from '../services/assistant/assistant-panel-action
 import { PanelActionRegistry } from '../services/assistant/panel-action-registry';
 import { agemsTaskService } from '../services/agems-task-service';
 import { createAssistantAdminActions } from '../services/assistant/assistant-admin-actions';
-import { AssistantService } from '../services/assistant/assistant-service';
+import { AssistantService, inspectBrowserUncertainMarker } from '../services/assistant/assistant-service';
 import {
     AssistantPlannerService,
     type WorkPlan,
@@ -114,6 +114,7 @@ export const registerPhase78: Phase = ({ register }) => {
             ): Promise<{ id: string; status?: string }>;
         }>('debateService');
         const browserUse = optional<{
+            inspectOperation(operationId: string): Promise<string>;
             readPage(opts?: { signal?: AbortSignal; maxChars?: number }): Promise<{
                 urlOrigin: string; text: string; truncated: boolean;
             }>;
@@ -180,6 +181,54 @@ export const registerPhase78: Phase = ({ register }) => {
                             detail: error instanceof Error ? error.message : String(error),
                         };
                     }
+                },
+            });
+
+            registry.register({
+                id: 'assistant.browser.recovery.inspect',
+                group: 'work',
+                description: 'Inspect the current browser mutation quarantine without changing or releasing it. Reports the minimal local marker, Sidecar operation status when an ID exists, and fresh bounded read-only page evidence. This action never clears quarantine and never retries the original operation.',
+                parameters: { type: 'object', properties: {}, additionalProperties: false },
+                action: 'tool:read',
+                run: async (_args, context) => {
+                    const marker = inspectBrowserUncertainMarker();
+                    if (!marker) {
+                        return {
+                            ok: true,
+                            detail: 'No persisted browser mutation quarantine marker is present. This inspection did not perform a browser mutation.',
+                            evidence: 'quarantine=clear',
+                            verification: 'verified',
+                        };
+                    }
+                    const operationStatus = marker.operationId
+                        ? await browserUse.inspectOperation(marker.operationId)
+                        : 'unknown (marker has no valid operation ID)';
+                    let pageEvidence = 'Fresh page inspection unavailable.';
+                    try {
+                        const page = await browserUse.readPage({ signal: context?.signal, maxChars: 2_000 });
+                        pageEvidence = formatUntrustedBrowserPage({
+                            origin: page.urlOrigin,
+                            text: page.text,
+                            truncated: page.truncated,
+                        });
+                    } catch (error) {
+                        pageEvidence += ' ' + (error instanceof Error ? error.message : String(error));
+                    }
+                    return {
+                        ok: true,
+                        detail: [
+                            'BROWSER QUARANTINE INSPECTION — read-only; quarantine remains active.',
+                            `Marker version: ${marker.markerVersion}`,
+                            `Action: ${marker.action}`,
+                            `Operation ID: ${marker.operationId ?? 'unavailable'}`,
+                            `Recorded at: ${marker.recordedAt || 'unknown'}`,
+                            `Sidecar status: ${operationStatus}`,
+                            pageEvidence,
+                            'Sidecar status is diagnostic only. Even completed does not prove the website reached the intended state. This action cannot release quarantine.',
+                        ].join('\\n'),
+                        evidence: `action=${marker.action}; operationId=${marker.operationId ?? 'missing'}; sidecarStatus=${operationStatus}; release=not-performed`,
+                        verification: 'discovered',
+                    };
                 },
             });
 
