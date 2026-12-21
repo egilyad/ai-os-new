@@ -93,4 +93,4 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 
 ## Validation honesty
 
-The B6.11 test additions are authored but have not been executed in the recorded state. Do not report them as passing. The Sidecar Python suite is not currently part of the GitHub Actions workflow; `npm run test:sidecar` is the documented local command and requires the Sidecar Python dependencies.
+The B6.11 test additions are authored but have not been executed in the recorded state. Do not report them as passing. A dedicated `.github/workflows/browser-sidecar-tests.yml` workflow does exist. It is path-filtered to `docker/browser-use-sidecar/**` and the workflow file, installs FastAPI, compiles `server.py` and `ssrf_guard.py`, and runs the Python unittest suite. No workflow run was returned for the current PR head during this audit, so its execution/result is not yet verified. `npm run test:sidecar` remains the documented local command and requires the Sidecar Python dependencies.
