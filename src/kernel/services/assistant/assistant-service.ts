@@ -25,6 +25,7 @@ import type {
     AssistantTurnResult,
 } from '../../contracts/assistant';
 import type { IToolApprovalService } from '../../contracts/tool-approval';
+import type { IDistributedLock, LockAcquisition } from '../../contracts/cross-tab-lock';
 import type { IEventBus } from '../../types/interfaces';
 import { EVENTS } from '../../events/event-names';
 import {
@@ -167,6 +168,8 @@ export interface AssistantServiceDeps {
     lifecycle?: { status(agentId: string): string };
     permissionService?: AgentPermissionService;
     approvalService?: IToolApprovalService;
+    /** Cross-tab lease protecting browser mutations from concurrent Assistant turns. */
+    browserMutationLock?: IDistributedLock;
     /** The trust ledger — what is verified vs only documented. */
     trust?: CapabilityTrustService;
     /** The assistant's own experience log. */
@@ -642,67 +645,109 @@ export class AssistantService {
                         : null;
                     const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
                     if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
-                    const blocked = browserMutation && this.browserOutcomeUncertain
+                    const persistedQuarantine = browserMutation ? readBrowserUncertainMarker() : null;
+                    let blocked = browserMutation && (this.browserOutcomeUncertain || persistedQuarantine)
                         ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
                         : duplicate
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
                         : await this.gate(action, args);
-                    const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
-                    const cancelled = req.signal?.aborted === true
-                        ? { ok: false, detail: 'Action cancelled before execution.' }
-                        : null;
-                    const dispatched = !blocked && !auditBlocked && !cancelled;
-                    let result: AssistantActionResult;
-                    try {
-                        result = blocked ?? auditBlocked ?? cancelled ??
-                            (await this.deps.actions.run(name, args, { signal: req.signal }));
-                    } catch (e) {
-                        if (browserMutation && dispatched) {
-                            this.browserOutcomeUncertain = true;
-                            persistBrowserUncertainMarker(name);
-                        }
-                        throw e;
-                    }
-                    if (browserMutation && dispatched && !result.ok) {
-                        this.browserOutcomeUncertain = true;
-                        persistBrowserUncertainMarker(name, result.operationId);
-                        result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked across Assistant turns. ' + result.detail;
-                    }
-                    used.push(name);
-                    // M0.2 — hash-chained audit for write/exec actions.
-                    if (result.ok && this.deps.audit && action.group !== 'research') {
-                        try {
-                            await this.deps.audit.append(
-                                this.deps.agentId,
-                                `assistant:${name}`,
-                                name,
-                                /^assistant\.browser\.(navigate|click|fill)$/.test(name)
-                                    ? 'Browser action completed.'
-                                    : JSON.stringify(args).slice(0, 500),
-                            );
-                        } catch (e) {
-                            LOGGER.warn('Assistant', 'audit append failed', {
-                                error: e instanceof Error ? e.message : String(e),
+                    let browserLock: LockAcquisition | null = null;
+                    if (browserMutation && !blocked) {
+                        const lockService = this.deps.browserMutationLock;
+                        if (!lockService) {
+                            blocked = { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' };
+                        } else {
+                            const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
+                                ttl: 120_000,
+                                retryMs: 100,
+                                maxRetries: 20,
                             });
+                            if (!acquired.lock) {
+                                blocked = { ok: false, detail: 'Browser mutation blocked: another Assistant turn holds the browser mutation lock, or the lock store is unavailable.' };
+                            } else {
+                                browserLock = acquired.lock;
+                                const latestMarker = readBrowserUncertainMarker();
+                                const fenceValid = await lockService.isFenceValid(browserLock);
+                                if (this.browserOutcomeUncertain || latestMarker || !fenceValid) {
+                                    this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
+                                    blocked = {
+                                        ok: false,
+                                        detail: latestMarker || this.browserOutcomeUncertain
+                                            ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
+                                            : 'Browser mutation blocked: the cross-tab lock lease is no longer valid.',
+                                    };
+                                }
+                            }
                         }
                     }
-                    this.deps.events.emit(EVENTS.ASSISTANT_TOOL_CALL, {
-                        requestId,
-                        action: name,
-                        group: action.group,
-                        args,
-                        status: result.ok ? 'done' : 'error',
-                        detail: result.detail,
-                        browserPreview: result.browserPreview,
-                        browserActivity: result.browserActivity,
-                    });
-                    return [
-                        result.ok ? 'OK' : 'FAILED',
-                        result.detail,
-                        result.evidence ? `evidence: ${result.evidence}` : '',
-                    ]
-                        .filter(Boolean)
-                        .join('\n');
+                    try {
+                        const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
+                        const cancelled = req.signal?.aborted === true
+                            ? { ok: false, detail: 'Action cancelled before execution.' }
+                            : null;
+                        const dispatched = !blocked && !auditBlocked && !cancelled;
+                        let result: AssistantActionResult;
+                        try {
+                            result = blocked ?? auditBlocked ?? cancelled ??
+                                (await this.deps.actions.run(name, args, { signal: req.signal }));
+                        } catch (e) {
+                            if (browserMutation && dispatched) {
+                                this.browserOutcomeUncertain = true;
+                                persistBrowserUncertainMarker(name);
+                            }
+                            throw e;
+                        }
+                        if (browserMutation && dispatched && !result.ok) {
+                            this.browserOutcomeUncertain = true;
+                            persistBrowserUncertainMarker(name, result.operationId);
+                            result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked across Assistant turns. ' + result.detail;
+                        }
+                        used.push(name);
+                        // M0.2 — hash-chained audit for write/exec actions.
+                        if (result.ok && this.deps.audit && action.group !== 'research') {
+                            try {
+                                await this.deps.audit.append(
+                                    this.deps.agentId,
+                                    `assistant:${name}`,
+                                    name,
+                                    /^assistant\\.browser\\.(navigate|click|fill)$/.test(name)
+                                        ? 'Browser action completed.'
+                                        : JSON.stringify(args).slice(0, 500),
+                                );
+                            } catch (e) {
+                                LOGGER.warn('Assistant', 'audit append failed', {
+                                    error: e instanceof Error ? e.message : String(e),
+                                });
+                            }
+                        }
+                        this.deps.events.emit(EVENTS.ASSISTANT_TOOL_CALL, {
+                            requestId,
+                            action: name,
+                            group: action.group,
+                            args,
+                            status: result.ok ? 'done' : 'error',
+                            detail: result.detail,
+                            browserPreview: result.browserPreview,
+                            browserActivity: result.browserActivity,
+                        });
+                        return [
+                            result.ok ? 'OK' : 'FAILED',
+                            result.detail,
+                            result.evidence ? `evidence: ${result.evidence}` : '',
+                        ]
+                            .filter(Boolean)
+                            .join('\\n');
+                    } finally {
+                        if (browserLock) {
+                            try {
+                                await this.deps.browserMutationLock?.release(browserLock);
+                            } catch (error) {
+                                LOGGER.warn('Assistant', 'browser mutation lock release failed', {
+                                    error: error instanceof Error ? error.message : String(error),
+                                });
+                            }
+                        }
+                    }
                 },
             },
         );
