@@ -239,10 +239,11 @@ export function GoogleChatTab({ model }: GoogleChatTabProps) {
                     >
                         <input
                             type="checkbox"
-                            checked={groundingEnabled}
-                            onChange={(e) => setGroundingEnabled(e.target.checked)}
+                            checked={false}
+                            disabled
+                            title="Google Search Grounding is unavailable on the Gemini API Free Tier"
                         />
-                        <Globe size={14} /> Google Search
+                        <Globe size={14} /> Google Search (Paid)
                     </label>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
