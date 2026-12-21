@@ -620,7 +620,7 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
-    it('act: keeps its bounded timeout and cancellation signal active while reading the response body', async () => {
+    it('act: keeps its linked abort signal active while reading the response body', async () => {
         const controller = new AbortController();
         let requestSignal: AbortSignal | undefined;
         let operationId = '';
