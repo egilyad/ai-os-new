@@ -64,12 +64,13 @@ describe('SesLoopEngine', () => {
 
   it('bounds accepted history while retaining all exclusion fingerprints', async () => {
     const seen: string[][] = [];
+    const labels = ['Alpha', 'Beta', 'Gamma'];
     let index = 0;
     const executor: SesIterationExecutor = {
       async generateCandidate(ctx) {
         seen.push(ctx.acceptedHistory.map((item) => item.summary));
-        index += 1;
-        return { summary: 'Candidate ' + index, content: 'Distinct content sequence ' + index, score: 0.9 };
+        const label = labels[index++];
+        return { summary: label + ' candidate', content: 'Distinct architecture concept ' + label + ' unique', score: 0.9 };
       },
     };
     const result = await new SesLoopEngine(executor).run({
@@ -77,7 +78,7 @@ describe('SesLoopEngine', () => {
       minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
     });
     expect(result.accepted).toHaveLength(3);
-    expect(seen).toEqual([[], ['Candidate 1'], ['Candidate 2']]);
+    expect(seen).toEqual([[], ['Alpha candidate'], ['Beta candidate']]);
     expect(result.accepted[2]?.fingerprint).toBeTruthy();
   });
 
