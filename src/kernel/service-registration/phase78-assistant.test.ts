@@ -192,7 +192,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.values.has(MARKER_KEY)).toBe(false);
         expect(h.browser.inspectOperation).toHaveBeenCalledTimes(2);
         expect(h.browser.readPage).toHaveBeenCalledTimes(3);
-        expect(h.audit.append).toHaveBeenCalledTimes(2);
+        expect(h.audit.append).toHaveBeenCalledTimes(4);
         expect(h.browser.act).not.toHaveBeenCalled();
         expect(h.browser.clickSemantic).not.toHaveBeenCalled();
         expect(h.browser.fillSemantic).not.toHaveBeenCalled();
@@ -205,7 +205,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.approvalService.request).toHaveBeenCalledTimes(1);
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.lock.acquire).not.toHaveBeenCalled();
-        expect(h.audit.append).not.toHaveBeenCalled();
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only; no release intent
     });
 
     it('refuses release when page evidence changes after inspection', async () => {
@@ -217,7 +217,7 @@ describe('phase78-assistant browser recovery', () => {
 
         expect(h.approvalService.request).toHaveBeenCalledTimes(1);
         expect(h.values.has(MARKER_KEY)).toBe(true);
-        expect(h.audit.append).not.toHaveBeenCalled();
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only; no release intent
         expect(h.browser.act).not.toHaveBeenCalled();
     });
 });
