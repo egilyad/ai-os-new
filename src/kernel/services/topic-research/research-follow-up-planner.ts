@@ -122,9 +122,10 @@ export function planResearchFollowUps(input: {
       if (!blockedDependency) continue;
       blockedTasks.add(task.id);
       propagated = true;
-      const dependencyQuestionId = task.questionIds.find(questionId =>
-        (questions.get(questionId)?.dependsOn ?? []).some(edge =>
-          (tasksByQuestion.get(edge.questionId) ?? []).includes(blockedDependency)));
+      const dependencyQuestionId = task.questionIds.flatMap(questionId =>
+        (questions.get(questionId)?.dependsOn ?? [])
+          .filter(edge => (tasksByQuestion.get(edge.questionId) ?? []).includes(blockedDependency))
+          .map(edge => edge.questionId))[0];
       blocked.push({
         taskId: task.id,
         dependencyQuestionId: dependencyQuestionId ?? task.questionIds[0] ?? '',
