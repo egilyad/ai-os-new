@@ -2,7 +2,7 @@ import sys
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -36,6 +36,8 @@ class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
             "visible": True,
             "disabled": False,
         })
+        self.url_guard_patch = patch.object(server, '_check_url', side_effect=lambda url, allowed: url)
+        self.url_guard_patch.start()
         server._act_page = self.page
         server._semantic_snapshots[SNAPSHOT_ID] = {
             "page": self.page,
@@ -51,6 +53,7 @@ class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
         }
 
     def tearDown(self):
+        self.url_guard_patch.stop()
         server._semantic_snapshots.pop(SNAPSHOT_ID, None)
         server._act_page = None
 
