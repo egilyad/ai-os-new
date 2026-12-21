@@ -241,6 +241,24 @@ const StochasticExclusionSearchPanel: React.FC = () => {
         }
     };
 
+    const handleRecover = async (session: SesPersistedSession) => {
+        if (busyId || !window.confirm(
+            'Take over this running session? The previous tab will be fenced from saving results. An in-flight provider request may still finish.',
+        )) return;
+        setBusyId(session.id);
+        setError('');
+        try {
+            await sesSessionService.recoverStaleSession(
+                session.id, session.runLease?.fencingEpoch ?? 0,
+            );
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setBusyId(null);
+            await refresh(session.id);
+        }
+    };
+
     const statusLabel = (status: SesPersistedSession['status']) => t('ses.status.' + status);
     const isBusy = Boolean(busyId);
 
@@ -374,7 +392,19 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, alignItems: 'center' }}>
                                     {selected.status === 'running' && (
-                                        <button type="button" onClick={() => handleStop(selected.id)} style={buttonStyle}>{t('ses.stop')}</button>
+                                        <>
+                                            <button type="button" onClick={() => handleStop(selected.id)} style={buttonStyle}>{t('ses.stop')}</button>
+                                            {!busyId && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleRecover(selected)}
+                                                    style={{ ...buttonStyle, borderColor: tokens.warning }}
+                                                    title="Explicitly take over a run that was left active by another tab or app reload."
+                                                >
+                                                    Recover stale run
+                                                </button>
+                                            )}
+                                        </>
                                     )}
                                     {(selected.status === 'created' || selected.status === 'paused' || selected.status === 'failed') && (
                                         <button type="button" disabled={isBusy} onClick={() => void runOrResume(selected, selected.status !== 'created')} style={buttonStyle}>
