@@ -9,6 +9,11 @@ on:
       - "src/kernel/contracts/stochastic-analysis-source.ts"
       - "src/kernel/services/ses/**"
       - "src/kernel/service-registration/phase112-stochastic-search.ts"
+      - "src/kernel/instances/services-extras.ts"
+      - "src/components/StochasticExclusionSearchPanel/**"
+      - "src/route-imports.ts"
+      - "src/route-registry-content.ts"
+      - "src/i18n/translations/**"
       - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts"
       - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts"
       - "src/kernel/services/stochastic-search/provider-capacity-gate.ts"
@@ -22,6 +27,11 @@ on:
       - "src/kernel/contracts/stochastic-analysis-source.ts"
       - "src/kernel/services/ses/**"
       - "src/kernel/service-registration/phase112-stochastic-search.ts"
+      - "src/kernel/instances/services-extras.ts"
+      - "src/components/StochasticExclusionSearchPanel/**"
+      - "src/route-imports.ts"
+      - "src/route-registry-content.ts"
+      - "src/i18n/translations/**"
       - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.ts"
       - "src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts"
       - "src/kernel/services/stochastic-search/provider-capacity-gate.ts"
@@ -57,6 +67,7 @@ jobs:
             src/kernel/services/ses/ses-session-service.test.ts \
             src/kernel/services/ses/dexie-ses-session-store.test.ts \
             src/kernel/services/ses/stochastic-ses-iteration-executor.test.ts \
+            src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx \
             src/kernel/services/stochastic-search/dexie-analysis-source-reader.test.ts \
             src/kernel/services/stochastic-search/provider-capacity-gate.test.ts \
             src/kernel/services/stochastic-search/stochastic-run-executor.test.ts \
