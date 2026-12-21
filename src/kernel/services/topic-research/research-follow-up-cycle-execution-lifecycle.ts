@@ -54,9 +54,10 @@ function cycleStatus(tasks: readonly ResearchFollowUpTaskLifecycle[]): ResearchF
   if (statuses.every(status => status === 'accepted' || status === 'skipped')) return 'completed';
   if (statuses.some(status => status === 'running' || status === 'result_ready'
       || status === 'acknowledgement_pending'
-      || status === 'queued' || status === 'completed_unreviewed')) return 'waiting';
+      || status === 'queued' || status === 'completed_unreviewed'
+      || tasks.some(task => task.status === 'failed' && task.retryAssessment.decision === 'retry_eligible'))) return 'waiting';
   if (statuses.some(status => status === 'needs_review' || status === 'rejected')) return 'needs_review';
-  if (statuses.every(status => status === 'blocked' || status === 'skipped')) return 'blocked';
+  if (statuses.some(status => status === 'blocked')) return 'blocked';
   if (statuses.some(status => status === 'failed')) return 'failed';
   return 'ready';
 }
@@ -179,7 +180,6 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     const cycleNumber = Math.max(0, ...session.cycles.map(cycle => cycle.cycleNumber));
     const cycleRecords = records.filter(record => record.cycleNumber === cycleNumber);
     const matchingHistories = (histories as readonly ResearchFollowUpReviewHistory[])
-      .filter(history => history.queueId === input.queue.id)
       .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
     const entries = new Map<string, ResearchFollowUpReviewHistory['entries'][number]>();
     for (const history of matchingHistories) {
