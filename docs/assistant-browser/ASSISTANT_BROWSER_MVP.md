@@ -173,3 +173,10 @@ The browser operation identity now crosses the service boundary as typed data ra
 - A legacy v1 marker remains fail-closed during migration; it is not silently ignored when the v2 key is absent.
 
 This is identity plumbing only. No recovery/inspection action or release path has been added. A v2 marker without a valid operation ID, a legacy marker, or a corrupt marker remains quarantined. The current storage mechanism still does not provide atomic cross-tab serialization. Tests have been updated/added but have not been executed; CI validation is pending.
+
+
+### B6.10a read-only inspection action
+
+The Assistant registry now exposes `assistant.browser.recovery.inspect` as a read-only action. It reports the v2 marker metadata, performs a bounded Sidecar status lookup when a valid operation ID exists, and attempts a fresh bounded visible-page read. It explicitly states that `completed` is diagnostic only and that quarantine remains active. Missing/corrupt/legacy markers remain visible as an unknown quarantined state. The action has no release or replay path.
+
+The marker metadata reader is exported as a narrow safe projection; it never returns raw storage JSON. `BrowserUseService.inspectOperation()` accepts only a 32-hex ID and performs only the existing bounded GET status lookup. Inspection failure leaves the quarantine untouched.
