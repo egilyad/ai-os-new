@@ -59,6 +59,8 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
       sessionId: snapshot.sessionId,
       cycleNumber: input.cycleNumber,
       cycleId: input.cycleId,
+      planId: snapshot.planId,
+      queueId: snapshot.queueId,
       sessionRevision: snapshot.sessionRevision,
       status,
       finalizedAt: input.finalizedAt,
@@ -75,7 +77,8 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
       this.persistence.listFinalizations(snapshot.sessionId),
     ]);
     const cycle = cycles.find(item => item.id === input.cycleId);
-    if (!cycle || cycle.sessionRevision !== snapshot.sessionRevision) {
+    if (!cycle || cycle.sessionRevision !== snapshot.sessionRevision
+        || cycle.cycle.plan.id !== snapshot.planId || cycle.cycle.plan.queueId !== snapshot.queueId) {
       throw new Error('Follow-up finalization requires the matching persisted cycle snapshot.');
     }
     const existing = finalizations.find(item => item.id === finalization.id);
