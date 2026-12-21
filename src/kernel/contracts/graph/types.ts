@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RichCitationLocationSchema } from './graph-citation-location';
 
 export const GraphNodeSourceSchema = z.enum([
     'prompt',
@@ -65,6 +66,8 @@ export const GraphEvidenceSchema = z.object({
     sourceRef: z.string().min(1).max(2048),
     quote: z.string().min(1).max(2000),
     locator: GraphEvidenceLocatorSchema,
+    /** Optional modality-aware citation coordinates; absent on legacy evidence. */
+    location: RichCitationLocationSchema.optional(),
 });
 
 export const GraphNodeSchema = z.object({
@@ -83,6 +86,8 @@ export const GraphNodeSchema = z.object({
         source: GraphNodeSourceSchema.optional(),
         sourceRef: z.string().max(2048).optional(),
         evidence: z.array(GraphEvidenceSchema).max(20).optional(),
+        /** Source snapshot IDs contributing to this node after graph merges. */
+        sourceIds: z.array(z.string().min(1)).max(200).optional(),
         confidence: z.number().min(0).max(1).optional(),
         tags: z.array(z.string()).optional(),
         images: z.array(z.string()).optional(),
@@ -166,6 +171,37 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
             if (!evidenceText || locator.endOffset > evidenceText.length ||
                 evidenceText.slice(locator.startOffset, locator.endOffset) !== evidence.quote) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'locator'], message: 'Evidence quote and offsets must match the persisted source text snapshot.' });
+            }
+            const location = evidence.location;
+            if (location) {
+                if (location.quote !== evidence.quote) {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location', 'quote'], message: 'Rich citation quote must match the canonical evidence quote.' });
+                }
+                if (location.kind === 'pdf_page' &&
+                    (source.kind !== 'pdf' || locator.kind !== 'pdf_page' || location.page !== locator.pageNumber)) {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location'], message: 'PDF citation location must match the verified PDF page locator.' });
+                }
+                if (location.kind === 'youtube_timestamp' && source.kind !== 'youtube') {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location'], message: 'YouTube timestamps must reference a YouTube source.' });
+                }
+                if (location.kind === 'web_selector') {
+                    let sameOrigin = false;
+                    try {
+                        sameOrigin = source.kind === 'url' &&
+                            new URL(location.url).origin === new URL(source.sourceRef).origin;
+                    } catch {
+                        sameOrigin = false;
+                    }
+                    if (!sameOrigin) {
+                        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location', 'url'], message: 'Web selector citation must remain on the source URL origin.' });
+                    }
+                }
+                if (location.kind === 'text_offset' &&
+                    (locator.kind !== 'text' || source.kind === 'pdf' ||
+                        location.startOffset !== locator.startOffset ||
+                        location.endOffset !== locator.endOffset)) {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location'], message: 'Text citation offsets must match the verified text locator.' });
+                }
             }
         }
     }
