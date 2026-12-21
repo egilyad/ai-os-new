@@ -7,6 +7,8 @@
  */
 /** Local safety policy: never invoke Gemini Developer API paid-only tools/features. */
 export const GEMINI_FREE_TIER_ONLY = true;
+/** Providers permitted by the current free-only routing policy, in preference order. */
+export const FREE_TIER_ROUTING_PROVIDERS = ['gemini', 'groq'] as const;
 
 export const GEMINI_MODEL_CONFIG = {
     chat: 'gemini-3.8-flash',
