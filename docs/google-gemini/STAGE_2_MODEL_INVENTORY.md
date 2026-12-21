@@ -140,7 +140,7 @@ Static changes only. No image generation, grounding, computer-use, or other paid
 - All default semantic route rules now target the central Gemini chat model, including code, Russian code, analysis, factual, math, creative, and complex reasoning.
 - Complexity fallback now resolves to Gemini chat regardless of stale persisted `providerByComplexity` values. The source defaults in `config-registry.ts` also use Gemini for every complexity class.
 - Default `free_first`, `cost`, and `default` fallback chains now contain only Gemini followed by Groq. OpenRouter and OpenAI are removed from these defaults.
-- `RouterRankingService` filters candidates to the allowlist and orders Gemini before Groq; its `free_first` strategy no longer falls through to untagged/paid keys when no free-tagged key is usable.
+- `RouterRankingService` filters candidates to the allowlist, orders Gemini before Groq, and rebinds an old Groq session affinity to a healthy Gemini key; its `free_first` strategy no longer falls through to untagged/paid keys when no free-tagged key is usable.
 - `RouterFallbackResolver` filters both configured fallback chains and its last-resort active-key scan to Gemini/Groq, so stale persisted chains cannot select OpenRouter/OpenAI.
 - `RouterDebateSelector` uses Gemini keys when any healthy Gemini key exists; Groq is considered only when Gemini is unavailable. This avoids launching Groq in parallel with a healthy Gemini route.
 - Added tests for semantic route targets, complexity defaults, fallback filtering, debate provider preference, and the free-only allowlist. These tests are added but not yet confirmed executing in CI.
