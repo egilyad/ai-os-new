@@ -214,6 +214,7 @@ export class CrewService implements ICrewService {
         crew.roles.push(role);
         crew.updatedAt = t;
         await this.repo.putCrew(crew);
+        this.events.emit(EVENTS.ROLES_UPDATED, { crewId });
         return role;
     }
 
@@ -224,6 +225,7 @@ export class CrewService implements ICrewService {
         crew.roles = crew.roles.filter((r) => r.id !== roleId);
         crew.updatedAt = now();
         await this.repo.putCrew(crew);
+        this.events.emit(EVENTS.ROLES_UPDATED, { crewId });
     }
 
     async addTask(crewId: string, input: CreateTaskInput, callerId?: string): Promise<CrewTask> {
