@@ -44,7 +44,7 @@ const oldCycle = (revision = 2, sequence = 1): ResearchFollowUpCycleRecord => {
   const cycle = {
     id: 'old-cycle', sessionId: 's1', sessionRevision: revision, calculatedAt: '2026-12-21T01:00:00Z',
     freshQueue: { id: 'old-queue', sessionId: 's1', sessionRevision: revision, calculatedAt: '2026-12-21T01:00:00Z', tasks: [] },
-    feedback: {}, plan: { sessionId: 's1', sessionRevision: revision },
+    feedback: {}, plan: { id: 'old-plan', queueId: 'old-queue', sessionId: 's1', sessionRevision: revision },
   } as unknown as ResearchFollowUpCycle;
   return { id: cycle.id, sessionId: 's1', sessionRevision: revision, sequence, calculatedAt: cycle.calculatedAt, cycle };
 };
@@ -99,7 +99,7 @@ describe('ResearchFollowUpRecoveryService', () => {
 
   it('validates finalization history against persisted cycle snapshots and session cycles', async () => {
     const finalization = {
-      id: 'final-1', sessionId: 's1', cycleNumber: 2, cycleId: 'old-cycle', sessionRevision: 3,
+      id: 'final-1', sessionId: 's1', cycleNumber: 2, cycleId: 'old-cycle', planId: 'old-plan', queueId: 'old-queue', sessionRevision: 3,
       sequence: 1, status: 'completed', finalizedAt: '2026-12-21T01:45:00Z',
       taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
       taskIds: [], reasons: [],
