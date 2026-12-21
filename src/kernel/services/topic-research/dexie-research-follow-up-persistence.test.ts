@@ -102,7 +102,7 @@ describe('DexieResearchFollowUpPersistence', () => {
     await store.appendCycle(cycle(), 0);
     const first = await store.appendFinalization(finalization(), 0, []);
     expect(first.sequence).toBe(1);
-    await store.appendFinalization(finalization(), 0);
+    await store.appendFinalization(finalization(), 0, []);
     expect((await store.listFinalizations(sessionId)).map(item => item.sequence)).toEqual([1]);
     await expect(store.appendFinalization(finalization('final-2'), 0, [])).rejects.toThrow(/sequence changed/);
     await store.appendCycle(cycle('cycle-2'), 1);
