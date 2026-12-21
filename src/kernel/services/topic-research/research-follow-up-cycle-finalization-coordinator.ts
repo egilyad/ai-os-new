@@ -51,7 +51,9 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
       blocked: snapshot.tasks.filter(task => task.status === 'blocked').length,
       failed: snapshot.tasks.filter(task => task.status === 'failed').length,
     };
-    const status: ResearchFollowUpFinalizationStatus = snapshot.status;
+    const status: ResearchFollowUpFinalizationStatus = snapshot.status === 'completed' ? 'completed'
+      : snapshot.status === 'needs_review' ? 'needs_review'
+        : snapshot.status === 'blocked' ? 'blocked' : 'failed';
     const finalization: ResearchFollowUpFinalization = {
       id: `research-follow-up-finalization:v1:${snapshot.sessionId}:c${input.cycleNumber}:${input.cycleId}`,
       sessionId: snapshot.sessionId,
