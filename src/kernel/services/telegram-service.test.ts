@@ -172,6 +172,27 @@ describe('TelegramService explicit chat sending', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it('does not retry ambiguous network failures or server errors', async () => {
+        await telegramService.setBot('agent-send', { botToken: GOOD_TOKEN });
+        const networkFailure = vi.fn(async (_url: string, _init?: RequestInit): Promise<never> => {
+            throw new Error('connection reset');
+        });
+        vi.stubGlobal('fetch', networkFailure);
+        await expect(telegramService.sendTextToChat('agent-send', 'hello', '42'))
+            .rejects.toThrow(/connection reset/i);
+        expect(networkFailure).toHaveBeenCalledTimes(1);
+
+        const serverFailure = vi.fn(async (_url: string, _init?: RequestInit) => ({
+            ok: false,
+            status: 503,
+            json: async () => ({ ok: false, description: 'temporary server failure' }),
+        }));
+        vi.stubGlobal('fetch', serverFailure);
+        await expect(telegramService.sendTextToChat('agent-send', 'hello', '42'))
+            .rejects.toThrow(/temporary server failure/i);
+        expect(serverFailure).toHaveBeenCalledTimes(1);
+    });
+
     it('treats Telegram API ok:false as a failed send even when HTTP is 200', async () => {
         await telegramService.setBot('agent-send', { botToken: GOOD_TOKEN });
         vi.stubGlobal('fetch', vi.fn(async () => ({
