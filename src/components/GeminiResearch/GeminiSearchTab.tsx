@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Search, ExternalLink, Loader2, Sparkles } from 'lucide-react';
+import { Search, Loader2, Sparkles, Info } from 'lucide-react';
 import type {
     IGeminiResearchService,
     GeminiEnhancedSearchResult,
@@ -73,11 +73,11 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                     }}
                 >
                     {loading ? <Loader2 size={16} className="spin" /> : <Search size={16} />}
-                    {loading ? 'Searching...' : 'Search with Gemini'}
+                    {loading ? 'Generating...' : 'Generate answer'}
                 </button>
             </div>
 
-            {!service && (
+            <div\n                style={{\n                    ...cardStyle,\n                    display: 'flex',\n                    alignItems: 'flex-start',\n                    gap: 10,\n                    color: 'var(--slate-400)',\n                    fontSize: '0.8rem',\n                    lineHeight: 1.5,\n                }}\n            >\n                <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent)' }} />\n                <span>Model-only synthesis: Gemini answers from its available knowledge. This mode does not perform live web search, retrieve external documents, or verify citations.</span>\n            </div>\n\n            {!service && (
                 <div style={{ ...cardStyle, textAlign: 'center', padding: 40, color: 'var(--slate-500)' }}>
                     <Sparkles size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
                     <div>Gemini Research service not available</div>
@@ -97,7 +97,7 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                             marginBottom: 12,
                         }}
                     >
-                        <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--slate-200)' }}>Results</h3>
+                        <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--slate-200)' }}>Gemini synthesis</h3>
                         <div
                             style={{
                                 display: 'flex',
@@ -106,9 +106,8 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                                 color: 'var(--slate-500)',
                             }}
                         >
-                            <span>Confidence: {(result.confidence * 100).toFixed(0)}%</span>
+                            <span>Model knowledge only</span>
                             <span>Latency: {result.latency}ms</span>
-                            <span>{result.sources.length} sources</span>
                         </div>
                     </div>
                     <div
@@ -122,33 +121,11 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                     >
                         {result.answer}
                     </div>
-                    {result.sources.map((s, i) => (
-                        <div
-                            key={`${s.title}-${i}`}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: 8,
-                                padding: '6px 0',
-                                borderBottom: '1px solid rgba(255,255,255,0.05)',
-                                fontSize: '0.8rem',
-                                color: 'var(--slate-400)',
-                            }}
-                        >
-                            <ExternalLink
-                                size={12}
-                                style={{ marginTop: 3, flexShrink: 0, color: 'var(--accent)' }}
-                            />
-                            <div>
-                                <div style={{ color: '#60a5fa', fontWeight: 500 }}>{s.title}</div>
-                                <div
-                                    style={{ fontSize: '0.75rem', color: 'var(--slate-500)', marginTop: 2 }}
-                                >
-                                    {s.snippet}
-                                </div>
-                            </div>
+                    {result.sources.length > 0 && (
+                        <div style={{ marginTop: 12, color: 'var(--warning)', fontSize: '0.8rem' }}>
+                            Retrieved source display is not enabled in model-only mode.
                         </div>
-                    ))}
+                    )}
                 </motion.div>
             )}
         </div>
