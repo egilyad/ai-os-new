@@ -42,7 +42,7 @@ import uuid
 import time
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -1148,14 +1148,22 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
 
 
 @app.post("/fill")
-async def fill_semantic(req: SemanticFillRequest) -> dict[str, Any]:
+async def fill_semantic(req: SemanticFillRequest, request: Request) -> dict[str, Any]:
     async with _act_session_lock:
+        # A client may disconnect while waiting for the shared browser session.
+        # Check after acquiring the lock, before dispatching any browser operation.
+        if await request.is_disconnected():
+            raise HTTPException(status_code=499, detail="client disconnected before browser action")
         return await _fill_semantic_locked(req)
 
 
 @app.post("/click")
-async def click_semantic(req: SemanticClickRequest) -> dict[str, Any]:
+async def click_semantic(req: SemanticClickRequest, request: Request) -> dict[str, Any]:
     async with _act_session_lock:
+        # A client may disconnect while waiting for the shared browser session.
+        # Check after acquiring the lock, before dispatching any browser operation.
+        if await request.is_disconnected():
+            raise HTTPException(status_code=499, detail="client disconnected before browser action")
         return await _click_semantic_locked(req)
 
 
@@ -1286,6 +1294,10 @@ async def _act_locked(req: ActRequest) -> dict[str, Any]:
 
 
 @app.post("/act")
-async def act(req: ActRequest) -> dict[str, Any]:
+async def act(req: ActRequest, request: Request) -> dict[str, Any]:
     async with _act_session_lock:
+        # A client may disconnect while waiting for the shared browser session.
+        # Check after acquiring the lock, before dispatching any browser operation.
+        if await request.is_disconnected():
+            raise HTTPException(status_code=499, detail="client disconnected before browser action")
         return await _act_locked(req)
