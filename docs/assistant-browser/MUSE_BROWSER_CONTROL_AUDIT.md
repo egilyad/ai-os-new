@@ -301,3 +301,5 @@ Key B4 commits include:
 - `80a0c1f25fb4db249003bc4249700cef406ef90a`, `1e634208c62325a8dcb36886016075ebe434e19c`, `191f0e06d91a382ac837539ffb5909ec22bc7537` — sanitized link destination preview and approval binding.
 - `bf30b7d05a5a2a27f76d74c02ee9fad48111ab3a`, `a2051fb440896d618890e67ede0166789c5b0794`, `d6dacde8071427e8e4be8d796be76a16919603a4`, `7461a9f9f2fc7bc349760ace1ff6abf51aae212c`, `b8e36733179b538c798c4d0fc12aec7fd0c32025` — tests and binding the original full href to the snapshot.
 - `cd6cf96a2d413bb8d4c265f7f630ad6e10cd9b26`, `c009dec5da342d7abe3230502d212b4f3bc0c9cf` — block destructive/transactional navigation and test the target filter.
+- `0acb0ab8fbc4e59d2948ec98f6b0a48fca569db0`, `893c3452fa1043e336e3a8af05116b99da91bfbf`, `f730d4fe7139b5a69cd130ba9e61b052dd1d8be4` — propagate navigation cancellation and surface sidecar action-level failures.
+- `2d186e818f445ca84ef094bab8669684d54e55dd`, `bfc59c1c8208a6d0a6421bafdfe0b3d4d92115af`, `f2d3ca49247e3363a921c8643cb2a6056364bfaf` — remove obsolete task-run projection and normalize encoded target paths before risk checks.
