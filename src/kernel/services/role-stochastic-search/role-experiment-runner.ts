@@ -206,8 +206,6 @@ export class RoleExperimentRunner {
         if (this.activeExperiments.has(experimentId)) {
             throw new Error('This runner already owns an active execution for the experiment.');
         }
-        const recoveryCandidates = await this.listRecoveryCandidates(experimentId);
-        if (recoveryCandidates.length) throw new Error('Resolve running claims before starting another worker.');
         const acquired = await this.deps.leaseCoordinator.acquire(experimentId, this.ownerId);
         if (!acquired.acquired || !acquired.lease) {
             throw new Error('Role experiment is already leased by another worker.');
@@ -219,6 +217,8 @@ export class RoleExperimentRunner {
         let budgetExceededReason: string | undefined;
         let leaseLost = false;
         try {
+            const recoveryCandidates = await this.listRecoveryCandidates(experimentId);
+            if (recoveryCandidates.length) throw new Error('Resolve running claims before starting another worker.');
             budgetTracker = await this.createBudgetTracker(experiment);
             const runs = await this.deps.store.listRuns(experimentId);
             let cursor = 0;
