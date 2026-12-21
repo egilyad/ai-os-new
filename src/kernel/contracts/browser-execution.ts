@@ -45,6 +45,7 @@ export interface BrowserSessionRecord {
     agentId: string;
     createdAt: number;
     updatedAt: number;
+    lastTransitionReason?: string;
 }
 
 export interface BrowserSessionRegistry {
