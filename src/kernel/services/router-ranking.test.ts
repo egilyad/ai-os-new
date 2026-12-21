@@ -58,9 +58,9 @@ describe('RouterRankingService free-only policy', () => {
         expect(selected.map((key) => key.provider)).toEqual(['gemini', 'groq']);
     });
 
-    it('does not fall back to paid or untagged providers when no free key is usable', () => {
+    it('allows an untagged Groq key but still excludes paid providers', () => {
         const untaggedGroq = { ...groqKey, tags: [] } as ApiKey;
         const ranking = createRanking([paidKey, untaggedGroq]);
-        expect(ranking.getRankedProviders('free_first', 'test')).toEqual([]);
+        expect(ranking.getRankedProviders('free_first', 'test').map((key) => key.provider)).toEqual(['groq']);
     });
 });
