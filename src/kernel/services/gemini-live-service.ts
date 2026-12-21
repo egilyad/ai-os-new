@@ -1,7 +1,7 @@
 import type { IGeminiLiveService, GeminiLiveSession } from '../contracts/gemini-live';
 import type { GoogleGenAIService } from './google-genai-service';
 import { rootLogger } from './logger-service';
-import { PROVIDER_DEFAULT_MODELS } from '../utils/provider-default-models';
+import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 
 const LOGGER = rootLogger.child('GeminiLive');
 
@@ -170,7 +170,7 @@ export class GeminiLiveService implements IGeminiLiveService {
                 (chunk) => {
                     fullText += chunk;
                 },
-                PROVIDER_DEFAULT_MODELS.gemini,
+                GEMINI_MODEL_CONFIG.liveConversation,
                 undefined,
                 signal,
             );
