@@ -10,7 +10,7 @@ export interface ProvenanceChain {
 export interface EnrichmentMaterial {
   readonly materialId: string; readonly url: string; readonly title: string; readonly excerpt: string;
   readonly domain: string; readonly category: EnrichmentCategory; readonly clusterId?: string;
-  readonly trustScore: number; readonly provenance: ProvenanceChain; readonly fetchedAt: string;
+  readonly trustScore: number; readonly trustDossier?: SourceTrustDossier; readonly provenance: ProvenanceChain; readonly fetchedAt: string;
 }
 export interface EkSourceFetchPort {
   search(query: string, signal?: AbortSignal): Promise<readonly { url: string; title: string; snippet: string }[]>;
