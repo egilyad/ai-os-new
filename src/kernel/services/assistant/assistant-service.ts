@@ -768,7 +768,7 @@ export class AssistantService {
                             result.evidence ? `evidence: ${result.evidence}` : '',
                         ]
                             .filter(Boolean)
-                            .join('\\n');
+                            .join('\n');
                     } finally {
                         if (browserLock) {
                             try {
