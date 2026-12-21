@@ -36,6 +36,29 @@ const answerSchema = z.object({
   content: z.string(), claimIds: stringList, sourceRefIds: stringList,
   knownUnknowns: stringList, createdAt: timestamp, createdBy: nonEmpty,
 }).strict();
+const questionNodeSchema = z.object({
+  id: nonEmpty, topicId: nonEmpty, profileNodeId: nonEmpty.optional(), dimension: nonEmpty, text: nonEmpty,
+  dependsOn: z.array(z.object({
+    questionId: nonEmpty, kind: z.enum(['answer_dependency', 'context_dependency']),
+    acceptEpistemicStatuses: z.array(z.enum(['complete', 'verified_multi'])).optional(),
+    acceptNotFound: z.boolean().optional(),
+  }).strict()),
+  epistemicStatus: z.enum([
+    'unresearched', 'answered_shallow', 'answered_unverified', 'verified_single',
+    'verified_multi', 'contradicted', 'outdated', 'partial', 'hypothesis_flagged', 'complete',
+  ]),
+  executionState: z.enum(['pending', 'queued', 'running', 'paused', 'failed', 'blocked', 'skipped']),
+  disposition: z.enum(['none', 'not_found', 'out_of_scope', 'dismissed']),
+  priority: z.number().finite(), checkpointRequired: z.boolean().optional(),
+  answerSummary: z.string().optional(), knownUnknowns: stringList.optional(),
+}).strict();
+const coverageCellSchema = z.object({
+  id: nonEmpty, profileNodeId: nonEmpty,
+  dimension: z.enum(['topic', 'question', 'evidence', 'source', 'depth', 'perspective', 'temporal', 'implementation', 'uncertainty']),
+  state: z.enum(['not_assessed', 'gap', 'partial', 'supported', 'conflicted', 'stale', 'unknown']),
+  questionIds: stringList, answerRevisionIds: stringList, claimIds: stringList, sourceRefIds: stringList,
+  explanation: z.string(), knownUnknowns: stringList,
+}).strict();
 const cycleSchema = z.object({
   cycleNumber: z.number().int().nonnegative(),
   status: z.enum(['planned', 'running', 'paused', 'completed', 'failed']),
@@ -49,16 +72,17 @@ const sessionSchema = z.object({
   id: nonEmpty, title: nonEmpty,
   status: z.enum(['draft', 'ready', 'running', 'paused', 'completed', 'failed']),
   profile: profileSchema, grid: z.object({
-    id: nonEmpty, topicTitle: nonEmpty, nodes: z.array(z.unknown()),
+    id: nonEmpty, topicTitle: nonEmpty, nodes: z.array(questionNodeSchema),
     dimensions: stringList, createdAt: timestamp, updatedAt: timestamp,
-  }).passthrough(),
+  }).strict(),
   answerRevisions: z.array(answerSchema), sources: z.array(sourceSchema),
   coverageSnapshots: z.array(z.object({
     id: nonEmpty, sessionId: nonEmpty, cycleNumber: z.number().int().nonnegative(),
     profileVersion: z.number().int().positive(), gridVersion: z.number().int().positive(),
     calculationVersion: z.literal(1), calculatedAt: timestamp,
-    dimensions: stringList, cells: z.array(z.unknown()), knownUnknowns: stringList,
-  }).passthrough()),
+    dimensions: z.array(z.enum(['topic', 'question', 'evidence', 'source', 'depth', 'perspective', 'temporal', 'implementation', 'uncertainty'])),
+    cells: z.array(coverageCellSchema), knownUnknowns: stringList,
+  }).strict()),
   cycles: z.array(cycleSchema), runLease: leaseSchema.optional(),
   revision: z.number().int().positive(), createdAt: timestamp, updatedAt: timestamp,
   errorMessage: z.string().optional(),
@@ -110,6 +134,14 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
     revisions.add(answer.revision);
     revisionsByQuestion.set(answer.questionId, revisions);
   }
+  for (const [questionId, revisions] of revisionsByQuestion) {
+    const ordered = [...revisions].sort((a, b) => a - b);
+    if (ordered.some((revision, index) => revision !== index + 1)) {
+      throw new Error(`Topic Research answer revisions for ${questionId} must be contiguous from 1.`);
+    }
+  }
+  const snapshotIds = new Set(session.coverageSnapshots.map((snapshot) => snapshot.id));
+  if (snapshotIds.size !== session.coverageSnapshots.length) throw new Error('Topic Research Coverage Matrix snapshot IDs must be unique.');
   for (const snapshot of session.coverageSnapshots) {
     if (snapshot.sessionId !== session.id || snapshot.profileVersion > session.profile.version ||
         snapshot.cells.some((cell) => !profileIds.has(cell.profileNodeId) ||
