@@ -53,7 +53,10 @@ export class RouterFallbackResolver {
                 ? new Set([excludeProviders])
                 : (excludeProviders ?? new Set());
         const excludedSet = new Set(Array.from(rawSet).map((p) => p.toLowerCase()));
-        const chain = this.getFallbackChain(strategy);
+        const configuredChain = this.getFallbackChain(strategy);
+        const chain = FREE_TIER_ROUTING_PROVIDERS.map(
+            (provider) => configuredChain.find((link) => link.provider.toLowerCase() === provider) ?? { provider },
+        );
         for (const link of chain) {
             if (!FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === link.provider.toLowerCase())) {
                 continue;
@@ -82,11 +85,18 @@ export class RouterFallbackResolver {
                 return { key: selectedKey, provider: link.provider };
             }
         }
-        const allActive = this.deps.keyService.getKeys().filter(
-            (k) =>
-                k.status === 'active' &&
-                FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === k.provider.toLowerCase()),
-        );
+        const allActive = this.deps.keyService
+            .getKeys()
+            .filter(
+                (k) =>
+                    k.status === 'active' &&
+                    FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === k.provider.toLowerCase()),
+            )
+            .sort(
+                (a, b) =>
+                    FREE_TIER_ROUTING_PROVIDERS.indexOf(a.provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]) -
+                    FREE_TIER_ROUTING_PROVIDERS.indexOf(b.provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]),
+            );
         if (allActive.length > 0) {
             for (const k of allActive) {
                 if (excludeKeyId && k.id === excludeKeyId) continue;
