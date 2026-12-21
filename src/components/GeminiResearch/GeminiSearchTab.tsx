@@ -200,10 +200,9 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                                                     {position.summary}
                                                 </div>
                                                 <div style={{ color: 'var(--slate-500)', fontSize: '0.7rem', marginTop: 8 }}>
-                                                    Evidence: {position.evidence.map((source) => {
-                                                        const sourceIndex = result.sources.findIndex((item) => item.uri === source.uri);
-                                                        return `[R${sourceIndex + 1}] ${source.title}`;
-                                                    }).join('; ')}
+                                                    Evidence: {position.evidence.map((evidence) =>
+                                                        `[${evidence.evidenceId}] ${evidence.source.title}`,
+                                                    ).join('; ')}
                                                 </div>
                                             </div>
                                         ))}
