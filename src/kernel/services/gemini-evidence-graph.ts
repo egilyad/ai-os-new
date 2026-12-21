@@ -51,6 +51,49 @@ export function filterGeminiEvidenceDependencyGraph(
     return { nodes, edges, diagnostics: graph.diagnostics };
 }
 
+export interface GeminiEvidenceGraphTrace {
+    rootNodeId: string;
+    nodes: GeminiEvidenceGraphNode[];
+    edges: GeminiEvidenceGraphEdge[];
+}
+
+/**
+ * Returns a deterministic breadth-first trace of the connected component around a node.
+ * Traversal treats recorded relationships as navigable in either direction; edge direction
+ * and type remain unchanged in the returned records.
+ */
+export function traceGeminiEvidenceDependencyGraph(
+    graph: GeminiEvidenceDependencyGraph,
+    startNodeId: string,
+): GeminiEvidenceGraphTrace | null {
+    const root = graph.nodes.find((node) => node.id === startNodeId);
+    if (!root) return null;
+
+    const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
+    const visited = new Set<string>([startNodeId]);
+    const queue = [startNodeId];
+    const nodes: GeminiEvidenceGraphNode[] = [root];
+    const edges: GeminiEvidenceGraphEdge[] = [];
+
+    while (queue.length > 0) {
+        const currentId = queue.shift()!;
+        for (const edge of graph.edges) {
+            const neighborId = edge.from === currentId
+                ? edge.to
+                : edge.to === currentId ? edge.from : null;
+            if (!neighborId || visited.has(neighborId)) continue;
+            const neighbor = nodeById.get(neighborId);
+            if (!neighbor) continue;
+            visited.add(neighborId);
+            queue.push(neighborId);
+            nodes.push(neighbor);
+            edges.push(edge);
+        }
+    }
+
+    return { rootNodeId: startNodeId, nodes, edges };
+}
+
 /**
  * Builds a deterministic, request-local dependency graph from validated report references.
  * Edges describe recorded references only; they do not assert truth or causal relationships.
