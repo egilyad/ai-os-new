@@ -120,7 +120,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                     width={px}
                     height={px}
                     style={{
-                        borderRadius: 'var(--radius-md)',
+                        borderRadius: '50%',
                         objectFit: 'cover',
                         border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
                         display: 'block',
@@ -145,7 +145,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        borderRadius: 'var(--radius-md)',
+                        borderRadius: '50%',
                         border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
                         background: 'var(--surface-alt)',
                         fontSize: Math.round(px * 0.62),
@@ -176,7 +176,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                 height={px}
                 style={{
                     display: 'block',
-                    borderRadius: 'var(--radius-md)',
+                    borderRadius: '50%',
                     objectFit: 'cover',
                     border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
                     background: 'var(--surface-alt)',
