@@ -525,6 +525,7 @@ class SnapshotRequest(BaseModel):
     ticketId: Optional[str] = Field(default=None, max_length=120)
     displayWidthPx: Optional[int] = Field(default=None, ge=1, le=7680)
     displayHeightPx: Optional[int] = Field(default=None, ge=1, le=4320)
+    allowedDomains: Optional[list[str]] = None
 
 
 @app.post("/snapshot")
@@ -540,6 +541,11 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
     page = await _ensure_act_page(width, height)
     if not page.url or page.url == "about:blank":
         raise HTTPException(status_code=409, detail="no active page; navigate before requesting a snapshot")
+    allowed = req.allowedDomains or (
+        [d.strip() for d in os.environ.get("BROWSER_USE_ALLOWED_DOMAINS", "").split(",") if d.strip()]
+        or None
+    )
+    validated_url = _check_url(page.url, allowed)
 
     try:
         elements = await page.evaluate("""() => {
@@ -573,7 +579,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 if (aria) return aria;
                 const labelled = el.getAttribute('aria-labelledby');
                 if (labelled) {
-                    const text = labelled.split(/\\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
+                    const text = labelled.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
                     if (text.trim()) return text;
                 }
                 if (el.labels?.length) {
@@ -595,7 +601,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                     rect.bottom < 0 || rect.right < 0 ||
                     rect.top > innerHeight || rect.left > innerWidth) continue;
                 if (el instanceof HTMLInputElement && el.type.toLowerCase() === 'password') continue;
-                const name = String(nameOf(el) || '').replace(/\\s+/g, ' ').trim().slice(0, 120);
+                const name = String(nameOf(el) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
                 if (!name) continue;
                 out.push({
                     role: inferRole(el),
@@ -606,7 +612,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
             }
             return out;
         }""")
-        parsed = urllib.parse.urlparse(page.url)
+        parsed = urllib.parse.urlparse(validated_url)
         return {
             "snapshotId": uuid.uuid4().hex,
             "urlOrigin": f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme in ("http", "https") else "",
