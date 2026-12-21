@@ -1,5 +1,46 @@
 import { getDexieDb } from './database-service';
 import type { ApprovalPolicy, ApprovalRequest, ApprovalPreset } from '../types/agems-approval';
+
+/** Canonical JSON for approval binding; rejects values JSON would silently omit. */
+function canonicalApprovalJson(value: unknown, seen = new Set<object>()): string {
+    if (value === null) return 'null';
+    if (typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value)) throw new Error('approval input contains a non-finite number');
+        return Object.is(value, -0) ? '0' : JSON.stringify(value);
+    }
+    if (Array.isArray(value)) {
+        if (seen.has(value)) throw new Error('approval input contains a cycle');
+        seen.add(value);
+        const result = '[' + value.map((item) => canonicalApprovalJson(item, seen)).join(',') + ']';
+        seen.delete(value);
+        return result;
+    }
+    if (typeof value === 'object') {
+        const object = value as Record<string, unknown>;
+        const prototype = Object.getPrototypeOf(object);
+        if (prototype !== Object.prototype && prototype !== null) {
+            throw new Error('approval input must contain only plain objects');
+        }
+        if (seen.has(object)) throw new Error('approval input contains a cycle');
+        seen.add(object);
+        const keys = Object.keys(object).sort();
+        const result = '{' + keys.map((key) =>
+            JSON.stringify(key) + ':' + canonicalApprovalJson(object[key], seen),
+        ).join(',') + '}';
+        seen.delete(object);
+        return result;
+    }
+    throw new Error('approval input contains an unsupported value');
+}
+
+async function approvalInputDigest(value: unknown): Promise<string> {
+    if (!globalThis.crypto?.subtle) throw new Error('Web Crypto is unavailable for approval binding');
+    const bytes = new TextEncoder().encode(canonicalApprovalJson(value));
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 import { PRESET_DEFAULTS } from '../types/agems-approval';
 
 export interface AgemsApprovalDelegates {
@@ -130,6 +171,87 @@ export class AgemsApprovalService {
             });
         if (updated === 0) throw new Error(`Approval request ${id} is already ${req.status}`);
         return { ...req, status: 'CONSUMED' as const, resolvedAt: Date.now() };
+    }
+
+
+    /**
+     * Atomically validates and consumes a human-approved request for one
+     * exact browser invocation. AUTO_APPROVED is deliberately not accepted.
+     */
+    async claimBound(input: {
+        approvalRequestId: number;
+        expectedAgentId: string;
+        expectedToolName: string;
+        expectedInputDigest: string;
+        now?: number;
+    }): Promise<{
+        approvalRequestId: number;
+        agentId: string;
+        toolName: string;
+        inputDigest: string;
+        resolvedBy: string;
+        claimedAt: number;
+    }> {
+        const { approvalRequestId, expectedAgentId, expectedToolName, expectedInputDigest } = input;
+        const now = input.now ?? Date.now();
+        if (!Number.isSafeInteger(approvalRequestId) || approvalRequestId < 1) {
+            throw new Error('invalid approval request id');
+        }
+        if (!expectedAgentId.trim() || !expectedToolName.trim()) {
+            throw new Error('approval binding requires agent and tool identities');
+        }
+        if (!/^[a-f0-9]{64}$/i.test(expectedInputDigest)) {
+            throw new Error('invalid expected approval input digest');
+        }
+        if (!Number.isFinite(now)) throw new Error('invalid approval claim timestamp');
+
+        const table = getDexieDb().approvalRequests;
+        const stored = await table.get(approvalRequestId) as unknown as ApprovalRequest | undefined;
+        if (!stored) throw new Error(`Approval request not found: ${approvalRequestId}`);
+        const actualDigest = await approvalInputDigest(stored.toolInput);
+        if (actualDigest !== expectedInputDigest.toLowerCase()) {
+            throw new Error('approval input digest mismatch');
+        }
+
+        const db = getDexieDb();
+        const outcome = await db.transaction('rw', db.approvalRequests, async () => {
+            let claimed: ApprovalRequest | undefined;
+            let failure: string | undefined;
+            await db.approvalRequests.where('id').equals(approvalRequestId).modify((record) => {
+                if (record.status !== 'APPROVED') {
+                    failure = `Approval request ${approvalRequestId} is already ${record.status}`;
+                    return;
+                }
+                if (record.agentId !== expectedAgentId || record.toolName !== expectedToolName) {
+                    failure = 'approval identity binding mismatch';
+                    return;
+                }
+                if (!Number.isFinite(record.expiresAt) || now >= (record.expiresAt as number)) {
+                    record.status = 'EXPIRED';
+                    record.resolvedAt = record.resolvedAt ?? now;
+                    failure = `Approval request ${approvalRequestId} expired`;
+                    return;
+                }
+                if (typeof record.resolvedBy !== 'string' || !record.resolvedBy.trim()) {
+                    failure = 'approval has no trusted resolver identity';
+                    return;
+                }
+                record.status = 'CONSUMED';
+                record.consumedAt = now;
+                claimed = { ...record } as ApprovalRequest;
+            });
+            return { claimed, failure };
+        });
+        if (outcome.failure) throw new Error(outcome.failure);
+        if (!outcome.claimed) throw new Error('approval claim did not produce a consumed request');
+        return {
+            approvalRequestId,
+            agentId: outcome.claimed.agentId,
+            toolName: outcome.claimed.toolName,
+            inputDigest: actualDigest,
+            resolvedBy: outcome.claimed.resolvedBy!,
+            claimedAt: now,
+        };
     }
 
     async list(agentId?: string, status?: ApprovalRequest['status']): Promise<ApprovalRequest[]> {
