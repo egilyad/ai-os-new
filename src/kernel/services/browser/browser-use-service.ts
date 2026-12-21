@@ -656,6 +656,7 @@ export class BrowserUseService {
             res = operation.response;
             operationId = operation.operationId;
         } catch (e) {
+            linked.cleanup();
             if (e instanceof BrowserOperationError) {
                 throw new BrowserOperationError(
                     e.operationId,
@@ -670,31 +671,30 @@ export class BrowserUseService {
                     `${e instanceof Error ? e.message : String(e)}`,
                 { cause: e },
             );
-        } finally {
-            linked.cleanup();
         }
-        let text: string;
         try {
-            text = await this.readOperationBody(res, operationId, cfg, opts.signal);
-        if (res.status >= 300 && res.status < 400)
-            throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
-        if (!res.ok) {
-            let msg = `sidecar HTTP ${res.status}`;
-            try {
-                const p = JSON.parse(text) as { error?: unknown };
-                if (p?.error) msg = String(p.error);
-            } catch {
-                /* keep HTTP status */
+            const text = await this.readOperationBody(res, operationId, cfg, linked.signal);
+            if (res.status >= 300 && res.status < 400)
+                throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
+            if (!res.ok) {
+                let msg = `sidecar HTTP ${res.status}`;
+                try {
+                    const p = JSON.parse(text) as { error?: unknown };
+                    if (p?.error) msg = String(p.error);
+                } catch {
+                    /* keep HTTP status */
+                }
+                throw new Error(msg);
             }
-            throw new Error(msg);
-        }
-        const { output, screenshot, error } = parseActResult(text);
-        if (error) throw new Error(`sidecar ${action}: ${error}`);
-        if (!output) throw new Error(`sidecar ${action}: пустой результат`);
-        return { operationId, ok: true, via: 'sidecar', action, output, screenshot };
+            const { output, screenshot, error } = parseActResult(text);
+            if (error) throw new Error(`sidecar ${action}: ${error}`);
+            if (!output) throw new Error(`sidecar ${action}: пустой результат`);
+            return { operationId, ok: true, via: 'sidecar', action, output, screenshot };
         } catch (cause) {
             if (cause instanceof BrowserOperationError) throw cause;
             throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+        } finally {
+            linked.cleanup();
         }
     }
 
