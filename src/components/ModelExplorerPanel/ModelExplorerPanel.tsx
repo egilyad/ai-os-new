@@ -103,6 +103,17 @@ const ModelExplorerContent: React.FC = () => {
         );
     }, [selectedKey]);
 
+    const availableModels = useMemo(() => {
+        if (!selectedKey?.availableModels?.length) return [];
+        const providers = catalogProvidersForKey(selectedKey);
+        const isGeminiCatalog = providers.includes('google') || providers.includes('gemini');
+        if (!isGeminiCatalog) return selectedKey.availableModels;
+        return selectedKey.availableModels.filter((model) => {
+            const normalized = model.replace(/^models\\//, '').replace(/^google\\//, '');
+            return GEMINI_FREE_TEXT_MODELS.includes(normalized);
+        });
+    }, [selectedKey]);
+
     const refreshModels = async () => {
         if (!selectedKey) return;
         try {
@@ -367,11 +378,11 @@ const ModelExplorerContent: React.FC = () => {
                 ) : (
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                         Для {selectedKey.provider} нет записей в каталоге моделей.
-                        {selectedKey.availableModels?.length ? (
+                        {availableModels.length ? (
                             <>
                                 {' '}
                                 Доступные модели провайдера:{' '}
-                                {selectedKey.availableModels.map((m) => (
+                                {availableModels.map((m) => (
                                     <button
                                         key={m}
                                         onClick={() => openChat(m)}
