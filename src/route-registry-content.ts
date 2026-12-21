@@ -208,6 +208,15 @@ export const CONTENT_SECTIONS: NavSection[] = [
                 experimental: true,
             },
             {
+                id: 'topic-research',
+                labelKey: 'nav.research_engine',
+                label: 'Topic Research System',
+                icon: Icons.layers,
+                color: 'var(--purple)',
+                lazy: true,
+                experimental: true,
+            },
+            {
                 id: 'research-cockpit',
                 labelKey: 'nav.research_cockpit',
                 icon: Icons.crosshair,
