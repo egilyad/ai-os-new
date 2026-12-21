@@ -166,6 +166,37 @@ export const GeminiAnomaliesTab: React.FC<Props> = ({ service, sessionId }) => {
                                 >
                                     {a.description}
                                 </div>
+                                <div style={{ fontSize: '0.7rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                    Basis: {a.evidenceBasis === 'observed'
+                                        ? 'Observed in supplied records'
+                                        : a.evidenceBasis === 'inferred'
+                                          ? 'Inference from supplied evidence'
+                                          : 'Hypothesis requiring verification'}
+                                </div>
+                                {a.evidence.length > 0 && (
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                        Evidence: {a.evidence.map((item) =>
+                                            `[${item.evidenceId}] ${item.source.title}`,
+                                        ).join('; ')}
+                                    </div>
+                                )}
+                                {a.affectedClaims.length > 0 && (
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                        Affected claims: {a.affectedClaims.map((claim) =>
+                                            `[${claim.claimId}] ${claim.text}`,
+                                        ).join('; ')}
+                                    </div>
+                                )}
+                                {a.unresolvedQuestions.length > 0 && (
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                        Questions to verify:
+                                        <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                                            {a.unresolvedQuestions.map((question, questionIndex) => (
+                                                <li key={questionIndex}>{question}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                                 {a.recommendation && (
                                     <div style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
                                         → {a.recommendation}
