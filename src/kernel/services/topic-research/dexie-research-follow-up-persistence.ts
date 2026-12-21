@@ -3,6 +3,7 @@ import type {
   ResearchFollowUpCycleRecord,
   ResearchFollowUpFinalization,
   ResearchFollowUpFinalizationRecord,
+  ResearchFollowUpJournalGuard,
 } from '../../contracts/topic-research-follow-up-persistence';
 import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
 import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
@@ -14,6 +15,7 @@ const HEAD_PREFIX = 'topic-research:follow-up:head:';
 const FINALIZATION_PREFIX = 'topic-research:follow-up:finalization:';
 const FINALIZATION_HEAD_PREFIX = 'topic-research:follow-up:finalization-head:';
 const SESSION_PREFIX = 'topic-research:session:';
+const OPERATION_PREFIX = 'topic-research:operation:';
 type Row = { id: string; value: unknown; createdAt?: number; version?: number };
 type Head = { sessionId: string; sequence: number; updatedAt: string };
 
@@ -203,8 +205,12 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
   async appendFinalization(
     finalization: ResearchFollowUpFinalization,
     expectedSequence: number,
+    expectedOperations: readonly ResearchFollowUpJournalGuard[],
   ): Promise<ResearchFollowUpFinalizationRecord> {
     validateFinalization(finalization);
+    if (!Array.isArray(expectedOperations)) {
+      throw new Error('Follow-up finalization requires an operation journal guard.');
+    }
     if (!Number.isInteger(expectedSequence) || expectedSequence < 0) {
       throw new Error('Expected follow-up finalization sequence must be a non-negative integer.');
     }
@@ -238,6 +244,32 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       }
       if (Date.parse(finalization.finalizedAt) < Date.parse(cycleRecord.calculatedAt)) {
         throw new Error('Follow-up finalization timestamp cannot precede its persisted cycle snapshot.');
+      }
+
+      // The journal snapshot comparison and finalization append share this read-write
+      // transaction. Journal mutations use the same Dexie keyValue table, so a stale
+      // lifecycle read cannot race a concurrent operation transition.
+      const operationRows = await db.keyValue.where('id').startsWith(OPERATION_PREFIX).toArray() as Row[];
+      const currentOperations = operationRows.map(row => row.value as Partial<ResearchFollowUpJournalGuard>)
+        .filter(record => record.sessionId === finalization.sessionId
+          && record.cycleNumber === finalization.cycleNumber)
+        .map(record => {
+          if (typeof record.idempotencyKey !== 'string' || typeof record.questionId !== 'string'
+              || !['running', 'result_ready', 'completed', 'failed'].includes(String(record.status))
+              || typeof record.ownerId !== 'string' || !Number.isInteger(record.fencingEpoch)
+              || !Number.isInteger(record.attempts) || typeof record.updatedAt !== 'string') {
+            throw new Error('Follow-up finalization found a corrupted operation journal record.');
+          }
+          return {
+            idempotencyKey: record.idempotencyKey, sessionId: record.sessionId!,
+            cycleNumber: record.cycleNumber!, questionId: record.questionId!, status: record.status!,
+            ownerId: record.ownerId, fencingEpoch: record.fencingEpoch!, attempts: record.attempts!,
+            updatedAt: record.updatedAt,
+          } as ResearchFollowUpJournalGuard;
+        }).sort((a, b) => a.idempotencyKey.localeCompare(b.idempotencyKey));
+      const expected = [...expectedOperations].sort((a, b) => a.idempotencyKey.localeCompare(b.idempotencyKey));
+      if (stableJson(currentOperations) !== stableJson(expected)) {
+        throw new Error('Stale follow-up finalization rejected: operation journal changed after lifecycle inspection.');
       }
 
       const headId = finalizationHeadKey(finalization.sessionId);
