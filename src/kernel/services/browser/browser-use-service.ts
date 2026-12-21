@@ -285,19 +285,34 @@ export class BrowserUseService {
             }
             const parsed = JSON.parse(raw) as Partial<BrowserSemanticSnapshot>;
             if (typeof parsed.snapshotId !== 'string' ||
+                !/^[a-f0-9]{32}$/i.test(parsed.snapshotId) ||
                 typeof parsed.urlOrigin !== 'string' ||
                 !Array.isArray(parsed.elements) ||
                 parsed.elements.length > 200) {
                 throw new Error('sidecar returned an invalid semantic snapshot');
             }
+            let origin: string;
+            try {
+                const parsedOrigin = new URL(parsed.urlOrigin);
+                if ((parsedOrigin.protocol !== 'http:' && parsedOrigin.protocol !== 'https:') ||
+                    parsedOrigin.origin !== parsed.urlOrigin) {
+                    throw new Error('invalid origin');
+                }
+                origin = parsedOrigin.origin;
+            } catch {
+                throw new Error('sidecar returned an invalid semantic snapshot origin');
+            }
             const elements: BrowserSemanticElement[] = [];
+            const seenRefs = new Set<string>();
             for (const item of parsed.elements) {
                 if (!item || typeof item !== 'object') continue;
                 const candidate = item as Partial<BrowserSemanticElement>;
                 if (typeof candidate.ref !== 'string' || !/^e\d{1,3}$/.test(candidate.ref) ||
-                    typeof candidate.role !== 'string' || candidate.role.length > 32 ||
+                    seenRefs.has(candidate.ref) ||
+                    typeof candidate.role !== 'string' || !/^[a-z][a-z0-9_-]{0,31}$/i.test(candidate.role) ||
                     typeof candidate.name !== 'string' || candidate.name.length > 120 ||
                     typeof candidate.disabled !== 'boolean') continue;
+                seenRefs.add(candidate.ref);
                 elements.push({
                     ref: candidate.ref,
                     role: candidate.role,
@@ -308,7 +323,7 @@ export class BrowserUseService {
             }
             return {
                 snapshotId: parsed.snapshotId,
-                urlOrigin: parsed.urlOrigin.slice(0, 256),
+                urlOrigin: origin,
                 elements,
                 truncated: parsed.truncated === true,
             };
