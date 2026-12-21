@@ -258,9 +258,20 @@ export const registerPhase78: Phase = ({ register }) => {
                             verification: 'verified',
                         };
                     }
-                    const operationStatus = marker.operationId
-                        ? await browserUse.inspectOperation(marker.operationId, { signal: context?.signal })
-                        : 'unknown (marker has no valid operation ID)';
+                    let operationStatus = 'unknown (marker has no valid operation ID)';
+                    if (marker.operationId) {
+                        try {
+                            operationStatus = await browserUse.inspectOperation(marker.operationId, { signal: context?.signal });
+                        } catch (error) {
+                            return {
+                                ok: false,
+                                detail: context?.signal?.aborted
+                                    ? 'Browser recovery inspection cancelled; quarantine remains active.'
+                                    : 'Sidecar status inspection failed; quarantine remains active. ' +
+                                        (error instanceof Error ? error.message : String(error)),
+                            };
+                        }
+                    }
                     let pageEvidence = 'Fresh page inspection unavailable.';
                     let recoveryTicket: string | undefined;
                     try {
