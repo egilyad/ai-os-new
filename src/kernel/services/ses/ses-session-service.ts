@@ -20,12 +20,15 @@ export class SesSessionService {
   }
 
   async runSession(sessionId: string, signal?: AbortSignal): Promise<SesPersistedSession> {
-    const current = await this.store.get(sessionId);
-    if (!current) throw new Error(`SES session not found: ${sessionId}`);
-    if (current.status === 'completed') return current;
-    if (current.status === 'running') throw new Error(`SES session is already running: ${sessionId}`);
-    const started: SesPersistedSession = { ...current, status: 'running', errorMessage: undefined, updatedAt: this.now() };
-    await this.store.save(started);
+    const existing = await this.store.get(sessionId);
+    if (!existing) throw new Error(`SES session not found: ${sessionId}`);
+    if (existing.status === 'completed') return existing;
+    const current = await this.store.claim(sessionId, this.now());
+    if (!current) {
+      const latest = await this.store.get(sessionId);
+      if (latest?.status === 'completed') return latest;
+      throw new Error(`SES session is already running or cannot be claimed: ${sessionId}`);
+    }
     try {
       const engine = new SesLoopEngine(this.createExecutor(current));
       const result = await engine.run(current.config, {
