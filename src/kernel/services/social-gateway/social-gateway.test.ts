@@ -6,6 +6,7 @@ import { SocialGatewayService } from './social-gateway-service';
 function makeAdapter(platform: 'telegram' | 'facebook' | 'instagram' | 'whatsapp'): ISocialAdapter {
     return {
         platform,
+        accountId: 'agent-1',
         getCapabilities: () => ({
             sendText: true,
             receiveMessages: false,
@@ -30,20 +31,32 @@ describe('SocialChannelRegistry', () => {
 
         registry.register(adapter);
 
-        expect(registry.has('telegram')).toBe(true);
-        expect(registry.get('telegram')).toBe(adapter);
+        expect(registry.has('telegram', 'agent-1')).toBe(true);
+        expect(registry.get('telegram', 'agent-1')).toBe(adapter);
         expect(registry.listPlatforms()).toEqual(['telegram']);
-        expect(registry.unregister('telegram')).toBe(true);
-        expect(registry.has('telegram')).toBe(false);
-        expect(registry.unregister('telegram')).toBe(false);
+        expect(registry.unregister('telegram', 'agent-1')).toBe(true);
+        expect(registry.has('telegram', 'agent-1')).toBe(false);
+        expect(registry.unregister('telegram', 'agent-1')).toBe(false);
     });
 
-    it('rejects duplicate adapters for the same platform', () => {
+
+    it('keeps multiple accounts for the same platform isolated', () => {
+        const registry = new SocialChannelRegistry();
+        const first = makeAdapter('telegram');
+        const second = { ...makeAdapter('telegram'), accountId: 'agent-2' };
+        registry.register(first);
+        registry.register(second);
+        expect(registry.get('telegram', 'agent-1')).toBe(first);
+        expect(registry.get('telegram', 'agent-2')).toBe(second);
+        expect(registry.listPlatforms()).toEqual(['telegram']);
+    });
+
+    it('rejects duplicate adapters for the same platform and account', () => {
         const registry = new SocialChannelRegistry();
         registry.register(makeAdapter('telegram'));
 
         expect(() => registry.register(makeAdapter('telegram'))).toThrow(
-            'Social adapter already registered: telegram',
+            'Social adapter already registered: telegram/agent-1',
         );
     });
 });
@@ -57,6 +70,8 @@ describe('SocialGatewayService', () => {
         const service = new SocialGatewayService(registry, { emit } as never);
 
         const result = await service.sendText('telegram', {
+            accountId: 'agent-1',
+            accountId: 'agent-1',
             recipientId: 'chat-1',
             text: 'hello',
         });
@@ -89,7 +104,7 @@ describe('SocialGatewayService', () => {
         const service = new SocialGatewayService(registry, { emit: vi.fn() } as never);
 
         await expect(
-            service.sendText('instagram', { recipientId: 'user-1', text: 'hello' }),
+            service.sendText('instagram', { accountId: 'agent-1', recipientId: 'user-1', text: 'hello' }),
         ).rejects.toThrow('Platform instagram does not support text sending');
     });
 });
