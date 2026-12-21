@@ -183,3 +183,35 @@ Implemented on 2026-12-21.
 - Source retrieval is performed per claim and is capped at 20 claims per run. Runtime latency, browser CORS, provider rate limits and actual public-index availability remain unverified.
 - The change is source-authored and documented, but tests/typecheck have not been executed in a local npm environment. Do not mark this stage as test-passed until a runner confirms it.
 - No paid provider, API key, Gemini request or real public search request was used during implementation.
+
+
+## 9. Stage 4.5 — Gemini Live multi-turn context and lifecycle hardening
+
+Implemented on 2026-12-21.
+
+### Multi-turn context
+
+- `GeminiLiveService.handleUserInput()` now maps the retained session transcript into the provider's chat contract: user turns remain `user`, and Gemini turns become `assistant`.
+- The next request therefore contains prior user/model turns plus the new utterance, instead of sending only the latest phrase.
+- The existing in-memory history cap remains 100 messages; no persistence or database schema was added.
+
+### Lifecycle and cancellation
+
+- Speech recognition result callbacks ignore late events after the session has stopped or failed.
+- Microphone errors now mark the session aborted, clear pending restart timers, abort the active model request, cancel speech synthesis, detach recognition callbacks and stop the recognizer.
+- Recognition auto-restart now requires the session to remain started and non-aborted; restart exceptions transition to an explicit error state rather than creating an unhandled timer exception.
+- Explicit stop detaches recognizer callbacks before stopping the browser object, preventing a late `onend` callback from scheduling a restart.
+- Intentionally aborted/superseded requests are now recognized by their AbortSignal state, including aborts that use a non-DOMException reason. They no longer overwrite the current session with an error.
+
+### Mocked regression tests added
+
+- Verifies that a second user turn sends the prior user turn and prior Gemini answer to the model.
+- Verifies that a superseded request is aborted without replacing the active session with an error.
+- Verifies that stopping during generation aborts the in-flight request and leaves the session idle.
+- Tests use a mocked GoogleGenAIService; they do not invoke Gemini, microphone hardware or public network services.
+
+### Limits and verification
+
+- This remains browser SpeechRecognition + SpeechSynthesis + ordinary Gemini text generation. It is not the native Gemini Live API and does not provide bidirectional realtime audio transport.
+- Tests have been authored but not executed: no local npm environment is currently available, and a GitHub Actions run must be observed before reporting a pass.
+- No API requests, paid features, dependencies, or database changes were introduced.
