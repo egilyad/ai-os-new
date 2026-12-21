@@ -15,9 +15,9 @@ const GEMINI_API_ROOT =
  */
 export function buildGeminiApiUrl(path: string, apiRoot = GEMINI_API_ROOT): string {
     const root = apiRoot.replace(/\/+$/, '');
-    const versionedRoot = root.endsWith('/v1beta') ? root : \`${root}/v1beta\`;
+    const versionedRoot = root.endsWith('/v1beta') ? root : root + '/v1beta';
     const resourcePath = path.replace(/^\/+/, '').replace(/^v1beta\//, '');
-    return \`${versionedRoot}/${resourcePath}\`;
+    return versionedRoot + '/' + resourcePath;
 }
 
 export class GeminiCacheService implements IGeminiCacheService {
