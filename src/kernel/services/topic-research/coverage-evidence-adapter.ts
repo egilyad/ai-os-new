@@ -1,5 +1,6 @@
 import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
 import type { CoverageEvidenceRecord } from '../../contracts/topic-research-system';
+import { projectSessionContradictions } from './contradiction-state-projection';
 
 /**
  * Projects immutable persisted answer/source records into the pure Coverage Matrix
@@ -11,6 +12,19 @@ export function buildCoverageEvidenceRecords(
 ): readonly CoverageEvidenceRecord[] {
   const questions = new Map(session.grid.nodes.map((node) => [node.id, node]));
   const sources = new Map(session.sources.map((source) => [source.id, source]));
+  const unresolvedByClaim = new Map<string, Set<string>>();
+  const answerByClaim = new Map(session.answerRevisions.flatMap(answer =>
+    (answer.contradictions ?? []).map(conflict => [conflict.id, answer] as const)));
+  for (const state of projectSessionContradictions(session)) {
+    if (state.state === 'open') {
+      const answer = answerByClaim.get(state.contradictionId);
+      if (answer) {
+        const ids = unresolvedByClaim.get(answer.id) ?? new Set<string>();
+        ids.add(state.contradictionId);
+        unresolvedByClaim.set(answer.id, ids);
+      }
+    }
+  }
 
   return session.answerRevisions.flatMap((answer) => {
     const question = questions.get(answer.questionId);
@@ -40,7 +54,9 @@ export function buildCoverageEvidenceRecords(
       perspectiveTags: [...answer.perspectiveTags],
       implementationEvidenceIds: [...answer.implementationEvidenceIds],
       knownUnknowns: [...answer.knownUnknowns],
-      unresolvedContradictionIds: [...answer.unresolvedContradictionIds],
+      unresolvedContradictionIds: unresolvedByClaim.has(answer.id)
+        ? [...(unresolvedByClaim.get(answer.id) ?? [])] : [...answer.unresolvedContradictionIds.filter(id =>
+          !projectSessionContradictions(session).some(state => state.contradictionId === id && state.state !== 'open'))],
       crossCheckRecorded: answer.crossCheckRecorded,
     }];
   });
