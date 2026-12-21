@@ -20,6 +20,10 @@ export interface GeminiResearchSource {
     corroboration: 'not_independently_verified';
 }
 
+export interface GeminiClaimEvidence extends GeminiResearchSource {
+    evidenceId: string;
+}
+
 export interface GeminiClaimAnalysis {
     claimId: string;
     claim: string;
@@ -29,7 +33,7 @@ export interface GeminiClaimAnalysis {
     reasoning: string;
     evidenceMode: 'retrieved_context' | 'model_knowledge_only';
     /** Only source records supplied by the retrieval registry and cited by valid evidence ID. */
-    evidence: GeminiResearchSource[];
+    evidence: GeminiClaimEvidence[];
     suggestedCorrection?: string;
 }
 
