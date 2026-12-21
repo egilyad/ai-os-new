@@ -33,7 +33,6 @@ export interface RoleExperimentConfig {
         maxRuns?: number;
         maxInputTokens?: number;
         maxOutputTokens?: number;
-        maxCostUsd?: number;
     };
 }
 
@@ -178,10 +177,6 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
         if (value !== undefined && (typeof value !== 'number' || !Number.isInteger(value) || value < 1)) {
             issues.push(`${field} must be a positive integer.`);
         }
-    }
-    if (config.budget?.maxCostUsd !== undefined &&
-        (!Number.isFinite(config.budget.maxCostUsd) || config.budget.maxCostUsd < 0)) {
-        issues.push('maxCostUsd must be a non-negative finite number.');
     }
 
     if (issues.length) throw new RoleExperimentConfigError(issues);
