@@ -52,7 +52,7 @@ export class GeminiAdapter extends BaseLLMAdapter {
             httpClient ??
             new LLMHttpClient(
                 url,
-                { 'x-goog-api-client': 'genai-js/0.24.1' },
+                {},
                 'x-goog-api-key',
                 'Gemini',
             );
