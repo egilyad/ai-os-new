@@ -196,8 +196,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
         }
     };
 
-    const handleCreate = async (event: React.FormEvent) => {
-        event.preventDefault();
+    const handleCreate = async () => {
         if (busyId || !question.trim() || !provider || !model) return;
         setError('');
         const id = createSessionId();
@@ -229,6 +228,11 @@ const StochasticExclusionSearchPanel: React.FC = () => {
         }
     };
 
+    const handleSubmit = (event: React.FormEvent) => {
+        event.preventDefault();
+        void handleCreate();
+    };
+
     const handleStop = (sessionId: string) => {
         if (!sesSessionService.stopSession(sessionId)) {
             setError(t('ses.stop_unavailable'));
@@ -246,7 +250,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
             </header>
             {error && <div role="alert" style={{ marginBottom: 12, color: tokens.error }}>{error}</div>}
 
-            <form onSubmit={(event) => void handleCreate(event)} style={{ ...cardStyle, display: 'grid', gap: 12, marginBottom: 18 }}>
+            <form onSubmit={handleSubmit} style={{ ...cardStyle, display: 'grid', gap: 12, marginBottom: 18 }}>
                 <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('ses.new_session')}</h2>
                 <label style={{ display: 'grid', gap: 5 }}>
                     <span>{t('ses.task')}</span>
@@ -316,7 +320,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                     </div>
                 </details>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                    <button type="submit" disabled={isBusy || !question.trim() || !provider || !model || loadingModels} style={{ ...buttonStyle, opacity: isBusy ? 0.6 : 1 }}>
+                    <button type="button" onClick={() => void handleCreate()} disabled={isBusy || !question.trim() || !provider || !model || loadingModels} style={{ ...buttonStyle, opacity: isBusy ? 0.6 : 1 }}>
                         {t('ses.create_and_run')}
                     </button>
                     {!providers.length && <span style={{ color: tokens.warning }}>{t('stochastic_search.no_providers')}</span>}
