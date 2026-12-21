@@ -24,7 +24,7 @@ python -m compileall -q scripts/kgd_pilot
 python -m unittest discover -s scripts/kgd_pilot/tests -v
 ```
 
-Pre-capture baseline: **33 E1 tests passed**, GitHub Actions run [50850576648](https://github.com/egilyad/ai-os-new/actions/runs/50850576648), commit `fcc92d6`. KGD focused baseline: **34/34 passed**, run [50850576603](https://github.com/egilyad/ai-os-new/actions/runs/50850576603), commit `fcc92d6`. Both are pre-change baselines; record a common post-change SHA only after both workflows pass on the same commit.
+Post-capture common baseline: **48 E1 tests passed** in run [50852626612](https://github.com/egilyad/ai-os-new/actions/runs/50852626612) and **34 KGD focused tests passed** in run [50852626857](https://github.com/egilyad/ai-os-new/actions/runs/50852626857), both on commit `12975f2efb876200a5d0144b43a2271d53e27b77`. The older pre-capture baseline was 33 E1 / 34 KGD tests on `fcc92d6`.
 
 No API keys, network access, model calls or paid services are used by the offline test stage. Safe-fetch tests use mocked network behavior; no live fetch smoke test is implied.
 
