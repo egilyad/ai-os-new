@@ -27,6 +27,7 @@ function setup(current: TopicResearchSessionRecord = session) {
   const persisted: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
     listCycles: vi.fn(async () => []),
+    appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => []),
     appendCycle: vi.fn(async (cycle: ResearchFollowUpCycle, expected: number) => {
       expect(expected).toBe(seq);
       seq += 1;
