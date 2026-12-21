@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({
-    sessions: [] as Array<Record<string, any>>,
+    sessions: [] as Array<Record<string, unknown>>,
     createSession: vi.fn(),
     runSession: vi.fn(),
     resumeSession: vi.fn(),
@@ -45,7 +45,7 @@ describe('StochasticExclusionSearchPanel', () => {
         mocks.sessions = [];
         mocks.listDatasets.mockResolvedValue([]);
         mocks.readDatasetItems.mockResolvedValue([]);
-        mocks.createSession.mockImplementation(async (id, config, execution) => {
+        mocks.createSession.mockImplementation(async (id: string, config: Record<string, unknown>, execution: Record<string, unknown>) => {
             const created = {
                 id, config, execution, status: 'created',
                 accepted: [], attempts: [], totalAttempts: 0, rejectedDuplicates: 0,
@@ -55,7 +55,7 @@ describe('StochasticExclusionSearchPanel', () => {
             mocks.sessions = [created];
             return created;
         });
-        mocks.runSession.mockImplementation(async (id) => {
+        mocks.runSession.mockImplementation(async (id: string) => {
             const completed = {
                 ...mocks.sessions.find((session) => session.id === id),
                 status: 'completed',
@@ -101,7 +101,7 @@ describe('StochasticExclusionSearchPanel', () => {
             provider: 'openai',
             model: 'model-a',
         });
-        expect(await screen.findByText(/Candidate alpha/)).toBeTruthy();
+        expect((await screen.findAllByText(/Candidate alpha/)).length).toBeGreaterThan(0);
         expect(screen.getByText('ses.accepted_history')).toBeTruthy();
     });
 });
