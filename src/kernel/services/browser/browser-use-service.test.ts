@@ -301,6 +301,12 @@ describe('BrowserUseService (phase70)', () => {
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
+        let observedOperationId = '';
+        const originalFetch = fetchMock;
+        originalFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+            if (url.endsWith('/fill')) observedOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+            return jsonResponse({ ok: true, output: \"Filled textbox 'Search' (text, 19 characters); form was not submitted\", screenshot: 'iVBOR=' });
+        });
         await expect(svc.fillSemantic(
             '0123456789abcdef0123456789abcdef',
             'e2',
@@ -309,13 +315,16 @@ describe('BrowserUseService (phase70)', () => {
             'https://example.com',
             'text',
             'multi agent systems',
-        )).resolves.toEqual({
+        )).resolves.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
             ok: true,
             via: 'sidecar',
             action: 'semantic_fill',
             output: "Filled textbox 'Search' (text, 19 characters); form was not submitted",
             screenshot: 'iVBOR=',
         });
+        expect(observedOperationId).toMatch(/^[a-f0-9]{32}$/);
+        expect(observedClickOperationId).toMatch(/^[a-f0-9]{32}$/);
         expect(fetchMock).toHaveBeenCalledTimes(1);
         await svc.destroy();
     });
@@ -392,6 +401,11 @@ describe('BrowserUseService (phase70)', () => {
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
+        let observedClickOperationId = '';
+        fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+            observedClickOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+            return jsonResponse({ ok: true, output: 'Activated same-origin link e2; current origin https://example.com', screenshot: 'iVBOR=' });
+        });
         await expect(svc.clickSemantic(
             '0123456789abcdef0123456789abcdef',
             'e2',
@@ -399,7 +413,8 @@ describe('BrowserUseService (phase70)', () => {
             'Documentation',
             'https://example.com',
             'https://example.com/docs',
-        )).resolves.toEqual({
+        )).resolves.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
             ok: true,
             via: 'sidecar',
             action: 'semantic_click',
