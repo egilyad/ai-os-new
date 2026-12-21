@@ -140,8 +140,8 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
     };
 }
 
-/** Verify quarantine metadata can be persisted before allowing a browser mutation. */
 /** Shared in-runtime queue for browser mutations across Assistant instances. */
+let browserMutationLaneTail: Promise<void> = Promise.resolve();
 
 /** Serializes mutations across AssistantService instances in this JS runtime. */
 async function acquireBrowserMutationLane(): Promise<() => void> {
