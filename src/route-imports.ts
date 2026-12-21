@@ -7,6 +7,9 @@ import { TECHNIQUE_PANEL_COMPONENTS } from './components/TechniquePanels/techniq
 const StochasticSearchPanelLazy = React.lazy(
     () => import('./components/StochasticSearchPanel/StochasticSearchPanel'),
 );
+const StochasticExclusionSearchPanelLazy = React.lazy(
+    () => import('./components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel'),
+);
 const MissionControl = React.lazy(() => import('./components/LiveCognition/MissionControl'));
 const LiveWorkspace = React.lazy(() => import('./components/LiveCognition/LiveWorkspace'));
 const ChatPanel = React.lazy(() => import('./components/ChatPanel/ChatPanel'));
@@ -459,6 +462,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'debate-system-research': DebateSystemResearch,
     'research-engine': ResearchHubLazy,
     'stochastic-search': StochasticSearchPanelLazy,
+    'stochastic-exclusion-search': StochasticExclusionSearchPanelLazy,
     'research-cockpit': ResearchCockpitPanelLazy,
     skills: SkillsPanelLazy,
     tools: ToolsPanelLazy,
