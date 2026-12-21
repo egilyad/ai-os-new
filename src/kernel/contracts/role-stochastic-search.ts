@@ -165,6 +165,12 @@ export function validateRoleExperimentConfig(config: RoleExperimentConfig): void
         ['rpmLimit', config.runner?.rpmLimit],
         ['tpmLimit', config.runner?.tpmLimit],
         ['maxTotalTokens', config.budget?.maxTotalTokens],
+    ] as const) {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+            issues.push(`${field} must be a positive integer.`);
+        }
+    }
+    for (const [field, value] of [
         ['maxRuns', config.budget?.maxRuns],
         ['maxInputTokens', config.budget?.maxInputTokens],
         ['maxOutputTokens', config.budget?.maxOutputTokens],
