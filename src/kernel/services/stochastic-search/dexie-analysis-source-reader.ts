@@ -49,8 +49,9 @@ function applyQuery(items: AnalysisDatasetItem[], query?: AnalysisDatasetQuery):
 }
 
 function mapStochasticRun(run: StochasticRunRecord): AnalysisDatasetItem {
+    // Completion means generation finished; it is not an acceptance judgment.
+    // Until a persisted judge/evaluation record exists, completed runs remain pending.
     const status: AnalysisDatasetItem['status'] =
-        run.status === 'completed' ? 'accepted' :
         run.status === 'failed' ? 'error' : 'pending';
     return {
         itemId: run.id,
@@ -65,8 +66,9 @@ function mapStochasticRun(run: StochasticRunRecord): AnalysisDatasetItem {
 }
 
 function mapRoleRun(run: RoleRunRecord, experiment: RoleExperimentRecord): AnalysisDatasetItem {
+    // A successful provider call is not a quality/acceptance decision.
+    // Keep it pending until a real persisted evaluation supplies accepted/rejected.
     const status: AnalysisDatasetItem['status'] =
-        run.status === 'succeeded' ? 'accepted' :
         run.status === 'failed' || run.status === 'cancelled' ? 'error' : 'pending';
     return {
         itemId: run.runId,
@@ -91,7 +93,7 @@ async function stochasticDatasetMeta(research: StochasticResearchRecord): Promis
         createdAt: toIso(research.createdAt),
         updatedAt: toIso(research.updatedAt),
         totalItems: runs.length,
-        acceptedItems: runs.filter((run) => run.status === 'completed').length,
+        acceptedItems: 0, // No persisted accepted/rejected judge result exists in StochasticRunRecord.
         metadata: {
             provider: research.provider,
             model: research.model,
@@ -114,7 +116,7 @@ async function roleDatasetMeta(experiment: RoleExperimentRecord): Promise<Analys
         createdAt: toIso(experiment.createdAt),
         updatedAt: toIso(latestRunTime),
         totalItems: runs.length,
-        acceptedItems: runs.filter((run) => run.status === 'succeeded').length,
+        acceptedItems: 0, // Provider success is not a persisted acceptance judgment.
         metadata: {
             provider: experiment.config.providerId,
             model: experiment.config.modelId,
