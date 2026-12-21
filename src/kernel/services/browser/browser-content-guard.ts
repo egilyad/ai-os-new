@@ -26,9 +26,9 @@ export function formatUntrustedBrowserPage(input: {
     let shortened = input.truncated;
     const build = (): string => [
         OPEN_MARKER,
-        \`Origin: \${input.origin}\`,
-        \`Characters: \${Array.from(excerpt).length}\${shortened ? ' (content truncated to fit tool output)' : ''}\`,
-        \`Page text as a JSON string: \${JSON.stringify(excerpt)}\`,
+        'Origin: ' + input.origin,
+        'Characters: ' + Array.from(excerpt).length + (shortened ? ' (content truncated to fit tool output)' : ''),
+        'Page text as a JSON string: ' + JSON.stringify(excerpt),
         CLOSE_MARKER,
     ].join('\n');
 
