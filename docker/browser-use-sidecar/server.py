@@ -873,7 +873,8 @@ async def _read_page_locked(req: PageReadRequest) -> dict[str, Any]:
         [d.strip() for d in os.environ.get("BROWSER_USE_ALLOWED_DOMAINS", "").split(",") if d.strip()]
         or None
     )
-    validated_url = _check_url(page.url, allowed)
+    initial_url = page.url
+    validated_url = _check_url(initial_url, allowed)
     try:
         # inner_text returns rendered/visible text, not raw HTML or input values.
         # Editable regions are redacted before any text is returned to the Assistant.
@@ -887,6 +888,8 @@ async def _read_page_locked(req: PageReadRequest) -> dict[str, Any]:
             raise ValueError("body text is not a string")
         text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
         text = text.strip()
+        if page.is_closed() or page.url != initial_url:
+            raise HTTPException(status_code=409, detail="page changed while reading; retry with the current page")
         parsed = urllib.parse.urlparse(validated_url)
         origin = f"{parsed.scheme}://{parsed.netloc}"
         return {
