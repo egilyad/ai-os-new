@@ -26,7 +26,25 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [report, setReport] = useState<GeminiEvidenceIntegrityReport | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [graphQuery, setGraphQuery] = useState('');
+    const [graphType, setGraphType] = useState('all');
+    const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
     const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
+    const normalizedGraphQuery = graphQuery.trim().toLocaleLowerCase();
+    const visibleGraphNodes = graph?.nodes.filter((node) =>
+        (graphType === 'all' || node.type === graphType)
+        && (!normalizedGraphQuery || [node.id, node.label, node.detail, node.status]
+            .some((value) => value?.toLocaleLowerCase().includes(normalizedGraphQuery))),
+    ) ?? [];
+    const visibleGraphNodeIds = new Set(visibleGraphNodes.map((node) => node.id));
+    const visibleGraphEdges = graph?.edges.filter((edge) =>
+        visibleGraphNodeIds.has(edge.from) && visibleGraphNodeIds.has(edge.to),
+    ) ?? [];
+    const selectedGraphNode = graph?.nodes.find((node) => node.id === selectedGraphNodeId) ?? null;
+    const selectedGraphEdges = selectedGraphNode
+        ? graph?.edges.filter((edge) => edge.from === selectedGraphNode.id || edge.to === selectedGraphNode.id) ?? []
+        : [];
+    const graphNodeById = new Map(graph?.nodes.map((node) => [node.id, node]) ?? []);
 
     const handleRun = useCallback(async () => {
         if (!sessionId || !service || loading) return;
@@ -124,25 +142,69 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                     </div>
                                 )}
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                                <input
+                                    aria-label="Search graph nodes"
+                                    type="search"
+                                    value={graphQuery}
+                                    onChange={(event) => setGraphQuery(event.target.value)}
+                                    placeholder="Search IDs, labels, details..."
+                                    style={{ flex: '1 1 220px', minWidth: 180, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--surface-secondary)', color: 'var(--slate-200)' }}
+                                />
+                                <select
+                                    aria-label="Filter graph node type"
+                                    value={graphType}
+                                    onChange={(event) => setGraphType(event.target.value)}
+                                    style={{ flex: '0 1 190px', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--surface-secondary)', color: 'var(--slate-200)' }}
+                                >
+                                    <option value="all">All node types</option>
+                                    <option value="claim">Claims</option>
+                                    <option value="evidence">Evidence</option>
+                                    <option value="source_cluster">Source clusters</option>
+                                    <option value="tension">Tensions</option>
+                                    <option value="position">Positions</option>
+                                    <option value="anomaly">Anomalies</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() => { setGraphQuery(''); setGraphType('all'); setSelectedGraphNodeId(null); }}
+                                    style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'transparent', color: 'var(--slate-300)', cursor: 'pointer' }}
+                                >
+                                    Reset
+                                </button>
+                            </div>
+                            <div style={{ color: 'var(--slate-500)', fontSize: '0.7rem', marginBottom: 8 }}>
+                                Showing {visibleGraphNodes.length} of {graph?.nodes.length ?? 0} nodes and {visibleGraphEdges.length} of {graph?.edges.length ?? 0} links. Select a node to inspect its direct relationships.
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
                                 <div>
                                     <strong style={{ color: 'var(--slate-300)', fontSize: '0.78rem' }}>Nodes</strong>
-                                    {graph.nodes.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginTop: 6 }}>No graph nodes.</div>}
-                                    {graph.nodes.map((node) => (
-                                        <div key={node.id} style={{ borderTop: '1px solid var(--border-subtle)', padding: '7px 0', marginTop: 5 }}>
-                                            <div style={{ color: 'var(--slate-200)', fontSize: '0.76rem', fontWeight: 600 }}>
+                                    {visibleGraphNodes.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginTop: 6 }}>No nodes match this filter.</div>}
+                                    {visibleGraphNodes.map((node) => (
+                                        <button
+                                            type="button"
+                                            key={node.id}
+                                            aria-pressed={selectedGraphNodeId === node.id}
+                                            onClick={() => setSelectedGraphNodeId(selectedGraphNodeId === node.id ? null : node.id)}
+                                            style={{
+                                                display: 'block', width: '100%', textAlign: 'left',
+                                                border: selectedGraphNodeId === node.id ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+                                                background: selectedGraphNodeId === node.id ? 'rgba(13,148,136,0.12)' : 'transparent',
+                                                borderRadius: 8, padding: 8, marginTop: 6, cursor: 'pointer',
+                                            }}
+                                        >
+                                            <div style={{ color: 'var(--slate-200)', fontSize: '0.74rem', fontWeight: 600 }}>
                                                 {node.type.replace('_', ' ')} · {node.id}
                                             </div>
                                             <div style={{ color: 'var(--slate-400)', fontSize: '0.74rem', overflowWrap: 'anywhere' }}>{node.label}</div>
-                                            {node.detail && <div style={{ color: 'var(--slate-500)', fontSize: '0.68rem', overflowWrap: 'anywhere' }}>{node.detail}</div>}
                                             {node.status && <div style={{ color: 'var(--slate-500)', fontSize: '0.66rem' }}>Status: {node.status}</div>}
-                                        </div>
+                                        </button>
                                     ))}
                                 </div>
                                 <div>
                                     <strong style={{ color: 'var(--slate-300)', fontSize: '0.78rem' }}>Relationships</strong>
-                                    {graph.edges.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginTop: 6 }}>No validated links.</div>}
-                                    {graph.edges.map((edge) => (
+                                    {visibleGraphEdges.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginTop: 6 }}>No links between the visible nodes.</div>}
+                                    {visibleGraphEdges.map((edge) => (
                                         <div key={edge.id} style={{ borderTop: '1px solid var(--border-subtle)', padding: '7px 0', marginTop: 5 }}>
                                             <div style={{ color: 'var(--slate-400)', fontSize: '0.7rem' }}>{edge.type.replace('_', ' ')}</div>
                                             <div style={{ color: 'var(--slate-200)', fontSize: '0.72rem', overflowWrap: 'anywhere' }}>
@@ -152,6 +214,31 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                     ))}
                                 </div>
                             </div>
+                            {selectedGraphNode && (
+                                <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: 'rgba(13,148,136,0.08)', border: '1px solid var(--border-subtle)' }}>
+                                    <strong style={{ color: 'var(--slate-200)', fontSize: '0.8rem' }}>Selected: {selectedGraphNode.type} · {selectedGraphNode.id}</strong>
+                                    <div style={{ color: 'var(--slate-300)', fontSize: '0.78rem', marginTop: 5 }}>{selectedGraphNode.label}</div>
+                                    {selectedGraphNode.detail && <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem', marginTop: 4, overflowWrap: 'anywhere' }}>{selectedGraphNode.detail}</div>}
+                                    <div style={{ color: 'var(--slate-400)', fontSize: '0.72rem', marginTop: 8 }}>Direct relationships ({selectedGraphEdges.length})</div>
+                                    {selectedGraphEdges.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem' }}>No direct relationships.</div>}
+                                    {selectedGraphEdges.map((edge) => {
+                                        const neighborId = edge.from === selectedGraphNode.id ? edge.to : edge.from;
+                                        const neighbor = graphNodeById.get(neighborId);
+                                        return (
+                                            <div key={edge.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderTop: '1px solid var(--border-subtle)' }}>
+                                                <span style={{ color: 'var(--slate-500)', fontSize: '0.68rem', flex: 1 }}>
+                                                    {edge.from === selectedGraphNode.id ? '→' : '←'} {edge.type.replace('_', ' ')} · {neighbor?.label ?? neighborId}
+                                                </span>
+                                                {neighbor && (
+                                                    <button type="button" onClick={() => setSelectedGraphNodeId(neighbor.id)} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.68rem' }}>
+                                                        Open
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </section>
                     )}
 
