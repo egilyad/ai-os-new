@@ -120,7 +120,7 @@ describe('DexieResearchFollowUpPersistence', () => {
 
   it('rejects finalizations with missing cycles, inconsistent counts, or stale session revisions', async () => {
     const store = new DexieResearchFollowUpPersistence();
-    await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/cycle snapshot/);
+    await expect(store.appendFinalization(finalization(), 0, [])).rejects.toThrow(/cycle snapshot/);
     await store.appendCycle(cycle(), 0);
     await expect(store.appendFinalization({
       ...finalization(), taskCounts: { ...finalization().taskCounts, total: 2 },
@@ -128,7 +128,7 @@ describe('DexieResearchFollowUpPersistence', () => {
     mocks.rows.set('topic-research:session:' + sessionId, {
       id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 4 },
     });
-    await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/Stale follow-up finalization/);
+    await expect(store.appendFinalization(finalization(), 0, [])).rejects.toThrow(/Stale follow-up finalization/);
   });
 
   it('rejects a stale journal snapshot inside the finalization transaction', async () => {
