@@ -87,25 +87,55 @@ export class GeminiLiveService implements IGeminiLiveService {
         this.recognition.lang = navigator.language?.startsWith('ru') ? 'ru-RU' : 'en-US';
 
         this.recognition.onresult = (event: SpeechRecognitionEvent) => {
+            if (this.aborted || !this._started) return;
             const last = event.results[event.results.length - 1]!;
             if (last.isFinal) {
                 const t = last[0]!.transcript.trim();
-                if (t) this.handleUserInput(t);
+                if (t) void this.handleUserInput(t);
             }
         };
 
         this.recognition.onerror = () => {
             this._started = false;
+            this.aborted = true;
+            this.clearRestartTimer();
+            this.abortController?.abort();
+            this.abortController = null;
+            this.synth?.cancel();
+            const recognition = this.recognition;
+            this.recognition = null;
+            if (recognition) {
+                recognition.onend = null;
+                recognition.stop();
+            }
             this.session = { ...this.session, status: 'error', error: 'Microphone error' };
         };
 
         this.recognition.onend = () => {
-            if (!this.aborted && this.session.status !== 'error') {
+            if (!this.aborted && this._started && this.session.status !== 'error') {
                 const currentStatus = this.session.status;
+                this.clearRestartTimer();
                 this.restartTimer = setTimeout(() => {
                     this.restartTimer = null;
-                    if (!this.aborted && this.session.status === currentStatus) {
-                        this.recognition?.start();
+                    if (
+                        !this.aborted &&
+                        this._started &&
+                        this.session.status === currentStatus
+                    ) {
+                        try {
+                            this.recognition?.start();
+                        } catch (error) {
+                            LOGGER.warn('GeminiLive', 'Speech recognition restart failed', {
+                                error: String(error),
+                            });
+                            this._started = false;
+                            this.aborted = true;
+                            this.session = {
+                                ...this.session,
+                                status: 'error',
+                                error: 'Microphone restart failed',
+                            };
+                        }
                     }
                 }, 100);
             }
@@ -125,9 +155,15 @@ export class GeminiLiveService implements IGeminiLiveService {
         this.abortController?.abort(new Error('StoppedByUser'));
         this.abortController = null;
         this.clearRestartTimer();
-        this.recognition?.stop();
-        this.synth?.cancel();
+        const recognition = this.recognition;
         this.recognition = null;
+        if (recognition) {
+            recognition.onresult = null;
+            recognition.onerror = null;
+            recognition.onend = null;
+            recognition.stop();
+        }
+        this.synth?.cancel();
         this.session = { ...this.session, status: 'idle' };
     }
 
@@ -165,7 +201,10 @@ export class GeminiLiveService implements IGeminiLiveService {
             this.synth.cancel();
         }
 
-        const chatMessages = [{ role: 'user' as const, content: text }];
+        const chatMessages = msgs.map((message) => ({
+            role: message.role === 'model' ? ('assistant' as const) : ('user' as const),
+            content: message.text,
+        }));
 
         try {
             let fullText = '';
@@ -209,7 +248,10 @@ export class GeminiLiveService implements IGeminiLiveService {
                 this.session = { ...this.session, status: 'listening' };
             }
         } catch (e) {
-            if (e instanceof DOMException && e.name === 'AbortError') return;
+            if (
+                signal.aborted ||
+                (e instanceof DOMException && e.name === 'AbortError')
+            ) return;
             const errMsg = e instanceof Error ? e.message : String(e);
             LOGGER.error('GeminiLive', 'LLM call failed', { error: errMsg });
             this._started = false;
