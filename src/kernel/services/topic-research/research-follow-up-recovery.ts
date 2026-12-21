@@ -84,6 +84,7 @@ export class ResearchFollowUpRecoveryService {
 
     const cycleById = new Map(storedCycles.map(record => [record.id, record]));
     let previousFinalizationSequence = 0;
+    let previousFinalizedCycleNumber = -1;
     const finalizationIds = new Set<string>();
     const finalizedCycleNumbers = new Set<number>();
     for (const record of storedFinalizations) {
@@ -96,6 +97,7 @@ export class ResearchFollowUpRecoveryService {
           || record.planSessionRevision > record.sessionRevision
           || !Number.isInteger(record.sequence) || record.sequence !== previousFinalizationSequence + 1
           || !Number.isFinite(Date.parse(record.finalizedAt)) || !cycle
+          || record.cycleNumber <= previousFinalizedCycleNumber
           || finalizedCycleNumbers.has(record.cycleNumber)
           || cycle.sessionRevision !== record.planSessionRevision
           || cycle.cycle.plan.id !== record.planId || cycle.cycle.plan.queueId !== record.queueId
@@ -104,6 +106,7 @@ export class ResearchFollowUpRecoveryService {
       }
       finalizationIds.add(record.id);
       finalizedCycleNumbers.add(record.cycleNumber);
+      previousFinalizedCycleNumber = record.cycleNumber;
       previousFinalizationSequence = record.sequence;
     }
 
