@@ -44,9 +44,29 @@ from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="browser-use-sidecar", version="0.1.0")
+
+def _valid_bearer_token(authorization: Optional[str], expected_token: str) -> bool:
+    """Optional constant-time shared-token check; an unset token preserves loopback-only dev mode."""
+    if not expected_token:
+        return True
+    return hmac.compare_digest(authorization or "", f"Bearer {expected_token}")
+
+
+@app.middleware("http")
+async def require_browser_sidecar_token(request: Request, call_next):
+    # Keep liveness probes unauthenticated; every browser/control endpoint is gated
+    # whenever BROWSER_USE_TOKEN is configured.
+    if request.method == "GET" and request.url.path == "/health":
+        return await call_next(request)
+    expected_token = os.environ.get("BROWSER_USE_TOKEN", "").strip()
+    if not _valid_bearer_token(request.headers.get("authorization"), expected_token):
+        return JSONResponse(status_code=401, content={"detail": "unauthorized"})
+    return await call_next(request)
+
 
 # Браузер (панель Agent Tasks) ходит сюда кросс-доменно
 # (5173/5199/... -> 3100): без CORS preflight OPTIONS даёт 405 и fetch
