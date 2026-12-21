@@ -97,3 +97,9 @@ After approval and the pre-action audit append, the Assistant checks the turn's 
 This is not a rollback guarantee: cancellation after dispatch may race with an already-started browser operation. HTTP abort does not by itself prove that the sidecar stopped the operation. The sidecar currently serializes operations with a shared lock; disconnect-aware cancellation while waiting for that lock and explicit outcome reconciliation remain follow-up work. Do not automatically retry a mutation with an unknown outcome.
 
 Regression tests were added for cancellation during intent persistence; execution in CI has not yet been verified.
+
+### B6.4 — queued request disconnect
+
+The sidecar checks the HTTP client's disconnect state after acquiring the shared session lock and before dispatching /act, /click or /fill. A disconnected request is rejected with 499. This reduces stale queued actions but cannot undo an operation already dispatched, nor eliminate a disconnect race after the check. No automatic retry is safe when the outcome is unknown.
+
+Tests cover disconnected requests and a simulated disconnect while queued. These are authored tests, not a verified CI result.
