@@ -153,10 +153,11 @@ export function mergeSourceIntoGraph(
     let skippedEvidence = 0;
 
     const remapEvidence = (items: GraphEvidence[] | undefined): GraphEvidence[] =>
-        (items ?? []).map((item) => ({
-            ...item,
-            sourceId: sourceIdMap.get(item.sourceId) ?? item.sourceId,
-        }));
+        (items ?? []).flatMap((item) => {
+            const sourceId = sourceIdMap.get(item.sourceId) ??
+                (usedSourceIds.has(item.sourceId) ? item.sourceId : undefined);
+            return sourceId ? [{ ...item, sourceId }] : [];
+        });
 
     for (const incomingId of orderedNodeIds(incoming)) {
         const incomingNode = incoming.nodes[incomingId]!;
@@ -177,7 +178,12 @@ export function mergeSourceIntoGraph(
             }
         }
 
+        const rawEvidenceCount = incomingNode.metadata?.evidence?.length ?? 0;
         const incomingEvidence = remapEvidence(incomingNode.metadata?.evidence);
+        skippedEvidence += rawEvidenceCount - incomingEvidence.length;
+        const incomingSourceIds = (incomingNode.metadata?.sourceIds ?? [])
+            .map((id) => sourceIdMap.get(id) ?? id)
+            .filter((id) => usedSourceIds.has(id));
         if (bestId) {
             const target = nodes[bestId]!;
             const evidence = [...(target.metadata?.evidence ?? [])];
@@ -195,9 +201,9 @@ export function mergeSourceIntoGraph(
             }
             const sourceIds = [...new Set([
                 ...(target.metadata?.sourceIds ?? []),
-                ...(incomingNode.metadata?.sourceIds ?? []).map((id) => sourceIdMap.get(id) ?? id),
+                ...incomingSourceIds,
                 ...incomingEvidence.map((item) => item.sourceId),
-            ])];
+            ])].slice(0, 200);
             nodes[bestId] = {
                 ...target,
                 content: target.content ?? incomingNode.content,
