@@ -73,3 +73,18 @@ Approval text is partly derived from page-controlled semantic labels and model-p
 - Invalid or mismatched targets display an explicit placeholder and remain subject to the sidecar's independent validation. Display sanitization is not a replacement for target revalidation.
 
 Tests cover bidi/control characters, length bounds, unsafe schemes, embedded credentials, hidden query/fragment values, and origin mismatch. This protects the human-readable approval projection; it does not make arbitrary page content trustworthy or prevent all prompt injection.
+
+
+## B6.3 — Approval-to-execution audit gate
+
+The Assistant now requires a durable audit intent record before invoking any of the current browser mutation actions (`assistant.browser.navigate`, `assistant.browser.click`, `assistant.browser.fill`). The order is:
+
+1. Evaluate the permission policy; an explicit deny stops the operation.
+2. Request the per-operation human approval; missing approval service or a denial stops the operation.
+3. Persist an `assistant:browser:approved-intent` record through the existing hash-chained AuditService.
+4. Only after that append succeeds, invoke the browser action.
+5. On success, the existing outcome audit append remains in place.
+
+If AuditService is unavailable or the pre-action append fails, the browser mutation is blocked. The intent record stores only the action and a bounded safe projection; fill values are explicitly removed from the audit detail. Read-only snapshot and page-reading actions do not require this mutation-intent record. No parallel audit database or new Dexie table is introduced.
+
+Tests cover both failure-closed behavior (approval granted but audit persistence fails, so the action never runs) and ordering (approval → intent audit → execution → outcome audit). These tests are authored but remain unverified until the repository CI runs.
