@@ -107,6 +107,58 @@ class BrowserOperationLedgerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await server.browser_operation_status(operation_id))["status"], "not_started")
         execute.assert_not_awaited()
 
+    async def test_concurrent_duplicate_operation_id_never_dispatches_twice(self):
+        request = ConnectedRequest()
+        operation_id = "d" * 32
+        request.headers = {"x-browser-operation-id": operation_id}
+        started = asyncio.Event()
+        finish = asyncio.Event()
+        execute = AsyncMock(side_effect=self._wait_for_finish(started, finish))
+
+        first = asyncio.create_task(server._run_browser_operation(request, execute))
+        await started.wait()
+        with self.assertRaises(server.HTTPException) as raised:
+            await server._run_browser_operation(request, AsyncMock())
+        self.assertEqual(raised.exception.status_code, 409)
+        finish.set()
+        self.assertTrue((await first)["ok"])
+        execute.assert_awaited_once()
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "completed")
+
+    @staticmethod
+    async def _wait_for_finish(started, finish):
+        started.set()
+        await finish.wait()
+        return {"ok": True}
+
+    async def test_full_ledger_refuses_new_operation_before_dispatch(self):
+        server._browser_operations.update({
+            f"{index:032x}": "completed"
+            for index in range(server._BROWSER_OPERATION_LIMIT)
+        })
+        request = ConnectedRequest()
+        operation_id = "f" * 32
+        request.headers = {"x-browser-operation-id": operation_id}
+        execute = AsyncMock()
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server._run_browser_operation(request, execute)
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertNotIn(operation_id, server._browser_operations)
+        execute.assert_not_awaited()
+
+    async def test_sidecar_restart_makes_previous_operation_status_unknown(self):
+        request = ConnectedRequest()
+        operation_id = "e" * 32
+        request.headers = {"x-browser-operation-id": operation_id}
+        await server._run_browser_operation(request, AsyncMock(return_value={"ok": True}))
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "completed")
+
+        # A process restart loses this intentionally in-memory ledger.
+        server._browser_operations.clear()
+        self.assertEqual((await server.browser_operation_status(operation_id))["status"], "unknown")
+
 
 class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
     async def test_disconnected_request_does_not_dispatch_after_lock(self):
