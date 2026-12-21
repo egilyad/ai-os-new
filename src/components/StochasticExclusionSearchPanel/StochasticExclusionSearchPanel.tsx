@@ -175,7 +175,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
         setBusyId(session.id);
         setError('');
         setSessions((current) => current.map((item) =>
-            item.id === session.id ? { ...item, status: 'running' } : item,
+            item.id === session.id ? { ...item, status: 'running' as const } : item,
         ));
         try {
             if (resume) {
