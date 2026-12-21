@@ -1,10 +1,12 @@
-import type { IRoleExperimentStore } from '../../contracts/role-experiment-store';
+import type { IRoleExperimentStore, RoleRunLeaseProof } from '../../contracts/role-experiment-store';
 import type {
     RoleExperimentRecord,
     RoleRunRecord,
     RoleRunAttempt,
 } from '../../contracts/role-stochastic-search';
 import { getDexieDb } from '../database-service';
+
+const leaseKey = (experimentId: string) => `role-stochastic-search:lease:${experimentId}`;
 
 /**
  * Isolated persistence for Role Stochastic Search.
@@ -39,7 +41,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
 
     async updateExperiment(
         experimentId: string,
-        changes: Partial<Pick<RoleExperimentRecord, 'status' | 'roleDriftDecisions' | 'analysisVersion'>>,
+        changes: Partial<Pick<RoleExperimentRecord, 'status' | 'roleDriftDecisions' | 'analysisVersion' | 'budgetUsage' | 'budgetExceededReason'>>,
     ): Promise<void> {
         const table = getDexieDb().roleExperiments;
         if (!(await table.get(experimentId))) {
@@ -60,7 +62,7 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
     }
 
     /** A stop request wins over a concurrent normal completion. */
-    async finalizeExperiment(experimentId: string, status: 'stopped' | 'completed' | 'completed_with_errors'): Promise<void> {
+    async finalizeExperiment(experimentId: string, status: 'stopped' | 'completed' | 'completed_with_errors' | 'budget_exhausted'): Promise<void> {
         const db = getDexieDb();
         await db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
             const current = await db.roleExperiments.get(experimentId);
@@ -170,11 +172,21 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
     }
 
     /** Commit the terminal result and its attempt together, or neither. */
-    async finishRun(runId: string, changes: Partial<RoleRunRecord>, attempt: RoleRunAttempt): Promise<void> {
+    async finishRun(runId: string, changes: Partial<RoleRunRecord>, attempt: RoleRunAttempt, leaseProof: RoleRunLeaseProof): Promise<void> {
         const db = getDexieDb();
-        await db.transaction('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, async () => {
+        await db.transaction('rw', db.roleExperiments, db.roleRuns, db.roleRunAttempts, db.keyValue, async () => {
             const current = await db.roleRuns.get(runId);
             if (!current || current.status !== 'running') throw new Error(`Role run is not running: ${runId}`);
+            const leaseRow = await db.keyValue.get(leaseKey(leaseProof.experimentId));
+            const lease = leaseRow?.value as {
+                experimentId: string; ownerId: string; fencingEpoch: number; expiresAtMs: number;
+            } | undefined;
+            if (!lease || lease.experimentId !== current.experimentId ||
+                lease.ownerId !== leaseProof.ownerId ||
+                lease.fencingEpoch !== leaseProof.fencingEpoch ||
+                lease.expiresAtMs <= leaseProof.nowMs) {
+                throw new Error('Role experiment lease lost; stale worker cannot commit a result.');
+            }
             if (
                 typeof current.claimToken !== 'string' ||
                 current.claimToken.length === 0 ||
