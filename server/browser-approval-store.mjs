@@ -192,7 +192,7 @@ export function createBrowserApprovalStore({
             const record = state.approvals.find((item) => item.id === approvalId);
             if (!record) throw new Error('approval not found');
             const timestamp = now();
-            if (record.status === 'PENDING' && record.expiresAt <= timestamp) {
+            if ((record.status === 'PENDING' || record.status === 'APPROVED') && record.expiresAt <= timestamp) {
                 record.status = 'EXPIRED';
                 record.expiredAt = timestamp;
                 writeStore(file, state);
