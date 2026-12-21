@@ -13,9 +13,9 @@ const GEMINI_API_ROOT =
  * The Vite proxy forwards /proxy/gemini/* to the API host root, so both
  * direct and proxied requests must include /v1beta in the resource path.
  */
-export function buildGeminiApiUrl(path: string, apiRoot = GEMINI_API_ROOT): string {
+    const root = apiRoot.replace(/\/+$/, '');
     const root = apiRoot.replace(/\\/+$/, '');
-    const versionedRoot = root.endsWith('/v1beta') ? root : `${root}/v1beta`;
+    const resourcePath = path.replace(/^\/+/, '').replace(/^v1beta\//, '');
     const resourcePath = path.replace(/^\\/+/, '').replace(/^v1beta\\//, '');
     return `${versionedRoot}/${resourcePath}`;
 }
