@@ -1,20 +1,34 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap');
 
 :root {
-  --bg-main: #09090b;
-  --bg-panel: #111114;
-  --bg-sidebar: #0f0f12;
-  --accent-color: #3b82f6;
-  --accent-glow: rgba(59, 130, 246, 0.5);
-  --text-main: #fafafa;
-  --text-muted: #71717a;
-  --border: #27272a;
-  --success: #10b981;
-  --error: #ef4444;
-  --header-bg: rgba(9, 9, 11, 0.8);
+  --bg-main: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-sidebar: #f1f5f9;
+  --accent-color: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.3);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --error: #dc2626;
+  --header-bg: rgba(255, 255, 255, 0.88);
   --sidebar-width: 280px;
   --sidebar-collapsed-width: 80px;
   --header-height: 72px;
+}
+
+[data-theme='dark'] {
+  --bg-main: #0d1117;
+  --bg-panel: #141922;
+  --bg-sidebar: #111720;
+  --accent-color: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.5);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --success: #10b981;
+  --error: #ef4444;
+  --header-bg: rgba(13, 17, 23, 0.88);
 }
 
 [data-theme='light'] {
@@ -136,11 +150,42 @@
    Single source of truth for colors/spacing/radius/type.
    Components must reference these via var(--token) (or the
    tokens.ts mirror for dynamic inline styles) instead of raw
-   hex/rgba literals. Default (:root) = dark Tailwind slate.
+   hex/rgba literals. Default (:root) = light slate; dark theme is explicitly scoped.
    ============================================================ */
 
 :root {
-  /* Slate scale (dark default) */
+  /* Slate scale tuned for light surfaces: slate-50 is the strongest text. */
+  --slate-50: #0f172a;
+  --slate-100: #1e293b;
+  --slate-200: #334155;
+  --slate-300: #475569;
+  --slate-400: #64748b;
+  --slate-500: #64748b;
+  --slate-600: #94a3b8;
+  --slate-700: #cbd5e1;
+  --slate-800: #e2e8f0;
+  --slate-900: #f1f5f9;
+  --slate-950: #f8fafc;
+
+  --accent: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.3);
+  --success: #16a34a;
+  --error: #dc2626;
+  --warning: #d97706;
+  --info: #0284c7;
+  --purple: #7c3aed;
+  --purple-muted: #7c3aed;
+
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --border-subtle: #eef2f7;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+}
+
+
+[data-theme='dark'] {
   --slate-50: #f8fafc;
   --slate-100: #f1f5f9;
   --slate-200: #e2e8f0;
@@ -152,8 +197,6 @@
   --slate-800: #1e293b;
   --slate-900: #0f172a;
   --slate-950: #020617;
-
-  /* Semantic colors */
   --accent: #3b82f6;
   --accent-glow: rgba(59, 130, 246, 0.5);
   --success: #10b981;
@@ -162,40 +205,13 @@
   --info: #38bdf8;
   --purple: #8b5cf6;
   --purple-muted: #a78bfa;
-
-  /* Surface + border helpers */
-  --surface: #0f172a;
+  --surface: #141922;
   --surface-alt: #1e293b;
-  --bg-elevated: #111114;
+  --bg-elevated: #111720;
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.2);
-
-  /* Spacing scale (rem) */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-
-  /* Radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-full: 999px;
-
-  /* Font size */
-  --text-xs: 0.7rem;
-  --text-sm: 0.75rem;
-  --text-base: 0.8rem;
-  --text-md: 0.85rem;
-  --text-lg: 1rem;
-  --text-xl: 1.1rem;
 }
-
 [data-theme='light'] {
   /* Slate scale inverted so component surfaces become light */
   --slate-50: #020617;
@@ -249,12 +265,14 @@
   --purple: #c4b5fd;
   --purple-muted: #c4b5fd;
 
-  --surface: #0a0a0a;
-  --surface-alt: #111111;
-  --bg-elevated: #0a0a0a;
-  --border-subtle: rgba(255, 255, 255, 0.2);
-  --border-default: rgba(255, 255, 255, 0.3);
-  --border-strong: rgba(255, 255, 255, 0.5);
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --text-main: #000000;
+  --text-muted: #1e293b;
+  --border-subtle: #000000;
+  --border-default: #000000;
+  --border-strong: #000000;
 }
 
 [data-theme='light'][data-high-contrast='true'] {
