@@ -186,7 +186,7 @@ The marker metadata reader is exported as a narrow safe projection; it never ret
 
 Browser mutations now require both durable quarantine storage and serialization:
 
-- A preflight write/read/restore probe checks that localStorage can persist a small quarantine marker before the Assistant requests approval or dispatches a browser mutation. If storage is unavailable or unwritable, the mutation fails closed.
+- A preflight write/read/restore probe checks that localStorage can persist a small quarantine marker before the Assistant requests approval or dispatches a browser mutation. If storage is unavailable or unwritable, the mutation fails closed. If a marker write nevertheless fails after a dispatched action, a module-local fallback keeps the quarantine visible to all Assistant instances in that runtime; a reload cannot be guaranteed to retain a marker that the browser refused to persist.
 - A module-level promise lane serializes browser mutations across all `AssistantService` instances in the same JavaScript runtime. This is necessary because the existing `DistributedLockService` treats concurrent callers in one tab as the same owner and permits same-owner reacquisition.
 - The existing `distributedLock` service provides the cross-tab lease under `chat:assistant-browser-mutations`. No new database or table is introduced. The lease is acquired after approval and before audit intent/dispatch, with a bounded acquisition window; a contending tab fails closed rather than dispatching concurrently.
 - After acquiring the lease, the Assistant re-reads the quarantine marker and validates the lock fencing token immediately before proceeding. If another turn recorded uncertainty while this turn was waiting, the waiting mutation is blocked.
