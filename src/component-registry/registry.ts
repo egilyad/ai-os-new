@@ -661,7 +661,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'research',
       repositoryAudit: 'completed',
-      implementation: 'planned',
+      implementation: 'partially-implemented',
       menu: 'visible',
     },
     documents: [
@@ -702,18 +702,30 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     relations: [],
     implementation: {
       servicePaths: [
+        'src/kernel/services/topic-research/topic-research-run-service.ts',
+        'src/kernel/services/topic-research/topic-research-session-service.ts',
+        'src/kernel/services/topic-research/dexie-topic-research-session-store.ts',
+        'src/kernel/services/topic-research/dexie-topic-research-operation-journal.ts',
+        'src/kernel/services/topic-research/research-follow-up-cycle-execution-lifecycle.ts',
+        'src/kernel/services/topic-research/research-follow-up-cycle-finalization-coordinator.ts',
+        'src/kernel/service-registration/phase118-topic-research.ts',
+        'src/components/TopicResearchPanel/TopicResearchPanel.tsx',
         'src/kernel/services/topic-graph/topic-graph-service.ts',
         'src/kernel/services/research-engine-service.ts',
         'src/kernel/services/research-algorithms.ts',
         'src/kernel/services/research-adapters/source-adapter-registry.ts',
       ],
       contractPaths: [
+        'src/kernel/contracts/topic-research-system.ts',
+        'src/kernel/contracts/topic-research-persistence.ts',
+        'src/kernel/contracts/topic-research-follow-up-persistence.ts',
         'src/kernel/contracts/topic-graph/index.ts',
         'src/kernel/contracts/topic-graph/types.ts',
         'src/kernel/contracts/research-engine.ts',
         'src/kernel/contracts/research-adapter.ts',
       ],
       testPaths: [
+        'src/components/TopicResearchPanel/TopicResearchPanel.test.tsx',
         'src/kernel/services/topic-graph/topic-graph-service.test.ts',
         'src/kernel/services/topic-graph/topic-graph-quality.test.ts',
         'src/kernel/services/topic-graph/topic-graph-golden.test.ts',
@@ -724,6 +736,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     },
     tags: ['topics', 'research', 'question-grid', 'coverage'],
     notes: [
+      'R1: Topic Research session, execution and follow-up persistence are registered in Phase 118. Panel exists; real-provider, browser and end-to-end verification remain pending. Earlier R0 notes below describe the pre-implementation baseline.',
       'R0 audit completed: TopicGraph ingests sources, extracts claims/evidence, builds concepts/relations/conflicts, decomposes aspects and suggests questions for weak aspects. It is a knowledge graph, not the full TP→QGR→CM workflow.',
       'TopicGraph completeness() uses a rough entity-count score plus aspect states. Do not reuse its scalar coverage as TRS completeness; CM must remain multidimensional and expose knownUnknowns.',
       'ResearchEngine is an iterative one-question-at-a-time search loop. It has no persistent typed QuestionGrid, lifecycle, dependency DAG, waves, user checkpoints or budget controller.',
