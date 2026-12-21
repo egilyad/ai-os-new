@@ -656,7 +656,14 @@ export class BrowserUseService {
             res = operation.response;
             operationId = operation.operationId;
         } catch (e) {
-            if (e instanceof BrowserOperationError) throw e;
+            if (e instanceof BrowserOperationError) {
+                throw new BrowserOperationError(
+                    e.operationId,
+                    `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
+                        `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ${e.message}`,
+                    { cause: e },
+                );
+            }
             throw new Error(
                 `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
                     `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
