@@ -361,7 +361,7 @@ export class AssistantService {
             action: action.action,
             resource: action.id,
             reason: action.approvalReason?.(args) ?? decision.reason,
-            input: args,
+            input: action.approvalInput?.(args) ?? args,
         });
         if (verdict === 'allow') return null;
         return { ok: false, detail: 'The user did not allow this action.' };
