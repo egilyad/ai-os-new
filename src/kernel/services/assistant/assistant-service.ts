@@ -95,14 +95,12 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
         if (typeof localStorage === 'undefined') {
             return inMemoryBrowserUncertainMarker ?? { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
         }
-        const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
-        if (!raw) {
-            // A v1 marker predates operation IDs; preserve its quarantine during migration.
-            if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) {
-                return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
-            }
-            return inMemoryBrowserUncertainMarker;
+        // Any legacy marker remains authoritative quarantine, even if a v2 key also exists.
+        if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) {
+            return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
         }
+        const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (!raw) return inMemoryBrowserUncertainMarker;
         const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
         if (parsed.version !== 2 || typeof parsed.action !== 'string' ||
             !/^assistant\.browser\.(navigate|click|fill)$/.test(parsed.action) ||
