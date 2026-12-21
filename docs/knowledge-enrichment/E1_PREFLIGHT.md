@@ -200,3 +200,25 @@ No diagnostic should call `getService()` or container `get()` for arbitrary name
 This source audit establishes a plausible implementation path for an in-app, development-only, allowlisted report, but it does not produce a snapshot from the user's running local application. No runtime accessor, UI, global hook or production behavior was added. P1–P3 remain **UNKNOWN / NOT VERIFIED**, P2 independence and paid-fallback exclusion remain unproven, E1 is not accepted, and E2 remains **NO-GO**.
 
 The next implementation decision is limited to whether to add a development-only diagnostic surface that renders/copies the allowlisted report locally. It must be explicitly gated to development builds and must never expose the container or secret-bearing values. Until that decision is made and the report is captured from the running local OS, no live pilot is authorized.
+
+
+## 12. Development-only runtime inspection implementation — 2026-12-21
+
+A narrow diagnostic was added to the existing Diagnostics panel:
+
+- `src/components/RuntimeConfigInspection.tsx` collects an allowlisted report and displays/copies JSON.
+- The panel renders it only under `import.meta.env.DEV`; production builds do not render this section.
+- Embeddings reads only `CONFIG.services.memory.providerEmbeddings` fields: enabled, provider, model and dimensions. Endpoint/base URL is intentionally omitted.
+- Fallback reads only the saved `fallbackEnabled`, provider/model pairs in `fallbackChains`, and model names in `modelDowngradeChains`.
+- Router reads only active profile and weight-profile names from `getRawConfig()`.
+- Analyst and Judge are explicitly reported as `NOT_VERIFIED`; role definitions are not treated as active model assignments.
+- The report includes explicit safety flags and does not serialize raw settings, raw config, router objects, container/service instances, credentials, or endpoint URLs.
+- The collector returns unavailable fields when runtime is not ready. Service reads are attempted only after `runtime.isReady()`.
+
+A focused test file, `src/components/RuntimeConfigInspection.test.tsx`, checks the allowlist, disabled/unavailable distinction, and that secret-like input fields do not appear in the report.
+
+### Scope and limitations
+
+This is a development-only local inspection surface, not a production runtime API and not proof of provider execution. The fallback chains are saved settings; the router profile is policy metadata; neither establishes the route taken by an individual request. The report does not prove that paid fallback is impossible, nor does it establish independent Analyst/Judge model assignments. It performs no explicit provider, health, availability, model-catalog, embedding, or credential-resolution calls.
+
+E1 remains **PENDING LOCAL CAPTURE** until this branch is run in the user's local development build and the generated JSON is reviewed. E2 remains **NO-GO** until the required independent-role and fallback-exclusion evidence is established.
