@@ -44,6 +44,7 @@ export class SocialGatewayService {
             const result = await adapter.sendText(input);
             this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_ACCEPTED, {
                 platform,
+                accountId: input.accountId,
                 recipientId: input.recipientId,
                 platformMessageId: result.platformMessageId,
                 acceptedAt: result.acceptedAt,
@@ -52,10 +53,12 @@ export class SocialGatewayService {
         } catch (error) {
             LOGGER.warn('SocialGateway', 'message send failed', {
                 platform,
+                accountId: input.accountId,
                 error: error instanceof Error ? error.message : String(error),
             });
             this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_SEND_FAILED, {
                 platform,
+                accountId: input.accountId,
                 recipientId: input.recipientId,
                 error: error instanceof Error ? error.message : String(error),
             });
