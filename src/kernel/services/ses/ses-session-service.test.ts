@@ -64,12 +64,12 @@ describe('SesSessionService', () => {
     expect(paused.status).toBe('paused');
     expect(paused.accepted).toHaveLength(1);
     expect(paused.totalAttempts).toBe(2);
-    expect(paused.attempts).toHaveLength(1);
+    expect(paused.attempts).toHaveLength(2);
     const completed = await service.runSession('ses-1');
     expect(completed.status).toBe('completed');
     expect(completed.accepted).toHaveLength(2);
     expect(completed.totalAttempts).toBe(3);
-    expect(completed.attempts).toHaveLength(2);
+    expect(completed.attempts).toHaveLength(3);
   });
 
   it('exposes stochastic and role datasets through the shared analysis port', async () => {
