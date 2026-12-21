@@ -636,4 +636,32 @@ describe('PresenceEventAdapter', () => {
         ]);
     });
 
+
+    it('rejects unknown assignees after an authoritative empty agent hydration', async () => {
+        const { bus, emit } = fakeBus();
+        const machine = new PresenceStateMachine();
+        const adapter = new PresenceEventAdapter(
+            bus,
+            machine,
+            () => 6000,
+            () => {},
+            () => {},
+            async () => [],
+            async () => new Map(),
+            async () => [
+                { crewId: 'crew-empty', taskId: 'durable-unknown', assigneeId: 'role-or-agent-unknown', status: 'running' },
+            ],
+        );
+
+        await adapter.init();
+        expect(machine.getSnapshots()).toHaveLength(0);
+
+        emit(EVENTS.TASK_STARTED, {
+            crewId: 'crew-empty',
+            taskId: 'live-unknown',
+            assigneeId: 'role-or-agent-unknown',
+        });
+        expect(machine.getSnapshots()).toHaveLength(0);
+        adapter.destroy();
+    });
 });
