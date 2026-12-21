@@ -132,6 +132,7 @@ describe('AssistantService', () => {
             }));
             expect(inspectBrowserUncertainMarker()).toEqual({
                 markerVersion: 2,
+                markerRevision: '2:assistant.browser.unknown:missing:0',
                 action: 'assistant.browser.unknown',
                 recordedAt: 0,
             });
@@ -168,6 +169,12 @@ describe('AssistantService', () => {
     });
 
     it('serializes recovery transitions through the shared browser mutation lane and distributed lease', async () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+        });
         const lock = makeBrowserMutationLock();
         const order: string[] = [];
         const result = await withBrowserMutationSerialization(lock as never, async (assertLease) => {
@@ -181,6 +188,7 @@ describe('AssistantService', () => {
         expect(lock.acquire).toHaveBeenCalledTimes(1);
         expect(lock.isFenceValid).toHaveBeenCalledTimes(2);
         expect(lock.release).toHaveBeenCalledTimes(1);
+        vi.unstubAllGlobals();
     });
 
     it('fails closed when recovery has no distributed lock', async () => {
