@@ -21,6 +21,14 @@ export class SesSessionService {
     private readonly datasetPort?: AnalysisDatasetPort,
   ) {}
 
+  async listSessions(): Promise<readonly SesPersistedSession[]> {
+    return this.store.list();
+  }
+
+  async getSession(sessionId: string): Promise<SesPersistedSession | null> {
+    return this.store.get(sessionId);
+  }
+
   async listDatasets(sourceKind?: AnalysisDatasetMeta['sourceKind']): Promise<readonly AnalysisDatasetMeta[]> {
     return this.datasetPort ? this.datasetPort.listDatasets(sourceKind) : [];
   }
