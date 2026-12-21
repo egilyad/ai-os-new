@@ -20,7 +20,7 @@ describe('KgdClaimsExtractor', () => {
       qualifiers: null,
       quote: 'The system stores versioned graph memory.',
       startOffset: 0,
-      endOffset: 43,
+      endOffset: 41,
       topicId: 'memory',
       dimension: 'architecture',
       confidence: 0.94,
@@ -38,7 +38,7 @@ describe('KgdClaimsExtractor', () => {
     });
     expect(result.claims[0]).toMatchObject({
       claimId: 'claim-1', sourceId: 'doc-1', category: 'fact',
-      evidence: { quote: 'The system stores versioned graph memory.', startOffset: 0, endOffset: 43, sourceVersion: 'v3', sourceHash: 'sha256:abc' },
+      evidence: { quote: 'The system stores versioned graph memory.', startOffset: 0, endOffset: 41, sourceVersion: 'v3', sourceHash: 'sha256:abc' },
       extraction: { provider: 'mock', model: 'mock-model' },
     });
     expect(chat).toHaveBeenCalledTimes(1);
@@ -61,7 +61,7 @@ describe('KgdClaimsExtractor', () => {
     const { service } = mockLlm({ claims: [{
       text: 'The system stores versioned graph memory.', normalizedText: 'memory',
       category: 'fact', qualifiers: null, quote: 'The system stores versioned graph memory.',
-      startOffset: 0, endOffset: 43, topicId: 'unknown', dimension: 'architecture', confidence: 0.9,
+      startOffset: 0, endOffset: 41, topicId: 'unknown', dimension: 'architecture', confidence: 0.9,
     }] });
     const extractor = new KgdClaimsExtractor(service);
     await expect(extractor.extract({
