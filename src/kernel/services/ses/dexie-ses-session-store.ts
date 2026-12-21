@@ -33,6 +33,23 @@ export class DexieSesSessionStore implements SesSessionStore {
     const rows = await getDexieDb().keyValue.where('id').startsWith(PREFIX).toArray();
     return rows.map((row) => row.value as SesPersistedSession).filter((value) => value && typeof value.id === 'string');
   }
+  async claimForRun(sessionId: string, startedAt: string): Promise<SesPersistedSession | null> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = PREFIX + sessionId;
+      const row = await db.keyValue.get(id);
+      const current = row?.value as SesPersistedSession | undefined;
+      if (!current || current.status === 'running' || current.status === 'completed') return null;
+      const claimed: SesPersistedSession = {
+        ...current,
+        status: 'running',
+        errorMessage: undefined,
+        updatedAt: startedAt,
+      };
+      await db.keyValue.put({ ...row, value: claimed, version: (row.version ?? 0) + 1 });
+      return claimed;
+    });
+  }
   async save(session: SesPersistedSession): Promise<void> {
     const db = getDexieDb();
     await db.transaction('rw', db.keyValue, async () => {
