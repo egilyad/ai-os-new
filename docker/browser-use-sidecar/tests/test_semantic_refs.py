@@ -9,6 +9,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import server
 
 
+class ConnectedRequest:
+    async def is_disconnected(self):
+        return False
+
+
 SNAPSHOT_ID = "0123456789abcdef0123456789abcdef"
 
 
@@ -59,6 +64,27 @@ class FakeElementHandle:
 
     def as_element(self):
         return self
+
+
+class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
+    async def test_disconnected_request_does_not_dispatch_after_lock(self):
+        request = AsyncMock()
+        request.is_disconnected = AsyncMock(return_value=True)
+        with patch.object(server, "_click_semantic_locked", new_callable=AsyncMock) as dispatch:
+            with self.assertRaises(server.HTTPException) as raised:
+                await server.click_semantic(object(), request)
+            self.assertEqual(raised.exception.status_code, 499)
+            dispatch.assert_not_awaited()
+
+    async def test_disconnected_fill_and_navigation_do_not_dispatch(self):
+        request = AsyncMock()
+        request.is_disconnected = AsyncMock(return_value=True)
+        for route, inner in [(server.fill_semantic, "_fill_semantic_locked"), (server.act, "_act_locked")]:
+            with patch.object(server, inner, new_callable=AsyncMock) as dispatch:
+                with self.assertRaises(server.HTTPException) as raised:
+                    await route(object(), request)
+                self.assertEqual(raised.exception.status_code, 499)
+                dispatch.assert_not_awaited()
 
 
 class SemanticPageReadTests(unittest.IsolatedAsyncioTestCase):
@@ -251,7 +277,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         return server.SemanticClickRequest(**values)
 
     async def test_click_activates_exact_same_origin_link_once(self):
-        result = await server.click_semantic(self.request())
+        result = await server.click_semantic(self.request(), ConnectedRequest())
 
         self.assertTrue(result["ok"])
         self.assertIn("same-origin link", result["output"])
@@ -264,7 +290,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         self.handle.identity["role"] = "button"
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.click_semantic(self.request())
+            await server.click_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.click.assert_not_awaited()
@@ -279,7 +305,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         )
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.click_semantic(request)
+            await server.click_semantic(request, ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 403)
         self.handle.click.assert_not_awaited()
@@ -288,7 +314,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         self.handle.attributes["target"] = "_blank"
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.click_semantic(self.request())
+            await server.click_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 403)
         self.handle.click.assert_not_awaited()
@@ -297,7 +323,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
         self.handle.attributes["href"] = "/other"
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.click_semantic(self.request())
+            await server.click_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.click.assert_not_awaited()
@@ -318,7 +344,7 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_click_requires_approved_role_and_name_to_match_snapshot(self):
         with self.assertRaises(server.HTTPException) as raised:
-            await server.click_semantic(self.request(expectedName="Different link"))
+            await server.click_semantic(self.request(expectedName="Different link"), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.click.assert_not_awaited()
@@ -400,7 +426,7 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
         return server.SemanticFillRequest(**values)
 
     async def test_fill_changes_exact_original_field_without_submitting_form(self):
-        result = await server.fill_semantic(self.request())
+        result = await server.fill_semantic(self.request(), ConnectedRequest())
 
         self.assertTrue(result["ok"])
         self.assertIn("form was not submitted", result["output"])
@@ -412,7 +438,7 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
         self.identity["sensitive"] = True
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.fill_semantic(self.request())
+            await server.fill_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 403)
         self.handle.fill.assert_not_awaited()
@@ -421,7 +447,7 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
         self.identity["readOnly"] = True
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.fill_semantic(self.request())
+            await server.fill_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 403)
         self.handle.fill.assert_not_awaited()
@@ -430,7 +456,7 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
         self.handle.input_value = AsyncMock(return_value="changed after snapshot")
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.fill_semantic(self.request())
+            await server.fill_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.fill.assert_not_awaited()
@@ -439,14 +465,14 @@ class SemanticFillTests(unittest.IsolatedAsyncioTestCase):
         self.identity["inputKind"] = "email"
 
         with self.assertRaises(server.HTTPException) as raised:
-            await server.fill_semantic(self.request())
+            await server.fill_semantic(self.request(), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.fill.assert_not_awaited()
 
     async def test_fill_refuses_mismatched_origin_or_role(self):
         with self.assertRaises(server.HTTPException) as raised:
-            await server.fill_semantic(self.request(expectedOrigin="https://other.example"))
+            await server.fill_semantic(self.request(expectedOrigin="https://other.example"), ConnectedRequest())
 
         self.assertEqual(raised.exception.status_code, 409)
         self.handle.fill.assert_not_awaited()
