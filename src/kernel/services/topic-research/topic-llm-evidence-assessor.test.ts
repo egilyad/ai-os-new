@@ -20,8 +20,6 @@ describe('LLM evidence assessor', () => {
     const assessor = new TopicLlmEvidenceAssessor(executor, options);
     expect((await verifyTopicEvidence([claim], [evidence], assessor))[0]?.status).toBe('supported');
     expect(execute).toHaveBeenCalledOnce();
-    const request = execute.mock.calls[0] as unknown as unknown[];
-    expect(request).toBeDefined();
   });
   it('does not call the model without evidence', async () => {
     const { execute, executor } = mockExecutor('[]');
