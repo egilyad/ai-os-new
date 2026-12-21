@@ -84,7 +84,7 @@ Commit sequence on `feat/component-registry-core`:
 
 ### Stage 2.2 verification boundary
 
-Google's current pricing documentation lists standard text input/output as Free Tier for the selected chat models. It separately marks Search Grounding unavailable on the Free Tier for Gemini 3+; Computer Use is not available on the Free Tier; image generation is not included in this free-text allowlist. Explicit caching is also not included. Google Studio now disables its Grounding and Imagen tabs, and the chat-level Search Grounding toggle is disabled, preventing these UI paths from issuing those requests in the free-only workflow. The Computer Use adapter is outside Google Studio and remains a separate Stage 2.5 gating item before it can be treated as free-tier safe.
+Google's current pricing documentation lists standard text input/output as Free Tier for the selected chat models. It separately marks Search Grounding unavailable on the Free Tier for Gemini 3+; Computer Use is not available on the Free Tier; image generation is not included in this free-text allowlist. Explicit caching is also not included. Google Studio now disables its Grounding, Imagen, and Vertex Search tabs, and the chat-level Search Grounding toggle is disabled, preventing these UI paths from issuing paid/non-free feature requests in the free-only workflow. The Computer Use adapter is outside Google Studio and remains a separate Stage 2.5 gating item before it can be treated as free-tier safe.
 
 The account/project's actual Free Tier eligibility and quota remain external state; the application must not silently fall back to a paid tier. Static edits only. Vitest execution is not confirmed; no GitHub Actions run has yet been observed for these commits. No paid or live API calls were made.
 
@@ -95,6 +95,6 @@ The account/project's actual Free Tier eligibility and quota remain external sta
 - Gemini Developer API pricing also states Computer Use is not available on Free Tier. Image-generation models have separate pricing and are not part of the text-model allowlist.
 - Account/project Free Tier eligibility is not guaranteed by model listing; Google staff forum answers note eligibility is evaluated at account/project level.
 
-- Code-level free-tier UI guard: Google Studio's Search Grounding and Imagen tabs are disabled and visibly marked Paid; the chat Search Grounding toggle is disabled. This prevents the current Google Studio UI from accidentally initiating these non-free features.
+- Code-level free-tier UI guard: Google Studio's Search Grounding, Imagen, and Vertex Search tabs are disabled and visibly marked Paid; the chat Search Grounding toggle is disabled. This prevents the current Google Studio UI from accidentally initiating these non-free features.
 
 - The model-launch surface `ModelExplorerPanel` now filters Google/Gemini choices against `GEMINI_FREE_TEXT_MODELS`; the general provider catalog remains read-only/reference-oriented and can continue showing paid model entries with their reference prices.
