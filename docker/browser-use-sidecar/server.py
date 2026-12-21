@@ -501,6 +501,21 @@ _act_viewport: tuple[int, int] | None = None
 _semantic_snapshots: dict[str, dict[str, Any]] = {}
 _SEMANTIC_SNAPSHOT_TTL_SECONDS = 90
 _SEMANTIC_SNAPSHOT_LIMIT = 10
+
+
+async def _dispose_semantic_snapshot(snapshot_id: str) -> None:
+    snapshot = _semantic_snapshots.pop(snapshot_id, None)
+    if not snapshot:
+        return
+    for item in snapshot.get('refs', {}).values():
+        handle = item.get('handle')
+        if handle is not None:
+            try:
+                await handle.dispose()
+            except Exception:
+                pass
+
+
 _SEMANTIC_ELEMENT_SELECTOR = ','.join([
     'a[href]', 'button', 'input:not([type="hidden"])', 'textarea',
     'select', '[role="button"]', '[role="link"]', '[role="checkbox"]',
@@ -610,6 +625,7 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
     )
     validated_url = _check_url(page.url, allowed)
 
+    ref_handles: dict[str, dict[str, Any]] = {}
     try:
         elements = await page.evaluate("""(selector) => {
             const inferRole = (el) => {
@@ -671,7 +687,6 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
         parsed = urllib.parse.urlparse(validated_url)
         snapshot_id = uuid.uuid4().hex
         safe_elements: list[dict[str, Any]] = []
-        ref_handles: dict[str, dict[str, Any]] = {}
         candidate_locator = page.locator(_SEMANTIC_ELEMENT_SELECTOR)
         for item in elements[:200]:
             if not isinstance(item, dict) or not isinstance(item.get('domIndex'), int):
@@ -711,10 +726,10 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
         now = time.monotonic()
         for key, value in list(_semantic_snapshots.items()):
             if now - value['createdAt'] > _SEMANTIC_SNAPSHOT_TTL_SECONDS:
-                _semantic_snapshots.pop(key, None)
+                await _dispose_semantic_snapshot(key)
         while len(_semantic_snapshots) > _SEMANTIC_SNAPSHOT_LIMIT:
             oldest = min(_semantic_snapshots, key=lambda key: _semantic_snapshots[key]['createdAt'])
-            _semantic_snapshots.pop(oldest, None)
+            await _dispose_semantic_snapshot(oldest)
         return {
             "snapshotId": snapshot_id,
             "urlOrigin": f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme in ("http", "https") else "",
@@ -723,8 +738,18 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
             "ticketId": req.ticketId,
         }
     except HTTPException:
+        for item in ref_handles.values():
+            try:
+                await item['handle'].dispose()
+            except Exception:
+                pass
         raise
     except Exception as e:
+        for item in ref_handles.values():
+            try:
+                await item['handle'].dispose()
+            except Exception:
+                pass
         raise HTTPException(status_code=502, detail=f"snapshot failed: {str(e)[:300]}")
 
 
@@ -741,11 +766,11 @@ async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
     if not snapshot:
         raise HTTPException(status_code=409, detail="snapshot expired or unknown; request a fresh snapshot")
     if time.monotonic() - snapshot['createdAt'] > _SEMANTIC_SNAPSHOT_TTL_SECONDS:
-        _semantic_snapshots.pop(req.snapshotId, None)
+        await _dispose_semantic_snapshot(req.snapshotId)
         raise HTTPException(status_code=409, detail="snapshot expired; request a fresh snapshot")
     page = snapshot['page']
     if page is not _act_page or page.is_closed() or page.url != snapshot['url']:
-        _semantic_snapshots.pop(req.snapshotId, None)
+        await _dispose_semantic_snapshot(req.snapshotId)
         raise HTTPException(status_code=409, detail="page changed; request a fresh snapshot")
     allowed = req.allowedDomains or ([d.strip() for d in os.environ.get('BROWSER_USE_ALLOWED_DOMAINS', '').split(',') if d.strip()] or None)
     _check_url(page.url, allowed)
@@ -756,18 +781,18 @@ async def resolve_ref(req: ResolveRefRequest) -> dict[str, Any]:
         handle = item['handle']
         identity = await _semantic_handle_state(handle)
         if not identity.get('connected'):
-            _semantic_snapshots.pop(req.snapshotId, None)
+            await _dispose_semantic_snapshot(req.snapshotId)
             raise HTTPException(status_code=409, detail="original DOM element was detached; request a fresh snapshot")
         if identity.get('role') != item['role'] or identity.get('name') != item['name']:
-            _semantic_snapshots.pop(req.snapshotId, None)
+            await _dispose_semantic_snapshot(req.snapshotId)
             raise HTTPException(status_code=409, detail="original DOM element identity changed; request a fresh snapshot")
-        if not identity.get('visible') or identity.get('disabled'):
+        if not identity.get('visible') or identity.get('disabled') or not await handle.is_enabled():
             raise HTTPException(status_code=409, detail="original DOM element is not currently visible and enabled")
         return {"snapshotId": req.snapshotId, "ref": req.ref, "role": item["role"], "name": item["name"], "valid": True}
     except HTTPException:
         raise
     except Exception as e:
-        _semantic_snapshots.pop(req.snapshotId, None)
+        await _dispose_semantic_snapshot(req.snapshotId)
         raise HTTPException(status_code=409, detail=f"original DOM element could not be validated: {str(e)[:160]}")
 
 
