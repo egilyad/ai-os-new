@@ -35,6 +35,8 @@ export interface TopicAnswerRevision {
     readonly status: 'exact_match'; readonly start: number; readonly end: number;
     readonly uri: string; readonly retrievedAt: string;
   }[];
+  /** Provisional semantic assessments, not independently verified facts. */
+  readonly evidenceVerifications?: readonly import('../services/topic-research/topic-evidence-verification').ClaimVerification[];
   readonly depthLevel: 0 | 1 | 2 | 3;
   readonly perspectiveTags: readonly string[];
   readonly implementationEvidenceIds: readonly string[];
