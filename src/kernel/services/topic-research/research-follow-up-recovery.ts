@@ -97,6 +97,7 @@ export class ResearchFollowUpRecoveryService {
           || record.planSessionRevision > record.sessionRevision
           || !Number.isInteger(record.sequence) || record.sequence !== previousFinalizationSequence + 1
           || !Number.isFinite(Date.parse(record.finalizedAt)) || !cycle
+          || Date.parse(record.finalizedAt) < Date.parse(cycle.calculatedAt)
           || record.cycleNumber <= previousFinalizedCycleNumber
           || finalizedCycleNumbers.has(record.cycleNumber)
           || cycle.sessionRevision !== record.planSessionRevision
