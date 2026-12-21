@@ -117,6 +117,29 @@ describe('TopicResearchOrchestrator', () => {
     expect(result.session?.cycles.at(-1)?.status).toBe('completed');
     expect([...journal.records.values()][0]?.status).toBe('completed');
   });
+
+  it('keeps shallow answers open for another cycle instead of marking the session complete', async () => {
+    const sessions = new MemorySessionStore();
+    const journal = new MemoryJournal();
+    const execute = vi.fn(async () => ({
+      answer: {
+        epistemicStatus: 'answered_shallow' as const, content: 'Initial shallow answer.',
+        claimIds: [], claimSourceLinks: [], sourceRefIds: [], depthLevel: 1 as const,
+        perspectiveTags: [], implementationEvidenceIds: [],
+        unresolvedContradictionIds: [], crossCheckRecorded: false, knownUnknowns: ['Needs deeper validation'],
+      },
+      sources: [],
+    }));
+    const orchestrator = new TopicResearchOrchestrator(sessions, journal, { execute }, { freshnessWindowDays: 365 });
+    const result = await orchestrator.runCycle({
+      sessionId: 'session-1', ownerId: 'worker-1', startedAt: now,
+      staleBefore: '2026-12-21T09:00:00.000Z',
+    });
+    expect(result.status).toBe('paused');
+    expect(result.session?.status).toBe('paused');
+    expect(result.session?.grid.nodes[0]?.epistemicStatus).toBe('answered_shallow');
+  });
+
   it('replays a durable result after restart without calling the executor twice', async () => {
     const sessions = new MemorySessionStore();
     sessions.value = {
