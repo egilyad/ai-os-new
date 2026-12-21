@@ -64,6 +64,34 @@ describe('DexieTopicResearchOperationJournal', () => {
     expect(completed.kind).toBe('completed');
   });
 
+  it('refuses new and retryable operation attempts after the cycle is finalized', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const finalizationId = 'finalized-cycle-1';
+    const finalizationKey = 'topic-research:follow-up:finalization:' +
+      encodeURIComponent(base.sessionId) + ':' + encodeURIComponent(finalizationId);
+    mocks.rows.set(finalizationKey, {
+      id: finalizationKey,
+      value: { id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber },
+    });
+
+    await expect(journal.acquire(base)).rejects.toThrow(/cycle is finalized/);
+
+    mocks.rows.delete(finalizationKey);
+    const acquired = await journal.acquire(base);
+    if (acquired.kind !== 'acquired') throw new Error('expected initial acquisition');
+    expect(await journal.fail(base.idempotencyKey, 'worker-a', acquired.record.fencingEpoch,
+      'temporary failure', true, base.at)).toBe(true);
+
+    mocks.rows.set(finalizationKey, {
+      id: finalizationKey,
+      value: { id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber },
+    });
+    await expect(journal.acquire({
+      ...base, ownerId: 'worker-b', at: '2026-12-21T10:02:00.000Z',
+      staleBefore: '2026-12-21T10:01:00.000Z',
+    })).rejects.toThrow(/cycle is finalized/);
+  });
+
   it('rejects idempotency-key collisions and allows explicitly retryable failures', async () => {
     const journal = new DexieTopicResearchOperationJournal();
     const first = await journal.acquire(base);
