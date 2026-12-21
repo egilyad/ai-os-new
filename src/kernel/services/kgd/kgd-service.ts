@@ -14,6 +14,7 @@ export interface CreateKgdAnalysisInput {
   readonly dimensions: readonly string[];
   readonly claims: readonly ExtractedClaim[];
   readonly thresholds?: Partial<CoverageThresholds>;
+  readonly evidence?: import('../../contracts/kgd').KgdAnalysisEvidence;
 }
 
 function requireUniqueNonEmpty(values: readonly string[], label: string): void {
@@ -95,6 +96,7 @@ export class KgdService {
       topicIds: [...input.topicIds],
       coverageMap,
       gaps: detectGapsFromCoverage(coverageMap, timestamp),
+      ...(input.evidence ? { evidence: structuredClone(input.evidence) } : {}),
       createdAt: timestamp,
       updatedAt: timestamp,
     };
