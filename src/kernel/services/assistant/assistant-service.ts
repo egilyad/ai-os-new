@@ -520,7 +520,9 @@ export class AssistantService {
     private async gate(
         action: AssistantAction,
         args: Record<string, unknown>,
+        signal?: AbortSignal,
     ): Promise<AssistantActionResult | null> {
+        if (signal?.aborted) return { ok: false, detail: 'Action cancelled before approval.' };
         // Pausing the agent in the admin must mean something: a paused
         // assistant still answers, but it does not act.
         const lifecycle = this.deps.lifecycle?.status(this.deps.agentId);
@@ -534,6 +536,7 @@ export class AssistantService {
         const decision = permissions
             ? await permissions.evaluate(this.deps.agentId, action.action, action.id)
             : { effect: action.approvalRequired ? 'ask' as const : 'allow' as const, reason: 'approval required' };
+        if (signal?.aborted) return { ok: false, detail: 'Action cancelled before approval.' };
         if (decision.effect === 'deny') {
             return { ok: false, detail: `Permission denied: ${decision.reason}` };
         }
@@ -550,6 +553,7 @@ export class AssistantService {
             reason: action.approvalReason?.(args) ?? decision.reason,
             input: action.approvalInput?.(args) ?? args,
         });
+        if (signal?.aborted) return { ok: false, detail: 'Action cancelled after approval; execution was not started.' };
         if (verdict === 'allow') return null;
         return { ok: false, detail: 'The user did not allow this action.' };
     }
@@ -760,7 +764,7 @@ export class AssistantService {
                         ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
                         : duplicate
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
-                        : await this.gate(action, args);
+                        : await this.gate(action, args, req.signal);
                     if (!blocked && req.signal?.aborted) {
                         blocked = { ok: false, detail: 'Action cancelled after approval; execution was not started.' };
                     }
