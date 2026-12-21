@@ -42,9 +42,9 @@ export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
     inception: 'mercury-3',
 };
 
-/** Бесплатные модели Gemini API (Free tier, на 2026-11): доступны во всех
- *  выпадающих списках проекта, где используется провайдер gemini. */
-export const GEMINI_FREE_MODELS: readonly string[] = [
+/** Configured Gemini chat choices for the Google Studio selector.
+ *  This list is not a statement about Free Tier eligibility or account quota. */
+export const GEMINI_CHAT_MODELS: readonly string[] = [
     GEMINI_MODEL_CONFIG.chat,
     ...GEMINI_MODEL_CONFIG.chatFallbacks,
     'gemini-3.6-flash',
