@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     PROVIDER_DEFAULT_MODELS,
     GEMINI_MODEL_CONFIG,
-    GEMINI_CHAT_MODELS,
+    GEMINI_FREE_TEXT_MODELS,
     PROVIDER_PREFERRED_MODELS,
     PROVIDER_DISPLAY_NAMES,
 } from './provider-default-models';
@@ -32,7 +32,7 @@ describe('provider-default-models', () => {
 
 
 describe('Gemini capability model configuration', () => {
-    it('uses the configured chat default and ordered fallbacks', () => {
+    it('uses the Free Tier text default and ordered fallbacks', () => {
         expect(GEMINI_MODEL_CONFIG.chat).toBe('gemini-3.8-flash');
         expect(GEMINI_MODEL_CONFIG.chatFallbacks).toEqual([
             'gemini-3.5-flash-lite',
