@@ -23,3 +23,7 @@ export const adapterRegistry =
     );
 
 export const eventBus = lazyService<import('../types/interfaces').IEventBus>('eventBus');
+
+export const topicResearchSessionStore = lazyService<
+    import('../contracts/topic-research-persistence').TopicResearchSessionStore
+>('topicResearchSessionStore');
