@@ -598,21 +598,36 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
         const claimByEvidenceId = new Map<string, { id: string; text: string; sourceId: string; contradictions: string[] }>();
         const seenSourceIds = new Set<string>();
         const seenClaimIds = new Set<string>();
-        const contextParts: string[] = [
-            `Research question: ${session.initialQuestion}`,
-        ];
+        const contextParts: string[] = [];
+        let contextLength = 0;
+        const appendContext = (part: string): boolean => {
+            const addedLength = part.length + (contextParts.length ? 2 : 0);
+            if (contextLength + addedLength > 12000) return false;
+            contextParts.push(part);
+            contextLength += addedLength;
+            return true;
+        };
+        appendContext(`Research question: ${session.initialQuestion.slice(0, 500)}`);
+
         for (const loop of session.loops) {
-            contextParts.push(`Loop question: ${loop.question.text}`);
+            appendContext(`Loop question: ${loop.question.text.slice(0, 500)}`);
             for (const source of loop.sources) {
                 if (!source?.id || seenSourceIds.has(source.id)) continue;
-                seenSourceIds.add(source.id);
                 const evidenceId = `S${sourceByEvidenceId.size + 1}`;
+                const sourceContext =
+                    `[${evidenceId}] Source: ${source.title.slice(0, 200)}\nURL: ${source.url.slice(0, 500)}\nType: ${source.sourceType}\nSnippet: ${source.snippet.slice(0, 500)}`;
+                if (!appendContext(sourceContext)) continue;
+                seenSourceIds.add(source.id);
                 sourceByEvidenceId.set(evidenceId, source);
             }
             for (const claim of loop.claims) {
                 if (!claim?.id || seenClaimIds.has(claim.id)) continue;
-                seenClaimIds.add(claim.id);
                 const evidenceId = `C${claimByEvidenceId.size + 1}`;
+                const sourceRef = [...sourceByEvidenceId.entries()].find(([, source]) => source.id === claim.sourceId)?.[0];
+                const claimContext =
+                    `[${evidenceId}] Claim: ${claim.text.slice(0, 500)}\nSource reference: ${sourceRef ?? 'unresolved'}\nRecorded contradictions: ${claim.contradictions.join('; ').slice(0, 500) || 'none'}`;
+                if (!appendContext(claimContext)) continue;
+                seenClaimIds.add(claim.id);
                 claimByEvidenceId.set(evidenceId, {
                     id: claim.id,
                     text: claim.text,
@@ -621,23 +636,14 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                 });
             }
             if (loop.synthesis) {
-                contextParts.push(`Findings: ${loop.synthesis.keyFindings.join('; ')}`);
-                contextParts.push(`Known gaps: ${loop.synthesis.gaps.join('; ')}`);
+                appendContext(`Findings: ${loop.synthesis.keyFindings.join('; ').slice(0, 1000)}`);
+                appendContext(`Known gaps: ${loop.synthesis.gaps.join('; ').slice(0, 1000)}`);
             }
-        }
-        for (const [evidenceId, source] of sourceByEvidenceId) {
-            contextParts.push(
-                `[${evidenceId}] Source: ${source.title}\nURL: ${source.url}\nType: ${source.sourceType}\nSnippet: ${source.snippet.slice(0, 500)}`,
-            );
-        }
-        for (const [evidenceId, claim] of claimByEvidenceId) {
-            const sourceRef = [...sourceByEvidenceId.entries()].find(([, source]) => source.id === claim.sourceId)?.[0];
-            contextParts.push(`[${evidenceId}] Claim: ${claim.text.slice(0, 500)}\nSource reference: ${sourceRef ?? 'unresolved'}\nRecorded contradictions: ${claim.contradictions.join('; ') || 'none'}`);
         }
 
         try {
             const resp = await this.deps.googleGenAI.generateContent(
-                buildMessages(ANOMALY_PROMPT, `Examine this research for anomalies:\n${contextParts.join('\n\n').slice(0, 12000)}`),
+                buildMessages(ANOMALY_PROMPT, `Examine this research for anomalies:\n${contextParts.join('\n\n')}`),
                 this._model,
                 { temperature: 0.2 },
                 this._abortController.signal,
