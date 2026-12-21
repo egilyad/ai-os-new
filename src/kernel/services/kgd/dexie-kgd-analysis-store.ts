@@ -53,7 +53,7 @@ const claimEvidenceSchema = z.object({
   endOffset: z.number().int().positive(),
   sourceVersion: z.string().optional(),
   sourceHash: z.string().optional(),
-}).passthrough().refine((value) => value.endOffset > value.startOffset, 'Evidence offsets must be increasing.');
+}).passthrough().refine((value) => value.endOffset > value.startOffset && value.endOffset - value.startOffset === value.quote.length, 'Evidence offsets must exactly span the UTF-16 quote.');
 
 const extractedClaimSchema = z.object({
   claimId: nonEmpty,
@@ -232,6 +232,21 @@ const analysisRecordSchema = z.object({
   }
   for (const pair of contradictionPairs) {
     if (!assessmentPairs.has(pair)) issue(['evidence', 'crossCheck', 'assessments'], 'Every contradiction reference must have a cross-check assessment.');
+  }
+  const expectedAssessmentPairs = new Set<string>();
+  for (let leftIndex = 0; leftIndex < evidenceClaims.length; leftIndex++) {
+    for (let rightIndex = leftIndex + 1; rightIndex < evidenceClaims.length; rightIndex++) {
+      const left = evidenceClaims[leftIndex]!;
+      const right = evidenceClaims[rightIndex]!;
+      if (left.topicId === right.topicId && left.dimension === right.dimension) {
+        const [first, second] = [left.claimId, right.claimId].sort();
+        expectedAssessmentPairs.add(`${first}\\u0000${second}`);
+      }
+    }
+  }
+  if (assessmentPairs.size !== expectedAssessmentPairs.size ||
+      [...expectedAssessmentPairs].some((pair) => !assessmentPairs.has(pair))) {
+    issue(['evidence', 'crossCheck', 'assessments'], 'Cross-check evidence must contain exactly one assessment for every in-cell claim pair.');
   }
   for (const [index, cell] of record.coverageMap.cells.entries()) {
     const cellClaims = evidenceClaims.filter((claim) => claim.topicId === cell.topicId && claim.dimension === cell.dimension);
