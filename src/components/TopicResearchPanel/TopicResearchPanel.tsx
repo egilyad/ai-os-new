@@ -47,7 +47,7 @@ const TopicResearchPanel: React.FC = () => {
         setError(null);
         try {
             const at = new Date().toISOString();
-            await topicResearchSessionService.createSession({
+            const created = await topicResearchSessionService.createSession({
                 id: crypto.randomUUID(),
                 gridId: crypto.randomUUID(),
                 profileNodeId: crypto.randomUUID(),
@@ -55,6 +55,7 @@ const TopicResearchPanel: React.FC = () => {
                 topicTitle: newTopic.trim(),
                 at,
             });
+            setSelectedId(created.id);
             setNewTitle('');
             setNewTopic('');
             setShowCreate(false);
