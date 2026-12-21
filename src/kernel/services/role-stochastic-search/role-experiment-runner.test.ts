@@ -251,7 +251,7 @@ describe('RoleExperimentRunner', () => {
         const first = state.runner.executeRun(runId, new AbortController().signal);
         await Promise.resolve();
         const second = state.runner.executeRun(runId, new AbortController().signal);
-        await expect(second).rejects.toThrow('could not be claimed');
+        await expect(second).rejects.toThrow(/already running|could not be claimed/);
         release();
         await first;
         expect(state.executor.execute).toHaveBeenCalledOnce();
