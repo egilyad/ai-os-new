@@ -439,6 +439,43 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('act: surfaces sidecar action-level errors returned with HTTP 200', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => jsonResponse({
+                output: 'goto',
+                error: 'navigation timed out',
+                screenshot: 'iVBOR=',
+            })),
+        );
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.act('goto', { url: 'https://example.com' })).rejects.toThrow(/navigation timed out/);
+        await svc.destroy();
+    });
+
+    it('act: propagates Assistant cancellation to the sidecar request', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+            requestSignal = init?.signal as AbortSignal;
+            return new Promise((_resolve, reject) => {
+                requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            });
+        }) as unknown as typeof fetch);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const pending = svc.act('goto', { url: 'https://example.com' }, { signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        await svc.destroy();
+    });
+
     it('act: sidecar error field surfaces', async () => {
         vi.stubGlobal(
             'fetch',
