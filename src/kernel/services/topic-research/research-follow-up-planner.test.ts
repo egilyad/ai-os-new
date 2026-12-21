@@ -14,6 +14,7 @@ const session = {
     { id: 'q1', topicId: 't', dimension: 'x', text: 'Prerequisite', dependsOn: [], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
     { id: 'q2', topicId: 't', dimension: 'x', text: 'Dependent', dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' }], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
     { id: 'q3', topicId: 't', dimension: 'x', text: 'Independent', dependsOn: [], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
+    { id: 'q4', topicId: 't', dimension: 'x', text: 'Downstream', dependsOn: [{ questionId: 'q2', kind: 'answer_dependency' }], epistemicStatus: 'answered_unverified', executionState: 'pending', disposition: 'none', priority: 0.5 },
   ] },
 } as unknown as TopicResearchSessionRecord;
 const queue: ResearchFollowUpQueue = {
@@ -28,11 +29,14 @@ describe('research follow-up planner', () => {
     expect(plan.dependencies.find(item => item.taskId === 'task-q2')?.dependsOnTaskIds).toEqual(['task-q1']);
   });
   it('blocks downstream tasks when an unfinished prerequisite has no queued work', () => {
-    const noPrerequisiteTask = { ...queue, tasks: [task('task-q2', 'q2', 0.9), task('task-q3', 'q3', 0.5)] };
+    const noPrerequisiteTask = { ...queue, tasks: [task('task-q2', 'q2', 0.9), task('task-q3', 'q3', 0.5), task('task-q4', 'q4', 0.4)] };
     const plan = planResearchFollowUps({ session, queue: noPrerequisiteTask, calculatedAt: '2026-12-21T01:00:00Z' });
-    expect(plan.blocked).toHaveLength(1);
-    expect(plan.blocked[0]).toMatchObject({ taskId: 'task-q2', dependencyQuestionId: 'q1', reason: 'dependency_not_satisfied' });
-    expect(plan.deferredTaskIds).toEqual(['task-q2']);
+    expect(plan.blocked).toHaveLength(2);
+    expect(plan.blocked).toEqual(expect.arrayContaining([
+      expect.objectContaining({ taskId: 'task-q2', dependencyQuestionId: 'q1', reason: 'dependency_not_satisfied' }),
+      expect.objectContaining({ taskId: 'task-q4', dependencyQuestionId: 'q2', reason: 'dependency_not_satisfied' }),
+    ]));
+    expect(plan.deferredTaskIds).toEqual(['task-q2', 'task-q4']);
     expect(plan.waves.flatMap(wave => wave.taskIds)).toEqual(['task-q3']);
   });
   it('rejects a queue from an older session revision', () => {
