@@ -9,7 +9,7 @@ import type {
 import { LLMError } from '../core/errors';
 import { LLMHttpClient, PROVIDER_HTTP_TIMEOUT_MS } from '../http/llm-http-client';
 import { rootLogger } from '../../kernel/services/logger-service';
-import { GEMINI_MODEL_CONFIG } from '../../kernel/utils/provider-default-models';
+import { GEMINI_FREE_TIER_ONLY, GEMINI_MODEL_CONFIG } from '../../kernel/utils/provider-default-models';
 
 const LOGGER = rootLogger.child('GeminiComputerAdapter');
 
@@ -214,7 +214,10 @@ export class GeminiComputerAdapter extends BaseLLMAdapter {
     /** sessionId → previous_interaction_id (см. шапку про shared-адаптеры). */
     private chains = new Map<string, string>();
 
-    constructor(baseUrl: string = GEMINI_COMPUTER_API_BASE) {
+    constructor(
+        baseUrl: string = GEMINI_COMPUTER_API_BASE,
+        private readonly freeTierOnly: boolean = GEMINI_FREE_TIER_ONLY,
+    ) {
         super();
         // C-01: прямого /proxy/... роута под interactions нет — прямые вызовы,
         // тем же ключом и заголовком, что обычный GeminiAdapter.
@@ -262,6 +265,13 @@ export class GeminiComputerAdapter extends BaseLLMAdapter {
         options: SendMessageOptions | undefined,
         signal?: AbortSignal,
     ): Promise<Omit<ProviderResponse, 'latency'>> {
+        if (this.freeTierOnly) {
+            throw new LLMError(
+                'Gemini Computer Use is not available on the Gemini API Free Tier; request blocked locally',
+                this.id,
+                403,
+            );
+        }
         const { w, h } = this.displaySize(options);
         const session = this.sessionKey(options);
         const freshResults = buildFunctionResults(messages);
