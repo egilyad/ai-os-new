@@ -164,10 +164,13 @@ export const registerPhase78: Phase = ({ register }) => {
                             : result.finalState === undefined
                                 ? ''
                                 : JSON.stringify(result.finalState);
+                        const actionsText = result.actions === undefined
+                            ? ''
+                            : JSON.stringify(result.actions).slice(0, 2500);
                         return {
                             ok: result.ok,
                             detail: [
-                                result.stdout.slice(0, 3500),
+                                actionsText,
                                 finalState.slice(0, 1000),
                                 `Browser runtime: ${result.via}; ${actionSummary}; screenshot=${Boolean(result.screenshot)}`,
                             ].filter(Boolean).join('\\n'),
