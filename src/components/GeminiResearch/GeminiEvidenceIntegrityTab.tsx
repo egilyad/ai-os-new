@@ -6,6 +6,7 @@ import type {
     IGeminiResearchService,
 } from '../../kernel/contracts/gemini-research';
 import { buildGeminiEvidenceIntegrityReport } from '../../kernel/services/gemini-evidence-integrity';
+import { buildGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
 
 interface Props {
     service: IGeminiResearchService;
@@ -25,6 +26,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [report, setReport] = useState<GeminiEvidenceIntegrityReport | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
 
     const handleRun = useCallback(async () => {
         if (!sessionId || !service || loading) return;
@@ -106,6 +108,47 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                             {report.anomalies.length} anomalies
                         </span>
                     </div>
+
+
+                    {graph && (
+                        <section style={cardStyle} aria-label="Evidence dependency graph">
+                            <h3 style={{ margin: '0 0 6px', color: 'var(--slate-200)', fontSize: '0.95rem' }}>
+                                Evidence dependency graph
+                            </h3>
+                            <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem', marginBottom: 12 }}>
+                                Request-local relationship view · {graph.nodes.length} nodes · {graph.edges.length} links.
+                                Links represent recorded references, not proof of truth or causality.
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                                <div>
+                                    <strong style={{ color: 'var(--slate-300)', fontSize: '0.78rem' }}>Nodes</strong>
+                                    {graph.nodes.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginTop: 6 }}>No graph nodes.</div>}
+                                    {graph.nodes.map((node) => (
+                                        <div key={node.id} style={{ borderTop: '1px solid var(--border-subtle)', padding: '7px 0', marginTop: 5 }}>
+                                            <div style={{ color: 'var(--slate-200)', fontSize: '0.76rem', fontWeight: 600 }}>
+                                                {node.type.replace('_', ' ')} · {node.id}
+                                            </div>
+                                            <div style={{ color: 'var(--slate-400)', fontSize: '0.74rem', overflowWrap: 'anywhere' }}>{node.label}</div>
+                                            {node.detail && <div style={{ color: 'var(--slate-500)', fontSize: '0.68rem', overflowWrap: 'anywhere' }}>{node.detail}</div>}
+                                            {node.status && <div style={{ color: 'var(--slate-500)', fontSize: '0.66rem' }}>Status: {node.status}</div>}
+                                        </div>
+                                    ))}
+                                </div>
+                                <div>
+                                    <strong style={{ color: 'var(--slate-300)', fontSize: '0.78rem' }}>Relationships</strong>
+                                    {graph.edges.length === 0 && <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginTop: 6 }}>No validated links.</div>}
+                                    {graph.edges.map((edge) => (
+                                        <div key={edge.id} style={{ borderTop: '1px solid var(--border-subtle)', padding: '7px 0', marginTop: 5 }}>
+                                            <div style={{ color: 'var(--slate-400)', fontSize: '0.7rem' }}>{edge.type.replace('_', ' ')}</div>
+                                            <div style={{ color: 'var(--slate-200)', fontSize: '0.72rem', overflowWrap: 'anywhere' }}>
+                                                {edge.from} → {edge.to}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </section>
+                    )}
 
                     {report.evidence.length > 0 && (
                         <section style={cardStyle}>
