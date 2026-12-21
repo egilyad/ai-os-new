@@ -33,8 +33,11 @@ export class DexieRoleLeaseStore implements LeaseStoreAdapter {
       const id = leaseKey(record.experimentId);
       const row = await db.keyValue.get(id);
       const current = row?.value as WorkerLeaseRecord | undefined;
-      if (current && current.ownerId !== record.ownerId && current.expiresAtMs > nowMs) {
-        return { acquired: false, reason: 'held_by_other_owner' };
+      if (current && current.expiresAtMs > nowMs) {
+        if (current.ownerId !== record.ownerId) {
+          return { acquired: false, reason: 'held_by_other_owner' };
+        }
+        return { acquired: true, lease: current };
       }
       const next: WorkerLeaseRecord = {
         ...record,
