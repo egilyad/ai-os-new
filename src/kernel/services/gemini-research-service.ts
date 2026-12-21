@@ -320,6 +320,17 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             }
 
             const results: GeminiClaimAnalysis[] = [];
+            const addUnverifiable = (claimId: string, claimText: string, reason: string) => {
+                results.push({
+                    claimId,
+                    claim: claimText,
+                    assessment: 'unverifiable',
+                    confidence: 0,
+                    reasoning: reason,
+                    evidenceMode: 'model_knowledge_only',
+                    evidence: [],
+                });
+            };
             const batchSize = 5;
             for (let i = 0; i < claimEntries.length; i += batchSize) {
                 if (this._abortController.signal.aborted) break;
@@ -351,7 +362,16 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                     this._abortController.signal,
                 );
                 const parsed = extractJson(resp.content, ClaimAnalysisResponseSchema);
-                if (!parsed) continue;
+                if (!parsed) {
+                    for (const { claim } of batch) {
+                        addUnverifiable(
+                            claim.id,
+                            claim.text,
+                            'Gemini did not return a valid structured analysis. This claim remains unverifiable.',
+                        );
+                    }
+                    continue;
+                }
 
                 const batchClaimIds = new Set(batch.map(({ claim }) => claim.id));
                 const seenClaimIds = new Set<string>();
@@ -389,6 +409,15 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                             corroboration: 'not_independently_verified' as const,
                         })),
                     });
+                }
+                for (const { claim } of batch) {
+                    if (!seenClaimIds.has(claim.id)) {
+                        addUnverifiable(
+                            claim.id,
+                            claim.text,
+                            'Gemini returned no analysis for this claim. It remains unverifiable.',
+                        );
+                    }
                 }
             }
             return results;
