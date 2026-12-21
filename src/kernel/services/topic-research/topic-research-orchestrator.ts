@@ -42,12 +42,14 @@ export interface TopicResearchCycleResult {
 
 function stableHash(value: unknown): string {
   const text = JSON.stringify(value);
-  let hash = 2166136261;
+  let left = 2166136261;
+  let right = 0x9e3779b9;
   for (let index = 0; index < text.length; index += 1) {
-    hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+    const code = text.charCodeAt(index);
+    left = Math.imul(left ^ code, 16777619);
+    right = Math.imul(right ^ (code + index), 0x85ebca6b);
   }
-  return (hash >>> 0).toString(16).padStart(8, '0');
+  return (left >>> 0).toString(16).padStart(8, '0') + (right >>> 0).toString(16).padStart(8, '0');
 }
 function operationKey(sessionId: string, cycle: number, gridId: string, questionId: string): string {
   return `trs:v1:${sessionId}:c${cycle}:g${gridId}:q${questionId}`;
