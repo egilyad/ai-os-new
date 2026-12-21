@@ -56,6 +56,30 @@ import { ASSISTANT_AGENT_ID } from '../services/assistant/assistant-agent';
 export { ASSISTANT_AGENT_ID };
 
 
+/** Render page-controlled strings safely inside a human approval prompt. */
+function safeBrowserApprovalText(value: unknown, maxLength = 160): string {
+    if (typeof value !== 'string') return '';
+    return value
+        .replace(/[\\u0000-\\u001f\\u007f-\\u009f]/g, ' ')
+        .replace(/[\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]/g, '�')
+        .replace(/\\s+/g, ' ')
+        .slice(0, maxLength);
+}
+
+/** Only show an unambiguous HTTP(S) origin/path in approval UI. */
+function safeBrowserApprovalUrl(value: unknown, expectedOrigin?: unknown): string {
+    if (typeof value !== 'string') return '[invalid URL]';
+    try {
+        const parsed = new URL(value);
+        if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return '[invalid URL]';
+        if (parsed.search || parsed.hash) return '[URL contains hidden query or fragment]';
+        if (typeof expectedOrigin === 'string' && parsed.origin !== expectedOrigin) return '[destination origin mismatch]';
+        return safeBrowserApprovalText(parsed.origin + parsed.pathname, 220);
+    } catch {
+        return '[invalid URL]';
+    }
+}
+
 /** Convert a bounded sidecar screenshot into an ephemeral Assistant preview. */
 function toBrowserPreview(raw: unknown): { dataUrl: string; alt: string } | undefined {
     if (typeof raw !== 'string') return undefined;
@@ -228,22 +252,8 @@ export const registerPhase78: Phase = ({ register }) => {
                 },
                 action: 'tool:exec',
                 approvalRequired: true,
-                approvalReason: (args) => {
-                    let target = 'the requested URL';
-                    try {
-                        const parsed = new URL(String(args['url'] ?? ''));
-                        target = `${parsed.origin}${parsed.pathname.slice(0, 120)}`;
-                    } catch { /* invalid URLs are rejected by the sidecar */ }
-                    return `Разрешить одну навигацию браузера: ${target}?`;
-                },
-                approvalInput: (args) => {
-                    try {
-                        const parsed = new URL(String(args['url'] ?? ''));
-                        return { url: `${parsed.origin}${parsed.pathname.slice(0, 160)}` };
-                    } catch {
-                        return { url: 'invalid URL' };
-                    }
-                },
+                approvalReason: (args) => `Разрешить одну навигацию браузера: ${safeBrowserApprovalUrl(args['url'])}?`,
+                approvalInput: (args) => ({ url: safeBrowserApprovalUrl(args['url']) }),
                 run: async (args, context) => {
                     const url = typeof args['url'] === 'string' ? args['url'].trim() : '';
                     if (!/^https?:\/\//i.test(url) || url.length > 2048) {
@@ -286,19 +296,15 @@ export const registerPhase78: Phase = ({ register }) => {
                 action: 'tool:exec',
                 approvalRequired: true,
                 approvalReason: (args) => {
-                    const field = typeof args['expectedName'] === 'string'
-                        ? args['expectedName'].replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').slice(0, 120)
-                        : 'unnamed field';
-                    const value = typeof args['value'] === 'string' ? args['value'] : '';
-                    return 'Разрешить заполнить поле «' + field + '» значением ' + JSON.stringify(value) + '? Форма не отправляется.';
+                    const field = safeBrowserApprovalText(args['expectedName'], 120) || 'unnamed field';
+                    const value = safeBrowserApprovalText(args['value'], 2000);
+                    return 'Разрешить заполнить поле ' + JSON.stringify(field) + ' значением ' + JSON.stringify(value) + '? Форма не отправляется.';
                 },
                 approvalInput: (args) => ({
-                    field: typeof args['expectedName'] === 'string'
-                        ? args['expectedName'].replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').slice(0, 120)
-                        : '',
-                    origin: typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'].slice(0, 160) : '',
-                    inputKind: typeof args['expectedInputKind'] === 'string' ? args['expectedInputKind'] : '',
-                    value: typeof args['value'] === 'string' ? args['value'].slice(0, 2000) : '',
+                    field: safeBrowserApprovalText(args['expectedName'], 120),
+                    origin: safeBrowserApprovalUrl(args['expectedOrigin']),
+                    inputKind: safeBrowserApprovalText(args['expectedInputKind'], 24),
+                    valueJson: JSON.stringify(safeBrowserApprovalText(args['value'], 2000)),
                 }),
                 run: async (args, context) => {
                     const snapshotId = typeof args['snapshotId'] === 'string' ? args['snapshotId'] : '';
@@ -350,22 +356,17 @@ export const registerPhase78: Phase = ({ register }) => {
                 action: 'tool:exec',
                 approvalRequired: true,
                 approvalReason: (args) => {
-                    const ref = typeof args['ref'] === 'string' ? args['ref'].slice(0, 8) : 'unknown ref';
-                    const name = typeof args['expectedName'] === 'string'
-                        ? args['expectedName'].replace(/[\r\n\t]/g, ' ').replace(/["']/g, '').slice(0, 80)
-                        : 'unnamed link';
-                    const origin = typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'].slice(0, 160) : 'unknown site';
-                    const destination = typeof args['expectedHrefPreview'] === 'string' ? args['expectedHrefPreview'].slice(0, 200) : 'unknown destination';
-                    return `Разрешить один клик по ссылке «${name}» на ${origin} → ${destination}? Только переход внутри этого сайта.`;
+                    const name = safeBrowserApprovalText(args['expectedName'], 80) || 'unnamed link';
+                    const origin = safeBrowserApprovalUrl(args['expectedOrigin']);
+                    const destination = safeBrowserApprovalUrl(args['expectedHrefPreview'], args['expectedOrigin']);
+                    return `Разрешить один клик по ссылке ${JSON.stringify(name)} на ${origin} → ${destination}? Только переход внутри этого сайта.`;
                 },
                 approvalInput: (args) => ({
-                    ref: typeof args['ref'] === 'string' ? args['ref'].slice(0, 8) : '',
+                    ref: safeBrowserApprovalText(args['ref'], 8),
                     role: 'link',
-                    origin: typeof args['expectedOrigin'] === 'string' ? args['expectedOrigin'].slice(0, 160) : '',
-                    destination: typeof args['expectedHrefPreview'] === 'string' ? args['expectedHrefPreview'].slice(0, 200) : '',
-                    name: typeof args['expectedName'] === 'string'
-                        ? args['expectedName'].replace(/[\r\n\t]/g, ' ').slice(0, 120)
-                        : '',
+                    origin: safeBrowserApprovalUrl(args['expectedOrigin']),
+                    destination: safeBrowserApprovalUrl(args['expectedHrefPreview'], args['expectedOrigin']),
+                    name: safeBrowserApprovalText(args['expectedName'], 120),
                 }),
                 run: async (args, context) => {
                     const snapshotId = typeof args['snapshotId'] === 'string' ? args['snapshotId'] : '';
