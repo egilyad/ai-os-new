@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { googleGenAIService } from '../../kernel/instances';
 import { Shield, Brain, Image, Send, Globe, Building2, Loader2 } from 'lucide-react';
-import { GEMINI_FREE_MODELS } from '../../kernel/utils/provider-default-models';
+import { GEMINI_CHAT_MODELS } from '../../kernel/utils/provider-default-models';
 import { GoogleChatTab } from './GoogleChatTab';
 import { GoogleGroundingTab } from './GoogleGroundingTab';
 import { GoogleThinkingTab } from './GoogleThinkingTab';
@@ -16,7 +16,7 @@ export function GoogleStudioPanel() {
     const [autoConfiguring, setAutoConfiguring] = useState(true);
     const [configError, setConfigError] = useState('');
     const [activeTab, setActiveTab] = useState<TabId>('chat');
-    const [model, setModel] = useState(GEMINI_FREE_MODELS[0]!);
+    const [model, setModel] = useState(GEMINI_CHAT_MODELS[0]!);
     const [apiKey, setApiKey] = useState('');
 
     useEffect(() => {
@@ -182,7 +182,7 @@ export function GoogleStudioPanel() {
                             fontSize: 13,
                         }}
                     >
-                    {GEMINI_FREE_MODELS.map((m) => (
+                    {GEMINI_CHAT_MODELS.map((m) => (
                         <option key={m} value={m}>
                             Gemini {m.replace(/^gemini-/, '')}
                         </option>
