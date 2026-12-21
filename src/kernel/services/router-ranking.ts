@@ -89,7 +89,9 @@ export class RouterRankingService {
         sessionId?: string,
     ): ApiKey[] {
         const state = overrideState ?? this.deps.kernel.getState();
-        const allKeys = this.deps.keyService.getKeys();
+        const allKeys = this.deps.keyService.getKeys().filter((key) =>
+            FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === key.provider.toLowerCase()),
+        );
 
         // Session affinity: if session is bound to a specific key, prefer it
         let hadExistingBinding = false;
@@ -276,29 +278,7 @@ export class RouterRankingService {
 
         if (strategy === 'free_first') {
             const freeKeys = keys.filter((k) => k.tags?.some((t) => t === 'tier:free'));
-            const paidKeys = keys.filter((k) => !k.tags?.some((t) => t === 'tier:free'));
             const usableFree = freeKeys.filter((k) => {
-                const u = this.deps.keyService.canUseKey(k.id);
-                if (!u.can)
-                    skipped.push({
-                        provider: k.provider,
-                        keyLabel: k.label,
-                        keyId: k.id,
-                        reason: u.reason || 'Quota exhausted',
-                        stage: 'quota',
-                    });
-                return u.can;
-            });
-            if (usableFree.length > 0) {
-                this.deps.decisionRecorder.recordDecision({
-                    strategy,
-                    skipped,
-                    selected: usableFree[0]!.provider,
-                    prompt,
-                });
-                return usableFree;
-            }
-            const usablePaid = paidKeys.filter((k) => {
                 const u = this.deps.keyService.canUseKey(k.id);
                 if (!u.can)
                     skipped.push({
@@ -313,10 +293,10 @@ export class RouterRankingService {
             this.deps.decisionRecorder.recordDecision({
                 strategy,
                 skipped,
-                selected: usablePaid[0]?.provider || '',
+                selected: usableFree[0]?.provider || '',
                 prompt,
             });
-            return usablePaid;
+            return usableFree;
         }
 
         const usedProfile = this.deps.resolveProfileForRequest();
@@ -416,7 +396,11 @@ export class RouterRankingService {
         // compete only when no known provider qualifies.
         const knownItems = rankedItems.filter((item) => !item.unknownProvider);
         const pool = knownItems.length > 0 ? knownItems : rankedItems;
-        pool.sort((a, b) => b.score - a.score);
+        const providerPriority = (provider: string) =>
+            FREE_TIER_ROUTING_PROVIDERS.indexOf(provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]);
+        pool.sort((a, b) =>
+            providerPriority(a.key.provider) - providerPriority(b.key.provider) || b.score - a.score,
+        );
 
         const decisionOrigin = origin ?? 'live';
 
