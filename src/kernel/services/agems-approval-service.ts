@@ -34,7 +34,7 @@ function canonicalApprovalJson(value: unknown, seen = new Set<object>()): string
     throw new Error('approval input contains an unsupported value');
 }
 
-async function approvalInputDigest(value: unknown): Promise<string> {
+export async function digestApprovalInput(value: unknown): Promise<string> {
     if (!globalThis.crypto?.subtle) throw new Error('Web Crypto is unavailable for approval binding');
     const bytes = new TextEncoder().encode(canonicalApprovalJson(value));
     const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
@@ -208,7 +208,7 @@ export class AgemsApprovalService {
         const table = getDexieDb().approvalRequests;
         const stored = await table.get(approvalRequestId) as unknown as ApprovalRequest | undefined;
         if (!stored) throw new Error(`Approval request not found: ${approvalRequestId}`);
-        const actualDigest = await approvalInputDigest(stored.toolInput);
+        const actualDigest = await digestApprovalInput(stored.toolInput);
         if (actualDigest !== expectedInputDigest.toLowerCase()) {
             throw new Error('approval input digest mismatch');
         }
