@@ -144,7 +144,8 @@ export function GoogleStudioPanel() {
                                 border: 'none',
                                 background: '#4285F4',
                                 color: '#fff',
-                                cursor: 'pointer',
+                                cursor: 'disabled' in tab && tab.disabled ? 'not-allowed' : 'pointer',
+                            opacity: 'disabled' in tab && tab.disabled ? 0.55 : 1,
                                 fontWeight: 600,
                             }}
                         >
@@ -211,15 +212,17 @@ export function GoogleStudioPanel() {
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                 {[
                     { id: 'chat' as const, label: 'Chat', icon: Send },
-                    { id: 'grounding' as const, label: 'Grounding', icon: Globe },
+                    { id: 'grounding' as const, label: 'Grounding (Paid)', icon: Globe, disabled: true },
                     { id: 'thinking' as const, label: 'Thinking', icon: Brain },
                     { id: 'multimodal' as const, label: 'Multimodal', icon: Image },
-                    { id: 'imagen' as const, label: 'Imagen', icon: Image },
+                    { id: 'imagen' as const, label: 'Imagen (Paid)', icon: Image, disabled: true },
                     { id: 'vertex' as const, label: 'Vertex Search', icon: Building2 },
                 ].map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
+                        disabled={'disabled' in tab && tab.disabled}
+                        title={'disabled' in tab && tab.disabled ? 'Not available in the Gemini API Free Tier' : undefined}
                         style={{
                             display: 'flex',
                             alignItems: 'center',
