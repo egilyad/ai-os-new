@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw, Layers } from 'lucide-react';
-import { topicResearchSessionStore, topicResearchSessionService } from '../../kernel/instances';
+import { topicResearchSessionStore, topicResearchSessionService, topicResearchRunService } from '../../kernel/instances';
 import type { TopicResearchSessionRecord } from '../../kernel/contracts/topic-research-persistence';
 import { buildExecutionPlan } from '../../kernel/services/topic-research/question-grid-planner';
 import type { QuestionNode } from '../../kernel/contracts/topic-research-system';
@@ -18,6 +18,9 @@ const TopicResearchPanel: React.FC = () => {
     const [questionDimension, setQuestionDimension] = useState('architecture');
     const [editedQuestions, setEditedQuestions] = useState<Record<string, string>>({});
     const [commandBusy, setCommandBusy] = useState(false);
+    const [provider, setProvider] = useState('');
+    const [model, setModel] = useState('');
+    const [runResult, setRunResult] = useState<string | null>(null);
 
     const refresh = useCallback(async () => {
         setLoading(true);
@@ -142,6 +145,30 @@ const TopicResearchPanel: React.FC = () => {
         await updateGrid(selected.grid.nodes.filter((node) => node.id !== questionId));
     };
 
+    const handleRun = async () => {
+        if (!selected || !provider.trim() || !model.trim()) return;
+        setCommandBusy(true);
+        setError(null);
+        setRunResult(null);
+        try {
+            const now = Date.now();
+            const result = await topicResearchRunService.runCycle({
+                sessionId: selected.id, ownerId: crypto.randomUUID(),
+                startedAt: new Date(now).toISOString(),
+                staleBefore: new Date(now - 5 * 60 * 1000).toISOString(),
+                model: { provider: provider.trim(), model: model.trim() },
+            });
+            setRunResult(`${result.status} · processed ${result.processedQuestionIds.length} · blocked ${result.blockedQuestionIds.length}`);
+            if (result.error) setError(result.error);
+            await refresh();
+            if (result.error) setError(result.error);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Unable to run research cycle.');
+        } finally {
+            setCommandBusy(false);
+        }
+    };
+
     const handleExport = () => {
         if (!selected) return;
         const content = exportTopicResearchMarkdown(selected);
@@ -231,6 +258,16 @@ const TopicResearchPanel: React.FC = () => {
                                         </div>
                                     ))}
                                 </div>
+                                <section style={{ marginTop: 16, padding: 10, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+                                    <strong>Research cycle</strong>
+                                    <div style={{ fontSize: 12, margin: '5px 0' }}>Model-only provisional answers; no web verification or source collection.</div>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                                        <input aria-label="Research provider" placeholder="Provider ID" value={provider} onChange={(event) => setProvider(event.target.value)} disabled={commandBusy} />
+                                        <input aria-label="Research model" placeholder="Model ID" value={model} onChange={(event) => setModel(event.target.value)} disabled={commandBusy} />
+                                        <button type="button" onClick={() => void handleRun()} disabled={commandBusy || !provider.trim() || !model.trim() || !plan?.waves.length}>Run cycle</button>
+                                    </div>
+                                    {runResult && <div role="status">{runResult}</div>}
+                                </section>
                                 <h3 style={{ fontSize: 13, marginTop: 22 }}>Question grid</h3>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(160px,2fr) minmax(120px,1fr) auto', gap: 7, marginBottom: 10 }}>
                                     <input aria-label="Question text" placeholder="Add a research question…" value={questionText} onChange={(event) => setQuestionText(event.target.value)} />
