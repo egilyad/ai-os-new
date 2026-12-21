@@ -49,10 +49,57 @@ import type { TraceService } from '../services/trace-service';
 import type { RoleService } from '../services/role-service';
 import type { SettingsService } from '../services/settings-service';
 import type { IAuditService } from '../contracts/ops';
+import type { BrowserActivityStep } from '../contracts/assistant';
 
 /** The assistant acts as a system agent; its permission state gates writes. */
 import { ASSISTANT_AGENT_ID } from '../services/assistant/assistant-agent';
 export { ASSISTANT_AGENT_ID };
+
+
+/** Convert opaque sidecar history into a small, non-sensitive UI projection. */
+function toBrowserActivity(value: unknown): BrowserActivityStep[] {
+    if (!Array.isArray(value)) return [];
+    const steps: BrowserActivityStep[] = [];
+    for (const item of value.slice(-50)) {
+        const rawUrl =
+            typeof item === 'string'
+                ? item
+                : item && typeof item === 'object' && 'url' in item
+                  ? (item as { url?: unknown }).url
+                  : undefined;
+        if (typeof rawUrl === 'string') {
+            try {
+                const parsed = new URL(rawUrl);
+                if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+                    !parsed.username && !parsed.password) {
+                    steps.push({
+                        index: steps.length + 1,
+                        kind: 'navigation',
+                        label: 'Открыта страница',
+                        origin: parsed.origin,
+                    });
+                    continue;
+                }
+            } catch {
+                // Not a URL: only allow a conservative action identifier below.
+            }
+        }
+        const actionName =
+            typeof item === 'string'
+                ? item
+                : item && typeof item === 'object' && 'action' in item
+                  ? (item as { action?: unknown }).action
+                  : undefined;
+        if (typeof actionName === 'string' && /^[a-z][a-z0-9_.:-]{0,47}$/i.test(actionName)) {
+            steps.push({
+                index: steps.length + 1,
+                kind: 'action',
+                label: actionName.replace(/[_.:-]+/g, ' '),
+            });
+        }
+    }
+    return steps.slice(0, 50).map((step, index) => ({ ...step, index: index + 1 }));
+}
 
 export const registerPhase78: Phase = ({ register }) => {
     register('projectKnowledgeService', () => new ProjectKnowledgeService());
@@ -160,6 +207,7 @@ export const registerPhase78: Phase = ({ register }) => {
                         const actionSummary = Array.isArray(result.actions)
                             ? `${result.actions.length} browser actions`
                             : 'action details unavailable';
+                        const browserActivity = toBrowserActivity(result.actions);
                         // Sidecar action/final-state payloads can contain untrusted page text,
                         // selectors, query tokens, or other sensitive data. Keep them out of
                         // the model transcript; a separately sanitized UI activity channel
@@ -179,6 +227,7 @@ export const registerPhase78: Phase = ({ register }) => {
                         return {
                             ok: result.ok,
                             browserPreview,
+                            browserActivity,
                             detail: `Browser task ${result.ok ? 'completed' : 'finished with an error'} via ${result.via}; ${actionSummary}; screenshot available=${Boolean(result.screenshot)}.`,
                             evidence: `via=${result.via}; screenshot=${Boolean(result.screenshot)}; ${actionSummary}`,
                             verification: result.ok ? 'verified' : 'discovered',
