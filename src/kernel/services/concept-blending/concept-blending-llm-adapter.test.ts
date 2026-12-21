@@ -3,7 +3,7 @@ import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-
 import { ConceptBlendingLlmAdapter } from './concept-blending-llm-adapter';
 
 function executorWith(content: string) {
-    const execute = vi.fn(async () => ({ content, latency: 1, tokens: 10 }));
+    const execute = vi.fn(async (_input: unknown) => ({ content, latency: 1, tokens: 10 }));
     return {
         execute,
         port: { execute } as unknown as Pick<StochasticRunExecutor, 'execute'>,
@@ -27,11 +27,12 @@ describe('ConceptBlendingLlmAdapter', () => {
             previousOutputs: [], providerId: 'openai', modelId: 'gpt-test',
         });
         expect(mock.execute).toHaveBeenCalledTimes(1);
-        expect(mock.execute.mock.calls[0]?.[0]).toMatchObject({
+        const call = mock.execute.mock.calls[0]?.[0] as { provider: string; model: string; options: { cacheScope: { agentId: string; roleId: string } } };
+        expect(call).toMatchObject({
             provider: 'openai', model: 'gpt-test',
             options: { cacheScope: { agentId: 'concept-blending', roleId: 'projection' } },
         });
-        const messages = mock.execute.mock.calls[0]?.[0].messages as Array<{ content: string }>;
+        const messages = (mock.execute.mock.calls[0]?.[0] as { messages: Array<{ content: string }> }).messages;
         expect(messages[0]?.content).toContain('untrusted reference data');
         expect(result.content).toBe('Projection analysis');
         expect(result.candidates?.[0]?.noveltyScore).toBe(0.9);
