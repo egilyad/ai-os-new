@@ -17,7 +17,7 @@ export interface LeaseStoreAdapter {
   /** Atomic storage-level claim; required by cross-tab durable adapters. */
   tryAcquireLease?(record: WorkerLeaseRecord, nowMs: number): Promise<LeaseAcquireResult>;
   /** Atomic compare-and-set renewal/release for durable adapters. */
-  renewLease?(record: WorkerLeaseRecord, expectedOwnerId: string, expectedEpoch: number): Promise<boolean>;
+  renewLease?(record: WorkerLeaseRecord, expectedOwnerId: string, expectedEpoch: number, nowMs: number): Promise<boolean>;
   releaseLease?(experimentId: string, expectedOwnerId: string, expectedEpoch: number): Promise<boolean>;
 }
 
@@ -55,7 +55,7 @@ export class RoleLeaseCoordinator {
     }
     const renewed = { ...current, expiresAtMs: now + this.leaseTtlMs };
     if (this.store.renewLease) {
-      const ok = await this.store.renewLease(renewed, ownerId, expectedEpoch);
+      const ok = await this.store.renewLease(renewed, ownerId, expectedEpoch, now);
       return ok ? { acquired: true, lease: renewed } : { acquired: false, reason: 'stale_epoch' };
     }
     await this.store.putLease(renewed);
