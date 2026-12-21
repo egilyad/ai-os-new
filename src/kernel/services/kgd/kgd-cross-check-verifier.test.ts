@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
-import { KgdCrossCheckError, KgdCrossCheckVerifier } from './kgd-cross-check-verifier';
+import { attachKgdContradictions, KgdCrossCheckError, KgdCrossCheckVerifier } from './kgd-cross-check-verifier';
 
 function service(payload: unknown): ILLMClientService {
   return { chat: async () => ({ content: JSON.stringify(payload), latency: 1, tokens: 10 }) } as unknown as ILLMClientService;
@@ -34,6 +34,16 @@ describe('KgdCrossCheckVerifier', () => {
     const malformed = new KgdCrossCheckVerifier(service({ nope: [] }));
     await expect(malformed.verify({ claims, provider: 'mock', model: 'm1' }))
       .rejects.toBeInstanceOf(KgdCrossCheckError);
+  });
+
+  it('maps only explicit contradiction assessments into symmetric claim references', () => {
+    const mapped = attachKgdContradictions(claims, { assessments: [{
+      assessmentId: 'x', leftClaimId: 'a', rightClaimId: 'b', relation: 'contradicts',
+      rationale: 'Conflicting claims', confidence: 0.9, provider: 'mock', model: 'm1', assessedAt: 'now',
+    }], provider: 'mock', model: 'm1', assessedAt: 'now' });
+    expect(mapped.find((claim) => claim.claimId === 'a')?.contradictsClaimIds).toEqual(['b']);
+    expect(mapped.find((claim) => claim.claimId === 'b')?.contradictsClaimIds).toEqual(['a']);
+    expect(mapped.find((claim) => claim.claimId === 'c')?.contradictsClaimIds).toBeUndefined();
   });
 
   it('returns no assessments without an LLM call when there are no in-cell pairs', async () => {
