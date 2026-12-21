@@ -108,7 +108,7 @@ const DebateSessionCard: React.FC<Props> = ({ session, isExpanded, onToggle }) =
                     style={{
                         marginTop: 8,
                         paddingTop: 8,
-                        borderTop: '1px solid rgba(255,255,255,0.06)',
+                        borderTop: '1px solid var(--border-subtle)',
                     }}
                 >
                     <div
@@ -132,8 +132,8 @@ const DebateSessionCard: React.FC<Props> = ({ session, isExpanded, onToggle }) =
                                     padding: '0.35rem 0.5rem',
                                     marginBottom: 4,
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.02)',
-                                    borderLeft: '3px solid rgba(139,92,246,0.3)',
+                                    background: 'var(--surface)',
+                                    borderLeft: '3px solid var(--purple-tint)',
                                     fontSize: '0.72rem',
                                     color: 'var(--text-main)',
                                     lineHeight: 1.4,
@@ -150,7 +150,7 @@ const DebateSessionCard: React.FC<Props> = ({ session, isExpanded, onToggle }) =
                                         : undefined
                                 }
                             >
-                                <span style={{ fontWeight: 600, color: '#a855f7' }}>
+                                <span style={{ fontWeight: 600, color: 'var(--purple-muted)' }}>
                                     {arg.agentName}
                                 </span>
                                 : {display}
@@ -188,7 +188,7 @@ const Badge: React.FC<{ children: React.ReactNode }> = ({ children }) => (
         style={{
             fontSize: '0.62rem',
             color: 'var(--text-muted)',
-            background: 'rgba(255,255,255,0.04)',
+            background: 'var(--surface-alt)',
             padding: '2px 8px',
             borderRadius: 4,
         }}
