@@ -158,6 +158,8 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
                     "handle": self.handle,
                     "role": "link",
                     "name": "Documentation",
+                    "href": "/docs",
+                    "hrefPreview": "https://example.com/docs",
                 }
             },
         }
@@ -216,6 +218,23 @@ class SemanticClickTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(raised.exception.status_code, 403)
         self.handle.click.assert_not_awaited()
+
+    async def test_click_refuses_href_change_after_snapshot(self):
+        self.handle.attributes["href"] = "/other"
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server.click_semantic(self.request())
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.handle.click.assert_not_awaited()
+
+    async def test_link_preview_hides_query_and_fragment(self):
+        preview = server._semantic_link_preview(
+            "https://example.com/start",
+            "/docs?session=secret#section",
+            None,
+        )
+        self.assertEqual(preview, "https://example.com/docs")
 
     async def test_click_requires_approved_role_and_name_to_match_snapshot(self):
         with self.assertRaises(server.HTTPException) as raised:
