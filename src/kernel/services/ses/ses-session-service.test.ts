@@ -117,9 +117,11 @@ describe('SesSessionService', () => {
       async getDatasetMeta(id: string) { return id === dataset.datasetId ? dataset : null; },
       async readItems() { return [item]; },
     } as unknown as AnalysisDatasetPort;
+    const seenReferences: unknown[] = [];
     const service = new SesSessionService(memoryStore(), () => ({
-      async generateCandidate() {
-        return { summary: 'unused', content: 'unused', score: 0.9 };
+      async generateCandidate(context) {
+        seenReferences.push(context.referenceItems);
+        return { summary: 'Fresh SES candidate', content: 'A new candidate informed by reference data.', score: 0.9 };
       },
     }), () => '2026-12-21T00:00:00.000Z', port);
 
@@ -132,6 +134,14 @@ describe('SesSessionService', () => {
       ...execution, referenceDatasetId: dataset.datasetId,
     });
     expect(session.referenceItems).toMatchObject([{
+      sourceKind: 'role-experiment',
+      itemId: 'run-1',
+      status: 'accepted',
+      outputText: 'Role output',
+    }]);
+    const completed = await service.runSession('ses-reference');
+    expect(completed.accepted).toHaveLength(1);
+    expect(seenReferences[0]).toMatchObject([{
       sourceKind: 'role-experiment',
       itemId: 'run-1',
       status: 'accepted',
