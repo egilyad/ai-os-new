@@ -225,7 +225,7 @@ Implemented on 2026-12-21.
 
 - The retrieval call in `enhancedSearch()` is now isolated from the synthesis call. A non-abort registry-level failure no longer prevents Gemini from producing a clearly labelled model-only response.
 - The result contract exposes optional `retrievalWarning`; the Search UI displays it as a visible warning rather than silently implying external retrieval succeeded.
-- Abort remains a cancellation path and is not converted into a model-only answer.
+- Abort remains a cancellation path and is not converted into a model-only answer or a retrieval warning. The request captures its own AbortSignal so service destruction/reinitialization cannot erase the cancellation state of an in-flight operation.
 - The shared `SourceAdapterRegistry.searchBySource()` already isolates individual adapters with per-adapter try/catch and `Promise.allSettled`. One adapter rejection therefore does not reject the overall registry search; available adapters can still contribute results. This stage does not change that shared registry contract.
 
 ### Source record hygiene
@@ -241,6 +241,7 @@ Duplicate URLs are normalized for trailing slash and case before de-duplication.
 ### Mocked regression tests
 
 - Registry-level retrieval rejection still allows a model-only synthesis, with an explicit warning and no source records.
+- Service destruction during retrieval remains a cancellation result and does not start Gemini synthesis or display a retrieval-failure warning.
 - Unsafe URL and non-allowlisted provider records are excluded from the prompt and result; a valid record from the same retrieval response is retained.
 - Tests mock both registry and Gemini responses; no live public search or Gemini request is made.
 
