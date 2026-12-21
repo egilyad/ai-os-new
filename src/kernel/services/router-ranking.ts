@@ -101,10 +101,17 @@ export class RouterRankingService {
             if (binding) {
                 hadExistingBinding = true;
                 const boundKey = allKeys.find((k) => k.id === binding.keyId);
-                if (boundKey) {
-                    if (this.keyStateHealthy(boundKey)) {
-                        return [boundKey];
-                    }
+                const healthyGemini = allKeys.find(
+                    (k) => k.provider.toLowerCase() === 'gemini' && this.keyStateHealthy(k),
+                );
+                if (healthyGemini && binding.provider.toLowerCase() !== 'gemini') {
+                    this.deps.sessionAffinityStore.bind(sessionId, healthyGemini.id, healthyGemini.provider);
+                    return [healthyGemini];
+                }
+                if (boundKey && this.keyStateHealthy(boundKey)) return [boundKey];
+                if (healthyGemini) {
+                    this.deps.sessionAffinityStore.bind(sessionId, healthyGemini.id, healthyGemini.provider);
+                    return [healthyGemini];
                 }
                 // Bound key is unhealthy — try another key from the same provider first
                 const sameProvider = allKeys.filter((k) => {
@@ -278,7 +285,13 @@ export class RouterRankingService {
         keys = agentId ? filteredByPolicy : keys;
 
         if (strategy === 'free_first') {
-            const freeKeys = keys.filter((k) => k.tags?.some((t) => t === 'tier:free'));
+            const freeKeys = keys
+                .filter((k) => k.tags?.some((t) => t === 'tier:free'))
+                .sort(
+                    (a, b) =>
+                        FREE_TIER_ROUTING_PROVIDERS.indexOf(a.provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]) -
+                        FREE_TIER_ROUTING_PROVIDERS.indexOf(b.provider.toLowerCase() as (typeof FREE_TIER_ROUTING_PROVIDERS)[number]),
+                );
             const usableFree = freeKeys.filter((k) => {
                 const u = this.deps.keyService.canUseKey(k.id);
                 if (!u.can)
