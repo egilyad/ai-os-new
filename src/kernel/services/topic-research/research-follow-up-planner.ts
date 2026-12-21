@@ -1,0 +1,147 @@
+import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
+import type { QuestionDependency, QuestionNode } from '../../contracts/topic-research-system';
+import type { ResearchFollowUpQueue, ResearchFollowUpTask } from './research-follow-up-prioritizer';
+
+export interface ResearchFollowUpWave {
+  readonly waveIndex: number;
+  readonly taskIds: readonly string[];
+  readonly requiresCheckpoint: boolean;
+  readonly priorityRange: { readonly highest: number; readonly lowest: number };
+}
+export interface ResearchFollowUpBlockedTask {
+  readonly taskId: string;
+  readonly dependencyQuestionId: string;
+  readonly reason: 'dependency_not_satisfied' | 'dependency_failed' | 'dependency_paused'
+    | 'dependency_blocked' | 'dependency_skipped' | 'dependency_not_found_not_accepted';
+  readonly detail: string;
+}
+export interface ResearchFollowUpPlan {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly sessionRevision: number;
+  readonly queueId: string;
+  readonly calculatedAt: string;
+  readonly waves: readonly ResearchFollowUpWave[];
+  readonly blocked: readonly ResearchFollowUpBlockedTask[];
+  readonly deferredTaskIds: readonly string[];
+  readonly dependencies: readonly { readonly taskId: string; readonly dependsOnTaskIds: readonly string[] }[];
+}
+
+function terminalQuestion(question: QuestionNode, edge: QuestionDependency): boolean {
+  if (question.disposition === 'not_found') return Boolean(edge.acceptNotFound);
+  if (question.disposition === 'out_of_scope' || question.disposition === 'dismissed') return true;
+  const accepted = edge.acceptEpistemicStatuses ?? ['complete'];
+  return accepted.includes(question.epistemicStatus as 'complete' | 'verified_multi');
+}
+function blockReason(question: QuestionNode, edge: QuestionDependency): ResearchFollowUpBlockedTask['reason'] | undefined {
+  if (terminalQuestion(question, edge)) return undefined;
+  const state: Partial<Record<QuestionNode['executionState'], ResearchFollowUpBlockedTask['reason']>> = {
+    failed: 'dependency_failed', paused: 'dependency_paused', blocked: 'dependency_blocked',
+    skipped: 'dependency_skipped', running: 'dependency_not_satisfied', queued: 'dependency_not_satisfied',
+  };
+  if (question.disposition === 'not_found' && !edge.acceptNotFound) return 'dependency_not_found_not_accepted';
+  return state[question.executionState] ?? 'dependency_not_satisfied';
+}
+function unique(values: readonly string[]): string[] {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Converts a prioritized queue into deterministic dependency-aware waves.
+ * It only plans proposed tasks: it does not execute them or mutate the Grid.
+ */
+export function planResearchFollowUps(input: {
+  readonly session: TopicResearchSessionRecord;
+  readonly queue: ResearchFollowUpQueue;
+  readonly calculatedAt: string;
+  readonly maxTasksPerWave?: number;
+}): ResearchFollowUpPlan {
+  const { session, queue, calculatedAt } = input;
+  const maxTasksPerWave = input.maxTasksPerWave ?? 8;
+  if (!Number.isFinite(Date.parse(calculatedAt))) throw new Error('Follow-up planner requires a valid timestamp.');
+  if (!Number.isInteger(maxTasksPerWave) || maxTasksPerWave < 1 || maxTasksPerWave > 100) {
+    throw new Error('maxTasksPerWave must be an integer between 1 and 100.');
+  }
+  if (queue.sessionId !== session.id || queue.sessionRevision !== session.revision) {
+    throw new Error('Follow-up queue is stale or belongs to another session.');
+  }
+
+  const questions = new Map(session.grid.nodes.map(question => [question.id, question]));
+  if (questions.size !== session.grid.nodes.length) throw new Error('Question Grid contains duplicate question IDs.');
+  const tasks = new Map<string, ResearchFollowUpTask>();
+  for (const task of queue.tasks) {
+    if (!task.id.trim() || tasks.has(task.id)) throw new Error('Follow-up queue contains empty or duplicate task IDs.');
+    tasks.set(task.id, task);
+  }
+  const tasksByQuestion = new Map<string, string[]>();
+  for (const task of queue.tasks) {
+    for (const questionId of task.questionIds) {
+      if (!questions.has(questionId)) throw new Error(`Follow-up task ${task.id} references missing question ${questionId}.`);
+      const ids = tasksByQuestion.get(questionId) ?? [];
+      ids.push(task.id);
+      tasksByQuestion.set(questionId, ids);
+    }
+  }
+
+  const blocked: ResearchFollowUpBlockedTask[] = [];
+  const dependencies = new Map<string, Set<string>>();
+  const blockedTasks = new Set<string>();
+  for (const task of queue.tasks) {
+    const deps = new Set<string>();
+    for (const questionId of task.questionIds) {
+      const question = questions.get(questionId)!;
+      for (const edge of question.dependsOn) {
+        const prerequisite = questions.get(edge.questionId);
+        if (!prerequisite) throw new Error(`Question ${question.id} references missing dependency ${edge.questionId}.`);
+        const candidates = tasksByQuestion.get(prerequisite.id) ?? [];
+        if (candidates.length) {
+          for (const candidate of candidates) if (candidate !== task.id) deps.add(candidate);
+          continue;
+        }
+        const reason = blockReason(prerequisite, edge);
+        if (reason) {
+          blockedTasks.add(task.id);
+          blocked.push({
+            taskId: task.id, dependencyQuestionId: prerequisite.id, reason,
+            detail: `Prerequisite question ${prerequisite.id} has status ${prerequisite.epistemicStatus} / ${prerequisite.executionState}; no queued follow-up task can satisfy this dependency.`,
+          });
+        }
+      }
+    }
+    dependencies.set(task.id, deps);
+  }
+
+  const active = new Set([...tasks.keys()].filter(id => !blockedTasks.has(id)));
+  const emitted = new Set<string>();
+  const waves: ResearchFollowUpWave[] = [];
+  while (emitted.size < active.size) {
+    const ready = [...active].filter(id => !emitted.has(id)
+      && [...(dependencies.get(id) ?? [])].every(dep => emitted.has(dep)))
+      .map(id => tasks.get(id)!)
+      .sort((a, b) => b.priority - a.priority || a.id.localeCompare(b.id));
+    if (!ready.length) {
+      const cycleIds = [...active].filter(id => !emitted.has(id));
+      throw new Error(`Cycle detected in follow-up task dependencies: ${cycleIds.join(', ')}`);
+    }
+    const batch = ready.slice(0, maxTasksPerWave);
+    const ids = batch.map(task => task.id);
+    ids.forEach(id => emitted.add(id));
+    waves.push({
+      waveIndex: waves.length, taskIds: ids,
+      requiresCheckpoint: batch.some(task => task.kind === 'resolve_contradiction' || task.kind === 'investigate_known_unknown'),
+      priorityRange: { highest: Math.max(...batch.map(task => task.priority)), lowest: Math.min(...batch.map(task => task.priority)) },
+    });
+  }
+
+  const orderedDependencies = [...dependencies].map(([taskId, deps]) => ({
+    taskId, dependsOnTaskIds: unique([...deps]),
+  })).sort((a, b) => a.taskId.localeCompare(b.taskId));
+  const deferredTaskIds = [...blockedTasks].sort((a, b) => a.localeCompare(b));
+  return {
+    id: `research-follow-up-plan:v1:${session.id}:r${session.revision}:${queue.id}`,
+    sessionId: session.id, sessionRevision: session.revision, queueId: queue.id,
+    calculatedAt, waves, blocked: blocked.sort((a, b) => a.taskId.localeCompare(b.taskId)
+      || a.dependencyQuestionId.localeCompare(b.dependencyQuestionId)),
+    deferredTaskIds, dependencies: orderedDependencies,
+  };
+}
