@@ -57,6 +57,22 @@ describe('KnowledgeGapDiscoveryPanel', () => {
     await waitFor(() => expect(mocks.listAnalyses).toHaveBeenCalledOnce());
   });
 
+  it('exposes a failed initial load and recovers when Refresh corpus is retried', async () => {
+    mocks.listAnalyses
+      .mockRejectedValueOnce(new Error('history database unavailable'))
+      .mockResolvedValueOnce([]);
+
+    render(<KnowledgeGapDiscoveryPanel />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('history database unavailable');
+    expect(screen.getByRole('button', { name: 'Refresh corpus' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh corpus' }));
+    expect(await screen.findByText('Agent Memory')).toBeTruthy();
+    expect(screen.getByText('Memory Notes')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(mocks.listAnalyses).toHaveBeenCalledTimes(2);
+  });
+
   it('reloads saved analyses and persisted gap status after remount', async () => {
     const savedAnalysis = {
       analysisId: 'analysis-persisted',
