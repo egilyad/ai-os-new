@@ -91,6 +91,9 @@ export function buildAllowlistedRuntimeConfigReport(input: {
 }): RuntimeConfigReport {
     const embedding = asRecord(input.embeddingConfig);
     const settings = asRecord(input.savedSettings);
+    const hasSavedFallbackSettings =
+        !!settings &&
+        ['fallbackEnabled', 'fallbackChains', 'modelDowngradeChains'].some((key) => key in settings);
     const routing = asRecord(input.routingSnapshot);
     const enabled = typeof embedding?.enabled === 'boolean' ? embedding.enabled : null;
     const provider = asString(embedding?.provider);
@@ -117,10 +120,13 @@ export function buildAllowlistedRuntimeConfigReport(input: {
                   : 'DISABLED',
         },
         fallback: {
-            source: settings ? 'SAVED_SETTINGS' : 'UNAVAILABLE',
-            enabled: typeof settings?.fallbackEnabled === 'boolean' ? settings.fallbackEnabled : null,
-            chains: allowlistFallbackChains(settings?.fallbackChains),
-            modelDowngradeChains: allowlistDowngradeChains(settings?.modelDowngradeChains),
+            source: hasSavedFallbackSettings ? 'SAVED_SETTINGS' : 'UNAVAILABLE',
+            enabled:
+                typeof settings?.fallbackEnabled === 'boolean' ? settings.fallbackEnabled : null,
+            chains: hasSavedFallbackSettings ? allowlistFallbackChains(settings?.fallbackChains) : {},
+            modelDowngradeChains: hasSavedFallbackSettings
+                ? allowlistDowngradeChains(settings?.modelDowngradeChains)
+                : {},
         },
         routing: {
             source: routing ? 'ROUTER_POLICY_SNAPSHOT' : 'UNAVAILABLE',
