@@ -351,9 +351,6 @@ export class AssistantService {
             return { ok: false, detail: `Permission denied: ${decision.reason}` };
         }
         if (decision.effect === 'allow' && !action.approvalRequired) return null;
-        // Domain-specific approval (e.g. computer-use HITL) remains authoritative;
-        // the Assistant still enforces hard denies before delegating.
-        if (action.approvalDelegated) return null;
         const approval = this.deps.approvalService;
         if (!approval) {
             return { ok: false, detail: `Permission required: ${decision.reason}` };
