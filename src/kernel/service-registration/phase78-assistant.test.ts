@@ -7,6 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerPhase78 } from './phase78-assistant';
 import { AssistantService } from '../services/assistant/assistant-service';
+import { BrowserOperationError } from '../services/browser/browser-use-service';
 import { AssistantActionRegistry } from '../services/assistant/assistant-action-registry';
 import type { ProjectKnowledgeService } from '../services/assistant/project-knowledge-service';
 import type { IEventBus } from '../types/interfaces';
@@ -286,6 +287,33 @@ describe('phase78-assistant browser recovery', () => {
         expect(release.detail).toContain('lease is no longer valid');
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.audit.append).toHaveBeenCalledTimes(1); // durable release intent only; direct registry invocation
+    });
+
+    it('preserves Sidecar operation identity when semantic click or fill throws after dispatch', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        h.browser.fillSemantic.mockRejectedValue(new BrowserOperationError(OPERATION_ID, 'response body unavailable'));
+        h.browser.clickSemantic.mockRejectedValue(new BrowserOperationError(OPERATION_ID, 'response body unavailable'));
+
+        const fill = await h.actions.run('assistant.browser.fill', {
+            snapshotId: '0123456789abcdef0123456789abcdef',
+            ref: 'e1',
+            expectedRole: 'textbox',
+            expectedName: 'Email',
+            expectedOrigin: 'https://example.test',
+            expectedInputKind: 'text',
+            value: 'user@example.test',
+        });
+        const click = await h.actions.run('assistant.browser.click', {
+            snapshotId: '0123456789abcdef0123456789abcdef',
+            ref: 'e1',
+            expectedRole: 'link',
+            expectedName: 'Account',
+            expectedOrigin: 'https://example.test',
+            expectedHrefPreview: 'https://example.test/account',
+        });
+
+        expect(fill).toMatchObject({ ok: false, operationId: OPERATION_ID });
+        expect(click).toMatchObject({ ok: false, operationId: OPERATION_ID });
     });
 
     it('does not execute or acquire a browser lock when approval resolves after turn cancellation', async () => {
