@@ -94,8 +94,8 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 ## Assistant boundary versus raw Sidecar surface
 
 - Phase 78 exposes semantic snapshot/read and the individually approved Assistant mutations: `assistant.browser.navigate`, `assistant.browser.click`, and `assistant.browser.fill`. The Assistant mutation gate, durable intent audit, local lane, cross-tab lock/fence, and quarantine apply to these three action IDs.
-- Phase 78 does not call `BrowserUseService.execute()`. The Sidecar `POST /execute` endpoint is a separate autonomous full-agent/fallback path and is not covered by the Assistant's per-action approval/quarantine pipeline or the B6.7 operation ledger. Do not expose it through a future Shared Browser Gateway/MCP adapter without a separately designed policy and audit contract.
-- The raw `POST /act` endpoint accepts a broader computer-use action set than the Assistant currently exposes. Phase 78 uses it only for the approved `goto` navigation; it does not expose arbitrary click/type/key actions. A future gateway must expose typed semantic capabilities, not raw `/act`.
+- Phase 78 does not call `BrowserUseService.execute()`. The Sidecar `POST /execute` endpoint is a separate autonomous full-agent/fallback path and is not covered by the Assistant's per-action approval/quarantine pipeline or the B6.7 operation ledger. In full-agent mode, the domain allowlist is added to the model prompt, but no equivalent Playwright request-route enforcement is installed in `_run_agent`; initial task URLs are checked, while subsequent agent navigations are not proven constrained. Do not expose this endpoint through a future Shared Browser Gateway/MCP adapter until request-level SSRF/allowlist enforcement and an independent policy/audit contract exist.
+- The raw `POST /act` endpoint accepts a broader computer-use action set than the Assistant currently exposes. Phase 78 uses it only for the approved `goto` navigation; it does not expose arbitrary click/type/key actions. The `goto` path now guards every request (including redirects and subresources) and rechecks the final URL. A future gateway must expose typed semantic capabilities, not raw `/act`.
 - `/click` and `/fill` are the semantic mutation endpoints with per-operation IDs; `/read`, `/snapshot`, and `/resolve` are read-only. `/operation/{id}` is read-only reconciliation. The in-memory operation ledger wraps `/act`, `/click`, and `/fill`, but not `/execute`.
 - The optional Sidecar bearer token is enforced by FastAPI when configured. With no `BROWSER_USE_TOKEN`, the service relies on the local host port binding and Docker network isolation; do not expose it on a wider network in that mode.
 
@@ -103,7 +103,7 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 
 - `npm run test:stable` — includes `assistant-service.test.ts`, `phase78-assistant.test.ts`, and `browser-use-service.test.ts`.
 - `npm run test:coverage` — includes the same Phase 78 and BrowserUseService suites in its configured coverage scope.
-- `npm run test:sidecar` — Python unittest discovery, including semantic references, SSRF guard, operation ledger, and bearer-token tests.
+- `npm run test:sidecar` — Python unittest discovery, including semantic references, SSRF guard, operation ledger, and bearer-token tests (currently 41 authored test methods).
 - `docker compose -f docker-compose.quickstart.yml --profile browser build browser-use-sidecar` — validates the actual container build and dependency packaging.
 - `docker compose -f docker-compose.quickstart.yml --profile browser up -d browser-use-sidecar` followed by `curl http://127.0.0.1:3100/health` — validates startup/health in the local quickstart environment. If `BROWSER_USE_TOKEN` is configured, also verify an unauthenticated protected request returns 401 and a matching bearer token succeeds.
 ## Validation honesty
@@ -113,6 +113,7 @@ The B6.11 test additions are authored but have not been executed in the recorded
 ## B6.12 findings and fixes recorded during audit
 
 - Fixed the container image dependency omission: `server.py` imports `ssrf_guard`, so the Dockerfile now copies `ssrf_guard.py` into `/app`. Added a Python regression test that asserts this COPY instruction remains present.
+- Fixed `/act` `goto`: it now installs a request guard for redirects and subresources and validates the final page URL before reporting success. Added tests for private redirect/subresource blocking and final-URL revalidation.
 - Fixed quickstart Compose defaults to `google` + `gemini-3.8-flash`, matching the current Sidecar's explicit Gemini/Google-only provider gate. Explicit unsupported providers still fail closed.
 - Added optional constant-time bearer-token validation to the FastAPI Sidecar. `/health` remains available for liveness checks; all other routes require `Authorization: Bearer ...` when `BROWSER_USE_TOKEN` is configured. Quickstart Compose now passes that environment variable through. The token must match the Assistant's configured `browserUse.token`; when unset, the existing loopback/local-network deployment mode remains in effect. Added unit coverage for configured and unconfigured token behavior.
 - Corrected the `server.py` security docstring: loopback is blocked by default and is allowed only when `BROWSER_USE_ALLOW_LOCALHOST=1`.
