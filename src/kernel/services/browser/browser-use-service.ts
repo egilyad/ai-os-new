@@ -738,15 +738,21 @@ export class BrowserUseService {
     }
 
     /** Read-only Sidecar status lookup for an existing operation; never dispatches a mutation. */
-    async inspectOperation(operationId: string): Promise<string> {
+    async inspectOperation(operationId: string, opts: { signal?: AbortSignal } = {}): Promise<string> {
         if (!/^[a-f0-9]{32}$/i.test(operationId)) return 'unknown';
-        return this.lookupOperationStatus(operationId, this.config());
+        const status = await this.lookupOperationStatus(operationId, this.config(), opts.signal);
+        if (opts.signal?.aborted) throw new Error('Browser operation inspection cancelled.');
+        return status;
     }
 
     /** Bounded, read-only reconciliation. Unknown is never proof of non-execution. */
-    private async lookupOperationStatus(operationId: string, cfg: BrowserUseConfig): Promise<string> {
+    private async lookupOperationStatus(
+        operationId: string,
+        cfg: BrowserUseConfig,
+        parentSignal?: AbortSignal,
+    ): Promise<string> {
         let status = 'unknown';
-        const lookup = createLinkedAbortSignal(undefined, 3000);
+        const lookup = createLinkedAbortSignal(parentSignal, 3000);
         try {
             const base = String(cfg.sidecarUrl).replace(/\/$/, '').replace(/\/execute$/, '');
             const response = await fetch(`${base}/operation/${operationId}`, {
