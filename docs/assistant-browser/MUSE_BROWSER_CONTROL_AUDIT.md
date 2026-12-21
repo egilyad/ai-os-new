@@ -137,7 +137,7 @@ The contract should not expose arbitrary page JavaScript evaluation to the model
 - Test forged boundary tags, instruction-override strings, Markdown link/image exfiltration patterns, long inputs, and false-positive behavior.
 - Treat this as defense-in-depth; do not claim complete prompt-injection prevention.
 
-### B6 — Live browser state and user takeover
+### Later phase — Live browser state and user takeover
 - Render current URL/title, current step, pending approval, and latest screenshot in Assistant chat.
 - Support pause/cancel and explicit user takeover/return.
 - Do not add a separate Browser Agent panel unless later evidence requires it.
