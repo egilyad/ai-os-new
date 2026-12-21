@@ -1,0 +1,55 @@
+name: Concept Blending Tests
+
+on:
+  push:
+    branches: [feat/component-registry-core]
+    paths:
+      - 'src/kernel/contracts/concept-blending-pipeline.ts'
+      - 'src/kernel/services/concept-blending/**'
+      - 'src/components/ConceptBlenderPanel/**'
+      - 'src/kernel/service-registration/phase116-concept-blending.ts'
+      - 'src/kernel/service-registration/index.ts'
+      - 'src/kernel/instances/services-extras.ts'
+      - 'src/route-registry-content.ts'
+      - 'src/route-imports.ts'
+      - 'src/component-registry/registry.ts'
+      - 'package.json'
+      - '.github/workflows/concept-blending-tests.yml'
+  pull_request:
+    paths:
+      - 'src/kernel/contracts/concept-blending-pipeline.ts'
+      - 'src/kernel/services/concept-blending/**'
+      - 'src/components/ConceptBlenderPanel/**'
+      - 'src/kernel/service-registration/phase116-concept-blending.ts'
+      - 'src/kernel/service-registration/index.ts'
+      - 'src/kernel/instances/services-extras.ts'
+      - 'src/route-registry-content.ts'
+      - 'src/route-imports.ts'
+      - 'src/component-registry/registry.ts'
+      - 'package.json'
+      - '.github/workflows/concept-blending-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  concept-blending:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fast TypeScript check
+        run: npm run typecheck:fast
+        continue-on-error: true
+      - name: Focused Concept Blending tests
+        run: >-
+          npx vitest run
+          src/kernel/services/concept-blending/concept-blending-pipeline.test.ts
+          src/kernel/services/concept-blending/concept-blending-llm-adapter.test.ts
+          src/kernel/services/concept-blending/dexie-concept-blending-session-store.test.ts
+          src/kernel/services/concept-blending/concept-blending-session-service.test.ts
+          src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx
+          src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx
