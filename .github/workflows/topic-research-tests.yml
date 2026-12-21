@@ -7,6 +7,8 @@ on:
     paths:
       - "src/kernel/contracts/topic-research-*.ts"
       - "src/kernel/services/topic-research/**"
+      - "src/kernel/service-registration/phase118-topic-research.ts"
+      - "src/kernel/service-registration/index.ts"
       - ".github/workflows/topic-research-tests.yml"
   pull_request:
     branches:
