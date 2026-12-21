@@ -82,6 +82,7 @@ type BrowserRecoveryTicket = {
     operationId: string;
     sidecarStatus: 'completed' | 'not_started';
     pageOrigin: string;
+    pagePreview: string;
     pageDigest: string;
     createdAt: number;
 };
@@ -270,6 +271,7 @@ export const registerPhase78: Phase = ({ register }) => {
                                 operationId: marker.operationId,
                                 sidecarStatus: operationStatus,
                                 pageOrigin: page.urlOrigin,
+                                pagePreview: safeBrowserApprovalText(page.text, 800),
                                 pageDigest,
                                 createdAt: Date.now(),
                             });
@@ -330,6 +332,7 @@ export const registerPhase78: Phase = ({ register }) => {
                         operationId: ticket.operationId,
                         sidecarStatus: ticket.sidecarStatus,
                         pageOrigin: ticket.pageOrigin,
+                        pagePreview: ticket.pagePreview,
                         pageEvidenceSha256: ticket.pageDigest,
                         effect: 'clear-quarantine-marker-only',
                     } : { ticket: 'missing-or-expired', effect: 'refuse' };
