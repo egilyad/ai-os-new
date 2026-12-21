@@ -141,3 +141,23 @@ AssistantService now loads a minimal quarantine marker from localStorage at cons
 The marker is intentionally sticky in this increment. There is no automatic expiry, automatic clear, or operator recovery UI yet; clearing it safely requires a separate explicit recovery workflow. If browser storage is unavailable or write-protected, the current service instance still quarantines in memory and logs the persistence failure, but a reload cannot be guaranteed to retain that state. This is a fail-closed guard, not durable exactly-once execution or proof of website state.
 
 A regression test was added to create a second AssistantService instance after an uncertain mutation and verify that its browser mutation is blocked before approval or execution. Test execution and CI validation remain pending.
+## B6.10 — recovery design gate (no runtime change yet)
+
+The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it is not yet sufficient to support a safe recovery decision. Before adding a clear/release action, the following constraints are now explicit:
+
+1. **Preserve operation identity.** The quarantine record must carry the exact 32-hex operation ID generated for the dispatched sidecar mutation, together with the action ID and timestamp. It must never carry the URL, snapshot labels, page text, form value, request body, or screenshot. A missing/invalid operation ID is an unrecoverable diagnostic state, not permission to clear the quarantine.
+2. **Treat sidecar status as diagnostic evidence only.** queued, running, uncertain, and unknown cannot release the guard. completed says only that the sidecar handler returned; it does not establish the resulting website state. not_started can establish that this identified sidecar request did not pass the sidecar dispatch boundary, but it does not establish that an earlier or separate request had no effect.
+3. **Require fresh page evidence.** Recovery must be a distinct read-only reconciliation step that captures the current page origin and bounded visible state after the operation. The operator must be shown that evidence and explicitly confirm the recovery decision. A normal snapshot/read call must never clear quarantine as a side effect.
+4. **Separate inspection from release.** The first recovery action only reports the marker, the queried operation status (when available), and fresh read-only page evidence. A separate explicit release action may clear only the exact marker version/operation ID that was inspected. If the marker changes between inspection and release, release is refused.
+5. **No replay or rollback.** Recovery never repeats the original navigate/click/fill, never attempts a compensating mutation, and never treats completed as success evidence for the site's business operation.
+6. **Fail closed on incomplete infrastructure.** Sidecar unavailable, process restart (unknown), invalid marker, unavailable storage, missing operation ID, or inability to obtain fresh page evidence leaves quarantine active. No automatic expiry.
+7. **Address concurrent turns/tabs before release UI.** The current boolean is per AssistantService instance and the single localStorage marker is not an atomic cross-tab lock. Concurrent Assistant turns or multiple tabs can race before either observes the marker. B6.10 implementation must serialize browser mutations across concurrent turns in the same runtime and explicitly document/fail closed where cross-tab coordination cannot be guaranteed; simply adding another boolean or read-then-write localStorage check is insufficient.
+
+### B6.10 implementation sequence
+
+- **B6.10a — identity and inspection:** propagate the operation ID through the typed browser-action result/error boundary; version the marker schema; add a read-only inspection operation that cannot mutate or release state.
+- **B6.10b — serialization:** add a single mutation lane for Assistant browser actions, covering concurrent turns; evaluate cross-tab coordination separately rather than claiming localStorage provides atomic compare-and-swap.
+- **B6.10c — explicit release:** add a separately approved release operation bound to the exact inspected marker revision and fresh page evidence. It clears only the marker; it does not execute browser actions.
+- Tests must cover stale marker revisions, missing/corrupt operation IDs, unknown/completed status, sidecar unavailability, failed page inspection, concurrent turns, and release attempts racing with a newly recorded uncertainty.
+
+No B6.10 runtime behavior is claimed by this design note. The existing B6.9 quarantine remains sticky and must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
