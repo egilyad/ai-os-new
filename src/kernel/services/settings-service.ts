@@ -108,7 +108,7 @@ const DEFAULTS: SystemSettings = {
     modelDowngradeChains: {
         'gpt-4o': ['gpt-4o-mini', 'gpt-3.5-turbo'],
         'claude-3.5-sonnet': ['claude-3-haiku'],
-        `${GEMINI_MODEL_CONFIG.chat}`: [...GEMINI_MODEL_CONFIG.chatFallbacks],
+        [GEMINI_MODEL_CONFIG.chat]: [...GEMINI_MODEL_CONFIG.chatFallbacks],
     },
 };
 
