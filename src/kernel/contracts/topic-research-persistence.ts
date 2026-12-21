@@ -123,7 +123,8 @@ export type TopicResearchOperationAcquireResult<TResult = unknown> =
   | { readonly kind: 'acquired'; readonly record: TopicResearchOperationRecord<TResult> }
   | { readonly kind: 'result_ready'; readonly record: TopicResearchOperationRecord<TResult> }
   | { readonly kind: 'completed'; readonly record: TopicResearchOperationRecord<TResult> }
-  | { readonly kind: 'busy'; readonly record: TopicResearchOperationRecord<TResult> };
+  | { readonly kind: 'busy'; readonly record: TopicResearchOperationRecord<TResult> }
+  | { readonly kind: 'failed'; readonly record: TopicResearchOperationRecord<TResult> };
 
 export interface TopicResearchOperationJournal {
   acquire<TResult = unknown>(input: {
@@ -134,6 +135,7 @@ export interface TopicResearchOperationJournal {
     readonly requestHash: string;
     readonly ownerId: string;
     readonly at: string;
+    readonly staleBefore: string;
   }): Promise<TopicResearchOperationAcquireResult<TResult>>;
   saveResult<TResult = unknown>(
     idempotencyKey: string, ownerId: string, fencingEpoch: number, result: TResult, at: string,
