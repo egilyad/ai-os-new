@@ -40,7 +40,7 @@ export class EnrichmentService {
       const fetched = await this.sourcePort.fetch(hitUrl.toString(), input.signal);
       const fetchedUrl = parseHttpsUrl(fetched.url);
       if (fetchedUrl.origin !== hitUrl.origin) throw new Error('Enrichment fetch redirected outside the approved source origin.');
-      const materialId = `mat:${input.gapId}:${i + 1}`;
+      const materialId = `mat:${globalThis.crypto.randomUUID()}`;
       const domain = extractDomain(fetchedUrl.toString());
       const dossier = await this.trustPort?.getDossier({ url: fetchedUrl.toString(), title: fetched.title || hit.title });
       const trustScore = dossier?.trustScore ?? 0.5;
