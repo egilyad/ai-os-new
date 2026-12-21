@@ -118,6 +118,11 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                             <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem', marginBottom: 12 }}>
                                 Request-local relationship view · {graph.nodes.length} nodes · {graph.edges.length} links.
                                 Links represent recorded references, not proof of truth or causality.
+                                {graph.diagnostics.length > 0 && (
+                                    <div role="status" style={{ marginTop: 8, color: 'var(--warning)', fontSize: '0.72rem' }}>
+                                        {graph.diagnostics.length} graph integrity warning(s): {graph.diagnostics.map((item) => item.message).join(' · ')}
+                                    </div>
+                                )}
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
                                 <div>
