@@ -138,7 +138,9 @@ export function computeCoverageMatrix(input: CoverageMatrixInput): CoverageMatri
   if (!Number.isFinite(input.freshnessWindowDays) || input.freshnessWindowDays <= 0) throw new Error('Coverage Matrix freshnessWindowDays must be positive.');
 
   const profileNodeIds = uniqueSorted(input.profileNodeIds);
-  if (profileNodeIds.length !== input.profileNodeIds.length) throw new Error('Coverage Matrix profileNodeIds must be unique and non-empty.');
+  if (profileNodeIds.length !== input.profileNodeIds.length || input.profileNodeIds.some((id) => !id.trim() || id !== id.trim())) {
+    throw new Error('Coverage Matrix profileNodeIds must be unique, trimmed and non-empty.');
+  }
   const profileSet = new Set(profileNodeIds);
   for (const record of input.evidence) {
     if (!record.profileNodeId.trim() || !profileSet.has(record.profileNodeId)) {
@@ -147,6 +149,9 @@ export function computeCoverageMatrix(input: CoverageMatrixInput): CoverageMatri
     if (!record.questionId.trim()) throw new Error('Coverage Matrix evidence questionId must be non-empty.');
     const sourceIds = new Set(record.sources.map((source) => source.sourceId));
     const claimIds = new Set(record.claimIds);
+    if (record.sources.some((source) => !source.sourceId.trim()) || record.claimIds.some((id) => !id.trim())) {
+      throw new Error(`Coverage Matrix source/claim IDs for question ${record.questionId} must be non-empty.`);
+    }
     for (const link of record.claimSourceLinks) {
       if (!claimIds.has(link.claimId) || !sourceIds.has(link.sourceId)) {
         throw new Error(`Coverage Matrix claim/source link on question ${record.questionId} references missing evidence.`);
