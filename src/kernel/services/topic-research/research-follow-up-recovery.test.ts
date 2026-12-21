@@ -40,11 +40,11 @@ const history: ResearchFollowUpReviewHistory = {
     sourceIds: [], resolutionHistoryEntryIds: [], detail: 'Accepted', reviewedAt: '2026-12-21T01:30:00Z',
   }],
 };
-const oldCycle = (revision = 2, sequence = 4): ResearchFollowUpCycleRecord => {
+const oldCycle = (revision = 2, sequence = 1): ResearchFollowUpCycleRecord => {
   const cycle = {
     id: 'old-cycle', sessionId: 's1', sessionRevision: revision, calculatedAt: '2026-12-21T01:00:00Z',
     freshQueue: { id: 'old-queue', sessionId: 's1', sessionRevision: revision, calculatedAt: '2026-12-21T01:00:00Z', tasks: [] },
-    feedback: {}, plan: {},
+    feedback: {}, plan: { sessionId: 's1', sessionRevision: revision },
   } as unknown as ResearchFollowUpCycle;
   return { id: cycle.id, sessionId: 's1', sessionRevision: revision, sequence, calculatedAt: cycle.calculatedAt, cycle };
 };
@@ -66,19 +66,19 @@ describe('ResearchFollowUpRecoveryService', () => {
   });
 
   it('replays review history and rebuilds a plan instead of reusing the persisted snapshot', async () => {
-    const snapshot = oldCycle(3, 5);
+    const snapshot = oldCycle(3, 1);
     const { service, persistence } = setup([history], [snapshot]);
     const result = await service.recover({ session, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' });
     expect(result.status).toBe('replayed');
     expect(result.latestPersistedCycle).toBe(snapshot);
-    expect(result.expectedNextSequence).toBe(5);
+    expect(result.expectedNextSequence).toBe(1);
     expect(result.cycle).not.toBe(snapshot.cycle);
     expect(result.cycle.feedback.retryTaskIds).toContain('research-follow-up:v1:fill_coverage_gap:p1:evidence');
     expect(persistence.appendCycle).not.toHaveBeenCalled();
   });
 
   it('rebuilds when the latest persisted snapshot belongs to an older revision', async () => {
-    const { service } = setup([], [oldCycle(2, 4)]);
+    const { service } = setup([], [oldCycle(2, 1)]);
     const result = await service.recover({ session, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' });
     expect(result.status).toBe('rebuilt');
     expect(result.cycle.sessionRevision).toBe(3);
@@ -95,7 +95,7 @@ describe('ResearchFollowUpRecoveryService', () => {
   });
 
   it('rejects duplicate or non-monotonic cycle sequences', async () => {
-    const { service } = setup([], [oldCycle(2, 4), oldCycle(3, 4)]);
+    const { service } = setup([], [oldCycle(2, 1), oldCycle(3, 1)]);
     await expect(service.recover({ session, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' }))
       .rejects.toThrow(/unordered/);
   });
