@@ -1234,6 +1234,35 @@ describe('AssistantService', () => {
         expect(sharedLock.release).toHaveBeenCalledTimes(2);
     });
 
+    it('revalidates the browser lease after audit intent and before dispatch', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'must not execute after lease loss' }));
+        registry.register({
+            id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+            parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+            approvalRequired: true, approvalInput: () => ({ destination: 'https://example.com' }), run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'lease-expired', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Mutation blocked.' },
+        ]);
+        const lock = makeBrowserMutationLock();
+        lock.isFenceValid.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+        const append = vi.fn(async () => ({}));
+        const service = new AssistantService({
+            llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(),
+            agentId: 'assistant', browserMutationLock: lock as never,
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+            approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            audit: { append } as never,
+        });
+        await service.ask({ text: 'navigate' });
+        expect(lock.isFenceValid).toHaveBeenCalledTimes(2);
+        expect(append).toHaveBeenCalledWith('assistant', 'assistant:browser:approved-intent', 'assistant.browser.navigate', '{"destination":"https://example.com"}');
+        expect(run).not.toHaveBeenCalled();
+        expect(lock.release).toHaveBeenCalledTimes(1);
+    });
+
     it('fails closed when the distributed browser mutation lease is already held by another tab', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
