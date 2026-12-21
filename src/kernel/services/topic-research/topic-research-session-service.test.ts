@@ -60,6 +60,7 @@ describe('TopicResearchSessionService', () => {
     expect(updated.status).toBe('ready');
     expect(updated.revision).toBe(2);
     expect(updated.grid.nodes.map((node) => node.id)).toEqual(['q1']);
+    expect(updated.grid.dimensions).toContain('architecture');
     expect(store.value).toEqual(updated);
   });
 
