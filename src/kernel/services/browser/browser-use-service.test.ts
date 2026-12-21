@@ -241,6 +241,27 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('cancels the bounded read-only operation-status lookup with the Assistant turn', async () => {
+        const controller = new AbortController();
+        const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+            const signal = init?.signal as AbortSignal;
+            return await new Promise<Response>((_resolve, reject) => {
+                signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const inspection = svc.inspectOperation('0123456789abcdef0123456789abcdef', { signal: controller.signal });
+        controller.abort();
+
+        await expect(inspection).rejects.toThrow(/inspection cancelled/i);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
     it('readPage returns bounded visible text and validates the origin', async () => {
         const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
             expect(url).toBe('http://localhost:3100/read');
