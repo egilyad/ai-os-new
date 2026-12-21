@@ -127,6 +127,9 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
             return opts.approval;
         }),
     };
+    const permissionService = {
+        evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })),
+    };
     const llmCalls: unknown[][] = [];
     let llmCall = 0;
     const llm = {
@@ -177,12 +180,10 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
         agentId: 'assistant',
         browserMutationLock: lock as unknown as IDistributedLock,
         audit: audit as unknown as IAuditService,
-        permissionService: {
-            evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })),
-        } as unknown as AgentPermissionService,
+        permissionService: permissionService as unknown as AgentPermissionService,
         approvalService: approvalService as unknown as IToolApprovalService,
     });
-    return { values, browser, lock, audit, approvals, approvalService, llm, service, actions };
+    return { values, browser, lock, audit, approvals, approvalService, permissionService, llm, service, actions };
 }
 
 describe('phase78-assistant browser recovery', () => {
@@ -363,6 +364,25 @@ describe('phase78-assistant browser recovery', () => {
 
         expect(fill).toMatchObject({ ok: false, operationId: OPERATION_ID });
         expect(click).toMatchObject({ ok: false, operationId: OPERATION_ID });
+    });
+
+    it('does not request approval when cancellation arrives during permission evaluation', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const controller = new AbortController();
+        h.permissionService.evaluate.mockImplementation(async () => {
+            controller.abort();
+            return { effect: 'allow', reason: 'profile allows' };
+        });
+
+        await h.service.ask({
+            text: 'inspect browser recovery quarantine and release it',
+            signal: controller.signal,
+        });
+
+        expect(h.approvalService.request).not.toHaveBeenCalled();
+        expect(h.lock.acquire).not.toHaveBeenCalled();
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only
     });
 
     it('does not execute or acquire a browser lock when approval resolves after turn cancellation', async () => {
