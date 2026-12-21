@@ -125,3 +125,31 @@ export class KgdCrossCheckVerifier {
     return { assessments, provider: input.provider, model: input.model, assessedAt };
   }
 }
+
+
+/** Applies only explicit contradiction assessments to the existing coverage input shape. */
+export function attachKgdContradictions<T extends ExtractedClaim>(
+  claims: readonly T[],
+  result: KgdCrossCheckResult,
+): Array<T & { readonly contradictsClaimIds?: readonly string[] }> {
+  const byId = new Map(claims.map((claim) => [claim.claimId, claim]));
+  const contradictions = new Map<string, Set<string>>();
+  for (const assessment of result.assessments) {
+    if (assessment.relation !== 'contradicts') continue;
+    if (!byId.has(assessment.leftClaimId) || !byId.has(assessment.rightClaimId)) {
+      throw new KgdCrossCheckError('Cross-check assessment references a claim outside the supplied set.');
+    }
+    const left = contradictions.get(assessment.leftClaimId) ?? new Set<string>();
+    left.add(assessment.rightClaimId);
+    contradictions.set(assessment.leftClaimId, left);
+    const right = contradictions.get(assessment.rightClaimId) ?? new Set<string>();
+    right.add(assessment.leftClaimId);
+    contradictions.set(assessment.rightClaimId, right);
+  }
+  return claims.map((claim) => ({
+    ...claim,
+    ...(contradictions.has(claim.claimId)
+      ? { contradictsClaimIds: [...contradictions.get(claim.claimId)!] }
+      : {}),
+  }));
+}
