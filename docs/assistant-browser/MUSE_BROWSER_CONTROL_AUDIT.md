@@ -204,3 +204,18 @@ Follow-up hardening commits:
 - `0054fb5a4976c6b7955bd57dcbe3b3c447626d20` — add malformed metadata rejection coverage.
 
 The TypeScript client rejects malformed snapshot metadata, non-origin URL strings, oversized lists, invalid/duplicate refs, invalid roles, and overlong names. It does not trust the sidecar's `untrusted` flag; it marks accepted names as untrusted itself.
+
+
+### B2 increment — short-lived semantic reference revalidation
+
+Commits:
+- `319bff2ad69f83abc560f97acf7600f97ad84148` — sidecar reference registry and `POST /resolve`.
+- `af580af06749fa6464e10cc85739b1811d451d43` — typed `BrowserUseService.resolveRef()`.
+- `964a4340d35e646caccffcd02bd06a276ccdbf2d` — success and stale-reference transport tests.
+- `0b2e7b185b134d7b4e9ebb5913d0105a3ab21e3b` — regex/path validation correction.
+
+Each snapshot now creates a short-lived server-side reference registry (90-second TTL, maximum 10 snapshots). A ref can be revalidated only against its originating snapshot and current persistent page. The sidecar checks the same page instance and URL, applies the current SSRF/domain policy, then resolves the target by exact role + accessible name. If the target is missing or more than one element matches, the snapshot is invalidated and the request is refused; hidden or disabled targets are also refused. The TypeScript client validates the response and propagates cancellation.
+
+This is deliberately **validation only**: `/resolve` does not click, type, focus, or otherwise mutate the page. It is not yet a durable element handle: if the DOM changes but an identical unique role/name remains, Playwright may resolve that matching element. The next hardening increment should use a browser-owned element identity/DOM mutation generation and then add a narrowly scoped click operation behind a fresh per-action approval. No action is currently wired to the Assistant model.
+
+Validation status remains: authored tests have not been run locally or in GitHub Actions. No browser session or Gemini request was started.
