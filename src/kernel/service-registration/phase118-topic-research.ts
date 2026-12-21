@@ -8,6 +8,7 @@ import { ResearchFollowUpResumeCoordinator } from '../services/topic-research/re
 import { ResearchFollowUpExecutionDispatcher } from '../services/topic-research/research-follow-up-execution-dispatcher';
 import { ResearchFollowUpOutcomeCheckpointCoordinator } from '../services/topic-research/research-follow-up-outcome-checkpoint-coordinator';
 import { ResearchFollowUpReviewCoordinator } from '../services/topic-research/research-follow-up-review-coordinator';
+import { ResearchFollowUpCycleExecutionLifecycle } from '../services/topic-research/research-follow-up-cycle-execution-lifecycle';
 import { TopicResearchSessionService } from '../services/topic-research/topic-research-session-service';
 
 import { TopicResearchRunService } from '../services/topic-research/topic-research-run-service';
@@ -45,6 +46,12 @@ export const registerPhase118: Phase = ({ register }) => {
     register('researchFollowUpReviewCoordinator', (container) => new ResearchFollowUpReviewCoordinator(
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
         container.get<import('../contracts/topic-research-follow-up-persistence').ResearchFollowUpPersistence>('researchFollowUpPersistence'),
+    ));
+    register('researchFollowUpCycleExecutionLifecycle', (container) => new ResearchFollowUpCycleExecutionLifecycle(
+        container.get<ResearchFollowUpExecutionDispatcher>('researchFollowUpExecutionDispatcher'),
+        container.get<ResearchFollowUpOutcomeCheckpointCoordinator>('researchFollowUpOutcomeCheckpointCoordinator'),
+        container.get<ResearchFollowUpReviewCoordinator>('researchFollowUpReviewCoordinator'),
+        container.get<import('../contracts/topic-research-persistence').TopicResearchOperationJournal>('topicResearchOperationJournal'),
     ));
     register('topicResearchSessionService', (container) => new TopicResearchSessionService(
         container.get<import('../contracts/topic-research-persistence').TopicResearchSessionStore>('topicResearchSessionStore'),
