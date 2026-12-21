@@ -7,6 +7,8 @@ export interface GeminiEnhancedSearchResult {
     evidenceMode: 'retrieved_context' | 'model_knowledge_only';
     /** Only records returned by retrieval adapters; metadata/snippets are not independently corroborated. */
     sources: GeminiResearchSource[];
+    /** Present when the retrieval layer failed as a whole; synthesis may still be model-only. */
+    retrievalWarning?: string;
     latency: number;
 }
 
