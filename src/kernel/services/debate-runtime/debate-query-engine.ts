@@ -386,7 +386,7 @@ export class DebateProviderResolver {
             const keys = keyService.getKeys();
             resolvedKey = keys.find(
                 (k) =>
-                    k.provider === participant.provider &&
+                    k.provider.toLowerCase() === primaryFreeProvider &&
                     k.status === 'active' &&
                     !this.isKeyAuthFailed(k.id) &&
                     !this.isKeyCoolingDown(k.id) &&
@@ -401,7 +401,7 @@ export class DebateProviderResolver {
                 const keys = keyService.getKeys();
                 resolvedKey = keys.find(
                     (k) =>
-                        k.provider === cachedProvider &&
+                        k.provider.toLowerCase() === primaryFreeProvider &&
                         k.status === 'active' &&
                         !this.isKeyAuthFailed(k.id) &&
                         !this.isKeyCoolingDown(k.id) &&
