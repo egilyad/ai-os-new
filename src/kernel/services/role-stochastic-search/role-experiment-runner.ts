@@ -354,7 +354,13 @@ export class RoleExperimentRunner {
         const estimatedOutputTokens = experiment.config.generation.maxOutputTokens;
         const reservationResult = budgetTracker.reserve(estimatedInputTokens, estimatedOutputTokens);
         if (!reservationResult.allowed || !reservationResult.reservation) {
-            throw new RoleBudgetExceededError(reservationResult.exceededReason ?? 'unknown');
+            const reason = reservationResult.exceededReason ?? 'unknown';
+            await this.deps.store.updateExperiment(experiment.experimentId, {
+                status: 'budget_exhausted',
+                budgetUsage: budgetTracker.snapshot(),
+                budgetExceededReason: reason,
+            });
+            throw new RoleBudgetExceededError(reason);
         }
         const reservation = reservationResult.reservation;
         const startedAt = iso(this.now);
