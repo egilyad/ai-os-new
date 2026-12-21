@@ -10,6 +10,7 @@ import { LLMError } from '../errors';
 import type { ChatServiceDeps } from '../contracts/chat';
 import { runToolLoop, type ToolLoopMessage, type ToolLoopTool } from './tool-loop/tool-loop';
 import { rootLogger } from './logger-service';
+import { FREE_TIER_ROUTING_PROVIDERS } from '../utils/provider-default-models';
 import { redactPii } from '../utils/pii-redact';
 
 const LOGGER = rootLogger.child('ChatExecutor');
@@ -347,6 +348,19 @@ export class ChatExecutor {
                 }
 
                 let resolvedProvider = req.provider;
+                const requestedProvider = resolvedProvider?.toLowerCase();
+                if (
+                    requestedProvider &&
+                    requestedProvider !== 'auto' &&
+                    requestedProvider !== 'race' &&
+                    !FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === requestedProvider)
+                ) {
+                    this.emitError(
+                        req,
+                        `Provider ${resolvedProvider} is blocked by the current free-only routing policy`,
+                    );
+                    return;
+                }
                 if (
                     !resolvedProvider ||
                     resolvedProvider.toLowerCase() === 'auto' ||
