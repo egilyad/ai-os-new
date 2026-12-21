@@ -63,65 +63,74 @@ export class KgdCrossCheckVerifier {
     const assessedAt = (this.options.now ?? (() => new Date().toISOString()))();
     if (!pairs.length) return { assessments: [], provider: input.provider, model: input.model, assessedAt };
 
-    const prompt = [
-      'Assess the relationship between each pair of claims, not whether either claim is ultimately true.',
-      'supports: one claim provides evidence or a compatible statement for the other.',
-      'contradicts: both cannot reasonably be true under the same scope, time and conditions.',
-      'related: same subject or context but neither support nor contradiction is established.',
-      'insufficient_evidence: the supplied text is too limited to decide.',
-      'Do not label mere difference, omission, or semantic distance as contradiction.',
-      'Use only the exact claim IDs supplied. Give a concise rationale and confidence.',
-      'Return JSON only: {"assessments":[{"leftClaimId":"...","rightClaimId":"...","relation":"supports|contradicts|related|insufficient_evidence","rationale":"...","confidence":0.0}]}',
-      'CLAIM PAIRS:',
-      JSON.stringify(pairs.map(({ left, right }) => ({
-        left: { claimId: left.claimId, text: left.text, category: left.category, qualifiers: left.qualifiers, evidence: left.evidence },
-        right: { claimId: right.claimId, text: right.text, category: right.category, qualifiers: right.qualifiers, evidence: right.evidence },
-      }))),
-    ].join('\n\n');
-
-    const response = await this.llm.chat([{ role: 'user', content: prompt }], {
-      provider: input.provider,
-      model: input.model,
-      temperature: 0,
-      maxTokens: 8192,
-      priority: 'low',
-      responseFormat: { type: 'json_object' },
-      cacheScope: { sessionId: `kgd:cross-check:${assessedAt}`, role: 'kgd-cross-check' },
-    });
-    let parsed: z.infer<typeof responseSchema>;
-    try {
-      const raw: unknown = JSON.parse(response.content.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''));
-      const result = responseSchema.safeParse(raw);
-      if (!result.success) throw new Error(result.error.message);
-      parsed = result.data;
-    } catch (error) {
-      throw new KgdCrossCheckError(error instanceof Error ? error.message : String(error));
-    }
-
-    const allowedPairs = new Set(pairs.map(({ left, right }) => `${left.claimId}\u0000${right.claimId}`));
-    const seen = new Set<string>();
     const createId = this.options.createId ?? (() => globalThis.crypto.randomUUID());
-    const assessments: KgdClaimAssessment[] = parsed.assessments.map((item) => {
-      const ordered = [item.leftClaimId, item.rightClaimId].sort();
-      const key = pairs.some(({ left, right }) => left.claimId === ordered[0] && right.claimId === ordered[1])
-        ? `${ordered[0]}\u0000${ordered[1]}`
-        : `${ordered[1]}\u0000${ordered[0]}`;
-      if (!allowedPairs.has(key) || seen.has(key)) {
-        throw new KgdCrossCheckError('Cross-check output references an unknown, out-of-scope or duplicate claim pair.');
-      }
-      seen.add(key);
-      return {
-        assessmentId: createId(),
-        leftClaimId: item.leftClaimId,
-        rightClaimId: item.rightClaimId,
-        relation: item.relation,
-        rationale: item.rationale,
-        confidence: item.confidence,
+    const assessments: KgdClaimAssessment[] = [];
+    const seen = new Set<string>();
+    const batchSize = 24;
+
+    for (let offset = 0; offset < pairs.length; offset += batchSize) {
+      const batch = pairs.slice(offset, offset + batchSize);
+      const prompt = [
+        'Assess the relationship between each pair of claims, not whether either claim is ultimately true.',
+        'supports: one claim provides evidence or a compatible statement for the other.',
+        'contradicts: both cannot reasonably be true under the same scope, time and conditions.',
+        'related: same subject or context but neither support nor contradiction is established.',
+        'insufficient_evidence: the supplied text is too limited to decide.',
+        'Do not label mere difference, omission, or semantic distance as contradiction.',
+        'Use only the exact claim IDs supplied. Give a concise rationale and confidence.',
+        'Return JSON only: {"assessments":[{"leftClaimId":"...","rightClaimId":"...","relation":"supports|contradicts|related|insufficient_evidence","rationale":"...","confidence":0.0}]}',
+        'CLAIM PAIRS:',
+        JSON.stringify(batch.map(({ left, right }) => ({
+          left: { claimId: left.claimId, text: left.text, category: left.category, qualifiers: left.qualifiers, evidence: left.evidence },
+          right: { claimId: right.claimId, text: right.text, category: right.category, qualifiers: right.qualifiers, evidence: right.evidence },
+        }))),
+      ].join('\\n\\n');
+
+      const batchIndex = Math.floor(offset / batchSize);
+      const response = await this.llm.chat([{ role: 'user', content: prompt }], {
         provider: input.provider,
         model: input.model,
-        assessedAt,
-      };
-    });
+        temperature: 0,
+        maxTokens: 8192,
+        priority: 'low',
+        responseFormat: { type: 'json_object' },
+        cacheScope: { sessionId: `kgd:cross-check:${assessedAt}:${batchIndex}`, role: 'kgd-cross-check' },
+      });
+
+      let parsed: z.infer<typeof responseSchema>;
+      try {
+        const raw: unknown = JSON.parse(response.content.replace(/^\\s*```(?:json)?\\s*/i, '').replace(/\\s*```\\s*$/, ''));
+        const result = responseSchema.safeParse(raw);
+        if (!result.success) throw new Error(result.error.message);
+        parsed = result.data;
+      } catch (error) {
+        throw new KgdCrossCheckError(error instanceof Error ? error.message : String(error));
+      }
+
+      const allowedPairs = new Set(batch.map(({ left, right }) => {
+        const [first, second] = [left.claimId, right.claimId].sort();
+        return `${first}\\u0000${second}`;
+      }));
+      for (const item of parsed.assessments) {
+        const [first, second] = [item.leftClaimId, item.rightClaimId].sort();
+        const key = `${first}\\u0000${second}`;
+        if (!allowedPairs.has(key) || seen.has(key)) {
+          throw new KgdCrossCheckError('Cross-check output references an unknown, out-of-scope or duplicate claim pair.');
+        }
+        seen.add(key);
+        assessments.push({
+          assessmentId: createId(),
+          leftClaimId: item.leftClaimId,
+          rightClaimId: item.rightClaimId,
+          relation: item.relation,
+          rationale: item.rationale,
+          confidence: item.confidence,
+          provider: input.provider,
+          model: input.model,
+          assessedAt,
+        });
+      }
+    }
     return { assessments, provider: input.provider, model: input.model, assessedAt };
   }
 }
