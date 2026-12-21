@@ -38,6 +38,9 @@ const RoleStochasticSearchPanel: React.FC = () => {
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
     const controllers = useRef(new Map<string, AbortController>());
+    const selectedIdRef = useRef('');
+
+    useEffect(() => { selectedIdRef.current = selectedId; }, [selectedId]);
 
     const selected = useMemo(
         () => experiments.find((experiment) => experiment.experimentId === selectedId) ?? null,
@@ -49,16 +52,17 @@ const RoleStochasticSearchPanel: React.FC = () => {
             const next = await roleExperimentStore.listExperiments();
             next.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
             setExperiments(next);
-            const id = preferredId ?? selectedId ?? next[0]?.experimentId ?? '';
+            const id = preferredId ?? selectedIdRef.current ?? next[0]?.experimentId ?? '';
             const exists = next.some((item) => item.experimentId === id);
             const activeId = exists ? id : (next[0]?.experimentId ?? '');
+            selectedIdRef.current = activeId;
             setSelectedId(activeId);
             setRuns(activeId ? await roleExperimentStore.listRuns(activeId) : []);
             setError('');
         } catch (cause) {
             setError(errorText(cause));
         }
-    }, [selectedId]);
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -97,7 +101,6 @@ const RoleStochasticSearchPanel: React.FC = () => {
             setError(errorText(cause));
         } finally {
             setBusy('');
-            await refresh(selectedId);
         }
     };
 
@@ -119,6 +122,7 @@ const RoleStochasticSearchPanel: React.FC = () => {
                 maxTotalTokens: 60000,
             },
         });
+        selectedIdRef.current = record.experimentId;
         setSelectedId(record.experimentId);
         await refresh(record.experimentId);
     });
@@ -132,11 +136,13 @@ const RoleStochasticSearchPanel: React.FC = () => {
         } finally {
             if (controllers.current.get(experimentId) === controller) controllers.current.delete(experimentId);
         }
+        await refresh(experimentId);
     });
 
     const stopExperiment = (experimentId: string) => withBusy('stop:' + experimentId, async () => {
         await roleExperimentRunner.requestStop(experimentId);
         controllers.current.get(experimentId)?.abort();
+        await refresh(experimentId);
     });
 
     const recoverRun = (run: RoleRunRecord) => {
@@ -147,12 +153,14 @@ const RoleStochasticSearchPanel: React.FC = () => {
         return withBusy('recover:' + run.runId, async () => {
             const recovered = await roleExperimentRunner.recoverAbandonedRun(run.runId, run.claimToken);
             if (!recovered) throw new Error('Run ownership changed; recovery was not applied.');
+            await refresh(run.experimentId);
         });
     };
 
     const retryRun = (run: RoleRunRecord) => withBusy('retry:' + run.runId, async () => {
         const controller = new AbortController();
         await roleExperimentRunner.retryFailedRun(run.runId, controller.signal);
+        await refresh(run.experimentId);
     });
 
     const toggleRole = (roleId: string) => {
