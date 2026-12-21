@@ -51,6 +51,17 @@ describe('Topic Research System Question Grid planner', () => {
     expect(plan.blocked).toEqual([]);
   });
 
+  it('does not accept a completed label while its prerequisite operation is active or failed', () => {
+    for (const executionState of ['queued', 'running', 'failed'] as const) {
+      const plan = buildExecutionPlan([
+        question({ id: 'q1', epistemicStatus: 'complete', executionState }),
+        question({ id: 'q2', dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' }] }),
+      ]);
+      expect(plan.blocked).toHaveLength(1);
+      expect(plan.blocked[0]?.reason).toBe(executionState === 'failed' ? 'dependency_failed' : 'dependency_not_satisfied');
+    }
+  });
+
   it('supports verified_multi only when explicitly accepted on the edge', () => {
     const prerequisite = question({ id: 'q1', epistemicStatus: 'verified_multi' });
     const defaultPolicy = buildExecutionPlan([
