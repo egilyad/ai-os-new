@@ -131,9 +131,13 @@ export function buildExecutionPlan(nodes: readonly QuestionNode[]): QuestionExec
   const deferredNodeIds: string[] = [];
 
   for (const node of nodes) {
-    if (!RUNNABLE_EXECUTION_STATES.has(node.executionState)) {
+    const terminalResearchResult = node.epistemicStatus === 'complete'
+      || node.epistemicStatus === 'verified_multi'
+      || node.disposition === 'not_found'
+      || node.disposition === 'out_of_scope'
+      || node.disposition === 'dismissed';
+    if (!RUNNABLE_EXECUTION_STATES.has(node.executionState) || terminalResearchResult) {
       deferredNodeIds.push(node.id);
-      if (node.executionState === 'pending' || node.executionState === 'queued') continue;
       continue;
     }
 
