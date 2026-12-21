@@ -269,7 +269,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(release.ok).toBe(false);
         expect(release.detail).toContain('marker changed since inspection');
         expect(h.values.has(MARKER_KEY)).toBe(true);
-        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only
+        expect(h.audit.append).not.toHaveBeenCalled(); // direct registry invocation has no Assistant turn audit
     });
 
     it('keeps quarantine active when the fencing lease is lost immediately before clear', async () => {
@@ -285,7 +285,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(release.ok).toBe(false);
         expect(release.detail).toContain('lease is no longer valid');
         expect(h.values.has(MARKER_KEY)).toBe(true);
-        expect(h.audit.append).toHaveBeenCalledTimes(2); // inspection + durable release intent
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // durable release intent only; direct registry invocation
     });
 
     it('refuses release when page evidence changes after inspection', async () => {
