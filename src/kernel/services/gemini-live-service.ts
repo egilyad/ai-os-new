@@ -48,7 +48,6 @@ export class GeminiLiveService implements IGeminiLiveService {
 
     async start(): Promise<void> {
         if (this._started) return;
-        this._started = true;
         if (!this.isSupported()) {
             this.session = { ...this.session, status: 'error', error: 'Speech API not supported' };
             return;
@@ -64,6 +63,7 @@ export class GeminiLiveService implements IGeminiLiveService {
             );
             this.stop();
         }
+        this._started = true;
         this.clearRestartTimer();
         this.aborted = false;
         this.session = { id: genId(), status: 'listening', messages: [], startedAt: Date.now() };
@@ -73,6 +73,7 @@ export class GeminiLiveService implements IGeminiLiveService {
 
         const Ctor = getSpeechRecognition();
         if (!Ctor) {
+            this._started = false;
             this.session = {
                 ...this.session,
                 status: 'error',
@@ -94,6 +95,7 @@ export class GeminiLiveService implements IGeminiLiveService {
         };
 
         this.recognition.onerror = () => {
+            this._started = false;
             this.session = { ...this.session, status: 'error', error: 'Microphone error' };
         };
 
@@ -112,11 +114,13 @@ export class GeminiLiveService implements IGeminiLiveService {
         try {
             this.recognition.start();
         } catch (e) {
+            this._started = false;
             this.session = { ...this.session, status: 'error', error: String(e) };
         }
     }
 
     stop(): void {
+        this._started = false;
         this.aborted = true;
         this.abortController?.abort(new Error('StoppedByUser'));
         this.abortController = null;
@@ -208,6 +212,7 @@ export class GeminiLiveService implements IGeminiLiveService {
             if (e instanceof DOMException && e.name === 'AbortError') return;
             const errMsg = e instanceof Error ? e.message : String(e);
             LOGGER.error('GeminiLive', 'LLM call failed', { error: errMsg });
+            this._started = false;
             this.session = { ...this.session, status: 'error', error: errMsg };
         } finally {
             if (this.abortController === abortController) {
