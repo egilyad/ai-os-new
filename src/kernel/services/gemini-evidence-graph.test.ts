@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GeminiEvidenceIntegrityReport } from '../contracts/gemini-research';
-import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph } from './gemini-evidence-graph';
+import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph, traceGeminiEvidenceDependencyGraph } from './gemini-evidence-graph';
 
 const baseReport: GeminiEvidenceIntegrityReport = {
     status: 'complete',
@@ -89,6 +89,27 @@ describe('buildGeminiEvidenceDependencyGraph', () => {
             && filtered.nodes.some((node) => node.id === edge.to),
         )).toBe(true);
         expect(filtered.diagnostics).toEqual(graph.diagnostics);
+    });
+
+    it('traces the connected evidence component from a selected claim', () => {
+        const graph = buildGeminiEvidenceDependencyGraph(baseReport);
+        const trace = traceGeminiEvidenceDependencyGraph(graph, 'claim:C1');
+        expect(trace?.rootNodeId).toBe('claim:C1');
+        expect(trace?.nodes.map((node) => node.id)).toEqual([
+            'claim:C1', 'evidence:EI1', 'anomaly:1', 'cluster:SC1', 'tension:1', 'position:1:1',
+        ]);
+        expect(trace?.edges.every((edge) =>
+            trace.nodes.some((node) => node.id === edge.from)
+            && trace.nodes.some((node) => node.id === edge.to),
+        )).toBe(true);
+        expect(trace?.nodes.some((node) => node.id === 'position:1:2')).toBe(false);
+    });
+
+    it('returns null when the trace root does not exist', () => {
+        expect(traceGeminiEvidenceDependencyGraph(
+            buildGeminiEvidenceDependencyGraph(baseReport),
+            'claim:missing',
+        )).toBeNull();
     });
 
 });
