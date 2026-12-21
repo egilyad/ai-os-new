@@ -65,8 +65,10 @@ describe('DexieConceptBlendingSessionStore', () => {
         await store.create(first);
         const next = { ...first, currentPhaseIndex: 2, updatedAt: '2026-12-21T10:01:00.000Z',
             phaseOutputs: [...first.phaseOutputs, { phase: 'projection' as const, content: 'projected', completedAt: '2026-12-21T10:01:00.000Z' }] };
-        await store.saveCheckpoint(next);
+        await store.saveCheckpoint(next, first.updatedAt);
         expect(await store.get('cb-1')).toEqual(next);
+        await expect(store.saveCheckpoint({ ...next, currentPhaseIndex: 3 }, first.updatedAt))
+            .rejects.toThrow('changed in another worker');
         expect(mocks.rows.get('concept-blending:session:cb-1')?.version).toBe(2);
     });
 
