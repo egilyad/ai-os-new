@@ -125,6 +125,11 @@ export interface BrowserUncertainInspection {
     operationId?: string;
     recordedAt: number;
     markerVersion: 2;
+    markerRevision: string;
+}
+
+function browserMarkerRevision(marker: BrowserUncertainMarker): string {
+    return [marker.version, marker.action, marker.operationId ?? 'missing', marker.recordedAt].join(':');
 }
 
 export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | null {
@@ -137,7 +142,24 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
         ...(marker.operationId ? { operationId: marker.operationId } : {}),
         recordedAt: marker.recordedAt,
         markerVersion: 2,
+        markerRevision: browserMarkerRevision(marker),
     };
+}
+
+/** Clear only the exact inspected v2 marker; legacy, corrupt, or ID-less markers cannot be released. */
+export function clearBrowserUncertainMarker(expectedRevision: string): boolean {
+    try {
+        if (typeof localStorage === 'undefined') return false;
+        if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) return false;
+        const marker = readBrowserUncertainMarker();
+        if (!marker?.operationId || browserMarkerRevision(marker) !== expectedRevision) return false;
+        localStorage.removeItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY) !== null) return false;
+        inMemoryBrowserUncertainMarker = null;
+        return readBrowserUncertainMarker() === null;
+    } catch {
+        return false;
+    }
 }
 
 /** Shared in-runtime queue for browser mutations across Assistant instances. */
@@ -157,6 +179,48 @@ async function acquireBrowserMutationLane(): Promise<() => void> {
         released = true;
         release();
     };
+}
+
+/** Run a recovery-state transition under the same in-tab lane and cross-tab lease as browser mutations. */
+export async function withBrowserMutationSerialization<T>(
+    lockService: IDistributedLock | undefined,
+    operation: (assertLease: () => Promise<void>) => Promise<T>,
+): Promise<T> {
+    if (!lockService) throw new Error('Browser recovery blocked: cross-tab serialization is unavailable.');
+    if (!canPersistBrowserUncertainMarker()) {
+        throw new Error('Browser recovery blocked: durable quarantine storage is unavailable.');
+    }
+    const releaseLocalLane = await acquireBrowserMutationLane();
+    let lock: LockAcquisition | null = null;
+    try {
+        const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
+            ttl: 120_000,
+            retryMs: 100,
+            maxRetries: 20,
+        });
+        if (!acquired.lock) {
+            throw new Error('Browser recovery blocked: another tab holds the browser mutation lock.');
+        }
+        lock = acquired.lock;
+        const assertLease = async () => {
+            if (!lock || !(await lockService.isFenceValid(lock))) {
+                throw new Error('Browser recovery blocked: browser mutation lease is no longer valid.');
+            }
+        };
+        await assertLease();
+        return await operation(assertLease);
+    } finally {
+        if (lock) {
+            try {
+                await lockService.release(lock);
+            } catch (error) {
+                LOGGER.warn('Assistant', 'browser recovery lock release failed', {
+                    error: error instanceof Error ? error.message : String(error),
+                });
+            }
+        }
+        releaseLocalLane();
+    }
 }
 
 /** Verify quarantine metadata can be persisted before allowing a browser mutation. */
@@ -620,7 +684,7 @@ export class AssistantService {
         const startedAt = Date.now();
         // Duplicate detection is turn-local; uncertain outcomes are quarantined across turns.
         const attemptedBrowserMutations = new Set<string>();
-        this.browserOutcomeUncertain = this.browserOutcomeUncertain || readBrowserUncertainMarker() !== null;
+        this.browserOutcomeUncertain = readBrowserUncertainMarker() !== null;
         await this.ensurePermissionState();
         const context = await this.buildContext(req.text, req.sessionId);
         const messages: ToolLoopMessage[] = [
