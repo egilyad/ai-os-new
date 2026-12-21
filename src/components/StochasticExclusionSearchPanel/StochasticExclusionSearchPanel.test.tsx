@@ -1,6 +1,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { SesConfig, SesExecutionSettings } from '../../kernel/contracts/ses';
 
 const mocks = vi.hoisted(() => ({
     sessions: [] as Array<Record<string, unknown>>,
@@ -45,7 +46,7 @@ describe('StochasticExclusionSearchPanel', () => {
         mocks.sessions = [];
         mocks.listDatasets.mockResolvedValue([]);
         mocks.readDatasetItems.mockResolvedValue([]);
-        mocks.createSession.mockImplementation(async (id: string, config: Record<string, unknown>, execution: Record<string, unknown>) => {
+        mocks.createSession.mockImplementation(async (id: string, config: SesConfig, execution: SesExecutionSettings) => {
             const created = {
                 id, config, execution, status: 'created',
                 accepted: [], attempts: [], totalAttempts: 0, rejectedDuplicates: 0,
