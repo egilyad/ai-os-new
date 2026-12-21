@@ -56,14 +56,17 @@ export class AgentAvatarService {
             };
         }
 
-        // Generate deterministic values from ID
+        // The default service path must match the UI's canonical identity
+        // generator exactly. Custom pools remain supported as an explicit override.
+        const usesCanonicalPools =
+            this.config.emojiPool.length === AGENT_AVATAR_EMOJIS.length &&
+            this.config.colorPool.length === AGENT_AVATAR_COLORS.length &&
+            this.config.emojiPool.every((value, index) => value === AGENT_AVATAR_EMOJIS[index]) &&
+            this.config.colorPool.every((value, index) => value === AGENT_AVATAR_COLORS[index]);
+        const canonical = usesCanonicalPools ? generateCanonicalAgentAvatar(agentId) : null;
         const hash = this.hashString(agentId);
-
-        const emojiIndex = hash % this.config.emojiPool.length;
-        const colorIndex = (hash >> 4) % this.config.colorPool.length;
-
-        const emoji = this.config.emojiPool[emojiIndex]!;
-        const color = this.config.colorPool[colorIndex]!;
+        const emoji = canonical?.emoji ?? this.config.emojiPool[hash % this.config.emojiPool.length]!;
+        const color = canonical?.color ?? this.config.colorPool[hash % this.config.colorPool.length]!;
         const initials = this.getInitials(agentId);
 
         return {
