@@ -164,6 +164,10 @@ describe('Topic Research System nine-dimension Coverage Matrix', () => {
       epistemicStatus: 'verified_multi' as const,
       answerRevisionId: 'answer-a-r1',
       claimIds: ['claim-b', 'claim-a'],
+      claimSourceLinks: [
+        { claimId: 'claim-a', sourceId: 'source-a' },
+        { claimId: 'claim-b', sourceId: 'source-b' },
+      ],
       sources: [
         { sourceId: 'source-a', originClusterId: 'publisher-a', publicationDate: '2026-03-01T00:00:00.000Z' },
         { sourceId: 'source-b', originClusterId: 'publisher-b', publicationDate: '2026-01-01T00:00:00.000Z' },
