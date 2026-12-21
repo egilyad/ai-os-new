@@ -102,7 +102,7 @@ export class TopicResearchOrchestrator {
 
     if (session.status === 'running') {
       const lease = session.runLease;
-      if (!lease || lease.acquiredAt >= input.staleBefore) {
+      if (!lease || session.updatedAt >= input.staleBefore) {
         return { status: 'busy', session, processedQuestionIds: [], blockedQuestionIds: [] };
       }
       session = await this.sessions.recoverRunningSession(
