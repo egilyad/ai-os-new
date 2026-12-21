@@ -128,14 +128,13 @@ export class BrowserSessionRegistry implements BrowserSessionRegistryPort {
                 ...current,
                 generation: current.generation + 1,
                 updatedAt: Date.now(),
+                lastTransitionReason: reason.slice(0, MAX_REASON_LENGTH),
             };
             await db.keyValue.put({
                 id: recordKey(sessionId),
                 value: next,
                 createdAt: current.createdAt,
             });
-            // Transition provenance belongs in the operation ledger, not the identity row.
-            void reason.slice(0, MAX_REASON_LENGTH);
             return next;
         });
     }
@@ -147,18 +146,21 @@ export class BrowserSessionRegistry implements BrowserSessionRegistryPort {
             const row = await db.keyValue.get(recordKey(sessionId)) as KeyValueRow | undefined;
             const current = asRecord(row?.value);
             if (!current || current.status === 'closed') return;
+            if (current.generation >= Number.MAX_SAFE_INTEGER) {
+                throw new Error('browser session generation exhausted');
+            }
             const next: BrowserSessionRecord = {
                 ...current,
                 generation: current.generation + 1,
                 status: 'closed',
                 updatedAt: Date.now(),
+                lastTransitionReason: reason.slice(0, MAX_REASON_LENGTH),
             };
             await db.keyValue.put({
                 id: recordKey(sessionId),
                 value: next,
                 createdAt: current.createdAt,
             });
-            void reason.slice(0, MAX_REASON_LENGTH);
         });
     }
 
