@@ -560,4 +560,112 @@ describe('GeminiAugmentedResearchService', () => {
         expect(generateContent).not.toHaveBeenCalled();
     });
 
+
+    it('preserves competing positions only when each is tied to a distinct retrieved record', async () => {
+        const sourceA = {
+            id: 'source-a',
+            title: 'Study supporting position A',
+            url: 'https://example.org/study-a',
+            snippet: 'The intervention improved the measured outcome.',
+            category: 'academic',
+            sourceType: 'arxiv',
+            relevanceScore: 0.9,
+            timestamp: 123450,
+        };
+        const sourceB = {
+            id: 'source-b',
+            title: 'Study supporting position B',
+            url: 'https://example.org/study-b',
+            snippet: 'The intervention showed no statistically significant effect.',
+            category: 'academic',
+            sourceType: 'pubmed',
+            relevanceScore: 0.85,
+            timestamp: 123451,
+        };
+        const searchBySource = vi.fn().mockResolvedValue(
+            new Map([['arxiv', [sourceA]], ['pubmed', [sourceB]]]),
+        );
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                answer: 'The retrieved studies report conflicting outcomes.',
+                tensions: [{
+                    topic: 'Effectiveness of the intervention',
+                    description: 'The studies reach different conclusions about the measured outcome.',
+                    positions: [
+                        { label: 'Positive effect', summary: 'An improvement was observed.', evidenceIds: ['R1'] },
+                        { label: 'No clear effect', summary: 'A significant effect was not observed.', evidenceIds: ['R2'] },
+                        { label: 'Invented position', summary: 'An unsupported alternative.', evidenceIds: ['R999'] },
+                    ],
+                    unresolvedQuestions: ['Were the populations and methods comparable?'],
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const result = await service.enhancedSearch('Does the intervention work?');
+
+        expect(result.tensions).toHaveLength(1);
+        expect(result.tensions[0]).toEqual(expect.objectContaining({
+            topic: 'Effectiveness of the intervention',
+            status: 'unresolved',
+            positions: [
+                expect.objectContaining({
+                    label: 'Positive effect',
+                    evidence: [expect.objectContaining({ uri: 'https://example.org/study-a' })],
+                }),
+                expect.objectContaining({
+                    label: 'No clear effect',
+                    evidence: [expect.objectContaining({ uri: 'https://example.org/study-b' })],
+                }),
+            ],
+            unresolvedQuestions: ['Were the populations and methods comparable?'],
+        }));
+        expect(result.tensions[0]?.positions.some((position) => position.label === 'Invented position')).toBe(false);
+    });
+
+    it('rejects a purported conflict when positions cite only invented or duplicate evidence', async () => {
+        const source = {
+            id: 'single-source',
+            title: 'One source only',
+            url: 'https://example.org/one',
+            snippet: 'A single retrieved position.',
+            category: 'academic',
+            sourceType: 'arxiv',
+            relevanceScore: 0.8,
+            timestamp: 123450,
+        };
+        const searchBySource = vi.fn().mockResolvedValue(new Map([['arxiv', [source]]]));
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                answer: 'Only one retrieved record was available.',
+                tensions: [{
+                    topic: 'Unsupported disagreement',
+                    description: 'The model proposes two positions without distinct evidence.',
+                    positions: [
+                        { label: 'Position A', summary: 'Supported by the only record.', evidenceIds: ['R1'] },
+                        { label: 'Position B', summary: 'Invented support.', evidenceIds: ['R999'] },
+                    ],
+                    unresolvedQuestions: [],
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const result = await service.enhancedSearch('Check this disagreement.');
+
+        expect(result.tensions).toEqual([]);
+    });
+
 });
