@@ -12,7 +12,10 @@ export interface ResearchFollowUpFinalization {
   readonly cycleId: string;
   readonly planId: string;
   readonly queueId: string;
+  /** Live session revision at the moment the cycle was finalized. */
   readonly sessionRevision: number;
+  /** Original session revision used to calculate the persisted cycle plan. */
+  readonly planSessionRevision: number;
   readonly status: ResearchFollowUpFinalizationStatus;
   readonly finalizedAt: string;
   readonly taskCounts: {
