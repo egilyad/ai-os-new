@@ -33,6 +33,8 @@ from __future__ import annotations
 import asyncio
 import base64
 import hashlib
+import hmac
+import secrets
 import os
 import re
 import urllib.parse
@@ -504,6 +506,7 @@ _act_viewport: tuple[int, int] | None = None
 _semantic_snapshots: dict[str, dict[str, Any]] = {}
 _SEMANTIC_SNAPSHOT_TTL_SECONDS = 90
 _SEMANTIC_SNAPSHOT_LIMIT = 10
+_SEMANTIC_DIGEST_KEY = secrets.token_bytes(32)
 
 
 async def _dispose_semantic_snapshot(snapshot_id: str) -> None:
@@ -526,6 +529,11 @@ _SEMANTIC_ELEMENT_SELECTOR = ','.join([
     '[role="switch"]', '[role="option"]', '[role="combobox"]',
     '[tabindex]:not([tabindex="-1"])',
 ])
+
+
+def _semantic_value_digest(value: str) -> str:
+    """Process-keyed digest; field contents are never retained in the snapshot registry."""
+    return hmac.new(_SEMANTIC_DIGEST_KEY, value.encode('utf-8'), hashlib.sha256).hexdigest()
 
 
 def _is_fillable_semantic_identity(identity: dict[str, Any]) -> bool:
@@ -780,7 +788,7 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
             if identity.get('inputKind') in ('text', 'search', 'email', 'url', 'tel', 'textarea'):
                 try:
                     current_value = await handle.input_value()
-                    value_digest = hashlib.sha256(current_value.encode('utf-8')).hexdigest()
+                    value_digest = _semantic_value_digest(current_value)
                 except Exception:
                     value_digest = None
             ref_handles[ref] = {
@@ -1062,7 +1070,7 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
         if not isinstance(expected_digest, str):
             raise HTTPException(status_code=409, detail="field value state was unavailable; request a fresh snapshot")
         current_value = await handle.input_value()
-        current_digest = hashlib.sha256(current_value.encode('utf-8')).hexdigest()
+        current_digest = _semantic_value_digest(current_value)
         if current_digest != expected_digest:
             await _dispose_semantic_snapshot(req.snapshotId)
             raise HTTPException(status_code=409, detail="field value changed since the snapshot; request a fresh snapshot")
@@ -1085,7 +1093,7 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"semantic field fill failed: {str(exc)[:300]}") from exc
+        raise HTTPException(status_code=500, detail="semantic field fill failed; request a fresh snapshot and retry if appropriate") from exc
 
 
 @app.post("/fill")
