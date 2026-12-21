@@ -27,6 +27,21 @@ const LOGGER = rootLogger.child('SidecarComputerExecutor');
 
 export const DEFAULT_ACT_URL = 'http://localhost:3100/act';
 const EXEC_TIMEOUT_MS = 60_000;
+function createLinkedAbortSignal(parent: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onAbort = () => controller.abort();
+    if (parent?.aborted) controller.abort();
+    else parent?.addEventListener('abort', onAbort, { once: true });
+    return {
+        signal: controller.signal,
+        cleanup: () => {
+            clearTimeout(timer);
+            parent?.removeEventListener('abort', onAbort);
+        },
+    };
+}
+
 
 export interface SidecarComputerConfig {
     actUrl?: string;
@@ -203,15 +218,21 @@ export class SidecarComputerExecutor implements ComputerExecutor {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${gw.secret}`,
         };
-        const runRes = await fetch(
-            `${base}/api/companies/${encodeURIComponent(gw.companyId)}/runs`,
-            {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ trigger: 'manual', input: { action: action.action } }),
-                signal: AbortSignal.timeout(10_000),
-            },
-        );
+        const createRequest = createLinkedAbortSignal(ctx.signal, 10_000);
+        let runRes: Response;
+        try {
+            runRes = await fetch(
+                `${base}/api/companies/${encodeURIComponent(gw.companyId)}/runs`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ trigger: 'manual', input: { action: action.action } }),
+                    signal: createRequest.signal,
+                },
+            );
+        } finally {
+            createRequest.cleanup();
+        }
         const runBody = (await runRes.json().catch(() => ({}))) as {
             run?: { id?: string };
             id?: string;
@@ -224,8 +245,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
         const runId = runBody.run?.id ?? runBody.id;
         if (!runId) throw new Error('gateway create run: no run id in response');
 
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
+        const executionRequest = createLinkedAbortSignal(ctx.signal, EXEC_TIMEOUT_MS);
         try {
             const exRes = await fetch(`${base}/api/runs/${encodeURIComponent(runId)}/execute`, {
                 method: 'POST',
@@ -235,7 +255,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
                     config: { allowedDomains: cfg.allowedDomains },
                     input: { ...action, ticketId: ctx.ticketId },
                 }),
-                signal: ctl.signal,
+                signal: executionRequest.signal,
             });
             const exBody = (await exRes.json().catch(() => ({}))) as {
                 stdout?: string;
@@ -263,7 +283,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
                         : undefined,
             };
         } finally {
-            clearTimeout(timer);
+            executionRequest.cleanup();
         }
     }
 }
