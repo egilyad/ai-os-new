@@ -156,3 +156,13 @@ The contract should not expose arbitrary page JavaScript evaluation to the model
 Muse's strongest transferable idea is not its choice of Puppeteer. It is the **deterministic semantic control layer between the model and the browser**: structured snapshots, explicit references, ambiguity refusal, per-action authority checks, action budgets, and a guarded untrusted-content boundary.
 
 SuperAgents OS should preserve its existing Assistant and transport, then gradually move control authority from the opaque autonomous sidecar into a small typed OS-owned browser controller. B2 should begin with contract/normalization and removal of raw action-log leakage from the model transcript; B3–B6 can then add semantic control, safety, and live takeover without a large rewrite.
+
+## B2 implementation progress — first safety boundary
+
+Commit: `05adad076084c9730c707f3305542d04b275e0b5`
+
+The Assistant browser action no longer serializes sidecar `actions` or `finalState` into its model-facing `detail`. Those values can contain untrusted page text, sensitive URL parameters, or other opaque runtime data. The model now receives only a concise outcome summary containing the execution transport, action count (when available), and screenshot availability.
+
+This is an intentionally narrow first B2 change. It does not yet expose sanitized activity to the UI. The next B2 increment should introduce a bounded typed activity record, validate it at the event boundary, and keep it ephemeral (not persisted and not appended to the model transcript).
+
+Validation status: source change committed; local tests have not been run. GitHub Actions status must be checked against the resulting head commit before claiming validation.
