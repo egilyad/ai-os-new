@@ -118,6 +118,7 @@ const DebateLivePanel = React.lazy(() => import('./components/DebateLive/DebateL
 const PolicyEditorPanelLazy = React.lazy(() => import('./components/PolicyEditorPanel'));
 const RolesConsortiaPanel = React.lazy(() => import('./components/RolesPanel/RolesConsortiaPanel'));
 const ResearchHubLazy = React.lazy(() => import('./components/ResearchHub'));
+const TopicResearchPanelLazy = React.lazy(() => import('./components/TopicResearchPanel/TopicResearchPanel'));
 const ResearchCockpitPanelLazy = React.lazy(
     () => import('./components/ResearchCockpit/ResearchCockpit'),
 );
@@ -465,6 +466,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'obs-gaps': ObsGaps,
     'debate-system-research': DebateSystemResearch,
     'research-engine': ResearchHubLazy,
+    'topic-research': TopicResearchPanelLazy,
     'stochastic-search': StochasticSearchPanelLazy,
     'stochastic-exclusion-search': StochasticExclusionSearchPanelLazy,
     'role-stochastic-search': RoleStochasticSearchPanelLazy,
