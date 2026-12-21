@@ -174,6 +174,14 @@ export const CONTENT_SECTIONS: NavSection[] = [
                 lazy: true,
             },
             {
+                id: 'stochastic-exclusion-search',
+                labelKey: 'nav.stochastic_exclusion_search',
+                icon: Icons.sparkles,
+                color: 'var(--purple)',
+                lazy: true,
+                experimental: true,
+            },
+            {
                 id: 'research-engine',
                 labelKey: 'nav.research_engine',
                 icon: Icons.layers,
