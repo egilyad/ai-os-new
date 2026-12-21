@@ -120,6 +120,10 @@ export interface GeminiIntegrityEvidence {
     sourceType: string;
     retrievedAt: number;
     corroboration: 'not_independently_verified';
+    ageDays: number | null;
+    freshness: 'fresh' | 'recent' | 'stale' | 'unknown';
+    sourceClusterId: string;
+    sourceClusterReason: 'doi' | 'arxiv' | 'domain';
     references: Array<{ surface: 'fact_check' | 'tension' | 'anomaly'; referenceId: string }>;
 }
 
@@ -131,6 +135,12 @@ export interface GeminiEvidenceIntegrityReport {
         claim: string;
         assessment: GeminiClaimAnalysis['assessment'];
         confidence: number;
+        evidenceContext: {
+            citedSourceCount: number;
+            distinctDomainCount: number;
+            sourceDiversity: 'none' | 'single_domain' | 'multiple_domains_unverified';
+            freshness: 'fresh' | 'recent' | 'stale' | 'unknown';
+        };
         integrityEvidenceIds: string[];
     }>;
     tensions: Array<{
