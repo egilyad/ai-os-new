@@ -124,20 +124,20 @@ describe('DexieStochasticAnalysisSourceReader', () => {
         const datasets = await reader.listDatasets();
 
         expect(datasets.map((item) => item.datasetId)).toEqual([
-            'stochastic-search:research-1',
             'role-experiment:experiment-1',
+            'stochastic-search:research-1',
         ]);
         expect(datasets[0]).toMatchObject({
-            sourceKind: 'stochastic-search',
-            totalItems: 2,
-            acceptedItems: 1,
-            metadata: { provider: 'openai', model: 'model-a' },
-        });
-        expect(datasets[1]).toMatchObject({
             sourceKind: 'role-experiment',
             totalItems: 1,
             acceptedItems: 1,
             metadata: { provider: 'anthropic', model: 'model-b', agentId: 'agent-1' },
+        });
+        expect(datasets[1]).toMatchObject({
+            sourceKind: 'stochastic-search',
+            totalItems: 2,
+            acceptedItems: 1,
+            metadata: { provider: 'openai', model: 'model-a' },
         });
     });
 
