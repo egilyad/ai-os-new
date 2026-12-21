@@ -137,7 +137,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         textAlign: 'center',
                         padding: '0.75rem',
                         borderRadius: 10,
-                        background: 'rgba(255,255,255,0.04)',
+                        background: 'var(--surface-alt)',
                     }}
                 >
                     <div
@@ -162,7 +162,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         textAlign: 'center',
                         padding: '0.75rem',
                         borderRadius: 10,
-                        background: 'rgba(255,255,255,0.04)',
+                        background: 'var(--surface-alt)',
                     }}
                 >
                     <div
@@ -187,7 +187,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         textAlign: 'center',
                         padding: '0.75rem',
                         borderRadius: 10,
-                        background: 'rgba(255,255,255,0.04)',
+                        background: 'var(--surface-alt)',
                     }}
                 >
                     <div
@@ -243,7 +243,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                                     flex: 1,
                                     height: 8,
                                     borderRadius: 4,
-                                    background: 'rgba(255,255,255,0.06)',
+                                    background: 'var(--border-subtle)',
                                 }}
                             >
                                 <div
@@ -353,7 +353,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                                 padding: '6px 12px',
                                 borderRadius: 8,
                                 border: '1px solid var(--border)',
-                                background: 'rgba(255,255,255,0.04)',
+                                background: 'var(--surface-alt)',
                                 color: 'var(--text-muted)',
                                 cursor: 'pointer',
                                 fontSize: '0.75rem',
@@ -418,7 +418,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         background:
                             userVote === 'agree'
                                 ? 'rgba(16,185,129,0.15)'
-                                : 'rgba(255,255,255,0.04)',
+                                : 'var(--surface-alt)',
                         color: userVote === 'agree' ? '#10b981' : 'var(--text-muted)',
                         cursor: 'pointer',
                         fontSize: '0.8rem',
@@ -440,7 +440,7 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         background:
                             userVote === 'disagree'
                                 ? 'rgba(239,68,68,0.15)'
-                                : 'rgba(255,255,255,0.04)',
+                                : 'var(--surface-alt)',
                         color: userVote === 'disagree' ? '#ef4444' : 'var(--text-muted)',
                         cursor: 'pointer',
                         fontSize: '0.8rem',
