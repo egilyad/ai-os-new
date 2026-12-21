@@ -23,7 +23,7 @@ function setup(current: TopicResearchSessionRecord = session, finalizations: rea
     saveCheckpoint: vi.fn(async () => undefined), claimForRun: vi.fn(async () => null),
     recoverRunningSession: vi.fn(async () => null), saveOwned: vi.fn(async () => false),
   };
-  let seq = 0;
+  let seq = cycles.at(-1)?.sequence ?? 0;
   const persisted: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
     listCycles: vi.fn(async () => cycles),
@@ -109,7 +109,7 @@ describe('ResearchFollowUpResumeCoordinator', () => {
 
   it('refuses to resume a cycle that already has an immutable finalization', async () => {
     const finalized = {
-      id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', sessionRevision: 2,
+      id: 'final-1', sessionId: 'resume-1', cycleNumber: 1, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'queue-1', sessionRevision: 2,
       sequence: 1, status: 'completed', finalizedAt: '2026-12-21T02:00:00Z',
       taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
       taskIds: [], reasons: [],
