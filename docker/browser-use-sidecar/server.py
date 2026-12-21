@@ -859,6 +859,54 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
         raise HTTPException(status_code=502, detail=f"snapshot failed: {str(e)[:300]}")
 
 
+class PageReadRequest(BaseModel):
+    allowedDomains: Optional[list[str]] = None
+    maxChars: int = Field(default=12000, ge=1000, le=12000)
+
+
+async def _read_page_locked(req: PageReadRequest) -> dict[str, Any]:
+    """Return bounded visible body text only; page text is untrusted data."""
+    page = _act_page
+    if page is None or page.is_closed() or not page.url or page.url == "about:blank":
+        raise HTTPException(status_code=409, detail="no active browser page; navigate before reading")
+    allowed = req.allowedDomains or (
+        [d.strip() for d in os.environ.get("BROWSER_USE_ALLOWED_DOMAINS", "").split(",") if d.strip()]
+        or None
+    )
+    validated_url = _check_url(page.url, allowed)
+    try:
+        # inner_text returns rendered/visible text, not raw HTML or input values.
+        # Editable regions are redacted before any text is returned to the Assistant.
+        text = await page.locator("body").inner_text(timeout=5_000)
+        editable_texts = await page.locator("textarea, [contenteditable='true']").all_inner_texts()
+        for editable in editable_texts:
+            candidate = editable.strip() if isinstance(editable, str) else ""
+            if candidate:
+                text = text.replace(candidate, "[editable content omitted]")
+        if not isinstance(text, str):
+            raise ValueError("body text is not a string")
+        text = re.sub(r"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]", "", text)
+        text = text.strip()
+        parsed = urllib.parse.urlparse(validated_url)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        return {
+            "urlOrigin": origin,
+            "text": text[:req.maxChars],
+            "truncated": len(text) > req.maxChars,
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        # Do not leak page text, selectors, or browser internals in error details.
+        raise HTTPException(status_code=502, detail="visible page text could not be read")
+
+
+@app.post("/read")
+async def read_page(req: PageReadRequest) -> dict[str, Any]:
+    async with _act_session_lock:
+        return await _read_page_locked(req)
+
+
 @app.post("/snapshot")
 async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
     async with _act_session_lock:
