@@ -77,7 +77,7 @@ Commit sequence on `feat/component-registry-core`:
 
 - Renamed `GEMINI_FREE_MODELS` to `GEMINI_FREE_TEXT_MODELS` so the scope is explicit: only standard text input/output models listed as Free Tier in Google's current Gemini Developer API pricing table. Google Studio consumes this list.
 - The list contains `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, and `gemini-3.6-flash`. Google's pricing table lists Standard text input/output as Free Tier for these model entries. This does not guarantee that a specific Google project is eligible for Free Tier or has remaining quota.
-- `src/llm/catalog/models-catalog-detail.ts` is generated from models.dev and contains Google entries with non-zero reference pricing, including Gemini 3.8 Flash, 3.5 Flash-Lite, and 3.1 Flash-Lite. That catalog is a general model/pricing directory, not a Gemini Developer API Free Tier entitlement source. `ModelExplorerPanel` can surface those entries for exploration; do not infer free quota from catalog presence.
+- `src/llm/catalog/models-catalog-detail.ts` is generated from models.dev and contains Google entries with non-zero reference pricing, including Gemini 3.8 Flash, 3.5 Flash-Lite, and 3.1 Flash-Lite. That catalog is a general model/pricing directory, not a Gemini Developer API Free Tier entitlement source. `ModelExplorerPanel` now filters Google/Gemini launch choices to `GEMINI_FREE_TEXT_MODELS`; the general `ModelCatalogView` remains a reference catalog and may display paid models with pricing.
 - `ModelCatalogView` is likewise a general provider/model catalog and displays reference pricing. It is not a runtime routing policy.
 - No model IDs were changed in the generated catalog, and no API requests were made. The generic model explorer remains a separate catalog surface; enforcing account-specific free-only eligibility requires authoritative provider-tier data, which is not available from this static repository audit.
 - The existing model-config test wording was corrected so it no longer asserts Free Tier status. Added an assertion for the exact configured Google Studio choices.
@@ -96,3 +96,5 @@ The account/project's actual Free Tier eligibility and quota remain external sta
 - Account/project Free Tier eligibility is not guaranteed by model listing; Google staff forum answers note eligibility is evaluated at account/project level.
 
 - Code-level free-tier UI guard: Google Studio's Search Grounding and Imagen tabs are disabled and visibly marked Paid; the chat Search Grounding toggle is disabled. This prevents the current Google Studio UI from accidentally initiating these non-free features.
+
+- The model-launch surface `ModelExplorerPanel` now filters Google/Gemini choices against `GEMINI_FREE_TEXT_MODELS`; the general provider catalog remains read-only/reference-oriented and can continue showing paid model entries with their reference prices.
