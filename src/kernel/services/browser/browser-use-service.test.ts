@@ -320,6 +320,41 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('reconciles a response-body transport failure without replaying a browser mutation', async () => {
+        let operationId = '';
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            if (url.endsWith('/fill')) {
+                operationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+                return {
+                    ok: true,
+                    status: 200,
+                    text: async () => { throw new TypeError('response stream interrupted'); },
+                } as Response;
+            }
+            expect(url).toBe(`http://localhost:3100/operation/${operationId}`);
+            return jsonResponse({ operationId, status: 'completed' });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.fillSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e2',
+            'textbox',
+            'Search',
+            'https://example.com',
+            'text',
+            'multi agent systems',
+        )).rejects.toThrow(/response body unavailable; status=completed; inspect the page before retrying/i);
+        expect(operationId).toMatch(/^[a-f0-9]{32}$/);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[0]).toContain('/fill');
+        expect((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[0]).toContain('/operation/');
+        await svc.destroy();
+    });
+
     it('rejects sensitive field kinds, invalid refs, and oversized values before transport', async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal('fetch', fetchMock);
