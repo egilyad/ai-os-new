@@ -1230,20 +1230,21 @@ describe('AssistantService', () => {
             { content: 'First finished.' },
         ]);
         const secondRun = vi.fn(async () => ({ ok: true, detail: 'must not execute concurrently' }));
+        const firstApproval = vi.fn(async () => 'allow' as const);
         const secondApproval = vi.fn(async () => 'allow' as const);
         const secondLlm = llmStub([
             { content: '', toolCalls: [{ id: 'second-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
             { content: 'Second blocked.' },
         ]);
-        const makeService = (llm: ReturnType<typeof llmStub>, run: ReturnType<typeof vi.fn>) =>
+        const makeService = (llm: ReturnType<typeof llmStub>, run: ReturnType<typeof vi.fn>, approval: ReturnType<typeof vi.fn>) =>
             new AssistantService({
                 llm: llm.service, actions: makeBrowserRegistry(run), knowledge: makeKnowledge(),
                 events: makeEvents(), agentId: 'assistant', browserMutationLock: sharedLock as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
-                approvalService: { request: secondApproval } as unknown as IToolApprovalService,
+                approvalService: { request: approval } as unknown as IToolApprovalService,
             });
-        const first = makeService(firstLlm, firstRun);
-        const second = makeService(secondLlm, secondRun);
+        const first = makeService(firstLlm, firstRun, firstApproval);
+        const second = makeService(secondLlm, secondRun, secondApproval);
         const firstTurn = first.ask({ text: 'first navigation' });
         await vi.waitFor(() => expect(firstRun).toHaveBeenCalledTimes(1));
         const secondTurn = second.ask({ text: 'second navigation' });
