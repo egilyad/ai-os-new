@@ -49,5 +49,6 @@ jobs:
           src/kernel/services/topic-research/dexie-topic-research-session-store.integration.test.ts
           src/kernel/services/topic-research/coverage-evidence-adapter.test.ts
           src/kernel/services/topic-research/dexie-topic-research-operation-journal.test.ts
+          src/kernel/services/topic-research/dexie-topic-research-operation-journal.integration.test.ts
           src/kernel/services/topic-research/topic-research-orchestrator.test.ts
           --pool=forks --no-coverage
