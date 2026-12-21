@@ -262,7 +262,8 @@ Implemented on 2026-12-21.
 - Search responses now optionally include structured `tensions`: topic, description, competing positions, unresolved questions.
 - The prompt explicitly instructs Gemini not to force consensus when retrieved records disagree and to attach exact supplied evidence IDs to each position.
 - The UI renders competing positions separately and labels their supporting records with the same `[R#]` IDs used in the source list.
-- Each position carries the original retrieved source metadata/snippet and retains the `not_independently_verified` marker.
+- Each position retains the exact `R#` evidence ID alongside the original retrieved source metadata/snippet and the `not_independently_verified` marker.
+- Every accepted tension is explicitly marked unresolved; the system does not pretend to adjudicate which side is correct.
 
 ### Evidence validation
 
