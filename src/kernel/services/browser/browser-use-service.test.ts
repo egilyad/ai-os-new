@@ -575,9 +575,10 @@ describe('BrowserUseService (phase70)', () => {
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
-        await expect(svc.act('click_selector', { selector: '#buy' })).rejects.toThrow(
-            /npm run browser:sidecar/,
-        );
+        await expect(svc.act('click_selector', { selector: '#buy' })).rejects.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            message: expect.stringMatching(/npm run browser:sidecar/),
+        });
         await svc.destroy();
     });
 
