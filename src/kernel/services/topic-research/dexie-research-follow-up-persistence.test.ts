@@ -59,7 +59,7 @@ describe('DexieResearchFollowUpPersistence', () => {
     mocks.rows.clear();
     mocks.rows.set('topic-research:session:' + sessionId, {
       id: 'topic-research:session:' + sessionId,
-      value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 2 }, { cycleNumber: 3 }] },
+      value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 2 }] },
     });
   });
 
@@ -106,6 +106,9 @@ describe('DexieResearchFollowUpPersistence', () => {
     expect((await store.listFinalizations(sessionId)).map(item => item.sequence)).toEqual([1]);
     await expect(store.appendFinalization(finalization('final-2'), 0)).rejects.toThrow(/sequence changed/);
     await store.appendCycle(cycle('cycle-2'), 1);
+    mocks.rows.set('topic-research:session:' + sessionId, {
+      id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 3, cycles: [{ cycleNumber: 2 }, { cycleNumber: 3 }] },
+    });
     const second = await store.appendFinalization({ ...finalization('final-2'), cycleNumber: 3, cycleId: 'cycle-2' }, 1);
     expect(second.sequence).toBe(2);
     await expect(store.appendFinalization({
