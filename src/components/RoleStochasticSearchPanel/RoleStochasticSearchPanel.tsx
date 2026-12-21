@@ -101,6 +101,7 @@ const RoleStochasticSearchPanel: React.FC = () => {
             setError(errorText(cause));
         } finally {
             setBusy('');
+            await refresh(selectedIdRef.current || undefined);
         }
     };
 
