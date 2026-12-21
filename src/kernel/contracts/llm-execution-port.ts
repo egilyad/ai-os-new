@@ -76,7 +76,7 @@ export function validateLlmExecutionRequest(
     if (pricingAssessment.provider !== request.provider || pricingAssessment.model !== request.model) {
         return { allowed: false, reason: 'PRICING_IDENTITY_MISMATCH' };
     }
-    if (policy.requireVerifiedPricing && pricingAssessment.status !== 'verified') {
+    if ((policy.requireVerifiedPricing || policy.maxEstimatedCostUsd !== undefined) && pricingAssessment.status !== 'verified') {
         return { allowed: false, reason: 'PRICING_UNKNOWN' };
     }
     if (pricingAssessment.status === 'verified' && !pricingAssessment.evidenceRef?.trim()) {
@@ -147,7 +147,13 @@ export type LlmExecutionIndependenceResult =
     | { independent: true }
     | {
           independent: false;
-          reason: 'SAME_PROVIDER' | 'SAME_MODEL' | 'ACCOUNT_BOUNDARY_UNKNOWN' | 'SAME_ACCOUNT_BOUNDARY';
+          reason:
+              | 'PROVIDER_IDENTITY_UNKNOWN'
+              | 'MODEL_IDENTITY_UNKNOWN'
+              | 'SAME_PROVIDER'
+              | 'SAME_MODEL'
+              | 'ACCOUNT_BOUNDARY_UNKNOWN'
+              | 'SAME_ACCOUNT_BOUNDARY';
       };
 
 /** Compare observed execution provenance, never role names or prompt text. */
