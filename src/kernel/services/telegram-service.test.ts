@@ -1,20 +1,35 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-type Row = { content: string };
+const vaultState = vi.hoisted(() => ({ locked: false, encryptionFails: false }));
+type Row = { id?: number; content: string };
 const rows: Row[] = [];
+
+vi.mock('../service-helper', () => ({
+    lazyService: () => ({
+        isLocked: () => vaultState.locked,
+        encryptKey: async (value: string) =>
+            vaultState.encryptionFails ? null : `vault:${value}`,
+        decryptKey: async (value: string) =>
+            vaultState.locked || !value.startsWith('vault:') ? null : value.slice(6),
+    }),
+}));
 
 vi.mock('./database-service', () => ({
     getDexieDb: () => ({
         agentMemory: {
-            // Mirrors the Dexie chain used in the service:
-            // where().equals().toArray().
             where: () => ({
                 equals: () => ({
                     toArray: async () => rows,
                 }),
             }),
             add: async (row: Row) => {
-                rows.push(row);
+                rows.push({ ...row, id: rows.length + 1 });
+            },
+            update: async (id: number, changes: Partial<Row>) => {
+                const row = rows.find((item) => item.id === id);
+                if (!row) return 0;
+                Object.assign(row, changes);
+                return 1;
             },
         },
     }),
@@ -37,50 +52,100 @@ describe('isValidBotToken (C-3)', () => {
     });
 });
 
-describe('TelegramService bot storage (C-3)', () => {
+describe('TelegramService secure bot storage', () => {
     beforeEach(() => {
         rows.length = 0;
+        vaultState.locked = false;
+        vaultState.encryptionFails = false;
     });
 
-    it('setBot refuses malformed tokens without writing memory', async () => {
+    it('refuses malformed tokens without writing memory', async () => {
         await expect(telegramService.setBot('a1', { botToken: 'evil' })).rejects.toThrow(
             /invalid telegram bot token/i,
         );
         expect(rows).toHaveLength(0);
     });
 
-    it('setBot stores shaped tokens', async () => {
+    it('stores only encrypted tokens', async () => {
         await telegramService.setBot('a1', { botToken: GOOD_TOKEN });
         expect(rows).toHaveLength(1);
+        const stored = JSON.parse(rows[0]!.content) as { botToken: { encrypted: boolean; data: string } };
+        expect(stored.botToken).toEqual({ encrypted: true, data: `vault:${GOOD_TOKEN}` });
+        expect(rows[0]!.content).not.toContain(GOOD_TOKEN);
     });
 
-    it('getBot skips poisoned rows and returns the newest valid one', async () => {
-        rows.push({ content: JSON.stringify({ kind: 'telegram', botToken: GOOD_TOKEN }) });
-        rows.push({ content: JSON.stringify({ kind: 'telegram', botToken: 'attacker-junk' }) });
-        rows.push({ content: 'not json at all' });
+    it('fails closed when the vault is locked or unavailable for encryption', async () => {
+        vaultState.locked = true;
+        await expect(telegramService.setBot('a1', { botToken: GOOD_TOKEN })).rejects.toThrow(/vault is locked/i);
+        vaultState.locked = false;
+        vaultState.encryptionFails = true;
+        await expect(telegramService.setBot('a1', { botToken: GOOD_TOKEN })).rejects.toThrow(/encryption failed/i);
+        expect(rows).toHaveLength(0);
+    });
+
+    it('migrates legacy plaintext only when unlocked and persists ciphertext', async () => {
+        rows.push({
+            id: 41,
+            content: JSON.stringify({ kind: 'telegram', botToken: GOOD_TOKEN, channelId: 'channel-1' }),
+        });
+
         const bot = await telegramService.getBot('a1');
+
         expect(bot?.botToken).toBe(GOOD_TOKEN);
+        const stored = JSON.parse(rows[0]!.content) as { botToken: { encrypted: boolean; data: string } };
+        expect(stored.botToken).toEqual({ encrypted: true, data: `vault:${GOOD_TOKEN}` });
+        expect(rows[0]!.content).not.toContain(GOOD_TOKEN);
     });
 
-    it('getBot returns null when only poisoned rows exist', async () => {
-        rows.push({ content: JSON.stringify({ kind: 'telegram', botToken: 'junk' }) });
+    it('does not read or migrate legacy plaintext while locked', async () => {
+        vaultState.locked = true;
+        rows.push({
+            id: 42,
+            content: JSON.stringify({ kind: 'telegram', botToken: GOOD_TOKEN }),
+        });
+
+        await expect(telegramService.getBot('a1')).resolves.toBeNull();
+        expect(rows[0]!.content).toContain(GOOD_TOKEN);
+    });
+
+    it('reads encrypted tokens only while unlocked', async () => {
+        rows.push({
+            id: 43,
+            content: JSON.stringify({
+                kind: 'telegram',
+                botToken: { encrypted: true, data: `vault:${GOOD_TOKEN}` },
+            }),
+        });
+        await expect(telegramService.getBot('a1')).resolves.toMatchObject({ botToken: GOOD_TOKEN });
+        vaultState.locked = true;
+        await expect(telegramService.getBot('a1')).resolves.toBeNull();
+    });
+
+    it('skips poisoned rows and returns the newest valid bot', async () => {
+        rows.push({ id: 44, content: JSON.stringify({ kind: 'telegram', botToken: { encrypted: true, data: 'vault:' + GOOD_TOKEN } }) });
+        rows.push({ id: 45, content: JSON.stringify({ kind: 'telegram', botToken: 'attacker-junk' }) });
+        rows.push({ id: 46, content: 'not json at all' });
+        await expect(telegramService.getBot('a1')).resolves.toMatchObject({ botToken: GOOD_TOKEN });
+    });
+
+    it('returns null when only poisoned rows exist', async () => {
+        rows.push({ id: 47, content: JSON.stringify({ kind: 'telegram', botToken: 'junk' }) });
         await expect(telegramService.getBot('a1')).resolves.toBeNull();
     });
 });
 
-describe('TelegramService bridgeMessage (P-HIGH-6)', () => {
+describe('TelegramService bridgeMessage', () => {
     beforeEach(() => {
         rows.length = 0;
+        vaultState.locked = false;
         vi.unstubAllGlobals();
     });
 
     async function seedBot(overrides = {}) {
-        rows.push({
-            content: JSON.stringify({ kind: 'telegram', botToken: GOOD_TOKEN, ...overrides }),
-        });
+        await telegramService.setBot('a1', { botToken: GOOD_TOKEN, ...overrides });
     }
 
-    it('POSTs to Bot API with the configured token', async () => {
+    it('POSTs to Bot API with the decrypted configured token', async () => {
         await seedBot();
         const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => ({
             ok: true,
@@ -102,12 +167,7 @@ describe('TelegramService bridgeMessage (P-HIGH-6)', () => {
         await seedBot();
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 401 })));
         await expect(telegramService.bridgeMessage('a1', 'hi', 1)).rejects.toThrow(/HTTP 401/);
-        vi.stubGlobal(
-            'fetch',
-            vi.fn(async () => {
-                throw new Error('down');
-            }),
-        );
+        vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down'); }));
         await expect(telegramService.bridgeMessage('a1', 'hi', 1)).rejects.toThrow(/send failed/);
     });
 
