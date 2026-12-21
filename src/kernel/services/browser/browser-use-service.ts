@@ -35,6 +35,21 @@ const EXEC_TIMEOUT_MS = 90_000;
 const RESULT_SLICE = 6000;
 /** Транспортный лимит ответа (под скриншоты; совпадает с gateway MAX_OUTPUT_BYTES). */
 const TRANSPORT_SLICE = 256 * 1024;
+function createLinkedAbortSignal(parent: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onAbort = () => controller.abort();
+    if (parent?.aborted) controller.abort();
+    else parent?.addEventListener('abort', onAbort, { once: true });
+    return {
+        signal: controller.signal,
+        cleanup: () => {
+            clearTimeout(timer);
+            parent?.removeEventListener('abort', onAbort);
+        },
+    };
+}
+
 
 export interface BrowserUseConfig {
     sidecarUrl?: string;
@@ -213,7 +228,7 @@ export class BrowserUseService {
             return this.parseResult('sidecar', stdout);
         }
         if (cfg.gatewayUrl && cfg.gatewaySecret && cfg.companyId) {
-            const stdout = await this.viaGateway(cfg, { task, ticketId: opts.ticketId, maxSteps });
+            const stdout = await this.viaGateway(cfg, { task, ticketId: opts.ticketId, maxSteps, signal: opts.signal });
             return this.parseResult('gateway', stdout);
         }
         throw new Error(
@@ -249,7 +264,7 @@ export class BrowserUseService {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({ action, ...params }),
-                signal: ctl.signal,
+                signal: executionRequest.signal,
                 redirect: 'manual',
             });
         } catch (e) {
@@ -345,28 +360,32 @@ export class BrowserUseService {
 
     private async viaGateway(
         cfg: BrowserUseConfig,
-        input: { task: string; ticketId?: string; maxSteps: number },
+        input: { task: string; ticketId?: string; maxSteps: number; signal?: AbortSignal },
     ): Promise<string> {
         const base = String(cfg.gatewayUrl).replace(/\/$/, '');
         const headers = {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${cfg.gatewaySecret}`,
         };
-        const timeout = (ms: number): AbortSignal => AbortSignal.timeout(ms);
-
         // 1. Создать run (нужен running-run для /execute, см. sync-server.mjs).
-        const runRes = await fetch(
-            `${base}/api/companies/${encodeURIComponent(String(cfg.companyId))}/runs`,
-            {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({
-                    trigger: 'manual',
-                    input: { task: input.task.slice(0, 500) },
-                }),
-                signal: timeout(10_000),
-            },
-        );
+        const createRequest = createLinkedAbortSignal(input.signal, 10_000);
+        let runRes: Response;
+        try {
+            runRes = await fetch(
+                `${base}/api/companies/${encodeURIComponent(String(cfg.companyId))}/runs`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        trigger: 'manual',
+                        input: { task: input.task.slice(0, 500) },
+                    }),
+                    signal: createRequest.signal,
+                },
+            );
+        } finally {
+            createRequest.cleanup();
+        }
         const runBody = (await runRes.json().catch(() => ({}))) as {
             run?: { id?: string };
             id?: string;
@@ -380,8 +399,7 @@ export class BrowserUseService {
         if (!runId) throw new Error('gateway create run: no run id in response');
 
         // 2. Execute через browser-use адаптер.
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
+        const executionRequest = createLinkedAbortSignal(input.signal, EXEC_TIMEOUT_MS);
         try {
             const exRes = await fetch(`${base}/api/runs/${encodeURIComponent(runId)}/execute`, {
                 method: 'POST',
@@ -407,7 +425,7 @@ export class BrowserUseService {
                 );
             return String(exBody.stdout ?? '');
         } finally {
-            clearTimeout(timer);
+            executionRequest.cleanup();
         }
     }
 
