@@ -367,3 +367,44 @@ Implemented on 2026-12-21.
 - The UI triggers the existing Fact-Check and Anomaly Detection calls, both subject to the configured Gemini free-tier routing. The merge itself performs no model call.
 - Tests are authored but not executed; local npm and GitHub Actions execution remain unverified.
 - No paid API calls, new dependencies, or database schema changes were introduced.
+
+
+## 14. Stage 4.10 — Evidence Lifecycle & Confidence Context
+
+Implemented on 2026-12-21.
+
+### Retrieval-record lifecycle
+
+- Unified evidence records now expose `ageDays` and a retrieval freshness bucket: `fresh` (0–7 days), `recent` (8–30 days), `stale` (over 30 days), or `unknown`.
+- Important distinction: research adapters currently set `ResearchSource.timestamp = Date.now()`. Therefore these fields describe the age of the retrieved record in the local research session, not the age/publication date of the underlying paper or webpage.
+- Future or missing timestamps are marked unknown rather than fresh.
+- The aggregation helper accepts an optional `asOf` timestamp to keep lifecycle calculations deterministic in tests.
+
+### Conservative source-origin clusters
+
+- Evidence records receive a request-local source cluster ID.
+- DOI URLs are grouped by DOI; arXiv abstract/PDF URLs by arXiv identifier; otherwise URLs are grouped by normalized hostname (with leading `www.` removed).
+- Cluster membership is an origin/duplicate-risk hint only. It does not prove common ownership, syndication, or lack of independence.
+- Claim context reports the number of distinct domains and uses `multiple_domains_unverified` rather than claiming independent corroboration.
+- The existing `not_independently_verified` provenance marker remains unchanged.
+
+### Confidence and evidence context
+
+- Model confidence remains a separate subjective score and is explicitly displayed as not calibrated.
+- Each claim now also reports cited unique record count, distinct domain count, source-diversity classification, and retrieval-record freshness.
+- No weighted confidence formula or synthetic probability is introduced. Evidence count/domain spread is context for review, not a replacement confidence score.
+
+### UI and regression tests
+
+- Evidence cards show record age, freshness bucket, source cluster and cluster basis.
+- Claim rows show model confidence separately from source/domain/freshness context.
+- Added deterministic tests for fresh/recent/stale age buckets, same-domain clustering, multiple-domain-but-unverified classification, and missing timestamp handling.
+- Existing tests continue to cover URL deduplication, provenance preservation, unsafe URL rejection and inconclusive status propagation.
+
+### Limits and verification
+
+- Domain-level clustering is deliberately coarse; different independent publishers may share a domain, and syndicated copies may appear on different domains.
+- DOI/arXiv recognition depends on identifiers being present in the URL; metadata-only DOI fields are not currently part of the unified evidence contract.
+- Record freshness measures retrieval time because adapter timestamps are generated at retrieval. Publication-date freshness requires a separate verified publication-date field and is not inferred here.
+- Tests are authored but not executed; no local npm runner or GitHub Actions result is available.
+- No paid API calls, new dependencies, or database schema changes were introduced.
