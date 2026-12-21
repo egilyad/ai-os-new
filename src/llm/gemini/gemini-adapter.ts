@@ -9,12 +9,13 @@ import { GeminiHealthCheck } from './gemini-health';
 import { validateModel, modelCache } from './gemini-model-validator';
 import { AuthError, SafetyError, RetryableError } from '../core/errors';
 import { rootLogger } from '../../kernel/services/logger-service';
+import { GEMINI_MODEL_CONFIG } from '../../kernel/utils/provider-default-models';
 
 const LOGGER = rootLogger.child('GeminiAdapter');
 
-const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash';
+const GEMINI_DEFAULT_MODEL = GEMINI_MODEL_CONFIG.chat;
 
-function resolveGeminiModel(model: string): string {
+export function resolveGeminiModel(model: string): string {
     return !model || model === 'auto' ? GEMINI_DEFAULT_MODEL : model;
 }
 
