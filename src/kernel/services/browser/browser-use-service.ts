@@ -468,16 +468,14 @@ export class BrowserUseService {
         }
         const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const url = `${base}/act`;
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
-        if (opts.signal) opts.signal.addEventListener('abort', () => ctl.abort(), { once: true });
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         let res: Response;
         try {
             res = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({ action, ...params }),
-                signal: ctl.signal,
+                signal: linked.signal,
                 redirect: 'manual',
             });
         } catch (e) {
@@ -488,7 +486,7 @@ export class BrowserUseService {
                 { cause: e },
             );
         } finally {
-            clearTimeout(timer);
+            linked.cleanup();
         }
         const text = (await res.text()).slice(0, TRANSPORT_SLICE);
         if (res.status >= 300 && res.status < 400)
