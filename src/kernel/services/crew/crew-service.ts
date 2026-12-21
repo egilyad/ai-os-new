@@ -102,8 +102,10 @@ export class CrewService implements ICrewService {
     }
 
     async destroy(): Promise<void> {
-        this.aborted.clear();
-        this.runVersions.clear();
+        for (const crewId of this.runVersions.keys()) {
+            this.nextRunVersion(crewId);
+            this.aborted.add(crewId);
+        }
     }
 
     /** GAP E.1 — swap the deterministic executor for the real LLM bridge. */
@@ -296,6 +298,9 @@ export class CrewService implements ICrewService {
         crew.status = 'running';
         crew.updatedAt = startedAt;
         await this.repo.putCrew(crew);
+        if (!this.isRunCurrent(crewId, runVersion)) {
+            return this.staleRunResult(crewId, startedAt, {});
+        }
         this.events.emit(EVENTS.CREW_STARTED, { crewId, taskCount: tasks.length });
         return this.drive(crewId, startedAt, {}, '', runVersion);
     }
@@ -321,6 +326,9 @@ export class CrewService implements ICrewService {
         crew.status = 'running';
         crew.updatedAt = now();
         await this.repo.putCrew(crew);
+        if (!this.isRunCurrent(crewId, runVersion)) {
+            return this.staleRunResult(crewId, crew.createdAt, outputs);
+        }
         return this.drive(crewId, crew.createdAt, outputs, context, runVersion);
     }
 
