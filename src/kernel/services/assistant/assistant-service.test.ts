@@ -188,9 +188,15 @@ describe('AssistantService', () => {
             values.set('assistant.browser.uncertain.v1', JSON.stringify({
                 version: 1, action: 'assistant.browser.navigate', recordedAt: 100,
             }));
+            values.set('assistant.browser.uncertain.v2', JSON.stringify({
+                version: 2, action: 'assistant.browser.navigate',
+                operationId: '0123456789abcdef0123456789abcdef', recordedAt: 200,
+            }));
             const legacy = inspectBrowserUncertainMarker();
+            expect(legacy?.operationId).toBeUndefined();
             expect(clearBrowserUncertainMarker(legacy!.markerRevision)).toBe(false);
             expect(values.has('assistant.browser.uncertain.v1')).toBe(true);
+            expect(values.has('assistant.browser.uncertain.v2')).toBe(true);
         } finally {
             vi.unstubAllGlobals();
         }
