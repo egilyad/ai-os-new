@@ -223,6 +223,19 @@ describe('RoleExperimentRunner', () => {
         expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('completed');
     });
 
+    it('stops before provider work and persists budget_exhausted when a reservation cannot fit', async () => {
+        const state = setup();
+        const input = config();
+        input.budget = { maxTotalTokens: 10, maxInputTokens: 1_000, maxOutputTokens: 1_000 };
+        const experiment = await state.runner.createExperiment(input);
+        const summary = await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        const persisted = await state.store.getExperiment(experiment.experimentId);
+        expect(state.executor.execute).not.toHaveBeenCalled();
+        expect(summary.notStarted).toBe(2);
+        expect(persisted?.status).toBe('budget_exhausted');
+        expect(persisted?.budgetExceededReason).toBe('max_total_tokens');
+    });
+
     it('atomically claims a slot so concurrent callers cannot invoke the provider twice', async () => {
         const state = setup();
         const experiment = await state.runner.createExperiment(config());
