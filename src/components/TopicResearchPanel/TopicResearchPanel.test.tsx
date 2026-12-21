@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { TopicResearchSessionRecord } from '../../kernel/contracts/topic-research-persistence';
+
+const mocks = vi.hoisted(() => ({
+  records: [] as TopicResearchSessionRecord[],
+  list: vi.fn(),
+  createSession: vi.fn(),
+  updateQuestionGrid: vi.fn(),
+}));
+
+vi.mock('../../kernel/instances', () => ({
+  topicResearchSessionStore: { list: mocks.list },
+  topicResearchSessionService: {
+    createSession: mocks.createSession,
+    updateQuestionGrid: mocks.updateQuestionGrid,
+  },
+}));
+
+vi.mock('../../kernel/services/topic-research/topic-research-export', () => ({
+  exportTopicResearchMarkdown: vi.fn(() => '# Research'),
+}));
+
+const makeSession = (): TopicResearchSessionRecord => ({
+  id: 'session-1',
+  title: 'Local-first research',
+  status: 'draft',
+  profile: {
+    version: 1,
+    nodes: [{ id: 'profile-1', title: 'Local-first systems', tags: ['topic'] }],
+    createdAt: '2026-12-21T10:00:00.000Z',
+    updatedAt: '2026-12-21T10:00:00.000Z',
+  },
+  grid: {
+    id: 'grid-1',
+    topicTitle: 'Local-first systems',
+    nodes: [],
+    dimensions: ['topic'],
+    createdAt: '2026-12-21T10:00:00.000Z',
+    updatedAt: '2026-12-21T10:00:00.000Z',
+  },
+  answerRevisions: [],
+  sources: [],
+  coverageSnapshots: [],
+  cycles: [],
+  revision: 1,
+  createdAt: '2026-12-21T10:00:00.000Z',
+  updatedAt: '2026-12-21T10:00:00.000Z',
+});
+
+describe('TopicResearchPanel', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.records = [];
+    mocks.list.mockImplementation(async () => [...mocks.records]);
+    mocks.createSession.mockImplementation(async (input) => {
+      const created: TopicResearchSessionRecord = {
+        ...makeSession(),
+        id: input.id,
+        title: input.title,
+        profile: {
+          ...makeSession().profile,
+          nodes: [{ id: input.profileNodeId, title: input.topicTitle, tags: ['topic'] }],
+        },
+        grid: { ...makeSession().grid, id: input.gridId, topicTitle: input.topicTitle },
+        createdAt: input.at,
+        updatedAt: input.at,
+      };
+      mocks.records = [created, ...mocks.records];
+      return created;
+    });
+    mocks.updateQuestionGrid.mockImplementation(async (input) => {
+      const current = mocks.records.find((item) => item.id === input.sessionId)!;
+      const updated = {
+        ...current,
+        status: 'ready' as const,
+        grid: input.grid,
+        revision: current.revision + 1,
+        updatedAt: input.at,
+      };
+      mocks.records = mocks.records.map((item) => item.id === input.sessionId ? updated : item);
+      return updated;
+    });
+  });
+
+  it('creates a persisted session and selects it in the panel', async () => {
+    const { default: Panel } = await import('./TopicResearchPanel');
+    render(<Panel />);
+    fireEvent.click(screen.getByRole('button', { name: 'New session' }));
+    fireEvent.change(screen.getByLabelText('Session title'), { target: { value: 'Local-first research' } });
+    fireEvent.change(screen.getByLabelText('Research topic'), { target: { value: 'Local-first systems' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create session' }));
+
+    await waitFor(() => expect(mocks.createSession).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('Local-first research')).toBeDefined();
+    expect(screen.getByText(/revision 1/)).toBeDefined();
+  });
+
+  it('adds a question through the command service and renders the persisted grid', async () => {
+    mocks.records = [makeSession()];
+    const { default: Panel } = await import('./TopicResearchPanel');
+    render(<Panel />);
+    await screen.findByText('Local-first research');
+    fireEvent.change(screen.getByLabelText('Question text'), {
+      target: { value: 'How is data persisted locally?' },
+    });
+    fireEvent.change(screen.getByLabelText('Question dimension'), {
+      target: { value: 'persistence' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add question' }));
+
+    await waitFor(() => expect(mocks.updateQuestionGrid).toHaveBeenCalledTimes(1));
+    expect(await screen.findByDisplayValue('How is data persisted locally?')).toBeDefined();
+    expect(mocks.updateQuestionGrid.mock.calls[0]?.[0].grid.nodes[0]?.dimension).toBe('persistence');
+  });
+});
