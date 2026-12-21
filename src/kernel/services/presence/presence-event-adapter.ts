@@ -227,6 +227,18 @@ export class PresenceEventAdapter {
             this.bus.on(EVENTS.RUNTIME_READY, () => {
                 void this.reconcile();
             }),
+            // Role-to-agent links can change independently of runtime readiness.
+            // Rebuild the canonical mapping and active-task ownership on each
+            // authoritative role mutation event.
+            this.bus.on(EVENTS.ROLES_UPDATED, () => {
+                void this.reconcile();
+            }),
+            this.bus.on(EVENTS.ROLE_ASSIGNED, () => {
+                void this.reconcile();
+            }),
+            this.bus.on(EVENTS.ROLE_UNASSIGNED, () => {
+                void this.reconcile();
+            }),
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
                 if (!assigneeId) return;
                 // CrewService emits AgentRole.id as assigneeId. Resolve it to
