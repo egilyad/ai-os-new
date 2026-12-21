@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RichCitationLocationSchema } from './graph-citation-location';
+import { RichCitationLocationSchema } from '../graph-citation-location';
 
 export const GraphNodeSourceSchema = z.enum([
     'prompt',
