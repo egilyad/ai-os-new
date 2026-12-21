@@ -118,4 +118,23 @@ describe('SidecarComputerExecutor (phase71)', () => {
         expect(res.error).toBe('click missed');
         expect(res.screenshotBase64).toBe('shot');
     });
+
+    it('aborts an in-flight direct sidecar request when the caller cancels', async () => {
+        const controller = new AbortController();
+        let observedSignal: AbortSignal | undefined;
+        vi.stubGlobal(
+            'fetch',
+            vi.fn((_url: string, init?: RequestInit) => {
+                observedSignal = init?.signal as AbortSignal;
+                return new Promise((_resolve, reject) => {
+                    observedSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+                });
+            }) as unknown as typeof fetch,
+        );
+        const ex = new SidecarComputerExecutor();
+        const pending = ex.execute({ action: 'screenshot' }, { signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(observedSignal?.aborted).toBe(true);
+    });
 });
