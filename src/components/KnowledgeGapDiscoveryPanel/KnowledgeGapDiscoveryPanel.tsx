@@ -142,8 +142,13 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
         provider: provider.trim(),
         model: model.trim(),
       });
-      await refresh();
+      // The analysis is already persisted. Keep it visible even if a subsequent history refresh fails.
+      setAnalyses((current) => [
+        result.analysis,
+        ...current.filter((item) => item.analysisId !== result.analysis.analysisId),
+      ]);
       setSelectedAnalysisId(result.analysis.analysisId);
+      await refresh();
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -156,9 +161,13 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
     setBusy(true);
     setError('');
     try {
-      await kgdService.updateGapStatus(selectedAnalysis.analysisId, gapId, status);
+      const updated = await kgdService.updateGapStatus(selectedAnalysis.analysisId, gapId, status);
+      // Reflect the committed status immediately; a failed refresh must not hide the successful write.
+      setAnalyses((current) => current.map((item) =>
+        item.analysisId === updated.analysisId ? updated : item,
+      ));
+      setSelectedAnalysisId(updated.analysisId);
       await refresh();
-      setSelectedAnalysisId(selectedAnalysis.analysisId);
     } catch (cause) {
       setError(errorText(cause));
     } finally {
