@@ -21,6 +21,9 @@ import type { AssistantNavigationService } from './assistant-navigation-service'
 /** Structural shapes of the services the actions use (kept minimal). */
 export interface AssistantActionDeps {
     /** Optional read-only research ports; no network or mutations are exposed. */
+    ses?: Pick<import('../../contracts/ses').SesSessionStore, 'list' | 'get'>;
+    blending?: Pick<import('../../contracts/concept-blending-pipeline').ConceptBlendingSessionStore, 'list' | 'get'>;
+    stochastic?: Pick<import('../../contracts/stochastic-search').IStochasticSearchService, 'listResearches' | 'getResearch' | 'getRuns' | 'getFindings'>;
     topicResearch?: Pick<import('../../contracts/topic-research-persistence').TopicResearchSessionStore, 'list' | 'get'>;
     kgd?: Pick<import('../kgd/kgd-service').KgdService, 'listAnalyses' | 'getAnalysis'>;
     ek?: Pick<import('../ek/dexie-ek-material-store').EkMaterialStore, 'list'>;
@@ -319,6 +322,59 @@ function uiWorkActions(deps: AssistantUiActionDeps): AssistantAction[] {
                     sourceRefIds: a.sourceRefIds, knownUnknowns: a.knownUnknowns,
                 })), sources: s.sources, cycles: s.cycles,
             }));
+        },
+    });
+
+    actions.push({
+        id: 'research.ses.sessions', group: 'research',
+        description: 'List local SES sessions and stop reasons; does not execute iterations.',
+        parameters: { type: 'object', properties: {} }, action: 'tool:read',
+        run: async () => {
+            if (!deps.ses) return fail('SES store is not available');
+            const rows = await deps.ses.list();
+            return ok(`${rows.length} SES session(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, status: s.status, accepted: s.accepted.length,
+                totalAttempts: s.totalAttempts, stopReason: s.stopReason,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.blending.sessions', group: 'research',
+        description: 'List local Concept Blending sessions and progress; does not run phases.',
+        parameters: { type: 'object', properties: {} }, action: 'tool:read',
+        run: async () => {
+            if (!deps.blending) return fail('Concept Blending store is not available');
+            const rows = await deps.blending.list();
+            return ok(`${rows.length} blending session(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, goal: s.goal, status: s.status, currentPhaseIndex: s.currentPhaseIndex,
+                candidates: s.candidates.length, selectedCandidateId: s.selectedCandidateId,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.rss.list', group: 'research',
+        description: 'List local stochastic research records; does not start runs.',
+        parameters: { type: 'object', properties: {} }, action: 'tool:read',
+        run: async () => {
+            if (!deps.stochastic) return fail('Stochastic search is not available');
+            const rows = await deps.stochastic.listResearches();
+            return ok(`${rows.length} stochastic research record(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, title: s.title, question: s.question, status: s.status, runCount: s.runCount,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.rss.findings', group: 'research',
+        description: 'Read extracted findings for a local stochastic research record, not independently verified facts.',
+        parameters: { type: 'object', properties: { researchId: { type: 'string' } }, required: ['researchId'] },
+        action: 'tool:read',
+        run: async (args) => {
+            if (!deps.stochastic) return fail('Stochastic search is not available');
+            const id = str(args['researchId']).trim();
+            if (!id) return fail('researchId is required');
+            if (!await deps.stochastic.getResearch(id)) return fail('Research not found');
+            const rows = await deps.stochastic.getFindings(id);
+            return ok(`${rows.length} extracted finding(s)`, JSON.stringify(rows));
         },
     });
 
