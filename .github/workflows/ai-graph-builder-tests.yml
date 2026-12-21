@@ -6,6 +6,8 @@ on:
     paths:
       - "src/kernel/contracts/graph/**"
       - "src/kernel/contracts/graph-builder.ts"
+      - "src/kernel/contracts/graph-citation-location.ts"
+      - "src/kernel/contracts/graph-citation-location.test.ts"
       - "src/kernel/dal/graph-builder-repository.ts"
       - "src/kernel/dal/graph-builder-repository.test.ts"
       - "src/kernel/services/graph-builder/**"
@@ -26,6 +28,8 @@ on:
     paths:
       - "src/kernel/contracts/graph/**"
       - "src/kernel/contracts/graph-builder.ts"
+      - "src/kernel/contracts/graph-citation-location.ts"
+      - "src/kernel/contracts/graph-citation-location.test.ts"
       - "src/kernel/dal/graph-builder-repository.ts"
       - "src/kernel/dal/graph-builder-repository.test.ts"
       - "src/kernel/services/graph-builder/**"
@@ -76,6 +80,8 @@ jobs:
           npx vitest run \
             src/kernel/dal/graph-builder-repository.test.ts \
             src/kernel/services/graph-builder/graph-builder-service.test.ts \
+            src/kernel/services/graph-builder/graph-source-merger.test.ts \
+            src/kernel/contracts/graph-citation-location.test.ts \
             src/kernel/services/graph-builder/pdf-text-extractor.test.ts \
             src/kernel/services/graph-builder/graph-builder-tools.test.ts \
             src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx \
