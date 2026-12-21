@@ -670,6 +670,7 @@ describe('AssistantService', () => {
                 ref: args['ref'],
                 role: 'link',
                 name: args['expectedName'],
+                origin: args['expectedOrigin'],
             }),
             run,
         });
@@ -686,6 +687,7 @@ describe('AssistantService', () => {
                             ref: 'e3',
                             expectedRole: 'link',
                             expectedName: 'Documentation',
+                            expectedOrigin: 'https://example.com',
                         }),
                     },
                 }],
@@ -708,7 +710,7 @@ describe('AssistantService', () => {
         expect(request).toHaveBeenCalledWith(expect.objectContaining({
             toolId: 'assistant.browser.click',
             reason: 'Approve one link click: Documentation',
-            input: { ref: 'e3', role: 'link', name: 'Documentation' },
+            input: { ref: 'e3', role: 'link', name: 'Documentation', origin: 'https://example.com' },
         }));
         expect(run).toHaveBeenCalledTimes(1);
     });
