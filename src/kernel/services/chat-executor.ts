@@ -364,7 +364,8 @@ export class ChatExecutor {
                 if (
                     !resolvedProvider ||
                     resolvedProvider.toLowerCase() === 'auto' ||
-                    resolvedProvider.toLowerCase() === 'race'
+                    resolvedProvider.toLowerCase() === 'race' ||
+                    requestedProvider === 'groq'
                 ) {
                     const sessionId = req.options?.sessionId;
                     const ranked = this.deps.routerService.getRankedProviders(
@@ -413,7 +414,10 @@ export class ChatExecutor {
                         continue;
                     }
 
-                    const effectiveModel = req.model || 'default';
+                    const effectiveModel =
+                        requestedProvider === 'groq' && currentProvider === 'gemini'
+                            ? 'default'
+                            : req.model || 'default';
                     const effectiveMessages = messages;
 
                     const startTime = performance.now();
