@@ -1,0 +1,42 @@
+name: Browser sidecar tests
+
+on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "docker/browser-use-sidecar/**"
+      - ".github/workflows/browser-sidecar-tests.yml"
+  push:
+    branches: [main, master]
+    paths:
+      - "docker/browser-use-sidecar/**"
+      - ".github/workflows/browser-sidecar-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sidecar-unit-tests:
+    name: Python sidecar syntax and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create isolated Python environment
+        run: python3 -m venv .venv
+
+      - name: Install minimal test dependencies
+        run: .venv/bin/python -m pip install "fastapi==0.143.0"
+
+      - name: Compile sidecar modules
+        working-directory: docker/browser-use-sidecar
+        run: ../../.venv/bin/python -m py_compile server.py ssrf_guard.py
+
+      - name: Run sidecar unit tests
+        working-directory: docker/browser-use-sidecar
+        run: ../../.venv/bin/python -m unittest discover -s tests -v
