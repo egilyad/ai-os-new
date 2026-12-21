@@ -320,7 +320,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                     </div>
                 </details>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                    <button type="button" onClick={() => void handleCreate()} disabled={isBusy || !question.trim() || !provider || !model || loadingModels} style={{ ...buttonStyle, opacity: isBusy ? 0.6 : 1 }}>
+                    <button type="submit" disabled={isBusy || !question.trim() || !provider || !model || loadingModels} style={{ ...buttonStyle, opacity: isBusy ? 0.6 : 1 }}>
                         {t('ses.create_and_run')}
                     </button>
                     {!providers.length && <span style={{ color: tokens.warning }}>{t('stochastic_search.no_providers')}</span>}
