@@ -727,7 +727,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'spec-ready',
       repositoryAudit: 'completed',
-      implementation: 'partially-implemented',
+      implementation: 'implemented',
       menu: 'visible',
     },
     documents: [
@@ -757,17 +757,18 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       routeId: 'component-ai-graph-builder',
       panelId: 'component-ai-graph-builder',
       panelPath: 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx',
-      contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts'],
-      servicePaths: ['src/kernel/services/graph-builder/graph-builder-service.ts', 'src/kernel/dal/graph-builder-repository.ts'],
-      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/kernel/services/graph-builder/graph-builder-tools.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx', 'src/components/AIGraphBuilderPanel/GraphCanvas.test.ts'],
+      contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts', 'src/kernel/contracts/graph-citation-location.ts'],
+      servicePaths: ['src/kernel/services/graph-builder/graph-builder-service.ts', 'src/kernel/services/graph-builder/graph-source-merger.ts', 'src/kernel/dal/graph-builder-repository.ts'],
+      testPaths: ['src/kernel/dal/graph-builder-repository.test.ts', 'src/kernel/services/graph-builder/graph-builder-service.test.ts', 'src/kernel/services/graph-builder/graph-source-merger.test.ts', 'src/kernel/contracts/graph-citation-location.test.ts', 'src/kernel/services/graph-builder/graph-builder-tools.test.ts', 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx', 'src/components/AIGraphBuilderPanel/GraphCanvas.test.ts'],
       wikiArticleId: 'panel-ai-graph-builder',
     },
     tags: ['knowledge-graph', 'mind-map', 'ai-chat', 'auto-expand', 'local-first'],
     notes: [
       'P0 adds KnowledgeGraph contracts, a dedicated knowledgeGraphs Dexie table and GraphBuilderRepository. P1 adds GraphBuilderService CRUD, optional prompt-to-graph generation through the configured LLM provider, lifecycle events and lazy DI registration. P2 adds the Outline-first editor panel and React Flow canvas with node selection and persisted manual positions. P3 adds a graph-scoped chat sidebar backed by the shared tool loop and bounded add/expand/update/delete/reorganize/read tools; mutations persist through GraphBuilderService. P4 adds bounded Auto-Expand with max-step/depth/children limits and cancellation; the preview/accept workflow applies approved proposals as one graph update, rejects stale previews, and supports delta-based undo without reverting unrelated edits; typed previewed, accepted and undone lifecycle events expose each review transition. P5 source-ingestion slice adds URL/YouTube extraction through the existing Browser Use service and PDF/image multimodal ingestion through the configured Gemini adapter, with source provenance and typed lifecycle events.',
+      'P7c3 verification: nine focused suites passed 89/89 in GitHub Actions run #50825753527. The repository-wide typecheck still reports an unrelated syntax error in GeminiResearch/GeminiEvidenceIntegrityTab.tsx; no Graph Builder diagnostics were emitted.',
       'The existing GraphRepository and graphs table belong to workflow/topology runtime and must remain separate.',
       'P5 adds URL/YouTube ingestion through Browser Use and PDF/image ingestion through the configured Gemini multimodal adapter. Graph-level and node-level source references preserve provenance; file ingestion is limited to 20 MB.',
-      'P6 adds persisted Classic/Outline/Sticky/Editorial styles, Hierarchical/Radial/Force/Manual layouts, JSON/Markdown/PNG exports with source provenance, explicit Memory Mesh indexing through the existing IMemoryEngine, and a transactional 20-snapshot graph history with restore; graph records and snapshots are included in DatabaseService backup/import. Remaining follow-up work beyond the current v1 slice: source merge into existing graphs and richer citation locations. The initial P3 tool set is deliberately bounded and does not mutate workflow GraphService records.',
+      'P6 adds persisted Classic/Outline/Sticky/Editorial styles, Hierarchical/Radial/Force/Manual layouts, JSON/Markdown/PNG exports with source provenance, explicit Memory Mesh indexing through the existing IMemoryEngine, and a transactional 20-snapshot graph history with restore; graph records and snapshots are included in DatabaseService backup/import. P7c3 completes conservative source merging into existing graphs and rich citation locations. Matching requires content/evidence support in addition to normalized title equality; cross-parent matches require exact content or a long exact quote, and alternate parents become reference edges. Rich locations are validated against the canonical quote and source snapshot. Current ingestion materializes verified PDF page and text-offset locations; YouTube timestamps, CSS selectors, OCR regions and image coordinates await extractor support. The initial P3 tool set is deliberately bounded and does not mutate workflow GraphService records.',
     ],
   },
 };
