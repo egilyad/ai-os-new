@@ -38,7 +38,12 @@ class MemorySessionStore implements TopicResearchSessionStore {
     };
     return this.value;
   }
-  async recoverRunningSession() { return null; }
+  async recoverRunningSession(_id: string, expectedEpoch: number, at: string, owner: string) {
+    if (this.value.status !== 'running' || this.value.runLease?.fencingEpoch !== expectedEpoch) return null;
+    this.value = { ...this.value, runLease: { ownerId: owner, fencingEpoch: expectedEpoch + 1, acquiredAt: at },
+      revision: this.value.revision + 1, updatedAt: at };
+    return this.value;
+  }
   async saveOwned(session: TopicResearchSessionRecord, owner: string, epoch: number) {
     if (this.value.runLease?.ownerId !== owner || this.value.runLease.fencingEpoch !== epoch) return false;
     this.value = session;
@@ -53,6 +58,11 @@ class MemoryJournal implements TopicResearchOperationJournal {
   }): Promise<TopicResearchOperationAcquireResult<TResult>> {
     const old = this.records.get(input.idempotencyKey);
     if (old?.status === 'completed') return { kind: 'completed', record: old as TopicResearchOperationRecord<TResult> };
+    if (old?.status === 'result_ready') {
+      const reclaimed = { ...old, ownerId: input.ownerId, fencingEpoch: old.fencingEpoch + 1 } as TopicResearchOperationRecord<TResult>;
+      this.records.set(input.idempotencyKey, reclaimed);
+      return { kind: 'result_ready', record: reclaimed };
+    }
     const record: TopicResearchOperationRecord<TResult> = {
       idempotencyKey: input.idempotencyKey, sessionId: input.sessionId,
       cycleNumber: input.cycleNumber, questionId: input.questionId, requestHash: input.requestHash,
@@ -75,6 +85,7 @@ class MemoryJournal implements TopicResearchOperationJournal {
     return true;
   }
   async fail() { return true; }
+  seed(record: TopicResearchOperationRecord) { this.records.set(record.idempotencyKey, record); }
   async listBySession(sessionId: string) {
     return [...this.records.values()].filter((record) => record.sessionId === sessionId);
   }
@@ -106,4 +117,42 @@ describe('TopicResearchOrchestrator', () => {
     expect(result.session?.cycles.at(-1)?.status).toBe('completed');
     expect([...journal.records.values()][0]?.status).toBe('completed');
   });
+  it('replays a durable result after restart without calling the executor twice', async () => {
+    const sessions = new MemorySessionStore();
+    sessions.value = {
+      ...sessions.value, status: 'running',
+      runLease: { ownerId: 'old-worker', fencingEpoch: 1, acquiredAt: now },
+      grid: { ...sessions.value.grid, nodes: sessions.value.grid.nodes.map((node) => ({
+        ...node, executionState: 'running' as const,
+      })) },
+      cycles: [{ cycleNumber: 1, status: 'running', gridVersion: 1, startedAt: now, updatedAt: now }],
+    };
+    const journal = new MemoryJournal();
+    const key = 'trs:v1:session-1:c1:ggrid-1:qq1';
+    const durableResult = {
+      answer: {
+        epistemicStatus: 'complete' as const, content: 'Recovered answer.',
+        claimIds: [], claimSourceLinks: [], sourceRefIds: [], depthLevel: 2 as const,
+        perspectiveTags: ['architecture'], implementationEvidenceIds: [],
+        unresolvedContradictionIds: [], crossCheckRecorded: false, knownUnknowns: [],
+      },
+      sources: [],
+    };
+    journal.seed({
+      idempotencyKey: key, sessionId: 'session-1', cycleNumber: 1, questionId: 'q1',
+      requestHash: 'persisted-request', status: 'result_ready', ownerId: 'old-worker',
+      fencingEpoch: 1, attempts: 1, createdAt: now, updatedAt: now, result: durableResult,
+    });
+    const execute = vi.fn(async () => { throw new Error('executor must not run on replay'); });
+    const orchestrator = new TopicResearchOrchestrator(sessions, journal, { execute }, { freshnessWindowDays: 365 });
+    const result = await orchestrator.runCycle({
+      sessionId: 'session-1', ownerId: 'new-worker',
+      startedAt: '2026-12-21T10:10:00.000Z', staleBefore: '2026-12-21T10:05:00.000Z',
+    });
+    expect(result.status).toBe('completed');
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.session?.answerRevisions[0]?.content).toBe('Recovered answer.');
+    expect(result.session?.runLease?.fencingEpoch).toBe(2);
+  });
+
 });
