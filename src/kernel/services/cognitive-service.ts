@@ -13,7 +13,7 @@ import { estimateTokens } from '../utils/tokenEstimate';
 import { rootLogger } from './logger-service';
 import { sanitizePromptVar } from '../utils/sanitize';
 import type { IDiagnosticService } from '../contracts/diagnostic-service';
-import { PROVIDER_DEFAULT_MODELS } from '../utils/provider-default-models';
+import { FREE_TIER_ROUTING_PROVIDERS, PROVIDER_DEFAULT_MODELS } from '../utils/provider-default-models';
 
 const LOGGER = rootLogger.child('CognitiveService');
 
@@ -511,7 +511,11 @@ export class CognitiveService {
         try {
             const cfg = (node.config ?? {}) as Record<string, unknown>;
             const provider = typeof cfg.provider === 'string' ? cfg.provider : '';
-            if (!provider || provider === 'auto') return undefined;
+            if (
+                !provider ||
+                provider === 'auto' ||
+                !FREE_TIER_ROUTING_PROVIDERS.some((allowed) => allowed === provider.toLowerCase())
+            ) return undefined;
             const rawModel = typeof cfg.model === 'string' ? cfg.model : '';
             const model =
                 rawModel && rawModel !== 'auto'
