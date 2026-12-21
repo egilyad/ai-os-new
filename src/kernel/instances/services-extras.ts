@@ -464,6 +464,10 @@ export const browserHarnessService =
     lazyService<import('../contracts/browser-harness').IBrowserHarnessService>(
         'browserHarnessService',
     );
+export const browserSessionRegistry =
+    lazyService<import('../contracts/browser-execution').BrowserSessionRegistry>(
+        'browserSessionRegistry',
+    );
 export const browserUseService =
     lazyService<import('../services/browser/browser-use-service').BrowserUseService>(
         'browserUseService',
