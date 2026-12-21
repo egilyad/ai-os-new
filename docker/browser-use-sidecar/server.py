@@ -580,6 +580,20 @@ async def _semantic_handle_state(handle: Any) -> dict[str, Any]:
     }""")
 
 
+def _semantic_link_preview(base_url: str, href: Optional[str], allowed: Optional[list[str]]) -> Optional[str]:
+    """Return a safe origin+path preview; never expose query strings or fragments."""
+    if not href:
+        return None
+    try:
+        target = _check_url(urllib.parse.urljoin(base_url, href), allowed)
+        parsed = urllib.parse.urlparse(target)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return None
+        return f"{parsed.scheme}://{parsed.netloc}{parsed.path[:160]}"
+    except HTTPException:
+        return None
+
+
 async def _ensure_act_page(width: int, height: int):
     """Персистентная страница; пересоздаётся при смене viewport."""
     global _act_pw, _act_browser, _act_page, _act_viewport
@@ -706,17 +720,24 @@ async def _snapshot_locked(req: SnapshotRequest) -> dict[str, Any]:
                 await node_ref.dispose()
                 continue
             ref = f"e{len(safe_elements) + 1}"
-            safe_elements.append({
+            href_preview = None
+            if identity['role'] == 'link':
+                href_preview = _semantic_link_preview(page.url, await handle.get_attribute('href'), allowed)
+            safe_item = {
                 "ref": ref,
                 "role": identity['role'],
                 "name": identity['name'],
                 "disabled": bool(identity.get('disabled')),
                 "untrusted": True,
-            })
+            }
+            if href_preview:
+                safe_item["hrefPreview"] = href_preview
+            safe_elements.append(safe_item)
             ref_handles[ref] = {
                 'handle': node_ref,
                 'role': identity['role'],
                 'name': identity['name'],
+                'hrefPreview': href_preview,
             }
         parsed = urllib.parse.urlparse(validated_url)
         snapshot_id = uuid.uuid4().hex
@@ -843,6 +864,7 @@ class SemanticClickRequest(BaseModel):
     expectedRole: str = Field(min_length=1, max_length=32)
     expectedName: str = Field(min_length=1, max_length=120)
     expectedOrigin: str = Field(min_length=8, max_length=256)
+    expectedHrefPreview: str = Field(min_length=8, max_length=256)
     allowedDomains: Optional[list[str]] = None
     ticketId: Optional[str] = Field(default=None, max_length=120)
 
@@ -863,8 +885,9 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
     item = snapshot['refs'].get(req.ref)
     if not item:
         raise HTTPException(status_code=404, detail="unknown semantic ref")
-    if item['role'] != req.expectedRole or item['name'] != req.expectedName or snapshot['origin'] != req.expectedOrigin:
-        raise HTTPException(status_code=409, detail="approved target or origin does not match the snapshot ref")
+    if (item['role'] != req.expectedRole or item['name'] != req.expectedName or
+            snapshot['origin'] != req.expectedOrigin or item.get('hrefPreview') != req.expectedHrefPreview):
+        raise HTTPException(status_code=409, detail="approved target, destination, or origin does not match the snapshot ref")
     node_ref = item['handle']
     handle = node_ref.as_element()
     if handle is None:
@@ -888,6 +911,8 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
             raise HTTPException(status_code=403, detail="popup, download, or non-navigational links are not enabled")
         target_url = urllib.parse.urljoin(page.url, href)
         validated_target = _check_url(target_url, allowed)
+        if _semantic_link_preview(page.url, href, allowed) != req.expectedHrefPreview:
+            raise HTTPException(status_code=409, detail="link destination changed after approval")
         target_parsed = urllib.parse.urlparse(validated_target)
         origin = f"{target_parsed.scheme}://{target_parsed.netloc}"
         if origin != snapshot['origin']:
