@@ -6,6 +6,7 @@ import { genId } from '../../utils/gen-id';
 import type { GraphNode, KnowledgeGraph, KnowledgeGraphLayout, KnowledgeGraphStyle } from '../../kernel/contracts/graph/types';
 import type { AutoExpandPreview, GraphSourceKind } from '../../kernel/contracts/graph-builder';
 import type { KnowledgeGraphVersion } from '../../kernel/contracts/graph/types';
+import { formatCitationLocation } from '../../kernel/contracts/graph-citation-location';
 import GraphCanvas, { buildGraphExportSvg } from './GraphCanvas';
 import GraphChatSidebar from './GraphChatSidebar';
 
@@ -739,7 +740,7 @@ export const AIGraphBuilderPanel: React.FC = () => {
                                             return (
                                                 <div key={item.id} style={{ marginBottom: 10 }}>
                                                     <blockquote style={{ margin: '0 0 6px', paddingLeft: 10, borderLeft: '3px solid var(--accent)', fontSize: 12, lineHeight: 1.5 }}>{item.quote}</blockquote>
-                                                    <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.locator.kind === 'pdf_page' ? t('graphBuilder.pdfPage', { page: item.locator.pageNumber }) + ' · ' + t('graphBuilder.pageOffsets') + ': ' : t('graphBuilder.textOffsets') + ': '}{item.locator.startOffset}–{item.locator.endOffset}</div>
+                                                    <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{item.location ? formatCitationLocation(item.location) : item.locator.kind === 'pdf_page' ? t('graphBuilder.pdfPage', { page: item.locator.pageNumber }) + ' · ' + t('graphBuilder.pageOffsets') + ': ' + item.locator.startOffset + '–' + item.locator.endOffset : t('graphBuilder.textOffsets') + ': ' + item.locator.startOffset + '–' + item.locator.endOffset}</div>
                                                     {sourceContext && (
                                                         <details style={{ marginTop: 6 }}>
                                                             <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-secondary)' }}>{t('graphBuilder.showSourceContext')}</summary>
