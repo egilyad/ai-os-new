@@ -7,10 +7,12 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   createSession: vi.fn(),
   updateQuestionGrid: vi.fn(),
+  runCycle: vi.fn(),
 }));
 
 vi.mock('../../kernel/instances', () => ({
   topicResearchSessionStore: { list: mocks.list },
+  topicResearchRunService: { runCycle: mocks.runCycle },
   topicResearchSessionService: {
     createSession: mocks.createSession,
     updateQuestionGrid: mocks.updateQuestionGrid,
@@ -136,6 +138,28 @@ describe('TopicResearchPanel', () => {
     await waitFor(() => expect(mocks.updateQuestionGrid).toHaveBeenCalledTimes(1));
     expect(mocks.updateQuestionGrid.mock.calls[0]?.[0].grid.nodes[1]?.dependsOn[0]?.questionId).toBe('q1');
     expect(await screen.findByText(/q2: Dependency q1/)).toBeDefined();
+  });
+
+  it('runs a cycle only with explicit model configuration', async () => {
+    const session = makeSession();
+    mocks.records = [{ ...session, grid: { ...session.grid, nodes: [{
+      id: 'q1', topicId: 'profile-1', profileNodeId: 'profile-1', dimension: 'topic',
+      text: 'What is known?', dependsOn: [], epistemicStatus: 'unresearched',
+      executionState: 'pending', disposition: 'none', priority: 0.5,
+    }] } }];
+    mocks.runCycle.mockResolvedValue({ status: 'completed', processedQuestionIds: ['q1'], blockedQuestionIds: [] });
+    const { default: Panel } = await import('./TopicResearchPanel');
+    render(<Panel />);
+    await screen.findByLabelText('Research provider');
+    const button = screen.getByRole('button', { name: 'Run cycle' });
+    expect(button).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Research provider'), { target: { value: 'test-provider' } });
+    fireEvent.change(screen.getByLabelText('Research model'), { target: { value: 'test-model' } });
+    fireEvent.click(button);
+    await waitFor(() => expect(mocks.runCycle).toHaveBeenCalledWith(expect.objectContaining({
+      sessionId: 'session-1', model: { provider: 'test-provider', model: 'test-model' },
+    })));
+    expect(await screen.findByRole('status')).toHaveTextContent('processed 1');
   });
 
 });
