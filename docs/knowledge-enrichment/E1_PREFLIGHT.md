@@ -54,7 +54,7 @@ If full manual labelling is not feasible, the plan permits a reduced pilot with 
 | P3 — real embeddings | ProviderEmbeddingService enabled and a real no-cost embedding model responds | Not yet verified; no hash-vector substitution |
 | P4 — search | At least one no-key search adapter returns usable source URLs for pilot queries | Code path exists; live reachability not verified |
 | P5 — fetch | Bounded public-page fetch succeeds for at least one selected source; provenance and extracted text retained | Pilot-only helper required; shared contract absent |
-| P6 — ground truth | Reference tree with about 20 subcriteria from three independent sources; 15–25 control questions | Drafted: 21 criteria and 21 questions; expert review pending |
+| P6 — ground truth | Reference tree with about 20 subcriteria from at least three independent sources; 15–25 control questions | Drafted: 21 criteria and 21 questions; expert review pending |
 | P7 — labelling | Feasibility decision for ~120 basic and ~40 discovery checks | Not yet decided |
 
 Do not run live paid requests to satisfy any gate. Do not log, export or commit credentials.
@@ -88,7 +88,7 @@ Do not declare E1 accepted or start E2 until the required results are recorded:
 The first deterministic slice is implemented outside `src/`:
 
 - `scripts/kgd_pilot/trap_corpora.py`: 100 synthetic multi-agent records across four covered aspects, with six intentionally absent directions; plus a vector-database trap with six covered aspects and ten omitted directions.
-- `scripts/kgd_pilot/reference_trees.py`: 20 reference criteria and 20 control questions, with explicit provenance to three independent vendor documentation sources (NVIDIA, DigitalOcean and MongoDB).
+- `scripts/kgd_pilot/reference_trees.py`: 21 reference criteria and 21 control questions, with explicit provenance to four vendor documentation sources (NVIDIA, DigitalOcean, MongoDB and Qdrant).
 - `scripts/kgd_pilot/stats.py`: precision/recall, Wilson interval, paired differences, Jaccard similarity and the trap-confidence guard.
 - `scripts/kgd_pilot/safe_fetch.py`: pilot-only HTTPS fetcher with public-IP DNS validation, IP-pinned TLS connection, revalidated redirects, no credentials/cookies/proxy, text-only responses, 2 MiB default cap and 15-second timeout.
 - `scripts/kgd_pilot/labeling_template.csv`: label schema; the example row is illustrative and must not be counted.
