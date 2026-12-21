@@ -119,7 +119,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 id: 'assistant.browser',
                 group: 'work',
                 description:
-                    'Use the browser on the user’s behalf: navigate websites, inspect page content, and perform browser actions needed for the requested task. Uses Gemini Computer Use only. High-risk actions require a separate computer-use approval; never enter passwords, payment details, or one-time codes.',
+                    'Use the browser (браузер) on the user’s behalf: navigate websites, inspect page content, and perform browser actions needed for the requested task. Uses Gemini Computer Use only. High-risk actions require a separate computer-use approval; never enter passwords, payment details, or one-time codes.',
                 parameters: {
                     type: 'object',
                     properties: {
