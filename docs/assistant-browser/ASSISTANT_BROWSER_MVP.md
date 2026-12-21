@@ -161,3 +161,15 @@ The B6.9 marker is sufficient to keep later Assistant turns fail-closed, but it 
 - Tests must cover stale marker revisions, missing/corrupt operation IDs, unknown/completed status, sidecar unavailability, failed page inspection, concurrent turns, and release attempts racing with a newly recorded uncertainty.
 
 No B6.10 runtime behavior is claimed by this design note. The existing B6.9 quarantine remains sticky and must not be manually bypassed by deleting the storage key. Tests and CI remain unverified until actually run.
+
+## B6.10a — typed operation identity (implementation increment)
+
+The browser operation identity now crosses the service boundary as typed data rather than being recoverable only from an error string:
+
+- `BrowserActResult.operationId` carries the 32-hex Sidecar operation ID for successful `act`, semantic click, and semantic fill results.
+- `BrowserOperationError.operationId` preserves that same ID when transport fails, response-body consumption fails, or a post-dispatch response is invalid. No mutation is replayed.
+- The Phase 78 Assistant browser action adapters forward the ID into `AssistantActionResult.operationId`, including caught `BrowserOperationError` failures.
+- The quarantine marker is now v2 and stores only `version`, action ID, operation ID (when one exists), and timestamp. It does not store page content, URL, field labels, form values, tool arguments, or response bodies.
+- A legacy v1 marker remains fail-closed during migration; it is not silently ignored when the v2 key is absent.
+
+This is identity plumbing only. No recovery/inspection action or release path has been added. A v2 marker without a valid operation ID, a legacy marker, or a corrupt marker remains quarantined. The current storage mechanism still does not provide atomic cross-tab serialization. Tests have been updated/added but have not been executed; CI validation is pending.
