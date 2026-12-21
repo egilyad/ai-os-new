@@ -77,7 +77,20 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                 </button>
             </div>
 
-            <div\n                style={{\n                    ...cardStyle,\n                    display: 'flex',\n                    alignItems: 'flex-start',\n                    gap: 10,\n                    color: 'var(--slate-400)',\n                    fontSize: '0.8rem',\n                    lineHeight: 1.5,\n                }}\n            >\n                <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent)' }} />\n                <span>Model-only synthesis: Gemini answers from its available knowledge. This mode does not perform live web search, retrieve external documents, or verify citations.</span>\n            </div>\n\n            {!service && (
+            <div
+                style={{
+                    ...cardStyle,
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 10,
+                    color: 'var(--slate-400)',
+                    fontSize: '0.8rem',
+                    lineHeight: 1.5,
+                }}
+            >
+                <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent)' }} />
+                <span>Model-only synthesis: Gemini answers from its available knowledge. This mode does not perform live web search, retrieve external documents, or verify citations.</span>
+            </div>\n\n            {!service && (
                 <div style={{ ...cardStyle, textAlign: 'center', padding: 40, color: 'var(--slate-500)' }}>
                     <Sparkles size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
                     <div>Gemini Research service not available</div>
