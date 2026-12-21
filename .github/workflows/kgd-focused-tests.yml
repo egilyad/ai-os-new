@@ -1,0 +1,51 @@
+name: KGD Focused Tests
+
+on:
+  push:
+    branches:
+      - feat/component-registry-core
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/kernel/contracts/kgd.ts"
+      - "src/kernel/services/kgd/**"
+      - "src/kernel/service-registration/phase117-kgd.ts"
+      - "src/components/KnowledgeGapDiscoveryPanel/**"
+      - "src/route-imports.ts"
+      - "src/route-registry-content.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/kgd-focused-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kgd-focused-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kgd-focused:
+    name: KGD service, pipeline and panel tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run KGD focused tests
+        run: >-
+          npx vitest run
+          src/kernel/services/kgd/kgd-service.test.ts
+          src/kernel/services/kgd/dexie-kgd-analysis-store.test.ts
+          src/kernel/services/kgd/kgd-claims-extractor.test.ts
+          src/kernel/services/kgd/kgd-cross-check-verifier.test.ts
+          src/kernel/services/kgd/kgd-pipeline.test.ts
+          src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel.test.tsx
