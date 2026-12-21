@@ -103,6 +103,7 @@ export class SesSessionService {
       });
       const latest = await this.store.get(sessionId);
       if (!latest) throw new Error('SES session disappeared: ' + sessionId);
+      if (latest.status !== 'running') throw new Error('SES session checkpoint ownership was lost before finalization.');
       const status = result.stopReason === 'target_reached' ? 'completed'
         : result.stopReason === 'aborted' ||
           result.stopReason === 'max_total_attempts' ||
@@ -122,7 +123,7 @@ export class SesSessionService {
       return completed;
     } catch (error) {
       const latest = await this.store.get(sessionId);
-      if (latest) {
+      if (latest?.status === 'running') {
         await this.store.save({
           ...latest,
           status: 'failed',
