@@ -5,7 +5,7 @@ describe('CSS design token references', () => {
     it('normalizes names to valid CSS custom properties', () => {
         expect(cssVar('surface')).toBe('var(--surface)');
         expect(cssVar('--surface')).toBe('var(--surface)');
-        expect(cssVar('slate-50')).toMatch(/^var\\(--[a-z0-9-]+\\)$/);
+        expect(cssVar('slate-50')).toMatch(/^var\(--[a-z0-9-]+\)$/);
     });
 
     it('uses valid custom property references for the exported token map', () => {
