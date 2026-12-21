@@ -9,8 +9,8 @@ const mocks = vi.hoisted(() => {
     rows.set(row.id, row);
   });
   const put = vi.fn(async (row: { id: string; value: unknown; version?: number }) => { rows.set(row.id, row); });
-  const toArray = vi.fn(async () => [...rows.values()]);
-  const startsWith = vi.fn(() => ({ toArray }));
+  const toArray = vi.fn(async (prefix: string) => [...rows.values()].filter(row => row.id.startsWith(prefix)));
+  const startsWith = vi.fn((prefix: string) => ({ toArray: () => toArray(prefix) }));
   const where = vi.fn(() => ({ startsWith }));
   const transaction = vi.fn(async (_mode: string, _table: unknown, callback: () => Promise<unknown>) => callback());
   return { rows, get, add, put, toArray, startsWith, where, transaction };
