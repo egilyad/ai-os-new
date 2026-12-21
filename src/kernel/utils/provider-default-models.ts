@@ -1,13 +1,27 @@
 /** Single source of truth for per-provider default model names.
  *  All production code should import from here instead of hardcoding model strings. */
+/**
+ * Capability-specific Google model IDs.
+ * Keep specialized endpoints separate: image generation and embeddings are not
+ * interchangeable with GenerateContent chat models.
+ */
+export const GEMINI_MODEL_CONFIG = {
+    chat: 'gemini-3.8-flash',
+    chatFallbacks: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    embedding: 'gemini-embedding-001',
+    imageGeneration: 'gemini-nano-banana-3',
+    liveConversation: 'gemini-3.8-flash',
+    computerUse: 'gemini-3.5-flash',
+} as const;
+
 export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
     // Groq Oct-2026: production pins are openai/gpt-oss-120b + 20b
     // (llama-3.3-70b/3.1-8b deprecated for free/dev 2026-08-16; Llama 4
     // Maverick/Scout never listed publicly). Verified 2026-10-02.
     groq: 'openai/gpt-oss-120b',
-    gemini: 'gemini-3.1-flash-lite',
-    gemini_flash: 'gemini-3.1-flash-lite',
-    gemini_pro: 'gemini-3.1-pro',
+    gemini: GEMINI_MODEL_CONFIG.chat,
+    gemini_flash: GEMINI_MODEL_CONFIG.chat,
+    gemini_pro: GEMINI_MODEL_CONFIG.chat,
     anthropic: 'claude-3-5-sonnet',
     openrouter: 'meta-llama/llama-3.1-8b-instruct',
     // NVIDIA NIM Oct-2026: gpt-oss served on the API (llama-4-maverick
@@ -27,16 +41,15 @@ export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
 /** Бесплатные модели Gemini API (Free tier, на 2026-11): доступны во всех
  *  выпадающих списках проекта, где используется провайдер gemini. */
 export const GEMINI_FREE_MODELS: readonly string[] = [
-    'gemini-3.8-flash',
+    GEMINI_MODEL_CONFIG.chat,
+    ...GEMINI_MODEL_CONFIG.chatFallbacks,
     'gemini-3.6-flash',
-    'gemini-3.5-flash-lite',
-    'gemini-3.1-flash-lite',
 ];
 
 /** Preferred models for each provider (ordered by quality). */
 export const PROVIDER_PREFERRED_MODELS: Record<string, string[]> = {
     groq: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
-    gemini: ['gemini-3.1-flash-lite', 'gemini-3.1-pro'],
+    gemini: [GEMINI_MODEL_CONFIG.chat, ...GEMINI_MODEL_CONFIG.chatFallbacks],
     anthropic: ['claude-3-5-sonnet', 'claude-3-haiku', 'claude-3-opus'],
     nvidia: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
     'nvidia-nim': ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
