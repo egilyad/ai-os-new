@@ -231,7 +231,7 @@ export class DexieStochasticAnalysisSourceReader
                 status: attempt.accepted ? 'accepted' as const : 'rejected' as const,
                 score: attempt.score,
                 ...(attempt.rejectionReason ? { rejectionReason: attempt.rejectionReason } : {}),
-                createdAt: toIso(attempt.attemptedAt),
+                createdAt: toIso(attempt.attemptedAt ?? session.updatedAt),
             }));
         } else {
             throw new Error('Unsupported analysis dataset: ' + datasetId);
