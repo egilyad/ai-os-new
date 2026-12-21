@@ -197,9 +197,12 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
     return db.transaction('rw', db.keyValue, async () => {
       const sessionRow = await db.keyValue.get(SESSION_PREFIX + finalization.sessionId) as Row | undefined;
       if (!sessionRow) throw new Error('Cannot persist follow-up finalization: Topic Research session does not exist.');
-      const session = sessionRow.value as { id?: string; revision?: number };
+      const session = sessionRow.value as { id?: string; revision?: number; cycles?: readonly { cycleNumber: number }[] };
       if (session.id !== finalization.sessionId || session.revision !== finalization.sessionRevision) {
         throw new Error('Stale follow-up finalization rejected: session revision changed before persistence.');
+      }
+      if (!session.cycles?.some(cycle => cycle.cycleNumber === finalization.cycleNumber)) {
+        throw new Error('Follow-up finalization references a cycle number absent from the current session.');
       }
       const cycleRow = await db.keyValue.get(cycleKey(finalization.sessionId, finalization.cycleId)) as Row | undefined;
       if (!cycleRow) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
