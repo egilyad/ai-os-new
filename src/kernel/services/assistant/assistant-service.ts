@@ -76,6 +76,49 @@ const LOGGER = rootLogger.child('Assistant');
 
 const MAX_ROUNDS = 5;
 
+/** Minimal local quarantine marker; deliberately excludes URLs, page text, and form values. */
+const BROWSER_UNCERTAIN_STORAGE_KEY = 'assistant.browser.uncertain.v1';
+
+interface BrowserUncertainMarker {
+    version: 1;
+    action: string;
+    recordedAt: number;
+}
+
+function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
+    try {
+        if (typeof localStorage === 'undefined') return null;
+        const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
+        if (parsed.version !== 1 || typeof parsed.action !== 'string' ||
+            !/^assistant\\.browser\\.(navigate|click|fill)$/.test(parsed.action) ||
+            typeof parsed.recordedAt !== 'number' || !Number.isFinite(parsed.recordedAt)) {
+            // Corrupt or unknown state fails closed; never silently discard it.
+            return { version: 1, action: 'assistant.browser.unknown', recordedAt: 0 };
+        }
+        return parsed as BrowserUncertainMarker;
+    } catch {
+        // Storage access/parse failures must not turn a prior uncertain operation into permission.
+        return { version: 1, action: 'assistant.browser.unknown', recordedAt: 0 };
+    }
+}
+
+function persistBrowserUncertainMarker(action: string): void {
+    try {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify({
+                version: 1, action, recordedAt: Date.now(),
+            } satisfies BrowserUncertainMarker));
+        }
+    } catch (e) {
+        LOGGER.warn('Assistant', 'could not persist browser mutation quarantine; in-memory guard remains active', {
+            error: e instanceof Error ? e.message : String(e),
+        });
+    }
+}
+
+
 export interface AssistantServiceDeps {
     llm: ILLMClientService;
     actions: AssistantActionRegistry;
@@ -140,7 +183,11 @@ export interface AssistantServiceDeps {
 }
 
 export class AssistantService {
-    constructor(private readonly deps: AssistantServiceDeps) {}
+    private browserOutcomeUncertain = false;
+
+    constructor(private readonly deps: AssistantServiceDeps) {
+        this.browserOutcomeUncertain = readBrowserUncertainMarker() !== null;
+    }
 
     /** The system prompt of the assistant (identity + rules). */
     systemPrompt(): string {
@@ -493,9 +540,9 @@ export class AssistantService {
     async ask(req: AssistantTurnRequest): Promise<AssistantTurnResult> {
         const requestId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const startedAt = Date.now();
-        // Turn-local only: never persist browser input or replay an uncertain mutation.
+        // Duplicate detection is turn-local; uncertain outcomes are quarantined across turns.
         const attemptedBrowserMutations = new Set<string>();
-        let browserOutcomeUncertain = false;
+        this.browserOutcomeUncertain = this.browserOutcomeUncertain || readBrowserUncertainMarker() !== null;
         await this.ensurePermissionState();
         const context = await this.buildContext(req.text, req.sessionId);
         const messages: ToolLoopMessage[] = [
@@ -561,7 +608,7 @@ export class AssistantService {
                         : null;
                     const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
                     if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
-                    const blocked = browserMutation && browserOutcomeUncertain
+                    const blocked = browserMutation && this.browserOutcomeUncertain
                         ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
                         : duplicate
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
@@ -571,10 +618,21 @@ export class AssistantService {
                         ? { ok: false, detail: 'Action cancelled before execution.' }
                         : null;
                     const dispatched = !blocked && !auditBlocked && !cancelled;
-                    const result = blocked ?? auditBlocked ?? cancelled ?? (await this.deps.actions.run(name, args, { signal: req.signal }));
+                    let result: AssistantActionResult;
+                    try {
+                        result = blocked ?? auditBlocked ?? cancelled ??
+                            (await this.deps.actions.run(name, args, { signal: req.signal }));
+                    } catch (e) {
+                        if (browserMutation && dispatched) {
+                            this.browserOutcomeUncertain = true;
+                            persistBrowserUncertainMarker(name);
+                        }
+                        throw e;
+                    }
                     if (browserMutation && dispatched && !result.ok) {
-                        browserOutcomeUncertain = true;
-                        result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked for this turn. ' + result.detail;
+                        this.browserOutcomeUncertain = true;
+                        persistBrowserUncertainMarker(name);
+                        result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked across Assistant turns. ' + result.detail;
                     }
                     used.push(name);
                     // M0.2 — hash-chained audit for write/exec actions.
