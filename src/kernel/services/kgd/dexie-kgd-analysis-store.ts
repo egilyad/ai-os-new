@@ -52,7 +52,17 @@ export class DexieKgdAnalysisStore implements KgdAnalysisStore {
         throw new Error('KGD analysis changed in another worker; stale write refused.');
       }
       const stableGapMetadata = (gaps: KgdAnalysisRecord['gaps']) => gaps
-        .map(({ status: _status, ...gap }) => gap)
+        .map((gap) => ({
+          gapId: gap.gapId,
+          corpusId: gap.corpusId,
+          topicId: gap.topicId,
+          dimension: gap.dimension,
+          kind: gap.kind,
+          severity: gap.severity,
+          reason: gap.reason,
+          suggestedQuery: gap.suggestedQuery,
+          createdAt: gap.createdAt,
+        }))
         .sort((a, b) => a.gapId.localeCompare(b.gapId));
       if (record.analysisId !== current.analysisId ||
           JSON.stringify(record.corpus) !== JSON.stringify(current.corpus) ||
