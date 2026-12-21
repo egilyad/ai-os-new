@@ -1,0 +1,84 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DexieTopicResearchOperationJournal } from './dexie-topic-research-operation-journal';
+
+const mocks = vi.hoisted(() => {
+  const rows = new Map<string, { id: string; value: unknown; version?: number }>();
+  const get = vi.fn(async (id: string) => rows.get(id));
+  const add = vi.fn(async (row: { id: string; value: unknown; version?: number }) => {
+    if (rows.has(row.id)) throw new Error('ConstraintError');
+    rows.set(row.id, row);
+  });
+  const put = vi.fn(async (row: { id: string; value: unknown; version?: number }) => { rows.set(row.id, row); });
+  const toArray = vi.fn(async () => [...rows.values()]);
+  const startsWith = vi.fn(() => ({ toArray }));
+  const where = vi.fn(() => ({ startsWith }));
+  const transaction = vi.fn(async (_mode: string, _table: unknown, callback: () => Promise<unknown>) => callback());
+  return { rows, get, add, put, toArray, startsWith, where, transaction };
+});
+vi.mock('../database-service', () => ({
+  getDexieDb: () => ({
+    keyValue: { get: mocks.get, add: mocks.add, put: mocks.put, where: mocks.where },
+    transaction: mocks.transaction,
+  }),
+}));
+
+const base = {
+  idempotencyKey: 'trs:v1:s1:c1:g1:q1',
+  sessionId: 's1', cycleNumber: 1, questionId: 'q1',
+  requestHash: 'hash-q1', ownerId: 'worker-a',
+  at: '2026-12-21T10:00:00.000Z', staleBefore: '2026-12-21T09:59:00.000Z',
+};
+
+describe('DexieTopicResearchOperationJournal', () => {
+  beforeEach(() => { vi.clearAllMocks(); mocks.rows.clear(); });
+
+  it('acquires once and returns busy to a concurrent owner', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const first = await journal.acquire(base);
+    expect(first.kind).toBe('acquired');
+    if (first.kind !== 'acquired') return;
+    expect(first.record.fencingEpoch).toBe(1);
+    const concurrent = await journal.acquire({ ...base, ownerId: 'worker-b' });
+    expect(concurrent.kind).toBe('busy');
+  });
+
+  it('reclaims stale work with a higher fencing epoch and preserves a ready result', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const first = await journal.acquire(base);
+    if (first.kind !== 'acquired') throw new Error('expected acquisition');
+    const payload = { answer: 'durable result', sourceIds: ['src-1'] };
+    expect(await journal.saveResult(base.idempotencyKey, 'worker-a', 1, payload, base.at)).toBe(true);
+
+    const resumed = await journal.acquire({
+      ...base, ownerId: 'worker-b', at: '2026-12-21T10:10:00.000Z',
+      staleBefore: '2026-12-21T10:05:00.000Z',
+    });
+    expect(resumed.kind).toBe('result_ready');
+    if (resumed.kind !== 'result_ready') return;
+    expect(resumed.record.fencingEpoch).toBe(2);
+    expect(resumed.record.result).toEqual(payload);
+    expect(await journal.saveResult(base.idempotencyKey, 'worker-a', 1, { answer: 'stale' }, base.at)).toBe(false);
+    expect(await journal.complete(base.idempotencyKey, 'worker-b', 2, 'answer-r1', resumed.record.updatedAt)).toBe(true);
+
+    const completed = await journal.acquire({ ...base, ownerId: 'worker-c' });
+    expect(completed.kind).toBe('completed');
+  });
+
+  it('rejects idempotency-key collisions and allows explicitly retryable failures', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const first = await journal.acquire(base);
+    if (first.kind !== 'acquired') throw new Error('expected acquisition');
+    await expect(journal.acquire({ ...base, requestHash: 'different' })).rejects.toThrow(/collision/);
+    expect(await journal.fail(base.idempotencyKey, 'worker-a', 1, 'rate limited', true, base.at)).toBe(true);
+    const retry = await journal.acquire({
+      ...base, ownerId: 'worker-b', at: '2026-12-21T10:02:00.000Z',
+      staleBefore: '2026-12-21T10:01:00.000Z',
+    });
+    expect(retry.kind).toBe('acquired');
+    if (retry.kind === 'acquired') {
+      expect(retry.record.attempts).toBe(2);
+      expect(retry.record.fencingEpoch).toBe(2);
+    }
+    expect((await journal.listBySession('s1')).length).toBe(1);
+  });
+});
