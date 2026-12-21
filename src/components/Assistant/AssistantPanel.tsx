@@ -420,6 +420,23 @@ const AssistantPanel: React.FC = () => {
                     >
                         {m.role === 'assistant' && <ActionChips actions={m.actions} />}
                         <div className="assistant-msg__body">
+                            {m.browserActivity && m.browserActivity.length > 0 && (
+                                <details className="assistant-browser-activity" style={{ margin: '8px 0', fontSize: 12 }}>
+                                    <summary style={{ cursor: 'pointer', opacity: 0.8 }}>
+                                        Действия браузера · {m.browserActivity.length}
+                                    </summary>
+                                    <ol style={{ margin: '6px 0 6px 18px', padding: 0 }}>
+                                        {m.browserActivity.map((step) => (
+                                            <li key={step.index} style={{ margin: '3px 0' }}>
+                                                {step.label}
+                                                {step.origin && (
+                                                    <span style={{ opacity: 0.7 }}> · {step.origin}</span>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </details>
+                            )}
                             {m.browserPreview && (
                                 <figure className="assistant-browser-preview" style={{ margin: '12px 0', maxWidth: '100%' }}>
                                     <img
