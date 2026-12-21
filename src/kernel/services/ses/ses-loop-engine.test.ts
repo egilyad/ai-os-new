@@ -40,7 +40,7 @@ describe('SesLoopEngine', () => {
       minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
     }, { signal: controller.signal });
     expect(result.stopReason).toBe('aborted');
-    expect(result.accepted).toHaveLength(1);
+    expect(result.accepted).toHaveLength(0);
   });
 
   it('does not add rejected candidates to accepted history', async () => {
@@ -60,6 +60,94 @@ describe('SesLoopEngine', () => {
     expect(contexts).toEqual([0, 0]);
     expect(result.accepted).toHaveLength(1);
     expect(result.attempts[0]?.accepted).toBe(false);
+  });
+
+  it('bounds accepted history while retaining all exclusion fingerprints', async () => {
+    const seen: string[][] = [];
+    let index = 0;
+    const executor: SesIterationExecutor = {
+      async generateCandidate(ctx) {
+        seen.push(ctx.acceptedHistory.map((item) => item.summary));
+        index += 1;
+        return { summary: 'Candidate ' + index, content: 'Distinct content sequence ' + index, score: 0.9 };
+      },
+    };
+    const result = await new SesLoopEngine(executor).run({
+      targetCount: 3, maxAttemptsPerStep: 1, maxTotalAttempts: 3, maxHistoryItems: 1,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+    });
+    expect(result.accepted).toHaveLength(3);
+    expect(seen).toEqual([[], ['Candidate 1'], ['Candidate 2']]);
+    expect(result.accepted[2]?.fingerprint).toBeTruthy();
+  });
+
+  it('stops at maxTotalAttempts when no candidate reaches the score threshold', async () => {
+    const result = await new SesLoopEngine({
+      async generateCandidate() {
+        return { summary: 'Weak candidate', content: 'Insufficient evidence', score: 0.1 };
+      },
+    }).run({
+      targetCount: 1, maxAttemptsPerStep: 2, maxTotalAttempts: 3, maxHistoryItems: 2,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+    });
+    expect(result.stopReason).toBe('max_total_attempts');
+    expect(result.totalAttempts).toBe(3);
+    expect(result.attempts).toHaveLength(3);
+    expect(result.accepted).toHaveLength(0);
+  });
+
+  it('waits for durable persistence before adding an accepted item to history', async () => {
+    let persisted = false;
+    const result = await new SesLoopEngine({
+      async generateCandidate() {
+        return { summary: 'Persisted', content: 'Durable candidate content', score: 0.9 };
+      },
+    }).run({
+      targetCount: 1, maxAttemptsPerStep: 1, maxTotalAttempts: 1, maxHistoryItems: 2,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+    }, {
+      onAccepted: async (item) => {
+        await Promise.resolve();
+        expect(item.summary).toBe('Persisted');
+        persisted = true;
+      },
+    });
+    expect(persisted).toBe(true);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.attempts[0]?.accepted).toBe(true);
+  });
+
+  it('does not accept a candidate when durable persistence fails', async () => {
+    const result = await new SesLoopEngine({
+      async generateCandidate() {
+        return { summary: 'Not persisted', content: 'Candidate content', score: 0.9 };
+      },
+    }).run({
+      targetCount: 1, maxAttemptsPerStep: 1, maxTotalAttempts: 1, maxHistoryItems: 2,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+    }, {
+      onAccepted: async () => { throw new Error('disk unavailable'); },
+    });
+    expect(result.stopReason).toBe('executor_error');
+    expect(result.accepted).toHaveLength(0);
+    expect(result.attempts[0]).toMatchObject({
+      accepted: false,
+      rejectionReason: 'persistence_error:disk unavailable',
+    });
+  });
+
+  it('rejects out-of-range model scores as executor errors', async () => {
+    const result = await new SesLoopEngine({
+      async generateCandidate() {
+        return { summary: 'Invalid', content: 'Invalid score content', score: 2 };
+      },
+    }).run({
+      targetCount: 1, maxAttemptsPerStep: 1, maxTotalAttempts: 1, maxHistoryItems: 1,
+      minScoreThreshold: 0.5, similarityDuplicateThreshold: 0.8,
+    });
+    expect(result.stopReason).toBe('executor_error');
+    expect(result.errorMessage).toContain('0..1');
+    expect(result.accepted).toHaveLength(0);
   });
 
   it('rejects invalid configuration before invoking executor', async () => {
