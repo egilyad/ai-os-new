@@ -54,7 +54,7 @@ If full manual labelling is not feasible, the plan permits a reduced pilot with 
 | P3 — real embeddings | ProviderEmbeddingService enabled and a real no-cost embedding model responds | Not yet verified; no hash-vector substitution |
 | P4 — search | At least one no-key search adapter returns usable source URLs for pilot queries | Code path exists; live reachability not verified |
 | P5 — fetch | Bounded public-page fetch succeeds for at least one selected source; provenance and extracted text retained | Pilot-only helper required; shared contract absent |
-| P6 — ground truth | Reference tree with about 20 subcriteria from three independent sources; 15–25 control questions | Not yet prepared |
+| P6 — ground truth | Reference tree with about 20 subcriteria from three independent sources; 15–25 control questions | Drafted: 20 criteria and 20 questions; expert review pending |
 | P7 — labelling | Feasibility decision for ~120 basic and ~40 discovery checks | Not yet decided |
 
 Do not run live paid requests to satisfy any gate. Do not log, export or commit credentials.
@@ -114,6 +114,22 @@ This verifies the fixture shape and statistical helper behavior only. The 100 mu
 | P6 — reference tree | 20 criteria / 20 questions drafted from three sources; expert review pending |
 | P7 — manual labelling feasibility | Not yet decided |
 
-## 8. Next action
+## 8. Offline role manifest preflight
 
-Implement the bounded, pilot-only fetch helper and a local runtime preflight that reports provider/model identifiers and whether real embeddings are available, but never prints API keys or secret values. Do not make paid API calls. Only after P1–P7 are resolved should live E1 runs be considered.
+`scripts/kgd_pilot/runtime_preflight.py` evaluates a manually supplied, non-secret JSON manifest for analyst, judge and embeddings. It does not inspect browser storage, contact providers, or verify actual runtime configuration. Its results are declarations only, not gate acceptance.
+
+Example (replace placeholders with non-secret identifiers; never include keys):
+
+```json
+{
+  "analyst": {"provider": "gemini", "model": "MODEL_ID", "configured": true, "zero_cost": true},
+  "judge": {"configured": false, "zero_cost": false},
+  "embeddings": {"configured": false, "enabled": false, "zero_cost": false}
+}
+```
+
+Run `python scripts/kgd_pilot/runtime_preflight.py manifest.json` from the repository root. Only set flags when confirmed. The script rejects unknown fields and never prints manifest values. Distinct provider/model identifiers do not prove judge independence; aliases and actual model identity require verification. No automatic paid fallback is authorized.
+
+Gemini's adapter lists models via a network request; its model validator warns about unknown names but does not guarantee model availability. The local OS uses browser-backed storage and runtime configuration, so a standalone Python script cannot infer its active settings. Live checks require separate authorization and a verified no-cost configuration. EmbeddingService can fall back across registered providers unless a provider ID is explicitly selected; any future live pilot must constrain this path.
+
+Next: verify the actual local analyst/judge/embedding configuration without exposing secrets, then decide on bounded free-only live checks. P6 expert review and P7 labelling decision remain pending. E2 remains NO-GO.
