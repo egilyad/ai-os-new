@@ -164,6 +164,9 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                                 style={{ marginTop: 3, flexShrink: 0, color: 'var(--accent)' }}
                             />
                             <div>
+                                <div style={{ fontSize: '0.7rem', color: 'var(--accent)', marginBottom: 2 }}>
+                                    [R{index + 1}]
+                                </div>
                                 {source.uri && isSafeExternalUrl(source.uri) ? (
                                     <a
                                         href={source.uri}
