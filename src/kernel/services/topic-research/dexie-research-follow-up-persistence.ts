@@ -344,7 +344,8 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
           if (typeof record.idempotencyKey !== 'string' || typeof record.questionId !== 'string'
               || !['running', 'result_ready', 'completed', 'failed'].includes(String(record.status))
               || typeof record.ownerId !== 'string' || !Number.isInteger(record.fencingEpoch)
-              || !Number.isInteger(record.attempts) || typeof record.updatedAt !== 'string') {
+              || !Number.isInteger(record.attempts) || typeof record.updatedAt !== 'string'
+              || (record.retryable !== undefined && typeof record.retryable !== 'boolean')) {
             throw new Error('Follow-up finalization found a corrupted operation journal record.');
           }
           return {
