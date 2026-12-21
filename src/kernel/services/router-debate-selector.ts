@@ -2,6 +2,7 @@ import type { ApiKey } from '../types/metrics-types';
 import type { IKeyStateStore } from '../contracts/key-state';
 import type { RouterDecisionRecorder } from './router-decision-recorder';
 import { rootLogger } from './logger-service';
+import { FREE_TIER_ROUTING_PROVIDERS } from '../utils/provider-default-models';
 const RDS_LOGGER = rootLogger.child('RouterDebateSelector');
 
 export interface DebateSelectorDeps {
@@ -38,7 +39,9 @@ export class RouterDebateSelector {
     }
 
     getDebateProviders(count: number): Array<{ provider: string; key: ApiKey }> {
-        const allKeys = this.deps.keyService.getKeys();
+        const allKeys = this.deps.keyService.getKeys().filter((key) =>
+            FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === key.provider.toLowerCase()),
+        );
         let activeKeys = allKeys.filter((k) => {
             const ks = this.deps.keyStateStore?.get(k.id);
             if (ks) {
@@ -134,6 +137,10 @@ export class RouterDebateSelector {
                 return `${k.provider}:${k.id.slice(0, 8)} health=${ks?.healthScore ?? 'N/A'} auth=${!ks?.flags.authFailed}`;
             }),
         });
+        // Free-only policy: use Gemini keys whenever any healthy Gemini key exists;
+        // Groq is a provider-level fallback, not a parallel debate participant.
+        const geminiKeys = activeKeys.filter((key) => key.provider.toLowerCase() === 'gemini');
+        activeKeys = geminiKeys.length > 0 ? geminiKeys : activeKeys.filter((key) => key.provider.toLowerCase() === 'groq');
         // Audit R1: was collapse-to-1-key-per-provider — the other 16 keys
         // of a 20-key fleet only surfaced in last-resort brute-force.
         // Keep up to 3 keys per provider so Step 4 failover has depth;
@@ -145,20 +152,7 @@ export class RouterDebateSelector {
             byProvider.set(k.provider, arr);
         }
         // P4: provider-diversity ordering — google (gemini) first, then the rest.
-        const PRIORITY = [
-            'gemini',
-            'groq',
-            'openrouter',
-            'nvidia',
-            'cerebras',
-            'cloudflare',
-            'deepseek',
-            'cohere',
-            'scaleway',
-            'github',
-            'blackbox',
-            'cometapi',
-        ];
+        const PRIORITY = ['gemini', 'groq'];
         const sorted = Array.from(byProvider.entries()).sort(([a], [b]) => {
             const ia = PRIORITY.indexOf(a);
             const ib = PRIORITY.indexOf(b);
