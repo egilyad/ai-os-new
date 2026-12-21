@@ -11,6 +11,7 @@ on:
       - "src/kernel/service-registration/index.ts"
       - "src/kernel/instances/core-references.ts"
       - "src/kernel/instances/services-core.ts"
+      - "src/kernel/instances/services-core.ts"
       - "src/components/TopicResearchPanel/**"
       - "src/route-registry-content.ts"
       - "src/route-imports.ts"
@@ -57,7 +58,7 @@ jobs:
           set +e
           npm run typecheck:fast 2>&1 | tee /tmp/typecheck.log
           typecheck_status=${PIPESTATUS[0]}
-          if grep -E "error TS.*(src/kernel/services/topic-research|src/components/TopicResearchPanel|src/kernel/contracts/topic-research)" /tmp/typecheck.log; then
+          if grep -E "error TS.*(src/kernel/services/topic-research|src/components/TopicResearchPanel|src/kernel/contracts/topic-research|src/kernel/service-registration/phase118-topic-research|src/kernel/instances/services-core)" /tmp/typecheck.log; then
             echo "::error::TypeScript errors detected in Topic Research System files."
             exit 1
           fi
