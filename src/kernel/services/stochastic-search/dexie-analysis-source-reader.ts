@@ -233,6 +233,7 @@ export class DexieStochasticAnalysisSourceReader
                     itemId: session.id + ':' + attempt.step + ':' + attempt.attempt,
                     runId: session.id,
                     attemptIndex: attempt.attempt,
+                    promptDigest: digestPrompt(session.execution.question + ':' + attempt.step + ':' + attempt.attempt),
                     outputText: attempt.candidateContent,
                     status,
                     score: attempt.score,
