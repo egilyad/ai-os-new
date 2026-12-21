@@ -195,6 +195,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
 
     async enhancedSearch(query: string): Promise<GeminiEnhancedSearchResult> {
         const start = Date.now();
+        const signal = signal;
         let retrievedSources: ResearchSource[] = [];
         let retrievalWarning: string | undefined;
         const toResultSources = (): GeminiResearchSource[] =>
@@ -209,7 +210,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             }));
 
         try {
-            if (this._abortController.signal.aborted) {
+            if (signal.aborted) {
                 return {
                     query,
                     answer: 'Cancelled',
@@ -224,7 +225,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                     const results = await this.deps.sourceAdapterRegistry.searchBySource(
                         query,
                         FREE_RESEARCH_SOURCE_TYPES,
-                        this._abortController.signal,
+                        signal,
                     );
                     const seen = new Set<string>();
                     for (const source of [...results.values()].flat()) {
@@ -248,7 +249,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                     }
                     retrievedSources = retrievedSources.slice(0, 12);
                 } catch (retrievalError) {
-                    if (this._abortController.signal.aborted) throw retrievalError;
+                    if (signal.aborted) throw retrievalError;
                     retrievalWarning = 'Public source retrieval was unavailable. The answer below uses model knowledge only.';
                     LOGGER.warn('GeminiResearch', 'source retrieval failed; continuing without external records', {
                         error: retrievalError instanceof Error ? retrievalError.message : String(retrievalError),
@@ -256,7 +257,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 }
             }
 
-            if (this._abortController.signal.aborted) {
+            if (signal.aborted) {
                 return {
                     query,
                     answer: 'Cancelled',
@@ -279,7 +280,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 buildMessages(SEARCH_PROMPT, `Question: ${query}\n\n${evidenceContext}`),
                 this._model,
                 { temperature: 0.3 },
-                this._abortController.signal,
+                signal,
             );
             const parsed = extractJson(resp.content, SearchResponseSchema);
             return {
@@ -291,6 +292,15 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 latency: Date.now() - start,
             };
         } catch (e) {
+            if (signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) {
+                return {
+                    query,
+                    answer: 'Cancelled',
+                    evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
+                    sources: toResultSources(),
+                    latency: Date.now() - start,
+                };
+            }
             const msg = e instanceof Error ? e.message : String(e);
             LOGGER.error('GeminiResearch', 'enhancedSearch failed', { query, error: msg });
             return {
