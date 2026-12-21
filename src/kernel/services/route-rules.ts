@@ -32,7 +32,7 @@ export const DEFAULT_SEMANTIC_RULES: SemanticRouteRule[] = [
         id: 'code-en',
         label: 'Code → Gemini',
         condition: { intents: ['code'] },
-        target: { provider: 'groq', model: 'llama-3.1-8b-instant' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 90,
     },
     {
@@ -46,14 +46,14 @@ export const DEFAULT_SEMANTIC_RULES: SemanticRouteRule[] = [
         id: 'creative',
         label: 'Creative → Gemini',
         condition: { intents: ['creative'] },
-        target: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 70,
     },
     {
         id: 'analysis-ru',
         label: 'Анализ на русском → Gemini',
         condition: { intents: ['analysis'], languages: ['ru'] },
-        target: { provider: 'groq', model: 'llama-3.1-8b-instant' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 60,
     },
     {
@@ -67,7 +67,7 @@ export const DEFAULT_SEMANTIC_RULES: SemanticRouteRule[] = [
         id: 'complex-reasoning',
         label: 'Complex reasoning → Gemini',
         condition: { complexities: ['complex'], intents: ['analysis'] },
-        target: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+        target: { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
         priority: 40,
     },
 ];
