@@ -1,4 +1,9 @@
 import unittest
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 
 from scripts.kgd_pilot.runtime_capture import (
@@ -73,6 +78,26 @@ class RuntimeCaptureTests(unittest.TestCase):
         result = sanitize_runtime_inspection(source)
         self.assertFalse(result["runtimeReady"])
         self.assertEqual(result["gates"]["P3"], "unknown")
+
+    def test_unready_runtime_cannot_claim_configured_embeddings(self):
+        source = report()
+        source["runtime"]["ready"] = False
+        result = sanitize_runtime_inspection(source)
+        self.assertEqual(result["gates"]["P3"], "unknown")
+
+    def test_invalid_timestamp_rejected(self):
+        source = report(capturedAt="not-a-timestamp")
+        with self.assertRaises(ValueError):
+            sanitize_runtime_inspection(source)
+
+    def test_direct_cli_from_repository_root(self):
+        root = Path(__file__).resolve().parents[3]
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / "snapshot.json"
+            snapshot.write_text(json.dumps(report()), encoding="utf-8")
+            run = subprocess.run([sys.executable, "scripts/kgd_pilot/runtime_capture.py", str(snapshot)], cwd=root, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(json.loads(run.stdout)["gates"]["P3"], "unverified")
 
     def test_disabled_embeddings_are_blocked(self):
         source = report()
