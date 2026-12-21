@@ -16,6 +16,7 @@ export interface SesIterationAttempt {
   readonly fingerprint: string;
   readonly score: number;
   readonly accepted: boolean;
+  readonly attemptedAt: string;
   readonly rejectionReason?: string;
 }
 
@@ -28,7 +29,12 @@ export interface SesConfig {
   readonly similarityDuplicateThreshold: number;
 }
 
-export type SesStopReason = 'target_reached' | 'max_total_attempts' | 'aborted' | 'executor_error';
+export type SesStopReason =
+  | 'target_reached'
+  | 'max_attempts_per_step'
+  | 'max_total_attempts'
+  | 'aborted'
+  | 'executor_error';
 
 export interface SesRunResult {
   readonly accepted: readonly SesAcceptedItem[];
@@ -37,6 +43,13 @@ export interface SesRunResult {
   readonly totalAttempts: number;
   readonly rejectedDuplicates: number;
   readonly errorMessage?: string;
+}
+
+export interface SesRunCheckpoint {
+  readonly accepted: readonly SesAcceptedItem[];
+  readonly attempts: readonly SesIterationAttempt[];
+  readonly totalAttempts: number;
+  readonly rejectedDuplicates: number;
 }
 
 export interface SesCandidateProposal {
@@ -89,7 +102,8 @@ export interface SesPersistedSession {
 export interface SesSessionStore {
   create(session: SesPersistedSession): Promise<void>;
   get(sessionId: string): Promise<SesPersistedSession | null>;
-  claim(sessionId: string, updatedAt: string): Promise<SesPersistedSession | null>;
   list(): Promise<readonly SesPersistedSession[]>;
   save(session: SesPersistedSession): Promise<void>;
+  /** Atomically claims a non-running session; returns null when another worker owns it. */
+  claimForRun(sessionId: string, startedAt: string): Promise<SesPersistedSession | null>;
 }
