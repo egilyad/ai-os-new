@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SesPersistedSession, SesSessionStore } from '../../contracts/ses';
+import type { AnalysisDatasetPort } from '../../contracts/stochastic-analysis-dataset-port';
 import { SesSessionService } from './ses-session-service';
 
 function memoryStore(): SesSessionStore {
@@ -69,6 +70,37 @@ describe('SesSessionService', () => {
     expect(completed.accepted).toHaveLength(2);
     expect(completed.totalAttempts).toBe(3);
     expect(completed.attempts).toHaveLength(2);
+  });
+
+  it('exposes stochastic and role datasets through the shared analysis port', async () => {
+    const dataset = {
+      datasetId: 'role-experiment:experiment-1',
+      sourceKind: 'role-experiment' as const,
+      title: 'Role experiment',
+      createdAt: '2026-12-21T00:00:00.000Z',
+      updatedAt: '2026-12-21T00:01:00.000Z',
+      totalItems: 1,
+      acceptedItems: 1,
+    };
+    const item = {
+      itemId: 'run-1', runId: 'experiment-1', attemptIndex: 1,
+      outputText: 'Role output', status: 'accepted' as const,
+      createdAt: '2026-12-21T00:01:00.000Z',
+    };
+    const port = {
+      async listDatasets() { return [dataset]; },
+      async getDatasetMeta(id: string) { return id === dataset.datasetId ? dataset : null; },
+      async readItems() { return [item]; },
+    } as unknown as AnalysisDatasetPort;
+    const service = new SesSessionService(memoryStore(), () => ({
+      async generateCandidate() {
+        return { summary: 'unused', content: 'unused', score: 0.9 };
+      },
+    }), () => '2026-12-21T00:00:00.000Z', port);
+
+    await expect(service.listDatasets('role-experiment')).resolves.toEqual([dataset]);
+    await expect(service.getDatasetMeta(dataset.datasetId)).resolves.toEqual(dataset);
+    await expect(service.readDatasetItems(dataset.datasetId)).resolves.toEqual([item]);
   });
 
   it('resumes an exhausted session only after its persisted budgets are increased', async () => {
