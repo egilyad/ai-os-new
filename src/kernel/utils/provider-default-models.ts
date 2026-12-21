@@ -5,6 +5,9 @@
  * Keep specialized endpoints separate: image generation and embeddings are not
  * interchangeable with GenerateContent chat models.
  */
+/** Local safety policy: never invoke Gemini Developer API paid-only tools/features. */
+export const GEMINI_FREE_TIER_ONLY = true;
+
 export const GEMINI_MODEL_CONFIG = {
     chat: 'gemini-3.8-flash',
     chatFallbacks: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
