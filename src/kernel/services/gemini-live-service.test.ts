@@ -50,7 +50,7 @@ describe('GeminiLiveService', () => {
     it('does not turn an intentionally superseded request into a session error', async () => {
         let firstSignal: AbortSignal | undefined;
         const streamContent = vi.fn().mockImplementation((messages, onChunk, model, options, signal) => {
-            if (messages[0]?.content === 'Slow question') {
+            if (messages[messages.length - 1]?.content === 'Slow question') {
                 firstSignal = signal;
                 return new Promise((_resolve, reject) => {
                     signal.addEventListener('abort', () => reject(signal.reason), { once: true });
