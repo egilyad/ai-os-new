@@ -24,8 +24,12 @@ export interface GeminiClaimAnalysis {
     claimId: string;
     claim: string;
     assessment: 'supported' | 'contradicted' | 'unverifiable' | 'partially_supported';
+    /** Subjective model score; not a calibrated probability. Zero when no evidence is cited. */
     confidence: number;
     reasoning: string;
+    evidenceMode: 'retrieved_context' | 'model_knowledge_only';
+    /** Only source records supplied by the retrieval registry and cited by valid evidence ID. */
+    evidence: GeminiResearchSource[];
     suggestedCorrection?: string;
 }
 
