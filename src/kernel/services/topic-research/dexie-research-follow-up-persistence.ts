@@ -73,7 +73,7 @@ function parseReview(row: Row, sessionId: string): ResearchFollowUpReviewHistory
 }
 
 function validateFinalization(value: ResearchFollowUpFinalization): void {
-  if (!value.id.trim() || !value.sessionId.trim() || !value.cycleId.trim()
+  if (!value.id.trim() || !value.sessionId.trim() || !value.cycleId.trim() || !value.planId.trim() || !value.queueId.trim()
       || !Number.isInteger(value.cycleNumber) || value.cycleNumber < 0
       || !Number.isInteger(value.sessionRevision) || value.sessionRevision < 1
       || !['completed', 'needs_review', 'blocked', 'failed'].includes(value.status)
@@ -207,7 +207,9 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       const cycleRow = await db.keyValue.get(cycleKey(finalization.sessionId, finalization.cycleId)) as Row | undefined;
       if (!cycleRow) throw new Error('Follow-up finalization references a cycle snapshot that does not exist.');
       const cycleRecord = parseCycle(cycleRow, finalization.sessionId);
-      if (cycleRecord.sessionRevision !== finalization.sessionRevision) {
+      if (cycleRecord.sessionRevision !== finalization.sessionRevision
+          || cycleRecord.cycle.plan.id !== finalization.planId
+          || cycleRecord.cycle.plan.queueId !== finalization.queueId) {
         throw new Error('Follow-up finalization cycle snapshot revision mismatch.');
       }
       const id = finalizationKey(finalization.sessionId, finalization.id);
