@@ -27,10 +27,11 @@ describe('ConceptBlendingPipeline', () => {
 
   it('pauses at the last completed checkpoint and resumes without repeating phases', async () => {
     let calls = 0;
+    let failProjection = true;
     const pipeline = new ConceptBlendingPipeline({
       async runPhase({ phase }) {
         calls += 1;
-        if (phase === 'projection') throw new Error('temporary');
+        if (phase === 'projection' && failProjection) { failProjection = false; throw new Error('temporary'); }
         return { content: phase };
       },
     });
