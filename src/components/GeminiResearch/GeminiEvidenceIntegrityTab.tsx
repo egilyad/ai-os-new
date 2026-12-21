@@ -6,7 +6,7 @@ import type {
     IGeminiResearchService,
 } from '../../kernel/contracts/gemini-research';
 import { buildGeminiEvidenceIntegrityReport } from '../../kernel/services/gemini-evidence-integrity';
-import { buildGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
+import { buildGeminiEvidenceDependencyGraph, filterGeminiEvidenceDependencyGraph } from '../../kernel/services/gemini-evidence-graph';
 
 interface Props {
     service: IGeminiResearchService;
@@ -30,16 +30,9 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
     const [graphType, setGraphType] = useState('all');
     const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
     const graph = report ? buildGeminiEvidenceDependencyGraph(report) : null;
-    const normalizedGraphQuery = graphQuery.trim().toLocaleLowerCase();
-    const visibleGraphNodes = graph?.nodes.filter((node) =>
-        (graphType === 'all' || node.type === graphType)
-        && (!normalizedGraphQuery || [node.id, node.label, node.detail, node.status]
-            .some((value) => value?.toLocaleLowerCase().includes(normalizedGraphQuery))),
-    ) ?? [];
-    const visibleGraphNodeIds = new Set(visibleGraphNodes.map((node) => node.id));
-    const visibleGraphEdges = graph?.edges.filter((edge) =>
-        visibleGraphNodeIds.has(edge.from) && visibleGraphNodeIds.has(edge.to),
-    ) ?? [];
+    const filteredGraph = graph ? filterGeminiEvidenceDependencyGraph(graph, { query: graphQuery, type: graphType }) : null;
+    const visibleGraphNodes = filteredGraph?.nodes ?? [];
+    const visibleGraphEdges = filteredGraph?.edges ?? [];
     const selectedGraphNode = graph?.nodes.find((node) => node.id === selectedGraphNodeId) ?? null;
     const selectedGraphEdges = selectedGraphNode
         ? graph?.edges.filter((edge) => edge.from === selectedGraphNode.id || edge.to === selectedGraphNode.id) ?? []
