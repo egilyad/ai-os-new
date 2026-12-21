@@ -240,4 +240,6 @@ This closes the specific replacement-node gap in the earlier resolver: a newly i
 
 The sidecar disposes handles on TTL expiry and cache eviction (90 seconds / 10 snapshots), and on stale-snapshot invalidation, to avoid retaining detached DOM nodes unnecessarily.
 
-Validation status: GitHub source updates committed; no Python sidecar test, `py_compile`, browser smoke test, or local runtime test has been run. No browser session or Gemini API request was started.
+A new Python unittest module, `docker/browser-use-sidecar/tests/test_semantic_refs.py`, covers: resolving through the retained original handle (without a fresh role/name lookup), detached-node invalidation, role/name drift invalidation, and hidden-node refusal. URL validation is mocked so these unit tests do not depend on DNS or external network access.
+
+Validation status: GitHub source and test updates committed; the Python unittest suite, `py_compile`, browser smoke test, and local runtime test have not been run. GitHub Actions currently reports no workflow run for the updated PR head. No browser session or Gemini API request was started.
