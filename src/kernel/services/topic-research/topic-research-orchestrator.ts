@@ -52,12 +52,18 @@ function stableHash(value: unknown): string {
 function operationKey(sessionId: string, cycle: number, gridId: string, questionId: string): string {
   return `trs:v1:${sessionId}:c${cycle}:g${gridId}:q${questionId}`;
 }
+function laterTimestamp(previous: string, requested: string): string {
+  const previousMs = Date.parse(previous);
+  const requestedMs = Date.parse(requested);
+  if (!Number.isFinite(previousMs) || !Number.isFinite(requestedMs)) return requested;
+  return new Date(Math.max(previousMs + 1, requestedMs)).toISOString();
+}
 function nextSession(
   current: TopicResearchSessionRecord,
   patch: Partial<TopicResearchSessionRecord>,
   at: string,
 ): TopicResearchSessionRecord {
-  return { ...current, ...patch, revision: current.revision + 1, updatedAt: at };
+  return { ...current, ...patch, revision: current.revision + 1, updatedAt: laterTimestamp(current.updatedAt, at) };
 }
 function resultAnswer(
   result: TopicResearchQuestionResult, session: TopicResearchSessionRecord,
@@ -101,9 +107,18 @@ export class TopicResearchOrchestrator {
       }
       session = await this.sessions.recoverRunningSession(
         session.id, lease.fencingEpoch, input.startedAt, input.ownerId,
-      ) ?? null as never;
+      );
+      if (session) {
+        const resetGrid = {
+          ...session.grid, updatedAt: laterTimestamp(session.grid.updatedAt, input.startedAt),
+          nodes: session.grid.nodes.map((node) =>
+            node.executionState === 'running' || node.executionState === 'failed'
+              ? { ...node, executionState: 'pending' as const } : node),
+        };
+        session = { ...session, grid: resetGrid };
+      }
     } else {
-      session = await this.sessions.claimForRun(session.id, input.startedAt, input.ownerId) ?? null as never;
+      session = await this.sessions.claimForRun(session.id, input.startedAt, input.ownerId);
     }
     if (!session) {
       const latest = await this.sessions.get(input.sessionId);
@@ -111,24 +126,30 @@ export class TopicResearchOrchestrator {
     }
 
     const epoch = session.runLease!.fencingEpoch;
-    const cycleNumber = Math.max(0, ...session.cycles.map((cycle) => cycle.cycleNumber)) + 1;
-    let current = nextSession(session, {
-      cycles: [...session.cycles, {
-        cycleNumber, status: 'running', gridVersion: 1,
-        startedAt: input.startedAt, updatedAt: input.startedAt,
-      }],
-    }, input.startedAt);
+    const activeCycle = [...session.cycles].reverse().find((cycle) => cycle.status === 'running');
+    const cycleNumber = activeCycle?.cycleNumber ?? Math.max(0, ...session.cycles.map((cycle) => cycle.cycleNumber)) + 1;
+    let current = activeCycle
+      ? nextSession(session, { grid: session.grid }, input.startedAt)
+      : nextSession(session, {
+          cycles: [...session.cycles, {
+            cycleNumber, status: 'running', gridVersion: 1,
+            startedAt: input.startedAt, updatedAt: input.startedAt,
+          }],
+        }, input.startedAt);
     if (!await this.sessions.saveOwned(current, input.ownerId, epoch)) {
       return { status: 'busy', session: await this.sessions.get(input.sessionId), processedQuestionIds: [], blockedQuestionIds: [] };
     }
 
     const processed: string[] = [];
+    const completedThisCycle = new Set((await this.journal.listBySession(current.id))
+      .filter((record) => record.cycleNumber === cycleNumber && record.status === 'completed')
+      .map((record) => record.questionId));
     let blocked: string[] = [];
     try {
       while (true) {
         const plan = buildExecutionPlan(current.grid.nodes);
         blocked = plan.blocked.map((item) => item.nodeId);
-        const questionId = plan.waves[0]?.nodeIds[0];
+        const questionId = plan.waves[0]?.nodeIds.find((id) => !completedThisCycle.has(id));
         if (!questionId) break;
         const question = current.grid.nodes.find((node) => node.id === questionId)!;
         const key = operationKey(current.id, cycleNumber, current.grid.id, question.id);
@@ -142,12 +163,7 @@ export class TopicResearchOrchestrator {
           requestHash, ownerId: input.ownerId, at: input.startedAt, staleBefore: input.staleBefore,
         });
         if (acquired.kind === 'completed') {
-          current = {
-            ...current,
-            grid: { ...current.grid, nodes: current.grid.nodes.map((node) =>
-              node.id === questionId ? { ...node, executionState: 'pending' } : node) },
-          };
-          // A completed journal entry is only written after its session checkpoint.
+          completedThisCycle.add(questionId);
           continue;
         }
         if (acquired.kind === 'busy' || acquired.kind === 'failed') {
@@ -161,7 +177,7 @@ export class TopicResearchOrchestrator {
         }
 
         const runningGrid = {
-          ...current.grid,
+          ...current.grid, updatedAt: laterTimestamp(current.grid.updatedAt, input.startedAt),
           nodes: current.grid.nodes.map((node) =>
             node.id === questionId ? { ...node, executionState: 'running' as const } : node),
         };
@@ -186,7 +202,7 @@ export class TopicResearchOrchestrator {
           const message = error instanceof Error ? error.message : String(error);
           await this.journal.fail(key, input.ownerId, journalEpoch, message, true, input.startedAt);
           const failedGrid = {
-            ...current.grid,
+            ...current.grid, updatedAt: laterTimestamp(current.grid.updatedAt, input.startedAt),
             nodes: current.grid.nodes.map((node) =>
               node.id === questionId ? { ...node, executionState: 'failed' as const } : node),
           };
@@ -212,7 +228,7 @@ export class TopicResearchOrchestrator {
           sourceById.set(source.id, source);
         }
         const nextGrid = {
-          ...current.grid,
+          ...current.grid, updatedAt: laterTimestamp(current.grid.updatedAt, input.startedAt),
           nodes: current.grid.nodes.map((node) => node.id === questionId ? {
             ...node, epistemicStatus: result.answer.epistemicStatus,
             disposition: result.answer.disposition ?? 'none',
@@ -236,6 +252,7 @@ export class TopicResearchOrchestrator {
           throw new Error('Operation journal completion lost ownership after the session checkpoint.');
         }
         processed.push(questionId);
+        completedThisCycle.add(questionId);
       }
 
       const plan = buildExecutionPlan(current.grid.nodes);
