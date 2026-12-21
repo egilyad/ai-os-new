@@ -246,3 +246,31 @@ A focused source inspection was performed at PR head `6271de4b`. This is a sourc
 Source evidence now supports a narrower statement: the fallback resolver has a hard-coded provider-level allowlist of Gemini and Groq, and the default complexity route selects Gemini. It does **not** yet prove that all primary routes, model downgrades, adapter-level retries, embeddings, or the user's effective local configuration are restricted to verified zero-cost routes.
 
 P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS. P2 independence remains unproven. Paid-fallback exclusion is **partially supported at the provider fallback-resolver layer only**, not accepted end-to-end. No provider calls, health checks, key resolution, or network requests were made. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+## 14. LLM adapter and embeddings fallback boundary audit — 2026-12-21
+
+Focused source inspection at PR head `77807043`. This remains a source audit, not a live execution trace.
+
+### LLM client path
+
+- `src/kernel/services/llm-client-service.ts`: `LLMClientService.chat()` selects the explicit `options.provider` or configured default, obtains that provider's adapter through `registry.getAdapter(provider)`, resolves that provider's key, and calls the selected adapter. This method does not itself construct or invoke a cross-provider fallback composite.
+- `src/kernel/services/provider-adapter-registry.ts`: `getAdapter(provider)` creates/caches a normal adapter for that provider. A separate method, `getOrCreateWithFallback(primary, fallback, keyResolver?)`, constructs a composite through `AdapterFactory.createWithFallback()`.
+- `src/llm/registry/adapter-factory.ts`: normal adapter construction can wrap a provider with same-adapter decorators such as Retry, Circuit Breaker, Rate Limit, Cache, and logging. The cross-provider `FallbackDecorator` is constructed only by the explicit `createWithFallback()` path.
+- `src/llm/decorators/fallback-decorator.ts`: when used, this composite retries the primary adapter and may invoke a different fallback provider after non-fatal errors. With a key resolver configured, it resolves a key for the fallback provider and fails closed if none is available. Without a resolver, legacy pass-through key behavior remains. Therefore, the composite's actual wiring and key-resolver state matter; its existence is not proof of safe routing.
+
+### Embeddings path
+
+- `src/kernel/services/embedding-service.ts`: when `providerId` is supplied, candidates are filtered to the matching provider ID; without it, the service iterates registered providers and continues after unavailability/errors. The explicit provider ID constrains this service's candidate list but does not prove the selected provider's own implementation is free-tier or free of internal routing.
+- `src/kernel/services/memory/provider-embedding-service.ts`: `isAvailable()` resolves an API key, and `embed()` resolves a key and performs an embedding request. Neither is safe to invoke for a no-network, no-credential E1 inspection. Its `describe()` method is configuration description only.
+
+### Interpretation and unresolved evidence
+
+The code contains distinct mechanisms that must not be conflated:
+1. ProviderRouter candidate selection and its provider-level fallback resolver.
+2. Same-provider retry/decorator behavior in the normal LLM adapter chain.
+3. An optional cross-provider fallback composite, constructed through a separate explicit registry/factory method.
+4. EmbeddingService's registered-provider iteration, with optional explicit provider pinning.
+
+This audit confirms the behavior of these individual components but does not establish all call sites that may construct fallback composites, the actual local DI wiring, the runtime provider/model selected for a particular request, or the user's current effective settings. A pinned embedding provider ID also does not prove the provider's account tier or billing status.
+
+P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS. P2 independent Analyst/Judge execution remains unproven. End-to-end paid-fallback exclusion remains unproven. No provider calls, health checks, credential resolution, embedding requests, or network requests were made. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
