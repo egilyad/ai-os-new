@@ -28,6 +28,7 @@ const stochasticSearch: Record<string, string> = {
     'ses.stop_unavailable': 'This session is not running in the current app instance.',
     'ses.resume': 'Resume with extended budget',
     'ses.accepted_history': 'Accepted history',
+    'ses.reference_snapshot': 'External reference snapshot (not accepted history)',
     'ses.no_accepted_items': 'No candidates have been accepted yet.',
     'ses.attempt_history': 'Attempt history',
     'ses.accepted_label': 'Accepted',
