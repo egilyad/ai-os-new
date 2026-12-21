@@ -1258,6 +1258,36 @@ describe('AssistantService', () => {
         expect(sharedLock.release).toHaveBeenCalledTimes(2);
     });
 
+    it('fails closed when the distributed browser mutation lease is already held by another tab', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
+        registry.register({
+            id: 'assistant.browser.click', group: 'work', description: 'click',
+            parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+            approvalRequired: true, run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'lease-busy', type: 'function', function: { name: 'assistant.browser.click', arguments: '{}' } }] },
+            { content: 'Mutation blocked.' },
+        ]);
+        const approval = vi.fn(async () => 'allow' as const);
+        const lock = {
+            acquire: vi.fn(async () => ({ lock: null, error: 'Resource locked by another tab' })),
+            release: vi.fn(async () => {}),
+            isFenceValid: vi.fn(async () => false),
+        };
+        const service = new AssistantService({
+            llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(),
+            agentId: 'assistant', browserMutationLock: lock as never,
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+            approvalService: { request: approval } as unknown as IToolApprovalService,
+        });
+        await service.ask({ text: 'click' });
+        expect(approval).toHaveBeenCalledTimes(1);
+        expect(lock.acquire).toHaveBeenCalledTimes(1);
+        expect(run).not.toHaveBeenCalled();
+    });
+
     it('fails closed before approval when browser mutation cross-tab locking is unavailable', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'must not execute' }));
