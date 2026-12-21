@@ -897,6 +897,7 @@ describe('AssistantService', () => {
             agentId: 'assistant',
             permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
             approvalService: { request } as unknown as IToolApprovalService,
+            audit: { append: vi.fn(async () => ({})) } as never,
         });
 
         await service.ask({ text: 'fill the search field' });
@@ -961,6 +962,31 @@ describe('AssistantService', () => {
             }),
         );
         expect(JSON.stringify(llm.calls[1]?.messages ?? [])).not.toContain(image);
+    });
+
+    it('does not execute a browser mutation cancelled while audit intent is being persisted', async () => {
+        const controller = new AbortController();
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'navigated' }));
+        registry.register({
+            id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
+            parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+            approvalRequired: true, approvalInput: () => ({ url: 'https://example.com' }), run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'cancel-nav', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Stopped.' },
+        ]);
+        const append = vi.fn(async () => { controller.abort(); return {}; });
+        const service = new AssistantService({
+            llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+            approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            audit: { append } as never,
+        });
+        await service.ask({ text: 'navigate', signal: controller.signal });
+        expect(append).toHaveBeenCalledTimes(1);
+        expect(run).not.toHaveBeenCalled();
     });
 
 });
