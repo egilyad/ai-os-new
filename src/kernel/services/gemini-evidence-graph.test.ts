@@ -48,7 +48,9 @@ describe('buildGeminiEvidenceDependencyGraph', () => {
         expect(first.edges.every((edge) => ids.has(edge.from) && ids.has(edge.to))).toBe(true);
         expect(first.edges.some((edge) => edge.to.includes('missing'))).toBe(false);
         expect(first.edges.some((edge) => edge.to.includes('orphan'))).toBe(false);
-        expect(first.diagnostics.map((item) => item.reference)).toEqual(expect.arrayContaining([\n            'evidence:missing-evidence', 'evidence:orphan', 'claim:missing-claim',\n        ]));
+        expect(first.diagnostics.map((item) => item.reference)).toEqual(expect.arrayContaining([
+            'evidence:missing-evidence', 'evidence:orphan', 'claim:missing-claim',
+        ]));
         expect(first.diagnostics.every((item) => item.code === 'missing_reference')).toBe(true);
     });
 
