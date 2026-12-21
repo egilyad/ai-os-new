@@ -100,7 +100,7 @@ export class ResearchFollowUpExecutionDispatcher {
     });
     const cycleNumber = Math.max(0, ...session.cycles.map(cycle => cycle.cycleNumber));
     const records = await this.journal.listBySession(sessionId);
-    const recordByKey = new Map(records.map(record => [record.idempotencyKey, record]));
+
     const dependencies = new Map(input.plan.dependencies.map(item => [item.taskId, item.dependsOnTaskIds]));
     const items: ResearchFollowUpDispatchItem[] = [];
 
@@ -108,8 +108,11 @@ export class ResearchFollowUpExecutionDispatcher {
       const key = this.operationKey(sessionId, cycleNumber, input.plan.id, task.id);
       const dependencyIds = dependencies.get(task.id) ?? [];
       const incompleteDependency = dependencyIds.find(dependencyId => {
-        const dependencyKey = this.operationKey(sessionId, cycleNumber, input.plan.id, dependencyId);
-        return recordByKey.get(dependencyKey)?.status !== 'completed';
+        // A checkpoint may advance the session revision and cause the caller to
+        // rebuild the plan. Dependency completion belongs to the session cycle,
+        // not to a particular immutable plan snapshot.
+        return !records.some(record => record.cycleNumber === cycleNumber
+          && record.questionId === dependencyId && record.status === 'completed');
       });
       if (incompleteDependency) {
         items.push({
