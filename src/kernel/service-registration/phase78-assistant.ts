@@ -123,7 +123,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 truncated: boolean;
             }>;
             act(action: string, params?: Record<string, unknown>, opts?: { signal?: AbortSignal }): Promise<{
-                ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string;
+                operationId: string; ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string;
             }>;
             clickSemantic(
                 snapshotId: string,
@@ -133,7 +133,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 expectedOrigin: string,
                 expectedHrefPreview: string,
                 opts?: { signal?: AbortSignal },
-            ): Promise<{ ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string }>;
+            ): Promise<{ operationId: string; ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string }>;
             fillSemantic(
                 snapshotId: string,
                 ref: string,
@@ -240,6 +240,7 @@ export const registerPhase78: Phase = ({ register }) => {
                     try {
                         const result = await browserUse.act('goto', { url }, { signal: context?.signal });
                         return {
+                            operationId: result.operationId,
                             ok: result.ok,
                             detail: result.output,
                             evidence: result.output,
