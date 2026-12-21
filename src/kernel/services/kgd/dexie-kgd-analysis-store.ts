@@ -190,6 +190,11 @@ const analysisRecordSchema = z.object({
     if (!topicSet.has(claim.topicId) || !dimensionSet.has(claim.dimension)) {
       issue(['evidence', 'claims', 'claims', index], 'Evidence claim references an unknown topic or dimension.');
     }
+    if (claim.extraction.provider !== record.evidence.claims.provider ||
+        claim.extraction.model !== record.evidence.claims.model ||
+        claim.extraction.extractedAt !== record.evidence.claims.extractedAt) {
+      issue(['evidence', 'claims', 'claims', index, 'extraction'], 'Claim extraction metadata must match the extraction batch.');
+    }
   }
 
   const contradictionPairs = new Set<string>();
@@ -226,6 +231,11 @@ const analysisRecordSchema = z.object({
     }
     if (assessmentPairs.has(pair)) issue(['evidence', 'crossCheck', 'assessments', index], 'Claim pair may be assessed only once.');
     assessmentPairs.add(pair);
+    if (assessment.provider !== record.evidence.crossCheck.provider ||
+        assessment.model !== record.evidence.crossCheck.model ||
+        assessment.assessedAt !== record.evidence.crossCheck.assessedAt) {
+      issue(['evidence', 'crossCheck', 'assessments', index], 'Assessment metadata must match the cross-check batch.');
+    }
     if ((assessment.relation === 'contradicts') !== contradictionPairs.has(pair)) {
       issue(['evidence', 'crossCheck', 'assessments', index, 'relation'], 'Contradiction assessment and claim references disagree.');
     }
