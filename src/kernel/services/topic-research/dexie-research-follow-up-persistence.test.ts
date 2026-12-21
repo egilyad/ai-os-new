@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
 import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
+import type { ResearchFollowUpFinalization } from '../../contracts/topic-research-follow-up-persistence';
 import { DexieResearchFollowUpPersistence } from './dexie-research-follow-up-persistence';
 
 const mocks = vi.hoisted(() => {
@@ -35,6 +36,12 @@ const review = (id = 'review-1'): ResearchFollowUpReviewHistory => ({
     missingCriteria: ['source_evidence'], answerRevisionIds: [], sourceIds: [],
     resolutionHistoryEntryIds: [], detail: 'Evidence incomplete.', reviewedAt: at,
   }],
+});
+const finalization = (id = 'final-1'): ResearchFollowUpFinalization => ({
+  id, sessionId, cycleNumber: 2, cycleId: 'cycle-1', sessionRevision: 3,
+  status: 'completed', finalizedAt: at,
+  taskCounts: { total: 1, accepted: 1, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
+  taskIds: ['task-1'], reasons: [],
 });
 const cycle = (id = 'cycle-1', revision = 3): ResearchFollowUpCycle => ({
   id, sessionId, sessionRevision: revision, calculatedAt: at,
@@ -88,6 +95,33 @@ describe('DexieResearchFollowUpPersistence', () => {
     await store.appendCycle(cycle(), 0); // identical retry is idempotent
     await expect(store.appendCycle({ ...cycle(), calculatedAt: '2026-12-21T13:00:00.000Z' }, 2))
       .rejects.toThrow(/cannot be overwritten/);
+  });
+
+  it('persists finalizations only against a stored cycle with sequence CAS and idempotent retries', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    const first = await store.appendFinalization(finalization(), 0);
+    expect(first.sequence).toBe(1);
+    await store.appendFinalization(finalization(), 0);
+    expect((await store.listFinalizations(sessionId)).map(item => item.sequence)).toEqual([1]);
+    await expect(store.appendFinalization(finalization('final-2'), 0)).rejects.toThrow(/sequence changed/);
+    const second = await store.appendFinalization(finalization('final-2'), 1);
+    expect(second.sequence).toBe(2);
+    await expect(store.appendFinalization({ ...finalization(), status: 'failed' }, 2))
+      .rejects.toThrow(/cannot be overwritten/);
+  });
+
+  it('rejects finalizations with missing cycles, inconsistent counts, or stale session revisions', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/cycle snapshot/);
+    await store.appendCycle(cycle(), 0);
+    await expect(store.appendFinalization({
+      ...finalization(), taskCounts: { ...finalization().taskCounts, total: 2 },
+    }, 0)).rejects.toThrow(/counts/);
+    mocks.rows.set('topic-research:session:' + sessionId, {
+      id: 'topic-research:session:' + sessionId, value: { id: sessionId, revision: 4 },
+    });
+    await expect(store.appendFinalization(finalization(), 0)).rejects.toThrow(/Stale follow-up finalization/);
   });
 
   it('rejects cycles calculated against an outdated session revision', async () => {
