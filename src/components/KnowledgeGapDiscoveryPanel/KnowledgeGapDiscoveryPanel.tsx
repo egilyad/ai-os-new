@@ -21,10 +21,16 @@ const errorText = (error: unknown) => error instanceof Error ? error.message : S
 const splitList = (value: string) => [...new Set(value.split(/[\n,;]+/).map((v) => v.trim()).filter(Boolean))];
 
 async function snapshotId(items: readonly CorpusItem[]): Promise<string> {
-  const payload = items.map(({ source }) => [source.sourceId, source.contentHash ?? '', source.version ?? ''].join(':')).sort().join('|');
-  const bytes = new TextEncoder().encode(payload);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  const hash = [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, '0')).join('').slice(0, 16);
+  const entries = await Promise.all(items.map(async ({ source }) => {
+    const sourceBytes = new TextEncoder().encode(source.text);
+    const sourceDigest = await crypto.subtle.digest('SHA-256', sourceBytes);
+    const sourceHash = [...new Uint8Array(sourceDigest)]
+      .map((value) => value.toString(16).padStart(2, '0')).join('');
+    return [source.sourceId, source.version ?? '', source.contentHash ?? '', sourceHash].join(':');
+  }));
+  const payload = entries.sort().join('|');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  const hash = [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, '0')).join('').slice(0, 16);
   return `wiki-snapshot-${hash}`;
 }
 
@@ -97,7 +103,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
       ]);
       const next = buildCorpusItems(pages, sources);
       setItems(next);
-      setSelectedIds((current) => current.length ? current.filter((id) => next.some((item) => item.source.sourceId === id)) : next.map((item) => item.source.sourceId));
+      setSelectedIds((current) => current.filter((id) => next.some((item) => item.source.sourceId === id)));
       setAnalyses(records);
       setSelectedAnalysisId((current) => records.some((item) => item.analysisId === current) ? current : (records[0]?.analysisId ?? ''));
     } catch (cause) {
