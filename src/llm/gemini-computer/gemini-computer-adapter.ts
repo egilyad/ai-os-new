@@ -9,6 +9,7 @@ import type {
 import { LLMError } from '../core/errors';
 import { LLMHttpClient, PROVIDER_HTTP_TIMEOUT_MS } from '../http/llm-http-client';
 import { rootLogger } from '../../kernel/services/logger-service';
+import { GEMINI_MODEL_CONFIG } from '../../kernel/utils/provider-default-models';
 
 const LOGGER = rootLogger.child('GeminiComputerAdapter');
 
@@ -54,7 +55,7 @@ const LOGGER = rootLogger.child('GeminiComputerAdapter');
  */
 
 export const GEMINI_COMPUTER_API_BASE = 'https://generativelanguage.googleapis.com';
-export const GEMINI_COMPUTER_DEFAULT_MODEL = 'gemini-3.5-flash';
+export const GEMINI_COMPUTER_DEFAULT_MODEL = GEMINI_MODEL_CONFIG.computerUse;
 const SESSION_MAP_CAP = 50;
 
 /** Gemini action → sidecar /act action. */
