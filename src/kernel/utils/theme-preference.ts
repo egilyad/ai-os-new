@@ -50,15 +50,7 @@ export function setTheme(theme: Theme): void {
 export function resolveInitialTheme(): Theme {
     const stored = readStoredTheme();
     if (stored) return stored;
-    try {
-        if (
-            typeof matchMedia !== 'undefined' &&
-            matchMedia('(prefers-color-scheme:dark)').matches
-        ) {
-            return 'dark';
-        }
-    } catch {
-        /* matchMedia unavailable */
-    }
+    // New installations always start in Light; OS preference must not silently
+    // override the product default. Explicitly stored user choices still win.
     return 'light';
 }
