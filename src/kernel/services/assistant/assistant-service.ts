@@ -87,16 +87,18 @@ interface BrowserUncertainMarker {
     recordedAt: number;
 }
 
+let inMemoryBrowserUncertainMarker: BrowserUncertainMarker | null = null;
+
 function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
     try {
-        if (typeof localStorage === 'undefined') return null;
+        if (typeof localStorage === 'undefined') return inMemoryBrowserUncertainMarker;
         const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
         if (!raw) {
             // A v1 marker predates operation IDs; preserve its quarantine during migration.
             if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) {
                 return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
             }
-            return null;
+            return inMemoryBrowserUncertainMarker;
         }
         const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
         if (parsed.version !== 2 || typeof parsed.action !== 'string' ||
@@ -123,7 +125,9 @@ export interface BrowserUncertainInspection {
 }
 
 export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | null {
-    const marker = readBrowserUncertainMarker();
+    const marker = readBrowserUncertainMarker() ?? (typeof localStorage === 'undefined'
+        ? { version: 2 as const, action: 'assistant.browser.unknown', recordedAt: 0 }
+        : null);
     if (!marker) return null;
     return {
         action: marker.action,
@@ -134,13 +138,15 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
 }
 
 function persistBrowserUncertainMarker(action: string, operationId?: string): void {
+    const marker: BrowserUncertainMarker = {
+        version: 2, action,
+        ...(typeof operationId === 'string' && /^[a-f0-9]{32}$/i.test(operationId) ? { operationId } : {}),
+        recordedAt: Date.now(),
+    };
+    inMemoryBrowserUncertainMarker = marker;
     try {
         if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify({
-                version: 2, action,
-                ...(typeof operationId === 'string' && /^[a-f0-9]{32}$/i.test(operationId) ? { operationId } : {}),
-                recordedAt: Date.now(),
-            } satisfies BrowserUncertainMarker));
+            localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify(marker));
         }
     } catch (e) {
         LOGGER.warn('Assistant', 'could not persist browser mutation quarantine; in-memory guard remains active', {
