@@ -46,7 +46,7 @@ function assertSameSubmission(
       || JSON.stringify(unique(outcome.answerRevisionIds)) !== JSON.stringify(entry.answerRevisionIds)
       || JSON.stringify(unique(outcome.sourceIds)) !== JSON.stringify(entry.sourceIds)
       || JSON.stringify(unique(outcome.resolutionHistoryEntryIds)) !== JSON.stringify(entry.resolutionHistoryEntryIds)
-      || (outcome.detail?.trim() || '') !== (entry.detail || '');
+      || (Boolean(outcome.detail?.trim()) && outcome.detail!.trim() !== entry.detail);
   })) {
     throw new Error('Follow-up review ID collision: the persisted review contains different outcomes.');
   }
