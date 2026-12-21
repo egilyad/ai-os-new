@@ -52,7 +52,7 @@ function createMemoryLeaseStore(): LeaseStoreAdapter {
         releaseLease: async (id, ownerId, epoch) => {
             const current = leases.get(id);
             if (!current || current.ownerId !== ownerId || current.fencingEpoch !== epoch) return false;
-            leases.delete(id);
+            leases.set(id, { ...current, expiresAtMs: 0 });
             return true;
         },
     };
