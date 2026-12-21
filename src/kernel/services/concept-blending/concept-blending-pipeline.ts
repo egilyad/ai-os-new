@@ -32,13 +32,16 @@ export function rankCandidates(session: ConceptBlendingSession): BlendingCandida
 export class ConceptBlendingPipeline {
   constructor(private readonly llm: ConceptBlendingLlmPort, private readonly now: () => string = () => new Date().toISOString()) {}
 
-  createSession(input: { id: string; goal: string; inputConcepts: readonly string[] }): ConceptBlendingSession {
+  createSession(input: { id: string; goal: string; inputConcepts: readonly string[]; providerId?: string; modelId?: string }): ConceptBlendingSession {
     const concepts = input.inputConcepts.map((item) => item.trim()).filter(Boolean);
     if (!input.id.trim() || !input.goal.trim()) throw new Error('Concept Blending requires a session ID and goal.');
     if (concepts.length < 2) throw new Error('Concept Blending requires at least 2 non-empty input concepts.');
     const ts = this.now();
     return {
-      id: input.id, goal: input.goal.trim(), inputConcepts: concepts, currentPhaseIndex: 0,
+      id: input.id, goal: input.goal.trim(), inputConcepts: concepts,
+      ...(input.providerId ? { providerId: input.providerId } : {}),
+      ...(input.modelId ? { modelId: input.modelId } : {}),
+      currentPhaseIndex: 0,
       status: 'draft', phaseOutputs: [], candidates: [], createdAt: ts, updatedAt: ts,
     };
   }
@@ -59,6 +62,7 @@ export class ConceptBlendingPipeline {
       try {
         const result = await this.llm.runPhase({
           phase, goal: session.goal, inputConcepts: session.inputConcepts,
+          providerId: session.providerId, modelId: session.modelId,
           previousOutputs: session.phaseOutputs, signal: options?.signal,
         });
         if (typeof result.content !== 'string' || !result.content.trim()) throw new Error(`Phase ${phase} returned empty content.`);
