@@ -111,6 +111,16 @@ describe('gemini-computer mapping', () => {
 });
 
 describe('gemini-computer wire format', () => {
+    it('blocks Computer Use locally under the Free Tier policy', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock as unknown as typeof fetch);
+        const adapter = new GeminiComputerAdapter();
+        await expect(
+            adapter.doSendMessage([{ role: 'user', content: 'click center' }], 'auto', 'k', opts(), undefined),
+        ).rejects.toThrow(/blocked locally/);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     const realFetch = globalThis.fetch;
 
     beforeEach(() => {
@@ -144,7 +154,7 @@ describe('gemini-computer wire format', () => {
                 };
             }) as unknown as typeof fetch,
         );
-        const adapter = new GeminiComputerAdapter();
+        const adapter = new GeminiComputerAdapter(undefined, false);
         const res = await adapter.doSendMessage([{ role: 'user', content: 'click center' }], 'auto', 'AIza-test', opts(), undefined);
         assert.equal(seen.length, 1);
         expect(seen[0].url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions');
