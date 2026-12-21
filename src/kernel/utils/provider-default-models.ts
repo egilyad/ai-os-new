@@ -8,8 +8,12 @@
 export const GEMINI_MODEL_CONFIG = {
     chat: 'gemini-3.8-flash',
     chatFallbacks: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
-    embedding: 'gemini-embedding-001',
-    imageGeneration: 'gemini-nano-banana-3',
+    // Keep current runtime model until stored-vector migration is planned.
+    embedding: 'text-embedding-004',
+    embeddingNext: 'gemini-embedding-001',
+    // Nano Banana uses a different API surface; do not route through legacy Imagen SDK call.
+    imageGeneration: 'imagen-3.0-generate-001',
+    imageGenerationNext: 'gemini-nano-banana-3',
     liveConversation: 'gemini-3.8-flash',
     computerUse: 'gemini-3.5-flash',
 } as const;
@@ -21,7 +25,7 @@ export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
     groq: 'openai/gpt-oss-120b',
     gemini: GEMINI_MODEL_CONFIG.chat,
     gemini_flash: GEMINI_MODEL_CONFIG.chat,
-    gemini_pro: GEMINI_MODEL_CONFIG.chat,
+    gemini_pro: 'gemini-3.1-pro',
     anthropic: 'claude-3-5-sonnet',
     openrouter: 'meta-llama/llama-3.1-8b-instruct',
     // NVIDIA NIM Oct-2026: gpt-oss served on the API (llama-4-maverick
