@@ -351,7 +351,10 @@ describe('BrowserUseService (phase70)', () => {
             'https://example.com',
             'text',
             'multi agent systems',
-        )).rejects.toThrow(/response body unavailable; status=completed; inspect the page before retrying/i);
+        )).rejects.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            message: expect.stringMatching(/response body unavailable; status=completed; inspect the page before retrying/i),
+        });
         expect(operationId).toMatch(/^[a-f0-9]{32}$/);
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[0]).toContain('/fill');
