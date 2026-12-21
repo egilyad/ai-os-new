@@ -63,6 +63,12 @@ export class ResearchFollowUpReviewCoordinator {
     private readonly persistence: ResearchFollowUpPersistence,
   ) {}
 
+  async listHistories(sessionId: string): Promise<readonly ResearchFollowUpReviewHistory[]> {
+    const id = sessionId.trim();
+    if (!id) throw new Error('Follow-up review history lookup requires a session ID.');
+    return this.persistence.listReviewHistories(id);
+  }
+
   async review(input: {
     readonly sessionId: string;
     readonly queue: ResearchFollowUpQueue;
