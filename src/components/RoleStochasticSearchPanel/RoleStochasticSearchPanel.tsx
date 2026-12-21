@@ -52,7 +52,7 @@ const RoleStochasticSearchPanel: React.FC = () => {
             const next = await roleExperimentStore.listExperiments();
             next.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
             setExperiments(next);
-            const id = preferredId ?? selectedIdRef.current ?? next[0]?.experimentId ?? '';
+            const id = preferredId ?? (selectedIdRef.current || next[0]?.experimentId || '');
             const exists = next.some((item) => item.experimentId === id);
             const activeId = exists ? id : (next[0]?.experimentId ?? '');
             selectedIdRef.current = activeId;
@@ -230,7 +230,7 @@ const RoleStochasticSearchPanel: React.FC = () => {
                 ) : (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 8, marginTop: 12 }}>
                         {experiments.map((experiment) => (
-                            <button key={experiment.experimentId} onClick={() => { setSelectedId(experiment.experimentId); void roleExperimentStore.listRuns(experiment.experimentId).then(setRuns).catch((cause) => setError(errorText(cause))); }}
+                            <button key={experiment.experimentId} onClick={() => { selectedIdRef.current = experiment.experimentId; setSelectedId(experiment.experimentId); void roleExperimentStore.listRuns(experiment.experimentId).then(setRuns).catch((cause) => setError(errorText(cause))); }}
                                 style={{ ...buttonStyle, textAlign: 'left', borderColor: selectedId === experiment.experimentId ? 'var(--accent)' : 'var(--border-default)' }}>
                                 <strong>{experiment.config.query.slice(0, 72)}</strong>
                                 <span style={{ display: 'block', fontSize: 11, color: 'var(--text-secondary)', marginTop: 4 }}>{experiment.status} · {experiment.config.totalRuns} planned</span>
