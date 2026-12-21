@@ -236,6 +236,7 @@ Commits:
 - `caf3a0ffd20d586e30bb18cd6c9d9836bc02acee` — capture DOM nodes as JS handles in one page evaluation, avoiding a selector-index race.
 - `09dee64bc5cc9165e4e5e2304b90adee277e171c` — derive snapshot truncation from the captured node array.
 - `5705e759f380fe0e27c9603003449eef4e4287ad` — adapt the semantic reference tests to the retained JS element-handle contract.
+- `49752973a733a05fdb8dee91afdcd64c2a9094c2` — dispose unclaimed JS handles if snapshot construction fails.
 
 The snapshot now obtains the eligible DOM nodes as JavaScript handles in a single page evaluation, then retains each node's Playwright handle. It does not perform a later selector/index lookup that could accidentally bind a ref to a replacement node. Before accepting the ref, the sidecar re-reads semantic identity from that exact handle and checks that it is connected, visible, and still has the same role/name. `/resolve` rechecks the same retained node; it no longer performs a fresh `get_by_role(role, name)` lookup. If the original node is detached or its role/name changes, the whole snapshot is invalidated. Hidden or disabled nodes are refused. The check also uses Playwright's enabled-state semantics, including disabled fieldset inheritance.
 
