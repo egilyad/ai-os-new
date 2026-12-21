@@ -62,7 +62,7 @@ Commit sequence on `feat/component-registry-core`:
 - Chat fallback preference: `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`.
 - Live conversation: `gemini-3.8-flash` (this is the existing browser speech + text-generation flow, not the native Gemini Live API).
 - Computer Use: `gemini-3.5-flash`.
-- Embedding migration target: `gemini-embedding-001`, **not activated yet**. Existing stored vectors may use a different dimension/space; migration and re-indexing must be planned first.
+- Gemini embedding helper: `gemini-embedding-2` (current stable model). `GoogleGenAIService` uses it for its embedding/clustering helper. The separate opt-in memory provider configuration remains unchanged (`enabled: false`, provider `openai`, model `text-embedding-3-small`).
 - Image migration target: `gemini-nano-banana-3`, **not activated yet**. Existing image method still uses the legacy Imagen SDK request shape; Nano Banana requires a compatible API path and must not be routed through it.
 - Existing `gemini_pro` provider alias is preserved to avoid silently changing its semantics.
 
@@ -98,3 +98,19 @@ The account/project's actual Free Tier eligibility and quota remain external sta
 - Code-level free-tier UI guard: Google Studio's Search Grounding, Imagen, and Vertex Search tabs are disabled and visibly marked Paid; the chat Search Grounding toggle is disabled. This prevents the current Google Studio UI from accidentally initiating these non-free features.
 
 - The model-launch surface `ModelExplorerPanel` now filters Google/Gemini choices against `GEMINI_FREE_TEXT_MODELS`; the general provider catalog remains read-only/reference-oriented and can continue showing paid model entries with their reference prices.
+
+
+## Stage 2.3 embedding audit and safe model update
+
+- Google’s current model lifecycle lists `text-embedding-004` as retired on 2026-01-14 and recommends `gemini-embedding-2`; `gemini-embedding-001` is itself scheduled for retirement on 2028-05-14. The migration target was therefore advanced from `gemini-embedding-001` to stable `gemini-embedding-2`.
+- `gemini-embedding-2` supports text, image, video, audio, and PDF inputs; input limit 8,192 tokens; output dimensions 128–3,072 (recommended 768, 1,536, 3,072). Standard text embedding input is listed as Free Tier. This does not imply free batch pricing or account/project quota eligibility.
+- `GEMINI_MODEL_CONFIG.embedding` now points to `gemini-embedding-2`; `GoogleGenAIService.getEmbedding/getEmbeddings` use this capability-specific setting. The old `text-embedding-004` default is no longer selected by this helper.
+- Important separation: the main `MemoryEngine` provider-backed embedding path is a different system. In `config-registry.ts`, `services.memory.providerEmbeddings.enabled` defaults to `false`, with provider `openai` and model `text-embedding-3-small`. With that option off, memory continues to use the offline hash embedding. The Gemini model config does not silently switch the memory store.
+- The opt-in `ProviderEmbeddingService` sends OpenAI-compatible `/embeddings` requests and records model/dimensions in memory vector metadata. It is not migrated to Gemini 2 by this change. If configured to Gemini, it needs a native Gemini embedding adapter before using task types or output dimensionality; do not assume OpenAI compatibility preserves those options.
+- The GoogleGenAIService clustering helper computes vectors in-memory and returns cluster assignments; it does not persist those vectors. Any future persistent Gemini embedding rollout must choose a fixed output dimension, tag vectors by model and dimension, and perform a full re-embedding before comparing vectors from a new model space.
+- No live API calls were made. The model-ID update is static; tests were updated but have not been confirmed running in CI.
+
+### Stage 2.3 source checks (2026-12-21)
+
+- Gemini model lifecycle: https://ai.google.dev/gemini-api/docs/deprecations — `text-embedding-004` retired; `gemini-embedding-2` stable and recommended replacement.
+- Gemini Embedding 2 model page: https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2 — supported modalities, token limit, output dimensions, and Standard Free Tier pricing.
