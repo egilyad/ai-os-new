@@ -482,3 +482,19 @@ Implemented on 2026-12-21.
 - The trace is a navigational view of recorded references, not a causal path or proof of claim validity. Disconnected records remain outside the selected node's trace.
 - No new dependency, persistence, database schema, network request or model call was introduced.
 - Tests have been authored but not executed; no local npm runner or confirmed GitHub Actions run is available.
+
+
+## 19. Stage 4.15 — Evidence Graph Insights
+
+Implemented on 2026-12-21.
+
+- Added a pure deterministic graph-insight analyzer over the request-local dependency graph.
+- Reports cross-type connectors when a node has at least two distinct neighbors spanning at least two node types. This is a structural degree/diversity heuristic, not graph centrality or semantic importance.
+- Identifies isolated nodes, claims with zero linked evidence records, and claims with exactly one linked record.
+- Surfaces unresolved tension nodes and anomaly nodes that reference affected claims.
+- The UI presents graph-level counts and per-node insights; each insight can open the existing node inspector.
+- Dangling endpoints are ignored by the analyzer. The existing graph diagnostics remain visible separately.
+- These signals do not assess truth, evidence quality, source independence, causal importance, or calibrated confidence. A single evidence link is not automatically weak evidence; it is only low structural coverage.
+- Added deterministic tests for connectors, isolated nodes, claim coverage, unresolved tensions, anomaly-to-claim links, empty graphs and dangling-edge handling.
+- No new dependency, persistence, database schema, model call or network request was introduced.
+- Tests are authored but not executed; no local npm runner or confirmed GitHub Actions run is available.
