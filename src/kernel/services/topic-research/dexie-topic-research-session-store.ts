@@ -4,6 +4,7 @@ import type {
   TopicResearchSessionStore,
 } from '../../contracts/topic-research-persistence';
 import { getDexieDb } from '../database-service';
+import { buildExecutionPlan } from './question-grid-planner';
 
 const PREFIX = 'topic-research:session:';
 const keyFor = (id: string) => PREFIX + id;
@@ -65,8 +66,8 @@ const sessionSchema = z.object({
 
 function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessionRecord {
   const parsed = sessionSchema.safeParse(row.value);
-  if (!parsed.success || (expectedId && row.id !== keyFor(expectedId)) ||
-      (parsed.success && expectedId && parsed.data.id !== expectedId)) {
+  if (!parsed.success || (parsed.success && row.id !== keyFor(parsed.data.id)) ||
+      (expectedId && parsed.success && parsed.data.id !== expectedId)) {
     throw new Error('Topic Research session record is corrupted or incompatible.');
   }
   const session = parsed.data as TopicResearchSessionRecord;
@@ -74,6 +75,25 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
   if (profileIds.size !== session.profile.nodes.length ||
       session.profile.nodes.some((node) => node.parentId && !profileIds.has(node.parentId))) {
     throw new Error('Topic Research profile contains duplicate IDs or unresolved parent references.');
+  }
+  for (const node of session.profile.nodes) {
+    const visited = new Set<string>([node.id]);
+    let parentId = node.parentId;
+    while (parentId) {
+      if (visited.has(parentId)) throw new Error('Topic Research profile contains a parent cycle.');
+      visited.add(parentId);
+      parentId = session.profile.nodes.find((candidate) => candidate.id === parentId)?.parentId;
+    }
+  }
+  const gridNodeIds = new Set(session.grid.nodes.map((node) => node.id));
+  if (gridNodeIds.size !== session.grid.nodes.length ||
+      session.grid.nodes.some((node) => node.profileNodeId && !profileIds.has(node.profileNodeId))) {
+    throw new Error('Topic Research Question Grid contains duplicate IDs or unknown profile references.');
+  }
+  try {
+    buildExecutionPlan(session.grid.nodes);
+  } catch (error) {
+    throw new Error('Topic Research Question Grid is invalid: ' + (error instanceof Error ? error.message : String(error)));
   }
   const sourceIds = new Set(session.sources.map((source) => source.id));
   if (sourceIds.size !== session.sources.length) throw new Error('Topic Research source IDs must be unique.');
@@ -110,9 +130,13 @@ function assertCheckpoint(current: TopicResearchSessionRecord, next: TopicResear
   if (next.revision !== current.revision + 1) {
     throw new Error('Topic Research checkpoint revision must increment exactly once.');
   }
-  if (next.profile.version < current.profile.version || next.grid.id !== current.grid.id ||
-      next.grid.updatedAt < current.grid.updatedAt) {
-    throw new Error('Topic Research profile/grid version cannot move backwards or change identity.');
+  const profileChanged = JSON.stringify(next.profile.nodes) !== JSON.stringify(current.profile.nodes);
+  if (next.profile.version < current.profile.version ||
+      (profileChanged && next.profile.version !== current.profile.version + 1) ||
+      (!profileChanged && next.profile.version !== current.profile.version) ||
+      next.grid.id !== current.grid.id || next.grid.updatedAt < current.grid.updatedAt ||
+      (JSON.stringify(next.grid) !== JSON.stringify(current.grid) && next.grid.updatedAt <= current.grid.updatedAt)) {
+    throw new Error('Topic Research profile/grid version cannot move backwards, mutate without a version, or change identity.');
   }
   assertAppendOnly(current.answerRevisions, next.answerRevisions, 'answer revision');
   assertAppendOnly(current.sources, next.sources, 'source reference');
