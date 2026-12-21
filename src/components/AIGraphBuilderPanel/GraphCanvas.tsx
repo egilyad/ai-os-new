@@ -100,7 +100,7 @@ export function buildGraphCanvasElements(
                     })
                 : { x: depth * 260, y: row * 132 };
         const visualStyle = graph.style === 'sticky'
-            ? { background: 'var(--bg-secondary)', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.12)' }
+            ? { background: 'var(--surface-alt)', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.12)' }
             : graph.style === 'editorial'
                 ? { background: 'var(--bg-elevated)', borderRadius: 2, borderLeft: '4px solid var(--accent)', fontFamily: 'Georgia, serif' }
                 : graph.style === 'outline'
@@ -116,7 +116,7 @@ export function buildGraphCanvasElements(
                 width: 190,
                 padding: 10,
                 border: selected ? '2px solid var(--accent)' : '1px solid var(--border-default)',
-                color: 'var(--text-primary)',
+                color: 'var(--text-main)',
                 fontSize: 13,
                 fontWeight: selected ? 650 : 500,
                 ...visualStyle,
@@ -244,7 +244,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                 border: '1px solid var(--border-subtle)',
                 borderRadius: 10,
                 overflow: 'hidden',
-                background: 'var(--bg-secondary)',
+                background: 'var(--surface-alt)',
             }}
         >
             <ReactFlow
@@ -284,7 +284,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                                 borderRadius: 7,
                                 padding: '6px 9px',
                                 background: 'var(--bg-elevated)',
-                                color: 'var(--text-primary)',
+                                color: 'var(--text-main)',
                                 cursor: 'pointer',
                                 fontSize: 12,
                             }}
