@@ -549,7 +549,7 @@ export class BrowserUseService {
             if (response.status >= 300 && response.status < 400) {
                 throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
             }
-            const raw = await this.readOperationBody(response, operation.operationId, cfg);
+            const raw = await this.readOperationBody(response, operation.operationId, cfg, linked.signal);
             if (!response.ok) {
                 let message = `sidecar HTTP ${response.status}`;
                 try {
