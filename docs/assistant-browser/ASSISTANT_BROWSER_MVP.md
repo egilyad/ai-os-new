@@ -25,6 +25,10 @@ If `BROWSER_USE_LLM_API_KEY` is absent, the sidecar uses its limited Playwright 
 
 The default local sidecar URL is `http://localhost:3100/execute`. Remote setups can use the existing gateway configuration. `BROWSER_USE_ALLOWED_DOMAINS` can restrict visited domains. The sidecar validates HTTP(S) URLs and applies its SSRF host checks.
 
+## Chat presentation
+
+The latest browser screenshot is passed through the Assistant tool event and rendered inline in the Assistant chat. It is treated as ephemeral UI media: it is not inserted into the model transcript and is intentionally not serialized into the existing chat-history records. Loading an older session therefore restores the text and action trace, but not the screenshot binary.
+
 ## Initial safety boundary
 
 The first Assistant browser action is for navigation and information gathering. It blocks explicit task requests for purchases, payments, transfers, account changes, deletions, and sending/publishing actions. It never accepts passwords, payment details, or one-time codes as task input. Browser tasks are approval-gated before execution.
