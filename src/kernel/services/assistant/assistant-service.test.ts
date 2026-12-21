@@ -655,4 +655,53 @@ describe('AssistantService', () => {
         expect(run).toHaveBeenCalledTimes(1);
     });
 
+    it('forwards browser screenshots to the UI event without putting image data in the model transcript', async () => {
+        const image = 'data:image/png;base64,iVBORw0KGgo=';
+        const registry = new AssistantActionRegistry();
+        registry.register({
+            id: 'assistant.browser',
+            group: 'work',
+            description: 'browser',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:read',
+            run: async () => ({
+                ok: true,
+                detail: 'Opened example.com',
+                evidence: 'title=Example Domain',
+                browserPreview: { dataUrl: image, alt: 'Browser screenshot' },
+            }),
+        });
+        const llm = llmStub([
+            {
+                content: '',
+                toolCalls: [{
+                    id: 'browser-shot',
+                    type: 'function',
+                    function: { name: 'assistant.browser', arguments: '{}' },
+                }],
+            },
+            { content: 'The page is open.' },
+        ]);
+        const events = makeEvents();
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events,
+            agentId: 'assistant',
+        });
+
+        await service.ask({ text: 'open example.com' });
+
+        expect(events.emit).toHaveBeenCalledWith(
+            'assistant:tool:call',
+            expect.objectContaining({
+                action: 'assistant.browser',
+                status: 'done',
+                browserPreview: { dataUrl: image, alt: 'Browser screenshot' },
+            }),
+        );
+        expect(JSON.stringify(llm.calls[1]?.messages ?? [])).not.toContain(image);
+    });
+
 });
