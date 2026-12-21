@@ -543,6 +543,7 @@ describe('BrowserUseService (phase70)', () => {
         const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(url).toBe('http://localhost:3100/act');
         expect(init.redirect).toBe('manual');
+        expect(new Headers(init.headers).get('X-Browser-Operation-Id')).toBe(res.operationId);
         await svc.destroy();
     });
 
