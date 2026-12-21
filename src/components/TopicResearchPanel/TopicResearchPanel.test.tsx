@@ -152,14 +152,14 @@ describe('TopicResearchPanel', () => {
     render(<Panel />);
     await screen.findByLabelText('Research provider');
     const button = screen.getByRole('button', { name: 'Run cycle' });
-    expect(button).toBeDisabled();
+    expect((button as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Research provider'), { target: { value: 'test-provider' } });
     fireEvent.change(screen.getByLabelText('Research model'), { target: { value: 'test-model' } });
     fireEvent.click(button);
     await waitFor(() => expect(mocks.runCycle).toHaveBeenCalledWith(expect.objectContaining({
       sessionId: 'session-1', model: { provider: 'test-provider', model: 'test-model' },
     })));
-    expect(await screen.findByRole('status')).toHaveTextContent('processed 1');
+    expect((await screen.findByRole('status')).textContent).toContain('processed 1');
   });
 
 });
