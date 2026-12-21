@@ -627,6 +627,9 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
     validated_url = _check_url(page.url, allowed)
 
     ref_handles: dict[str, dict[str, Any]] = {}
+    properties: dict[str, Any] = {}
+    processed_property_keys: set[str] = set()
+    node_array_handle = None
     try:
         node_array_handle = await page.evaluate_handle("""(selector) => {
             const inferRole = (el) => {
@@ -681,10 +684,11 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
         properties = await node_array_handle.get_properties()
         truncated = sum(1 for key in properties if key.isdigit()) >= 200
         await node_array_handle.dispose()
+        node_array_handle = None
         safe_elements: list[dict[str, Any]] = []
-        ref_handles: dict[str, dict[str, Any]] = {}
         for key in sorted((key for key in properties if key.isdigit()), key=int):
             node_ref = properties[key]
+            processed_property_keys.add(key)
             handle = node_ref.as_element()
             if handle is None:
                 await node_ref.dispose()
@@ -735,6 +739,17 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
             "ticketId": req.ticketId,
         }
     except HTTPException:
+        if node_array_handle is not None:
+            try:
+                await node_array_handle.dispose()
+            except Exception:
+                pass
+        for key, node_ref in properties.items():
+            if key.isdigit() and key not in processed_property_keys:
+                try:
+                    await node_ref.dispose()
+                except Exception:
+                    pass
         for item in ref_handles.values():
             try:
                 await item['handle'].dispose()
@@ -742,6 +757,17 @@ async def snapshot(req: SnapshotRequest) -> dict[str, Any]:
                 pass
         raise
     except Exception as e:
+        if node_array_handle is not None:
+            try:
+                await node_array_handle.dispose()
+            except Exception:
+                pass
+        for key, node_ref in properties.items():
+            if key.isdigit() and key not in processed_property_keys:
+                try:
+                    await node_ref.dispose()
+                except Exception:
+                    pass
         for item in ref_handles.values():
             try:
                 await item['handle'].dispose()
