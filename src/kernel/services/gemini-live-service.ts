@@ -145,6 +145,20 @@ export class GeminiLiveService implements IGeminiLiveService {
             this.recognition.start();
         } catch (e) {
             this._started = false;
+            this.aborted = true;
+            this.clearRestartTimer();
+            const recognition = this.recognition;
+            this.recognition = null;
+            if (recognition) {
+                recognition.onresult = null;
+                recognition.onerror = null;
+                recognition.onend = null;
+                try {
+                    recognition.stop();
+                } catch {
+                    // The browser may already have stopped the recognizer.
+                }
+            }
             this.session = { ...this.session, status: 'error', error: String(e) };
         }
     }
@@ -161,7 +175,11 @@ export class GeminiLiveService implements IGeminiLiveService {
             recognition.onresult = null;
             recognition.onerror = null;
             recognition.onend = null;
-            recognition.stop();
+            try {
+                recognition.stop();
+            } catch {
+                // Stopping an already-ended browser recognizer is a no-op for this session.
+            }
         }
         this.synth?.cancel();
         this.session = { ...this.session, status: 'idle' };
