@@ -31,6 +31,26 @@ export interface GeminiEvidenceDependencyGraph {
     diagnostics: GeminiEvidenceGraphDiagnostic[];
 }
 
+export interface GeminiEvidenceGraphFilter {
+    query?: string;
+    type?: GeminiEvidenceGraphNodeType | 'all';
+}
+
+export function filterGeminiEvidenceDependencyGraph(
+    graph: GeminiEvidenceDependencyGraph,
+    filter: GeminiEvidenceGraphFilter = {},
+): GeminiEvidenceDependencyGraph {
+    const query = filter.query?.trim().toLocaleLowerCase() ?? '';
+    const nodes = graph.nodes.filter((node) =>
+        (!filter.type || filter.type === 'all' || node.type === filter.type)
+        && (!query || [node.id, node.label, node.detail, node.status]
+            .some((value) => value?.toLocaleLowerCase().includes(query))),
+    );
+    const visibleIds = new Set(nodes.map((node) => node.id));
+    const edges = graph.edges.filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to));
+    return { nodes, edges, diagnostics: graph.diagnostics };
+}
+
 /**
  * Builds a deterministic, request-local dependency graph from validated report references.
  * Edges describe recorded references only; they do not assert truth or causal relationships.
