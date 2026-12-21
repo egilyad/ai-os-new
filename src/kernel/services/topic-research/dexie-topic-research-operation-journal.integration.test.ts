@@ -69,4 +69,26 @@ describe('DexieTopicResearchOperationJournal IndexedDB integration', () => {
     expect(completed.kind).toBe('completed');
     expect(await new DexieTopicResearchOperationJournal().listBySession(base.sessionId)).toHaveLength(1);
   });
+  it('refuses to reopen a cycle after its finalization is durably stored', async () => {
+    const finalizationId = 'finalized-cycle-1';
+    const id = 'topic-research:follow-up:finalization:' +
+      encodeURIComponent(base.sessionId) + ':' + encodeURIComponent(finalizationId);
+    await db.keyValue.add({
+      id,
+      value: {
+        id: finalizationId,
+        sessionId: base.sessionId,
+        cycleNumber: base.cycleNumber,
+        sequence: 1,
+      },
+      createdAt: Date.parse(base.at),
+      version: 1,
+    });
+
+    await expect(new DexieTopicResearchOperationJournal().acquire(base))
+      .rejects.toThrow(/cycle is finalized/);
+    expect(await db.keyValue.get('topic-research:operation:' +
+      encodeURIComponent(base.idempotencyKey))).toBeUndefined();
+  });
+
 });
