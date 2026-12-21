@@ -77,4 +77,5 @@ jobs:
           src/kernel/services/topic-research/topic-research-orchestrator.test.ts
           src/kernel/services/topic-research/topic-research-export.test.ts
           src/kernel/services/topic-research/topic-research-session-service.test.ts
+          src/components/TopicResearchPanel/TopicResearchPanel.test.tsx
           --pool=forks --no-coverage
