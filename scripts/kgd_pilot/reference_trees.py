@@ -1,6 +1,6 @@
 """Versioned E1 ground-truth tree and control questions.
 
-Criteria are synthesized from three independent vendor documentation sources.
+Criteria are synthesized from four separate vendor documentation sources.
 This is a pilot reference set, not a universal taxonomy of vector databases.
 """
 from __future__ import annotations
