@@ -79,6 +79,7 @@ jobs:
           src/kernel/services/topic-research/research-follow-up-prioritizer.test.ts
           src/kernel/services/topic-research/research-follow-up-planner.test.ts
           src/kernel/services/topic-research/research-follow-up-review.test.ts
+          src/kernel/services/topic-research/research-follow-up-review-coordinator.test.ts
           src/kernel/services/topic-research/research-follow-up-feedback.test.ts
           src/kernel/services/topic-research/research-follow-up-cycle.test.ts
           src/kernel/services/topic-research/dexie-research-follow-up-persistence.test.ts
