@@ -40,11 +40,11 @@ export function filterGeminiEvidenceDependencyGraph(
     graph: GeminiEvidenceDependencyGraph,
     filter: GeminiEvidenceGraphFilter = {},
 ): GeminiEvidenceDependencyGraph {
-    const query = filter.query?.trim().toLocaleLowerCase() ?? '';
+    const query = filter.query?.trim().toLowerCase() ?? '';
     const nodes = graph.nodes.filter((node) =>
         (!filter.type || filter.type === 'all' || node.type === filter.type)
         && (!query || [node.id, node.label, node.detail, node.status]
-            .some((value) => value?.toLocaleLowerCase().includes(query))),
+            .some((value) => value?.toLowerCase().includes(query))),
     );
     const visibleIds = new Set(nodes.map((node) => node.id));
     const edges = graph.edges.filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to));
