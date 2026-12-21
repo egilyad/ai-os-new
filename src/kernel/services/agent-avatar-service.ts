@@ -4,6 +4,7 @@
  */
 
 import { rootLogger } from './logger-service';
+import { AGENT_AVATAR_COLORS, AGENT_AVATAR_EMOJIS, generateCanonicalAgentAvatar, hashAgentId } from './agent-avatar-palette';
 
 const LOGGER = rootLogger.child('AgentAvatar');
 
@@ -14,42 +15,8 @@ export interface AvatarConfig {
 }
 
 const DEFAULT_CONFIG: AvatarConfig = {
-    emojiPool: [
-        '🔴',
-        '🔵',
-        '🟢',
-        '🟡',
-        '🟣',
-        '🟠',
-        '⚫',
-        '⚪',
-        '🟤',
-        '🔺',
-        '🔸',
-        '💎',
-        '⭐',
-        '🌙',
-        '🔥',
-        '💫',
-        '🌊',
-        '🌿',
-        '🎯',
-        '🎪',
-    ],
-    colorPool: [
-        '#3498db',
-        '#e74c3c',
-        '#2ecc71',
-        '#f39c12',
-        '#9b59b6',
-        '#1abc9c',
-        '#e67e22',
-        '#34495e',
-        '#16a085',
-        '#c0392b',
-        '#8e44ad',
-        '#27ae60',
-    ],
+    emojiPool: [...AGENT_AVATAR_EMOJIS],
+    colorPool: [...AGENT_AVATAR_COLORS],
     shape: 'circle',
 };
 
@@ -60,56 +27,9 @@ export interface Avatar {
     seed: string;
 }
 
-/**
- * Pure deterministic avatar generator (no instance state). Uses the same
- * emoji/color pools as `AgentAvatar.tsx` so a seeded `config.avatar` matches
- * the avatar that component renders for the same agent id.
- */
-const SEED_EMOJI_POOL = [
-    '🤖',
-    '🧠',
-    '⚡',
-    '🔧',
-    '📊',
-    '🛡️',
-    '🎯',
-    '💡',
-    '🔬',
-    '🎨',
-    '📝',
-    '🚀',
-    '🧪',
-    '🏗️',
-    '🔍',
-    '⚙️',
-    '🌐',
-    '🧩',
-    '💻',
-    '🎪',
-];
-const SEED_COLOR_POOL = [
-    '#3b82f6',
-    '#10b981',
-    '#a855f7',
-    '#f59e0b',
-    '#ef4444',
-    '#06b6d4',
-    '#ec4899',
-    '#8b5cf6',
-    '#14b8a6',
-    '#f97316',
-    '#6366f1',
-    '#84cc16',
-];
-
+/** Pure deterministic avatar generator shared with the UI renderer. */
 export function generateDeterministicAvatar(agentId: string): { emoji: string; color: string } {
-    const hash = hashString(agentId);
-    const emojiIndex = hash % SEED_EMOJI_POOL.length;
-    const colorIndex = (hash >> 4) % SEED_COLOR_POOL.length;
-    return {
-        emoji: SEED_EMOJI_POOL[emojiIndex]!,
-        color: SEED_COLOR_POOL[colorIndex]!,
-    };
+    return generateCanonicalAgentAvatar(agentId);
 }
 
 const MAX_AVATARS = 200;
@@ -268,11 +188,5 @@ export class AgentAvatarService {
 }
 
 function hashString(str: string): number {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = (hash << 5) - hash + char;
-        hash = hash & hash;
-    }
-    return Math.abs(hash);
+    return hashAgentId(str);
 }
