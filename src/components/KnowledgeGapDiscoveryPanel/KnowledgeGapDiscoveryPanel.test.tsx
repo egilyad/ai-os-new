@@ -8,16 +8,14 @@ const mocks = vi.hoisted(() => ({
   listAnalyses: vi.fn(),
   run: vi.fn(),
   updateGapStatus: vi.fn(),
-  getKeys: vi.fn(),
   keys: [{ id: 'key-1', provider: 'openai', key: 'configured', status: 'active', availableModels: ['gpt-test-model'], stats: {} }],
 }));
 
 vi.mock('../../stores/useKeyStore', () => ({
-  useKeyStore: (selector: (state: { keys: typeof mocks.keys }) => unknown) => selector({ keys: mocks.keys }),
+  useKeyStore: (selector: (state: { keys: typeof mocks.keys; isLoaded: boolean }) => unknown) => selector({ keys: mocks.keys, isLoaded: true }),
 }));
 
 vi.mock('../../kernel/instances', () => ({
-  keyService: { getKeys: mocks.getKeys },
   kgdPipeline: { run: mocks.run },
   kgdService: { listAnalyses: mocks.listAnalyses, updateGapStatus: mocks.updateGapStatus },
   wikiBrainService: { store: { listPages: mocks.listPages, listSources: mocks.listSources } },
@@ -26,7 +24,6 @@ vi.mock('../../kernel/instances', () => ({
 describe('KnowledgeGapDiscoveryPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.getKeys.mockReturnValue([{ provider: 'openai', status: 'active', key: 'configured' }]);
     mocks.listPages.mockResolvedValue([{
       id: 'page-1',
       slug: 'agent-memory',
