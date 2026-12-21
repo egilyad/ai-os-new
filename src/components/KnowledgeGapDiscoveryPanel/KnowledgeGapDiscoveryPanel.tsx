@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { keyService, kgdPipeline, kgdService, wikiBrainService } from '../../kernel/instances';
+import { kgdPipeline, kgdService, wikiBrainService } from '../../kernel/instances';
+import { useKeyStore } from '../../stores/useKeyStore';
 import type { KgdAnalysisRecord, KgdSourceDocument } from '../../kernel/contracts/kgd';
 import type { TWikiPage, TWikiSource } from '../../kernel/contracts/wiki-brain';
 
@@ -64,10 +65,22 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const providerKeys = useKeyStore((state) => state.keys);
 
-  const activeProviders = useMemo(() => [...new Set(
-    keyService.getKeys().filter((key) => key.status === 'active' && key.key).map((key) => key.provider),
-  )], []);
+  const activeProviderKeys = useMemo(
+    () => providerKeys.filter((key) => key.status === 'active' && key.key),
+    [providerKeys],
+  );
+  const activeProviders = useMemo(
+    () => [...new Set(activeProviderKeys.map((key) => key.provider))].sort(),
+    [activeProviderKeys],
+  );
+  const availableModels = useMemo(
+    () => [...new Set(activeProviderKeys.filter((key) => key.provider === provider).flatMap((key) => [
+      ...(key.availableModels ?? []), ...(key.model ? [key.model] : []),
+    ]))].sort(),
+    [activeProviderKeys, provider],
+  );
   const selectedAnalysis = analyses.find((item) => item.analysisId === selectedAnalysisId) ?? null;
   const selectedItems = useMemo(() => items.filter((item) => selectedIds.includes(item.source.sourceId)), [items, selectedIds]);
 
@@ -199,11 +212,15 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
                 <textarea value={dimensionsText} onChange={(event) => setDimensionsText(event.target.value)} rows={3} style={inputStyle} />
               </label>
               <label style={{ display: 'grid', gap: 5, fontSize: 13 }}>Provider
-                <input value={provider} onChange={(event) => setProvider(event.target.value)} list="kgd-providers" placeholder="Exact provider ID" style={inputStyle} />
-                <datalist id="kgd-providers">{activeProviders.map((id) => <option key={id} value={id} />)}</datalist>
+                <select value={provider} onChange={(event) => { setProvider(event.target.value); setModel(''); }} style={inputStyle}>
+                  <option value="">Select active provider</option>
+                  {activeProviders.map((id) => <option key={id} value={id}>{id}</option>)}
+                </select>
               </label>
               <label style={{ display: 'grid', gap: 5, fontSize: 13 }}>Exact model ID
-                <input value={model} onChange={(event) => setModel(event.target.value)} placeholder="Exact model ID" style={inputStyle} />
+                <input value={model} onChange={(event) => setModel(event.target.value)} list="kgd-models" placeholder="Choose or enter exact model ID" style={inputStyle} />
+                <datalist id="kgd-models">{availableModels.map((id) => <option key={id} value={id} />)}</datalist>
+                <small style={{ color: 'var(--text-secondary)' }}>{availableModels.length} model(s) available from active keys; custom IDs are also accepted.</small>
               </label>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: 12 }}>KGD uses only the provider and model entered here; it does not silently select a fallback.</p>
