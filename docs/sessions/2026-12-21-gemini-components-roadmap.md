@@ -12,7 +12,7 @@ This is the control list for implementing the eight Gemini components one at a t
 | # | Component | Current state | Next action |
 |---:|---|---|---|
 | 1 | Stochastic Exclusion Search (SES) | Partially implemented: engine, provider adapter, Dexie sessions, shared dataset port, panel and 36 focused tests. | Harden stale-session recovery and cross-tab fencing. |
-| 2 | Role Stochastic Search (RSS) | Existing service/store/lease/budget foundations are present, but integration and panel status are incomplete. | Audit and integrate durable experiment lease, budget accounting and runner orchestration; then add panel. |
+| 2 | Role Stochastic Search (RSS) | Partially implemented: Phase 115 registers the runner; durable lease/fencing, token reservations and shared analysis-source integration are wired. | Build the dedicated panel, explicit retry/stop/resume/recovery controls and full multi-tab/UI verification. |
 | 3 | Concept Blending | Not yet audited against the archive. | Inspect source package and current repo before implementation. |
 | 4 | Knowledge Gap Discovery (KGD) | Not yet audited against the archive. | Implement as a distinct component. |
 | 5 | Enriched Knowledge (EK) | Not yet audited against the archive. | Implement as a distinct component coupled to KGD; do not merge KGD and EK into one component. |
@@ -25,7 +25,7 @@ This is the control list for implementing the eight Gemini components one at a t
 - SES and RSS use the shared `AnalysisDatasetPort`; they must not create synthetic Stochastic Search records to exchange results.
 - Completed Stochastic Search or Role Experiment runs are not automatically accepted SES candidates. Only an explicit acceptance decision is represented as `accepted`; generated but unevaluated source outputs remain `pending`.
 - SES external datasets are snapshotted into the session and passed as untrusted reference context, separate from SES accepted history.
-- RSS experiment-level ownership and per-run claim fencing are separate concerns. Durable leases must be integrated with the runner; an in-memory budget tracker alone is not sufficient for cross-tab orchestration.
+- RSS uses a durable experiment lease shared by its parallel workers plus per-run claim tokens. Dexie checks the lease owner and fencing epoch in the same transaction that commits terminal run results. Token budgets reserve estimated prompt plus max-output tokens before provider calls and settle actual usage afterward.
 - KGD and EK are separate components with a coupled workflow and contracts.
 - Review each component's source guide and code before changing architecture. Reuse existing SuperAgents OS services; do not introduce a parallel database/provider stack.
 
@@ -33,4 +33,4 @@ This is the control list for implementing the eight Gemini components one at a t
 
 - SES Component Tests workflow #50833818502: 8 test files / 36 tests passed.
 - Repository-wide fast typecheck still reports an unrelated TS1127/TS1434 syntax error in `src/components/GeminiResearch/GeminiEvidenceIntegrityTab.tsx`; this must be fixed in its own component workstream, not hidden inside SES/RSS changes.
-- RSS is the next implementation target. The next audit should begin with `02-role-stochastic-search/INTEGRATION_GUIDE.md` and compare its `RoleLeaseCoordinator`, `RoleBudgetTracker`, and `RoleExperimentAnalysisReader` responsibilities with the existing runner/store and the shared dataset port.
+- RSS core integration is now in place; the next RSS task is the dedicated panel and UI/multi-tab verification. Its source-specific `RoleExperimentAnalysisReader` remains an alternate adapter because the canonical shared `DexieStochasticAnalysisSourceReader` already exposes Role Experiment runs through `AnalysisDatasetPort`.
