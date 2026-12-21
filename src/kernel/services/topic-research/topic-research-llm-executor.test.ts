@@ -34,3 +34,26 @@ describe('TopicResearchLlmExecutor', () => {
     expect(execute).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('research claim attribution', () => {
+  const reference = { id: 'source-1', uri: 'https://example.org/', title: 'Example', retrievedAt: at };
+  const collector = { collect: vi.fn().mockResolvedValue([{ reference, snippet: 'A snippet', sourceType: 'duckduckgo' }]) };
+  it('links proposed claims to supplied candidates without verifying them', async () => {
+    const execute = vi.fn().mockResolvedValue({ content: JSON.stringify({
+      content: 'Provisional', knownUnknowns: [], claims: [{ text: 'A claim', sourceIds: ['source-1'] }],
+    }) });
+    const executor = new TopicResearchLlmExecutor({ execute }, { provider: 'test', model: 'test', sourceTypes: ['duckduckgo'] }, collector as never);
+    const result = await executor.execute({ session, question, idempotencyKey: 'op1' });
+    expect(result.answer.epistemicStatus).toBe('answered_unverified');
+    expect(result.answer.claimSourceLinks).toEqual([{ claimId: 'op1:claim:0', sourceRefId: 'source-1' }]);
+    expect(result.sources).toEqual([reference]);
+    expect(result.answer.content).toContain('A claim');
+  });
+  it('rejects invented source identifiers', async () => {
+    const execute = vi.fn().mockResolvedValue({ content: JSON.stringify({
+      content: 'Provisional', knownUnknowns: [], claims: [{ text: 'A claim', sourceIds: ['invented'] }],
+    }) });
+    const executor = new TopicResearchLlmExecutor({ execute }, { provider: 'test', model: 'test', sourceTypes: ['duckduckgo'] }, collector as never);
+    await expect(executor.execute({ session, question, idempotencyKey: 'op2' })).rejects.toThrow('unknown source');
+  });
+});
