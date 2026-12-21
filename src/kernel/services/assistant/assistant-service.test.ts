@@ -1,5 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { AssistantService, inspectBrowserUncertainMarker } from './assistant-service';
+import {
+    AssistantService,
+    clearBrowserUncertainMarker,
+    inspectBrowserUncertainMarker,
+    withBrowserMutationSerialization,
+} from './assistant-service';
 import { AssistantActionRegistry } from './assistant-action-registry';
 import { AssistantViewService } from './assistant-view-service';
 import type { ProjectKnowledgeService } from './project-knowledge-service';
@@ -107,12 +112,18 @@ describe('AssistantService', () => {
                 operationId: '0123456789abcdef0123456789abcdef',
                 recordedAt: 123,
             }));
-            expect(inspectBrowserUncertainMarker()).toEqual({
+            const inspected = inspectBrowserUncertainMarker();
+            expect(inspected).toEqual({
                 markerVersion: 2,
+                markerRevision: '2:assistant.browser.fill:0123456789abcdef0123456789abcdef:123',
                 action: 'assistant.browser.fill',
                 operationId: '0123456789abcdef0123456789abcdef',
                 recordedAt: 123,
             });
+            expect(clearBrowserUncertainMarker('stale-revision')).toBe(false);
+            expect(inspectBrowserUncertainMarker()).toEqual(inspected);
+            expect(clearBrowserUncertainMarker(inspected!.markerRevision)).toBe(true);
+            expect(inspectBrowserUncertainMarker()).toBeNull();
             values.delete('assistant.browser.uncertain.v2');
             values.set('assistant.browser.uncertain.v1', JSON.stringify({
                 version: 1,
@@ -127,6 +138,54 @@ describe('AssistantService', () => {
         } finally {
             vi.unstubAllGlobals();
         }
+    });
+
+    it('refuses to clear legacy or operation-ID-less quarantine markers', () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+        });
+        try {
+            values.set('assistant.browser.uncertain.v2', JSON.stringify({
+                version: 2, action: 'assistant.browser.unknown', recordedAt: 0,
+            }));
+            const corrupt = inspectBrowserUncertainMarker();
+            expect(corrupt?.operationId).toBeUndefined();
+            expect(clearBrowserUncertainMarker(corrupt!.markerRevision)).toBe(false);
+            expect(values.has('assistant.browser.uncertain.v2')).toBe(true);
+            values.delete('assistant.browser.uncertain.v2');
+            values.set('assistant.browser.uncertain.v1', JSON.stringify({
+                version: 1, action: 'assistant.browser.navigate', recordedAt: 100,
+            }));
+            const legacy = inspectBrowserUncertainMarker();
+            expect(clearBrowserUncertainMarker(legacy!.markerRevision)).toBe(false);
+            expect(values.has('assistant.browser.uncertain.v1')).toBe(true);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('serializes recovery transitions through the shared browser mutation lane and distributed lease', async () => {
+        const lock = makeBrowserMutationLock();
+        const order: string[] = [];
+        const result = await withBrowserMutationSerialization(lock as never, async (assertLease) => {
+            order.push('entered');
+            await assertLease();
+            order.push('validated');
+            return 'released';
+        });
+        expect(result).toBe('released');
+        expect(order).toEqual(['entered', 'validated']);
+        expect(lock.acquire).toHaveBeenCalledTimes(1);
+        expect(lock.isFenceValid).toHaveBeenCalledTimes(2);
+        expect(lock.release).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails closed when recovery has no distributed lock', async () => {
+        await expect(withBrowserMutationSerialization(undefined, async () => 'unsafe'))
+            .rejects.toThrow(/cross-tab serialization is unavailable/);
     });
 
     it('keeps browser page content below the system trust boundary', () => {
