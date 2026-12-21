@@ -41,7 +41,7 @@ describe('research follow-up prioritizer', () => {
   it('ranks independent actionable signals and does not create tasks for resolved conflicts', () => {
     const queue = prioritizeResearchFollowUps({ session, coverage, contradictions, calculatedAt: '2026-12-04T00:00:00Z' });
     expect(queue.tasks.map(task => task.kind)).toEqual([
-      'resolve_contradiction', 'improve_source_independence', 'fill_coverage_gap',
+      'resolve_contradiction', 'fill_coverage_gap', 'improve_source_independence',
       'refresh_stale_sources', 'investigate_known_unknown',
     ]);
     expect(queue.tasks.some(task => task.contradictionIds.includes('c-resolved'))).toBe(false);
