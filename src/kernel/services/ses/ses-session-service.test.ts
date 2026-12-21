@@ -7,6 +7,13 @@ function memoryStore(): SesSessionStore {
   return {
     async create(session) { records.set(session.id, session); },
     async get(id) { return records.get(id) ?? null; },
+    async claim(id, updatedAt) {
+      const current = records.get(id);
+      if (!current || current.status === 'running' || current.status === 'completed') return null;
+      const claimed = { ...current, status: 'running' as const, errorMessage: undefined, updatedAt };
+      records.set(id, claimed);
+      return claimed;
+    },
     async list() { return [...records.values()]; },
     async save(session) {
       if (!records.has(session.id)) throw new Error('missing');
