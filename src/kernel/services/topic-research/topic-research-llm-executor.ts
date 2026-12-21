@@ -1,3 +1,4 @@
+import { verifyTopicEvidence, type EvidenceAssessor } from './topic-evidence-verification';
 import { matchTopicClaimEvidence } from './topic-claim-evidence-matcher';
 import type { TopicSourceContentExtractor, TopicSourceDocument } from './topic-research-source-content';
 import type { SourceType } from '../../contracts/research-engine';
@@ -57,10 +58,12 @@ export class TopicResearchLlmExecutor implements TopicResearchQuestionExecutor {
     private readonly options: TopicResearchLlmOptions,
     private readonly collector?: TopicResearchSourceCollector,
     private readonly extractor?: TopicSourceContentExtractor,
+    private readonly assessor?: EvidenceAssessor,
   ) {}
 
   async execute(input: Parameters<TopicResearchQuestionExecutor['execute']>[0]): Promise<TopicResearchQuestionResult> {
     const { provider, model } = this.options;
+    if (this.assessor && !this.options.readSourceContent) throw new Error('Evidence assessment requires source content.');
     if (!provider.trim() || !model.trim()) throw new Error('Research requires an explicit provider and model.');
     const maxTokens = this.options.maxOutputTokens ?? 1800;
     const system = [
@@ -118,9 +121,14 @@ export class TopicResearchLlmExecutor implements TopicResearchQuestionExecutor {
     const links = linkedClaims.flatMap(claim => claim.sourceIds.map(sourceRefId => ({ claimId: claim.id, sourceRefId })));
     const evidence = matchTopicClaimEvidence(claims.flatMap((claim, index) =>
       claim.quotes.map(q => ({ claimId: linkedClaims[index]!.id, sourceRefId: q.sourceId, quote: q.quote }))), documents);
+    const evidenceVerifications = this.assessor ? await verifyTopicEvidence(
+      claims.map((claim, index) => ({ id: linkedClaims[index]!.id, text: claim.text })),
+      evidence.matches, this.assessor,
+    ) : undefined;
     return {
       answer: {
         quoteEvidence: evidence.matches,
+        ...(evidenceVerifications ? { evidenceVerifications } : {}),
         ...answer, content: answer.content + (claims.length ? '\n\nProposed claims:\n' + claims.map((claim, index) =>
           (index + 1) + '. ' + claim.text + ' [' + linkedClaims[index]!.id + ']').join('\n') : ''),
         epistemicStatus: 'answered_unverified', disposition: 'none',
