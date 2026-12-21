@@ -664,6 +664,16 @@ def _semantic_link_preview(base_url: str, href: Optional[str], allowed: Optional
         return None
 
 
+async def _guard_browser_request(route, allowed: Optional[list[str]]) -> None:
+    """Block private/invalid destinations for every browser request, not only top-level navigation."""
+    try:
+        _check_url(route.request.url, allowed)
+    except HTTPException:
+        await route.abort()
+        return
+    await route.continue_()
+
+
 async def _ensure_act_page(width: int, height: int):
     """Персистентная страница; пересоздаётся при смене viewport."""
     global _act_pw, _act_browser, _act_page, _act_viewport
@@ -682,6 +692,16 @@ async def _ensure_act_page(width: int, height: int):
             _act_pw = await async_playwright().start()
         _act_browser = await _act_pw.chromium.launch(**_launch_kwargs())
         _act_page = await _act_browser.new_page(viewport={"width": width, "height": height})
+        default_allowed = [
+            d.strip() for d in os.environ.get("BROWSER_USE_ALLOWED_DOMAINS", "").split(",") if d.strip()
+        ] or None
+
+        async def _persistent_request_guard(route):
+            await _guard_browser_request(route, default_allowed)
+
+        # Keep SSRF protection active for the lifetime of the persistent page,
+        # including delayed fetch/XHR, frames, and subresources after navigation.
+        await _act_page.route("**/*", _persistent_request_guard)
         _act_viewport = (width, height)
         return _act_page
 
@@ -1056,17 +1076,17 @@ async def _click_semantic_locked(req: SemanticClickRequest) -> dict[str, Any]:
             raise HTTPException(status_code=403, detail="potentially destructive or transactional link is blocked")
         async def guard_main_frame_navigation(route):
             request = route.request
-            if request.is_navigation_request() and request.frame == page.main_frame:
-                try:
-                    candidate = _check_url(request.url, allowed)
+            try:
+                candidate = _check_url(request.url, allowed)
+                if request.is_navigation_request() and request.frame == page.main_frame:
                     parsed = urllib.parse.urlparse(candidate)
                     candidate_origin = f"{parsed.scheme}://{parsed.netloc}"
                     if candidate_origin != snapshot['origin']:
                         await route.abort()
                         return
-                except HTTPException:
-                    await route.abort()
-                    return
+            except HTTPException:
+                await route.abort()
+                return
             await route.continue_()
         await page.route("**/*", guard_main_frame_navigation)
         try:
@@ -1254,11 +1274,7 @@ async def _act_locked(req: ActRequest) -> dict[str, Any]:
                 raise HTTPException(status_code=403, detail="potentially destructive or transactional navigation is blocked")
 
             async def _guard_navigation_request(route):
-                try:
-                    _check_url(route.request.url, allowed)
-                    await route.continue_()
-                except HTTPException:
-                    await route.abort()
+                await _guard_browser_request(route, allowed)
 
             # Guard every request (including redirects and subresources), then
             # verify the final document URL before reporting navigation success.
