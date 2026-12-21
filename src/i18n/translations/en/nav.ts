@@ -35,6 +35,7 @@ const nav: Record<string, string> = {
     'nav.section_research': 'RESEARCH',
     'nav.section_components': 'COMPONENTS',
     'nav.stochastic_search': 'Stochastic Search',
+    'nav.stochastic_exclusion_search': 'Stochastic Exclusion Search',
     'nav.section_patterns': 'PATTERNS',
     'nav.section_settings': 'SETTINGS',
     'nav.overview': 'Overview',
