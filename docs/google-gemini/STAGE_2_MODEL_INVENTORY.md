@@ -10,7 +10,7 @@ Primary file: `src/kernel/utils/provider-default-models.ts`
 
 - `PROVIDER_DEFAULT_MODELS.gemini` and `gemini_flash`: `gemini-3.1-flash-lite`.
 - `PROVIDER_DEFAULT_MODELS.gemini_pro`: `gemini-3.1-pro`.
-- `GEMINI_FREE_MODELS`: `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`.
+- `GEMINI_CHAT_MODELS`: configured Google Studio chat choices; the name deliberately makes no Free Tier eligibility claim.
 - `PROVIDER_PREFERRED_MODELS.gemini`: still prefers `gemini-3.1-flash-lite` and `gemini-3.1-pro`.
 
 ## Additional hardcoded model consumers found
@@ -34,7 +34,7 @@ Primary file: `src/kernel/utils/provider-default-models.ts`
 ## Stage 2 implementation order
 
 - 2.1 Add a capability-specific Gemini model configuration to the existing central defaults module.
-- 2.2 Update text defaults and preferred/free model lists using verified IDs.
+- 2.2 Synchronize the configured chat selector list and preferred models; keep Free Tier eligibility separate from model-ID validity.
 - 2.3 Update embedding model and its dimension-sensitive consumers/tests.
 - 2.4 Update image generation only after verifying the exact API model ID, endpoint, and free-tier status.
 - 2.5 Separate Live and Computer Use defaults and verify their feature-specific endpoint/model compatibility.
@@ -71,3 +71,17 @@ Commit sequence on `feat/component-registry-core`:
 - Static source checks confirm the new config is imported by the chat service and Computer Use adapter.
 - Focused Vitest tests were added, but no GitHub Actions push run was returned for the tip commit. Test execution is not confirmed.
 - No live API calls were made; no paid usage was triggered.
+
+
+## Stage 2.2 selector/catalog audit
+
+- Renamed `GEMINI_FREE_MODELS` to `GEMINI_CHAT_MODELS`; the previous name implied verified Free Tier eligibility that had not been established for the direct Gemini Developer API and this account. Google Studio now consumes the neutral configured-choice list.
+- The configured list is the chat default, its ordered fallbacks, and the existing `gemini-3.6-flash` option. This is a UI/model configuration list, **not** a billing guarantee.
+- `src/llm/catalog/models-catalog-detail.ts` is generated from models.dev and contains Google entries with non-zero reference pricing, including Gemini 3.8 Flash, 3.5 Flash-Lite, and 3.1 Flash-Lite. That catalog is a general model/pricing directory, not a Gemini Developer API Free Tier entitlement source. `ModelExplorerPanel` can surface those entries for exploration; do not infer free quota from catalog presence.
+- `ModelCatalogView` is likewise a general provider/model catalog and displays reference pricing. It is not a runtime routing policy.
+- No model IDs were changed in the generated catalog, and no API requests were made. The generic model explorer remains a separate catalog surface; enforcing account-specific free-only eligibility requires authoritative provider-tier data, which is not available from this static repository audit.
+- The existing model-config test wording was corrected so it no longer asserts Free Tier status. Added an assertion for the exact configured Google Studio choices.
+
+### Stage 2.2 verification boundary
+
+Static edits only. Vitest execution is not confirmed; no GitHub Actions run has yet been observed for these commits. No paid or live API calls were made.
