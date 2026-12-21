@@ -88,7 +88,11 @@ function validateFinalization(value: ResearchFollowUpFinalization): void {
       || counts.total !== value.taskIds.length
       || counts.total !== counts.accepted + counts.skipped + counts.needsReview
         + counts.rejected + counts.blocked + counts.failed
-      || new Set(value.taskIds).size !== value.taskIds.length) {
+      || new Set(value.taskIds).size !== value.taskIds.length
+      || (value.status === 'completed' && counts.accepted + counts.skipped !== counts.total)
+      || (value.status === 'needs_review' && counts.needsReview + counts.rejected === 0)
+      || (value.status === 'blocked' && counts.blocked === 0)
+      || (value.status === 'failed' && counts.failed === 0)) {
     throw new Error('Follow-up finalization task counts are inconsistent.');
   }
   stableJson(value);
