@@ -14,9 +14,9 @@ export function safeBrowserApprovalUrl(value: unknown, expectedOrigin?: unknown)
     try {
         const parsed = new URL(value);
         if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return '[invalid URL]';
-        if (parsed.search || parsed.hash) return '[URL contains hidden query or fragment]';
         if (typeof expectedOrigin === 'string' && parsed.origin !== expectedOrigin) return '[destination origin mismatch]';
-        return safeBrowserApprovalText(parsed.origin + parsed.pathname, 220);
+        const hiddenSuffix = parsed.search || parsed.hash ? ' [query/fragment hidden]' : '';
+        return safeBrowserApprovalText(parsed.origin + parsed.pathname, 190) + hiddenSuffix;
     } catch {
         return '[invalid URL]';
     }
