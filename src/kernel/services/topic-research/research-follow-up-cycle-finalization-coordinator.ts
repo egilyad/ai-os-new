@@ -4,6 +4,7 @@ import type {
   ResearchFollowUpFinalizationRecord,
   ResearchFollowUpFinalizationStatus,
 } from '../../contracts/topic-research-follow-up-persistence';
+import type { TopicResearchOperationJournal } from '../../contracts/topic-research-persistence';
 import type { ResearchFollowUpCycleLifecycleSnapshot } from './research-follow-up-cycle-execution-lifecycle';
 
 const TERMINAL_TASK_STATUSES = new Set([
@@ -15,7 +16,10 @@ const TERMINAL_TASK_STATUSES = new Set([
  * record. It never dispatches work, changes the session, or closes evidence gaps.
  */
 export class ResearchFollowUpCycleFinalizationCoordinator {
-  constructor(private readonly persistence: ResearchFollowUpPersistence) {}
+  constructor(
+    private readonly persistence: ResearchFollowUpPersistence,
+    private readonly journal: TopicResearchOperationJournal,
+  ) {}
 
   async finalize(input: {
     readonly snapshot: ResearchFollowUpCycleLifecycleSnapshot;
@@ -91,14 +95,37 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
         .sort(),
     };
 
-    const [cycles, finalizations] = await Promise.all([
+    const [cycles, finalizations, operations] = await Promise.all([
       this.persistence.listCycles(snapshot.sessionId),
       this.persistence.listFinalizations(snapshot.sessionId),
+      this.journal.listBySession(snapshot.sessionId),
     ]);
     const cycle = cycles.find(item => item.id === input.cycleId);
     if (!cycle || cycle.sessionRevision !== snapshot.sessionRevision
         || cycle.cycle.plan.id !== snapshot.planId || cycle.cycle.plan.queueId !== snapshot.queueId) {
       throw new Error('Follow-up finalization requires the matching persisted cycle snapshot.');
+    }
+    const cycleOperations = operations.filter(record => record.cycleNumber === input.cycleNumber);
+    for (const task of snapshot.tasks) {
+      const taskOperations = cycleOperations.filter(record => record.questionId === task.taskId)
+        .sort((a, b) => Date.parse(a.updatedAt) - Date.parse(b.updatedAt)
+          || a.idempotencyKey.localeCompare(b.idempotencyKey));
+      const latest = taskOperations.at(-1);
+      const attempts = taskOperations.reduce((total, record) => total + record.attempts, 0);
+      if (attempts !== task.attempts) {
+        throw new Error(`Follow-up finalization journal attempt count mismatch for task ${task.taskId}: expected ${attempts}, received ${task.attempts}.`);
+      }
+      if (task.status === 'accepted' || task.status === 'needs_review' || task.status === 'rejected') {
+        if (latest?.status !== 'completed') {
+          throw new Error(`Follow-up finalization requires a durably acknowledged operation for reviewed task ${task.taskId}.`);
+        }
+      } else if (task.status === 'failed') {
+        if (latest?.status !== 'failed') {
+          throw new Error(`Follow-up finalization requires a failed journal operation for task ${task.taskId}.`);
+        }
+      } else if (latest && latest.status !== 'completed' && latest.status !== 'failed') {
+        throw new Error(`Follow-up finalization found an unfinished journal operation for task ${task.taskId}: ${latest.status}.`);
+      }
     }
     const existing = finalizations.find(item => item.id === finalization.id);
     if (existing) {
