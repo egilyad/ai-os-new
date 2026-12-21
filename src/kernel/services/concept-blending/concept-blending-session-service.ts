@@ -58,7 +58,15 @@ export class ConceptBlendingSessionService {
         this.activeControllers.set(sessionId, controller);
         let expectedUpdatedAt = session.updatedAt;
         try {
-            return await this.pipeline.runFromCheckpoint(session, {
+            const runningSession: ConceptBlendingSession = {
+                ...session,
+                status: 'running',
+                errorMessage: undefined,
+                updatedAt: this.now(),
+            };
+            await this.store.saveCheckpoint(runningSession, expectedUpdatedAt);
+            expectedUpdatedAt = runningSession.updatedAt;
+            return await this.pipeline.runFromCheckpoint(runningSession, {
                 signal: controller.signal,
                 onCheckpoint: async (checkpoint) => {
                     await this.store.saveCheckpoint(checkpoint, expectedUpdatedAt);
