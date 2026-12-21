@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { TopicResearchSessionRecord } from '../../kernel/contracts/topic-research-persistence';
 
 const mocks = vi.hoisted(() => ({
@@ -47,6 +47,8 @@ const makeSession = (): TopicResearchSessionRecord => ({
   createdAt: '2026-12-21T10:00:00.000Z',
   updatedAt: '2026-12-21T10:00:00.000Z',
 });
+
+afterEach(cleanup);
 
 describe('TopicResearchPanel', () => {
   beforeEach(() => {
