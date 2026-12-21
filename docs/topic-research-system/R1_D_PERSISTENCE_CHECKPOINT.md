@@ -13,7 +13,7 @@
 - Checkpoints use an expected session revision (compare-and-swap) and increment the stored KV version.
 - Answer revisions, source references, Coverage Matrix snapshots and cycle history are append-only.
 - Run claims and explicit recovery increment a fencing epoch. A previous owner cannot save after a newer epoch takes over.
-- Read boundaries validate the session envelope, profile identity/parent references, source identity, answer-to-source links and Coverage Matrix ownership.
+- Read boundaries validate the session envelope, profile identity/parent references and cycles, Question Grid DAG/profile references, source identity, answer-to-question/source links, contiguous answer revisions, and Coverage Matrix ownership/provenance references.
 
 ## Why no Dexie schema migration
 
@@ -27,9 +27,10 @@ The repository already has an established shared `keyValue` store and multiple d
 - Append-only answer revision history.
 - Explicit recovery and monotonically increasing fencing epochs.
 - Stale-owner fencing and current-owner persistence.
-- Duplicate profile identity and unresolved parent rejection.
+- Duplicate profile/source identity, unresolved profile parent, dependency-cycle and provenance rejection.
+- Added `.github/workflows/topic-research-tests.yml` to run the two TRS test files on relevant branch/PR changes; the typecheck step is informational because the repository currently has unrelated baseline type errors.
 
-Tests are authored but **not executed** in this environment. No TRS-specific CI evidence is claimed.
+Tests are authored. The dedicated TRS workflow has been added, but no completed run for the latest head has been observed yet. Do not treat the suite as passing until that workflow completes.
 
 ## Remaining R1-D work / limits
 
