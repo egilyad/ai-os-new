@@ -111,6 +111,40 @@ function validateFinalization(value: ResearchFollowUpFinalization): void {
   stableJson(value);
 }
 
+function parseFinalizations(rows: readonly Row[], sessionId: string, headRow?: Row): ResearchFollowUpFinalizationRecord[] {
+  const records = rows.map(row => {
+    const value = row.value as ResearchFollowUpFinalizationRecord;
+    validateFinalization(value);
+    if (row.id !== finalizationKey(sessionId, value.id) || value.sessionId !== sessionId
+        || !Number.isInteger(value.sequence) || value.sequence < 1) {
+      throw new Error('Stored follow-up finalization is corrupted or belongs to another session.');
+    }
+    return value;
+  }).sort((a, b) => a.sequence - b.sequence);
+
+  const cycleNumbers = new Set<number>();
+  records.forEach((record, index) => {
+    if (record.sequence !== index + 1) {
+      throw new Error('Stored follow-up finalization sequence contains a gap or duplicate.');
+    }
+    if (cycleNumbers.has(record.cycleNumber)
+        || (index > 0 && record.cycleNumber <= records[index - 1].cycleNumber)) {
+      throw new Error('Stored follow-up finalization cycle chronology is corrupted.');
+    }
+    cycleNumbers.add(record.cycleNumber);
+  });
+
+  const head = headRow?.value as Head | undefined;
+  if (records.length === 0) {
+    if (headRow) throw new Error('Stored follow-up finalization head exists without history.');
+  } else if (!headRow || !head || head.sessionId !== sessionId
+      || head.sequence !== records.length
+      || head.updatedAt !== records[records.length - 1].finalizedAt) {
+    throw new Error('Stored follow-up finalization head does not match its append-only history.');
+  }
+  return records;
+}
+
 function parseCycle(row: Row, sessionId: string): ResearchFollowUpCycleRecord {
   const value = row.value as ResearchFollowUpCycleRecord;
   if (!value || typeof value !== 'object' || row.id !== cycleKey(sessionId, value.id) ||
@@ -184,15 +218,8 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       }
       const finalizationRows = await db.keyValue.where('id')
         .startsWith(FINALIZATION_PREFIX + encode(cycle.sessionId) + ':').toArray() as Row[];
-      const finalizations = finalizationRows.map(row => {
-        const value = row.value as ResearchFollowUpFinalizationRecord;
-        validateFinalization(value);
-        if (row.id !== finalizationKey(cycle.sessionId, value.id) || value.sessionId !== cycle.sessionId
-            || !Number.isInteger(value.sequence) || value.sequence < 1) {
-          throw new Error('Stored follow-up finalization is corrupted or belongs to another session.');
-        }
-        return value;
-      }).sort((a, b) => a.sequence - b.sequence);
+      const finalizationHeadRow = await db.keyValue.get(finalizationHeadKey(cycle.sessionId)) as Row | undefined;
+      const finalizations = parseFinalizations(finalizationRows, cycle.sessionId, finalizationHeadRow);
       if (finalizations.some(item => item.cycleNumber === activeCycleNumber)) {
         throw new Error('Follow-up cycle is already finalized; advance the Topic Research session cycle before creating another snapshot.');
       }
@@ -302,18 +329,12 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       const headRow = await db.keyValue.get(headId) as Row | undefined;
       const head = headRow?.value as Head | undefined;
       const currentSequence = head?.sequence ?? 0;
-      if (head && head.sessionId !== finalization.sessionId) {
-        throw new Error('Follow-up finalization sequence head is corrupted.');
-      }
+      const priorFinalizations = await db.keyValue.where('id')
+        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
+      const priorRecords = parseFinalizations(priorFinalizations, finalization.sessionId, headRow);
       if (currentSequence !== expectedSequence) {
         throw new Error('Follow-up finalization sequence changed in another tab; stale append refused.');
       }
-
-      const priorFinalizations = await db.keyValue.where('id')
-        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
-      const priorRecords = priorFinalizations
-        .map(row => row.value as ResearchFollowUpFinalizationRecord)
-        .sort((a, b) => a.sequence - b.sequence);
       if (priorRecords.some(record => record.cycleNumber === finalization.cycleNumber)) {
         throw new Error('Follow-up cycle already has an immutable finalization record.');
       }
@@ -336,17 +357,12 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
   }
 
   async listFinalizations(sessionId: string): Promise<readonly ResearchFollowUpFinalizationRecord[]> {
-    const rows = await getDexieDb().keyValue.where('id')
-      .startsWith(FINALIZATION_PREFIX + encode(sessionId) + ':').toArray() as Row[];
-    return rows.map(row => {
-      const value = row.value as ResearchFollowUpFinalizationRecord;
-      validateFinalization(value);
-      if (row.id !== finalizationKey(sessionId, value.id) || value.sessionId !== sessionId
-          || !Number.isInteger(value.sequence) || value.sequence < 1) {
-        throw new Error('Stored follow-up finalization is corrupted or belongs to another session.');
-      }
-      return value;
-    }).sort((a, b) => a.sequence - b.sequence);
+    const db = getDexieDb();
+    const [rows, headRow] = await Promise.all([
+      db.keyValue.where('id').startsWith(FINALIZATION_PREFIX + encode(sessionId) + ':').toArray() as Promise<Row[]>,
+      db.keyValue.get(finalizationHeadKey(sessionId)) as Promise<Row | undefined>,
+    ]);
+    return parseFinalizations(rows, sessionId, headRow);
   }
 
   async listCycles(sessionId: string): Promise<readonly ResearchFollowUpCycleRecord[]> {
