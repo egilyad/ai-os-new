@@ -93,4 +93,11 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 
 ## Validation honesty
 
-The B6.11 test additions are authored but have not been executed in the recorded state. Do not report them as passing. A dedicated `.github/workflows/browser-sidecar-tests.yml` workflow does exist. It is path-filtered to `docker/browser-use-sidecar/**` and the workflow file, installs FastAPI, compiles `server.py` and `ssrf_guard.py`, and runs the Python unittest suite. No workflow run was returned for the current PR head during this audit, so its execution/result is not yet verified. `npm run test:sidecar` remains the documented local command and requires the Sidecar Python dependencies.
+The B6.11 test additions are authored but have not been executed in the recorded state. Do not report them as passing. A dedicated `.github/workflows/browser-sidecar-tests.yml` workflow exists on this feature branch, but the file is absent from `main`; therefore it cannot validate this PR through its `pull_request` trigger yet. No workflow run was returned for the current PR head. Once the workflow is present on the base branch, its path filters cover `docker/browser-use-sidecar/**` and the workflow file; it installs FastAPI, compiles `server.py` and `ssrf_guard.py`, and runs the Python unittest suite. `npm run test:sidecar` remains the documented local command and requires the Sidecar Python dependencies.
+
+## B6.12 findings and fixes recorded during audit
+
+- Fixed the container image dependency omission: `server.py` imports `ssrf_guard`, so the Dockerfile now copies `ssrf_guard.py` into `/app`. Added a Python regression test that asserts this COPY instruction remains present.
+- Fixed the quickstart Compose default provider from `openai` to `google`, matching the current Sidecar's explicit Gemini/Google-only provider gate. Explicit unsupported providers still fail closed.
+- The FastAPI Sidecar accepts the `Authorization` header at CORS level and the Assistant sends a bearer token, but the inspected `server.py` does not validate that token. The quickstart host port is bound to `127.0.0.1`, while the container listens on `0.0.0.0` inside the Compose network. Treat this as a network-isolation boundary, not application-level authentication; decide whether to add mandatory shared-token validation before exposing the Sidecar beyond the isolated local Compose setup.
+- The Sidecar workflow is present only on this branch and no run is available for the current PR head; Python tests remain authored, not CI-validated in this PR.
