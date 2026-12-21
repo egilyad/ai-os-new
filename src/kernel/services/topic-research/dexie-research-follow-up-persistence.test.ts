@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => {
   });
   const put = vi.fn(async (row: { id: string; value: unknown; createdAt?: number; version?: number }) => rows.set(row.id, row));
   const toArray = vi.fn(async () => [...rows.values()]);
-  const startsWith = vi.fn(() => ({ toArray }));
+  const startsWith = vi.fn((prefix: string) => ({ toArray: async () => [...rows.values()].filter(row => row.id.startsWith(prefix)) }));
   const where = vi.fn(() => ({ startsWith }));
   const transaction = vi.fn(async (_mode: string, _table: unknown, callback: () => Promise<unknown>) => callback());
   return { rows, get, add, put, toArray, startsWith, where, transaction };
