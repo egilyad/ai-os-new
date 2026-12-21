@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Network } from 'vis-network/standalone';
 
 export interface VisGraphNode {
@@ -57,6 +57,16 @@ const VisGraph: React.FC<Props> = ({
     onReady,
 }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
+    const [theme, setTheme] = useState('light');
+
+    useEffect(() => {
+        const root = document.documentElement;
+        const syncTheme = () => setTheme(root.getAttribute('data-theme') || 'light');
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        syncTheme();
+        return () => observer.disconnect();
+    }, []);
     const netRef = useRef<Network | null>(null);
     const onClickNodeRef = useRef(onClickNode);
     useEffect(() => {
@@ -66,19 +76,25 @@ const VisGraph: React.FC<Props> = ({
     // P1-17: пред-вычисленные наборы и индекс узлов — сеть пересоздаётся
     // только при смене опций, данные обновляются через setData (без destroy).
     const netNodes = useMemo(
-        () =>
-            nodes.map((n) => ({
+        () => {
+            const css = typeof window !== 'undefined' ? getComputedStyle(document.documentElement) : null;
+            const token = (name: string, fallback: string) => css?.getPropertyValue(name).trim() || fallback;
+            const accent = token('--accent', '#2563eb');
+            const accentTint = token('--accent-tint', 'rgba(37, 99, 235, 0.1)');
+            const border = token('--border-strong', '#cbd5e1');
+            const text = token('--text-main', '#0f172a');
+            return nodes.map((n) => ({
                 id: n.id,
                 label: n.label,
                 title: n.title ?? n.label,
                 shape: 'dot' as const,
                 size: n.size ?? 14,
                 color: {
-                    background: n.color ?? '#8b5cf6',
-                    border: n.borderColor ?? '#0f172a',
-                    highlight: { background: n.color ?? '#8b5cf6', border: '#fff' },
+                    background: n.color ?? accentTint,
+                    border: n.borderColor ?? border,
+                    highlight: { background: accentTint, border: accent },
                 },
-                font: { color: 'var(--slate-300)', size: 12 },
+                font: { color: text, size: 12 },
                 borderWidth: n.borderColor ? 3 : 2,
                 shadow: true,
                 ...(typeof n.x === 'number' && typeof n.y === 'number'
@@ -88,8 +104,9 @@ const VisGraph: React.FC<Props> = ({
                           fixed: { x: true, y: true },
                       }
                     : {}),
-            })),
-        [nodes],
+            }));
+        },
+        [nodes, theme],
     );
 
     const netEdges = useMemo(
@@ -98,7 +115,7 @@ const VisGraph: React.FC<Props> = ({
                 id: e.id,
                 from: e.from,
                 to: e.to,
-                color: { color: e.color ?? '#64748b', opacity: 0.5 },
+                color: { color: e.color ?? 'var(--border-strong)', opacity: 0.5 },
                 width: e.width ?? 1.2,
                 title: e.title,
                 smooth: { enabled: true, type: 'continuous' as const, roundness: 0.35 },
