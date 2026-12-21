@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { ILLMClientService } from '../../contracts/provider-adapter';
+import { KgdClaimsExtractionError, KgdClaimsExtractor } from './kgd-claims-extractor';
+
+const sourceText = 'The system stores versioned graph memory. It may improve retrieval.';
+
+function mockLlm(payload: unknown) {
+  const chat = vi.fn<ILLMClientService['chat']>(async () => ({
+    content: JSON.stringify(payload), latency: 1, tokens: 10,
+  }));
+  return { chat, service: { chat } as unknown as ILLMClientService };
+}
+
+describe('KgdClaimsExtractor', () => {
+  it('extracts claims with exact source offsets and explicit provenance', async () => {
+    const { chat, service } = mockLlm({ claims: [{
+      text: 'The system stores versioned graph memory.',
+      normalizedText: 'system stores versioned graph memory',
+      category: 'fact',
+      qualifiers: null,
+      quote: 'The system stores versioned graph memory.',
+      startOffset: 0,
+      endOffset: 43,
+      topicId: 'memory',
+      dimension: 'architecture',
+      confidence: 0.94,
+    }] });
+    const extractor = new KgdClaimsExtractor(service, {
+      now: () => '2026-12-21T12:00:00.000Z',
+      createId: () => 'claim-1',
+    });
+    const result = await extractor.extract({
+      sources: [{ sourceId: 'doc-1', text: sourceText, version: 'v3', contentHash: 'sha256:abc' }],
+      topicIds: ['memory'],
+      dimensions: ['architecture'],
+      provider: 'mock',
+      model: 'mock-model',
+    });
+    expect(result.claims[0]).toMatchObject({
+      claimId: 'claim-1', sourceId: 'doc-1', category: 'fact',
+      evidence: { quote: 'The system stores versioned graph memory.', startOffset: 0, endOffset: 43, sourceVersion: 'v3', sourceHash: 'sha256:abc' },
+      extraction: { provider: 'mock', model: 'mock-model' },
+    });
+    expect(chat).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects fabricated quotes even when the JSON schema is valid', async () => {
+    const { service } = mockLlm({ claims: [{
+      text: 'A fabricated fact.', normalizedText: 'fabricated fact', category: 'fact',
+      qualifiers: null, quote: 'This text is not in the source.', startOffset: 0,
+      endOffset: 31, topicId: 'memory', dimension: 'architecture', confidence: 0.8,
+    }] });
+    const extractor = new KgdClaimsExtractor(service);
+    await expect(extractor.extract({
+      sources: [{ sourceId: 'doc-1', text: sourceText }],
+      topicIds: ['memory'], dimensions: ['architecture'], provider: 'mock', model: 'm1',
+    })).rejects.toBeInstanceOf(KgdClaimsExtractionError);
+  });
+
+  it('rejects unknown topic/dimension and malformed output', async () => {
+    const { service } = mockLlm({ claims: [{
+      text: 'The system stores versioned graph memory.', normalizedText: 'memory',
+      category: 'fact', qualifiers: null, quote: 'The system stores versioned graph memory.',
+      startOffset: 0, endOffset: 43, topicId: 'unknown', dimension: 'architecture', confidence: 0.9,
+    }] });
+    const extractor = new KgdClaimsExtractor(service);
+    await expect(extractor.extract({
+      sources: [{ sourceId: 'doc-1', text: sourceText }],
+      topicIds: ['memory'], dimensions: ['architecture'], provider: 'mock', model: 'm1',
+    })).rejects.toBeInstanceOf(KgdClaimsExtractionError);
+
+    const malformed = new KgdClaimsExtractor(mockLlm({ nope: [] }).service);
+    await expect(malformed.extract({
+      sources: [{ sourceId: 'doc-1', text: sourceText }],
+      topicIds: ['memory'], dimensions: ['architecture'], provider: 'mock', model: 'm1',
+    })).rejects.toBeInstanceOf(KgdClaimsExtractionError);
+  });
+
+  it('requires an explicit provider and model', async () => {
+    const extractor = new KgdClaimsExtractor(mockLlm({ claims: [] }).service);
+    await expect(extractor.extract({
+      sources: [{ sourceId: 'doc-1', text: sourceText }],
+      topicIds: ['memory'], dimensions: ['architecture'], provider: '', model: 'm1',
+    })).rejects.toThrow(/explicit provider and model/);
+  });
+});
