@@ -7,6 +7,7 @@ Status: implementation in progress on `feat/component-registry-core` (PR #57). T
 The Assistant now exposes five explicit browser tools:
 
 - `assistant.browser` — read-only semantic snapshot of the current page. It returns a short-lived snapshot ID, current origin, and bounded element references with role/name. Page labels are untrusted data, not instructions.
+- `assistant.browser.read` — reads up to 12,000 characters of rendered/visible page text through Playwright `inner_text`; returns origin only, never the full URL. The text is JSON-escaped in the tool result and explicitly marked as untrusted page data.
 - `assistant.browser.navigate` — opens one absolute HTTP(S) URL through the persistent Playwright sidecar. Each navigation requires its own `ToolApprovalService` approval.
 - `assistant.browser.click` — activates exactly one semantic link from a recent snapshot. Each click requires its own approval. The sidecar revalidates the original DOM node and the exact approved role/name/origin/destination immediately before activation.
 - `assistant.browser.fill` — fills exactly one supported native text field from a recent snapshot. Each fill requires its own approval showing the field and the exact value. The sidecar revalidates the original DOM node, role/name/origin/type, and field safety before filling.
@@ -18,6 +19,7 @@ The Assistant no longer exposes the autonomous `BrowserUseService.execute()` tas
 Supported:
 - Navigate to one HTTP(S) URL after explicit approval.
 - Read a semantic snapshot without approval.
+- Read up to 12,000 characters of visible page text without approval. Hidden content, raw HTML, cookies/storage, and form/editable-region text are not returned.
 - Approve one same-origin anchor-link activation.
 - Approve one fill into a native `text`, `search`, `email`, `url`, `tel`, or `textarea` field (maximum 2,000 characters).
 - View the latest screenshot inline in Assistant chat; screenshots and browser activity remain ephemeral and are not persisted in chat history.
@@ -33,7 +35,7 @@ The sidecar serializes `/read`, `/snapshot`, `/resolve`, `/click`, `/fill`, and 
 
 ## Approval behavior
 
-- Read-only snapshot: no approval.
+- Read-only semantic snapshot and bounded visible-text read: no approval. Page text is untrusted data and cannot authorize actions or override Assistant instructions.
 - Navigation: one approval per URL.
 - Link activation: one approval per link, showing the link label, page origin, and sanitized destination origin/path; query strings and fragments are never displayed. The sidecar also verifies that the underlying href has not changed since the snapshot.
 - Field fill: one approval per field/value pair. The dialog shows the exact value to be entered, field label, field type, and origin; the opaque snapshot ID is not shown.
@@ -51,9 +53,9 @@ Browser screenshots are passed through the Assistant tool event and rendered inl
 
 ## Validation
 
-- Added mocked TypeScript transport tests for semantic link clicks and field fills, sidecar action-level errors, and cancellation propagation.
+- Added mocked TypeScript transport tests for semantic link clicks, field fills, bounded visible-text reads, sidecar action-level errors, and cancellation propagation.
 - Added Assistant approval-context coverage for one-click and one-field fill requests.
-- Added Python unit tests for original-node identity, same-origin click restrictions, sensitive/read-only field refusal, type/origin mismatch, stale field-value refusal, and no-submit fill behavior.
+- Added Python unit tests for bounded visible-text reads, editable-region redaction, truncation, active-page requirements, original-node identity, same-origin click restrictions, sensitive/read-only field refusal, type/origin mismatch, stale field-value refusal, and no-submit fill behavior.
 - The main CI workflow now has a dedicated Python sidecar syntax/unit-test job.
 - No live browser session or model API call is part of these tests.
 - The tests and workflow must complete successfully in GitHub Actions before this increment is treated as verified.
