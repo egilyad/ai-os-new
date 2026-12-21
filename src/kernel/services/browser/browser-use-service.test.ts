@@ -248,6 +248,7 @@ describe('BrowserUseService (phase70)', () => {
                 ref: 'e2',
                 expectedRole: 'link',
                 expectedName: 'Documentation',
+                expectedOrigin: 'https://example.com',
                 allowedDomains: undefined,
             });
             return jsonResponse({
@@ -266,6 +267,7 @@ describe('BrowserUseService (phase70)', () => {
             'e2',
             'link',
             'Documentation',
+            'https://example.com',
         )).resolves.toEqual({
             ok: true,
             via: 'sidecar',
