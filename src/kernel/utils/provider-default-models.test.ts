@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     PROVIDER_DEFAULT_MODELS,
+    GEMINI_MODEL_CONFIG,
     PROVIDER_PREFERRED_MODELS,
     PROVIDER_DISPLAY_NAMES,
 } from './provider-default-models';
@@ -25,5 +26,23 @@ describe('provider-default-models', () => {
             expect(typeof v).toBe('string');
             expect(v.length).toBeGreaterThan(0);
         }
+    });
+});
+
+
+describe('Gemini capability model configuration', () => {
+    it('uses the current free-tier chat default and ordered fallbacks', () => {
+        expect(GEMINI_MODEL_CONFIG.chat).toBe('gemini-3.8-flash');
+        expect(GEMINI_MODEL_CONFIG.chatFallbacks).toEqual([
+            'gemini-3.5-flash-lite',
+            'gemini-3.1-flash-lite',
+        ]);
+        expect(PROVIDER_DEFAULT_MODELS.gemini).toBe(GEMINI_MODEL_CONFIG.chat);
+    });
+
+    it('keeps specialized capability migrations explicit and separate', () => {
+        expect(GEMINI_MODEL_CONFIG.embeddingNext).toBe('gemini-embedding-001');
+        expect(GEMINI_MODEL_CONFIG.imageGenerationNext).toBe('gemini-nano-banana-3');
+        expect(GEMINI_MODEL_CONFIG.computerUse).toBe('gemini-3.5-flash');
     });
 });
