@@ -1,0 +1,57 @@
+# Google / Gemini Update — Stage 4 surface audit
+
+Date: 2026-12-21  
+Branch: feat/component-registry-core  
+Scope: static source audit only; no Gemini API requests, no paid features invoked.
+
+## Summary
+
+| Surface | Finding | Status |
+|---|---|---|
+| Google Studio | Free-text model selector is sourced from GEMINI_FREE_TEXT_MODELS. Paid Grounding, Imagen and Vertex tabs are disabled; service-level guards also block paid Grounding/Vertex/Image paths. | Mostly aligned |
+| Google Studio Connect form | Connect button style referenced tab, which is not in scope in the key-entry branch. Removed the invalid reference. | Fixed in source |
+| Gemini Research | Uses the centralized Gemini default model, but enhancedSearch is a single GenerateContent call with a prompt asking the model to provide sources. It does not perform web retrieval or use Search Grounding. | Semantics/grounding gap |
+| Gemini Live | Uses browser SpeechRecognition + SpeechSynthesis and ordinary Gemini text streaming. It is not the native Gemini Live API / realtime audio session. Each request sends only the latest user utterance, not the stored conversation history. | Naming/capability gap |
+| Gemini Live lifecycle | _started remained true after stop or several startup/runtime errors, preventing a subsequent Start attempt. Reset lifecycle state on stop/failure and set it only after initial checks. | Fixed in source |
+
+## Evidence and details
+
+### 1. Google Studio
+
+- src/components/GoogleStudio/GoogleStudioPanel.tsx initializes its model from GEMINI_FREE_TEXT_MODELS[0] and builds the selector from that same allowlist.
+- Chat and multimodal tabs receive the selected model.
+- Grounding, Imagen and Vertex Search tabs are disabled in the UI and labelled Paid.
+- src/kernel/services/google-genai-service.ts checks GEMINI_FREE_TIER_ONLY before adding Google Search or Vertex tools, and rejects image generation before configuration/network work. This is the important service-level protection; the disabled UI is not the only guard.
+- The Thinking tab passes thinkingConfig: { type: 'ENABLED' } to the selected model. This is not a paid tool toggle, but per-model compatibility and actual runtime behavior remain unverified because no API request was made.
+- The Google Studio Connect form contained a stale style expression referencing tab outside the tab-rendering scope. It was replaced with a normal pointer cursor in commit 14f13318e5629c75f20020bab83ecc49e4d5e46a.
+
+### 2. Gemini Research
+
+- src/kernel/services/gemini-research-service.ts initializes _model from PROVIDER_DEFAULT_MODELS.gemini, so the service follows the central Gemini chat default.
+- enhancedSearch() calls googleGenAI.generateContent() with SEARCH_PROMPT and temperature 0.3. The prompt asks Gemini to answer from its knowledge and return source references as JSON.
+- No web-search provider, retrieval service, or Google Search Grounding option is passed in this method. Since Grounding is blocked by the free-tier policy, the UI's “Search with Gemini” wording should not imply live web search.
+- The returned sources are parsed from model-generated JSON. They are not independently fetched or verified by this service. Treat them as unverified model suggestions, not evidence-backed citations.
+- Recommended future correction: either rename/relabel this feature as a model-based research answer and visibly mark sources as unverified, or connect it to a genuinely free retrieval/search path with source fetching and validation. Do not silently enable paid Grounding.
+
+### 3. Gemini Live
+
+- src/kernel/services/gemini-live-service.ts uses browser SpeechRecognition for input and SpeechSynthesis for output.
+- The model response is generated through GoogleGenAIService.streamContent(), using GEMINI_MODEL_CONFIG.liveConversation. There is no native Gemini Live API session, audio streaming, bidirectional realtime transport, or server-side live session in this implementation.
+- Although the UI stores a message history, handleUserInput() currently constructs the model request from only the latest utterance: [{ role: 'user', content: text }]. Prior turns are not sent to Gemini, so conversational context is not preserved by the model between turns.
+- The current liveConversation model setting is gemini-3.8-flash, which is the same model as the ordinary chat default. This is a text-generation model selection, not evidence of native Live API support.
+- Lifecycle repair in commit e6ad46bd64e5aae2c7834b20836963d3b23420ad: startup checks now happen before marking the session started; stop and error paths reset the started flag so the panel can be started again after stopping or recovering from an error.
+
+## Constraints preserved
+
+- No paid API calls or live Gemini requests were made.
+- No API keys or account eligibility were assumed.
+- No new database tables, persistence layers, or dependencies were introduced.
+- SDK migration remains deferred until a local npm environment is available.
+- This audit does not certify runtime behavior or tests; the changed source still needs TypeScript/Vitest verification in a runnable environment.
+
+## Next focused work
+
+1. Decide the intended product contract for Gemini Research: model-only synthesis vs genuinely retrieved research with verifiable sources.
+2. Decide whether Gemini Live should remain a lightweight browser speech + text-model experiment, or become a true native Gemini Live API integration after SDK migration.
+3. If the current lightweight Live implementation remains, add regression tests for stop/restart and multi-turn context handling.
+4. Verify Thinking support against the actual selected model family and SDK request shape when runtime testing becomes possible.
