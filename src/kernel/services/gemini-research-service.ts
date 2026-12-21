@@ -298,7 +298,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             for (const { claim, originalSource } of claimEntries) {
                 if (this._abortController.signal.aborted) break;
                 const evidence: ResearchSource[] = [];
-                if (originalSource) evidence.push(originalSource);
+                if (originalSource?.snippet.trim()) evidence.push(originalSource);
 
                 if (this.deps.sourceAdapterRegistry && !this._abortController.signal.aborted) {
                     const retrieved = await this.deps.sourceAdapterRegistry.searchBySource(
@@ -307,6 +307,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                         this._abortController.signal,
                     );
                     for (const source of [...retrieved.values()].flat()) {
+                        if (!source.snippet.trim()) continue;
                         const duplicate = evidence.some(
                             (existing) =>
                                 existing.id === source.id ||
@@ -377,7 +378,8 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                             : 'No usable source evidence was available or cited. This claim remains unverifiable; model knowledge and prior extraction confidence are not verification.',
                         suggestedCorrection: hasEvidence ? analysis.suggestedCorrection : undefined,
                         evidenceMode,
-                        evidence: validEvidence.map(({ source }) => ({
+                        evidence: validEvidence.map(({ id, source }) => ({
+                            evidenceId: id,
                             title: source.title,
                             uri: source.url,
                             snippet: source.snippet.slice(0, 500),
