@@ -153,10 +153,29 @@ function parseCycle(row: Row, sessionId: string): ResearchFollowUpCycleRecord {
   }
   validateCycle(value.cycle);
   if (value.cycle.id !== value.id || value.cycle.sessionId !== sessionId ||
-      value.cycle.sessionRevision !== value.sessionRevision) {
-    throw new Error('Stored follow-up cycle snapshot identity mismatch.');
+      value.cycle.sessionRevision !== value.sessionRevision ||
+      value.calculatedAt !== value.cycle.calculatedAt) {
+    throw new Error('Stored follow-up cycle snapshot identity or timestamp mismatch.');
   }
   return value;
+}
+
+function parseCycles(rows: readonly Row[], sessionId: string, headRow?: Row): ResearchFollowUpCycleRecord[] {
+  const records = rows.map(row => parseCycle(row, sessionId)).sort((a, b) => a.sequence - b.sequence);
+  records.forEach((record, index) => {
+    if (record.sequence !== index + 1) {
+      throw new Error('Stored follow-up cycle sequence contains a gap or duplicate.');
+    }
+  });
+  const head = headRow?.value as Head | undefined;
+  if (records.length === 0) {
+    if (headRow) throw new Error('Stored follow-up cycle head exists without history.');
+  } else if (!headRow || !head || head.sessionId !== sessionId
+      || head.sequence !== records.length
+      || head.updatedAt !== records[records.length - 1].calculatedAt) {
+    throw new Error('Stored follow-up cycle head does not match its append-only history.');
+  }
+  return records;
 }
 
 /**
@@ -216,6 +235,12 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       if (!Number.isInteger(activeCycleNumber) || activeCycleNumber < 0) {
         throw new Error('Follow-up cycle rejected: active Topic Research cycle number is invalid.');
       }
+      const cycleRows = await db.keyValue.where('id')
+        .startsWith(CYCLE_PREFIX + encode(cycle.sessionId) + ':').toArray() as Row[];
+      const cycleHeadId = headKey(cycle.sessionId);
+      const cycleHeadRow = await db.keyValue.get(cycleHeadId) as Row | undefined;
+      const cycleHistory = parseCycles(cycleRows, cycle.sessionId, cycleHeadRow);
+
       const finalizationRows = await db.keyValue.where('id')
         .startsWith(FINALIZATION_PREFIX + encode(cycle.sessionId) + ':').toArray() as Row[];
       const finalizationHeadRow = await db.keyValue.get(finalizationHeadKey(cycle.sessionId)) as Row | undefined;
@@ -236,11 +261,9 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
         }
         return record;
       }
-      const headId = headKey(cycle.sessionId);
-      const headRow = await db.keyValue.get(headId) as Row | undefined;
-      const head = headRow?.value as Head | undefined;
-      const currentSequence = head?.sequence ?? 0;
-      if (head && head.sessionId !== cycle.sessionId) throw new Error('Follow-up cycle sequence head is corrupted.');
+      const headId = cycleHeadId;
+      const headRow = cycleHeadRow;
+      const currentSequence = cycleHistory.at(-1)?.sequence ?? 0;
       if (currentSequence !== expectedSequence) {
         throw new Error('Follow-up cycle sequence changed in another tab; stale append refused.');
       }
@@ -366,7 +389,11 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
   }
 
   async listCycles(sessionId: string): Promise<readonly ResearchFollowUpCycleRecord[]> {
-    const rows = await getDexieDb().keyValue.where('id').startsWith(CYCLE_PREFIX + encode(sessionId) + ':').toArray() as Row[];
-    return rows.map(row => parseCycle(row, sessionId)).sort((a, b) => a.sequence - b.sequence);
+    const db = getDexieDb();
+    const [rows, headRow] = await Promise.all([
+      db.keyValue.where('id').startsWith(CYCLE_PREFIX + encode(sessionId) + ':').toArray() as Promise<Row[]>,
+      db.keyValue.get(headKey(sessionId)) as Promise<Row | undefined>,
+    ]);
+    return parseCycles(rows, sessionId, headRow);
   }
 }
