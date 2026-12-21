@@ -83,7 +83,7 @@ describe('browser approval display guard', () => {
         expect(safeBrowserApprovalUrl('https://user:pass@example.com/path?token=secret#section'))
             .toBe('[invalid URL]');
         expect(safeBrowserApprovalUrl('https://example.com/path?token=secret#section'))
-            .toBe('[URL contains hidden query or fragment]');
+            .toBe('https://example.com/path [query/fragment hidden]');
         expect(safeBrowserApprovalUrl('https://example.com/docs', 'https://evil.example'))
             .toBe('[destination origin mismatch]');
         expect(safeBrowserApprovalUrl('https://example.com/docs', 'https://example.com'))
