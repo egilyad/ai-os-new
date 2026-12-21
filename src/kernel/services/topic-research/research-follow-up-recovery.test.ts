@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
 import type { CoverageMatrixSnapshot } from '../../contracts/topic-research-system';
-import type { ResearchFollowUpPersistence, ResearchFollowUpCycleRecord } from '../../contracts/topic-research-follow-up-persistence';
+import type { ResearchFollowUpPersistence, ResearchFollowUpCycleRecord, ResearchFollowUpFinalizationRecord } from '../../contracts/topic-research-follow-up-persistence';
 import type { ContradictionCoverageSnapshot } from './contradiction-coverage-matrix';
 import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
 import type { ResearchFollowUpReviewHistory } from './research-follow-up-review';
@@ -48,11 +48,11 @@ const oldCycle = (revision = 2, sequence = 1): ResearchFollowUpCycleRecord => {
   } as unknown as ResearchFollowUpCycle;
   return { id: cycle.id, sessionId: 's1', sessionRevision: revision, sequence, calculatedAt: cycle.calculatedAt, cycle };
 };
-function setup(histories: readonly ResearchFollowUpReviewHistory[] = [], cycles: readonly ResearchFollowUpCycleRecord[] = []) {
+function setup(histories: readonly ResearchFollowUpReviewHistory[] = [], cycles: readonly ResearchFollowUpCycleRecord[] = [], finalizations: readonly ResearchFollowUpFinalizationRecord[] = []) {
   const persistence: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => histories),
     appendCycle: vi.fn(), listCycles: vi.fn(async () => cycles),
-    appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => []),
+    appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => finalizations),
     appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => []),
   };
   return { persistence, service: new ResearchFollowUpRecoveryService(persistence) };
@@ -64,6 +64,7 @@ describe('ResearchFollowUpRecoveryService', () => {
     const result = await service.recover({ session, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' });
     expect(result.status).toBe('fresh');
     expect(result.expectedNextSequence).toBe(0);
+    expect(result.finalizations).toEqual([]);
     expect(result.cycle.sessionRevision).toBe(3);
   });
 
@@ -94,6 +95,22 @@ describe('ResearchFollowUpRecoveryService', () => {
       session, coverage, contradictions: { ...contradictions, sessionRevision: 2 },
       calculatedAt: '2026-12-21T02:00:00Z',
     })).rejects.toThrow(/stale/);
+  });
+
+  it('validates finalization history against persisted cycle snapshots and session cycles', async () => {
+    const finalization = {
+      id: 'final-1', sessionId: 's1', cycleNumber: 2, cycleId: 'old-cycle', sessionRevision: 3,
+      sequence: 1, status: 'completed', finalizedAt: '2026-12-21T01:45:00Z',
+      taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
+      taskIds: [], reasons: [],
+    } as ResearchFollowUpFinalizationRecord;
+    const currentSession = { ...session, cycles: [{ cycleNumber: 2 }] } as unknown as TopicResearchSessionRecord;
+    const { service } = setup([], [oldCycle(3, 1)], [finalization]);
+    const result = await service.recover({ session: currentSession, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' });
+    expect(result.finalizations).toEqual([finalization]);
+    const { service: invalid } = setup([], [oldCycle(3, 1)], [{ ...finalization, cycleId: 'missing-cycle' }]);
+    await expect(invalid.recover({ session: currentSession, coverage, contradictions, calculatedAt: '2026-12-21T02:00:00Z' }))
+      .rejects.toThrow(/finalization/);
   });
 
   it('rejects duplicate or non-monotonic cycle sequences', async () => {
