@@ -161,6 +161,67 @@ export const GeminiSearchTab: React.FC<Props> = ({ service }) => {
                     >
                         {result.answer}
                     </div>
+                    {result.tensions.length > 0 && (
+                        <section
+                            aria-label="Conflicting research positions"
+                            style={{
+                                margin: '16px 0',
+                                padding: 14,
+                                borderRadius: 10,
+                                border: '1px solid rgba(245,158,11,0.35)',
+                                background: 'rgba(245,158,11,0.06)',
+                            }}
+                        >
+                            <h4 style={{ margin: '0 0 12px', color: 'var(--slate-200)', fontSize: '0.9rem' }}>
+                                Conflicting positions ({result.tensions.length})
+                            </h4>
+                            {result.tensions.map((tension, tensionIndex) => (
+                                <div key={`${tension.topic}:${tensionIndex}`} style={{ marginBottom: 14 }}>
+                                    <div style={{ fontWeight: 600, color: 'var(--slate-200)' }}>
+                                        {tension.topic}
+                                    </div>
+                                    <div style={{ color: 'var(--slate-400)', fontSize: '0.8rem', margin: '4px 0 10px' }}>
+                                        {tension.description}
+                                    </div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+                                        {tension.positions.map((position, positionIndex) => (
+                                            <div
+                                                key={`${position.label}:${positionIndex}`}
+                                                style={{
+                                                    padding: 10,
+                                                    borderRadius: 8,
+                                                    background: 'rgba(255,255,255,0.04)',
+                                                }}
+                                            >
+                                                <div style={{ fontWeight: 600, color: 'var(--slate-200)', fontSize: '0.8rem' }}>
+                                                    {position.label}
+                                                </div>
+                                                <div style={{ color: 'var(--slate-300)', fontSize: '0.8rem', marginTop: 4 }}>
+                                                    {position.summary}
+                                                </div>
+                                                <div style={{ color: 'var(--slate-500)', fontSize: '0.7rem', marginTop: 8 }}>
+                                                    Evidence: {position.evidence.map((source) => source.title).join('; ')}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {tension.unresolvedQuestions.length > 0 && (
+                                        <div style={{ color: 'var(--slate-400)', fontSize: '0.75rem', marginTop: 8 }}>
+                                            <strong>Unresolved questions:</strong>
+                                            <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                                                {tension.unresolvedQuestions.map((question, questionIndex) => (
+                                                    <li key={questionIndex}>{question}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                    <div style={{ color: 'var(--slate-500)', fontSize: '0.7rem', marginTop: 6 }}>
+                                        Unresolved · snippets only · not independently corroborated
+                                    </div>
+                                </div>
+                            ))}
+                        </section>
+                    )}
                     {result.sources.map((source, index) => (
                         <div
                             key={`${source.sourceType}:${source.uri || source.title}:${index}`}
