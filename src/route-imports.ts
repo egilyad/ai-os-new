@@ -322,6 +322,7 @@ const IncentiveDetectorPanelLazy = React.lazy(
 const ConceptBlenderPanelLazy = React.lazy(
     () => import('./components/ConceptBlenderPanel/ConceptBlenderPanel'),
 );
+const KnowledgeGapDiscoveryPanelLazy = React.lazy(() => import('./components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel'));
 const SimilarityPanelLazy = React.lazy(
     () => import('./components/SimilarityPanel/SimilarityPanel'),
 );
@@ -606,5 +607,4 @@ export const PanelLoader: React.FC<{ name: string; children: React.ReactNode }> 
         children: inner,
     });
 };
-const KnowledgeGapDiscoveryPanelLazy = React.lazy(() => import('./components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel'));
 
