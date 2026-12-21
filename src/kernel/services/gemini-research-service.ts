@@ -232,7 +232,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             return items.flatMap((item) => {
                 const positions = item.positions.flatMap((position) => {
                     const evidence = [...new Set(position.evidenceIds)]
-                        .map((id) => /^R\\d+$/.test(id) ? retrievedSources[Number(id.slice(1)) - 1] : undefined)
+                        .map((id) => /^R\d+$/.test(id) ? retrievedSources[Number(id.slice(1)) - 1] : undefined)
                         .filter((source): source is ResearchSource => Boolean(source))
                         .map((source) => ({
                             title: source.title,
