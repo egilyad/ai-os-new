@@ -37,6 +37,19 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     minimap,
 }) => {
     const [lang, setLang] = React.useState(language);
+    const [editorTheme, setEditorTheme] = React.useState<'vs' | 'vs-dark'>('vs');
+
+    React.useEffect(() => {
+        const root = document.documentElement;
+        const syncTheme = () => {
+            const theme = root.getAttribute('data-theme') || 'light';
+            setEditorTheme(['dark', 'cyberpunk', 'nature', 'ocean', 'sunset', 'high-contrast'].includes(theme) ? 'vs-dark' : 'vs');
+        };
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        syncTheme();
+        return () => observer.disconnect();
+    }, []);
 
     // UX4-06: no artificial mount delay — Monaco reports readiness via its own
     // `loading` fallback instead of a fixed 100ms timer.
@@ -44,7 +57,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     return (
         <div
             style={{
-                border: 'var(--1px solid var(--border-default))',
+                border: '1px solid var(--border-default)',
                 borderRadius: '8px',
                 overflow: 'hidden',
             }}
@@ -54,8 +67,8 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                     display: 'flex',
                     gap: '0.3rem',
                     padding: '0.3rem 0.5rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.06)',
-                    background: 'rgba(255,255,255,0.02)',
+                    borderBottom: '1px solid var(--border-subtle)',
+                    background: 'var(--surface-alt)',
                     alignItems: 'center',
                 }}
             >
@@ -67,7 +80,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                         borderRadius: '4px',
                         border: 'var(--1px solid var(--border-default))',
                         background: 'var(--bg-main)',
-                        color: 'var(--text-primary)',
+                        color: 'var(--text-main)',
                         fontSize: '0.7rem',
                     }}
                 >
@@ -85,8 +98,8 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             padding: '0.15rem 0.5rem',
                             borderRadius: '4px',
                             border: 'none',
-                            background: 'rgba(59,130,246,0.3)',
-                            color: '#60a5fa',
+                            background: 'var(--accent-tint)',
+                            color: 'var(--accent)',
                             cursor: 'pointer',
                             fontSize: '0.7rem',
                         }}
@@ -123,7 +136,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                     lineNumbers: 'on',
                     scrollBeyondLastLine: false,
                     wordWrap: 'on',
-                    theme: 'vs-dark',
+                    theme: editorTheme,
                     padding: { top: 8 },
                 }}
             />
