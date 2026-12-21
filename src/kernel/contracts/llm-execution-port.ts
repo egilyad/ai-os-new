@@ -82,6 +82,10 @@ export function validateLlmExecutionRequest(
     if (pricingAssessment.status === 'verified' && !pricingAssessment.evidenceRef?.trim()) {
         return { allowed: false, reason: 'PRICING_EVIDENCE_MISSING' };
     }
+    if ((policy.requireVerifiedPricing || policy.maxEstimatedCostUsd !== undefined) &&
+        (pricingAssessment.estimatedCostUsd === undefined || !Number.isFinite(pricingAssessment.estimatedCostUsd) || pricingAssessment.estimatedCostUsd < 0)) {
+        return { allowed: false, reason: 'PRICING_COST_INVALID' };
+    }
     if (policy.maxEstimatedCostUsd !== undefined) {
         const cost = pricingAssessment.estimatedCostUsd;
         if (cost === undefined || !Number.isFinite(cost) || cost < 0) {
@@ -103,7 +107,10 @@ export interface LlmExecutionProvenance {
     requestedModel: string;
     /** Adapter identity observed by the local registry boundary, not provider attestation. */
     adapterId: string;
-    /** Only populate when the provider adapter actually reports this value. */
+    /** Whether provider/model identity is only requested or actually reported by the provider. */
+    identityEvidence: 'requested-only' | 'provider-reported';
+    /** Populate only when the provider adapter actually reports these values. */
+    providerReportedProvider?: string;
     providerReportedModel?: string;
     mode: 'llm' | 'stub';
     pricing: LlmPricingAssessment;
@@ -149,11 +156,23 @@ export function evaluateLlmExecutionIndependence(
     judge: LlmExecutionProvenance,
     policy: LlmExecutionIndependencePolicy,
 ): LlmExecutionIndependenceResult {
-    if (policy.requireDistinctProvider && analyst.requestedProvider === judge.requestedProvider) {
-        return { independent: false, reason: 'SAME_PROVIDER' };
+    if (policy.requireDistinctProvider) {
+        if (analyst.identityEvidence !== 'provider-reported' || judge.identityEvidence !== 'provider-reported' ||
+            !analyst.providerReportedProvider || !judge.providerReportedProvider) {
+            return { independent: false, reason: 'PROVIDER_IDENTITY_UNKNOWN' };
+        }
+        if (analyst.providerReportedProvider === judge.providerReportedProvider) {
+            return { independent: false, reason: 'SAME_PROVIDER' };
+        }
     }
-    if (policy.requireDistinctModel && analyst.requestedModel === judge.requestedModel) {
-        return { independent: false, reason: 'SAME_MODEL' };
+    if (policy.requireDistinctModel) {
+        if (analyst.identityEvidence !== 'provider-reported' || judge.identityEvidence !== 'provider-reported' ||
+            !analyst.providerReportedModel || !judge.providerReportedModel) {
+            return { independent: false, reason: 'MODEL_IDENTITY_UNKNOWN' };
+        }
+        if (analyst.providerReportedModel === judge.providerReportedModel) {
+            return { independent: false, reason: 'SAME_MODEL' };
+        }
     }
     if (policy.requireDistinctAccountBoundary) {
         if (!analyst.accountBoundaryId || !judge.accountBoundaryId) {
