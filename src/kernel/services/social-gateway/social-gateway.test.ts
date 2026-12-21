@@ -71,12 +71,12 @@ describe('SocialGatewayService', () => {
 
         const result = await service.sendText('telegram', {
             accountId: 'agent-1',
-            accountId: 'agent-1',
             recipientId: 'chat-1',
             text: 'hello',
         });
 
         expect(adapter.sendText).toHaveBeenCalledWith({
+            accountId: 'agent-1',
             recipientId: 'chat-1',
             text: 'hello',
         });
