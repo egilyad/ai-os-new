@@ -495,6 +495,7 @@ export class AssistantService {
         const startedAt = Date.now();
         // Turn-local only: never persist browser input or replay an uncertain mutation.
         const attemptedBrowserMutations = new Set<string>();
+        let browserOutcomeUncertain = false;
         await this.ensurePermissionState();
         const context = await this.buildContext(req.text, req.sessionId);
         const messages: ToolLoopMessage[] = [
@@ -560,14 +561,21 @@ export class AssistantService {
                         : null;
                     const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
                     if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
-                    const blocked = duplicate
+                    const blocked = browserMutation && browserOutcomeUncertain
+                        ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
+                        : duplicate
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
                         : await this.gate(action, args);
                     const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
                     const cancelled = req.signal?.aborted === true
                         ? { ok: false, detail: 'Action cancelled before execution.' }
                         : null;
+                    const dispatched = !blocked && !auditBlocked && !cancelled;
                     const result = blocked ?? auditBlocked ?? cancelled ?? (await this.deps.actions.run(name, args, { signal: req.signal }));
+                    if (browserMutation && dispatched && !result.ok) {
+                        browserOutcomeUncertain = true;
+                        result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked for this turn. ' + result.detail;
+                    }
                     used.push(name);
                     // M0.2 — hash-chained audit for write/exec actions.
                     if (result.ok && this.deps.audit && action.group !== 'research') {
