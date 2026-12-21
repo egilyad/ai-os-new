@@ -9,6 +9,13 @@ export class ConceptBlendingSessionService {
     private readonly now: () => string;
     private readonly createId: () => string;
 
+    private nextUpdatedAt(previous?: string): string {
+        const nowMs = Date.parse(this.now());
+        const previousMs = previous ? Date.parse(previous) : 0;
+        const safeNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+        return new Date(Math.max(safeNow, (Number.isFinite(previousMs) ? previousMs : 0) + 1)).toISOString();
+    }
+
     constructor(
         private readonly store: ConceptBlendingSessionStore,
         private readonly pipeline: ConceptBlendingPipeline,
@@ -61,7 +68,7 @@ export class ConceptBlendingSessionService {
             const runningSession: ConceptBlendingSession = {
                 ...session,
                 status: 'running',
-                updatedAt: this.now(),
+                updatedAt: this.nextUpdatedAt(session.updatedAt),
             };
             await this.store.saveCheckpoint(runningSession, expectedUpdatedAt);
             expectedUpdatedAt = runningSession.updatedAt;
@@ -106,7 +113,7 @@ export class ConceptBlendingSessionService {
             ...session,
             status: 'paused',
             errorMessage: 'Recovered after restart. The outcome of the in-flight phase is unknown; resuming may repeat that phase.',
-            updatedAt: this.now(),
+            updatedAt: this.nextUpdatedAt(session.updatedAt),
         }, expectedUpdatedAt);
         return true;
     }
@@ -120,7 +127,7 @@ export class ConceptBlendingSessionService {
         if (!session.candidates.some((candidate) => candidate.id === candidateId)) {
             throw new Error(`Concept Blending candidate not found: ${candidateId}`);
         }
-        const updated = { ...session, selectedCandidateId: candidateId, updatedAt: this.now() };
+        const updated = { ...session, selectedCandidateId: candidateId, updatedAt: this.nextUpdatedAt(session.updatedAt) };
         await this.store.saveCheckpoint(updated, session.updatedAt);
         return updated;
     }
