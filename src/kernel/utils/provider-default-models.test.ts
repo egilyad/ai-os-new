@@ -39,7 +39,7 @@ describe('Gemini capability model configuration', () => {
             'gemini-3.1-flash-lite',
         ]);
         expect(PROVIDER_DEFAULT_MODELS.gemini).toBe(GEMINI_MODEL_CONFIG.chat);
-        expect(GEMINI_CHAT_MODELS).toEqual([
+        expect(GEMINI_FREE_TEXT_MODELS).toEqual([
             GEMINI_MODEL_CONFIG.chat,
             ...GEMINI_MODEL_CONFIG.chatFallbacks,
             'gemini-3.6-flash',
