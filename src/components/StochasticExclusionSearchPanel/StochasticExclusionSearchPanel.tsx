@@ -397,17 +397,20 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                         <div style={cardStyle}>
                             <h3 style={{ margin: '0 0 10px', fontSize: '0.95rem' }}>{t('ses.attempt_history')}</h3>
                             <div style={{ display: 'grid', gap: 7 }}>
-                                {[...selected.attempts].reverse().slice(0, 30).map((attempt, index) => (
+                                {[...selected.attempts].reverse().slice(0, 30).map((attempt) => {
+                                    const isError = attempt.rejectionReason?.startsWith('executor_error:') || attempt.rejectionReason?.startsWith('invalid_candidate:') || attempt.rejectionReason?.startsWith('aborted_before');
+                                    return (
                                     <div key={attempt.step + ':' + attempt.attempt} style={{ padding: 9, borderRadius: 8, background: tokens.surfaceAlt, fontSize: '0.82rem' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                                             <b>{attempt.step}.{attempt.attempt} · {attempt.candidateSummary || t('ses.no_candidate')}</b>
-                                            <span style={{ color: attempt.accepted ? tokens.success : attempt.rejectionReason?.startsWith('executor_error:') ? tokens.error : 'var(--slate-400)' }}>
-                                                {attempt.accepted ? t('ses.accepted_label') : attempt.rejectionReason?.startsWith('executor_error:') ? t('ses.error_label') : t('ses.rejected_label')}
+                                            <span style={{ color: attempt.accepted ? tokens.success : isError ? tokens.error : 'var(--slate-400)' }}>
+                                                {attempt.accepted ? t('ses.accepted_label') : isError ? t('ses.error_label') : t('ses.rejected_label')}
                                             </span>
                                         </div>
                                         {attempt.rejectionReason && <p style={{ margin: '5px 0 0', color: 'var(--slate-400)' }}>{attempt.rejectionReason}</p>}
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     </>}
