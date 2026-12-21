@@ -398,6 +398,14 @@ export const registerPhase78: Phase = ({ register }) => {
                             if (context?.signal?.aborted) {
                                 return { ok: false, detail: 'Recovery cancelled after audit intent; quarantine remains active.' };
                             }
+                            const finalPage = await browserUse.readPage({ signal: context?.signal, maxChars: 2_000 });
+                            if (finalPage.truncated || !finalPage.text.trim() || finalPage.urlOrigin !== ticket.pageOrigin ||
+                                await digestBrowserRecoveryPage(finalPage) !== ticket.pageDigest) {
+                                return { ok: false, detail: 'Recovery refused: page evidence changed after audit intent. Quarantine remains active; inspect again.' };
+                            }
+                            if (context?.signal?.aborted) {
+                                return { ok: false, detail: 'Recovery cancelled before clear; quarantine remains active.' };
+                            }
                             await assertLease();
                             if (!clearBrowserUncertainMarker(ticket.markerRevision)) {
                                 return { ok: false, detail: 'Recovery refused: exact marker could not be cleared. Quarantine remains active.' };
