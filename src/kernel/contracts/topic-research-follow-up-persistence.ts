@@ -1,5 +1,6 @@
 import type { ResearchFollowUpCycle } from '../services/topic-research/research-follow-up-cycle';
 import type { ResearchFollowUpReviewHistory } from '../services/topic-research/research-follow-up-review';
+import type { TopicResearchOperationRecord } from './topic-research-persistence';
 
 
 /** Immutable terminal record for one executed follow-up cycle. */
@@ -47,11 +48,19 @@ export interface ResearchFollowUpCycleRecord {
   readonly cycle: ResearchFollowUpCycle;
 }
 
+export type ResearchFollowUpJournalGuard = Pick<TopicResearchOperationRecord,
+  'idempotencyKey' | 'sessionId' | 'cycleNumber' | 'questionId' | 'status'
+  | 'ownerId' | 'fencingEpoch' | 'attempts' | 'updatedAt'>;
+
 export interface ResearchFollowUpPersistence {
   appendReviewHistory(history: ResearchFollowUpReviewHistory): Promise<void>;
   listReviewHistories(sessionId: string): Promise<readonly ResearchFollowUpReviewHistory[]>;
   appendCycle(cycle: ResearchFollowUpCycle, expectedSequence: number): Promise<ResearchFollowUpCycleRecord>;
   listCycles(sessionId: string): Promise<readonly ResearchFollowUpCycleRecord[]>;
-  appendFinalization(finalization: ResearchFollowUpFinalization, expectedSequence: number): Promise<ResearchFollowUpFinalizationRecord>;
+  appendFinalization(
+    finalization: ResearchFollowUpFinalization,
+    expectedSequence: number,
+    expectedOperations: readonly ResearchFollowUpJournalGuard[],
+  ): Promise<ResearchFollowUpFinalizationRecord>;
   listFinalizations(sessionId: string): Promise<readonly ResearchFollowUpFinalizationRecord[]>;
 }
