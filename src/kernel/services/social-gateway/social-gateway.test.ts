@@ -84,6 +84,7 @@ describe('SocialGatewayService', () => {
         expect(result.status).toBe('accepted');
         expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ACCEPTED, {
             platform: 'telegram',
+            accountId: 'agent-1',
             recipientId: 'chat-1',
             platformMessageId: 'platform-message-1',
             acceptedAt: 123,
