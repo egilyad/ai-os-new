@@ -274,3 +274,50 @@ The code contains distinct mechanisms that must not be conflated:
 This audit confirms the behavior of these individual components but does not establish all call sites that may construct fallback composites, the actual local DI wiring, the runtime provider/model selected for a particular request, or the user's current effective settings. A pinned embedding provider ID also does not prove the provider's account tier or billing status.
 
 P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS. P2 independent Analyst/Judge execution remains unproven. End-to-end paid-fallback exclusion remains unproven. No provider calls, health checks, credential resolution, embedding requests, or network requests were made. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+
+## 15. Analyst/Judge execution binding and role-runtime audit — 2026-12-21
+
+Source inspection at PR head `f5a062c78b611457ef7d5afc0bb7e59ef6f98cee`. This is a repository-source audit only; it does not observe the user's local runtime or any live request.
+
+### Judge service: real-LLM path is not an independent binding
+
+- `src/kernel/services/eval/llm-judge-service.ts` documents itself as a static gap-closure stub and states that the real LLM judge remains `BLOCKED-RUNTIME` until evaluated on real benchmarks.
+- `LlmJudgeService` accepts an optional generic `ILLMClientService`. If present, `judge()` calls `llm.chat()` without an explicit provider/model selection in the call. If the LLM path fails or is absent, it falls back to the token-F1/heuristic stub and returns `via: 'stub'`.
+- `src/kernel/service-registration/phase61-eval-scorers.ts` wires the Judge to the same container `llmClientService` used elsewhere when that service exists. It does not register a dedicated Judge adapter, provider, model, key pool, or routing policy.
+- Therefore, the presence of an LLM-backed branch is not evidence of a separately assigned Judge model. The service itself also permits a stub result, so a caller must inspect the returned `via` value rather than treating every result as an LLM judgment.
+
+### AgentRuntime: declared per-agent provider preferences are not enforced by the inspected LLM factory
+
+- `src/kernel/contracts/agent-runtime.ts` allows `AgentRuntimeConfig.providers.primary/fallback`.
+- `src/kernel/services/agent-runtime/agent-runtime-llm.ts` exports `createAgentCallLlm()`. The factory selects the first key whose status is not `inactive`, derives provider/model from that key and defaults, and calls that provider's adapter. Its callback signature receives messages/tools, not the per-run `AgentRuntimeConfig`; this implementation does not enforce `cfg.providers.primary/fallback` or create a per-agent provider/model binding.
+- `AgentRuntime.run()` receives a config object, but the inspected LLM callback is injected separately. The exact production call-site/wiring that supplies this callback was not established in this bounded audit. Do not infer that the declared `providers` field reaches the provider-selection function.
+
+### RoleTeamService: role labels do not imply distinct model execution
+
+- `src/kernel/services/role-team-service.ts` creates role outputs from role IDs and prompts, but `pickProviderAndKey()` selects a random active key from the shared key list for each LLM call.
+- The model is selected from a provider-default map; the role ID is not an input to provider/key/model selection. The returned `RoleOutput` records role ID, output and timing, but not the selected provider/model.
+- This path can therefore run multiple named roles through the same shared pool, with provider/model choice unrelated to the role's identity. It is not evidence of an Analyst/Judge split.
+
+### Debate provider resolver: free-first does not mean free-only end-to-end
+
+- `src/kernel/services/debate-runtime/debate-query-engine.ts` (the `DebateProviderResolver`) gives Gemini-first handling to selected explicit/cached preferences, but later candidate selection uses router-ranked providers and finally a brute-force search over all active keys.
+- The final brute-force stage does not apply the Gemini/Groq free-tier allowlist. Thus this debate-specific path can select an active key outside that allowlist when earlier candidates are exhausted. This is a concrete source-level counterexample to treating the provider allowlist in the separate `RouterFallbackResolver` as a repository-wide paid-fallback prohibition.
+- This finding concerns the debate resolver path; it does not by itself establish which path the user's current KGD/EK Analyst execution uses.
+
+### Evidence matrix and decision
+
+| Requirement | Source-level finding | Status |
+|---|---|---|
+| Analyst has an explicit runtime provider/model binding | No such binding established by this audit; generic AgentRuntime factory does not consume per-run provider preferences | UNKNOWN |
+| Judge has a dedicated provider/model and key boundary | Phase 61 wires the generic LLM client; no dedicated Judge binding found | NOT VERIFIED |
+| Judge is guaranteed to use an LLM rather than a stub | The service explicitly falls back to a heuristic stub and returns `via: 'stub'` | NOT GUARANTEED |
+| Role identity determines provider/model | RoleTeamService selects a random active shared key; role ID is not part of selection | NOT ESTABLISHED |
+| All relevant fallback paths exclude paid providers | Debate resolver has an all-active-key last-resort path outside the free-tier allowlist | NOT PROVEN |
+| Per-execution provider/model provenance is available | The inspected AgentExecution record stores an optional provider field, but the inspected AgentRuntime and RoleTeam outputs do not establish a complete provider/model trace | NOT VERIFIED |
+
+No keys were resolved, no provider adapters or health checks were invoked, and no network/provider calls were made. No production code was changed.
+
+P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS. P2 (independent Analyst/Judge execution) remains unproven. End-to-end paid-fallback exclusion is **not established** and the debate resolver audit identifies a path that must be included in any future restriction/verification. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
+
+Next source-audit target: trace the concrete KGD/EK execution entry point to its injected LLM callback and identify whether its selected provider/model is recorded on the same execution record. The local allowlisted JSON capture is still required before E1 can be accepted.
