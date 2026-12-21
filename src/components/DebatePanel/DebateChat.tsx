@@ -6,6 +6,7 @@ import { flexCenterGap6px, textMutedSm } from '../../styles/common';
 import { FactCheckBadge } from './FactCheckBadge';
 import { MarkdownRenderer } from '../ChatPanel/MarkdownRenderer';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface AgentErrorEntry {
     agentId: string;
@@ -136,36 +137,34 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                 gap: '1.25rem',
                             }}
                         >
-                            <div
-                                style={{
-                                    width: 44,
-                                    height: 44,
-                                    borderRadius: 14,
-                                    background: color,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    flexShrink: 0,
-                                    boxShadow:
-                                        '0 4px 15px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.3)',
-                                }}
-                            >
-                                {isUser ? (
+                            {isUser ? (
+                                <div
+                                    aria-label="Human participant"
+                                    role="img"
+                                    style={{
+                                        width: 44,
+                                        height: 44,
+                                        borderRadius: '50%',
+                                        background: color,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                    }}
+                                >
                                     <Target size={22} color="white" />
-                                ) : identity.avatar.url ? (
-                                    <img
-                                        src={identity.avatar.url}
-                                        alt={identity.displayName}
-                                        width={30}
-                                        height={30}
-                                        style={{ borderRadius: '50%', objectFit: 'cover' }}
-                                    />
-                                ) : (
-                                    <span style={{ fontSize: 22, lineHeight: 1 }}>
-                                        {identity.avatar.emoji}
-                                    </span>
-                                )}
-                            </div>
+                                </div>
+                            ) : (
+                                <AgentAvatar
+                                    agentId={arg.agentId}
+                                    name={identity.displayName}
+                                    size={44}
+                                    color={identity.avatar.color}
+                                    emoji={identity.avatar.emoji}
+                                    url={identity.avatar.url}
+                                    ring
+                                />
+                            )}
                             <div
                                 className="debate-arg-col"
                                 style={{
