@@ -117,6 +117,7 @@ describe('AgemsApprovalService HITL guards', () => {
             riskLevel: 'high',
         });
         await svc.resolve(req.id as number, 'APPROVED', undefined, 'human:42');
+        const originalResolvedAt = (await getDexieDb().approvalRequests.get(req.id as number))?.resolvedAt;
         const digest = await digestApprovalInput({ options: { mode: 'read', wait: 2 }, task: 'open https://example.com' });
         const claim = await svc.claimBound({
             approvalRequestId: req.id as number,
@@ -134,7 +135,7 @@ describe('AgemsApprovalService HITL guards', () => {
         const stored = await getDexieDb().approvalRequests.get(req.id as number);
         expect(stored?.status).toBe('CONSUMED');
         expect(stored?.consumedAt).toBeTypeOf('number');
-        expect(stored?.resolvedAt).toBe(req.resolvedAt);
+        expect(stored?.resolvedAt).toBe(originalResolvedAt);
     });
 
     it('claimBound rejects a mismatched digest or identity without consuming approval', async () => {
