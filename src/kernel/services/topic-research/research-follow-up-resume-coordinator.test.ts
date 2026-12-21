@@ -1,0 +1,77 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { TopicResearchSessionRecord, TopicResearchSessionStore } from '../../contracts/topic-research-persistence';
+import type { ResearchFollowUpPersistence, ResearchFollowUpCycleRecord } from '../../contracts/topic-research-follow-up-persistence';
+import { ResearchFollowUpRecoveryService } from './research-follow-up-recovery';
+import { ResearchFollowUpResumeCoordinator } from './research-follow-up-resume-coordinator';
+import type { ResearchFollowUpCycle } from './research-follow-up-cycle';
+
+const session = {
+  id: 'resume-1', title: 'Resume', status: 'ready', revision: 2,
+  profile: { version: 1, nodes: [{ id: 'p1', title: 'Direction', tags: [], createdAt: '2026-12-20T00:00:00Z' }], createdAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z' },
+  grid: { id: 'g1', topicTitle: 'Topic', nodes: [{
+    id: 'q1', topicId: 't1', profileNodeId: 'p1', dimension: 'evidence', text: 'Find evidence',
+    dependsOn: [], epistemicStatus: 'unresearched', executionState: 'pending', disposition: 'none', priority: 0.5,
+  }], dimensions: ['evidence'], createdAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z' },
+  answerRevisions: [], sources: [], coverageSnapshots: [],
+  cycles: [{ cycleNumber: 1, status: 'paused', gridVersion: 1, startedAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z' }],
+  createdAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z',
+} as unknown as TopicResearchSessionRecord;
+
+function setup(current: TopicResearchSessionRecord = session) {
+  const sessions: TopicResearchSessionStore = {
+    create: vi.fn(), get: vi.fn(async () => current), list: vi.fn(async () => [current]),
+    saveCheckpoint: vi.fn(), claimForRun: vi.fn(), recoverRunningSession: vi.fn(), saveOwned: vi.fn(),
+  };
+  let seq = 0;
+  const persisted: ResearchFollowUpPersistence = {
+    appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
+    listCycles: vi.fn(async () => []),
+    appendCycle: vi.fn(async (cycle: ResearchFollowUpCycle, expected: number) => {
+      expect(expected).toBe(seq);
+      seq += 1;
+      return {
+        id: cycle.id, sessionId: cycle.sessionId, sessionRevision: cycle.sessionRevision,
+        sequence: seq, calculatedAt: cycle.calculatedAt, cycle,
+      } satisfies ResearchFollowUpCycleRecord;
+    }),
+  };
+  const recovery = new ResearchFollowUpRecoveryService(persisted);
+  return { sessions, persisted, coordinator: new ResearchFollowUpResumeCoordinator(sessions, recovery, persisted) };
+}
+
+describe('ResearchFollowUpResumeCoordinator', () => {
+  it('loads the live session, rebuilds coverage and persists one cycle snapshot', async () => {
+    const { sessions, persisted, coordinator } = setup();
+    const result = await coordinator.resume({
+      sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
+    });
+    expect(sessions.get).toHaveBeenCalledWith('resume-1');
+    expect(result.coverage.sessionId).toBe('resume-1');
+    expect(result.coverage.gridVersion).toBe(1);
+    expect(result.cycle.sessionRevision).toBe(2);
+    expect(result.persistedCycle.sequence).toBe(1);
+    expect(persisted.appendCycle).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not persist when the session is missing or terminal', async () => {
+    const missing = setup();
+    vi.mocked(missing.sessions.get).mockResolvedValue(null);
+    await expect(missing.coordinator.resume({
+      sessionId: 'missing', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
+    })).rejects.toThrow(/not found/);
+    const terminal = setup({ ...session, status: 'completed' });
+    await expect(terminal.coordinator.resume({
+      sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
+    })).rejects.toThrow(/terminal/);
+    expect(missing.persisted.appendCycle).not.toHaveBeenCalled();
+    expect(terminal.persisted.appendCycle).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid freshness settings before persistence', async () => {
+    const { coordinator, persisted } = setup();
+    await expect(coordinator.resume({
+      sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 0,
+    })).rejects.toThrow(/freshnessWindowDays/);
+    expect(persisted.appendCycle).not.toHaveBeenCalled();
+  });
+});
