@@ -226,7 +226,7 @@ export const CouncilPanel: React.FC = () => {
                                 ...card,
                                 cursor: 'pointer',
                                 background:
-                                    activeId === s.id ? 'rgba(168,85,247,0.12)' : 'transparent',
+                                    activeId === s.id ? 'var(--purple-tint)' : 'transparent',
                                 borderColor: activeId === s.id ? 'var(--accent)' : 'var(--border-default)',
                             }}
                         >
@@ -284,7 +284,7 @@ export const CouncilPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: '0.8rem',
-                                        background: 'rgba(168,85,247,0.08)',
+                                        background: 'var(--purple-tint)',
                                         padding: '0.5rem',
                                         borderRadius: 6,
                                     }}
