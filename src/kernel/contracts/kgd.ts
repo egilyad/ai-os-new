@@ -42,3 +42,47 @@ export interface KgdAnalysisStore {
   list(): Promise<KgdAnalysisRecord[]>;
   save(record: KgdAnalysisRecord, expectedUpdatedAt: string): Promise<void>;
 }
+
+
+export type KgdClaimCategory =
+  | 'fact'
+  | 'observation'
+  | 'hypothesis'
+  | 'interpretation'
+  | 'recommendation'
+  | 'limitation'
+  | 'question'
+  | 'other';
+
+export interface KgdClaimEvidence {
+  readonly quote: string;
+  /** UTF-16 offsets into the exact sourceText supplied to the extractor. */
+  readonly startOffset: number;
+  readonly endOffset: number;
+  readonly sourceVersion?: string;
+  readonly sourceHash?: string;
+}
+
+export interface KgdSourceDocument {
+  readonly sourceId: string;
+  readonly text: string;
+  readonly version?: string;
+  readonly contentHash?: string;
+}
+
+export interface KgdClaimsExtractionResult {
+  readonly claims: readonly (ExtractedClaim & {
+    readonly category: KgdClaimCategory;
+    readonly normalizedText: string;
+    readonly qualifiers: string | null;
+    readonly evidence: KgdClaimEvidence;
+    readonly extraction: {
+      readonly provider: string;
+      readonly model: string;
+      readonly extractedAt: string;
+    };
+  })[];
+  readonly provider: string;
+  readonly model: string;
+  readonly extractedAt: string;
+}
