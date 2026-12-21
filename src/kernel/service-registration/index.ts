@@ -116,6 +116,7 @@ import { registerPhase115 } from './phase115-role-stochastic-search';
 import { registerPhase116 } from './phase116-concept-blending';
 import { registerPhase117 } from './phase117-kgd';
 import { registerPhase118 } from './phase118-topic-research';
+import { registerPhase119 } from './phase119-ek';
 import type { IContainer } from '../container';
 import type { IEventBus } from '../types/interfaces';
 
@@ -244,6 +245,7 @@ export function registerServices(
     registerPhase116(helpers, ctx);
     registerPhase117(helpers, ctx);
     registerPhase118(helpers, ctx);
+    registerPhase119(helpers, ctx);
 }
 
 export type { PhaseContext, Phase } from './helpers';
