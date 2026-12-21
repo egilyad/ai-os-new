@@ -77,11 +77,12 @@ const LOGGER = rootLogger.child('Assistant');
 const MAX_ROUNDS = 5;
 
 /** Minimal local quarantine marker; deliberately excludes URLs, page text, and form values. */
-const BROWSER_UNCERTAIN_STORAGE_KEY = 'assistant.browser.uncertain.v1';
+const BROWSER_UNCERTAIN_STORAGE_KEY = 'assistant.browser.uncertain.v2';
 
 interface BrowserUncertainMarker {
-    version: 1;
+    version: 2;
     action: string;
+    operationId?: string;
     recordedAt: number;
 }
 
@@ -104,11 +105,13 @@ function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
     }
 }
 
-function persistBrowserUncertainMarker(action: string): void {
+function persistBrowserUncertainMarker(action: string, operationId?: string): void {
     try {
         if (typeof localStorage !== 'undefined') {
             localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify({
-                version: 1, action, recordedAt: Date.now(),
+                version: 2, action,
+                ...(typeof operationId === 'string' && /^[a-f0-9]{32}$/i.test(operationId) ? { operationId } : {}),
+                recordedAt: Date.now(),
             } satisfies BrowserUncertainMarker));
         }
     } catch (e) {
@@ -631,7 +634,7 @@ export class AssistantService {
                     }
                     if (browserMutation && dispatched && !result.ok) {
                         this.browserOutcomeUncertain = true;
-                        persistBrowserUncertainMarker(name);
+                        persistBrowserUncertainMarker(name, result.operationId);
                         result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked across Assistant turns. ' + result.detail;
                     }
                     used.push(name);
