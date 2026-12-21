@@ -30,3 +30,11 @@ export interface ConceptBlendingLlmPort {
     candidates?: readonly BlendingCandidate[];
   }>;
 }
+
+
+export interface ConceptBlendingSessionStore {
+  create(session: ConceptBlendingSession): Promise<void>;
+  get(sessionId: string): Promise<ConceptBlendingSession | null>;
+  list(): Promise<ConceptBlendingSession[]>;
+  saveCheckpoint(session: ConceptBlendingSession): Promise<void>;
+}
