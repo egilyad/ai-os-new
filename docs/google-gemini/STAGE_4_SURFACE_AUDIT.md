@@ -441,3 +441,17 @@ Implemented on 2026-12-21.
 - The graph is rebuilt from the current in-memory report and is not persisted.
 - Tests have been authored but not executed. No local npm runner or confirmed GitHub Actions run is available.
 - No paid APIs, new dependencies, or database schema changes were introduced.
+
+
+## 16. Stage 4.12 — Graph Integrity Diagnostics
+
+Implemented on 2026-12-21.
+
+- Extended the request-local dependency graph result with typed warning diagnostics.
+- Missing endpoints in claim/evidence, tension-position/evidence, and anomaly/claim/evidence relationships are reported rather than silently discarded.
+- Duplicate typed node identifiers are reported; intentional reuse of a shared source-cluster node is allowed.
+- Invalid edges are still excluded, so the returned graph never contains dangling endpoints.
+- The Evidence Integrity UI displays warning count and diagnostic messages beside the graph summary.
+- Regression coverage asserts that malformed references are surfaced, excluded from edges, and that an empty report has no diagnostics.
+- Diagnostics are structural observations only. They do not invalidate the source report or change claim confidence, tension status, or anomaly severity.
+- Tests have been authored but not executed; no local npm runner or confirmed GitHub Actions run is available.
