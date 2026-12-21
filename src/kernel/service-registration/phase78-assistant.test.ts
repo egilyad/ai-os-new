@@ -18,7 +18,7 @@ import type { IAuditService } from '../contracts/ops';
 const OPERATION_ID = '0123456789abcdef0123456789abcdef';
 const MARKER_KEY = 'assistant.browser.uncertain.v2';
 
-function makeLock() {
+function makeLock(fenceResults: boolean[] = []) {
     let held = false;
     const lock = {
         resourceId: 'chat:assistant-browser-mutations' as const,
@@ -34,7 +34,7 @@ function makeLock() {
             return { lock };
         }),
         release: vi.fn(async () => { held = false; }),
-        isFenceValid: vi.fn(async () => held),
+        isFenceValid: vi.fn(async () => held && (fenceResults.length ? fenceResults.shift()! : true)),
         heartbeat: vi.fn(async () => held),
         isLocked: vi.fn(async () => held),
         getOwner: vi.fn(async () => held ? 'phase78-recovery-test' : null),
@@ -43,7 +43,7 @@ function makeLock() {
     };
 }
 
-function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; sidecarStatuses?: string[] }) {
+function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; sidecarStatuses?: string[]; fenceResults?: boolean[] }) {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
         getItem: (key: string) => values.get(key) ?? null,
@@ -73,7 +73,7 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
         clickSemantic: vi.fn(),
         fillSemantic: vi.fn(),
     };
-    const lock = makeLock();
+    const lock = makeLock(opts.fenceResults);
     const audit = { append: vi.fn(async () => ({})), list: vi.fn(), verify: vi.fn() };
     const knowledge = {
         context: vi.fn(async () => ({ hits: [], markdown: '' })),
@@ -173,7 +173,7 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
         } as unknown as AgentPermissionService,
         approvalService: approvalService as unknown as IToolApprovalService,
     });
-    return { values, browser, lock, audit, approvals, approvalService, llm, service };
+    return { values, browser, lock, audit, approvals, approvalService, llm, service, actions };
 }
 
 describe('phase78-assistant browser recovery', () => {
@@ -229,6 +229,59 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only; no release intent
         expect(h.browser.act).not.toHaveBeenCalled();
+    });
+
+
+    it('consumes a recovery ticket after one release attempt and rejects replay', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const inspection = await h.actions.run('assistant.browser.recovery.inspect');
+        const ticket = /recovery ticket was prepared: ([a-f0-9]{32})/i.exec(inspection.detail)?.[1];
+        expect(ticket).toBeTruthy();
+
+        const first = await h.actions.run('assistant.browser.recovery.release', { ticket });
+        expect(first.ok).toBe(true);
+        expect(h.values.has(MARKER_KEY)).toBe(false);
+
+        const replay = await h.actions.run('assistant.browser.recovery.release', { ticket });
+        expect(replay.ok).toBe(false);
+        expect(replay.detail).toContain('ticket missing or expired');
+        expect(h.lock.acquire).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses release when the exact marker revision is replaced after inspection', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const inspection = await h.actions.run('assistant.browser.recovery.inspect');
+        const ticket = /recovery ticket was prepared: ([a-f0-9]{32})/i.exec(inspection.detail)?.[1];
+        expect(ticket).toBeTruthy();
+
+        h.values.set(MARKER_KEY, JSON.stringify({
+            version: 2,
+            action: 'assistant.browser.click',
+            operationId: OPERATION_ID,
+            recordedAt: 124,
+        }));
+        const release = await h.actions.run('assistant.browser.recovery.release', { ticket });
+
+        expect(release.ok).toBe(false);
+        expect(release.detail).toContain('marker changed since inspection');
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only
+    });
+
+    it('keeps quarantine active when the fencing lease is lost immediately before clear', async () => {
+        // withBrowserMutationSerialization validates once on acquisition,
+        // once before audit intent, and once again immediately before clear.
+        const h = makeHarness({ approval: 'allow', fenceResults: [true, true, false] });
+        const inspection = await h.actions.run('assistant.browser.recovery.inspect');
+        const ticket = /recovery ticket was prepared: ([a-f0-9]{32})/i.exec(inspection.detail)?.[1];
+        expect(ticket).toBeTruthy();
+
+        const release = await h.actions.run('assistant.browser.recovery.release', { ticket });
+
+        expect(release.ok).toBe(false);
+        expect(release.detail).toContain('lease is no longer valid');
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(2); // inspection + durable release intent
     });
 
     it('refuses release when page evidence changes after inspection', async () => {
