@@ -263,12 +263,12 @@ export class MemoryService implements IMemoryEngine {
         if (!embedder) return { embedded: 0, skipped: 0, failed: true };
         const model = embedder.describe?.()?.model;
         const batchSize = Math.max(1, opts.batchSize ?? 16);
-        const limit = Math.max(1, opts.limit ?? 500);
+        const limit = Math.max(1, opts.limit ?? getMaxMemoryEntries());
 
         const candidates = this.cache.entries.filter((entry) => {
             const data = entry.metadata?.vectorData;
             if (data?.space !== PROVIDER_VECTOR_SPACE) return true;
-            if (model && data.model && data.model !== model) return true;
+            if (model && data.model !== model) return true;
             return false;
         });
         const targets = candidates.slice(0, limit);
