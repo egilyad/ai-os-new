@@ -149,3 +149,25 @@ export interface TopicResearchOperationJournal {
   ): Promise<boolean>;
   listBySession(sessionId: string): Promise<readonly TopicResearchOperationRecord[]>;
 }
+
+export interface CreateTopicResearchSessionInput {
+  readonly id: string;
+  readonly gridId: string;
+  readonly profileNodeId: string;
+  readonly title: string;
+  readonly topicTitle: string;
+  readonly at: string;
+}
+
+export interface UpdateTopicResearchQuestionGridInput {
+  readonly sessionId: string;
+  readonly expectedRevision: number;
+  readonly grid: QuestionGrid;
+  readonly at: string;
+}
+
+export interface TopicResearchSessionCommandService {
+  createSession(input: CreateTopicResearchSessionInput): Promise<TopicResearchSessionRecord>;
+  updateQuestionGrid(input: UpdateTopicResearchQuestionGridInput): Promise<TopicResearchSessionRecord>;
+}
+
