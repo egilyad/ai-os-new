@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { AssistantService } from './assistant-service';
+import { AssistantService, inspectBrowserUncertainMarker } from './assistant-service';
 import { AssistantActionRegistry } from './assistant-action-registry';
 import { AssistantViewService } from './assistant-view-service';
 import type { ProjectKnowledgeService } from './project-knowledge-service';
@@ -63,6 +63,44 @@ function llmStub(responses: Array<{ content: string; toolCalls?: unknown[] }>) {
 }
 
 describe('AssistantService', () => {
+    it('inspects v2 browser quarantine metadata and preserves legacy markers fail-closed', () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+            clear: () => values.clear(),
+        });
+        try {
+            expect(inspectBrowserUncertainMarker()).toBeNull();
+            values.set('assistant.browser.uncertain.v2', JSON.stringify({
+                version: 2,
+                action: 'assistant.browser.fill',
+                operationId: '0123456789abcdef0123456789abcdef',
+                recordedAt: 123,
+            }));
+            expect(inspectBrowserUncertainMarker()).toEqual({
+                markerVersion: 2,
+                action: 'assistant.browser.fill',
+                operationId: '0123456789abcdef0123456789abcdef',
+                recordedAt: 123,
+            });
+            values.delete('assistant.browser.uncertain.v2');
+            values.set('assistant.browser.uncertain.v1', JSON.stringify({
+                version: 1,
+                action: 'assistant.browser.navigate',
+                recordedAt: 100,
+            }));
+            expect(inspectBrowserUncertainMarker()).toEqual({
+                markerVersion: 2,
+                action: 'assistant.browser.unknown',
+                recordedAt: 0,
+            });
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('keeps browser page content below the system trust boundary', () => {
         const service = new AssistantService({
             llm: llmStub([]).service,
