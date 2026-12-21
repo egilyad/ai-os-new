@@ -719,6 +719,7 @@ export const stochasticSearchAnalysisService = lazyService<
 >('stochasticSearchAnalysisService');
 export const sesSessionService = lazyService<import('../services/ses/ses-session-service').SesSessionService>('sesSessionService');
 export const roleExperimentRunner = lazyService<import('../services/role-stochastic-search/role-experiment-runner').RoleExperimentRunner>('roleExperimentRunner');
+export const roleExperimentStore = lazyService<import('../services/role-stochastic-search/role-experiment-store').DexieRoleExperimentStore>('roleExperimentStore');
 export const geminiResearchService = lazyService<IGeminiResearchService>('geminiResearchService');
 export const audienceService = lazyService<IAudienceService>('audienceService');
 export const tutorialService = lazyService<ITutorialService>('tutorialService');
