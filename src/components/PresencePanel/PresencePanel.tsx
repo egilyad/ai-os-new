@@ -3,7 +3,7 @@ import { Activity, Users } from 'lucide-react';
 import { presenceStore } from '../../kernel/instances/services-core';
 import type { PresenceSnapshot, PresenceState } from '../../kernel/contracts/presence';
 import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
-import PresenceAvatarRenderer from '../Assistant/PresenceAvatarRenderer';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 const STATE_LABELS: Record<PresenceState, string> = {
     offline: 'Offline',
@@ -46,15 +46,15 @@ const PresenceCard: React.FC<{ snapshot: PresenceSnapshot }> = ({ snapshot }) =>
     return (
         <article className={`presence-card presence-card--${snapshot.state}`}>
             <div className="presence-card__avatar-wrap">
-                <PresenceAvatarRenderer state={snapshot.state} size={64} label={`${displayName}: ${STATE_LABELS[snapshot.state]}`} />
-                <span
-                    className="presence-card__identity-avatar"
-                    style={{ color: identity.avatar.color }}
-                    title={identity.avatar.url ?? identity.avatar.emoji}
-                    aria-hidden="true"
-                >
-                    {identity.avatar.emoji}
-                </span>
+                <AgentAvatar
+                    agentId={snapshot.agentId}
+                    name={displayName}
+                    size="lg"
+                    color={identity.avatar.color}
+                    url={identity.avatar.url}
+                    status={snapshot.state === 'offline' ? undefined : isActive(snapshot.state) ? 'active' : 'paused'}
+                    showStatus
+                />
             </div>
             <div className="presence-card__details">
                 <strong className="presence-card__name">{displayName}</strong>
