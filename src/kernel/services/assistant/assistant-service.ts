@@ -493,6 +493,8 @@ export class AssistantService {
     async ask(req: AssistantTurnRequest): Promise<AssistantTurnResult> {
         const requestId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const startedAt = Date.now();
+        // Turn-local only: never persist browser input or replay an uncertain mutation.
+        const attemptedBrowserMutations = new Set<string>();
         await this.ensurePermissionState();
         const context = await this.buildContext(req.text, req.sessionId);
         const messages: ToolLoopMessage[] = [
@@ -550,7 +552,17 @@ export class AssistantService {
                         args,
                         status: 'started',
                     });
-                    const blocked = await this.gate(action, args);
+                    const browserMutation = /^assistant\.browser\.(navigate|click|fill)$/.test(name);
+                    // Tool arguments are flat JSON objects. Sort keys so equivalent calls
+                    // with different property order cannot bypass the duplicate guard.
+                    const mutationKey = browserMutation
+                        ? JSON.stringify([name, Object.entries(args).sort(([a], [b]) => a.localeCompare(b))])
+                        : null;
+                    const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
+                    if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
+                    const blocked = duplicate
+                        ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
+                        : await this.gate(action, args);
                     const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
                     const cancelled = req.signal?.aborted === true
                         ? { ok: false, detail: 'Action cancelled before execution.' }
