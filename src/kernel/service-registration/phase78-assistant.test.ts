@@ -106,7 +106,11 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
         },
     };
     registerPhase78(
-        { register: (id, factory) => container.registerFactory(id, factory as never) },
+        {
+            register: (id, factory) => container.registerFactory(id, factory as never),
+            get: <T,>(id: string) => container.get(id) as T,
+            asDeps: <T,>(value: unknown) => value as T,
+        },
         { container, eventBus: events, registerWithLifecycle: () => {} } as never,
     );
     const actions = container.get('assistantActionRegistry') as AssistantActionRegistry;
