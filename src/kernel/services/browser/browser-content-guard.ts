@@ -26,5 +26,5 @@ export function formatUntrustedBrowserPage(input: {
         `Characters: ${Array.from(safeText).length}${input.truncated ? ' (truncated at 12,000)' : ''}`,
         `Page text as a JSON string: ${JSON.stringify(safeText)}`,
         CLOSE_MARKER,
-    ].join('\\n');
+    ].join('\n');
 }
