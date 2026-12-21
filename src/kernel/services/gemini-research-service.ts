@@ -270,7 +270,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             const parsed = extractJson(resp.content, SearchResponseSchema);
             return {
                 query,
-                answer: parsed?.answer ?? resp.content || 'No answer generated',
+                answer: (parsed?.answer ?? resp.content) || 'No answer generated',
                 evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
                 sources: toResultSources(),
                 latency: Date.now() - start,
