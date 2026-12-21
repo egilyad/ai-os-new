@@ -269,6 +269,25 @@ describe('DexieResearchFollowUpPersistence', () => {
     expect(await store.listFinalizations(sessionId)).toHaveLength(0);
   });
 
+  it('refuses direct finalization while a failed journal operation remains retryable', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    const operation = {
+      idempotencyKey: 'op-task-retryable', sessionId, cycleNumber: 2, questionId: 'task-1',
+      requestHash: 'hash', status: 'failed', ownerId: 'worker', fencingEpoch: 1,
+      attempts: 1, createdAt: at, updatedAt: at, error: 'Temporary failure', retryable: true,
+    };
+    mocks.rows.set('topic-research:operation:op-task-retryable', {
+      id: 'topic-research:operation:op-task-retryable', value: operation,
+    });
+    await expect(store.appendFinalization(finalization(), 0, [{
+      idempotencyKey: 'op-task-retryable', sessionId, cycleNumber: 2, questionId: 'task-1',
+      status: 'failed', ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+      updatedAt: at, retryable: true,
+    }])).rejects.toThrow(/contains retryable failures/);
+    expect(await store.listFinalizations(sessionId)).toHaveLength(0);
+  });
+
   it('accepts a matching journal snapshot and appends finalization atomically', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await store.appendCycle(cycle(), 0);
