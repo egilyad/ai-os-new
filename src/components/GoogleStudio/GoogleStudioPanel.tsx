@@ -233,7 +233,8 @@ export function GoogleStudioPanel() {
                             background:
                                 activeTab === tab.id ? 'rgba(66,133,244,0.1)' : 'transparent',
                             color: activeTab === tab.id ? '#4285F4' : '#888',
-                            cursor: 'pointer',
+                            cursor: 'disabled' in tab && tab.disabled ? 'not-allowed' : 'pointer',
+                            opacity: 'disabled' in tab && tab.disabled ? 0.55 : 1,
                             fontSize: 13,
                             fontWeight: activeTab === tab.id ? 600 : 400,
                         }}
