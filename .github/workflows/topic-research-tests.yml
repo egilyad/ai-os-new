@@ -75,6 +75,7 @@ jobs:
           src/kernel/services/topic-research/dexie-topic-research-operation-journal.test.ts
           src/kernel/services/topic-research/dexie-topic-research-operation-journal.integration.test.ts
           src/kernel/services/topic-research/topic-research-run-service.test.ts
+          src/kernel/services/topic-research/contradiction-state-projection.test.ts
           src/kernel/services/topic-research/contradiction-resolution-history.test.ts
           src/kernel/services/topic-research/contradiction-resolution-evaluator.test.ts
           src/kernel/services/topic-research/contradiction-grid-integration.test.ts
