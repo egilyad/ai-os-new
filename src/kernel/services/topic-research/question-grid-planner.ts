@@ -12,6 +12,24 @@ function dependencySatisfaction(
   dependency: QuestionDependency,
   prerequisite: QuestionNode,
 ): { satisfied: true } | { satisfied: false; reason: BlockedQuestion['reason']; detail: string } {
+  const stateReason: Partial<Record<QuestionNode['executionState'], BlockedQuestion['reason']>> = {
+    failed: 'dependency_failed',
+    paused: 'dependency_paused',
+    blocked: 'dependency_blocked',
+    skipped: 'dependency_skipped',
+  };
+  const reason = stateReason[prerequisite.executionState];
+  if (reason) {
+    return { satisfied: false, reason, detail: `Dependency ${prerequisite.id} is ${prerequisite.executionState}.` };
+  }
+  if (prerequisite.executionState === 'running' || prerequisite.executionState === 'queued') {
+    return {
+      satisfied: false,
+      reason: 'dependency_not_satisfied',
+      detail: `Dependency ${prerequisite.id} is still ${prerequisite.executionState}; persisted completion is not established.`,
+    };
+  }
+
   if (prerequisite.disposition === 'not_found') {
     return dependency.acceptNotFound
       ? { satisfied: true }
@@ -25,17 +43,6 @@ function dependencySatisfaction(
   const accepted = dependency.acceptEpistemicStatuses ?? ['complete'];
   if (accepted.includes(prerequisite.epistemicStatus as 'complete' | 'verified_multi')) {
     return { satisfied: true };
-  }
-
-  const stateReason: Partial<Record<QuestionNode['executionState'], BlockedQuestion['reason']>> = {
-    failed: 'dependency_failed',
-    paused: 'dependency_paused',
-    blocked: 'dependency_blocked',
-    skipped: 'dependency_skipped',
-  };
-  const reason = stateReason[prerequisite.executionState];
-  if (reason) {
-    return { satisfied: false, reason, detail: `Dependency ${prerequisite.id} is ${prerequisite.executionState}.` };
   }
 
   const epistemicReason: Partial<Record<EpistemicResearchStatus, BlockedQuestion['reason']>> = {
