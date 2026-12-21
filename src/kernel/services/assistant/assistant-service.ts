@@ -163,9 +163,10 @@ async function acquireBrowserMutationLane(): Promise<() => void> {
 function canPersistBrowserUncertainMarker(): boolean {
     try {
         if (typeof localStorage === 'undefined') return false;
-        const key = 'assistant.browser.uncertain.probe';
+        const nonce = `${Date.now()}:${Math.random().toString(36).slice(2)}`;
+        const key = `assistant.browser.uncertain.probe.${nonce}`;
         const previous = localStorage.getItem(key);
-        const probe = `probe:${Date.now()}:${Math.random()}`;
+        const probe = `probe:${nonce}`;
         localStorage.setItem(key, probe);
         const writable = localStorage.getItem(key) === probe;
         if (previous === null) localStorage.removeItem(key);
