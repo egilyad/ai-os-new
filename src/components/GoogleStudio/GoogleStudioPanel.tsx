@@ -167,7 +167,7 @@ export function GoogleStudioPanel() {
                 <div>
                     <h2 style={{ margin: 0 }}>Google Studio</h2>
                     <p style={{ margin: '2px 0 0', color: '#888', fontSize: 12 }}>
-                        SDK v0.24.1 · {model}
+                        Google GenAI · {model}
                     </p>
                 </div>
                 <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
