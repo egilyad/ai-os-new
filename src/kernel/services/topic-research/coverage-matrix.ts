@@ -55,8 +55,12 @@ function evaluateNodeDimension(
   if (dimension === 'evidence') {
     const claims = uniqueSorted(records.flatMap((record) => record.claimIds));
     const sources = uniqueSorted(records.flatMap((record) => record.sources.map((source) => source.sourceId)));
+    const linkedClaims = new Set(records.flatMap((record) => record.claimSourceLinks.map((link) => link.claimId)));
+    const linkedSources = new Set(records.flatMap((record) => record.claimSourceLinks.map((link) => link.sourceId)));
+    const linksComplete = claims.length > 0 && claims.every((claimId) => linkedClaims.has(claimId))
+      && sources.length > 0 && [...linkedSources].every((sourceId) => sources.includes(sourceId));
     const crossChecked = records.some((record) => record.crossCheckRecorded);
-    const state: CoverageCellState = claims.length && sources.length && crossChecked ? 'supported'
+    const state: CoverageCellState = linksComplete && crossChecked ? 'supported'
       : claims.length || sources.length ? 'partial' : 'gap';
     return cell(profileNodeId, dimension, state, records,
       state === 'supported' ? 'Claims are linked to sources and at least one cross-check is recorded.'
@@ -66,7 +70,7 @@ function evaluateNodeDimension(
 
   if (dimension === 'source') {
     const clusters = uniqueSorted(records.flatMap((record) =>
-      record.sources.map((source) => source.originClusterId || `source:${source.sourceId}`)));
+      record.sources.flatMap((source) => source.originClusterId ? [source.originClusterId] : [])));
     const state: CoverageCellState = clusters.length >= 2 ? 'supported' : clusters.length === 1 ? 'partial' : 'gap';
     return cell(profileNodeId, dimension, state, records,
       clusters.length >= 2 ? `Evidence spans ${clusters.length} distinct source-origin clusters.`
@@ -140,6 +144,13 @@ export function computeCoverageMatrix(input: CoverageMatrixInput): CoverageMatri
       throw new Error(`Coverage Matrix evidence references unknown profile node: ${record.profileNodeId}`);
     }
     if (!record.questionId.trim()) throw new Error('Coverage Matrix evidence questionId must be non-empty.');
+    const sourceIds = new Set(record.sources.map((source) => source.sourceId));
+    const claimIds = new Set(record.claimIds);
+    for (const link of record.claimSourceLinks) {
+      if (!claimIds.has(link.claimId) || !sourceIds.has(link.sourceId)) {
+        throw new Error(`Coverage Matrix claim/source link on question ${record.questionId} references missing evidence.`);
+      }
+    }
     if (!Number.isInteger(record.depthLevel) || record.depthLevel < 0 || record.depthLevel > 3) {
       throw new Error(`Coverage Matrix depthLevel for question ${record.questionId} must be 0..3.`);
     }
