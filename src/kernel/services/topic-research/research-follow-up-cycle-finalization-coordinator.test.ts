@@ -16,7 +16,7 @@ const snapshot = (status: ResearchFollowUpCycleLifecycleSnapshot['status'] = 'co
 });
 const cycleRecord = {
   id: 'cycle-1', sessionId: 'session-1', sessionRevision: 5, sequence: 1, calculatedAt: at,
-  cycle: { id: 'cycle-1', sessionId: 'session-1', sessionRevision: 5, calculatedAt: at },
+  cycle: { id: 'cycle-1', sessionId: 'session-1', sessionRevision: 5, calculatedAt: at, plan: { id: 'plan-1', queueId: 'queue-1' } },
 } as unknown as ResearchFollowUpCycleRecord;
 
 function setup(existing: readonly ResearchFollowUpFinalizationRecord[] = []) {
@@ -52,7 +52,7 @@ describe('ResearchFollowUpCycleFinalizationCoordinator', () => {
   it('returns the prior immutable record for an identical retry', async () => {
     const first = {
       id: 'research-follow-up-finalization:v1:session-1:c2:cycle-1',
-      sessionId: 'session-1', cycleNumber: 2, cycleId: 'cycle-1', sessionRevision: 5,
+      sessionId: 'session-1', cycleNumber: 2, cycleId: 'cycle-1', planId: 'plan-1', queueId: 'queue-1', sessionRevision: 5,
       status: 'completed' as const, finalizedAt: at,
       taskCounts: { total: 1, accepted: 1, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
       taskIds: ['task-a'], reasons: [], sequence: 1,
