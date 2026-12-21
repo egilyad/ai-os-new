@@ -73,6 +73,8 @@ describe('DexieRoleLeaseStore', () => {
         await store.tryAcquireLease(lease('tab-a'), 1_000);
         expect(await store.releaseLease('exp-1', 'tab-b', 1)).toBe(false);
         expect(await store.releaseLease('exp-1', 'tab-a', 1)).toBe(true);
-        expect(await store.getLease('exp-1')).toBeNull();
+        expect(await store.getLease('exp-1')).toMatchObject({ ownerId: 'tab-a', fencingEpoch: 1, expiresAtMs: 0 });
+        const next = await store.tryAcquireLease(lease('tab-b', 1, 5_000), 3_000);
+        expect(next).toMatchObject({ acquired: true, lease: { ownerId: 'tab-b', fencingEpoch: 2 } });
     });
 });
