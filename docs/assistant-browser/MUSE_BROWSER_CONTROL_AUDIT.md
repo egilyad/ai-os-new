@@ -195,3 +195,12 @@ Data intentionally omitted: raw HTML, input values (including password fields), 
 Important boundary: these refs are currently **read-only and non-actionable**. They are not yet mapped back to live DOM nodes and cannot be used to click or type. Snapshot content is not yet exposed to the Assistant model or chat UI; doing so waits for the page-content guard and a typed, stale-ref-safe controller path. The endpoint uses the existing `/act` persistent page, not the autonomous `/execute` browser-use agent session. Gateway mode does not expose this endpoint yet.
 
 Validation status: tests were authored but have not been run locally or in GitHub Actions. No live browser or Gemini API call was made.
+
+
+Follow-up hardening commits:
+- `60b99f0d001c0300614fcb33f002f591825c7661` — validate the current page URL/allowlist and normalize accessible-name whitespace.
+- `017806222382bde3ba49b04731ccf0bd001465b4` — correct endpoint path construction and temporary-ref validation.
+- `65180f4b5140d7cf0edb2068fdd77298ee6052f3` — require a UUID-shaped snapshot ID, an exact HTTP(S) origin, bounded role identifiers, and unique element refs.
+- `0054fb5a4976c6b7955bd57dcbe3b3c447626d20` — add malformed metadata rejection coverage.
+
+The TypeScript client rejects malformed snapshot metadata, non-origin URL strings, oversized lists, invalid/duplicate refs, invalid roles, and overlong names. It does not trust the sidecar's `untrusted` flag; it marks accepted names as untrusted itself.
