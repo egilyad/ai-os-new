@@ -64,7 +64,7 @@ class FakeElementHandle:
 class SemanticPageReadTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.page = FakePage()
-        self.page.body_locator.text = "Visible article\\nEditable draft\\nMore visible text"
+        self.page.body_locator.text = "Visible article\nEditable draft\nMore visible text"
         self.page.editable_locator.texts = ["Editable draft"]
         server._act_page = self.page
         self.url_guard_patch = patch.object(server, "_check_url", side_effect=lambda url, allowed: url)
