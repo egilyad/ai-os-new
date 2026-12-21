@@ -109,3 +109,44 @@ Implemented on 2026-12-21.
 - Source adapters return provider metadata/snippets; they do not establish that a paper's full text was read or independently corroborated.
 - The LLM synthesis can still make reasoning errors. Retrieved record IDs improve traceability but do not constitute independent fact-checking.
 - Gemini Research still requires a configured Gemini key for synthesis. Public retrieval itself uses the no-key allowlist.
+
+
+## 7. Stage 4.3 — Gemini Fact-Check evidence audit
+
+Audited on 2026-12-21 at branch HEAD 5b5646d8b1ae61a764ef9ef6b67fe3a73fa0a798. Static source inspection only; no Gemini or public-search requests were made.
+
+### Gemini Research Fact-Check tab
+
+- UI: `src/components/GeminiResearch/GeminiFactCheckTab.tsx` invokes `IGeminiResearchService.analyzeClaims(sessionId)` and displays assessment, model confidence, reasoning and optional suggested correction.
+- Service: `src/kernel/services/gemini-research-service.ts`, method `analyzeClaims()`, reads claims from `session.loops[].claims` and sends batches of up to 10 claims to `googleGenAI.generateContent()`.
+- The request currently contains each claim ID, claim text and the claim's existing confidence value. It does not include the claim's source record, source snippet, source URL, source provenance, or any newly retrieved evidence.
+- `CLAIM_ANALYSIS_PROMPT` asks Gemini to evaluate claims against “available evidence”, but the method supplies no evidence records. Therefore the resulting assessment is model-only reasoning over claim text and prior confidence, not source-grounded fact-checking.
+- The returned confidence is also model-generated and is not a calibrated probability or independent evidence score.
+- The schema validates assessment labels but does not establish that the assessment is supported by an actual source. No source references are returned by this method.
+
+### Separate Research Engine Fact-Check
+
+- `ResearchEngineService.runFactCheck()` delegates to `computeFactCheck()` in `src/kernel/services/research-algorithms.ts`.
+- This path does preserve source links in `supportingSources` and `contradictingSources`, but its current decision logic is heuristic:
+  - contradiction links are mapped to source records;
+  - a possible support link is inferred from another claim containing the first 50 characters of the claim text;
+  - otherwise, `claim.confidence > 0.5` is enough to label the claim supported.
+- It does not read source snippets and compare their content against the claim. Its “supported” and “contradicted” labels therefore should not be presented as independently verified facts.
+- This is a separate implementation from Gemini Research's `analyzeClaims()`; do not conflate or silently replace either service.
+
+### Finding / implementation requirements
+
+The Gemini Research Fact-Check feature is currently a model-only claim assessment. Before calling it evidence-based fact-checking, a follow-up implementation should:
+
+1. Resolve each claim's existing `sourceId` to the actual `ResearchSource` in its epistemic loop and include that source's metadata/snippet as attributed context.
+2. Retrieve additional records for each claim only through the explicit no-key source allowlist already used by Gemini Research Search: DuckDuckGo, Wikipedia, arXiv, PubMed, OpenAlex and Crossref. Do not route through key-requiring or paid adapters.
+3. Keep claim-to-source associations explicit. Do not let Gemini create source records or citations; accept evidence metadata only from the registry and expose stable evidence IDs in the result.
+4. Distinguish `retrieved_context` from `model_knowledge_only`; when retrieval returns no evidence, do not label the result verified/supported merely from model confidence.
+5. Treat snippets as untrusted, incomplete evidence; they are not full-text verification or independent corroboration. Preserve conflicting records rather than forcing a single verdict.
+6. Add mocked tests for original-source inclusion, no-key allowlist enforcement, model-invented source rejection, and the no-evidence fallback. Tests must not make real network or Gemini requests.
+
+### Scope and verification status
+
+- This commit records the audit findings only; no Fact-Check behavior or verdict semantics have been changed yet.
+- No paid providers, API keys, live search requests, or Gemini API calls were used during this audit.
+- No test execution is claimed. The current GitHub workflow configuration has not yet provided a confirmed Actions run for the recent branch commits.
