@@ -144,8 +144,7 @@ export function GoogleStudioPanel() {
                                 border: 'none',
                                 background: '#4285F4',
                                 color: '#fff',
-                                cursor: 'disabled' in tab && tab.disabled ? 'not-allowed' : 'pointer',
-                            opacity: 'disabled' in tab && tab.disabled ? 0.55 : 1,
+                                cursor: 'pointer',
                                 fontWeight: 600,
                             }}
                         >
