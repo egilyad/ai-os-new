@@ -50,6 +50,15 @@ describe('KgdPipeline', () => {
         expect.objectContaining({ claimId: 'a', contradictsClaimIds: ['b'] }),
         expect.objectContaining({ claimId: 'b', contradictsClaimIds: ['a'] }),
       ]),
+      evidence: expect.objectContaining({
+        claims: expect.objectContaining({
+          claims: expect.arrayContaining([
+            expect.objectContaining({ claimId: 'a', contradictsClaimIds: ['b'] }),
+            expect.objectContaining({ claimId: 'b', contradictsClaimIds: ['a'] }),
+          ]),
+        }),
+        crossCheck,
+      }),
     }));
     expect(result).toEqual({ analysis: { analysisId: 'analysis-1' }, extraction, crossCheck });
   });
