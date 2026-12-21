@@ -12,6 +12,7 @@ import type {
 import { ResearchFollowUpExecutionDispatcher } from './research-follow-up-execution-dispatcher';
 import { ResearchFollowUpOutcomeCheckpointCoordinator } from './research-follow-up-outcome-checkpoint-coordinator';
 import { ResearchFollowUpReviewCoordinator } from './research-follow-up-review-coordinator';
+import { assessResearchFollowUpRetry, type ResearchFollowUpRetryAssessment } from './research-follow-up-retry-policy';
 
 export type ResearchFollowUpTaskLifecycleStatus =
   | 'queued' | 'running' | 'result_ready' | 'acknowledgement_pending'
@@ -26,6 +27,7 @@ export interface ResearchFollowUpTaskLifecycle {
   readonly operationKey?: string;
   readonly reviewDisposition?: ResearchFollowUpReviewDisposition;
   readonly detail?: string;
+  readonly retryAssessment: ResearchFollowUpRetryAssessment;
 }
 
 export type ResearchFollowUpCycleLifecycleStatus =
@@ -85,16 +87,37 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     readonly project: Parameters<ResearchFollowUpOutcomeCheckpointCoordinator['checkpoint']>[0]['project'];
     readonly reviewId: string;
     readonly reviewedAt: string;
+    readonly maxAttempts?: number;
   }): Promise<{
     readonly dispatch: Awaited<ReturnType<ResearchFollowUpExecutionDispatcher['dispatchWave']>>;
     readonly checkpointResults: readonly { readonly taskId: string; readonly status: string; readonly detail?: string }[];
     readonly reviewHistory?: ResearchFollowUpReviewHistory;
     readonly snapshot: ResearchFollowUpCycleLifecycleSnapshot;
   }> {
+    const preflight = await this.inspect({
+      sessionId: input.sessionId, queue: input.queue, plan: input.plan,
+      updatedAt: input.at, maxAttempts: input.maxAttempts,
+    });
+    const selectedWave = input.plan.waves[input.waveIndex];
+    if (!selectedWave) throw new Error(`Follow-up plan has no wave at index ${input.waveIndex}.`);
+    const lifecycleByTask = new Map(preflight.tasks.map(task => [task.taskId, task]));
+    for (const taskId of selectedWave.taskIds) {
+      const task = lifecycleByTask.get(taskId);
+      if (!task) throw new Error(`Follow-up lifecycle has no state for task ${taskId}.`);
+      const decision = task.retryAssessment.decision;
+      const explicitlyRequeuedAfterAcceptance = input.queue.tasks.find(item => item.id === taskId)
+        ?.signals.includes('review_accepted_signal_persists') ?? false;
+      if (decision === 'retry_exhausted' || decision === 'terminal_failure'
+          || decision === 'in_progress' || decision === 'checkpoint_required'
+          || decision === 'review_required' || decision === 'deferred'
+          || (decision === 'accepted' && !explicitlyRequeuedAfterAcceptance)) {
+        throw new Error(`Follow-up task ${taskId} cannot be dispatched: ${decision}. ${task.retryAssessment.reason}`);
+      }
+    }
     const dispatch = await this.dispatcher.dispatchWave({
       sessionId: input.sessionId, ownerId: input.ownerId, at: input.at,
       staleBefore: input.staleBefore, queue: input.queue, plan: input.plan,
-      waveIndex: input.waveIndex, execute: input.execute,
+      waveIndex: input.waveIndex, execute: input.execute, maxAttempts: input.maxAttempts,
     });
     const checkpointResults: { taskId: string; status: string; detail?: string }[] = [];
     const reviewable: ResearchFollowUpExecutionOutcome[] = [];
@@ -140,6 +163,7 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     readonly queue: ResearchFollowUpQueue;
     readonly plan: ResearchFollowUpPlan;
     readonly updatedAt: string;
+    readonly maxAttempts?: number;
   }): Promise<ResearchFollowUpCycleLifecycleSnapshot> {
     if (input.queue.sessionId !== input.sessionId || input.plan.sessionId !== input.sessionId
         || input.plan.queueId !== input.queue.id) {
@@ -152,8 +176,8 @@ export class ResearchFollowUpCycleExecutionLifecycle {
       this.sessions.get(input.sessionId),
     ]);
     if (!session) throw new Error(`Topic Research session not found: ${input.sessionId}`);
-    const planToken = `:p${encodeURIComponent(input.plan.id)}:`;
-    const planRecords = records.filter(record => record.idempotencyKey.includes(planToken));
+    const cycleNumber = Math.max(0, ...session.cycles.map(cycle => cycle.cycleNumber));
+    const cycleRecords = records.filter(record => record.cycleNumber === cycleNumber);
     const matchingHistories = (histories as readonly ResearchFollowUpReviewHistory[])
       .filter(history => history.queueId === input.queue.id)
       .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
@@ -165,8 +189,9 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     input.plan.waves.forEach(wave => wave.taskIds.forEach(id => waveByTask.set(id, wave.waveIndex)));
     const blocked = new Set(input.plan.blocked.map(item => item.taskId));
     const tasks = input.queue.tasks.map(task => {
-      const operation = planRecords.filter(record => record.questionId === task.id)
-        .sort((a, b) => b.attempts - a.attempts || b.updatedAt.localeCompare(a.updatedAt))[0];
+      const taskRecords = cycleRecords.filter(record => record.questionId === task.id);
+      const operation = [...taskRecords]
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.idempotencyKey.localeCompare(a.idempotencyKey))[0];
       const review = entries.get(task.id);
       let status: ResearchFollowUpTaskLifecycleStatus;
       if (review) status = dispositionStatus(review.disposition);
@@ -190,11 +215,15 @@ export class ResearchFollowUpCycleExecutionLifecycle {
       }
       else if (operation.status === 'running') status = 'running';
       else status = 'failed';
+      const retryAssessment = assessResearchFollowUpRetry({
+        records: taskRecords, reviewDisposition: review?.disposition, maxAttempts: input.maxAttempts,
+      });
       return {
         taskId: task.id, waveIndex: waveByTask.get(task.id) ?? -1, status,
-        attempts: operation?.attempts ?? 0, operationKey: operation?.idempotencyKey,
+        attempts: retryAssessment.attempts, operationKey: operation?.idempotencyKey,
         reviewDisposition: review?.disposition,
         detail: review?.detail ?? operation?.error,
+        retryAssessment,
       };
     });
     return {
