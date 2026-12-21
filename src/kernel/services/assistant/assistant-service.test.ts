@@ -196,6 +196,55 @@ describe('AssistantService', () => {
             .rejects.toThrow(/cross-tab serialization is unavailable/);
     });
 
+    it('refreshes the Assistant quarantine flag after an exact approved release', async () => {
+        const values = new Map<string, string>();
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => values.get(key) ?? null,
+            setItem: (key: string, value: string) => { values.set(key, value); },
+            removeItem: (key: string) => { values.delete(key); },
+        });
+        try {
+            values.set('assistant.browser.uncertain.v2', JSON.stringify({
+                version: 2,
+                action: 'assistant.browser.navigate',
+                operationId: '0123456789abcdef0123456789abcdef',
+                recordedAt: 456,
+            }));
+            const registry = new AssistantActionRegistry();
+            const run = vi.fn(async () => ({ ok: true, detail: 'navigation accepted' }));
+            registry.register({
+                id: 'assistant.browser.navigate',
+                group: 'work',
+                description: 'navigate',
+                parameters: { type: 'object', properties: {} },
+                action: 'tool:exec',
+                approvalRequired: true,
+                run,
+            });
+            const service = new AssistantService({
+                llm: llmStub([
+                    { content: '', toolCalls: [{ id: 'after-release', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+                    { content: 'Done.' },
+                ]).service,
+                actions: registry,
+                knowledge: makeKnowledge(),
+                events: makeEvents(),
+                agentId: 'assistant',
+                browserMutationLock: makeBrowserMutationLock() as never,
+                audit: { append: vi.fn(async () => ({})) },
+                permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+                approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            });
+            const markerBeforeRelease = inspectBrowserUncertainMarker();
+            expect(markerBeforeRelease).not.toBeNull();
+            expect(clearBrowserUncertainMarker(markerBeforeRelease!.markerRevision)).toBe(true);
+            await service.ask({ text: 'continue browser work' });
+            expect(run).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('keeps browser page content below the system trust boundary', () => {
         const service = new AssistantService({
             llm: llmStub([]).service,
