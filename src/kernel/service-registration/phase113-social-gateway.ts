@@ -3,9 +3,22 @@ import type { IEventBus } from '../types/interfaces';
 import type { ISocialChannelRegistry } from '../contracts/social-gateway';
 import { SocialChannelRegistry } from '../services/social-gateway/social-channel-registry';
 import { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
+import { TelegramSocialAdapter } from '../services/social-gateway/telegram-social-adapter';
+import { telegramService } from '../services/telegram-service';
 
 export const registerPhase113: Phase = ({ register }) => {
     register('socialChannelRegistry', () => new SocialChannelRegistry());
+    register(
+        'telegramSocialAdapterFactory',
+        (container) => (agentId: string) => {
+            const registry = container.get<ISocialChannelRegistry>('socialChannelRegistry');
+            const existing = registry.get('telegram');
+            if (existing) return existing as TelegramSocialAdapter;
+            const adapter = new TelegramSocialAdapter(telegramService, agentId);
+            registry.register(adapter);
+            return adapter;
+        },
+    );
     register(
         'socialGatewayService',
         (container) =>
