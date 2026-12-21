@@ -67,6 +67,11 @@ class PricingEvidenceTests(unittest.TestCase):
         self.assertIn("retrieval_time_is_in_the_future", result["reasons"])
         self.assertEqual(result["assessment"], "unknown")
 
+    def test_malformed_source_type_fails_closed(self):
+        result = assess_pricing_evidence(record(source=[]), now=NOW)
+        self.assertEqual(result["assessment"], "unknown")
+        self.assertIn("source_not_approved_catalog", result["reasons"])
+
     def test_rejects_unexpected_fields_without_echoing_them(self):
         with self.assertRaises(ValueError):
             assess_pricing_evidence(record(api_key="must-not-be-accepted"), now=NOW)
