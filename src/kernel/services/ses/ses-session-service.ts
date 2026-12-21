@@ -9,6 +9,13 @@ import type {
 } from '../../contracts/ses';
 import { SesLoopEngine } from './ses-loop-engine';
 
+function createSesRunOwnerId(): string {
+  const cryptoApi = globalThis.crypto;
+  return cryptoApi?.randomUUID
+    ? 'ses-owner-' + cryptoApi.randomUUID()
+    : 'ses-owner-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
 export interface SesResumeBudget {
   readonly maxAttemptsPerStep?: number;
   readonly maxTotalAttempts?: number;
@@ -104,19 +111,67 @@ export class SesSessionService {
     if (beforeClaim.status === 'completed') return beforeClaim;
     if (beforeClaim.status === 'running') throw new Error('SES session is already running: ' + sessionId);
 
-    const started = await this.store.claimForRun(sessionId, this.now());
+    const ownerId = createSesRunOwnerId();
+    const started = await this.store.claimForRun(sessionId, this.now(), ownerId);
     if (!started) {
       const latest = await this.store.get(sessionId);
       if (latest?.status === 'completed') return latest;
       if (latest?.status === 'running') throw new Error('SES session is already running: ' + sessionId);
       throw new Error('SES session could not be claimed for execution: ' + sessionId);
     }
+    return this.executeClaimedSession(started, ownerId, signal);
+  }
 
+  /**
+   * Explicitly takes over a session left in "running" after a reload or tab crash.
+   * The store atomically increments the fencing epoch, so the previous tab can no
+   * longer persist checkpoints or finalize this session.
+   */
+  async recoverStaleSession(
+    sessionId: string,
+    expectedEpoch: number,
+    signal?: AbortSignal,
+  ): Promise<SesPersistedSession> {
+    if (this.activeControllers.has(sessionId)) {
+      throw new Error('SES session is active in this tab and cannot be recovered here.');
+    }
+    if (!this.store.recoverRunningSession) {
+      throw new Error('SES store does not support fenced stale-session recovery.');
+    }
+    const current = await this.store.get(sessionId);
+    if (!current) throw new Error('SES session not found: ' + sessionId);
+    if (current.status !== 'running') throw new Error('Only a running SES session can be recovered.');
+    const ownerId = createSesRunOwnerId();
+    const recovered = await this.store.recoverRunningSession(
+      sessionId, expectedEpoch, this.now(), ownerId,
+    );
+    if (!recovered) {
+      throw new Error('SES recovery was rejected because the session changed in another tab.');
+    }
+    return this.executeClaimedSession(recovered, ownerId, signal);
+  }
+
+  private async executeClaimedSession(
+    started: SesPersistedSession,
+    ownerId: string,
+    signal?: AbortSignal,
+  ): Promise<SesPersistedSession> {
+    const sessionId = started.id;
+    const fencingEpoch = started.runLease?.fencingEpoch;
     const runController = new AbortController();
     this.activeControllers.set(sessionId, runController);
     const abortFromCaller = () => runController.abort();
     if (signal?.aborted) runController.abort();
     else signal?.addEventListener('abort', abortFromCaller, { once: true });
+
+    const persistOwned = async (session: SesPersistedSession): Promise<void> => {
+      if (this.store.saveOwned && fencingEpoch !== undefined) {
+        const saved = await this.store.saveOwned(session, ownerId, fencingEpoch);
+        if (!saved) throw new Error('SES session checkpoint ownership was lost.');
+      } else {
+        await this.store.save(session);
+      }
+    };
 
     try {
       const engine = new SesLoopEngine(this.createExecutor(started));
@@ -130,10 +185,12 @@ export class SesSessionService {
         now: this.now,
         onCheckpoint: async (snapshot) => {
           const latest = await this.store.get(sessionId);
-          if (!latest || latest.status !== 'running') {
+          if (!latest || latest.status !== 'running' ||
+              (fencingEpoch !== undefined &&
+                (latest.runLease?.ownerId !== ownerId || latest.runLease?.fencingEpoch !== fencingEpoch))) {
             throw new Error('SES session checkpoint ownership was lost.');
           }
-          await this.store.save({
+          await persistOwned({
             ...latest,
             accepted: [...snapshot.accepted],
             attempts: [...snapshot.attempts],
@@ -144,8 +201,11 @@ export class SesSessionService {
         },
       });
       const latest = await this.store.get(sessionId);
-      if (!latest) throw new Error('SES session disappeared: ' + sessionId);
-      if (latest.status !== 'running') throw new Error('SES session checkpoint ownership was lost before finalization.');
+      if (!latest || latest.status !== 'running' ||
+          (fencingEpoch !== undefined &&
+            (latest.runLease?.ownerId !== ownerId || latest.runLease?.fencingEpoch !== fencingEpoch))) {
+        throw new Error('SES session checkpoint ownership was lost before finalization.');
+      }
       const status = result.stopReason === 'target_reached' ? 'completed'
         : result.stopReason === 'aborted' ||
           result.stopReason === 'max_total_attempts' ||
@@ -161,17 +221,22 @@ export class SesSessionService {
         ...(result.errorMessage ? { errorMessage: result.errorMessage } : {}),
         updatedAt: this.now(),
       };
-      await this.store.save(completed);
+      await persistOwned(completed);
       return completed;
     } catch (error) {
       const latest = await this.store.get(sessionId);
       if (latest?.status === 'running') {
-        await this.store.save({
+        const failed: SesPersistedSession = {
           ...latest,
           status: 'failed',
           errorMessage: error instanceof Error ? error.message : String(error),
           updatedAt: this.now(),
-        });
+        };
+        try {
+          await persistOwned(failed);
+        } catch {
+          // A newer fencing epoch owns the session; never overwrite its state.
+        }
       }
       throw error;
     } finally {
