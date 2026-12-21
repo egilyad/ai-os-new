@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlaskConical, Zap, RefreshCw, GitMerge } from 'lucide-react';
 import { ConceptBlender } from '../../kernel/services/debate-runtime/concept-blender';
 import { useTranslation } from '../../i18n/useTranslation';
+import StandaloneConceptBlendingWorkspace from './StandaloneConceptBlendingWorkspace';
 import ModuleInfo from '../ModuleInfo';
 import { Button } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
@@ -14,6 +15,7 @@ export const ConceptBlenderPanel: React.FC = () => {
     const blender = useMemo(() => new ConceptBlender(), []);
     const realAgents = useRealAgents();
     const agents = realAgents;
+    const [activeView, setActiveView] = useState<'debate' | 'standalone'>('debate');
     const [args, setArgs] = useState<BlendArg[]>([]);
     const { args: liveArgs, sessionId, hasLiveDebate } = useDebateArguments();
     const [topic, setTopic] = useState('');
@@ -59,6 +61,10 @@ export const ConceptBlenderPanel: React.FC = () => {
         const r = blender.generateBlend(deadlock, topic, 'English');
         setResult(r);
     };
+
+    if (activeView === 'standalone') {
+        return <StandaloneConceptBlendingWorkspace onBack={() => setActiveView('debate')} />;
+    }
 
     if (agents.length === 0) {
         return (
@@ -118,6 +124,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                 >
                     Live
                 </span>
+                <Button variant="ghost" onClick={() => setActiveView('standalone')}>
+                    Standalone six-phase workflow
+                </Button>
             </div>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
                 When deadlocked, invents new frameworks combining opposing concepts
