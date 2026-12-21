@@ -717,6 +717,7 @@ export const stochasticSearchService =
 export const stochasticSearchAnalysisService = lazyService<
     import('../services/stochastic-search/stochastic-analysis-service').StochasticSearchAnalysisService
 >('stochasticSearchAnalysisService');
+export const sesSessionService = lazyService<import('../services/ses/ses-session-service').SesSessionService>('sesSessionService');
 export const geminiResearchService = lazyService<IGeminiResearchService>('geminiResearchService');
 export const audienceService = lazyService<IAudienceService>('audienceService');
 export const tutorialService = lazyService<ITutorialService>('tutorialService');
