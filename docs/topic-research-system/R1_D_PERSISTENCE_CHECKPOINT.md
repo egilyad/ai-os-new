@@ -24,6 +24,7 @@ The repository already has an established shared `keyValue` store and multiple d
 ## Tests authored
 
 - Create/read and duplicate protection.
+- Real IndexedDB close/reopen durability and recovery integration tests.
 - Corrupt/mismatched record rejection.
 - Compare-and-swap checkpoint revision.
 - Append-only answer revision history.
@@ -37,7 +38,7 @@ Tests are authored. The dedicated TRS workflow has been added, but no completed 
 
 ## Remaining R1-D work / limits
 
-- Add an integration test against the actual Dexie database (not only the mocked repository boundary).
+- Added an IndexedDB integration suite using `fake-indexeddb` to verify close/reopen durability, atomic compare-and-swap and recovery after a simulated restart. It is included in the focused TRS workflow but has not yet completed in CI.
 - Tighten the domain validators for complete QuestionGrid and Coverage Matrix cell semantics before treating imported/exported records as trusted.
 - Add a dedicated replay/restart test that reconstructs a session from persisted cycles and answer revisions.
 - DI/service registration is deliberately not included in this storage checkpoint.
