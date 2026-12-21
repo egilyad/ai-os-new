@@ -1508,6 +1508,9 @@ export const registerPhase78: Phase = ({ register }) => {
             browserMutationLock: c.has('distributedLock')
                 ? c.get<IDistributedLock>('distributedLock')
                 : undefined,
+            audit: c.has('auditService')
+                ? c.get<IAuditService>('auditService')
+                : undefined,
             memory: c.has('memoryOrchestrator')
                 ? {
                       recall: (q: string, limit?: number) =>
