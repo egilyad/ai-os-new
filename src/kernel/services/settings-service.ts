@@ -99,9 +99,10 @@ const DEFAULTS: SystemSettings = {
     autoUpdateCheck: true,
     fallbackChains: {
         free_first: [
+            // Prefer Gemini first for the user's free-first routing; keep Groq/OpenRouter as fallbacks.
+            { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
             // Aug-2026: llama-3.3-70b-versatile decommissioned by Groq (404)
             { provider: 'groq', model: 'meta-llama/llama-4-maverick-17b-128e-instruct' },
-            { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
             { provider: 'openrouter', model: PROVIDER_DEFAULT_MODELS.openrouter },
         ],
         cost: [{ provider: 'groq' }, { provider: 'gemini' }, { provider: 'openrouter' }],
