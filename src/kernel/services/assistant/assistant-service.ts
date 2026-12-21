@@ -656,6 +656,7 @@ export class AssistantService {
                         ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
                         : await this.gate(action, args);
                     let browserLock: LockAcquisition | null = null;
+                    try {
                     if (browserMutation && !blocked) {
                         const lockService = this.deps.browserMutationLock;
                         if (!lockService) {
@@ -684,7 +685,6 @@ export class AssistantService {
                             }
                         }
                     }
-                    try {
                         const auditBlocked = blocked ? null : await this.appendBrowserMutationIntent(action, args);
                         const cancelled = req.signal?.aborted === true
                             ? { ok: false, detail: 'Action cancelled before execution.' }
