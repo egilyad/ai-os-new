@@ -20,7 +20,8 @@ function parseRecord(row: JournalRow): TopicResearchOperationRecord {
       !['running', 'result_ready', 'completed', 'failed'].includes(String(value.status)) ||
       typeof value.ownerId !== 'string' || !Number.isInteger(value.fencingEpoch) ||
       !Number.isInteger(value.attempts) || typeof value.createdAt !== 'string' ||
-      typeof value.updatedAt !== 'string') {
+      typeof value.updatedAt !== 'string' ||
+      (value.retryable !== undefined && typeof value.retryable !== 'boolean')) {
     throw new Error('Topic Research operation journal record is corrupted or incompatible.');
   }
   return value as TopicResearchOperationRecord;
