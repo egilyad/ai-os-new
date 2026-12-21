@@ -225,6 +225,11 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
         }
         return current;
       }
+      const priorFinalizations = await db.keyValue.where('id')
+        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
+      if (priorFinalizations.some(row => (row.value as ResearchFollowUpFinalizationRecord).cycleNumber === finalization.cycleNumber)) {
+        throw new Error('Follow-up cycle already has an immutable finalization record.');
+      }
       const headId = finalizationHeadKey(finalization.sessionId);
       const headRow = await db.keyValue.get(headId) as Row | undefined;
       const head = headRow?.value as Head | undefined;
