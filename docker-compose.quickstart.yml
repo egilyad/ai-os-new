@@ -137,6 +137,7 @@ services:
             - '127.0.0.1:3100:3100'
         environment:
             BROWSER_USE_ALLOWED_DOMAINS: ${BROWSER_USE_ALLOWED_DOMAINS:-}
+            BROWSER_USE_TOKEN: ${BROWSER_USE_TOKEN:-}
             BROWSER_USE_LLM_API_KEY: ${BROWSER_USE_LLM_API_KEY:-}
             BROWSER_USE_LLM_PROVIDER: ${BROWSER_USE_LLM_PROVIDER:-google}
             BROWSER_USE_LLM_MODEL: ${BROWSER_USE_LLM_MODEL:-gemini-3.8-flash}
