@@ -76,6 +76,42 @@ describe('KgdClaimsExtractor', () => {
     })).rejects.toBeInstanceOf(KgdClaimsExtractionError);
   });
 
+  it('chunks long documents, translates offsets and deduplicates overlap claims', async () => {
+    const quote = 'TARGET CLAIM.';
+    const longText = 'x'.repeat(9500) + quote + 'y'.repeat(2_000);
+    let callIndex = 0;
+    const chat = vi.fn<ILLMClientService['chat']>(async () => {
+      const startOffset = callIndex++ === 0 ? 9_500 : 700;
+      return {
+        content: JSON.stringify({ claims: [{
+          text: quote, normalizedText: 'target claim', category: 'fact',
+          qualifiers: null, quote, startOffset, endOffset: startOffset + quote.length,
+          topicId: 'memory', dimension: 'architecture', confidence: 0.9,
+        }] }),
+        latency: 1, tokens: 10,
+      };
+    });
+    const extractor = new KgdClaimsExtractor({ chat } as unknown as ILLMClientService, {
+      createId: () => 'long-claim',
+    });
+
+    const result = await extractor.extract({
+      sources: [{ sourceId: 'long-doc', text: longText }],
+      topicIds: ['memory'], dimensions: ['architecture'],
+      provider: 'mock', model: 'm1',
+    });
+
+    expect(chat).toHaveBeenCalledTimes(2);
+    expect(result.claims).toHaveLength(1);
+    expect(result.claims[0]?.evidence).toMatchObject({
+      quote, startOffset: 9_500, endOffset: 9_500 + quote.length,
+    });
+    expect(longText.slice(
+      result.claims[0]!.evidence.startOffset,
+      result.claims[0]!.evidence.endOffset,
+    )).toBe(quote);
+  });
+
   it('requires an explicit provider and model', async () => {
     const extractor = new KgdClaimsExtractor(mockLlm({ claims: [] }).service);
     await expect(extractor.extract({
