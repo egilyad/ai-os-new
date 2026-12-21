@@ -242,14 +242,17 @@ describe('RoleExperimentRunner', () => {
         const experiment = await state.runner.createExperiment(config());
         const runId = `${experiment.experimentId}:slot:1`;
         let release!: () => void;
+        let markStarted!: () => void;
         const gate = new Promise<void>((resolve) => { release = resolve; });
+        const started = new Promise<void>((resolve) => { markStarted = resolve; });
         (state.executor.execute as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+            markStarted();
             await gate;
             return { content: 'single answer', latency: 1, tokens: 1 };
         });
 
         const first = state.runner.executeRun(runId, new AbortController().signal);
-        await Promise.resolve();
+        await started;
         const second = state.runner.executeRun(runId, new AbortController().signal);
         await expect(second).rejects.toThrow(/already running|could not be claimed/);
         release();
