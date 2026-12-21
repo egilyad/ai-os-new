@@ -41,6 +41,7 @@ import { agemsTaskService } from '../services/agems-task-service';
 import { createAssistantAdminActions } from '../services/assistant/assistant-admin-actions';
 import {
     AssistantService,
+    canPersistBrowserUncertainMarker,
     clearBrowserUncertainMarker,
     inspectBrowserUncertainMarker,
     withBrowserMutationSerialization,
@@ -259,7 +260,7 @@ export const registerPhase78: Phase = ({ register }) => {
                             text: page.text,
                             truncated: page.truncated,
                         });
-                        if (marker.operationId && browserMutationLock && optional<IAuditService>('auditService') &&
+                        if (marker.operationId && browserMutationLock && optional<IAuditService>('auditService') && canPersistBrowserUncertainMarker() &&
                             (operationStatus === 'completed' || operationStatus === 'not_started') &&
                             !page.truncated && page.text.trim().length > 0) {
                             const pageDigest = await digestBrowserRecoveryPage(page);
@@ -281,7 +282,7 @@ export const registerPhase78: Phase = ({ register }) => {
                     }
                     const releaseReadiness = recoveryTicket
                         ? `A one-use recovery ticket was prepared: ${recoveryTicket}. It expires in five minutes and is bound to this exact marker, Sidecar status, and page evidence. A separate explicitly approved release action is still required.`
-                        : 'No release ticket was issued. A valid operation ID, release lock and audit services, Sidecar status completed/not_started, complete non-empty fresh page evidence, and secure evidence hashing are required.';
+                        : 'No release ticket was issued. A valid operation ID, release lock, audit, and writable storage, Sidecar status completed/not_started, complete non-empty fresh page evidence, and secure evidence hashing are required.';
                     return {
                         ok: true,
                         detail: [
