@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TopicResearchSessionRecord } from '../../contracts/topic-research-persistence';
 import { SuperAgentsDB } from '../dexie-schema';
 import { DexieTopicResearchSessionStore } from './dexie-topic-research-session-store';
+import { TopicResearchSessionService } from './topic-research-session-service';
 
 const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock('../database-service', () => ({
@@ -91,4 +92,48 @@ describe('DexieTopicResearchSessionStore IndexedDB integration', () => {
       { ...claimed!, revision: claimed!.revision + 1 }, 'worker-a', 1,
     )).toBe(false);
   });
+  it('creates and edits a session through the command service and keeps the grid after reopen', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const commands = new TopicResearchSessionService(store);
+    const created = await commands.createSession({
+      id: 'trs-command-integration', gridId: 'grid-command', profileNodeId: 'profile-command',
+      title: 'Command integration', topicTitle: 'Durable topic research', at: now,
+    });
+    const updatedAt = '2026-12-21T10:01:00.000Z';
+    const updated = await commands.updateQuestionGrid({
+      sessionId: created.id,
+      expectedRevision: created.revision,
+      at: updatedAt,
+      grid: {
+        ...created.grid,
+        updatedAt,
+        nodes: [{
+          id: 'q-command',
+          topicId: 'profile-command',
+          profileNodeId: 'profile-command',
+          dimension: 'persistence',
+          text: 'Does the edited grid survive a browser restart?',
+          dependsOn: [],
+          epistemicStatus: 'unresearched',
+          executionState: 'pending',
+          disposition: 'none',
+          priority: 0.5,
+        }],
+      },
+    });
+    expect(updated.revision).toBe(2);
+    expect(updated.grid.dimensions).toContain('persistence');
+
+    await db.close();
+    const reopened = new SuperAgentsDB();
+    state.db = reopened;
+    await reopened.open();
+    db = reopened;
+
+    const persisted = await new DexieTopicResearchSessionStore().get(created.id);
+    expect(persisted?.revision).toBe(2);
+    expect(persisted?.grid.nodes[0]?.text).toBe('Does the edited grid survive a browser restart?');
+    expect(persisted?.grid.dimensions).toContain('persistence');
+  });
+
 });
