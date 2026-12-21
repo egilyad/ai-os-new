@@ -86,6 +86,8 @@ export interface IGraphBuilderService extends ILifecycle {
     create(input: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
     generateFromPrompt(prompt: string, options?: GenerateGraphOptions): Promise<KnowledgeGraph>;
     generateFromSource(input: GraphSourceInput): Promise<KnowledgeGraph>;
+    /** Merge a generated source graph into a user-owned graph with provenance and version history. */
+    mergeSourceIntoGraph(graphId: string, incoming: CreateKnowledgeGraphInput): Promise<KnowledgeGraph>;
     get(id: string): Promise<KnowledgeGraph | undefined>;
     list(filter?: KnowledgeGraphFilter): Promise<KnowledgeGraph[]>;
     update(id: string, changes: Partial<KnowledgeGraph>): Promise<KnowledgeGraph | undefined>;
