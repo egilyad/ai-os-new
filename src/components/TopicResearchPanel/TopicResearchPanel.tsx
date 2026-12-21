@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw, Layers } from 'lucide-react';
-import { topicResearchSessionStore } from '../../kernel/instances';
+import { topicResearchSessionStore, topicResearchSessionService } from '../../kernel/instances';
 import type { TopicResearchSessionRecord } from '../../kernel/contracts/topic-research-persistence';
+import type { QuestionNode } from '../../kernel/contracts/topic-research-system';
 import { exportTopicResearchMarkdown } from '../../kernel/services/topic-research/topic-research-export';
 
 const TopicResearchPanel: React.FC = () => {
@@ -9,6 +10,13 @@ const TopicResearchPanel: React.FC = () => {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [showCreate, setShowCreate] = useState(false);
+    const [newTitle, setNewTitle] = useState('');
+    const [newTopic, setNewTopic] = useState('');
+    const [questionText, setQuestionText] = useState('');
+    const [questionDimension, setQuestionDimension] = useState('architecture');
+    const [editedQuestions, setEditedQuestions] = useState<Record<string, string>>({});
+    const [commandBusy, setCommandBusy] = useState(false);
 
     const refresh = useCallback(async () => {
         setLoading(true);
@@ -28,6 +36,95 @@ const TopicResearchPanel: React.FC = () => {
     useEffect(() => { void refresh(); }, [refresh]);
 
     const selected = sessions.find((item) => item.id === selectedId) ?? null;
+
+
+    const handleCreateSession = async () => {
+        if (!newTitle.trim() || !newTopic.trim()) {
+            setError('Session title and research topic are required.');
+            return;
+        }
+        setCommandBusy(true);
+        setError(null);
+        try {
+            const at = new Date().toISOString();
+            await topicResearchSessionService.createSession({
+                id: crypto.randomUUID(),
+                gridId: crypto.randomUUID(),
+                profileNodeId: crypto.randomUUID(),
+                title: newTitle.trim(),
+                topicTitle: newTopic.trim(),
+                at,
+            });
+            setNewTitle('');
+            setNewTopic('');
+            setShowCreate(false);
+            await refresh();
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Unable to create research session.');
+        } finally {
+            setCommandBusy(false);
+        }
+    };
+
+    const updateGrid = async (nodes: readonly QuestionNode[]) => {
+        if (!selected) return;
+        setCommandBusy(true);
+        setError(null);
+        try {
+            const at = new Date().toISOString();
+            await topicResearchSessionService.updateQuestionGrid({
+                sessionId: selected.id,
+                expectedRevision: selected.revision,
+                at,
+                grid: { ...selected.grid, nodes, updatedAt: at },
+            });
+            await refresh();
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Unable to update Question Grid.');
+        } finally {
+            setCommandBusy(false);
+        }
+    };
+
+    const handleAddQuestion = async () => {
+        if (!selected || !questionText.trim() || !questionDimension.trim()) return;
+        const profileNodeId = selected.profile.nodes[0]?.id;
+        if (!profileNodeId) {
+            setError('The session has no profile node to attach this question to.');
+            return;
+        }
+        const node: QuestionNode = {
+            id: crypto.randomUUID(),
+            topicId: profileNodeId,
+            profileNodeId,
+            dimension: questionDimension.trim(),
+            text: questionText.trim(),
+            dependsOn: [],
+            epistemicStatus: 'unresearched',
+            executionState: 'pending',
+            disposition: 'none',
+            priority: 0.5,
+        };
+        await updateGrid([...selected.grid.nodes, node]);
+        setQuestionText('');
+    };
+
+    const handleSaveQuestion = async (question: QuestionNode) => {
+        const text = editedQuestions[question.id]?.trim();
+        if (!text || text === question.text) return;
+        await updateGrid(selected!.grid.nodes.map((node) => node.id === question.id
+            ? { ...node, text } : node));
+        setEditedQuestions((current) => {
+            const next = { ...current };
+            delete next[question.id];
+            return next;
+        });
+    };
+
+    const handleRemoveQuestion = async (questionId: string) => {
+        if (!selected) return;
+        await updateGrid(selected.grid.nodes.filter((node) => node.id !== questionId));
+    };
 
     const handleExport = () => {
         if (!selected) return;
@@ -52,13 +149,24 @@ const TopicResearchPanel: React.FC = () => {
                         Persistent research sessions, question grids, evidence and coverage history.
                     </div>
                 </div>
-                <button type="button" onClick={() => void refresh()} disabled={loading}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 8,
-                        border: '1px solid var(--border-default)', background: 'var(--surface-secondary)', color: 'var(--slate-300)', cursor: 'pointer' }}>
-                    <RefreshCw size={14} /> Refresh
-                </button>
+                <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" onClick={() => setShowCreate((value) => !value)} disabled={commandBusy}
+                        style={{ padding: '8px 11px', borderRadius: 8, border: '1px solid var(--accent)', background: 'var(--accent-tint)', color: 'var(--slate-100)', cursor: 'pointer' }}>
+                        New session
+                    </button>
+                    <button type="button" onClick={() => void refresh()} disabled={loading || commandBusy}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 8,
+                            border: '1px solid var(--border-default)', background: 'var(--surface-secondary)', color: 'var(--slate-300)', cursor: 'pointer' }}>
+                        <RefreshCw size={14} /> Refresh
+                    </button>
+                </div>
             </header>
 
+            {showCreate && <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 9, padding: 13, marginBottom: 14, border: '1px solid var(--border-default)', borderRadius: 9 }}>
+                <input aria-label="Session title" placeholder="Session title" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} />
+                <input aria-label="Research topic" placeholder="Research topic" value={newTopic} onChange={(event) => setNewTopic(event.target.value)} />
+                <button type="button" onClick={() => void handleCreateSession()} disabled={commandBusy || !newTitle.trim() || !newTopic.trim()}>Create session</button>
+            </section>}
             {error && <div role="alert" style={{ padding: 12, marginBottom: 14, borderRadius: 8, color: '#fca5a5', background: 'rgba(239,68,68,.08)' }}>{error}</div>}
             {loading ? <div style={{ color: 'var(--slate-500)', padding: 24 }}>Loading persisted sessions…</div> : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(230px, 0.8fr) minmax(0, 2fr)', gap: 16 }}>
@@ -108,13 +216,27 @@ const TopicResearchPanel: React.FC = () => {
                                     ))}
                                 </div>
                                 <h3 style={{ fontSize: 13, marginTop: 22 }}>Question grid</h3>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(160px,2fr) minmax(120px,1fr) auto', gap: 7, marginBottom: 10 }}>
+                                    <input aria-label="Question text" placeholder="Add a research question…" value={questionText} onChange={(event) => setQuestionText(event.target.value)} />
+                                    <input aria-label="Question dimension" placeholder="Dimension" value={questionDimension} onChange={(event) => setQuestionDimension(event.target.value)} />
+                                    <button type="button" onClick={() => void handleAddQuestion()} disabled={commandBusy || !questionText.trim() || !questionDimension.trim()}>Add question</button>
+                                </div>
                                 {selected.grid.nodes.length === 0 ? <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>No questions recorded.</div> : (
                                     <div style={{ display: 'grid', gap: 7 }}>
                                         {selected.grid.nodes.map((question) => (
                                             <div key={question.id} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                                                <div style={{ fontSize: 13 }}>{question.text}</div>
+                                                <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
+                                                    <input aria-label={`Edit question ${question.id}`} value={editedQuestions[question.id] ?? question.text}
+                                                        onChange={(event) => setEditedQuestions((current) => ({ ...current, [question.id]: event.target.value }))}
+                                                        disabled={commandBusy || selected.answerRevisions.some((answer) => answer.questionId === question.id)}
+                                                        style={{ flex: 1, minWidth: 0 }} />
+                                                    <button type="button" onClick={() => void handleSaveQuestion(question)}
+                                                        disabled={commandBusy || !editedQuestions[question.id]?.trim() || editedQuestions[question.id]?.trim() === question.text}>Save</button>
+                                                    <button type="button" onClick={() => void handleRemoveQuestion(question.id)}
+                                                        disabled={commandBusy || selected.answerRevisions.some((answer) => answer.questionId === question.id)}>Remove</button>
+                                                </div>
                                                 <div style={{ color: 'var(--slate-500)', fontSize: 11, marginTop: 5 }}>
-                                                    {question.epistemicStatus} · {question.executionState} · {question.disposition}
+                                                    {question.dimension} · {question.epistemicStatus} · {question.executionState} · {question.disposition}
                                                 </div>
                                             </div>
                                         ))}
