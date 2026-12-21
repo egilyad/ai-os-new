@@ -1,0 +1,158 @@
+# Muse Browser Control — Comparative Audit
+
+Date: 2026-12-21
+Status: research and design audit; no runtime behavior changed by this document.
+Scope: improve the existing SuperAgents OS Assistant browser capability. This is not a proposal for a separate Browser Agent or universal multi-agent browser framework.
+
+## Reference implementation
+
+Repository: [wlsdks/muse-agent](https://github.com/wlsdks/muse-agent)
+Inspected browser package paths:
+- `packages/browser/src/controller.ts`
+- `packages/browser/src/puppeteer-controller.ts`
+- `packages/browser/src/browser-tools.ts`
+- `packages/browser/src/browser-read-tools.ts`
+- `packages/browser/src/browser-act-tools.ts`
+- `packages/browser/src/matcher.ts`
+- `packages/browser/src/page-content-guard.ts`
+- browser tool, controller, and page-content-guard tests.
+
+## Muse design findings
+
+### 1. Controller boundary
+Muse browser tools depend on a controller contract rather than Puppeteer directly. The Puppeteer/CDP implementation is an adapter. This separates tool semantics from browser transport and makes the controller replaceable and mockable.
+
+### 2. Structured page representation and references
+The browser snapshot extracts visible/interactable elements with semantic roles, accessible names, labels, links, and stable-for-the-snapshot references. Tool calls can address an element by a human-readable target or reference. Matching is deterministic and considers exact/normalized text, role, and ambiguity. An ambiguous target is refused rather than guessed. The implementation also accounts for Shadow DOM and same-origin frames in its page traversal.
+
+Important nuance: this is a purpose-built DOM/accessibility-oriented snapshot, not simply a raw dump of the browser's native Accessibility Tree.
+
+### 3. Read and act are distinct capabilities
+Read/navigation tools are separate from mutating actions. Click, type, fill, upload, and dialog decisions pass through action-level approval gates. Form filling validates all requested fields before applying changes; submission is a distinct action and requires its own approval. Keyboard Enter is not allowed to bypass the approval gate for form submission.
+
+### 4. Action budget and authority receipt
+Mutating actions can share a per-task action budget. Refused/held/failed/performed actions are represented explicitly; the system does not silently proceed after a denied gate or exhausted budget.
+
+### 5. Untrusted page-content boundary
+`page-content-guard.ts` escapes forged page-boundary markers before wrapping page text, neutralizes selected instruction-override patterns and Markdown link/image constructs, and defangs element names. This is defense-in-depth, not a complete prompt-injection solution. Muse includes unit/assembly coverage and a real-Chrome injection evaluation path.
+
+### 6. Persistent browser lifecycle
+The Puppeteer controller owns browser startup, connection, page lifecycle, snapshots, waits, dialogs, and cleanup. The tool layer does not need to know the mechanics of CDP/Puppeteer.
+
+## SuperAgents OS current implementation audit
+
+Inspected on branch `feat/component-registry-core`, PR #57:
+- `src/kernel/services/browser/browser-use-service.ts`
+- `src/kernel/service-registration/phase78-assistant.ts`
+- `src/kernel/services/assistant/assistant-service.ts`
+- `src/kernel/contracts/assistant.ts`
+- `src/kernel/events/registry-groups/event-registry-group-1-session-binding.ts`
+- `src/stores/assistant-store.ts`
+- `src/components/Assistant/AssistantPanel.tsx`
+- `docker/browser-use-sidecar/server.py`
+- `docs/assistant-browser/ASSISTANT_BROWSER_MVP.md`
+
+### What already exists
+- One Assistant action, `assistant.browser`, registered through `AssistantActionRegistry`.
+- Existing `BrowserUseService` transport supports direct sidecar and gateway execution.
+- Playwright sidecar supports a Gemini-only full-agent path; explicit OpenAI/Anthropic configuration is rejected. No paid fallback is intended.
+- Task-level `ToolApprovalService` approval is mandatory; hard permission denial still wins.
+- Assistant cancellation is propagated to sidecar/gateway HTTP requests.
+- Screenshot preview is carried separately in the UI event/store and excluded from persisted chat history and model transcript.
+- A conservative task-level blocklist prevents several high-impact task categories.
+
+### Material gaps versus Muse
+1. **Task-level approval, not action-level approval.** One approval currently authorizes the entire autonomous browser task. The sidecar's `browser_use.Agent.run()` can perform multiple clicks/typing actions inside that approved task without asking the Assistant's approval service again.
+2. **No typed browser controller contract at the Assistant boundary.** `BrowserUseService.execute()` returns `actions?: unknown` and `finalState?: unknown`; the Assistant treats the sidecar as an opaque autonomous executor.
+3. **No deterministic semantic target resolution owned by SuperAgents OS.** Element matching and ambiguity refusal are delegated to the external browser-use package, not enforced by a local, testable OS contract.
+4. **Page content is not guarded by an OS-owned deterministic injection boundary.** The sidecar/model path may consume untrusted page content; the Assistant currently has no equivalent of Muse's explicit page-content guard.
+5. **Action output is currently returned to the model as raw-ish detail.** `phase78-assistant.ts` serializes `result.actions` into `actionsText`, and `AssistantService` appends `result.detail` to the tool response. This is separate from screenshot handling, but it means the action log is not UI-only. It can also expose noisy or untrusted page-derived strings to the model.
+6. **No OS-owned per-task mutation budget.** `maxSteps` limits the external agent's total steps, but there is no separate local budget for clicks, typing, form fills, or dialog decisions.
+7. **Task regex is not a sufficient security boundary.** It checks the user's natural-language task, not the actual browser action about to execute. A seemingly harmless read task can encounter a page that prompts the agent to perform a high-impact action.
+8. **Browser lifecycle and live takeover are not exposed as a typed Assistant session.** Current UI shows the final screenshot, not an ongoing session state or explicit pause/takeover contract.
+
+## Recommended target architecture
+
+Keep the existing Assistant, EventBus, ToolApprovalService, BrowserUseService transport, Playwright sidecar, and Gemini-first/free-tier policy. Do not add a second agent, new database, or a universal browser framework.
+
+Introduce a small OS-owned semantic control boundary:
+
+```text
+Assistant
+  -> Assistant Browser Tools
+      -> Browser Policy / Approval Gate
+      -> Browser Session Controller (typed contract)
+          -> existing Playwright sidecar / browser session
+```
+
+The controller contract should expose only the operations needed by the Assistant:
+- `open(url)`
+- `snapshot()` — bounded structured page text and interactable elements
+- `click(targetRef)`
+- `type(targetRef, text)`
+- `fill(fields)` — validate every field before any mutation
+- `scroll(direction, amount)`
+- `wait(condition)`
+- `back()` / `forward()`
+- `screenshot()`
+- `close()` / cancellation
+
+The contract should not expose arbitrary page JavaScript evaluation to the model.
+
+### Policy rules
+- Read-only operations can be allowed by the current task approval, subject to URL/SSRF policy.
+- Each mutating operation is checked immediately before execution, using the exact target and action.
+- Submission, sending, publishing, deletion, payment, transfer, account/security changes, and file upload remain denied in the initial rollout; later support would require separate narrowly scoped approvals.
+- A denied/failed approval or exhausted budget means no browser mutation.
+- Ambiguous element matching means refusal and a fresh snapshot/clarification, never best-guess execution.
+- Page content is explicitly marked untrusted and deterministically escaped/defanged before it enters model context.
+- Browser logs shown in the UI are sanitized metadata; raw page text, secrets, cookies, query tokens, and full tool payloads are not copied into a durable journal by default.
+- Screenshots and activity are ephemeral unless a separate retention policy is explicitly designed.
+
+## Phased implementation plan
+
+### B2 — Browser control contract and response normalization
+- Define typed snapshot, element reference, browser action, action outcome, and session state contracts.
+- Replace `actions?: unknown` / `finalState?: unknown` at the Assistant boundary with validated normalized records.
+- Keep the current sidecar transport working; do not yet replace the full-agent path.
+- Separate UI activity metadata from model-facing tool output. The model should receive a concise safe outcome, not serialized raw action objects.
+- Add unit tests for malformed sidecar output, untrusted strings, URL sanitization, and ephemeral UI-only activity.
+- Preserve the current screenshot behavior.
+
+### B3 — Deterministic semantic read tools
+- Add bounded `open` and `snapshot` through the controller.
+- Produce role/name/ref snapshots and deterministic target resolution.
+- Reject stale or ambiguous references.
+- Add FakeController tests and a real-browser smoke test.
+
+### B4 — Action-level policy and execution
+- Add click/type/fill/scroll/wait/back/forward as separate Assistant tools over the same session.
+- Enforce policy and action budget immediately before each mutation.
+- Validate all fill targets before applying any field.
+- Keep form submission and high-impact actions disabled.
+- Add adversarial tests proving a denied action causes zero browser calls.
+
+### B5 — Page-content guard
+- Add a deterministic, bounded untrusted-page-content wrapper to all browser-derived text and accessible names before they enter model context.
+- Test forged boundary tags, instruction-override strings, Markdown link/image exfiltration patterns, long inputs, and false-positive behavior.
+- Treat this as defense-in-depth; do not claim complete prompt-injection prevention.
+
+### B6 — Live browser state and user takeover
+- Render current URL/title, current step, pending approval, and latest screenshot in Assistant chat.
+- Support pause/cancel and explicit user takeover/return.
+- Do not add a separate Browser Agent panel unless later evidence requires it.
+
+## Constraints and non-goals
+- Gemini-first; no paid OpenAI/Anthropic fallback.
+- No live API calls in tests.
+- No new Dexie tables in these phases.
+- No universal browser capability for every agent.
+- No separate Browser Agent identity or BrowserAgentPanel.
+- No password, payment, OTP, or secret handling in the initial rollout.
+- Do not claim tests passed until an actual local or CI run confirms them.
+
+## Audit conclusion
+
+Muse's strongest transferable idea is not its choice of Puppeteer. It is the **deterministic semantic control layer between the model and the browser**: structured snapshots, explicit references, ambiguity refusal, per-action authority checks, action budgets, and a guarded untrusted-content boundary.
+
+SuperAgents OS should preserve its existing Assistant and transport, then gradually move control authority from the opaque autonomous sidecar into a small typed OS-owned browser controller. B2 should begin with contract/normalization and removal of raw action-log leakage from the model transcript; B3–B6 can then add semantic control, safety, and live takeover without a large rewrite.
