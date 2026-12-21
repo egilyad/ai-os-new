@@ -1,3 +1,4 @@
+import type { TopicSourceContentExtractor } from './topic-research-source-content';
 import type { TopicResearchSessionStore, TopicResearchOperationJournal } from '../../contracts/topic-research-persistence';
 import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-executor';
 import type { TopicResearchSourceCollector } from './topic-research-source-collector';
@@ -11,6 +12,7 @@ export class TopicResearchRunService {
     private readonly journal: TopicResearchOperationJournal,
     private readonly executor: Pick<StochasticRunExecutor, 'execute'>,
     private readonly collector?: TopicResearchSourceCollector,
+    private readonly extractor?: TopicSourceContentExtractor,
   ) {}
 
   runCycle(input: {
@@ -21,7 +23,7 @@ export class TopicResearchRunService {
       throw new Error('Research requires an explicit provider and model.');
     }
     const orchestrator = new TopicResearchOrchestrator(
-      this.sessions, this.journal, new TopicResearchLlmExecutor(this.executor, input.model, this.collector),
+      this.sessions, this.journal, new TopicResearchLlmExecutor(this.executor, input.model, this.collector, this.extractor),
       { freshnessWindowDays: 30 },
     );
     return orchestrator.runCycle({
