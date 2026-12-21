@@ -11,7 +11,7 @@ const confidence = z.number().finite().min(0).max(1);
 const corpusSchema = z.object({
   corpusId: nonEmpty,
   snapshotId: nonEmpty,
-  sourceIds: z.array(nonEmpty).min(1),
+  sourceIds: z.array(nonEmpty),
   documentCount: z.number().int().nonnegative(),
   createdAt: timestamp,
 }).passthrough();
