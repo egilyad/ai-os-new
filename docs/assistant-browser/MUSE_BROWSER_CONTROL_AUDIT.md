@@ -249,3 +249,50 @@ A new Python unittest module, `docker/browser-use-sidecar/tests/test_semantic_re
 A focused workflow, `.github/workflows/browser-sidecar-tests.yml`, was added to run `py_compile` and the sidecar's Python unittest suite on future matching PR/push events and via manual dispatch. Since this workflow file is newly introduced by the draft PR, GitHub has not yet reported a run for the current head; it may need to exist on the base branch before the pull-request event can execute it.
 
 Validation status: GitHub source, tests, and workflow updates committed; the Python unittest suite, `py_compile`, browser smoke test, and local runtime test have not been run. GitHub Actions currently reports no workflow run for the updated PR head. No browser session or Gemini API request was started.
+
+
+## B4 increment — per-operation Assistant approval and semantic link activation
+
+This section supersedes the earlier B2 note that semantic refs were not yet actionable. The scope is intentionally narrow: the Assistant can navigate, inspect a page, and activate one same-origin anchor link at a time. It does not gain general mouse/keyboard control or autonomous multi-step browser execution.
+
+### Assistant tool split
+
+The former task-level autonomous `assistant.browser` action has been removed from the Assistant's model-facing toolset and replaced with:
+- `assistant.browser` — read-only semantic snapshot; no approval.
+- `assistant.browser.navigate` — one HTTP(S) navigation; a separate approval is required for every call.
+- `assistant.browser.click` — one semantic link activation; a separate approval is required for every call.
+
+The Assistant no longer calls `BrowserUseService.execute()` / sidecar `/execute` for browser tasks. The legacy endpoint remains for other consumers but is not part of this Assistant path. This prevents one approval from authorizing a multi-action autonomous browser run.
+
+### Approval contract
+
+`AssistantAction` now supports action-specific `approvalReason` and bounded `approvalInput` projections. `AssistantService.gate()` uses them when creating the existing `ToolApprovalService` request. The approval dialog therefore shows the exact operation, the link label, and the page origin, without exposing the opaque snapshot ID. Hard permission denies and unattended/fail-closed approval behavior remain unchanged.
+
+A click approval is not a reusable grant. The next click/navigation is another Assistant tool call and asks again. The sidecar validates the exact snapshot ID, ref, role, accessible name, and expected origin after approval, so stale or substituted targets fail closed.
+
+### Sidecar click boundary
+
+New `POST /click` endpoint:
+- Shares `_act_session_lock` with `/snapshot`, `/resolve`, and `/act`; the snapshot/resolve/click/action sequence is serialized against the persistent Playwright page.
+- Revalidates the retained original `ElementHandle`, connected state, role/name, visibility, and enabled state.
+- Accepts only ordinary semantic links with HTTP(S) hrefs on the exact captured origin.
+- Rejects buttons, form controls/submission, downloads, popups, cross-origin navigation, and link labels/targets matching a conservative destructive/transactional blocklist.
+- Installs a main-frame navigation guard for the click and disposes the snapshot after a successful activation.
+
+The first increment deliberately does not add form filling, typing, submit, arbitrary selector actions, or button clicks. Same-origin does not mean intrinsically safe; the destructive/transactional guard is defense-in-depth and not a proof of harmlessness.
+
+### Tests and CI
+
+- TypeScript transport test for `BrowserUseService.clickSemantic()`.
+- Assistant service test for action-specific approval reason/input projection.
+- Python sidecar tests for same-origin success, non-link refusal, cross-origin refusal, popup/download refusal, and approval-target mismatch.
+- Existing `.github/workflows/ci.yml` now includes a dedicated Python sidecar syntax/unit-test job, so the new coverage is part of the established PR CI workflow. The standalone `.github/workflows/browser-sidecar-tests.yml` remains available for future matching events/manual dispatch.
+
+Validation status: source and tests are committed, but no local Python/Vitest/typecheck/browser run has been performed. Await GitHub Actions results before treating B4 as verified. No live browser session or Gemini/API call was started.
+
+Key B4 commits include:
+- `7559ddf4e721bc23a78bf4d3711a7d658ce3399b`, `7bd0f29a830854ae2a6eff813a7c802171ac495f`, `ad7b512e79446d7e259d84d05aacf9b7ca9ec283` — serialized sidecar routes and same-origin semantic click endpoint, with ref/origin and risk checks.
+- `df4af067c05e6e3d3c4e2ec53c1f19ca143dad3e`, `9fffb2c97920423737609b277149817f183016a5` — typed click transport and exact origin binding.
+- `af63a82a933e176969a73553c6627b668ba98739`, `be2194b789b2e8f05e5a9bd962a3a41b6057ecf3`, `abb0f599cb8106a9c25c324b74330d6392484f55`, `56e87c622552589db54ae80e0aee7d951a1876af` — action-specific approval reason/input projection.
+- `0201fb6dbf22e2f05354fcb5bd90b5886b6d785e`, `334433c037cbb3ab32533250c8db654332486b82`, `9e823aa9e629ce222b37bbf9937616bd17c94a4e` — Assistant tool split and ephemeral UI preview handling.
+- `a30a970ee42938b7eb72f51b0b09ddadff614056`, `99d2b7b621d4c16a1572d0a7fabbb1da85bf60fd`, `9bb9bfaa889a20b909467c0eaf8b7d5a8ce7ad72`, `ce9aa541ac2f0bb221330972005bce7de3dc180c` — transport, Assistant approval, sidecar tests, and main CI job.
