@@ -33,7 +33,7 @@ function setup(
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
     appendCycle: vi.fn(), listCycles: vi.fn(async () => [cycleRecord]),
     listFinalizations: vi.fn(async () => stored),
-    appendFinalization: vi.fn(async (value, expected) => {
+    appendFinalization: vi.fn(async (value, expected, _expectedOperations) => {
       expect(expected).toBe(stored.at(-1)?.sequence ?? 0);
       const record = { ...value, sequence: expected + 1 };
       stored.push(record);
