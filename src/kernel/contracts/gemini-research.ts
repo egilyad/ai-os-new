@@ -5,7 +5,7 @@ export interface GeminiEnhancedSearchResult {
     answer: string;
     /** Explicitly indicates that this answer was generated without external retrieval. */
     evidenceMode: 'retrieved_context' | 'model_knowledge_only';
-    /** Empty until a retrieval adapter supplies fetched, independently inspectable sources. */
+    /** Only records returned by retrieval adapters; metadata/snippets are not independently corroborated. */
     sources: GeminiResearchSource[];
     latency: number;
 }
