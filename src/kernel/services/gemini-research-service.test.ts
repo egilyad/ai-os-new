@@ -617,11 +617,17 @@ describe('GeminiAugmentedResearchService', () => {
             positions: [
                 expect.objectContaining({
                     label: 'Positive effect',
-                    evidence: [expect.objectContaining({ uri: 'https://example.org/study-a' })],
+                    evidence: [expect.objectContaining({
+                        evidenceId: 'R1',
+                        source: expect.objectContaining({ uri: 'https://example.org/study-a' }),
+                    })],
                 }),
                 expect.objectContaining({
                     label: 'No clear effect',
-                    evidence: [expect.objectContaining({ uri: 'https://example.org/study-b' })],
+                    evidence: [expect.objectContaining({
+                        evidenceId: 'R2',
+                        source: expect.objectContaining({ uri: 'https://example.org/study-b' }),
+                    })],
                 }),
             ],
             unresolvedQuestions: ['Were the populations and methods comparable?'],
@@ -649,7 +655,7 @@ describe('GeminiAugmentedResearchService', () => {
                     description: 'The model proposes two positions without distinct evidence.',
                     positions: [
                         { label: 'Position A', summary: 'Supported by the only record.', evidenceIds: ['R1'] },
-                        { label: 'Position B', summary: 'Invented support.', evidenceIds: ['R999'] },
+                        { label: 'Position B', summary: 'Reuses the same source, not independent support.', evidenceIds: ['R1'] },
                     ],
                     unresolvedQuestions: [],
                 }],
