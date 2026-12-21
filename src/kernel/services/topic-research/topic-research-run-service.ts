@@ -3,6 +3,8 @@ import type { TopicResearchSessionStore, TopicResearchOperationJournal } from '.
 import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-executor';
 import type { TopicResearchSourceCollector } from './topic-research-source-collector';
 import { TopicResearchLlmExecutor, type TopicResearchLlmOptions } from './topic-research-llm-executor';
+import { withResearchRetries } from './research-retry';
+import { classifyResearchProviderFailure } from './research-provider-errors';
 import { TopicResearchOrchestrator } from './topic-research-orchestrator';
 
 /** Explicit per-run model configuration; no implicit provider or paid fallback. */
@@ -23,7 +25,14 @@ export class TopicResearchRunService {
       throw new Error('Research requires an explicit provider and model.');
     }
     const orchestrator = new TopicResearchOrchestrator(
-      this.sessions, this.journal, new TopicResearchLlmExecutor(this.executor, input.model, this.collector, this.extractor),
+      this.sessions, this.journal, withResearchRetries(
+        new TopicResearchLlmExecutor(this.executor, input.model, this.collector, this.extractor),
+        {
+          maxAttempts: 3, initialDelayMs: 500, maxDelayMs: 10000,
+          classify: classifyResearchProviderFailure,
+          sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+        },
+      ),
       { freshnessWindowDays: 30 },
     );
     return orchestrator.runCycle({
