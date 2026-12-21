@@ -707,6 +707,84 @@ describe('AssistantService', () => {
         expect(run).not.toHaveBeenCalled();
     });
 
+    it('blocks an approved browser mutation when the pre-action audit intent cannot be persisted', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'link opened' }));
+        registry.register({
+            id: 'assistant.browser.click',
+            group: 'work',
+            description: 'one semantic link click',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalInput: () => ({ origin: 'https://example.com', destination: 'https://example.com/docs' }),
+            run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'audit-fail-click', type: 'function', function: { name: 'assistant.browser.click', arguments: '{}' } }] },
+            { content: 'The browser action was blocked because its audit record could not be saved.' },
+        ]);
+        const request = vi.fn(async () => 'allow' as const);
+        const append = vi.fn(async () => { throw new Error('storage unavailable'); });
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+            audit: { append } as never,
+        });
+
+        await service.ask({ text: 'open the link' });
+
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(append).toHaveBeenCalledWith(
+            'assistant',
+            'assistant:browser:approved-intent',
+            'assistant.browser.click',
+            JSON.stringify({ origin: 'https://example.com', destination: 'https://example.com/docs' }),
+        );
+        expect(run).not.toHaveBeenCalled();
+    });
+
+    it('persists browser audit intent before invoking the mutation', async () => {
+        const registry = new AssistantActionRegistry();
+        const order: string[] = [];
+        registry.register({
+            id: 'assistant.browser.navigate',
+            group: 'work',
+            description: 'one navigation',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalInput: () => ({ url: 'https://example.com/docs' }),
+            run: async () => { order.push('run'); return { ok: true, detail: 'navigated' }; },
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'audit-order', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Done.' },
+        ]);
+        const request = vi.fn(async () => { order.push('approval'); return 'allow' as const; });
+        const append = vi.fn(async () => { order.push('audit'); return {}; });
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+            audit: { append } as never,
+        });
+
+        await service.ask({ text: 'navigate to docs' });
+
+        expect(order).toEqual(['approval', 'audit', 'run', 'audit']);
+        expect(append.mock.calls[0]?.[1]).toBe('assistant:browser:approved-intent');
+    });
+
     it('shows a concrete one-click approval prompt and only a safe target summary', async () => {
         const registry = new AssistantActionRegistry();
         const run = vi.fn(async () => ({ ok: true, detail: 'link opened' }));
