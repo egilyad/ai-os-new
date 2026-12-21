@@ -1015,7 +1015,31 @@ describe('AssistantService', () => {
         expect(run).toHaveBeenCalledTimes(1);
         expect(request).toHaveBeenCalledTimes(1);
         expect(append).toHaveBeenCalledTimes(1);
-        expect(JSON.stringify(llm.calls)).toContain('Duplicate browser mutation blocked');
+        expect(JSON.stringify(llm.calls)).toContain('previous outcome is unknown');
+    });
+
+    it('requires persisted audit intent before a browser mutation', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'filled' }));
+        registry.register({
+            id: 'assistant.browser.fill', group: 'work', description: 'fill',
+            parameters: { type: 'object', properties: {} }, action: 'tool:exec',
+            approvalRequired: true, approvalInput: () => ({ field: 'Search', value: 'secret' }), run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'fill-audit', type: 'function', function: { name: 'assistant.browser.fill', arguments: '{}' } }] },
+            { content: 'Blocked.' },
+        ]);
+        const append = vi.fn(async () => { throw new Error('audit unavailable'); });
+        const service = new AssistantService({
+            llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
+            approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            audit: { append } as never,
+        });
+        await service.ask({ text: 'fill' });
+        expect(append).toHaveBeenCalledWith('assistant', 'assistant:browser:approved-intent', 'assistant.browser.fill', '{"field":"Search"}');
+        expect(run).not.toHaveBeenCalled();
     });
 
 });
