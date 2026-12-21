@@ -404,3 +404,35 @@ This is an architectural boundary proposal only. No production implementation is
 The repository currently provides deterministic KGD primitives and a port-driven EK retrieval service, but no established end-to-end KGD→EK→claim extraction→KGD recomputation→independent Judge orchestration. The next implementation decision is to choose the narrowest integration owner and execution-port contract, not to wire Analyst/Judge into the general Research Engine by assumption.
 
 E1 remains **PENDING LOCAL CAPTURE**. P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS; E2 remains **NO-GO**. No production code was changed.
+
+
+## 18. Existing orchestration-host suitability audit — 2026-12-21
+
+Source inspection at PR head `48d2851d59235a812a1a7e1e8fa4b14822c270db`. This is a design-boundary assessment, not an implementation authorization.
+
+### Existing reusable seam
+
+- `src/kernel/contracts/orchestrator.ts` defines a typed `MissionExecutor` callback and `MissionArtifact` outputs with metadata. The callback receives the mission node plus dependency outputs/artifacts; it is deliberately executor-agnostic.
+- `src/kernel/services/orchestrator/orchestrator-service.ts` executes a dependency DAG, supports bounded concurrency, cancellation checks, node retry/cache policies, typed artifacts, mission ledger updates and optional run-history persistence. The service itself does not need to know which agent or LLM provider executes a node.
+- This executor-injection seam is a plausible host for a future KGD/EK experiment graph. It could sequence deterministic KGD, Analyst, approved EK retrieval, claim extraction, KGD recomputation and Judge as explicit nodes without turning ResearchEngineService into a catch-all.
+
+### Missing evidence/contract for safe use
+
+- `AgentRuntimeConfig.providers.primary/fallback` is declarative, while the inspected `AgentRuntimeDeps.callLlm` callback receives messages/tools only. The current `createAgentCallLlm()` implementation selects the first active key from a shared key list; it does not consume per-run provider preferences. Therefore, using AgentRuntime as-is does not provide a reliable provider/model pin for an Analyst or Judge node.
+- `MissionArtifact.meta` can carry provenance, but the current `RunHistoryStep` schema stores only node ID, input, output and timestamp. The orchestrator does not automatically record actual provider/model, prompt version, model response identity, LLM-vs-stub mode, or per-stage cost.
+- `AgentExecution` has optional provider/model fields, but the generic `AgentExecutionService` only persists values supplied by its caller. This does not prove that the current AgentRuntime/orchestrator path populates those fields from the adapter that actually executed the request.
+- The current orchestrator's cancellation flag is mission-wide and cooperative; EK approval and source-fetch cancellation must still be propagated through the executor's AbortSignal boundary if this host is selected.
+
+### Bounded recommendation
+
+Prefer evaluating `OrchestratorService + MissionExecutor` as the experiment workflow host, while keeping KGD and EK as domain services and keeping provider selection/provenance inside an explicit LLM execution port. Do not implement a new parallel workflow engine. Before wiring, define a narrow execution-port contract that:
+
+- accepts a role/stage, prompt version, explicit provider/model allowlist and cost policy;
+- returns output plus observed provider/model, execution ID, token/cost metadata and a real-LLM/stub discriminator;
+- fails closed when the selected provider/model is outside the approved policy, rather than silently choosing another active key;
+- allows Analyst and Judge to use separately configured execution policies and records the evidence required to determine whether they are independent;
+- propagates cancellation and emits a stage trace linked to the mission/run ID.
+
+This recommendation is provisional. The next step is to inspect the orchestrator registration and existing LLM adapter call surfaces to determine whether the narrow execution port can be introduced as a small adapter over existing services, without altering unrelated agent-runtime behavior.
+
+No production code was changed. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
