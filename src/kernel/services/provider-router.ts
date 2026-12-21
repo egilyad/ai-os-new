@@ -21,6 +21,7 @@ import { RouterLatencyMonitor } from './router-latency-monitor';
 import { RouterRankingService } from './router-ranking';
 import { RouterFallbackResolver } from './router-fallback-resolver';
 import { RouterDebateSelector } from './router-debate-selector';
+import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 
 export type {
     RequestIntent,
@@ -383,15 +384,10 @@ export class RouterService {
         }
     }
 
-    selectProviderByComplexity(prompt: string): { provider: string; model: string } {
-        const cls = this.classifyRequest(prompt);
-        const pbc = this.config.providerByComplexity;
-        if (cls.isMultimodal) return pbc.multimodal;
-        if (cls.isLong) return pbc.long;
-        if (cls.complexity === 'complex' && cls.isCode) return pbc.complexCode;
-        if (cls.complexity === 'complex') return pbc.complex;
-        if (cls.complexity === 'medium') return pbc.medium;
-        return pbc.default;
+    selectProviderByComplexity(_prompt: string): { provider: string; model: string } {
+        // Free-only policy: Gemini is the sole primary route; Groq is selected
+        // only by the fallback resolver after Gemini is unavailable.
+        return { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat };
     }
 
     getFallbackChain(strategy: RoutingStrategy): FallbackLink[] {
