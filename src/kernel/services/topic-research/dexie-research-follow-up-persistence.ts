@@ -270,6 +270,13 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = finalizationKey(finalization.sessionId, finalization.id);
+      const headId = finalizationHeadKey(finalization.sessionId);
+      const headRow = await db.keyValue.get(headId) as Row | undefined;
+      const head = headRow?.value as Head | undefined;
+      const currentSequence = head?.sequence ?? 0;
+      const priorFinalizations = await db.keyValue.where('id')
+        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
+      const priorRecords = parseFinalizations(priorFinalizations, finalization.sessionId, headRow);
       const existing = await db.keyValue.get(id) as Row | undefined;
       if (existing) {
         const current = existing.value as ResearchFollowUpFinalizationRecord;
@@ -325,13 +332,6 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
         throw new Error('Stale follow-up finalization rejected: operation journal changed after lifecycle inspection.');
       }
 
-      const headId = finalizationHeadKey(finalization.sessionId);
-      const headRow = await db.keyValue.get(headId) as Row | undefined;
-      const head = headRow?.value as Head | undefined;
-      const currentSequence = head?.sequence ?? 0;
-      const priorFinalizations = await db.keyValue.where('id')
-        .startsWith(FINALIZATION_PREFIX + encode(finalization.sessionId) + ':').toArray() as Row[];
-      const priorRecords = parseFinalizations(priorFinalizations, finalization.sessionId, headRow);
       if (currentSequence !== expectedSequence) {
         throw new Error('Follow-up finalization sequence changed in another tab; stale append refused.');
       }
