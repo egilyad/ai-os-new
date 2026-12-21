@@ -1,0 +1,98 @@
+import type { GeminiEvidenceIntegrityReport } from '../contracts/gemini-research';
+
+export type GeminiEvidenceGraphNodeType = 'claim' | 'evidence' | 'source_cluster' | 'tension' | 'position' | 'anomaly';
+export type GeminiEvidenceGraphEdgeType = 'supported_by' | 'belongs_to_cluster' | 'has_position' | 'cites' | 'affects';
+
+export interface GeminiEvidenceGraphNode {
+    id: string;
+    type: GeminiEvidenceGraphNodeType;
+    label: string;
+    detail?: string;
+    status?: string;
+}
+
+export interface GeminiEvidenceGraphEdge {
+    id: string;
+    from: string;
+    to: string;
+    type: GeminiEvidenceGraphEdgeType;
+}
+
+export interface GeminiEvidenceDependencyGraph {
+    nodes: GeminiEvidenceGraphNode[];
+    edges: GeminiEvidenceGraphEdge[];
+}
+
+/**
+ * Builds a deterministic, request-local dependency graph from validated report references.
+ * Edges describe recorded references only; they do not assert truth or causal relationships.
+ */
+export function buildGeminiEvidenceDependencyGraph(
+    report: GeminiEvidenceIntegrityReport,
+): GeminiEvidenceDependencyGraph {
+    const nodes: GeminiEvidenceGraphNode[] = [];
+    const edges: GeminiEvidenceGraphEdge[] = [];
+    const nodeIds = new Set<string>();
+    const edgeKeys = new Set<string>();
+    const addNode = (node: GeminiEvidenceGraphNode) => {
+        if (nodeIds.has(node.id)) return;
+        nodeIds.add(node.id);
+        nodes.push(node);
+    };
+    const addEdge = (from: string, to: string, type: GeminiEvidenceGraphEdgeType) => {
+        if (!nodeIds.has(from) || !nodeIds.has(to)) return;
+        const key = `${from}->${to}:${type}`;
+        if (edgeKeys.has(key)) return;
+        edgeKeys.add(key);
+        edges.push({ id: `edge:${edges.length + 1}`, from, to, type });
+    };
+
+    for (const claim of report.claims) {
+        addNode({ id: `claim:${claim.claimId}`, type: 'claim', label: claim.claim, status: claim.assessment });
+    }
+    for (const evidence of report.evidence) {
+        addNode({ id: `evidence:${evidence.integrityId}`, type: 'evidence', label: `[${evidence.integrityId}] ${evidence.title}`, detail: evidence.uri });
+        addNode({
+            id: `cluster:${evidence.sourceClusterId}`,
+            type: 'source_cluster',
+            label: evidence.sourceClusterId,
+            detail: evidence.sourceClusterReason,
+        });
+        addEdge(`evidence:${evidence.integrityId}`, `cluster:${evidence.sourceClusterId}`, 'belongs_to_cluster');
+    }
+    for (const claim of report.claims) {
+        for (const evidenceId of claim.integrityEvidenceIds) {
+            addEdge(`claim:${claim.claimId}`, `evidence:${evidenceId}`, 'supported_by');
+        }
+    }
+    report.tensions.forEach((tension, tensionIndex) => {
+        const tensionId = `tension:${tensionIndex + 1}`;
+        addNode({ id: tensionId, type: 'tension', label: tension.topic, detail: 'Disagreement remains unresolved.', status: tension.status });
+        tension.positions.forEach((position, positionIndex) => {
+            const positionId = `position:${tensionIndex + 1}:${positionIndex + 1}`;
+            addNode({ id: positionId, type: 'position', label: position.label, detail: position.summary });
+            addEdge(tensionId, positionId, 'has_position');
+            for (const evidenceId of position.integrityEvidenceIds) {
+                addEdge(positionId, `evidence:${evidenceId}`, 'cites');
+            }
+        });
+    });
+    report.anomalies.forEach((anomaly, anomalyIndex) => {
+        const anomalyId = `anomaly:${anomalyIndex + 1}`;
+        addNode({
+            id: anomalyId,
+            type: 'anomaly',
+            label: `${anomaly.type} · ${anomaly.severity}`,
+            detail: anomaly.description,
+            status: anomaly.evidenceBasis,
+        });
+        for (const evidenceId of anomaly.integrityEvidenceIds) {
+            addEdge(anomalyId, `evidence:${evidenceId}`, 'cites');
+        }
+        for (const claimId of anomaly.affectedClaimIds) {
+            addEdge(anomalyId, `claim:${claimId}`, 'affects');
+        }
+    });
+
+    return { nodes, edges };
+}
