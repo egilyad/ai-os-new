@@ -82,6 +82,17 @@ describe('buildAllowlistedRuntimeConfigReport', () => {
         expect(report.runtime.ready).toBe(false);
     });
 
+    it('does not mistake the lazy-service fallback object for saved settings', () => {
+        const report = buildAllowlistedRuntimeConfigReport({
+            ready: true,
+            phase: 'ready',
+            savedSettings: { theme: 'dark', language: 'en' },
+        });
+
+        expect(report.fallback.source).toBe('UNAVAILABLE');
+        expect(report.fallback.enabled).toBeNull();
+    });
+
     it('labels disabled embeddings separately from unavailable configuration', () => {
         const report = buildAllowlistedRuntimeConfigReport({
             ready: true,
