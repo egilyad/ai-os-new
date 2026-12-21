@@ -53,7 +53,7 @@ def _valid_bearer_token(authorization: Optional[str], expected_token: str) -> bo
     """Optional constant-time shared-token check; an unset token preserves loopback-only dev mode."""
     if not expected_token:
         return True
-    return hmac.compare_digest(authorization or "", f"Bearer {expected_token}")
+    return hmac.compare_digest((authorization or "").encode("utf-8"), f"Bearer {expected_token}".encode("utf-8"))
 
 
 @app.middleware("http")
