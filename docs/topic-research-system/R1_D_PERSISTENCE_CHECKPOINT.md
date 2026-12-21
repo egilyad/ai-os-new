@@ -41,4 +41,5 @@ Tests are authored. The dedicated TRS workflow has been added, but no completed 
 - Added an IndexedDB integration suite using `fake-indexeddb` to verify close/reopen durability, atomic compare-and-swap and recovery after a simulated restart. It is included in the focused TRS workflow but has not yet completed in CI.
 - Tighten the domain validators for complete QuestionGrid and Coverage Matrix cell semantics before treating imported/exported records as trusted.
 - Full browser restart integration for the operation journal remains pending.
+- R1-E journal/orchestrator implementation is documented separately in `R1_E_JOURNAL_ORCHESTRATOR_CHECKPOINT.md`.
 - DI/service registration is deliberately not included in this storage checkpoint.
