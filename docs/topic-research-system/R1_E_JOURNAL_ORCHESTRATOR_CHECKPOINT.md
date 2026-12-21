@@ -32,3 +32,13 @@ The focused workflow includes these tests, but no completed CI run for the curre
 - Add browser-level IndexedDB integration for operation journal restart/replay (the current journal unit tests use a mocked Dexie boundary).
 - Add provider-specific transient error classification and bounded retry/backoff for HTTP 429/quota and temporary unavailability. This is operational rate-limit handling, not Budget Reservation.
 - Wire the orchestrator through the existing DI/service registration only after contracts and tests are verified; no provider is selected by this checkpoint.
+
+## Finalization boundary hardening (2026-12-21)
+
+- Confirmed both DexieTopicResearchOperationJournal and DexieResearchFollowUpPersistence use the same SuperAgentsDB.keyValue object store; operation rows use topic-research:operation: and finalization rows use topic-research:follow-up:finalization:.
+- appendFinalization compares the complete cycle-scoped operation snapshot and appends the immutable finalization record in one read-write transaction on keyValue.
+- Closed the post-finalization mutation gap in DexieTopicResearchOperationJournal.acquire: before creating a new operation or reclaiming a retryable/stale operation, it checks the session's persisted finalization records inside the same read-write transaction. A finalized cycle is immutable and cannot receive another attempt. Read-only replay of an already completed or non-retryable failed record remains available.
+- Added mocked unit coverage for both first acquisition and retryable-failure reclaim after finalization, plus an IndexedDB integration test proving that a persisted finalization blocks a new operation record.
+- No new Dexie table, schema migration, paid budget service, or provider change was introduced.
+
+**Verification status:** source and test files are committed on the PR branch. The GitHub workflow-run and commit-status endpoints currently return no runs/statuses for the latest head; therefore these tests are authored but not yet CI-verified.
