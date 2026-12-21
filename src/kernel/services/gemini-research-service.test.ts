@@ -453,4 +453,82 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result[1]?.reasoning).toContain('Gemini returned no analysis');
     });
 
+
+    it('continues with model-only synthesis when the retrieval registry fails', async () => {
+        const searchBySource = vi.fn().mockRejectedValue(new Error('all public indexes unavailable'));
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({ answer: 'A clearly model-only answer.' }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const result = await service.enhancedSearch('Explain a research topic.');
+
+        expect(generateContent).toHaveBeenCalledOnce();
+        expect(result.answer).toBe('A clearly model-only answer.');
+        expect(result.evidenceMode).toBe('model_knowledge_only');
+        expect(result.sources).toEqual([]);
+        expect(result.retrievalWarning).toContain('model knowledge only');
+        const prompt = (generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>)
+            .map((message) => message.content)
+            .join('\\n');
+        expect(prompt).toContain('No external records were retrieved.');
+    });
+
+    it('filters malformed and non-allowlisted records before synthesis', async () => {
+        const valid = {
+            id: 'valid-source',
+            title: 'Valid public record',
+            url: 'https://example.org/valid',
+            snippet: 'A usable retrieved snippet.',
+            category: 'web',
+            sourceType: 'duckduckgo',
+            relevanceScore: 0.8,
+            timestamp: 123456,
+        };
+        const malformed = {
+            ...valid,
+            id: 'bad-url',
+            title: 'Unsafe URL record',
+            url: 'javascript:alert(1)',
+        };
+        const nonAllowlisted = {
+            ...valid,
+            id: 'paid-source',
+            title: 'Non-allowlisted provider record',
+            url: 'https://example.org/paid',
+            sourceType: 'google_custom_search',
+        };
+        const searchBySource = vi.fn().mockResolvedValue(
+            new Map([['duckduckgo', [valid, malformed, nonAllowlisted]]]),
+        );
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({ answer: 'Answer based on the valid record.' }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const result = await service.enhancedSearch('Find public evidence.');
+
+        expect(result.evidenceMode).toBe('retrieved_context');
+        expect(result.sources).toHaveLength(1);
+        expect(result.sources[0]?.uri).toBe('https://example.org/valid');
+        const prompt = (generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>)
+            .map((message) => message.content)
+            .join('\\n');
+        expect(prompt).toContain('A usable retrieved snippet.');
+        expect(prompt).not.toContain('Unsafe URL record');
+        expect(prompt).not.toContain('Non-allowlisted provider record');
+    });
+
 });
