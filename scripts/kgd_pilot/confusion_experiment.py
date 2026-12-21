@@ -12,6 +12,8 @@ from scripts.kgd_pilot.trap_corpora import (
 
 def evaluate(corpus: dict, proposed_level: str) -> dict:
     """Measure coverage against fixture truth, independently of confidence."""
+    if proposed_level not in ("low", "medium", "high"):
+        raise ValueError("unknown confidence level")
     covered = {item["id"] for item in corpus["covered_aspects"]}
     observed = {record["aspect_id"] for record in corpus["records"]}
     missing = {item["id"] for item in corpus["known_missing_directions"]}
