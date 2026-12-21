@@ -4,6 +4,7 @@ import { PROVIDER_DEFAULT_MODELS } from '../utils/provider-default-models';
 import type {
     IGeminiResearchService,
     GeminiEnhancedSearchResult,
+    GeminiResearchSource,
     GeminiClaimAnalysis,
     GeminiEnhancedSummary,
     GeminiAnomalyResult,
@@ -12,7 +13,8 @@ import type {
 import type { GoogleGenAIService } from './google-genai-service';
 import type { ResearchEngineService } from './research-engine-service';
 import type { ChatMessage } from '../types/llm-types';
-import type { ResearchSession } from '../contracts/research-engine';
+import type { ResearchSession, ResearchSource, SourceType } from '../contracts/research-engine';
+import type { SourceAdapterRegistry } from './research-adapters/source-adapter-registry';
 
 const LOGGER = rootLogger.child('GeminiResearch');
 
@@ -112,9 +114,9 @@ const AnomalyResponseSchema = z.object({
     ),
 });
 
-const SEARCH_PROMPT = `You are a knowledge-based assistant. Answer the user's question using only the knowledge available to you. Do not browse, claim to have searched the web, invent citations, URLs, source titles, excerpts, or publication details. If the answer depends on current or externally verifiable facts, clearly state that limitation and identify what would need external verification. Return JSON with only:
+const SEARCH_PROMPT = `You are a research synthesis assistant. You will receive a question and may receive retrieved records from external public indexes. Treat retrieved records as evidence snippets, not as full-text verification. Base source-specific claims only on the supplied records. Do not invent citations, URLs, source titles, excerpts, or publication details. If no records are supplied, answer only from your general knowledge and clearly state that no external sources were retrieved. If the records are insufficient or conflicting, state that limitation. Return JSON with only:
 {
-  "answer": "answer, including relevant uncertainty and knowledge limitations"
+  "answer": "answer, distinguishing retrieved evidence from general knowledge and stating limitations"
 }`;
 
 const CLAIM_ANALYSIS_PROMPT = `You are a fact-checking analyst. Evaluate each claim against available evidence. Return JSON:
@@ -148,6 +150,23 @@ const ANOMALY_PROMPT = `You are a research integrity analyst. Examine the sessio
   "anomalies": [{"type": "contradiction|data_gap|methodology_flaw|source_bias", "severity": "critical|warning|info", "description": "...", "affectedClaims": ["..."], "recommendation": "..."}]
 }`;
 
+const FREE_RESEARCH_SOURCE_TYPES: SourceType[] = [
+    'duckduckgo',
+    'wikipedia',
+    'arxiv',
+    'pubmed',
+    'pubmed_central',
+    'openalex',
+    'crossref',
+    'dblp',
+    'base',
+    'hal',
+    'openaire',
+    'biorxiv',
+    'medrxiv',
+    'chemrxiv',
+];
+
 export class GeminiAugmentedResearchService implements IGeminiResearchService {
     private _initialized = false;
     private _model = PROVIDER_DEFAULT_MODELS.gemini;
@@ -157,6 +176,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
         private deps: {
             googleGenAI: GoogleGenAIService;
             researchEngine: ResearchEngineService;
+            sourceAdapterRegistry?: Pick<SourceAdapterRegistry, 'searchBySource'>;
         },
     ) {}
 
@@ -182,31 +202,77 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
 
     async enhancedSearch(query: string): Promise<GeminiEnhancedSearchResult> {
         const start = Date.now();
+        let retrievedSources: ResearchSource[] = [];
+        const toResultSources = (): GeminiResearchSource[] =>
+            retrievedSources.map((source) => ({
+                title: source.title,
+                uri: source.url,
+                snippet: source.snippet.slice(0, 500),
+                relevanceScore: source.relevanceScore,
+                sourceType: source.sourceType,
+                retrievedAt: source.timestamp,
+                corroboration: 'not_independently_verified',
+            }));
+
         try {
             if (this._abortController.signal.aborted) {
-                return { query, answer: 'Cancelled', evidenceMode: 'model_knowledge_only', sources: [], latency: 0 };
+                return {
+                    query,
+                    answer: 'Cancelled',
+                    evidenceMode: 'model_knowledge_only',
+                    sources: [],
+                    latency: 0,
+                };
             }
+
+            if (this.deps.sourceAdapterRegistry) {
+                const results = await this.deps.sourceAdapterRegistry.searchBySource(
+                    query,
+                    FREE_RESEARCH_SOURCE_TYPES,
+                    this._abortController.signal,
+                );
+                const seen = new Set<string>();
+                for (const source of [...results.values()].flat()) {
+                    const key = source.url || `${source.sourceType}:${source.title}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        retrievedSources.push(source);
+                    }
+                }
+                retrievedSources = retrievedSources.slice(0, 12);
+            }
+
+            if (this._abortController.signal.aborted) {
+                return {
+                    query,
+                    answer: 'Cancelled',
+                    evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
+                    sources: toResultSources(),
+                    latency: Date.now() - start,
+                };
+            }
+
+            const evidenceContext = retrievedSources.length
+                ? `Retrieved records from public indexes (metadata/snippets only; not full-text verification):\n${retrievedSources
+                      .map(
+                          (source, index) =>
+                              `[R${index + 1}] Provider: ${source.sourceType}\nTitle: ${source.title}\nURL: ${source.url}\nSnippet: ${source.snippet}`,
+                      )
+                      .join('\n\n')}`
+                : 'No external records were retrieved.';
+
             const resp = await this.deps.googleGenAI.generateContent(
-                buildMessages(SEARCH_PROMPT, query),
+                buildMessages(SEARCH_PROMPT, `Question: ${query}\n\n${evidenceContext}`),
                 this._model,
                 { temperature: 0.3 },
                 this._abortController.signal,
             );
             const parsed = extractJson(resp.content, SearchResponseSchema);
-            if (parsed) {
-                return {
-                    query,
-                    answer: parsed.answer,
-                    evidenceMode: 'model_knowledge_only',
-                    sources: [],
-                    latency: Date.now() - start,
-                };
-            }
             return {
                 query,
-                answer: resp.content || 'No answer generated',
-                evidenceMode: 'model_knowledge_only',
-                sources: [],
+                answer: parsed?.answer ?? resp.content || 'No answer generated',
+                evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
+                sources: toResultSources(),
                 latency: Date.now() - start,
             };
         } catch (e) {
@@ -214,9 +280,9 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             LOGGER.error('GeminiResearch', 'enhancedSearch failed', { query, error: msg });
             return {
                 query,
-                answer: `Search failed: ${msg}`,
-                evidenceMode: 'model_knowledge_only',
-                sources: [],
+                answer: `Research synthesis failed: ${msg}`,
+                evidenceMode: retrievedSources.length ? 'retrieved_context' : 'model_knowledge_only',
+                sources: toResultSources(),
                 latency: Date.now() - start,
             };
         }
