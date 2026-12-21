@@ -43,3 +43,31 @@ Primary file: `src/kernel/utils/provider-default-models.ts`
 ## Verification boundary
 
 This is a static source inventory. No live Google API requests were made. Free-tier eligibility and account-specific quota must be verified independently; this document does not authorize paid usage.
+
+
+## Stage 2.1 implementation update
+
+Commit sequence on `feat/component-registry-core`:
+
+- `5003b52` — introduced `GEMINI_MODEL_CONFIG` in `src/kernel/utils/provider-default-models.ts`.
+- `9b20001` — switched `GoogleGenAIService` chat defaults and model-discovery fallback list to the central config.
+- `cb6a19b` — switched Computer Use default to the central capability config.
+- `c33ff93` — preserved the existing embedding and image-generation runtime model IDs until their API/storage migrations are ready.
+- `929eadd` — centralized the model-discovery fallback list.
+- `b1dec80` — added unit tests for the model configuration.
+
+### Current configuration
+
+- Chat: `gemini-3.8-flash`.
+- Chat fallback preference: `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`.
+- Live conversation: `gemini-3.8-flash` (this is the existing browser speech + text-generation flow, not the native Gemini Live API).
+- Computer Use: `gemini-3.5-flash`.
+- Embedding migration target: `gemini-embedding-001`, **not activated yet**. Existing stored vectors may use a different dimension/space; migration and re-indexing must be planned first.
+- Image migration target: `gemini-nano-banana-3`, **not activated yet**. Existing image method still uses the legacy Imagen SDK request shape; Nano Banana requires a compatible API path and must not be routed through it.
+- Existing `gemini_pro` provider alias is preserved to avoid silently changing its semantics.
+
+### Verification status
+
+- Static source checks confirm the new config is imported by the chat service and Computer Use adapter.
+- Focused Vitest tests were added, but no GitHub Actions push run was returned for the tip commit. Test execution is not confirmed.
+- No live API calls were made; no paid usage was triggered.
