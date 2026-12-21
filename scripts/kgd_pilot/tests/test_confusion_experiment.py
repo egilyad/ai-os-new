@@ -22,6 +22,10 @@ class ConfusionExperimentTests(unittest.TestCase):
             for level in ("low", "medium"):
                 self.assertTrue(evaluate(builder(), level)["guard_accepts"])
 
+    def test_unknown_confidence_is_invalid(self):
+        with self.assertRaises(ValueError):
+            evaluate(build_multi_agent_trap_corpus(), "certain")
+
     def test_overlap_is_invalid(self):
         corpus = build_multi_agent_trap_corpus()
         corpus["known_missing_directions"].append(corpus["covered_aspects"][0])
