@@ -10,6 +10,8 @@ export interface ResearchFollowUpFinalization {
   readonly sessionId: string;
   readonly cycleNumber: number;
   readonly cycleId: string;
+  readonly planId: string;
+  readonly queueId: string;
   readonly sessionRevision: number;
   readonly status: ResearchFollowUpFinalizationStatus;
   readonly finalizedAt: string;
