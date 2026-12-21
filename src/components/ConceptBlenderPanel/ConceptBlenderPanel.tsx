@@ -7,6 +7,7 @@ import ModuleInfo from '../ModuleInfo';
 import { Button } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
 import { useDebateArguments } from '../../hooks/useDebateArguments';
+import { ConceptBlendingPipelineSection } from './ConceptBlendingPipelineSection';
 
 type BlendArg = { agentId: string; content: string; round: number };
 
@@ -129,10 +130,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                 </Button>
             </div>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
-                When deadlocked, invents new frameworks combining opposing concepts
-                (Efficiency+Equity → Regenerative Equilibrium). Detects stalemate via triggers
-                (`you're ignoring`, `as I already said`, `circular`, `irreconcilable`) + intensity.
+                Two complementary workflows: direct six-phase conceptual blending with persisted checkpoints, and the legacy debate-deadlock helper below.
             </p>
+            <ConceptBlendingPipelineSection />
 
             <div
                 style={{
