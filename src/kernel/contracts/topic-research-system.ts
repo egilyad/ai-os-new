@@ -95,10 +95,82 @@ export interface QuestionExecutionPlan {
   readonly deferredNodeIds: readonly string[];
 }
 
-export interface CoverageMatrixSummary {
-  readonly totalQuestions: number;
-  readonly answeredQuestions: number;
-  readonly coverageRatio: number;
-  readonly byDimension: Readonly<Record<string, { total: number; answered: number; ratio: number }>>;
+export type CoverageDimension =
+  | 'topic'
+  | 'question'
+  | 'evidence'
+  | 'source'
+  | 'depth'
+  | 'perspective'
+  | 'temporal'
+  | 'implementation'
+  | 'uncertainty';
+
+export type CoverageCellState =
+  | 'not_assessed'
+  | 'gap'
+  | 'partial'
+  | 'supported'
+  | 'conflicted'
+  | 'stale'
+  | 'unknown';
+
+export interface CoverageSourceEvidence {
+  readonly sourceId: string;
+  /** Stable origin/syndication cluster; two URLs in one cluster are not independent. */
+  readonly originClusterId?: string;
+  readonly publicationDate?: string;
+}
+
+export interface CoverageEvidenceRecord {
+  readonly profileNodeId: string;
+  readonly questionId: string;
+  readonly epistemicStatus: EpistemicResearchStatus;
+  readonly answerRevisionId?: string;
+  readonly claimIds: readonly string[];
+  readonly sources: readonly CoverageSourceEvidence[];
+  readonly depthLevel: 0 | 1 | 2 | 3;
+  readonly perspectiveTags: readonly string[];
+  readonly implementationEvidenceIds: readonly string[];
+  readonly knownUnknowns: readonly string[];
+  readonly unresolvedContradictionIds: readonly string[];
+  readonly crossCheckRecorded: boolean;
+}
+
+export interface CoverageMatrixInput {
+  readonly sessionId: string;
+  readonly cycleNumber: number;
+  readonly profileVersion: number;
+  readonly gridVersion: number;
+  readonly calculatedAt: string;
+  readonly freshnessWindowDays: number;
+  readonly profileNodeIds: readonly string[];
+  readonly evidence: readonly CoverageEvidenceRecord[];
+}
+
+export interface CoverageMatrixCell {
+  readonly id: string;
+  readonly profileNodeId: string;
+  readonly dimension: CoverageDimension;
+  readonly state: CoverageCellState;
+  readonly questionIds: readonly string[];
+  readonly answerRevisionIds: readonly string[];
+  readonly claimIds: readonly string[];
+  readonly sourceRefIds: readonly string[];
+  readonly explanation: string;
+  readonly knownUnknowns: readonly string[];
+}
+
+export interface CoverageMatrixSnapshot {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly cycleNumber: number;
+  readonly profileVersion: number;
+  readonly gridVersion: number;
+  readonly calculationVersion: 1;
+  readonly calculatedAt: string;
+  readonly dimensions: readonly CoverageDimension[];
+  readonly cells: readonly CoverageMatrixCell[];
+  /** Always present; an empty array is explicit evidence that none were recorded. */
   readonly knownUnknowns: readonly string[];
 }
