@@ -277,7 +277,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'draft',
       repositoryAudit: 'completed',
-      implementation: 'planned',
+      implementation: 'partially-implemented',
       menu: 'visible',
     },
     documents: [
@@ -423,24 +423,32 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     implementation: {
       servicePaths: [
+        'src/kernel/services/kgd/coverage-map-builder.ts',
+        'src/kernel/services/kgd/gap-detector.ts',
+        'src/kernel/services/kgd/kgd-service.ts',
+        'src/kernel/services/kgd/dexie-kgd-analysis-store.ts',
+        'src/kernel/service-registration/phase117-kgd.ts',
         'src/kernel/services/stochastic-search/finding-extractor.ts',
         'src/kernel/services/debate-runtime/debate-governor/claim-extractor.ts',
         'src/kernel/services/obs-gaps-service.ts',
         'src/kernel/services/embedding-service.ts',
       ],
       contractPaths: [
+        'src/kernel/contracts/kgd.ts',
         'src/kernel/contracts/stochastic-search.ts',
         'src/kernel/contracts/obs-gaps.ts',
         'src/kernel/contracts/embedding.ts',
       ],
       testPaths: [
+        'src/kernel/services/kgd/kgd.test.ts',
+        'src/kernel/services/kgd/kgd-service.test.ts',
         'src/kernel/services/stochastic-search/finding-extractor.test.ts',
         'src/kernel/services/embedding-service.test.ts',
       ],
     },
     tags: ['knowledge', 'coverage', 'gap-analysis'],
     notes: [
-      'E0 audit completed: no standalone KGD corpus snapshot, CoverageMap, ClaimsExtractor, GapDetector, CrossCheckVerifier, GapClassifier or KGD store exists. The listed paths are adjacent building blocks only, not KGD implementation.',
+      'KGD foundation implemented: deterministic CoverageMap and GapDetector, snapshot-scoped KgdService, Dexie analysis history, optimistic status updates, and Phase 117 DI registration. Claims are currently supplied explicitly; source-backed extraction, cross-check verification, classification, and a user-facing KGD panel remain incomplete.',
       'StochasticRunRecord has queued/running/completed/failed states but no accepted/rejected state. Do not call selected completed runs accepted without a separate explicit user selection/approval.',
       'Knowledge Generator is a deterministic hypothesis/evidence/peer-review/crystallization cycle, not corpus gap diagnosis. ObsGapsService measures service instrumentation coverage, not knowledge coverage.',
       'KGD must remain read-only over an immutable CorpusRef snapshot; EK owns the separate enrichment write path.',
