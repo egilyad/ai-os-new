@@ -215,8 +215,8 @@ describe('GeminiAugmentedResearchService', () => {
             assessment: 'supported',
             evidenceMode: 'retrieved_context',
             evidence: [
-                expect.objectContaining({ title: 'Original source', uri: 'https://example.org/original' }),
-                expect.objectContaining({ title: 'Additional source', uri: 'https://arxiv.org/abs/2601.00001' }),
+                expect.objectContaining({ evidenceId: 'E1', title: 'Original source', uri: 'https://example.org/original' }),
+                expect.objectContaining({ evidenceId: 'E2', title: 'Additional source', uri: 'https://arxiv.org/abs/2601.00001' }),
             ],
         })]);
         const messages = generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>;
