@@ -31,6 +31,8 @@ export interface AssistantActionResult {
     evidence?: string;
     /** Trust level of the executed capability. */
     verification?: AssistantVerification;
+    /** Ephemeral visual result for the Assistant UI; never sent back to the model or persisted in chat history. */
+    browserPreview?: { dataUrl: string; alt?: string };
 }
 
 export interface AssistantActionRunContext {
