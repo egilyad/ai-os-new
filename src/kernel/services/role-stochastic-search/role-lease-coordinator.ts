@@ -76,7 +76,8 @@ export class RoleLeaseCoordinator {
     if (this.store.releaseLease) return this.store.releaseLease(experimentId, ownerId, expectedEpoch);
     const current = await this.store.getLease(experimentId);
     if (!current || current.ownerId !== ownerId || current.fencingEpoch !== expectedEpoch) return false;
-    await this.store.deleteLease(experimentId);
+    // Preserve the last epoch so a subsequent owner cannot reuse it.
+    await this.store.putLease({ ...current, expiresAtMs: 0 });
     return true;
   }
 }
