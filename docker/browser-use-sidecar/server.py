@@ -995,7 +995,7 @@ async def _act_locked(req: ActRequest) -> dict[str, Any]:
             if not req.url:
                 raise HTTPException(status_code=422, detail="goto: url is required")
             target = _check_url(req.url, allowed)
-            if _is_restricted_browser_target(target):
+            if _is_restricted_browser_target(urllib.parse.unquote(target)):
                 raise HTTPException(status_code=403, detail="potentially destructive or transactional navigation is blocked")
             resp = await page.goto(target, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
             output = f"goto {target} (http {resp.status if resp else '?'})"
