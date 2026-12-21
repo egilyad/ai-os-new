@@ -351,7 +351,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
             idempotencyKey: record.idempotencyKey, sessionId: record.sessionId!,
             cycleNumber: record.cycleNumber!, questionId: record.questionId!, status: record.status!,
             ownerId: record.ownerId, fencingEpoch: record.fencingEpoch!, attempts: record.attempts!,
-            updatedAt: record.updatedAt,
+            updatedAt: record.updatedAt, retryable: record.retryable,
           } as ResearchFollowUpJournalGuard;
         }).sort((a, b) => a.idempotencyKey.localeCompare(b.idempotencyKey));
       const expected = [...expectedOperations].sort((a, b) => a.idempotencyKey.localeCompare(b.idempotencyKey));
@@ -360,6 +360,9 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       }
       if (currentOperations.some(operation => operation.status === 'running' || operation.status === 'result_ready')) {
         throw new Error('Follow-up finalization rejected: operation journal contains unfinished work.');
+      }
+      if (currentOperations.some(operation => operation.status === 'failed' && operation.retryable === true)) {
+        throw new Error('Follow-up finalization rejected: operation journal contains retryable failures.');
       }
 
       if (currentSequence !== expectedSequence) {
