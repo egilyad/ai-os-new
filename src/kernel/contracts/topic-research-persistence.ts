@@ -29,6 +29,12 @@ export interface TopicAnswerRevision {
   readonly claimIds: readonly string[];
   readonly claimSourceLinks: readonly { readonly claimId: string; readonly sourceRefId: string }[];
   readonly sourceRefIds: readonly string[];
+  /** Exact textual matches only; not a semantic verification verdict. */
+  readonly quoteEvidence?: readonly {
+    readonly claimId: string; readonly sourceRefId: string; readonly quote: string;
+    readonly status: 'exact_match'; readonly start: number; readonly end: number;
+    readonly uri: string; readonly retrievedAt: string;
+  }[];
   readonly depthLevel: 0 | 1 | 2 | 3;
   readonly perspectiveTags: readonly string[];
   readonly implementationEvidenceIds: readonly string[];
