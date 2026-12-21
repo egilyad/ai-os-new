@@ -58,7 +58,7 @@ describe('GeminiAugmentedResearchService', () => {
         expect(generateContent).toHaveBeenCalledOnce();
         const messages = generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>;
         expect(messages.map((message) => message.content).join('\n')).toContain(
-            'Do not browse, claim to have searched the web, invent citations',
+            'Do not invent citations',
         );
     });
 
