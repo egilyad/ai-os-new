@@ -655,6 +655,64 @@ describe('AssistantService', () => {
         expect(run).toHaveBeenCalledTimes(1);
     });
 
+    it('shows a concrete one-click approval prompt and only a safe target summary', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'link opened' }));
+        registry.register({
+            id: 'assistant.browser.click',
+            group: 'work',
+            description: 'one semantic link click',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalReason: (args) => `Approve one link click: ${String(args['expectedName'])}`,
+            approvalInput: (args) => ({
+                ref: args['ref'],
+                role: 'link',
+                name: args['expectedName'],
+            }),
+            run,
+        });
+        const llm = llmStub([
+            {
+                content: '',
+                toolCalls: [{
+                    id: 'semantic-click',
+                    type: 'function',
+                    function: {
+                        name: 'assistant.browser.click',
+                        arguments: JSON.stringify({
+                            snapshotId: '0123456789abcdef0123456789abcdef',
+                            ref: 'e3',
+                            expectedRole: 'link',
+                            expectedName: 'Documentation',
+                        }),
+                    },
+                }],
+            },
+            { content: 'The link was opened.' },
+        ]);
+        const request = vi.fn(async () => 'allow' as const);
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+        });
+
+        await service.ask({ text: 'open the documentation link' });
+
+        expect(request).toHaveBeenCalledWith(expect.objectContaining({
+            toolId: 'assistant.browser.click',
+            reason: 'Approve one link click: Documentation',
+            input: { ref: 'e3', role: 'link', name: 'Documentation' },
+        }));
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
     it('forwards browser screenshots to the UI event without putting image data in the model transcript', async () => {
         const image = 'data:image/png;base64,iVBORw0KGgo=';
         const registry = new AssistantActionRegistry();
