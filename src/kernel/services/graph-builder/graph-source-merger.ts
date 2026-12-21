@@ -227,9 +227,9 @@ export function mergeSourceIntoGraph(
             skippedEvidence += Math.max(0, incomingEvidence.length - evidence.length);
             addedEvidence += evidence.length;
             const sourceIds = [...new Set([
-                ...(incomingNode.metadata?.sourceIds ?? []).map((id) => sourceIdMap.get(id) ?? id),
+                ...incomingSourceIds,
                 ...incomingEvidence.map((item) => item.sourceId),
-            ])];
+            ])].slice(0, 200);
             nodes[id] = {
                 ...incomingNode,
                 id,
