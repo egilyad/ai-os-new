@@ -160,14 +160,10 @@ export const registerPhase78: Phase = ({ register }) => {
                         const actionSummary = Array.isArray(result.actions)
                             ? `${result.actions.length} browser actions`
                             : 'action details unavailable';
-                        const finalState = typeof result.finalState === 'string'
-                            ? result.finalState
-                            : result.finalState === undefined
-                                ? ''
-                                : (JSON.stringify(result.finalState) ?? '');
-                        const actionsText = result.actions === undefined
-                            ? ''
-                            : (JSON.stringify(result.actions) ?? '').slice(0, 2500);
+                        // Sidecar action/final-state payloads can contain untrusted page text,
+                        // selectors, query tokens, or other sensitive data. Keep them out of
+                        // the model transcript; a separately sanitized UI activity channel
+                        // will be introduced by the B2 browser contract.
                         const rawScreenshot = result.screenshot?.trim();
                         let browserPreview: { dataUrl: string; alt: string } | undefined;
                         if (rawScreenshot && rawScreenshot.length <= 200_000) {
@@ -183,11 +179,7 @@ export const registerPhase78: Phase = ({ register }) => {
                         return {
                             ok: result.ok,
                             browserPreview,
-                            detail: [
-                                actionsText,
-                                finalState.slice(0, 1000),
-                                `Browser runtime: ${result.via}; ${actionSummary}; screenshot=${Boolean(result.screenshot)}`,
-                            ].filter(Boolean).join('\n'),
+                            detail: `Browser task ${result.ok ? 'completed' : 'finished with an error'} via ${result.via}; ${actionSummary}; screenshot available=${Boolean(result.screenshot)}.`,
                             evidence: `via=${result.via}; screenshot=${Boolean(result.screenshot)}; ${actionSummary}`,
                             verification: result.ok ? 'verified' : 'discovered',
                         };
