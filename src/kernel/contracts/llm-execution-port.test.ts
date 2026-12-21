@@ -105,6 +105,9 @@ const provenance = (overrides: Partial<LlmExecutionProvenance> = {}): LlmExecuti
     requestedModel: 'model-a',
     adapterId: 'gemini-adapter',
     mode: 'llm',
+    identityEvidence: 'provider-reported',
+    providerReportedProvider: 'gemini',
+    providerReportedModel: 'model-a',
     pricing: verifiedPricing,
     ...overrides,
 });
@@ -113,7 +116,7 @@ describe('evaluateLlmExecutionIndependence', () => {
     it('does not treat role labels as independence when provider is the same', () => {
         expect(evaluateLlmExecutionIndependence(
             provenance({ stage: 'analyst' }),
-            provenance({ stage: 'judge', requestedModel: 'model-b' }),
+            provenance({ stage: 'judge', requestedModel: 'model-b', providerReportedModel: 'model-b' }),
             { requireDistinctProvider: true, requireDistinctModel: false, requireDistinctAccountBoundary: false },
         )).toEqual({ independent: false, reason: 'SAME_PROVIDER' });
     });
@@ -121,7 +124,7 @@ describe('evaluateLlmExecutionIndependence', () => {
     it('requires account-boundary evidence when policy demands it', () => {
         expect(evaluateLlmExecutionIndependence(
             provenance(),
-            provenance({ stage: 'judge', requestedProvider: 'groq', requestedModel: 'model-b' }),
+            provenance({ stage: 'judge', requestedProvider: 'groq', requestedModel: 'model-b', providerReportedProvider: 'groq', providerReportedModel: 'model-b' }),
             { requireDistinctProvider: true, requireDistinctModel: true, requireDistinctAccountBoundary: true },
         )).toEqual({ independent: false, reason: 'ACCOUNT_BOUNDARY_UNKNOWN' });
     });
@@ -133,9 +136,30 @@ describe('evaluateLlmExecutionIndependence', () => {
                 stage: 'judge',
                 requestedProvider: 'groq',
                 requestedModel: 'model-b',
+                providerReportedProvider: 'groq',
+                providerReportedModel: 'model-b',
                 accountBoundaryId: 'acct-b',
             }),
             { requireDistinctProvider: true, requireDistinctModel: true, requireDistinctAccountBoundary: true },
         )).toEqual({ independent: true });
+    });
+});
+
+
+describe('independence evidence requirements', () => {
+    it('does not infer independent providers from different requested providers', () => {
+        expect(evaluateLlmExecutionIndependence(
+            provenance({ identityEvidence: 'requested-only', providerReportedProvider: undefined }),
+            provenance({ stage: 'judge', requestedProvider: 'groq', identityEvidence: 'requested-only', providerReportedProvider: undefined }),
+            { requireDistinctProvider: true, requireDistinctModel: false, requireDistinctAccountBoundary: false },
+        )).toEqual({ independent: false, reason: 'PROVIDER_IDENTITY_UNKNOWN' });
+    });
+
+    it('requires a priced estimate when a hard cost ceiling is configured', () => {
+        expect(validateLlmExecutionRequest(
+            request,
+            { ...policy, requireVerifiedPricing: false, maxEstimatedCostUsd: 0.01 },
+            { status: 'unknown', provider: 'gemini', model: 'gemini-approved' },
+        )).toEqual({ allowed: false, reason: 'PRICING_COST_INVALID' });
     });
 });
