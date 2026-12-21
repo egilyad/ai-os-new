@@ -9,18 +9,22 @@ This directory is reserved for the E1 experiment. It is intentionally outside `s
 - `labeling_template.csv` — schema for manual real/phantom/presentation-only and discovery-direction labels. The single example row is illustrative and must not be counted.
 - `stats.py` — dependency-free precision/recall, Wilson interval, paired difference, Jaccard and trap-guard helpers.
 - `safe_fetch.py` — pilot-only public HTTPS text fetch with DNS/IP validation, pinned connection, manual redirect validation, size/time limits and no script execution.
-- `tests/test_pilot_fixtures.py` and `tests/test_safe_fetch.py` — offline deterministic tests.
+- `runtime_preflight.py` — validates a manually supplied non-secret role manifest; declarations only, never live verification.
+- `config_projection.py` — emits a redacted summary from a manually supplied embedding-config object; it does not access runtime settings.
+- `tests/` — offline tests for fixtures, safe fetch, runtime preflight and redacted config projection.
 
 ## Run offline tests
 
 From the repository root:
 
 ```powershell
+python -m compileall -q scripts/kgd_pilot
 python -m unittest discover -s scripts/kgd_pilot/tests -v
-# Current result: 14 tests pass in GitHub Actions run 50672533531.
 ```
 
-No API keys, network access, model calls or paid services are used by this stage.
+Latest verified result: **22 tests passed** in GitHub Actions run [50712721803](https://github.com/egilyad/ai-os-new/actions/runs/50712721803) (commit `3b226fd`). The run compiled pilot scripts and executed the full test directory.
+
+No API keys, network access, model calls or paid services are used by this offline test stage. The safe-fetch tests use mocked network behavior; no live fetch smoke test is implied.
 
 ## Ground-truth source documents
 
@@ -35,5 +39,6 @@ These sources provide a bounded reference tree, not a universal or vendor-neutra
 - The corpora are synthetic traps, not 100 independently collected publications. They validate the pilot harness and the coverage/completeness invariant only.
 - Passing offline tests does not establish LLM gap precision, recall, EK closure rate or External Discovery value.
 - The vector-database reference tree is a pilot ground-truth candidate. Each criterion still requires expert review before it is used as a scored gold set.
-- The fetch helper has unit coverage but no live network smoke test yet. Live experiments remain blocked until the zero-cost LLM, judge, real-embedding and search/fetch preflight gates in `docs/knowledge-enrichment/E1_PREFLIGHT.md` are resolved.
+- Live experiments remain blocked until the zero-cost LLM, independent judge, real-embedding and search/fetch preflight gates in `docs/knowledge-enrichment/E1_PREFLIGHT.md` are resolved.
+- The config projection and role manifest are manual-input tools only. Neither reads the running OS, verifies credentials, proves zero-cost routing or establishes provider availability.
 - Do not print or commit API keys. Do not use paid fallbacks.
