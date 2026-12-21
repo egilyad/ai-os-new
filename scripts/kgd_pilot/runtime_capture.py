@@ -49,9 +49,7 @@ def _reject_unsafe_values(value: Any) -> None:
         if _SECRET_VALUE.search(value) or _URL.search(value):
             raise ValueError("Sensitive value or URL is not permitted")
     elif isinstance(value, dict):
-        for key, child in value.items():
-            if _SENSITIVE_KEY.search(str(key)) or _URL.search(str(key)):
-                raise ValueError("Sensitive field name or URL is not permitted")
+        for child in value.values():
             _reject_unsafe_values(child)
     elif isinstance(value, list):
         for child in value:
@@ -157,7 +155,10 @@ def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = No
         raise ValueError("Invalid fallback flag")
     if not isinstance(fallback.get("chains"), dict) or not isinstance(fallback.get("modelDowngradeChains"), dict):
         raise ValueError("Invalid fallback metadata")
-    for chain in fallback["chains"].values():
+    for strategy, chain in fallback["chains"].items():
+        _identifier(strategy, optional=False)
+        if _SENSITIVE_KEY.search(strategy):
+            raise ValueError("Sensitive field name is not permitted")
         if not isinstance(chain, list):
             raise ValueError("Invalid fallback chain")
         for item in chain:
@@ -166,6 +167,8 @@ def sanitize_runtime_inspection(report: dict, pricing_evidence: dict | None = No
             _identifier(entry.get("model"))
     for model_id, chain in fallback["modelDowngradeChains"].items():
         _identifier(model_id, optional=False)
+        if _SENSITIVE_KEY.search(model_id):
+            raise ValueError("Sensitive field name is not permitted")
         if not isinstance(chain, list):
             raise ValueError("Invalid downgrade chain")
         for item in chain:
