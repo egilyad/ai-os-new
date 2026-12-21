@@ -303,3 +303,34 @@ Key B4 commits include:
 - `cd6cf96a2d413bb8d4c265f7f630ad6e10cd9b26`, `c009dec5da342d7abe3230502d212b4f3bc0c9cf` — block destructive/transactional navigation and test the target filter.
 - `0acb0ab8fbc4e59d2948ec98f6b0a48fca569db0`, `893c3452fa1043e336e3a8af05116b99da91bfbf`, `f730d4fe7139b5a69cd130ba9e61b052dd1d8be4` — propagate navigation cancellation and surface sidecar action-level failures.
 - `2d186e818f445ca84ef094bab8669684d54e55dd`, `bfc59c1c8208a6d0a6421bafdfe0b3d4d92115af`, `f2d3ca49247e3363a921c8643cb2a6056364bfaf` — remove obsolete task-run projection and normalize encoded target paths before risk checks.
+
+## B5 increment — one approved native text-field fill
+
+The existing Assistant gains one additional explicit tool, `assistant.browser.fill`. This remains a capability of the existing Assistant; no separate Browser Agent, universal agent framework, or new database is introduced.
+
+### Snapshot field classification
+
+The read-only semantic snapshot may annotate a native field with one supported type: `text`, `search`, `email`, `url`, `tel`, or `textarea`. It does not expose current field values, raw HTML, arbitrary attributes, or field contents. The sidecar excludes password fields and conservatively rejects fields whose name, ID, autocomplete, placeholder, or accessible label indicates passwords, OTP/verification codes, tokens/secrets, payment-card data, CVV/CVC, IBAN/routing/security codes, or PINs. Unsupported controls (number/date/file/checkbox/radio/select/contenteditable/etc.) are not fillable.
+
+### Fill operation
+
+New `POST /fill` endpoint, serialized under the same persistent browser-session lock:
+- Requires a recent snapshot ID, exact ref, role, accessible name, captured origin, and input kind.
+- Resolves the retained original Playwright `ElementHandle`; no selector/name-based replacement is permitted.
+- Rechecks node connection, role/name/type, visible/enabled state, read-only state, and sensitive-field classification after the user approval.
+- Accepts at most 2,000 characters.
+- Uses Playwright `fill()` on exactly one field and internally verifies the resulting value; the value is not echoed in the sidecar result.
+- Does not press Enter, click submit, or call form submission APIs. The one-shot snapshot is disposed after a successful fill.
+
+A fill can still dispatch page-defined input/change events and trigger site behavior such as validation or autosave. Therefore it is a state-changing operation and requires its own explicit approval; “does not submit” is not a guarantee that no page-side effect occurs. Every subsequent fill or click requires another Assistant tool call and approval.
+
+### Approval boundary
+
+The approval prompt identifies the field and displays the exact value (JSON-escaped) that will be inserted, along with the field type and page origin. The opaque snapshot ID and raw page attributes are not shown. Hard permission denies and fail-closed approval behavior remain authoritative.
+
+### Tests and validation
+
+- TypeScript transport tests validate exact `/fill` request shape, accepted field kinds, bounded values, and refusal before transport for invalid types/oversized values.
+- Assistant service test verifies the exact value and field summary are passed to the existing approval service before the action runs.
+- Python sidecar tests cover original-node binding, exact field identity/type/origin, sensitive/read-only refusal, one fill only, no form submission, and no value echo in the result.
+- The existing CI Python sidecar job discovers the new tests automatically. Vitest and Python CI results are still pending; no local tests, browser session, or model API call were run during this increment.
