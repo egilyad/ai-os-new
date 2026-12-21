@@ -175,6 +175,27 @@ describe('ResearchFollowUpExecutionDispatcher', () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
+
+  it('accepts a prerequisite acknowledged under an earlier plan after checkpoint-driven replanning', async () => {
+    const { dispatcher, journal } = setup({ ...session, revision: 5 });
+    journal.records.set('trs:follow-up:v1:session-1:c2:pplan-1:ttask-a', {
+      idempotencyKey: 'trs:follow-up:v1:session-1:c2:pplan-1:ttask-a',
+      sessionId: 'session-1', cycleNumber: 2, questionId: 'task-a', requestHash: 'old-plan',
+      status: 'completed', ownerId: 'worker-1', fencingEpoch: 1, attempts: 1,
+      createdAt: at, updatedAt: at, result: outcome('task-a'), resultRef: 'checkpoint:answer-a',
+    });
+    const nextQueue = { ...queue, id: 'queue-2', sessionRevision: 5 };
+    const nextPlan = { ...plan, id: 'plan-2', queueId: 'queue-2', sessionRevision: 5 };
+    const execute = vi.fn(async (item: ResearchFollowUpTask) => outcome(item.id));
+    const result = await dispatcher.dispatchWave({
+      sessionId: 'session-1', ownerId: 'worker-2', at: '2026-12-21T12:05:00.000Z',
+      staleBefore: '2026-12-21T11:00:00.000Z', queue: nextQueue,
+      plan: nextPlan, waveIndex: 1, execute,
+    });
+    expect(result.items[0]?.status).toBe('result_ready');
+    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ id: 'task-b' }), expect.any(String));
+  });
+
   it('preserves busy and non-retryable failed journal states', async () => {
     const busy = setup();
     busy.journal.nextKind = 'busy';
