@@ -3,10 +3,22 @@ import type { CachedContent, FreeTierUsage, IGeminiCacheService } from '../contr
 
 const LOGGER = rootLogger.child('GeminiCache');
 
-const GEMINI_API_BASE =
+const GEMINI_API_ROOT =
     typeof window !== 'undefined'
         ? `${window.location.protocol}//${window.location.host}/proxy/gemini`
-        : 'https://generativelanguage.googleapis.com/v1beta';
+        : 'https://generativelanguage.googleapis.com';
+
+/**
+ * Build a Gemini Developer API URL with exactly one version segment.
+ * The Vite proxy forwards /proxy/gemini/* to the API host root, so both
+ * direct and proxied requests must include /v1beta in the resource path.
+ */
+export function buildGeminiApiUrl(path: string, apiRoot = GEMINI_API_ROOT): string {
+    const root = apiRoot.replace(/\\/+$/, '');
+    const versionedRoot = root.endsWith('/v1beta') ? root : `${root}/v1beta`;
+    const resourcePath = path.replace(/^\\/+/, '').replace(/^v1beta\\//, '');
+    return `${versionedRoot}/${resourcePath}`;
+}
 
 export class GeminiCacheService implements IGeminiCacheService {
     private caches: CachedContent[] = [];
@@ -37,7 +49,7 @@ export class GeminiCacheService implements IGeminiCacheService {
         const apiKey = await this.#getApiKey();
         if (apiKey) {
             try {
-                const res = await fetch(`${GEMINI_API_BASE}/cachedContents`, {
+                const res = await fetch(buildGeminiApiUrl('cachedContents'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -75,7 +87,7 @@ export class GeminiCacheService implements IGeminiCacheService {
         const apiKey = await this.#getApiKey();
         if (!apiKey) return;
         try {
-            const res = await fetch(`${GEMINI_API_BASE}/cachedContents`, {
+            const res = await fetch(buildGeminiApiUrl('cachedContents'), {
                 headers: { 'x-goog-api-key': apiKey },
                 signal: AbortSignal.timeout(10000),
             });
@@ -129,7 +141,7 @@ export class GeminiCacheService implements IGeminiCacheService {
             const apiKey = await this.#getApiKey();
             if (apiKey) {
                 try {
-                    const res = await fetch(`${GEMINI_API_BASE}/${id}`, {
+                    const res = await fetch(buildGeminiApiUrl(id), {
                         method: 'DELETE',
                         headers: { 'x-goog-api-key': apiKey },
                         signal: AbortSignal.timeout(10000),
@@ -152,7 +164,7 @@ export class GeminiCacheService implements IGeminiCacheService {
         const apiKey = await this.#getApiKey();
         if (!apiKey) return [];
         try {
-            const res = await fetch(`${GEMINI_API_BASE}/v1beta/models?pageSize=50`, {
+            const res = await fetch(buildGeminiApiUrl('models?pageSize=50'), {
                 headers: { 'X-Goog-Api-Key': apiKey },
                 signal: AbortSignal.timeout(10000),
             });
