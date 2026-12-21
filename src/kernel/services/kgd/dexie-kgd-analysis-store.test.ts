@@ -116,6 +116,31 @@ describe('DexieKgdAnalysisStore', () => {
     await expect(new DexieKgdAnalysisStore().get('analysis-1')).rejects.toThrow(/corrupted or incompatible/);
   });
 
+  it('rejects thin-gap classifications that disagree with source coverage', async () => {
+    const thinRecord: KgdAnalysisRecord = {
+      ...record,
+      coverageMap: {
+        ...record.coverageMap,
+        cells: [{
+          topicId: 'memory', dimension: 'architecture', claimCount: 1,
+          uniqueSourceCount: 1, avgConfidence: 0.8, hasContradiction: false, status: 'thin',
+        }],
+      },
+      gaps: [{
+        ...record.gaps[0]!,
+        kind: 'low_confidence',
+        severity: 'low',
+        reason: 'Incorrectly classified as low confidence.',
+      }],
+    };
+    mocks.get.mockResolvedValueOnce({
+      id: 'kgd:analysis:analysis-1', value: thinRecord, version: 1,
+    });
+
+    await expect(new DexieKgdAnalysisStore().get('analysis-1'))
+      .rejects.toThrow(/corrupted or incompatible/);
+  });
+
   it('accepts a coherent contradiction graph and matching coverage aggregates', async () => {
     const contradictoryRecord: KgdAnalysisRecord = {
       ...record,
