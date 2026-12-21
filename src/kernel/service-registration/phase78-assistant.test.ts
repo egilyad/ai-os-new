@@ -18,7 +18,7 @@ import type { IAuditService } from '../contracts/ops';
 const OPERATION_ID = '0123456789abcdef0123456789abcdef';
 const MARKER_KEY = 'assistant.browser.uncertain.v2';
 
-function makeLock(fenceResults: boolean[] = []) {
+function makeLock(fenceResults: Array<boolean | Promise<boolean>> = []) {
     let held = false;
     const lock = {
         resourceId: 'chat:assistant-browser-mutations' as const,
@@ -34,7 +34,7 @@ function makeLock(fenceResults: boolean[] = []) {
             return { lock };
         }),
         release: vi.fn(async () => { held = false; }),
-        isFenceValid: vi.fn(async () => held && (fenceResults.length ? fenceResults.shift()! : true)),
+        isFenceValid: vi.fn(async () => held && (fenceResults.length ? await fenceResults.shift()! : true)),
         heartbeat: vi.fn(async () => held),
         isLocked: vi.fn(async () => held),
         getOwner: vi.fn(async () => held ? 'phase78-recovery-test' : null),
@@ -43,7 +43,7 @@ function makeLock(fenceResults: boolean[] = []) {
     };
 }
 
-function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; sidecarStatuses?: string[]; fenceResults?: boolean[] }) {
+function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; sidecarStatuses?: string[]; fenceResults?: Array<boolean | Promise<boolean>> }) {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
         getItem: (key: string) => values.get(key) ?? null,
@@ -286,6 +286,28 @@ describe('phase78-assistant browser recovery', () => {
         expect(release.detail).toContain('lease is no longer valid');
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.audit.append).toHaveBeenCalledTimes(1); // durable release intent only; direct registry invocation
+    });
+
+    it('keeps quarantine active when cancellation arrives during the final fencing check', async () => {
+        let resolveFinalFence!: (valid: boolean) => void;
+        const finalFence = new Promise<boolean>((resolve) => { resolveFinalFence = resolve; });
+        const h = makeHarness({ approval: 'allow', fenceResults: [true, true, finalFence] });
+        const inspection = await h.actions.run('assistant.browser.recovery.inspect');
+        const ticket = /recovery ticket was prepared: ([a-f0-9]{32})/i.exec(inspection.detail)?.[1];
+        expect(ticket).toBeTruthy();
+
+        const controller = new AbortController();
+        const releasePromise = h.actions.run('assistant.browser.recovery.release', { ticket }, { signal: controller.signal });
+        await vi.waitFor(() => expect(h.lock.isFenceValid).toHaveBeenCalledTimes(3));
+
+        controller.abort();
+        resolveFinalFence(true);
+        const release = await releasePromise;
+
+        expect(release.ok).toBe(false);
+        expect(release.detail).toContain('cancelled before clear');
+        expect(h.values.has(MARKER_KEY)).toBe(true);
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // release intent is durable; marker remains
     });
 
     it('refuses release when page evidence changes after inspection', async () => {
