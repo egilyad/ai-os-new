@@ -1053,7 +1053,7 @@ describe('AssistantService', () => {
         const append = vi.fn(async () => { controller.abort(); return {}; });
         const service = new AssistantService({
             llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
-            browserMutationLock: makeBrowserMutationLock() as never,
+                browserMutationLock: makeBrowserMutationLock() as never,
             permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
             approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
             audit: { append } as never,
@@ -1080,7 +1080,7 @@ describe('AssistantService', () => {
         const append = vi.fn(async () => ({}));
         const service = new AssistantService({
             llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
-            browserMutationLock: makeBrowserMutationLock() as never,
+                browserMutationLock: makeBrowserMutationLock() as never,
             permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
             approvalService: { request } as unknown as IToolApprovalService,
             audit: { append } as never,
@@ -1119,7 +1119,7 @@ describe('AssistantService', () => {
             const first = new AssistantService({
                 llm: firstLlm.service, actions: makeBrowserRegistry(firstRun), knowledge: makeKnowledge(),
                 events: makeEvents(), agentId: 'assistant',
-            browserMutationLock: makeBrowserMutationLock() as never,
+                browserMutationLock: makeBrowserMutationLock() as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
                 approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
                 audit: { append: vi.fn(async () => ({})) } as never,
@@ -1138,7 +1138,7 @@ describe('AssistantService', () => {
             const second = new AssistantService({
                 llm: secondLlm.service, actions: makeBrowserRegistry(secondRun), knowledge: makeKnowledge(),
                 events: makeEvents(), agentId: 'assistant',
-            browserMutationLock: makeBrowserMutationLock() as never,
+                browserMutationLock: makeBrowserMutationLock() as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
                 approvalService: { request: approval } as unknown as IToolApprovalService,
                 audit: { append: vi.fn(async () => ({})) } as never,
@@ -1303,7 +1303,7 @@ describe('AssistantService', () => {
         const append = vi.fn(async () => { throw new Error('audit unavailable'); });
         const service = new AssistantService({
             llm: llm.service, actions: registry, knowledge: makeKnowledge(), events: makeEvents(), agentId: 'assistant',
-            browserMutationLock: makeBrowserMutationLock() as never,
+                browserMutationLock: makeBrowserMutationLock() as never,
             permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
             approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
             audit: { append } as never,
