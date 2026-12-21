@@ -48,14 +48,14 @@ export class DexieRoleLeaseStore implements LeaseStoreAdapter {
     });
   }
 
-  async renewLease(record: WorkerLeaseRecord, expectedOwnerId: string, expectedEpoch: number): Promise<boolean> {
+  async renewLease(record: WorkerLeaseRecord, expectedOwnerId: string, expectedEpoch: number, nowMs: number): Promise<boolean> {
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = leaseKey(record.experimentId);
       const row = await db.keyValue.get(id);
       const current = row?.value as WorkerLeaseRecord | undefined;
       if (!row || !current || current.ownerId !== expectedOwnerId ||
-          current.fencingEpoch !== expectedEpoch || current.expiresAtMs <= record.acquiredAtMs) return false;
+          current.fencingEpoch !== expectedEpoch || current.expiresAtMs <= nowMs) return false;
       await db.keyValue.put({ ...row, value: record, version: (row.version ?? 0) + 1 });
       return true;
     });
