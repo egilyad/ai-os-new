@@ -1,5 +1,6 @@
 import { rootLogger } from './logger-service';
 import type { CachedContent, FreeTierUsage, IGeminiCacheService } from '../contracts/gemini-cache';
+import { GEMINI_FREE_TIER_ONLY } from '../utils/provider-default-models';
 
 const LOGGER = rootLogger.child('GeminiCache');
 
@@ -45,6 +46,11 @@ export class GeminiCacheService implements IGeminiCacheService {
             hits: 0,
         };
         this.caches.push(cached);
+
+        if (GEMINI_FREE_TIER_ONLY) {
+            LOGGER.info('GeminiCache', 'Using local-only cache; remote context caching is unavailable on Free Tier');
+            return cached;
+        }
 
         const apiKey = await this.#getApiKey();
         if (apiKey) {
