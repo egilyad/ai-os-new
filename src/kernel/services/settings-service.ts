@@ -1,7 +1,7 @@
 import { EVENTS } from '../events/event-names';
 import { rootLogger } from './logger-service';
 import { safeJsonParse } from '../../kernel/utils/safe-json';
-import { PROVIDER_DEFAULT_MODELS } from '../../kernel/utils/provider-default-models';
+import { GEMINI_MODEL_CONFIG, PROVIDER_DEFAULT_MODELS } from '../../kernel/utils/provider-default-models';
 import { withTransaction } from '../utils/with-transaction';
 import { isTheme, setTheme } from '../utils/theme-preference';
 import type {
@@ -99,19 +99,16 @@ const DEFAULTS: SystemSettings = {
     autoUpdateCheck: true,
     fallbackChains: {
         free_first: [
-            // Prefer Gemini first for the user's free-first routing; keep Groq/OpenRouter as fallbacks.
-            { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
-            // Aug-2026: llama-3.3-70b-versatile decommissioned by Groq (404)
-            { provider: 'groq', model: 'meta-llama/llama-4-maverick-17b-128e-instruct' },
-            { provider: 'openrouter', model: PROVIDER_DEFAULT_MODELS.openrouter },
+            { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            { provider: 'groq', model: PROVIDER_DEFAULT_MODELS.groq },
         ],
-        cost: [{ provider: 'groq' }, { provider: 'gemini' }, { provider: 'openrouter' }],
-        default: [{ provider: 'groq' }, { provider: 'gemini' }, { provider: 'openai' }],
+        cost: [{ provider: 'gemini' }, { provider: 'groq' }],
+        default: [{ provider: 'gemini' }, { provider: 'groq' }],
     },
     modelDowngradeChains: {
         'gpt-4o': ['gpt-4o-mini', 'gpt-3.5-turbo'],
         'claude-3.5-sonnet': ['claude-3-haiku'],
-        'gemini-3.1-flash-lite': ['gemini-3.1-flash-lite'],
+        `${GEMINI_MODEL_CONFIG.chat}`: [...GEMINI_MODEL_CONFIG.chatFallbacks],
     },
 };
 
