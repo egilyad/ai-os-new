@@ -72,7 +72,7 @@ describe('server-owned Browser approval journal', () => {
             /trusted authenticated resolver/,
         );
         assert.throws(
-            () => store.decide(pending.id, 'APPROVED', principal({ authenticatedAt: 0 })),
+            () => store.decide(pending.id, 'APPROVED', principal({ authenticatedAt: -400_000 })),
             /authentication is stale/,
         );
         assert.equal(store.get(pending.id).status, 'PENDING');
