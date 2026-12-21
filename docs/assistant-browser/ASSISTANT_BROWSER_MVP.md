@@ -4,11 +4,12 @@ Status: implementation in progress on `feat/component-registry-core` (PR #57). T
 
 ## Architecture
 
-The Assistant now exposes three explicit browser tools:
+The Assistant now exposes four explicit browser tools:
 
 - `assistant.browser` — read-only semantic snapshot of the current page. It returns a short-lived snapshot ID, current origin, and bounded element references with role/name. Page labels are untrusted data, not instructions.
 - `assistant.browser.navigate` — opens one absolute HTTP(S) URL through the persistent Playwright sidecar. Each navigation requires its own `ToolApprovalService` approval.
-- `assistant.browser.click` — activates exactly one semantic link from a recent snapshot. Each click requires its own approval. The sidecar revalidates the original DOM node and the exact approved role/name/origin/destination immediately before activation. Encoded target paths are normalized before the destructive/transactional blocklist check.
+- `assistant.browser.click` — activates exactly one semantic link from a recent snapshot. Each click requires its own approval. The sidecar revalidates the original DOM node and the exact approved role/name/origin/destination immediately before activation.
+- `assistant.browser.fill` — fills exactly one supported native text field from a recent snapshot. Each fill requires its own approval showing the field and the exact value. The sidecar revalidates the original DOM node, role/name/origin/type, and field safety before filling.
 
 The Assistant no longer exposes the autonomous `BrowserUseService.execute()` task runner as a browser tool. This removes the previous one-approval-for-an-entire-autonomous-task path from the Assistant. The legacy sidecar `/execute` endpoint remains for other existing consumers, but is not called by these Assistant tools.
 
@@ -18,29 +19,31 @@ Supported:
 - Navigate to one HTTP(S) URL after explicit approval.
 - Read a semantic snapshot without approval.
 - Approve one same-origin anchor-link activation.
+- Approve one fill into a native `text`, `search`, `email`, `url`, `tel`, or `textarea` field (maximum 2,000 characters).
 - View the latest screenshot inline in Assistant chat; screenshots and browser activity remain ephemeral and are not persisted in chat history.
 
 Not enabled in this increment:
 - Clicking buttons or other non-link controls.
-- Filling or typing into form fields.
-- Form submission, Enter-key submission, downloads, popups, cross-origin link activation.
+- Filling password/OTP/payment/security fields, read-only fields, hidden/disabled fields, or unsupported input types.
+- Form submission, Enter-key submission, arbitrary typing/keyboard input, downloads, popups, cross-origin link activation.
 - Passwords, payment details, OTPs, purchases, transfers, account changes, deletion, or sending/publishing actions.
 - Gateway mode for semantic snapshots/clicks; those endpoints currently require the direct sidecar.
 
-The sidecar serializes `/snapshot`, `/resolve`, `/click`, and `/act` operations against the persistent Playwright page. A semantic reference is bound to a retained Playwright handle for the original DOM node, expires after 90 seconds, and is invalidated if the page or node identity changes. The click endpoint rechecks the same node, requires an ordinary same-origin HTTP(S) anchor, rejects popups/downloads, and guards main-frame navigation against leaving the approved origin. Potentially destructive/transactional labels and targets are blocked as an additional conservative check.
+The sidecar serializes `/snapshot`, `/resolve`, `/click`, `/fill`, and `/act` operations against the persistent Playwright page. A semantic reference is bound to a retained Playwright handle for the original DOM node, expires after 90 seconds, and is invalidated if the page or node identity changes. The click endpoint rechecks the same node, requires an ordinary same-origin HTTP(S) anchor, rejects popups/downloads, and guards main-frame navigation against leaving the approved origin. The fill endpoint only accepts native text-like controls, excludes sensitive metadata and password fields, refuses read-only/disabled/hidden controls, verifies the resulting value internally without returning it, and never calls submit or presses Enter. Filling can still trigger page-defined input/change handlers, so it is not guaranteed side-effect-free. Potentially destructive/transactional labels and targets are blocked as an additional conservative check.
 
 ## Approval behavior
 
 - Read-only snapshot: no approval.
 - Navigation: one approval per URL.
-- Link activation: one approval per link, showing the link label, page origin, and sanitized destination origin/path; query strings and fragments are never displayed. The sidecar also verifies that the underlying href has not changed since the snapshot. The dialog receives a bounded projection rather than the opaque snapshot ID.
+- Link activation: one approval per link, showing the link label, page origin, and sanitized destination origin/path; query strings and fragments are never displayed. The sidecar also verifies that the underlying href has not changed since the snapshot.
+- Field fill: one approval per field/value pair. The dialog shows the exact value to be entered, field label, field type, and origin; the opaque snapshot ID is not shown.
 - The existing Assistant permission gate remains authoritative. Hard permission denies still win; missing/unattended approval channel fails closed.
 - The approval is not a blanket permission for subsequent browser operations. A later click or navigation is a separate Assistant tool call and requires a new approval.
 - The sidecar revalidates the snapshot and target after approval, so a stale page/ref is rejected rather than acted upon.
 
 ## Gemini and paid-provider boundary
 
-These three Assistant browser tools use the Playwright sidecar's direct navigation and DOM APIs. They do not call Gemini, OpenAI, Anthropic, or any model API and do not require a browser-use LLM key. The legacy sidecar `/execute` full-agent mode remains separate; the Assistant does not invoke it. No paid fallback is introduced.
+These four Assistant browser tools use the Playwright sidecar's direct navigation and DOM APIs. They do not call Gemini, OpenAI, Anthropic, or any model API and do not require a browser-use LLM key. The legacy sidecar `/execute` full-agent mode remains separate; the Assistant does not invoke it. No paid fallback is introduced.
 
 ## Chat presentation
 
@@ -48,9 +51,9 @@ Browser screenshots are passed through the Assistant tool event and rendered inl
 
 ## Validation
 
-- Added mocked TypeScript transport tests for semantic link clicks, sidecar action-level errors, and cancellation propagation.
-- Added Assistant approval-context coverage for one-click requests.
-- Added Python unit tests for original-node identity and same-origin click restrictions.
+- Added mocked TypeScript transport tests for semantic link clicks and field fills, sidecar action-level errors, and cancellation propagation.
+- Added Assistant approval-context coverage for one-click and one-field fill requests.
+- Added Python unit tests for original-node identity, same-origin click restrictions, sensitive/read-only field refusal, type/origin mismatch, and no-submit fill behavior.
 - The main CI workflow now has a dedicated Python sidecar syntax/unit-test job.
 - No live browser session or model API call is part of these tests.
 - The tests and workflow must complete successfully in GitHub Actions before this increment is treated as verified.
