@@ -1,3 +1,15 @@
+import type { AnalysisDatasetItem, AnalysisDatasetMeta } from './stochastic-analysis-dataset-port';
+
+export interface SesReferenceItem {
+  readonly sourceKind: AnalysisDatasetMeta['sourceKind'];
+  readonly itemId: string;
+  readonly status: AnalysisDatasetItem['status'];
+  readonly outputText: string;
+  readonly score?: number;
+  readonly rejectionReason?: string;
+  readonly createdAt: string;
+}
+
 export interface SesAcceptedItem {
   readonly id: string;
   readonly step: number;
@@ -64,6 +76,7 @@ export interface SesIterationContext {
   readonly attempt: number;
   readonly acceptedHistory: readonly SesAcceptedItem[];
   readonly excludedFingerprints: readonly string[];
+  readonly referenceItems?: readonly SesReferenceItem[];
   readonly lastRejectionReason?: string;
 }
 
@@ -80,6 +93,8 @@ export interface SesExecutionSettings {
   readonly tokensPerMinute: number;
   readonly temperature?: number;
   readonly topP?: number;
+  /** Optional source dataset whose bounded snapshot is retained as reference context, never accepted history. */
+  readonly referenceDatasetId?: string;
 }
 
 export type SesSessionStatus = 'created' | 'running' | 'paused' | 'completed' | 'failed';
@@ -88,6 +103,7 @@ export interface SesPersistedSession {
   readonly id: string;
   readonly config: SesConfig;
   readonly execution: SesExecutionSettings;
+  readonly referenceItems?: readonly SesReferenceItem[];
   readonly status: SesSessionStatus;
   readonly accepted: readonly SesAcceptedItem[];
   readonly attempts: readonly SesIterationAttempt[];
