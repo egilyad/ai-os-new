@@ -12,6 +12,18 @@ import server
 SNAPSHOT_ID = "0123456789abcdef0123456789abcdef"
 
 
+class FakeTextLocator:
+    def __init__(self, text="", texts=None):
+        self.text = text
+        self.texts = texts or []
+
+    async def inner_text(self, timeout=None):
+        return self.text
+
+    async def all_inner_texts(self):
+        return self.texts
+
+
 class FakePage:
     url = "https://example.com/"
 
@@ -21,6 +33,11 @@ class FakePage:
         self.unroute = AsyncMock()
         self.wait_for_load_state = AsyncMock()
         self.screenshot = AsyncMock(return_value=b"fake-image")
+        self.body_locator = FakeTextLocator()
+        self.editable_locator = FakeTextLocator(texts=[])
+
+    def locator(self, selector):
+        return self.body_locator if selector == "body" else self.editable_locator
 
     def is_closed(self):
         return False
@@ -42,6 +59,43 @@ class FakeElementHandle:
 
     def as_element(self):
         return self
+
+
+class SemanticPageReadTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.page = FakePage()
+        self.page.body_locator.text = "Visible article\\nEditable draft\\nMore visible text"
+        self.page.editable_locator.texts = ["Editable draft"]
+        server._act_page = self.page
+        self.url_guard_patch = patch.object(server, "_check_url", side_effect=lambda url, allowed: url)
+        self.url_guard_patch.start()
+
+    def tearDown(self):
+        self.url_guard_patch.stop()
+        server._act_page = None
+
+    async def test_read_returns_bounded_visible_text_and_redacts_editable_regions(self):
+        result = await server._read_page_locked(server.PageReadRequest(maxChars=1000))
+
+        self.assertEqual(result["urlOrigin"], "https://example.com")
+        self.assertIn("Visible article", result["text"])
+        self.assertIn("[editable content omitted]", result["text"])
+        self.assertNotIn("Editable draft", result["text"])
+        self.assertNotIn("/private/path", str(result))
+        self.assertFalse(result["truncated"])
+
+    async def test_read_caps_text_and_marks_truncation(self):
+        self.page.body_locator.text = "x" * 1500
+        result = await server._read_page_locked(server.PageReadRequest(maxChars=1000))
+
+        self.assertEqual(len(result["text"]), 1000)
+        self.assertTrue(result["truncated"])
+
+    async def test_read_requires_an_active_page(self):
+        server._act_page = None
+        with self.assertRaises(server.HTTPException) as raised:
+            await server._read_page_locked(server.PageReadRequest())
+        self.assertEqual(raised.exception.status_code, 409)
 
 
 class SemanticReferenceTests(unittest.IsolatedAsyncioTestCase):
