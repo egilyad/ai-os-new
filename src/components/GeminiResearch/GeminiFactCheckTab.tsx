@@ -50,6 +50,11 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
 
     return (
         <div>
+            <div style={{ ...cardStyle, color: 'var(--slate-400)', fontSize: '0.75rem' }}>
+                Claims are compared with their original source records and additional results from free public indexes.
+                Evidence snippets are not full-text verification or independent corroboration. Claims without cited evidence remain unverifiable.
+                Model confidence is a subjective score, not a calibrated probability.
+            </div>
             <button
                 onClick={handleRun}
                 disabled={!sessionId || loading || !service}
@@ -70,7 +75,7 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
                 }}
             >
                 {loading ? <Loader2 size={16} className="spin" /> : <Shield size={16} />}
-                {loading ? 'Analyzing...' : 'Analyze Claims with Gemini'}
+                {loading ? 'Retrieving evidence & analyzing...' : 'Check claims against evidence'}
             </button>
 
             {data && data.length === 0 && (
@@ -135,7 +140,10 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
                                         color: a.confidence > 0.6 ? '#22c55e' : '#64748b',
                                     }}
                                 >
-                                    {(a.confidence * 100).toFixed(0)}%
+                                    Model: {(a.confidence * 100).toFixed(0)}%
+                                </span>
+                                <span style={{ fontSize: '0.68rem', color: 'var(--slate-500)' }}>
+                                    {a.evidenceMode === 'retrieved_context' ? `Evidence records: ${a.evidence.length}` : 'No cited evidence'}
                                 </span>
                             </div>
                             <div style={{ fontSize: '0.85rem', color: 'var(--slate-300)', marginBottom: 6 }}>
@@ -144,6 +152,35 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
                             <div style={{ fontSize: '0.75rem', color: 'var(--slate-500)' }}>
                                 {a.reasoning}
                             </div>
+                            {a.evidence.length > 0 && (
+                                <div style={{ marginTop: 10, borderTop: '1px solid var(--border-subtle)', paddingTop: 8 }}>
+                                    <div style={{ fontSize: '0.72rem', fontWeight: 600, marginBottom: 6, color: 'var(--slate-400)' }}>
+                                        Retrieved evidence (not independently verified)
+                                    </div>
+                                    {a.evidence.map((source, index) => {
+                                        let safeUrl = false;
+                                        try {
+                                            const parsed = new URL(source.uri);
+                                            safeUrl = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+                                        } catch {
+                                            safeUrl = false;
+                                        }
+                                        return (
+                                            <div key={`${source.sourceType}-${source.uri}-${index}`} style={{ marginBottom: 8, fontSize: '0.75rem' }}>
+                                                <div style={{ color: 'var(--slate-300)', fontWeight: 600 }}>
+                                                    [{index + 1}] {source.title} · {source.sourceType}
+                                                </div>
+                                                <div style={{ color: 'var(--slate-500)', margin: '3px 0' }}>{source.snippet}</div>
+                                                {safeUrl && (
+                                                    <a href={source.uri} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: '0.7rem' }}>
+                                                        Open source
+                                                    </a>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                             {a.suggestedCorrection && (
                                 <div
                                     style={{
