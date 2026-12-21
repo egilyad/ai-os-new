@@ -29,6 +29,7 @@ import { ProjectKnowledgeService } from '../services/assistant/project-knowledge
 import { AssistantNavigationService } from '../services/assistant/assistant-navigation-service';
 import { AssistantActionRegistry } from '../services/assistant/assistant-action-registry';
 import { formatUntrustedBrowserPage } from '../services/browser/browser-content-guard';
+import { BrowserOperationError } from '../services/browser/browser-use-service';
 import { safeBrowserApprovalText, safeBrowserApprovalUrl } from '../services/browser/browser-approval-guard';
 import { createAssistantActions } from '../services/assistant/assistant-actions';
 import { resolveProviderModel } from '../utils/provider-default-models';
@@ -173,7 +174,11 @@ export const registerPhase78: Phase = ({ register }) => {
                             verification: 'verified',
                         };
                     } catch (error) {
-                        return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+                        return {
+                            ok: false,
+                            ...(error instanceof BrowserOperationError ? { operationId: error.operationId } : {}),
+                            detail: error instanceof Error ? error.message : String(error),
+                        };
                     }
                 },
             });
