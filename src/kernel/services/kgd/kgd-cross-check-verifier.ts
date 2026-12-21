@@ -84,7 +84,7 @@ export class KgdCrossCheckVerifier {
           left: { claimId: left.claimId, text: left.text, category: left.category, qualifiers: left.qualifiers, evidence: left.evidence },
           right: { claimId: right.claimId, text: right.text, category: right.category, qualifiers: right.qualifiers, evidence: right.evidence },
         }))),
-      ].join('\\n\\n');
+      ].join('\n\n');
 
       const batchIndex = Math.floor(offset / batchSize);
       const response = await this.llm.chat([{ role: 'user', content: prompt }], {
@@ -99,7 +99,7 @@ export class KgdCrossCheckVerifier {
 
       let parsed: z.infer<typeof responseSchema>;
       try {
-        const raw: unknown = JSON.parse(response.content.replace(/^\\s*```(?:json)?\\s*/i, '').replace(/\\s*```\\s*$/, ''));
+        const raw: unknown = JSON.parse(response.content.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''));
         const result = responseSchema.safeParse(raw);
         if (!result.success) throw new Error(result.error.message);
         parsed = result.data;
@@ -109,11 +109,11 @@ export class KgdCrossCheckVerifier {
 
       const allowedPairs = new Set(batch.map(({ left, right }) => {
         const [first, second] = [left.claimId, right.claimId].sort();
-        return `${first}\\u0000${second}`;
+        return `${first}\u0000${second}`;
       }));
       for (const item of parsed.assessments) {
         const [first, second] = [item.leftClaimId, item.rightClaimId].sort();
-        const key = `${first}\\u0000${second}`;
+        const key = `${first}\u0000${second}`;
         if (!allowedPairs.has(key) || seen.has(key)) {
           throw new KgdCrossCheckError('Cross-check output references an unknown, out-of-scope or duplicate claim pair.');
         }
