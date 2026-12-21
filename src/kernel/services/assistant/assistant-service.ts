@@ -224,7 +224,7 @@ export async function withBrowserMutationSerialization<T>(
 }
 
 /** Verify quarantine metadata can be persisted before allowing a browser mutation. */
-function canPersistBrowserUncertainMarker(): boolean {
+export function canPersistBrowserUncertainMarker(): boolean {
     try {
         if (typeof localStorage === 'undefined') return false;
         const nonce = `${Date.now()}:${Math.random().toString(36).slice(2)}`;
