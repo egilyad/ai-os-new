@@ -21,7 +21,8 @@ function canonicalUri(value: string): string | null {
         if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
         url.hash = '';
         url.pathname = url.pathname.replace(/\/+$/, '') || '/';
-        return url.toString().toLowerCase();
+        const host = url.host.toLowerCase();
+        return `${url.protocol}//${host}${url.pathname}${url.search}`;
     } catch {
         return null;
     }
