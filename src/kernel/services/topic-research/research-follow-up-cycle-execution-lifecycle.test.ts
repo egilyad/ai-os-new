@@ -34,7 +34,7 @@ const history: ResearchFollowUpReviewHistory = {
     resolutionHistoryEntryIds: [], detail: 'Accepted', reviewedAt: at,
   }],
 };
-const session = { id: 'session-1', revision: 5, answerRevisions: [], sources: [], resolutionHistory: [] } as unknown as TopicResearchSessionRecord;
+const session = { id: 'session-1', revision: 5, cycles: [{ cycleNumber: 2 }], answerRevisions: [], sources: [], resolutionHistory: [] } as unknown as TopicResearchSessionRecord;
 function setup(records: readonly TopicResearchOperationRecord[] = [], histories: readonly ResearchFollowUpReviewHistory[] = []) {
   const dispatcher = {
     dispatchWave: vi.fn(async () => ({ sessionId: 'session-1', planId: 'plan-1', waveIndex: 0, items: [] })),
@@ -63,6 +63,8 @@ describe('ResearchFollowUpCycleExecutionLifecycle', () => {
     const snapshot = await lifecycle.inspect({ sessionId: 'session-1', queue, plan, updatedAt: at });
     expect(snapshot.tasks.map(task => task.status)).toEqual(['accepted', 'queued']);
     expect(snapshot.tasks[0]?.attempts).toBe(1);
+    expect(snapshot.tasks[0]?.retryAssessment.decision).toBe('accepted');
+    expect(snapshot.tasks[1]?.retryAssessment.decision).toBe('not_attempted');
     expect(snapshot.status).toBe('waiting');
     expect(snapshot.reviewHistoryIds).toEqual(['review-1']);
   });
