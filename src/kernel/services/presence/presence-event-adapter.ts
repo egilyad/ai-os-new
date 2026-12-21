@@ -21,6 +21,7 @@ export class PresenceEventAdapter {
     private hasHydratedAgents = false;
     private eventRevision = 0;
     private reconciliationPromise: Promise<void> | null = null;
+    private reconcileAgain = false;
     private resumeUnsubscribe: (() => void) | null = null;
 
     constructor(
@@ -71,6 +72,7 @@ export class PresenceEventAdapter {
         this.stop();
         this.initPromise = null;
         this.reconciliationPromise = null;
+        this.reconcileAgain = false;
     }
 
     /**
@@ -103,8 +105,23 @@ export class PresenceEventAdapter {
         try {
             await pending;
         } finally {
-            if (this.reconciliationPromise === pending) this.reconciliationPromise = null;
+            if (this.reconciliationPromise === pending) {
+                this.reconciliationPromise = null;
+                if (this.reconcileAgain && !this.destroyed) {
+                    this.reconcileAgain = false;
+                    void this.reconcile();
+                }
+            }
         }
+    }
+
+    /** A role mutation during a read requires one fresh authoritative pass. */
+    private reconcileAfterRoleMutation(): void {
+        if (this.reconciliationPromise) {
+            this.reconcileAgain = true;
+            return;
+        }
+        void this.reconcile();
     }
 
     /**
@@ -231,13 +248,13 @@ export class PresenceEventAdapter {
             // Rebuild the canonical mapping and active-task ownership on each
             // authoritative role mutation event.
             this.bus.on(EVENTS.ROLES_UPDATED, () => {
-                void this.reconcile();
+                this.reconcileAfterRoleMutation();
             }),
             this.bus.on(EVENTS.ROLE_ASSIGNED, () => {
-                void this.reconcile();
+                this.reconcileAfterRoleMutation();
             }),
             this.bus.on(EVENTS.ROLE_UNASSIGNED, () => {
-                void this.reconcile();
+                this.reconcileAfterRoleMutation();
             }),
             this.bus.on(EVENTS.TASK_STARTED, ({ crewId, taskId, assigneeId }) => {
                 if (!assigneeId) return;
