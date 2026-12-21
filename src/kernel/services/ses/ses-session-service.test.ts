@@ -136,7 +136,6 @@ describe('SesSessionService', () => {
       itemId: 'run-1',
       status: 'accepted',
       outputText: 'Role output',
-      score: undefined,
     }]);
   });
 
