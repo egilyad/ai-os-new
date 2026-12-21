@@ -33,6 +33,11 @@ export interface AssistantActionResult {
     verification?: AssistantVerification;
 }
 
+export interface AssistantActionRunContext {
+    /** Cancels the active action when the Assistant turn is stopped. */
+    signal?: AbortSignal;
+}
+
 export interface AssistantAction {
     id: string;
     group: AssistantActionGroup;
@@ -42,8 +47,10 @@ export interface AssistantAction {
     parameters: Record<string, unknown>;
     /** Permission class the waterfall checks. */
     action: 'tool:read' | 'tool:write' | 'tool:exec' | 'tool:net' | 'tool:mcp' | 'tool:memory';
+    /** When true, the action owns its domain-specific approval after the Assistant permission deny-check. */
+    approvalDelegated?: boolean;
     /** Run the action. Must not throw — return a failed result instead. */
-    run(args: Record<string, unknown>): Promise<AssistantActionResult>;
+    run(args: Record<string, unknown>, context?: AssistantActionRunContext): Promise<AssistantActionResult>;
 }
 
 /** A navigation request from the assistant to the UI. */
