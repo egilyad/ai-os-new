@@ -148,3 +148,5 @@ Static changes only. No image generation, grounding, computer-use, or other paid
 ### Routing verification boundary
 
 This is a source-level policy update. Runtime IndexedDB settings and real provider quota state cannot be inspected from GitHub. Routing code now enforces the Gemini/Groq provider boundary even when saved fallback chains contain other providers. The actual Free Tier status of each configured Gemini/Groq key remains account-side; no API requests were made.
+
+- Parallel provider race is also disabled at candidate resolution (`getRaceCandidates` / `getRaceCandidateDetails` return only the primary candidate). ChatExecutor therefore follows normal Gemini-first execution and invokes Groq only after Gemini fails.
