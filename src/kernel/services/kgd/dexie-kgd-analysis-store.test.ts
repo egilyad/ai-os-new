@@ -5,12 +5,13 @@ import { DexieKgdAnalysisStore } from './dexie-kgd-analysis-store';
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   put: vi.fn(),
+  toArray: vi.fn(),
   transaction: vi.fn(async (_mode: string, _table: unknown, callback: () => Promise<void>) => callback()),
 }));
 
 vi.mock('../database-service', () => ({
   getDexieDb: () => ({
-    keyValue: { get: mocks.get, put: mocks.put },
+    keyValue: { get: mocks.get, put: mocks.put, toArray: mocks.toArray },
     transaction: mocks.transaction,
   }),
 }));
@@ -44,6 +45,15 @@ describe('DexieKgdAnalysisStore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.get.mockResolvedValue({ id: 'kgd:analysis:analysis-1', value: record, version: 1 });
+    mocks.toArray.mockResolvedValue([{ id: 'kgd:analysis:analysis-1', value: record, version: 1 }]);
+  });
+
+  it('rejects corrupted records and key/value identity mismatches at the storage boundary', async () => {
+    mocks.get.mockResolvedValueOnce({ id: 'kgd:analysis:analysis-1', value: { ...record, gaps: [{ ...record.gaps[0], status: 'broken' }] } });
+    await expect(new DexieKgdAnalysisStore().get('analysis-1')).rejects.toThrow(/corrupted or incompatible/);
+
+    mocks.toArray.mockResolvedValueOnce([{ id: 'kgd:analysis:analysis-1', value: { ...record, analysisId: 'another-id' } }]);
+    await expect(new DexieKgdAnalysisStore().list()).rejects.toThrow(/corrupted or incompatible/);
   });
 
   it('allows gap status changes while preserving immutable snapshot metadata', async () => {
