@@ -13,8 +13,8 @@ export function projectContradictionStates(
 ): readonly ContradictionStateProjection[] {
   const latest = new Map<string, TopicResolutionHistoryEntry>();
   for (const entry of history) {
-    const previous = latest.get(entry.contradictionId);
-    if (!previous || Date.parse(entry.at) > Date.parse(previous.at)) latest.set(entry.contradictionId, entry);
+    // History is append-only; array order is the authoritative sequence.
+    latest.set(entry.contradictionId, entry);
   }
   return contradictions.map(conflict => {
     const entry = latest.get(conflict.id);
