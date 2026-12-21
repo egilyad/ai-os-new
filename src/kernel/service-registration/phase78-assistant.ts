@@ -117,7 +117,7 @@ export const registerPhase78: Phase = ({ register }) => {
             snapshot(opts?: { signal?: AbortSignal }): Promise<{
                 snapshotId: string;
                 urlOrigin: string;
-                elements: Array<{ ref: string; role: string; name: string; disabled: boolean; hrefPreview?: string; untrusted: true }>;
+                elements: Array<{ ref: string; role: string; name: string; disabled: boolean; hrefPreview?: string; inputKind?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'textarea'; untrusted: true }>;
                 truncated: boolean;
             }>;
             act(action: string, params?: Record<string, unknown>, opts?: { signal?: AbortSignal }): Promise<{
@@ -128,6 +128,18 @@ export const registerPhase78: Phase = ({ register }) => {
                 ref: string,
                 expectedRole: string,
                 expectedName: string,
+                expectedOrigin: string,
+                expectedHrefPreview: string,
+                opts?: { signal?: AbortSignal },
+            ): Promise<{ ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string }>;
+            fillSemantic(
+                snapshotId: string,
+                ref: string,
+                expectedRole: string,
+                expectedName: string,
+                expectedOrigin: string,
+                expectedInputKind: string,
+                value: string,
                 opts?: { signal?: AbortSignal },
             ): Promise<{ ok: boolean; via: 'sidecar'; action: string; output: string; screenshot?: string }>;
         }>('browserUseService');
