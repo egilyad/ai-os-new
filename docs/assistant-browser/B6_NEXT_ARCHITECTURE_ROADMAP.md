@@ -104,6 +104,7 @@ High-impact actions (publishing, sending, deletion, payment, transfer, security/
 - `npm run test:stable` — includes `assistant-service.test.ts`, `phase78-assistant.test.ts`, and `browser-use-service.test.ts`.
 - `npm run test:coverage` — includes the same Phase 78 and BrowserUseService suites in its configured coverage scope.
 - `npm run test:sidecar` — Python unittest discovery, including semantic references, SSRF guard, operation ledger, and bearer-token tests (currently 43 authored test methods).
+- The three targeted suites currently contain 33 BrowserUseService + 15 Phase 78 integration + 43 Sidecar Python test methods = 91 authored test methods. None are reported as passing without an actual run.
 - `docker compose -f docker-compose.quickstart.yml --profile browser build browser-use-sidecar` — validates the actual container build and dependency packaging.
 - `docker compose -f docker-compose.quickstart.yml --profile browser up -d browser-use-sidecar` followed by `curl http://127.0.0.1:3100/health` — validates startup/health in the local quickstart environment. If `BROWSER_USE_TOKEN` is configured, also verify an unauthenticated protected request returns 401 and a matching bearer token succeeds.
 ## Validation honesty
