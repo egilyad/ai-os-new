@@ -2,13 +2,14 @@ import { useEffect, useId, useState } from 'react';
 import mermaid from 'mermaid';
 import DOMPurify from 'dompurify';
 
-let initialized = false;
+let initializedTheme: string | null = null;
 
-function ensureInit(): void {
-    if (!initialized) {
+function ensureInit(theme: string): void {
+    if (initializedTheme !== theme) {
         // strict: no click handlers / foreign scripts from diagram source (LLM-generated code).
-        mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict' });
-        initialized = true;
+        const dark = ['dark', 'cyberpunk', 'nature', 'ocean', 'sunset', 'high-contrast'].includes(theme);
+        mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'strict' });
+        initializedTheme = theme;
     }
 }
 
@@ -21,6 +22,16 @@ export function MermaidDiagram({ code }: { code: string }): React.ReactNode {
     const id = `mmd-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
     const [svg, setSvg] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
+    const [theme, setTheme] = useState('light');
+
+    useEffect(() => {
+        const root = document.documentElement;
+        const syncTheme = () => setTheme(root.getAttribute('data-theme') || 'light');
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        syncTheme();
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -32,7 +43,7 @@ export function MermaidDiagram({ code }: { code: string }): React.ReactNode {
         }
         (async () => {
             try {
-                ensureInit();
+                ensureInit(theme);
                 await mermaid.parse(code);
                 const { svg } = await mermaid.render(id, code);
                 if (!cancelled) setSvg(svg);
@@ -43,13 +54,13 @@ export function MermaidDiagram({ code }: { code: string }): React.ReactNode {
         return () => {
             cancelled = true;
         };
-    }, [code, id]);
+    }, [code, id, theme]);
 
     if (failed) {
         return (
             <pre
                 style={{
-                    background: 'var(--bg-elevated)',
+                    background: 'var(--surface-alt)',
                     borderRadius: 8,
                     padding: '1rem',
                     overflow: 'auto',
@@ -72,7 +83,7 @@ export function MermaidDiagram({ code }: { code: string }): React.ReactNode {
     return (
         <div
             style={{
-                background: 'rgba(0,0,0,0.25)',
+                background: 'var(--surface)',
                 borderRadius: 8,
                 padding: '1rem',
                 margin: '0.5rem 0',
