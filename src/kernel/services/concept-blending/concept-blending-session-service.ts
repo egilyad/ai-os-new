@@ -114,6 +114,9 @@ export class ConceptBlendingSessionService {
     async selectCandidate(sessionId: string, candidateId: string): Promise<ConceptBlendingSession> {
         const session = await this.store.get(sessionId);
         if (!session) throw new Error(`Concept Blending session not found: ${sessionId}`);
+        if (session.status === 'running') {
+            throw new Error('Candidate selection is unavailable while a Concept Blending session is running.');
+        }
         if (!session.candidates.some((candidate) => candidate.id === candidateId)) {
             throw new Error(`Concept Blending candidate not found: ${candidateId}`);
         }
