@@ -77,6 +77,7 @@ export interface BrowserSemanticElement {
     name: string;
     disabled: boolean;
     hrefPreview?: string;
+    inputKind?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'textarea';
     untrusted: true;
 }
 
@@ -326,12 +327,16 @@ export class BrowserUseService {
                 if (candidate.hrefPreview !== undefined &&
                     (typeof candidate.hrefPreview !== 'string' || candidate.hrefPreview.length > 256 ||
                         candidate.hrefPreview.includes('?') || candidate.hrefPreview.includes('#'))) continue;
+                const inputKinds = ['text', 'search', 'email', 'url', 'tel', 'textarea'] as const;
+                if (candidate.inputKind !== undefined &&
+                    !inputKinds.includes(candidate.inputKind as typeof inputKinds[number])) continue;
                 elements.push({
                     ref: candidate.ref,
                     role: candidate.role,
                     name: candidate.name,
                     disabled: candidate.disabled,
                     ...(typeof candidate.hrefPreview === 'string' ? { hrefPreview: candidate.hrefPreview } : {}),
+                    ...(typeof candidate.inputKind === 'string' ? { inputKind: candidate.inputKind as BrowserSemanticElement['inputKind'] } : {}),
                     untrusted: true,
                 });
             }
@@ -411,6 +416,77 @@ export class BrowserUseService {
                 ok: true,
                 via: 'sidecar',
                 action: 'semantic_click',
+                output: parsed.output.slice(0, RESULT_SLICE),
+                screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
+            };
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
+     * Fills one approved, non-sensitive native text field from the exact snapshot node.
+     * The sidecar never submits the surrounding form.
+     */
+    async fillSemantic(
+        snapshotId: string,
+        ref: string,
+        expectedRole: string,
+        expectedName: string,
+        expectedOrigin: string,
+        expectedInputKind: string,
+        value: string,
+        opts: { signal?: AbortSignal } = {},
+    ): Promise<BrowserActResult> {
+        let originValid = false;
+        try {
+            const parsedOrigin = new URL(expectedOrigin);
+            originValid = (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') &&
+                parsedOrigin.origin === expectedOrigin;
+        } catch { /* invalid approval target */ }
+        const allowedKinds = ['text', 'search', 'email', 'url', 'tel', 'textarea'];
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\\d{1,3}$/.test(ref) ||
+            !['textbox', 'searchbox'].includes(expectedRole) ||
+            !expectedName.trim() || expectedName.length > 120 || !originValid ||
+            !allowedKinds.includes(expectedInputKind) || typeof value !== 'string' || value.length > 2000) {
+            throw new Error('invalid semantic browser fill target or value');
+        }
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('semantic browser fill requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\\/$/, '').replace(/\\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/fill`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({
+                    snapshotId, ref, expectedRole, expectedName, expectedOrigin, expectedInputKind, value,
+                    allowedDomains: cfg.allowedDomains,
+                }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = (await response.text()).slice(0, TRANSPORT_SLICE);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as { ok?: unknown; output?: unknown; screenshot?: unknown };
+            if (parsed.ok !== true || typeof parsed.output !== 'string' ||
+                (parsed.screenshot !== undefined && typeof parsed.screenshot !== 'string')) {
+                throw new Error('sidecar returned an invalid semantic fill result');
+            }
+            return {
+                ok: true,
+                via: 'sidecar',
+                action: 'semantic_fill',
                 output: parsed.output.slice(0, RESULT_SLICE),
                 screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
             };
