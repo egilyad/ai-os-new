@@ -261,7 +261,7 @@ export class BrowserUseService {
         if (!cfg.sidecarUrl) {
             throw new Error('semantic browser snapshot requires the direct sidecar');
         }
-        const base = cfg.sidecarUrl.replace(/\\/$/, '').replace(/\\/execute$/, '');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         try {
             const response = await fetch(`${base}/snapshot`, {
@@ -294,7 +294,7 @@ export class BrowserUseService {
             for (const item of parsed.elements) {
                 if (!item || typeof item !== 'object') continue;
                 const candidate = item as Partial<BrowserSemanticElement>;
-                if (typeof candidate.ref !== 'string' || !/^e\\d{1,3}$/.test(candidate.ref) ||
+                if (typeof candidate.ref !== 'string' || !/^e\d{1,3}$/.test(candidate.ref) ||
                     typeof candidate.role !== 'string' || candidate.role.length > 32 ||
                     typeof candidate.name !== 'string' || candidate.name.length > 120 ||
                     typeof candidate.disabled !== 'boolean') continue;
