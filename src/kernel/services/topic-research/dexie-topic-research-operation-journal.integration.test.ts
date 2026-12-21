@@ -99,4 +99,40 @@ describe('DexieTopicResearchOperationJournal IndexedDB integration', () => {
       encodeURIComponent(base.idempotencyKey))).toBeUndefined();
   });
 
+  it('fails closed when the persisted finalization head is missing or inconsistent', async () => {
+    const finalizationId = 'finalized-cycle-corrupt-head';
+    const prefix = 'topic-research:follow-up:finalization:' +
+      encodeURIComponent(base.sessionId) + ':';
+    const id = prefix + encodeURIComponent(finalizationId);
+    const headId = 'topic-research:follow-up:finalization-head:' + encodeURIComponent(base.sessionId);
+    await db.keyValue.add({
+      id,
+      value: {
+        id: finalizationId,
+        sessionId: base.sessionId,
+        cycleNumber: base.cycleNumber,
+        sequence: 1,
+        finalizedAt: base.at,
+      },
+      createdAt: Date.parse(base.at),
+      version: 1,
+    });
+
+    await expect(new DexieTopicResearchOperationJournal().acquire(base))
+      .rejects.toThrow(/head does not match/);
+    expect(await db.keyValue.get('topic-research:operation:' +
+      encodeURIComponent(base.idempotencyKey))).toBeUndefined();
+
+    await db.keyValue.add({
+      id: headId,
+      value: { sessionId: base.sessionId, sequence: 2, updatedAt: base.at },
+      createdAt: Date.parse(base.at),
+      version: 1,
+    });
+    await expect(new DexieTopicResearchOperationJournal().acquire(base))
+      .rejects.toThrow(/head does not match/);
+    expect(await db.keyValue.get('topic-research:operation:' +
+      encodeURIComponent(base.idempotencyKey))).toBeUndefined();
+  });
+
 });
