@@ -1,5 +1,16 @@
-import type { SesConfig, SesExecutionSettings, SesPersistedSession, SesSessionStore, SesIterationExecutor } from '../../contracts/ses';
+import type {
+  SesConfig,
+  SesExecutionSettings,
+  SesPersistedSession,
+  SesSessionStore,
+  SesIterationExecutor,
+} from '../../contracts/ses';
 import { SesLoopEngine } from './ses-loop-engine';
+
+export interface SesResumeBudget {
+  readonly maxAttemptsPerStep?: number;
+  readonly maxTotalAttempts?: number;
+}
 
 export class SesSessionService {
   constructor(
@@ -8,38 +19,60 @@ export class SesSessionService {
     private readonly now: () => string = () => new Date().toISOString(),
   ) {}
 
-  async createSession(id: string, config: SesConfig, execution: SesExecutionSettings): Promise<SesPersistedSession> {
+  async createSession(
+    id: string,
+    config: SesConfig,
+    execution: SesExecutionSettings,
+  ): Promise<SesPersistedSession> {
     if (!id.trim()) throw new Error('SES session ID is required.');
+    if (!execution.question.trim() || !execution.provider.trim() || !execution.model.trim()) {
+      throw new Error('SES question, provider and model are required.');
+    }
     const timestamp = this.now();
     const session: SesPersistedSession = {
-      id, config, execution, status: 'created', accepted: [], attempts: [],
-      totalAttempts: 0, rejectedDuplicates: 0, createdAt: timestamp, updatedAt: timestamp,
+      id,
+      config,
+      execution,
+      status: 'created',
+      accepted: [],
+      attempts: [],
+      totalAttempts: 0,
+      rejectedDuplicates: 0,
+      createdAt: timestamp,
+      updatedAt: timestamp,
     };
     await this.store.create(session);
     return session;
   }
 
   async runSession(sessionId: string, signal?: AbortSignal): Promise<SesPersistedSession> {
-    const existing = await this.store.get(sessionId);
-    if (!existing) throw new Error(`SES session not found: ${sessionId}`);
-    if (existing.status === 'completed') return existing;
-    const current = await this.store.claim(sessionId, this.now());
-    if (!current) {
+    const beforeClaim = await this.store.get(sessionId);
+    if (!beforeClaim) throw new Error('SES session not found: ' + sessionId);
+    if (beforeClaim.status === 'completed') return beforeClaim;
+    if (beforeClaim.status === 'running') throw new Error('SES session is already running: ' + sessionId);
+
+    const started = await this.store.claimForRun(sessionId, this.now());
+    if (!started) {
       const latest = await this.store.get(sessionId);
       if (latest?.status === 'completed') return latest;
-      throw new Error(`SES session is already running or cannot be claimed: ${sessionId}`);
+      if (latest?.status === 'running') throw new Error('SES session is already running: ' + sessionId);
+      throw new Error('SES session could not be claimed for execution: ' + sessionId);
     }
+
     try {
-      const engine = new SesLoopEngine(this.createExecutor(current));
-      const result = await engine.run(current.config, {
-        initialAccepted: current.accepted,
-        initialAttempts: current.attempts,
-        initialTotalAttempts: current.totalAttempts,
-        initialRejectedDuplicates: current.rejectedDuplicates,
+      const engine = new SesLoopEngine(this.createExecutor(started));
+      const result = await engine.run(started.config, {
+        initialAccepted: started.accepted,
+        initialAttempts: started.attempts,
+        initialTotalAttempts: started.totalAttempts,
+        initialRejectedDuplicates: started.rejectedDuplicates,
         signal,
+        now: this.now,
         onCheckpoint: async (snapshot) => {
           const latest = await this.store.get(sessionId);
-          if (!latest || latest.status !== 'running') throw new Error('SES session checkpoint ownership was lost.');
+          if (!latest || latest.status !== 'running') {
+            throw new Error('SES session checkpoint ownership was lost.');
+          }
           await this.store.save({
             ...latest,
             accepted: [...snapshot.accepted],
@@ -51,9 +84,11 @@ export class SesSessionService {
         },
       });
       const latest = await this.store.get(sessionId);
-      if (!latest) throw new Error(`SES session disappeared: ${sessionId}`);
+      if (!latest) throw new Error('SES session disappeared: ' + sessionId);
       const status = result.stopReason === 'target_reached' ? 'completed'
-        : result.stopReason === 'aborted' ? 'paused' : 'failed';
+        : result.stopReason === 'aborted' ||
+          result.stopReason === 'max_total_attempts' ||
+          result.stopReason === 'max_attempts_per_step' ? 'paused' : 'failed';
       const completed: SesPersistedSession = {
         ...latest,
         status,
@@ -71,12 +106,40 @@ export class SesSessionService {
       const latest = await this.store.get(sessionId);
       if (latest) {
         await this.store.save({
-          ...latest, status: 'failed',
+          ...latest,
+          status: 'failed',
           errorMessage: error instanceof Error ? error.message : String(error),
           updatedAt: this.now(),
         });
       }
       throw error;
     }
+  }
+
+  async resumeSession(
+    sessionId: string,
+    budget: SesResumeBudget = {},
+    signal?: AbortSignal,
+  ): Promise<SesPersistedSession> {
+    const current = await this.store.get(sessionId);
+    if (!current) throw new Error('SES session not found: ' + sessionId);
+    if (current.status !== 'paused' && current.status !== 'failed') {
+      throw new Error('Only paused or failed SES sessions can be resumed.');
+    }
+
+    const config: SesConfig = { ...current.config, ...budget };
+    if (budget.maxTotalAttempts !== undefined &&
+        (!Number.isInteger(budget.maxTotalAttempts) || budget.maxTotalAttempts <= current.totalAttempts)) {
+      throw new Error('Resumed maxTotalAttempts must exceed attempts already consumed.');
+    }
+    const currentStep = current.accepted.length + 1;
+    const usedForStep = current.attempts.filter((attempt) => attempt.step === currentStep).length;
+    if (budget.maxAttemptsPerStep !== undefined &&
+        (!Number.isInteger(budget.maxAttemptsPerStep) || budget.maxAttemptsPerStep <= usedForStep)) {
+      throw new Error('Resumed maxAttemptsPerStep must exceed attempts already used in the current step.');
+    }
+
+    await this.store.save({ ...current, config, status: 'paused', updatedAt: this.now() });
+    return this.runSession(sessionId, signal);
   }
 }
