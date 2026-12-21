@@ -58,11 +58,23 @@ export interface SesIterationExecutor {
   generateCandidate(ctx: SesIterationContext, signal?: AbortSignal): Promise<SesCandidateProposal>;
 }
 
+export interface SesExecutionSettings {
+  readonly question: string;
+  readonly provider: string;
+  readonly model: string;
+  readonly maxTokens: number;
+  readonly requestsPerMinute: number;
+  readonly tokensPerMinute: number;
+  readonly temperature?: number;
+  readonly topP?: number;
+}
+
 export type SesSessionStatus = 'created' | 'running' | 'paused' | 'completed' | 'failed';
 
 export interface SesPersistedSession {
   readonly id: string;
   readonly config: SesConfig;
+  readonly execution: SesExecutionSettings;
   readonly status: SesSessionStatus;
   readonly accepted: readonly SesAcceptedItem[];
   readonly attempts: readonly SesIterationAttempt[];
