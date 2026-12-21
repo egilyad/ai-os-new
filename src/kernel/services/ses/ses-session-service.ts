@@ -14,6 +14,8 @@ export interface SesResumeBudget {
 }
 
 export class SesSessionService {
+  private readonly activeControllers = new Map<string, AbortController>();
+
   constructor(
     private readonly store: SesSessionStore,
     private readonly createExecutor: (session: SesPersistedSession) => SesIterationExecutor,
@@ -71,6 +73,13 @@ export class SesSessionService {
     return session;
   }
 
+  stopSession(sessionId: string): boolean {
+    const controller = this.activeControllers.get(sessionId);
+    if (!controller) return false;
+    controller.abort();
+    return true;
+  }
+
   async runSession(sessionId: string, signal?: AbortSignal): Promise<SesPersistedSession> {
     const beforeClaim = await this.store.get(sessionId);
     if (!beforeClaim) throw new Error('SES session not found: ' + sessionId);
@@ -85,6 +94,12 @@ export class SesSessionService {
       throw new Error('SES session could not be claimed for execution: ' + sessionId);
     }
 
+    const runController = new AbortController();
+    this.activeControllers.set(sessionId, runController);
+    const abortFromCaller = () => runController.abort();
+    if (signal?.aborted) runController.abort();
+    else signal?.addEventListener('abort', abortFromCaller, { once: true });
+
     try {
       const engine = new SesLoopEngine(this.createExecutor(started));
       const result = await engine.run(started.config, {
@@ -92,7 +107,7 @@ export class SesSessionService {
         initialAttempts: started.attempts,
         initialTotalAttempts: started.totalAttempts,
         initialRejectedDuplicates: started.rejectedDuplicates,
-        signal,
+        signal: runController.signal,
         now: this.now,
         onCheckpoint: async (snapshot) => {
           const latest = await this.store.get(sessionId);
@@ -140,6 +155,11 @@ export class SesSessionService {
         });
       }
       throw error;
+    } finally {
+      signal?.removeEventListener('abort', abortFromCaller);
+      if (this.activeControllers.get(sessionId) === runController) {
+        this.activeControllers.delete(sessionId);
+      }
     }
   }
 
