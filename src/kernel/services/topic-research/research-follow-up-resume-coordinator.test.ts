@@ -17,7 +17,7 @@ const session = {
   createdAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z',
 } as unknown as TopicResearchSessionRecord;
 
-function setup(current: TopicResearchSessionRecord = session, finalizations: readonly ResearchFollowUpFinalizationRecord[] = []) {
+function setup(current: TopicResearchSessionRecord = session, finalizations: readonly ResearchFollowUpFinalizationRecord[] = [], cycles: readonly ResearchFollowUpCycleRecord[] = []) {
   const sessions: TopicResearchSessionStore = {
     create: vi.fn(async () => undefined), get: vi.fn(async () => current), list: vi.fn(async () => [current]),
     saveCheckpoint: vi.fn(async () => undefined), claimForRun: vi.fn(async () => null),
@@ -26,7 +26,7 @@ function setup(current: TopicResearchSessionRecord = session, finalizations: rea
   let seq = 0;
   const persisted: ResearchFollowUpPersistence = {
     appendReviewHistory: vi.fn(), listReviewHistories: vi.fn(async () => []),
-    listCycles: vi.fn(async () => []),
+    listCycles: vi.fn(async () => cycles),
     appendFinalization: vi.fn(), listFinalizations: vi.fn(async () => finalizations),
     appendCycle: vi.fn(async (cycle: ResearchFollowUpCycle, expected: number) => {
       expect(expected).toBe(seq);
@@ -90,7 +90,16 @@ describe('ResearchFollowUpResumeCoordinator', () => {
       taskCounts: { total: 0, accepted: 0, skipped: 0, needsReview: 0, rejected: 0, blocked: 0, failed: 0 },
       taskIds: [], reasons: [],
     } as ResearchFollowUpFinalizationRecord;
-    const { coordinator, persisted } = setup(previousCycle, [finalized]);
+    const previousSnapshot = {
+      id: 'cycle-1', sessionId: 'resume-1', sessionRevision: 2, sequence: 1,
+      calculatedAt: '2026-12-21T02:00:00Z',
+      cycle: {
+        id: 'cycle-1', sessionId: 'resume-1', sessionRevision: 2, calculatedAt: '2026-12-21T02:00:00Z',
+        freshQueue: { id: 'fresh-1', sessionId: 'resume-1', sessionRevision: 2, calculatedAt: '2026-12-21T02:00:00Z', tasks: [] },
+        feedback: {}, plan: { id: 'plan-1', queueId: 'queue-1', sessionId: 'resume-1', sessionRevision: 2 },
+      },
+    } as unknown as ResearchFollowUpCycleRecord;
+    const { coordinator, persisted } = setup(previousCycle, [finalized], [previousSnapshot]);
     const result = await coordinator.resume({
       sessionId: 'resume-1', calculatedAt: '2026-12-21T03:00:00Z', freshnessWindowDays: 365,
     });
