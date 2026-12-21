@@ -1263,6 +1263,50 @@ class RestrictedAdapter implements ISourceAdapter {
     }
 }
 
+/**
+ * Fetches a public HTTPS research result for evidence enrichment.
+ * Redirects to another origin and non-text payloads are rejected.
+ */
+export async function fetchResearchSourceUrl(
+    rawUrl: string,
+    signal?: AbortSignal,
+): Promise<{ url: string; title: string; text: string }> {
+    let requested: URL;
+    try { requested = new URL(rawUrl); } catch { throw new Error('Research source URL is invalid.'); }
+    const hostname = requested.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    const ipLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':');
+    const localHostname = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+        hostname.endsWith('.local') || hostname.endsWith('.internal') ||
+        hostname.endsWith('.test') || !hostname.includes('.');
+    if (requested.protocol !== 'https:' || requested.username || requested.password || ipLiteral || localHostname) {
+        throw new Error('Research source fetch requires a public HTTPS URL without embedded credentials or IP literals.');
+    }
+    const response = await safeFetch(requested.toString(), 10_000, signal);
+    if (!response) throw new Error('Research source fetch failed.');
+    const finalUrl = new URL(response.url || requested.toString());
+    if (finalUrl.origin !== requested.origin) {
+        response.body?.cancel()?.catch(() => {});
+        throw new Error('Research source fetch redirected outside the requested origin.');
+    }
+    const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+    if (!contentType.includes('text/html') && !contentType.includes('text/plain') &&
+        !contentType.includes('application/json') && !contentType.includes('application/xml')) {
+        response.body?.cancel()?.catch(() => {});
+        throw new Error('Research source fetch returned a non-text content type.');
+    }
+    const rawText = (await response.text()).slice(0, 200_000);
+    const title = rawText.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
+        ?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500) ?? finalUrl.hostname;
+    const text = rawText.includes('<')
+        ? rawText.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+            .replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ')
+            .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+            .replace(/\s+/g, ' ').trim()
+        : rawText.trim();
+    if (!text) throw new Error('Research source fetch returned no readable text.');
+    return { url: finalUrl.toString(), title, text: text.slice(0, 50_000) };
+}
+
 export {
     DuckDuckGoAdapter,
     WikipediaAdapter,
