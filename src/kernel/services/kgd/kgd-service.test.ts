@@ -124,6 +124,12 @@ describe('KgdService', () => {
           category: 'fact' as const, normalizedText: 'graph memory', qualifiers: null,
           evidence: { quote: 'Graph memory', startOffset: 0, endOffset: 13, sourceVersion: 'v1', sourceHash: 'sha256:abc' },
           extraction: { provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T11:00:00.000Z' },
+        }, {
+          claimId: 'claim-2', topicId: 'memory', dimension: 'architecture',
+          text: 'Graph memory supports persistence', sourceId: 'article-1', confidence: 0.8,
+          category: 'fact' as const, normalizedText: 'graph memory persistence', qualifiers: null,
+          evidence: { quote: 'Graph memory', startOffset: 0, endOffset: 12, sourceVersion: 'v1', sourceHash: 'sha256:abc' },
+          extraction: { provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T11:00:00.000Z' },
         }],
         provider: 'test-provider', model: 'test-model', extractedAt: '2026-12-21T11:00:00.000Z',
       },
@@ -137,7 +143,10 @@ describe('KgdService', () => {
       },
     };
     const record = await service.analyze({
-      corpus, topicIds: ['memory'], dimensions: ['architecture'], claims: [],
+      corpus, topicIds: ['memory'], dimensions: ['architecture'], claims: [
+        { claimId: 'claim-1', topicId: 'memory', dimension: 'architecture', text: 'Graph memory', sourceId: 'article-1', confidence: 0.9 },
+        { claimId: 'claim-2', topicId: 'memory', dimension: 'architecture', text: 'Graph memory supports persistence', sourceId: 'article-1', confidence: 0.8 },
+      ],
       evidence,
     });
     expect(record.evidence).toEqual(evidence);
