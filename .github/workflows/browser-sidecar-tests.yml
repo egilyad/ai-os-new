@@ -35,7 +35,7 @@ jobs:
 
       - name: Compile sidecar modules
         working-directory: docker/browser-use-sidecar
-        run: ../../.venv/bin/python -m py_compile server.py ssrf_guard.py
+        run: ../../.venv/bin/python -m py_compile server.py ssrf_guard.py execution_envelope.py
 
       - name: Run sidecar unit tests
         working-directory: docker/browser-use-sidecar
