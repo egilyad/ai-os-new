@@ -52,8 +52,8 @@ function cycleStatus(tasks: readonly ResearchFollowUpTaskLifecycle[]): ResearchF
   if (!tasks.length) return 'completed';
   const statuses = tasks.map(task => task.status);
   if (statuses.every(status => status === 'accepted' || status === 'skipped')) return 'completed';
-  if (statuses.some(status => status === 'running' || status === 'result_ready'
-      || status === 'acknowledgement_pending'
+  if (statuses.includes('running')) return 'running';
+  if (statuses.some(status => status === 'result_ready' || status === 'acknowledgement_pending'
       || status === 'queued' || status === 'completed_unreviewed'
       || tasks.some(task => task.status === 'failed' && task.retryAssessment.decision === 'retry_eligible'))) return 'waiting';
   if (statuses.some(status => status === 'needs_review' || status === 'rejected')) return 'needs_review';
