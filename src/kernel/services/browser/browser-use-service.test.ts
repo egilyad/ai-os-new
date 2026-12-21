@@ -216,7 +216,7 @@ describe('BrowserUseService (phase70)', () => {
                 urlOrigin: 'https://example.com',
                 elements: [
                     { ref: 'e1', role: 'button', name: 'Continue', disabled: false },
-                    { ref: 'e2', role: 'textbox', name: 'Search', disabled: false },
+                    { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, inputKind: 'text' },
                     { ref: 'bad-ref', role: 'button', name: 'Ignored', disabled: false },
                     { ref: 'e4', role: 'button', name: 'x'.repeat(121), disabled: false },
                     { ref: 'e5', role: 'button', name: 'Disabled', disabled: true },
@@ -234,7 +234,7 @@ describe('BrowserUseService (phase70)', () => {
         expect(snapshot.urlOrigin).toBe('https://example.com');
         expect(snapshot.elements).toEqual([
             { ref: 'e1', role: 'button', name: 'Continue', disabled: false, untrusted: true },
-            { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, untrusted: true },
+            { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, inputKind: 'text', untrusted: true },
             { ref: 'e5', role: 'button', name: 'Disabled', disabled: true, untrusted: true },
         ]);
         await svc.destroy();
