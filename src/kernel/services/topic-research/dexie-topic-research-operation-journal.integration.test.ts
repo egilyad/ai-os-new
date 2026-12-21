@@ -80,7 +80,15 @@ describe('DexieTopicResearchOperationJournal IndexedDB integration', () => {
         sessionId: base.sessionId,
         cycleNumber: base.cycleNumber,
         sequence: 1,
+        finalizedAt: base.at,
       },
+      createdAt: Date.parse(base.at),
+      version: 1,
+    });
+    const headId = 'topic-research:follow-up:finalization-head:' + encodeURIComponent(base.sessionId);
+    await db.keyValue.add({
+      id: headId,
+      value: { sessionId: base.sessionId, sequence: 1, updatedAt: base.at },
       createdAt: Date.parse(base.at),
       version: 1,
     });
