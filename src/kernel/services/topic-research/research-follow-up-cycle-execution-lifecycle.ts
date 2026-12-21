@@ -112,7 +112,7 @@ export class ResearchFollowUpCycleExecutionLifecycle {
       const explicitlyRequeuedAfterAcceptance = input.queue.tasks.find(item => item.id === taskId)
         ?.signals.includes('review_accepted_signal_persists') ?? false;
       if (decision === 'retry_exhausted' || decision === 'terminal_failure'
-          || decision === 'in_progress' || decision === 'checkpoint_required'
+          || decision === 'in_progress'
           || decision === 'review_required' || decision === 'deferred'
           || (decision === 'accepted' && !explicitlyRequeuedAfterAcceptance)) {
         throw new Error(`Follow-up task ${taskId} cannot be dispatched: ${decision}. ${task.retryAssessment.reason}`);
@@ -132,8 +132,10 @@ export class ResearchFollowUpCycleExecutionLifecycle {
           sessionId: input.sessionId, item, at: input.at, project: input.project,
         });
         checkpointResults.push({ taskId: item.taskId, status: checkpoint.status, detail: checkpoint.detail });
-        if (checkpoint.status === 'checkpointed' || checkpoint.status === 'already_checkpointed'
-            || checkpoint.status === 'acknowledgement_pending') {
+        // Do not append a review while the journal is still result_ready.
+        // Recovery must first reclaim the result and complete its fenced
+        // acknowledgement; only then may review history advance the task.
+        if (checkpoint.status === 'checkpointed' || checkpoint.status === 'already_checkpointed') {
           reviewable.push(item.outcome);
         }
       } else if (item.status === 'completed' && item.outcome) {
