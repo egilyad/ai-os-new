@@ -61,9 +61,22 @@ export const GeminiAnomaliesTab: React.FC<Props> = ({ service, sessionId }) => {
             </button>
 
             {data && data.anomalies.length === 0 && (
-                <div style={{ ...cardStyle, textAlign: 'center', padding: 30, color: 'var(--success)' }}>
-                    <CheckCircle2 size={32} style={{ marginBottom: 8, opacity: 0.5 }} />
-                    <div>No anomalies detected</div>
+                <div style={{ ...cardStyle, textAlign: 'center', padding: 30, color: data.status === 'complete' ? 'var(--success)' : 'var(--slate-400)' }}>
+                    {data.status === 'complete' ? (
+                        <>
+                            <CheckCircle2 size={32} style={{ marginBottom: 8, opacity: 0.5 }} />
+                            <div>No anomalies detected in the supplied session records</div>
+                        </>
+                    ) : (
+                        <>
+                            <AlertTriangle size={32} style={{ marginBottom: 8, opacity: 0.7 }} />
+                            <div>
+                                {data.status === 'failed'
+                                    ? 'Anomaly analysis failed; no conclusion can be drawn.'
+                                    : 'Analysis inconclusive: no proposed anomaly could be validated against the supplied evidence.'}
+                            </div>
+                        </>
+                    )}
                 </div>
             )}
 
