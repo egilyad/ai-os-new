@@ -168,8 +168,21 @@ export const registerPhase78: Phase = ({ register }) => {
                         const actionsText = result.actions === undefined
                             ? ''
                             : (JSON.stringify(result.actions) ?? '').slice(0, 2500);
+                        const rawScreenshot = result.screenshot?.trim();
+                        let browserPreview: { dataUrl: string; alt: string } | undefined;
+                        if (rawScreenshot && rawScreenshot.length <= 200_000) {
+                            const dataUrlMatch = /^(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/i.exec(rawScreenshot);
+                            const base64 = dataUrlMatch ? null : /^[A-Za-z0-9+/=]+$/.test(rawScreenshot) ? rawScreenshot : null;
+                            if (dataUrlMatch) {
+                                browserPreview = { dataUrl: dataUrlMatch[1], alt: 'Последний скриншот браузера' };
+                            } else if (base64) {
+                                const mime = base64.startsWith('iVBOR') ? 'image/png' : base64.startsWith('UklGR') ? 'image/webp' : 'image/jpeg';
+                                browserPreview = { dataUrl: `data:${mime};base64,${base64}`, alt: 'Последний скриншот браузера' };
+                            }
+                        }
                         return {
                             ok: result.ok,
+                            browserPreview,
                             detail: [
                                 actionsText,
                                 finalState.slice(0, 1000),
