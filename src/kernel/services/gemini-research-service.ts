@@ -184,7 +184,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
         const start = Date.now();
         try {
             if (this._abortController.signal.aborted) {
-                return { query, answer: 'Cancelled', sources: [], confidence: 0, latency: 0 };
+                return { query, answer: 'Cancelled', evidenceMode: 'model_knowledge_only', sources: [], latency: 0 };
             }
             const resp = await this.deps.googleGenAI.generateContent(
                 buildMessages(SEARCH_PROMPT, query),
@@ -194,12 +194,6 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             );
             const parsed = extractJson(resp.content, SearchResponseSchema);
             if (parsed) {
-                const sources: GeminiResearchSource[] = (parsed.sources || []).map((s) => ({
-                    title: s.title,
-                    uri: s.uri,
-                    snippet: s.snippet.slice(0, 300),
-                    relevanceScore: s.relevanceScore ?? 0.5,
-                }));
                 return {
                     query,
                     answer: parsed.answer,
@@ -221,8 +215,8 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             return {
                 query,
                 answer: `Search failed: ${msg}`,
+                evidenceMode: 'model_knowledge_only',
                 sources: [],
-                confidence: 0,
                 latency: Date.now() - start,
             };
         }
