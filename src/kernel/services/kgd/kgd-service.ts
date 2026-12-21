@@ -128,7 +128,14 @@ export class KgdService {
     const updated: KgdAnalysisRecord = {
       ...current,
       gaps: current.gaps.map((gap) => gap.gapId === gapId ? { ...gap, status } : gap),
-      updatedAt: this.now(),
+      updatedAt: (() => {
+        const candidate = Date.parse(this.now());
+        const previous = Date.parse(current.updatedAt);
+        if (!Number.isFinite(candidate) || !Number.isFinite(previous)) {
+          throw new Error('KGD update timestamps must be valid ISO timestamps.');
+        }
+        return new Date(Math.max(candidate, previous + 1)).toISOString();
+      })(),
     };
     await this.store.save(updated, current.updatedAt);
     return updated;
