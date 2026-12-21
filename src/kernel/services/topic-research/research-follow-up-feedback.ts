@@ -54,6 +54,11 @@ export function applyResearchFollowUpFeedback(input: {
   const explanations: Record<string, string> = {};
   const tasks: ResearchFollowUpTask[] = [];
 
+  const freshTaskIds = new Set(freshQueue.tasks.map(task => task.id));
+  for (const [taskId, review] of latest) {
+    if (review.disposition === 'accepted' && !freshTaskIds.has(taskId)) acceptedTaskIds.push(taskId);
+  }
+
   for (const task of freshQueue.tasks) {
     if (!task.id.trim() || seen.has(task.id)) throw new Error('Fresh queue contains empty or duplicate task IDs.');
     seen.add(task.id);
@@ -65,7 +70,17 @@ export function applyResearchFollowUpFeedback(input: {
     reviewByTaskId[task.id] = review.disposition;
     explanations[task.id] = review.detail;
     if (review.disposition === 'accepted') {
-      acceptedTaskIds.push(task.id);
+      // A fresh prioritizer signal means the gap is still observable despite
+      // prior acceptance; keep it visible for another evidence pass.
+      tasks.push({
+        ...task,
+        priority: Math.min(1, task.priority + 0.02),
+        explanation: `${task.explanation} A prior review accepted this task, but the fresh coverage snapshot still emits the signal.`,
+        signals: unique([...task.signals, 'review_accepted_signal_persists']),
+      });
+      retryTaskIds.push(task.id);
+      reviewByTaskId[task.id] = 'needs_review';
+      explanations[task.id] = 'Previously accepted, but the current queue still reports an actionable signal.';
       continue;
     }
     if (review.disposition === 'blocked' || review.disposition === 'skipped') {
