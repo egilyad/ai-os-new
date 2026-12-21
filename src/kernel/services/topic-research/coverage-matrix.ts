@@ -58,7 +58,7 @@ function evaluateNodeDimension(
     const linkedClaims = new Set(records.flatMap((record) => record.claimSourceLinks.map((link) => link.claimId)));
     const linkedSources = new Set(records.flatMap((record) => record.claimSourceLinks.map((link) => link.sourceId)));
     const linksComplete = claims.length > 0 && claims.every((claimId) => linkedClaims.has(claimId))
-      && sources.length > 0 && [...linkedSources].every((sourceId) => sources.includes(sourceId));
+      && sources.length > 0 && sources.every((sourceId) => linkedSources.has(sourceId));
     const crossChecked = records.some((record) => record.crossCheckRecorded);
     const state: CoverageCellState = linksComplete && crossChecked ? 'supported'
       : claims.length || sources.length ? 'partial' : 'gap';
@@ -71,11 +71,12 @@ function evaluateNodeDimension(
   if (dimension === 'source') {
     const clusters = uniqueSorted(records.flatMap((record) =>
       record.sources.flatMap((source) => source.originClusterId ? [source.originClusterId] : [])));
-    const state: CoverageCellState = clusters.length >= 2 ? 'supported' : clusters.length === 1 ? 'partial' : 'gap';
+    const sourceCount = uniqueSorted(records.flatMap((record) => record.sources.map((source) => source.sourceId))).length;
+    const state: CoverageCellState = clusters.length >= 2 ? 'supported' : clusters.length === 1 ? 'partial' : sourceCount ? 'unknown' : 'gap';
     return cell(profileNodeId, dimension, state, records,
       clusters.length >= 2 ? `Evidence spans ${clusters.length} distinct source-origin clusters.`
         : clusters.length === 1 ? 'Only one source-origin cluster is represented; independent corroboration is not established.'
-          : 'No source references are recorded.');
+          : sourceCount ? 'Source references exist, but origin clusters are not known; independence cannot be assessed.' : 'No source references are recorded.');
   }
 
   if (dimension === 'depth') {
