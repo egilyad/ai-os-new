@@ -674,4 +674,163 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result.tensions).toEqual([]);
     });
 
+
+    it('grounds observed anomalies in exact session source and claim references', async () => {
+        const session = {
+            id: 'session-1',
+            title: 'Research session',
+            initialQuestion: 'Does the intervention work?',
+            status: 'complete',
+            createdAt: 1,
+            updatedAt: 2,
+            loops: [{
+                question: { id: 'q1', text: 'What is the measured effect?', parentId: null, depth: 0, timestamp: 1 },
+                sources: [{
+                    id: 'source-1',
+                    title: 'Study A',
+                    url: 'https://example.org/study-a',
+                    snippet: 'The study reports an improvement.',
+                    category: 'academic',
+                    sourceType: 'arxiv',
+                    relevanceScore: 0.9,
+                    timestamp: 123450,
+                }],
+                claims: [{
+                    id: 'claim-1',
+                    text: 'The intervention improved the measured outcome.',
+                    sourceId: 'source-1',
+                    confidence: 0.8,
+                    contradictions: ['A later study reports no significant effect.'],
+                    timestamp: 1,
+                }],
+                synthesis: {
+                    summary: 'Mixed results.',
+                    keyFindings: ['One study reports improvement.'],
+                    confidence: 0.5,
+                    gaps: ['No comparable replication found.'],
+                    newQuestions: [],
+                    timestamp: 1,
+                },
+                status: 'complete',
+                startedAt: 1,
+                completedAt: 2,
+            }],
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                anomalies: [{
+                    type: 'contradiction',
+                    severity: 'warning',
+                    evidenceBasis: 'observed',
+                    description: 'The recorded claim conflicts with the supplied contradiction note.',
+                    sourceIds: ['S1', 'S999'],
+                    claimIds: ['C1', 'C999'],
+                    unresolvedQuestions: ['Are the studies methodologically comparable?'],
+                    recommendation: 'Compare study populations and methods.',
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: { getSession: vi.fn(() => session) } as never,
+        });
+
+        const result = await service.detectAnomalies('session-1');
+
+        expect(result.anomalies).toHaveLength(1);
+        expect(result.anomalies[0]).toEqual(expect.objectContaining({
+            evidenceBasis: 'observed',
+            evidence: [expect.objectContaining({
+                evidenceId: 'S1',
+                source: expect.objectContaining({ uri: 'https://example.org/study-a' }),
+            })],
+            affectedClaims: [{
+                claimId: 'C1',
+                text: 'The intervention improved the measured outcome.',
+            }],
+        }));
+        expect(result.anomalies[0]?.evidence.some((item) => item.evidenceId === 'S999')).toBe(false);
+        expect(result.anomalies[0]?.affectedClaims.some((claim) => claim.claimId === 'C999')).toBe(false);
+        const prompt = (generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>)
+            .map((message) => message.content)
+            .join('\\n');
+        expect(prompt).toContain('[S1] Source: Study A');
+        expect(prompt).toContain('[C1] Claim: The intervention improved the measured outcome.');
+        expect(prompt).toContain('Recorded contradictions');
+    });
+
+    it('keeps hypotheses distinct and rejects ungrounded observed or inferred anomalies', async () => {
+        const session = {
+            id: 'session-2',
+            title: 'Minimal session',
+            initialQuestion: 'What is known?',
+            status: 'complete',
+            createdAt: 1,
+            updatedAt: 2,
+            loops: [{
+                question: { id: 'q1', text: 'What is known?', parentId: null, depth: 0, timestamp: 1 },
+                sources: [],
+                claims: [],
+                synthesis: null,
+                status: 'complete',
+                startedAt: 1,
+                completedAt: 2,
+            }],
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                anomalies: [
+                    {
+                        type: 'data_gap',
+                        severity: 'info',
+                        evidenceBasis: 'hypothesis',
+                        description: 'A relevant population subgroup may be missing.',
+                        sourceIds: ['S999'],
+                        claimIds: [],
+                        unresolvedQuestions: ['Was this subgroup included in the study design?'],
+                        recommendation: 'Inspect the study inclusion criteria.',
+                    },
+                    {
+                        type: 'source_bias',
+                        severity: 'warning',
+                        evidenceBasis: 'observed',
+                        description: 'An unsupported claim of observed bias.',
+                        sourceIds: [],
+                        claimIds: [],
+                        unresolvedQuestions: [],
+                        recommendation: 'Review source selection.',
+                    },
+                    {
+                        type: 'methodology_flaw',
+                        severity: 'warning',
+                        evidenceBasis: 'inferred',
+                        description: 'An unsupported inference.',
+                        sourceIds: [],
+                        claimIds: [],
+                        unresolvedQuestions: ['Could the method be weak?'],
+                        recommendation: 'Inspect methodology.',
+                    },
+                ],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: { getSession: vi.fn(() => session) } as never,
+        });
+
+        const result = await service.detectAnomalies('session-2');
+
+        expect(result.anomalies).toHaveLength(1);
+        expect(result.anomalies[0]).toEqual(expect.objectContaining({
+            evidenceBasis: 'hypothesis',
+            evidence: [],
+            affectedClaims: [],
+            unresolvedQuestions: ['Was this subgroup included in the study design?'],
+        }));
+    });
+
 });
