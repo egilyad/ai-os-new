@@ -321,3 +321,40 @@ No keys were resolved, no provider adapters or health checks were invoked, and n
 P1–P3 remain **UNKNOWN / NOT VERIFIED** in the running OS. P2 (independent Analyst/Judge execution) remains unproven. End-to-end paid-fallback exclusion is **not established** and the debate resolver audit identifies a path that must be included in any future restriction/verification. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
 
 Next source-audit target: trace the concrete KGD/EK execution entry point to its injected LLM callback and identify whether its selected provider/model is recorded on the same execution record. The local allowlisted JSON capture is still required before E1 can be accepted.
+
+
+## 16. KGD/EK pilot execution boundary audit — 2026-12-21
+
+Source inspection at PR head `934aa599effdaa21d2d78a83f8d774e138dd0929`. This audit distinguishes the offline E1 pilot, the KGD/EK service skeleton, and the application's general agent/research runtimes.
+
+### Offline pilot is intentionally not an Analyst/Judge runtime
+
+- `scripts/kgd_pilot/README.md` explicitly defines the directory as an offline fixture stage outside `src/`; its scripts validate hypotheses and are not production code.
+- `runtime_preflight.py` accepts a manually supplied, non-secret manifest for analyst, judge and embeddings. Its result always sets `live_verified: false` and `E1_accepted: false`; distinct provider/model strings are only distinct declarations, not evidence of independent runtime execution.
+- The README explicitly says that offline tests use no API keys, network, model calls or paid services, and that passing them does not establish LLM gap precision/recall, EK closure or External Discovery value.
+- Consequently, there is no live Analyst or Judge execution in this pilot stage to trace. A local manifest can record user-attested configuration, but cannot substitute for runtime evidence.
+
+### KGD service skeleton is deterministic and provider-independent
+
+- `src/kernel/services/kgd/coverage-map-builder.ts` builds coverage cells from supplied claims and deterministic thresholds.
+- `src/kernel/services/kgd/gap-detector.ts` maps missing/thin/contradictory coverage cells to deterministic gap records and suggested queries.
+- The inspected KGD contracts carry claim/source/confidence and coverage metadata; these functions do not call an LLM, select a provider/model, resolve credentials, or execute a Judge.
+
+### EK service is port-driven retrieval, not an LLM agent
+
+- `src/kernel/services/ek/enrichment-service.ts` first asks an approval port to approve a query, then calls a source-search/fetch port and optional trust dossier port. It validates HTTPS/origin boundaries and records provenance.
+- `ResearchAdapterEkSourcePort` bridges existing research source adapters to search/fetch. It does not select an LLM provider/model or instantiate an Analyst/Judge.
+- The inspected service registration tree contains the Research Engine registration, but no dedicated KGD/EK registration phase was found in this bounded path audit. Do not infer that these KGD/EK classes are already wired into a live autonomous agent pipeline.
+
+### General Research Engine is a separate path
+
+- `phase9-research-engine.ts` registers `ResearchEngineService` with an event bus and source-adapter registry. Its inspected constructor has no LLM client, Analyst role, Judge role, or model-routing dependency.
+- Its epistemic loop searches configured source adapters, extracts claims and synthesizes from those results. That is a separate deterministic research path, not proof of the KGD/EK pilot's intended LLM Analyst/Judge execution.
+
+### Updated interpretation
+
+The current repository contains (1) an offline KGD/EK experiment harness, (2) deterministic KGD algorithms, (3) a port-based EK retrieval service, and (4) a separate source-adapter Research Engine. The inspected code does not yet establish a single end-to-end KGD/EK pipeline that invokes a configured Analyst, independently invokes a Judge, pins both to verified models/providers, and records per-execution provenance.
+
+This narrows the next implementation/research question: identify the intended integration boundary for the future Analyst/Judge experiment rather than treating the existing KGD/EK service skeleton or general Research Engine as that runtime.
+
+No provider calls, credential resolution, model checks, or network requests were made. No production code was changed. E1 remains **PENDING LOCAL CAPTURE**; E2 remains **NO-GO**.
