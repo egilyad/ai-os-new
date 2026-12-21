@@ -32,6 +32,8 @@ export interface KgdAnalysisRecord {
   readonly topicIds: readonly string[];
   readonly coverageMap: CoverageMap;
   readonly gaps: readonly GapRecord[];
+  /** Immutable extraction and verification evidence used to produce this analysis. */
+  readonly evidence?: KgdAnalysisEvidence;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -107,4 +109,10 @@ export interface KgdCrossCheckResult {
   readonly provider: string;
   readonly model: string;
   readonly assessedAt: string;
+}
+
+
+export interface KgdAnalysisEvidence {
+  readonly claims: KgdClaimsExtractionResult;
+  readonly crossCheck: KgdCrossCheckResult;
 }
