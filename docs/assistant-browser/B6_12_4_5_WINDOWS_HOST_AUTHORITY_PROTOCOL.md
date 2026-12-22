@@ -121,14 +121,22 @@ On approval, the host first atomically consumes its pending approval record and 
     "sessionId": "browser-session-id",
     "sessionGeneration": 4,
     "argsDigest": "64-lowercase-hex",
-    "issuedAt": 1797960000,
-    "expiresAt": 1797960060,
-    "proof": "base64url-hmac-sha256"
+    "issuedAt": 1797960000000,
+    "expiresAt": 1797960060000,
+    "proof": "64-lowercase-hex-hmac-sha256"
   }
 }
 ```
 
-The envelope fields must exactly match the verifier contract and canonical signing format in `execution_envelope.py`. No caller can request an arbitrary expiry; the host chooses a maximum 60-second validity window. The host returns the envelope once. If the response is lost, the host must not reissue another envelope for the same approval; recovery requires a new approval request.
+The envelope fields must exactly match the verifier contract and canonical signing format in `execution_envelope.py`:
+- `issuedAt` and `expiresAt` are Unix milliseconds, not seconds.
+- `proof` is 64 lowercase hexadecimal characters (HMAC-SHA256), not base64url.
+- The proof covers canonical JSON with recursively sorted object keys, UTF-8 encoding, no insignificant whitespace, and no ASCII escaping for non-ASCII characters.
+- The verifier expects `argsDigest` to hash the exact Sidecar request payload. For the current `/act` navigation operation, the payload includes `action: "goto"`, `url`, and the effective `allowedDomains` list. The prototype currently hashes its own approval binding and is **not yet compatible** with the Sidecar payload digest. Do not connect these two until a golden vector proves byte-for-byte parity.
+
+No caller can request an arbitrary expiry; the host chooses a maximum 60-second validity window. The host returns the envelope once. If the response is lost, the host must not reissue another envelope for the same approval; recovery requires a new approval request.
+
+The DPAPI-protected random 32-byte key must be encoded as lowercase hex when configuring the Python verifier's UTF-8 string secret, so both sides HMAC the same 64 ASCII bytes. The private key material remains in Host Authority and the verifier-side secret remains server-side only; neither is ever sent to the renderer.
 
 **Prototype behavior:** the initial committed Host Authority skeleton intentionally does not implement this approved-envelope response yet. It returns `decision: approved|rejected` with `grantStatus: not-issued` for a valid native prompt. That response is diagnostic only and MUST NOT be treated as authorization. The host cannot issue a grant until DPAPI custody, SQLite atomic claim-and-issue, HMAC signing and cross-language vectors are implemented.
 
