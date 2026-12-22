@@ -1,8 +1,7 @@
 using System.Buffers.Binary;
-using System.Security.Cryptography;
 using System.IO.Pipes;
-using System.Text.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
 namespace SuperAgents.HostAuthority;
@@ -78,7 +77,7 @@ internal sealed class PipeHost
                 protocolVersion = 1,
                 type = "health.result",
                 host = "SuperAgents.HostAuthority",
-                stage = "native-prompt-only"
+                stage = "host-signed-grants-sidecar-unwired"
             }), cancellationToken);
             return;
         }
