@@ -393,4 +393,36 @@ describe('SocialRoutingService', () => {
         service.destroy();
         expect(handlers.has(EVENTS.SOCIAL_MESSAGE_RECEIVED)).toBe(false);
     });
+
+    it('claims a rule decision without changing the conversation owner', async () => {
+        await service.createRule({ id: 'r', name: 'Rule', targetAgentId: 'rule-agent' });
+        await service.routeInboundMessage({ platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm' });
+        const item = [...state.routingQueue.values()][0];
+        expect(item.assignmentSnapshot).toEqual({ agentId: null, updatedAt: null });
+        expect(await service.claimProcessing(item.id, 'rule-agent')).toBe(true);
+        expect(state.conversations.get('c1').assignedAgentId).toBeUndefined();
+        expect(await service.resolveProcessingAgent(item.id, 'c1', 'm')).toBe('rule-agent');
+        expect(await service.claimProcessing(item.id, 'rule-agent')).toBe(false);
+        expect(await service.resolveProcessingAgent(item.id, 'c1', 'wrong')).toBeNull();
+        await service.finishProcessing(item.id, 'rule-agent', 'uncertain', 'interrupted');
+        expect(await service.resolveProcessingAgent(item.id, 'c1', 'm')).toBeNull();
+        expect(await service.claimProcessing(item.id, 'rule-agent')).toBe(false);
+    });
+
+    it('invalidates a rule claim when manual assignment changes', async () => {
+        await service.createRule({ id: 'r', name: 'Rule', targetAgentId: 'rule-agent' });
+        await service.routeInboundMessage({ platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm' });
+        const item = [...state.routingQueue.values()][0];
+        expect(await service.claimProcessing(item.id, 'rule-agent')).toBe(true);
+        await service.assignConversation('c1', 'manual-agent', 'user');
+        expect(await service.resolveProcessingAgent(item.id, 'c1', 'm')).toBeNull();
+    });
+
+    it('does not claim a legacy rule decision without a snapshot', async () => {
+        await service.createRule({ id: 'r', name: 'Rule', targetAgentId: 'rule-agent' });
+        await service.routeInboundMessage({ platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm' });
+        const item = [...state.routingQueue.values()][0];
+        delete item.assignmentSnapshot;
+        expect(await service.claimProcessing(item.id, 'rule-agent')).toBe(false);
+    });
 });
