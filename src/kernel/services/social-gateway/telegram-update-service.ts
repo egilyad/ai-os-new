@@ -143,7 +143,7 @@ export class TelegramUpdateService {
                     // Queue insertion shares the ingestion transaction. If the
                     // app closes before EventBus delivery, routing can resume later.
                     await db.socialRoutingQueue.put({
-                        id: messageId,
+                        id: `telegram:${agentId}:${conversationId}:${platformMessageId}`,
                         platform: 'telegram',
                         accountId: agentId,
                         conversationId,
