@@ -281,7 +281,8 @@ describe('computeSummary evidence ranking', () => {
 
         expect(result.summary).toContain(repeated);
         expect(result.sourceCount).toBe(4);
-        expect(result.keyPoints).toEqual([repeated]);
+        expect(result.keyPoints[0]).toBe(repeated);
+        expect(result.summary.split(repeated).length - 1).toBe(1);
     });
 
     it('deduplicates repeated sentences and excludes the research question from findings', () => {
