@@ -205,6 +205,10 @@ export class ChatExecutor {
                         new DOMException(`Stale request reaped after TTL: ${id}`, 'AbortError'),
                     );
                     this.activeRequests.delete(id);
+                    // The TTL reaper is the terminal boundary for availability:
+                    // a provider that ignores AbortSignal must not keep the agent
+                    // marked busy forever after the request has been declared stale.
+                    this.activeAgentRequests.delete(id);
                 }
             }
         }, 60000);
