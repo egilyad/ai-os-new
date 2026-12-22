@@ -31,6 +31,7 @@ import { BACKUP_GUIDE_ARTICLE } from './wiki-backup-guide';
 import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 import { RESEARCH_ARTICLES } from './wiki-research-imports';
 import { SPANNERCG_ARTICLE } from './wiki-research-spannercg';
+import { STARNET_ARTICLE } from './wiki-research-starnet';
 
 export type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 
@@ -5034,6 +5035,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     BACKUP_GUIDE_ARTICLE,
     ...RESEARCH_ARTICLES,
     SPANNERCG_ARTICLE,
+    STARNET_ARTICLE,
 ];
 
 export function getAllArticles(): WikiArticle[] {
