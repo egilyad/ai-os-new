@@ -382,44 +382,45 @@ export class ToolRunnerService implements IToolRunnerService {
 
         this.beginAgentExecution(agentId);
         try {
-        const result = await runToolLoop(
-            messages,
-            async (conversation, toolSchemas) => {
-                const res = await this.deps.llm.chat(conversation as AdapterMessage[], {
-                    model: opts.model,
-                    temperature: 0.3,
-                    maxTokens: 1024,
-                    tools: toolSchemas.map((t) => ({
-                        type: 'function' as const,
-                        function: {
-                            name: t.name,
-                            description: t.description,
-                            parameters: t.parameters,
-                        },
-                    })),
-                    cacheScope: { agentId },
-                });
-                if (res.error) throw new Error(`LLM error: ${res.error}`);
-                return { content: res.content, toolCalls: res.toolCalls };
-            },
-            {
-                tools,
-                maxRounds,
-                runTool: async (name, args) => {
-                    try {
-                        return await this.callTool(agentId, name, args, opts.link);
-                    } catch (e) {
-                        return `ERROR: ${e instanceof Error ? e.message : String(e)}`;
-                    }
+            const result = await runToolLoop(
+                messages,
+                async (conversation, toolSchemas) => {
+                    const res = await this.deps.llm.chat(conversation as AdapterMessage[], {
+                        model: opts.model,
+                        temperature: 0.3,
+                        maxTokens: 1024,
+                        tools: toolSchemas.map((t) => ({
+                            type: 'function' as const,
+                            function: {
+                                name: t.name,
+                                description: t.description,
+                                parameters: t.parameters,
+                            },
+                        })),
+                        cacheScope: { agentId },
+                    });
+                    if (res.error) throw new Error(`LLM error: ${res.error}`);
+                    return { content: res.content, toolCalls: res.toolCalls };
                 },
-            },
-        );
-
-        return {
-            output: result.content,
-            toolCalls: result.toolCalls,
-            rounds: result.rounds,
-        };
+                {
+                    tools,
+                    maxRounds,
+                    runTool: async (name, args) => {
+                        try {
+                            return await this.callTool(agentId, name, args, opts.link);
+                        } catch (e) {
+                            return `ERROR: ${e instanceof Error ? e.message : String(e)}`;
+                        }
+                    },
+                },
+            );
+    
+            return {
+                output: result.content,
+                toolCalls: result.toolCalls,
+                rounds: result.rounds,
+            };
+    
         } finally {
             this.finishAgentExecution(agentId);
         }
