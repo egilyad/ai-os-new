@@ -1,0 +1,72 @@
+import { z } from 'zod';
+import type { SocialPlatform } from '../../contracts/social-gateway';
+
+export interface SocialConversationRecord {
+    id: string;
+    platform: SocialPlatform;
+    accountId: string;
+    recipientId: string;
+    title?: string;
+    lastMessageAt: number;
+    unreadCount: number;
+    createdAt: number;
+    updatedAt: number;
+}
+
+export interface SocialMessageRecord {
+    id: string;
+    platform: SocialPlatform;
+    accountId: string;
+    conversationId: string;
+    recipientId: string;
+    direction: 'inbound' | 'outbound';
+    platformMessageId: string;
+    senderId: string;
+    senderName?: string;
+    text: string;
+    sentAt: number;
+    receivedAt: number;
+}
+
+export interface SocialUpdateCursorRecord {
+    id: string;
+    platform: SocialPlatform;
+    accountId: string;
+    nextOffset: number;
+    updatedAt: number;
+}
+
+export const SocialConversationRecordSchema = z.object({
+    id: z.string().min(1),
+    platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+    accountId: z.string().min(1),
+    recipientId: z.string().min(1),
+    title: z.string().optional(),
+    lastMessageAt: z.number().finite(),
+    unreadCount: z.number().int().nonnegative(),
+    createdAt: z.number().finite(),
+    updatedAt: z.number().finite(),
+});
+
+export const SocialMessageRecordSchema = z.object({
+    id: z.string().min(1),
+    platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+    accountId: z.string().min(1),
+    conversationId: z.string().min(1),
+    recipientId: z.string().min(1),
+    direction: z.enum(['inbound', 'outbound']),
+    platformMessageId: z.string().min(1),
+    senderId: z.string().min(1),
+    senderName: z.string().optional(),
+    text: z.string(),
+    sentAt: z.number().finite(),
+    receivedAt: z.number().finite(),
+});
+
+export const SocialUpdateCursorRecordSchema = z.object({
+    id: z.string().min(1),
+    platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+    accountId: z.string().min(1),
+    nextOffset: z.number().int().nonnegative(),
+    updatedAt: z.number().finite(),
+});
