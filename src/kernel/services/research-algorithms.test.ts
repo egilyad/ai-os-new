@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractClaims } from './research-algorithms';
+import { computeSummary, extractClaims } from './research-algorithms';
 import type { ResearchSource } from '../contracts/research-engine';
 
 describe('extractClaims', () => {
@@ -258,5 +258,74 @@ describe('computeAnomalies evidence attribution', () => {
 
         expect(outdated?.affectedClaims).toEqual(['old-claim-a', 'old-claim-b', 'old-claim-c']);
         expect(outdated?.affectedClaims).not.toContain('new-claim');
+    });
+});
+
+describe('computeSummary evidence ranking', () => {
+    it('does not let repeated source snippets dominate by repeating the same sentence', () => {
+        const repeated = 'The regional survey measured household energy use across several seasons.';
+        const independent = 'Independent measurements found substantial variation between the sampled regions.';
+        const session = factCheckSession([{
+            question: { id: 'q1', text: 'Compare household energy use', parentId: null, depth: 0, timestamp: 1 },
+            sources: [
+                { ...factCheckSource('s1', 'Study 1'), snippet: repeated },
+                { ...factCheckSource('s2', 'Study 2'), snippet: repeated },
+                { ...factCheckSource('s3', 'Study 3'), snippet: repeated },
+                { ...factCheckSource('s4', 'Study 4'), snippet: independent },
+            ],
+            claims: [],
+            synthesis: null,
+            status: 'complete',
+            startedAt: 1,
+        }]);
+
+        const result = computeSummary(session, 'extractive', 'brief');
+
+        expect(result.summary).toContain(repeated);
+        expect(result.sourceCount).toBe(4);
+        expect(result.keyPoints).toEqual([repeated]);
+    });
+
+    it('deduplicates repeated sentences and excludes the research question from findings', () => {
+        const finding = 'The final evaluation identified measurable improvements in system reliability.';
+        const session = factCheckSession([{
+            question: { id: 'q1', text: 'What improves system reliability in production?', parentId: null, depth: 0, timestamp: 1 },
+            sources: [
+                { ...factCheckSource('s1', 'Study 1'), snippet: `${finding} ${finding}` },
+            ],
+            claims: [],
+            synthesis: {
+                summary: finding,
+                keyFindings: [finding],
+                confidence: 0.8,
+                gaps: [],
+            },
+            status: 'complete',
+            startedAt: 1,
+        }]);
+
+        const result = computeSummary(session, 'hybrid', 'brief');
+
+        expect(result.summary).toBe(finding);
+        expect(result.keyPoints).toEqual([finding]);
+        expect(result.summary).not.toContain('What improves system reliability');
+    });
+
+    it('keeps the generated summary within the selected word limit', () => {
+        const longText = Array.from({ length: 30 }, (_, index) =>
+            `Finding number ${index + 1} describes a distinct and independently recorded research outcome.`,
+        ).join(' ');
+        const session = factCheckSession([{
+            question: { id: 'q1', text: 'Summarize the findings', parentId: null, depth: 0, timestamp: 1 },
+            sources: [{ ...factCheckSource('s1', 'Long study'), snippet: longText }],
+            claims: [],
+            synthesis: null,
+            status: 'complete',
+            startedAt: 1,
+        }]);
+
+        const result = computeSummary(session, 'extractive', 'brief');
+
+        expect(result.summary.split(/\\s+/).filter(Boolean).length).toBeLessThanOrEqual(100);
     });
 });
