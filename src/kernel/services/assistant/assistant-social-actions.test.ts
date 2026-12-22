@@ -69,6 +69,7 @@ describe('createAssistantSocialActions', () => {
         const getAssignment = vi.fn(async () => ({
             conversationId: 'conversation-1', assignedAgentId: 'agent-support', updatedAt: 900, updatedBy: 'user',
         }));
+        const findByCaller = vi.fn(async () => undefined);
         const invoke = vi.fn(async (request: Record<string, unknown>) => ({
             id: 'inv-social-1', status: 'done' as const, sessionRef: { kind: 'conversation' as const, ref: 'scenario-1' },
             request,
@@ -76,7 +77,7 @@ describe('createAssistantSocialActions', () => {
         const actions = createAssistantSocialActions({
             inbox: { listMessages } as never,
             routing: { getAssignment } as never,
-            invocation: { invoke } as never,
+            invocation: { invoke, findByCaller } as never,
         });
         const action = actions.find((item) => item.id === 'social.conversation.handoff')!;
         const result = await action.run({ conversationId: 'conversation-1' });
@@ -90,6 +91,25 @@ describe('createAssistantSocialActions', () => {
             reason: expect.stringContaining('Can you explain the pricing?'),
         }));
         expect(result).toMatchObject({ ok: true, detail: expect.stringContaining('no outbound message was sent') });
+    });
+
+    it('does not create a second invocation for an inbound message already handed off', async () => {
+        const invoke = vi.fn();
+        const findByCaller = vi.fn(async () => ({
+            id: 'inv-existing', status: 'done' as const, sessionRef: { kind: 'conversation' as const, ref: 'scenario-existing' },
+        }));
+        const action = createAssistantSocialActions({
+            inbox: { listMessages: vi.fn(async () => ({ items: [{
+                id: 'm1', platform: 'telegram', accountId: 'bot', conversationId: 'c1', recipientId: '1',
+                direction: 'inbound', platformMessageId: 'tg-1', senderId: 'u1', text: 'hello', sentAt: 1, receivedAt: 2,
+            }], hasMore: false })) } as never,
+            routing: { getAssignment: vi.fn(async () => ({ conversationId: 'c1', assignedAgentId: 'agent-1' })) } as never,
+            invocation: { findByCaller, invoke } as never,
+        }).find((item) => item.id === 'social.conversation.handoff')!;
+        const result = await action.run({ conversationId: 'c1' });
+        expect(findByCaller).toHaveBeenCalledWith('social-inbox', 'social:c1:tg-1');
+        expect(result).toMatchObject({ ok: true, detail: expect.stringContaining('already has a handoff') });
+        expect(invoke).not.toHaveBeenCalled();
     });
 
     it('does not invoke an agent when the conversation is unassigned', async () => {
