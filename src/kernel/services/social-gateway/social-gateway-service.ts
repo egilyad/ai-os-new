@@ -56,7 +56,7 @@ export class SocialGatewayService {
                     senderId: input.accountId,
                     text: input.text,
                     sentAt: acceptedAt,
-                    receivedAt: acceptedAt,
+                    receivedAt: Date.now(),
                 };
                 await db.socialMessages.put(message);
 
