@@ -573,7 +573,7 @@ export function computeSummary(
     const normalize = (text: string) =>
         text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-    const candidates = new Map<string, { sentence: string; score: number; priority: number }>();
+    const candidates = new Map<string, { sentence: string; score: number; priority: number; evidenceIds: Set<string> }>();
     for (const unit of evidenceUnits) {
         const sentences = unit.text.match(/[^.!?]+[.!?]?/g) ?? [];
         for (const rawSentence of sentences) {
@@ -585,13 +585,17 @@ export function computeSummary(
             const existing = candidates.get(key);
             if (existing) {
                 // Repeated wording is counted once per independent evidence unit.
-                existing.score += unit.weight;
+                if (!existing.evidenceIds.has(unit.identity)) {
+                    existing.evidenceIds.add(unit.identity);
+                    existing.score += unit.weight;
+                }
                 continue;
             }
             candidates.set(key, {
                 sentence,
                 score: unit.weight,
                 priority: unit.weight,
+                evidenceIds: new Set([unit.identity]),
             });
         }
     }
