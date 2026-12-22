@@ -155,8 +155,13 @@ export class SocialRoutingService {
                 try {
                     await this.processQueueItem(item.id);
                     processed += 1;
-                } catch {
+                } catch (error) {
                     failed += 1;
+                    this.eventBus.emit(EVENTS.SOCIAL_ROUTING_FAILED, {
+                        conversationId: item.conversationId,
+                        platformMessageId: item.platformMessageId,
+                        error: error instanceof Error ? error.message : String(error),
+                    });
                 }
             }
         } finally {
