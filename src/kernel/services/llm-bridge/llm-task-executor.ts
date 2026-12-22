@@ -90,7 +90,7 @@ export class LlmCrewExecutor implements ICrewTaskExecutor {
     async execute(input: {
         crew: { id: string; name: string };
         task: { id: string; description: string; expectedOutput: string };
-        role: { id: string; name: string; role: string; goal: string; backstory: string };
+        role: { id: string; agentId?: string; name: string; role: string; goal: string; backstory: string };
         context: string;
     }): Promise<string> {
         let guide: string;
