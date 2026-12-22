@@ -6,7 +6,8 @@ concurrency:
 
 on:
     push:
-        branches: [main, master]
+        # Keep feature-branch security work observable; PR checks still run against main/master.
+        branches: ['**']
     pull_request:
         branches: [main, master]
     # Manual runs (Stage 4): Actions → CI → Run workflow → any branch.
