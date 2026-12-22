@@ -418,15 +418,39 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
         const session = this.deps.researchEngine.getSession(sessionId);
         if (!session) throw new Error(`Session ${sessionId} not found`);
 
-        const claimEntries = session.loops.flatMap((loop) =>
+        const allClaimEntries = session.loops.flatMap((loop) =>
             loop.claims.map((claim) => ({
                 claim,
                 originalSource: loop.sources.find((source) => source.id === claim.sourceId),
             })),
         ).slice(0, 20);
-        if (claimEntries.length === 0) return [];
+        if (allClaimEntries.length === 0) return [];
 
-        const results: GeminiClaimAnalysis[] = [];
+        // Claim IDs are the public correlation key in GeminiClaimAnalysis. If an ID
+        // occurs more than once, evidence and model output cannot be attributed safely.
+        const claimIdCounts = new Map<string, number>();
+        for (const { claim } of allClaimEntries) {
+            claimIdCounts.set(claim.id, (claimIdCounts.get(claim.id) ?? 0) + 1);
+        }
+        const duplicateClaimIds = new Set(
+            [...claimIdCounts].filter(([, count]) => count > 1).map(([id]) => id),
+        );
+        const claimEntries = allClaimEntries.filter(({ claim }) => !duplicateClaimIds.has(claim.id));
+
+        const results: GeminiClaimAnalysis[] = allClaimEntries
+            .filter(({ claim }) => duplicateClaimIds.has(claim.id))
+            .filter(({ claim }, index, entries) =>
+                entries.findIndex((entry) => entry.claim.id === claim.id) === index,
+            )
+            .map(({ claim }) => ({
+                claimId: claim.id,
+                claim: claim.text,
+                assessment: 'unverifiable',
+                confidence: 0,
+                reasoning: 'This claim ID appears more than once in the research session. Its evidence attribution is ambiguous, so it was excluded from automated analysis.',
+                evidenceMode: 'model_knowledge_only',
+                evidence: [],
+            }));
         const addUnverifiable = (claimId: string, claimText: string, reason: string) => {
             results.push({
                 claimId,
