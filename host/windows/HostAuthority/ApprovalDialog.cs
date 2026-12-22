@@ -12,7 +12,41 @@ internal static class ApprovalDialog
             try
             {
                 using var form = BuildForm(request);
-                completion.TrySetResult(form.ShowDialog() == DialogResult.OK);
+
+                // Force handle creation on the owning STA thread before registering
+                // cancellation. The cancellation callback can then marshal Close()
+                // onto this UI thread even if ShowDialog() has not started yet.
+                form.CreateControl();
+                _ = form.Handle;
+
+                using var registration = cancellationToken.Register(() =>
+                {
+                    if (form.IsDisposed || !form.IsHandleCreated) return;
+                    try
+                    {
+                        form.BeginInvoke((Action)(() =>
+                        {
+                            if (!form.IsDisposed) form.Close();
+                        }));
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // The modal loop may already be shutting down.
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        // The form completed before the cancellation callback ran.
+                    }
+                });
+
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    completion.TrySetResult(false);
+                    return;
+                }
+
+                var approved = form.ShowDialog() == DialogResult.OK;
+                completion.TrySetResult(approved && !cancellationToken.IsCancellationRequested);
             }
             catch (Exception)
             {
@@ -26,8 +60,6 @@ internal static class ApprovalDialog
 
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-
-        cancellationToken.Register(() => completion.TrySetResult(false));
         return completion.Task;
     }
 
