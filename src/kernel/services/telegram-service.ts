@@ -57,6 +57,10 @@ const BOT_TOKEN_RE = /^\d{5,}:[A-Za-z0-9_-]{20,}$/;
 export function isValidBotToken(token: unknown): token is string {
     return typeof token === 'string' && BOT_TOKEN_RE.test(token.trim());
 }
+
+function isValidAllowedChatIds(value: unknown): value is number[] | undefined {
+    return value === undefined || (Array.isArray(value) && value.every((id) => Number.isSafeInteger(id)));
+}
 export class TelegramService {
     private async sealToken(token: string): Promise<{ encrypted: true; data: string }> {
         // Never persist a secret unless the vault is available and unlocked.
@@ -92,6 +96,9 @@ export class TelegramService {
         if (!isValidBotToken(cfg.botToken)) {
             throw new Error('Invalid Telegram bot token shape');
         }
+        if (!isValidAllowedChatIds(cfg.allowedChatIds)) {
+            throw new Error('Invalid Telegram allowed chat IDs');
+        }
         const tokenPayload = await this.sealToken(cfg.botToken);
         await getDexieDb().agentMemory.add({
             agentId,
@@ -116,6 +123,7 @@ export class TelegramService {
                     botToken?: unknown;
                 };
                 if (obj.kind !== 'telegram') continue;
+                if (!isValidAllowedChatIds(obj.allowedChatIds)) continue;
 
                 if (typeof obj.botToken === 'object' && obj.botToken !== null) {
                     const payload = obj.botToken as { encrypted?: unknown; data?: unknown };
