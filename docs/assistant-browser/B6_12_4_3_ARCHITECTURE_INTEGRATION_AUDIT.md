@@ -244,3 +244,24 @@ This is a deliberate fail-closed architecture finding, not a stalled implementat
 ### Next concrete work item
 
 Define and test the host-authority protocol independently of browser dispatch: authenticated host channel, resolver principal provenance, approval claim input/output, canonical capability payload, operation ID binding, durable nonce consumption, session-generation fencing, and failure/restart behavior. Only after those invariants are executable in a host-owned process should the Sidecar verifier be wired to accept envelopes.
+
+
+## B6.12.4.5.2 — Bind signed envelopes to operation IDs (2026-12-22)
+
+A protocol-level hardening step is now implemented, without pretending that the missing trusted issuer has been solved.
+
+### Changes
+
+- Added mandatory `operationId` to the signed Python envelope schema. It must be a 32-character lowercase hex identifier, matching the Sidecar's UUID-hex operation ID convention.
+- `ExecutionEnvelopeVerifier.verify_and_consume()` now requires the endpoint's independently obtained `expected_operation_id` and compares it in constant time with the signed envelope value before consuming the grant.
+- The verified result includes the operation ID.
+- Added `operationId` to the TypeScript `BrowserExecutionEnvelope` contract.
+- Updated the envelope unit tests to exercise operation-ID substitution rejection and assert the verified operation identity.
+
+### Important remaining boundary
+
+This change is **not yet connected to** `/act`, `/click`, or `/fill`; those routes still do not call the verifier. It does not add durable replay storage, a grant issuer, or a resolver authentication mechanism. All envelope producers/fixtures must be updated to the new mandatory field before any future integration. Missing or mismatched operation IDs must fail closed.
+
+### Validation
+
+Source changes and test cases are committed. Tests have not been run in this environment, so no pass claim is made. The next step is to add verifier tests for mandatory operation IDs and then implement durable replay/session fencing before wiring the verifier into the mutation routes.
