@@ -37,7 +37,7 @@ export class InvocationRepository {
             resolvedAgents: r.resolvedAgents,
             reason: r.reason,
             context: {
-                type: r.contextType as 'forum-topic' | 'room' | 'conversation',
+                type: r.contextType as 'forum-topic' | 'room' | 'conversation' | 'social-message' | 'scheduled',
                 ref: r.contextRef,
             },
             constraints: r.constraints,
