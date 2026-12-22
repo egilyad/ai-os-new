@@ -27,6 +27,12 @@ internal sealed class PipeHost
             {
                 await HandleConnectionAsync(pipe, cancellationToken);
             }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // A client that opens the pipe but never sends a complete frame
+                // cannot monopolize the single-instance listener indefinitely.
+                Console.Error.WriteLine("Rejected local IPC request: frame timeout");
+            }
             catch (Exception exception) when (
                 exception is IOException or JsonException or InvalidDataException or ArgumentException)
             {
@@ -38,7 +44,9 @@ internal sealed class PipeHost
 
     private static async Task HandleConnectionAsync(Stream pipe, CancellationToken cancellationToken)
     {
-        var requestBytes = await ReadFrameAsync(pipe, cancellationToken);
+        using var frameTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        frameTimeout.CancelAfter(TimeSpan.FromSeconds(10));
+        var requestBytes = await ReadFrameAsync(pipe, frameTimeout.Token);
         using var document = JsonDocument.Parse(requestBytes, new JsonDocumentOptions
         {
             AllowTrailingCommas = false,
