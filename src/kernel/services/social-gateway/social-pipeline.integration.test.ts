@@ -42,6 +42,7 @@ import { SocialRoutingService } from './social-routing-service';
 import { SocialInboxService } from './social-inbox-service';
 import { SocialAgentProcessingService } from './social-agent-processing-service';
 import { SocialDraftService } from './social-draft-service';
+import { createAssistantSocialActions } from '../assistant/assistant-social-actions';
 
 const conversationId = 'telegram:bot:123';
 const inboundId = conversationId + ':7';
@@ -129,6 +130,43 @@ describe('Social pipeline integration', () => {
         expect((await processor.processRouted())[0].outcome).toBe('skipped');
         expect(handoff).toHaveBeenCalledTimes(1);
         expect(draft.status).toBe('draft');
+        routing.destroy();
+        ingestion.destroy();
+    });
+
+    it('recovers through the Assistant action using the persisted invocation and claim', async () => {
+        const bus = { on: vi.fn(() => () => {}), emit: vi.fn() };
+        const ingestion = new TelegramUpdateService({ getUpdates: async () => [{
+            update_id: 40, message: { message_id: 7, date: 1800000000, chat: { id: 123, type: 'private' }, text: 'Hello' },
+        }] } as never, bus as never);
+        const routing = new SocialRoutingService(bus as never);
+        const inbox = new SocialInboxService(bus as never);
+        const drafts = new SocialDraftService(bus as never);
+        await ingestion.pollOnce('bot');
+        await routing.assignConversation(conversationId, 'worker', 'user');
+        await routing.processPending();
+        expect(await routing.claimProcessing(queueId, 'worker')).toBe(true);
+        await routing.finishProcessing(queueId, 'worker', 'uncertain', 'interrupted');
+        const invocation = {
+            id: 'inv-1', status: 'done', source: 'social-inbox', contextType: 'social-message',
+            contextRef: conversationId, callerId: 'social:' + conversationId + ':7',
+            sessionRef: { kind: 'conversation', ref: 'assistant:inv-1' },
+            resolvedAgents: [{ id: 'worker' }], assistantResponse: 'Recovered reply',
+        };
+        state.tables.set('invocations', new Map([['inv-1', invocation]]));
+        const invoke = vi.fn();
+        const sendText = vi.fn();
+        const findByCaller = vi.fn(async () => invocation);
+        const action = createAssistantSocialActions({
+            routing, inbox, drafts, invocation: { invoke, findByCaller } as never,
+            gateway: { sendText } as never,
+        }).find(a => a.id === 'social.routing.processing.reconcile')!;
+        expect(await action.run({ queueId })).toMatchObject({ ok: true });
+        expect((await routing.getQueueItem(queueId))?.processing?.state).toBe('completed');
+        expect((await drafts.get('social-draft:' + inboundId))?.content).toBe('Recovered reply');
+        expect(await action.run({ queueId })).toMatchObject({ ok: false });
+        expect(invoke).not.toHaveBeenCalled();
+        expect(sendText).not.toHaveBeenCalled();
         routing.destroy();
         ingestion.destroy();
     });
