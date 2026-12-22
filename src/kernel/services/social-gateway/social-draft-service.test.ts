@@ -5,6 +5,7 @@ const state = vi.hoisted(() => ({
     messages: new Map<string, any>(),
     sessions: new Map<string, any>(),
     drafts: new Map<string, any>(),
+    conversations: new Map<string, any>(),
 }));
 
 vi.mock('../database-service', () => {
@@ -29,6 +30,7 @@ vi.mock('../database-service', () => {
         socialMessages: table(state.messages),
         directorSessions: table(state.sessions),
         socialDrafts: table(state.drafts),
+        socialConversations: table(state.conversations),
         transaction: async (_mode: string, ...args: any[]) => args[args.length - 1](),
     };
     return { getDexieDb: () => db };
@@ -39,6 +41,7 @@ describe('SocialDraftService', () => {
         state.messages.clear();
         state.sessions.clear();
         state.drafts.clear();
+        state.conversations.clear();
     });
 
     it('creates one durable draft from the last successful text result of a completed Director session', async () => {
@@ -105,5 +108,36 @@ describe('SocialDraftService', () => {
         expect(updated.status).toBe('approved');
         expect(emit).toHaveBeenCalledTimes(1);
         await expect(service.review('draft-1', 'rejected')).rejects.toThrow('Only draft items can be reviewed');
+    });
+
+    it('sends only an approved draft and records API acceptance once', async () => {
+        state.conversations.set('conv-1', { id: 'conv-1', platform: 'telegram', accountId: 'bot', recipientId: '123' });
+        state.drafts.set('d', { id: 'd', conversationId: 'conv-1', content: 'Reply', status: 'approved' });
+        const sendText = vi.fn(async () => ({ status: 'accepted', platformMessageId: '42', acceptedAt: 123 }));
+        const service = new SocialDraftService({ emit: vi.fn() } as never);
+        const gateway = { sendText } as never;
+        const sent = await service.sendApproved('d', gateway);
+        expect(sent.status).toBe('sent');
+        expect(sent.sentPlatformMessageId).toBe('42');
+        expect(sendText).toHaveBeenCalledWith('telegram', {
+            accountId: 'bot', recipientId: '123', text: 'Reply', idempotencyKey: 'd',
+        });
+        await expect(service.sendApproved('d', gateway)).rejects.toThrow('Only approved');
+        expect(sendText).toHaveBeenCalledTimes(1);
+    });
+
+    it('blocks unapproved drafts and does not retry ambiguous sends', async () => {
+        state.conversations.set('conv-1', { id: 'conv-1', platform: 'telegram', accountId: 'bot', recipientId: '123' });
+        state.drafts.set('d', { id: 'd', conversationId: 'conv-1', content: 'Reply', status: 'draft' });
+        const sendText = vi.fn(async () => { throw new Error('timeout'); });
+        const service = new SocialDraftService({ emit: vi.fn() } as never);
+        const gateway = { sendText } as never;
+        await expect(service.sendApproved('d', gateway)).rejects.toThrow('Only approved');
+        expect(sendText).not.toHaveBeenCalled();
+        state.drafts.set('d', { ...state.drafts.get('d'), status: 'approved' });
+        await expect(service.sendApproved('d', gateway)).rejects.toThrow('reconciliation');
+        expect(state.drafts.get('d').status).toBe('send_uncertain');
+        await expect(service.sendApproved('d', gateway)).rejects.toThrow('Only approved');
+        expect(sendText).toHaveBeenCalledTimes(1);
     });
 });
