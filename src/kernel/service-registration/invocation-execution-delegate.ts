@@ -148,6 +148,8 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
         // Fire the run without awaiting here; the engine awaits `completed`
         // (the same promise) so executing is genuinely in-flight (B-17).
         const completed = this.director.run();
-        return { target: { kind: 'conversation', ref: scenario.id }, completed };
+        const sessionId = this.director.getSession()?.id;
+        if (!sessionId) throw new Error('ConversationDirector did not expose the persisted session id');
+        return { target: { kind: 'conversation', ref: sessionId }, completed };
     }
 }
