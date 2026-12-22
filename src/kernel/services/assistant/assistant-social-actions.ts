@@ -3,7 +3,7 @@ import type { SocialPlatform } from '../../contracts/social-gateway';
 import type { SocialGatewayService } from '../social-gateway/social-gateway-service';
 import type { SocialInboxService } from '../social-gateway/social-inbox-service';
 import type { TelegramUpdateService } from '../social-gateway/telegram-update-service';
-import type { SocialRoutingService } from '../social-gateway/social-routing-service';
+import type { SocialRoutingRuleInput, SocialRoutingService } from '../social-gateway/social-routing-service';
 
 export interface AssistantSocialActionDeps {
     gateway?: SocialGatewayService;
@@ -294,7 +294,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (!ruleId) return fail('ruleId is required');
                 const selectedPlatform = args['platform'] === undefined ? undefined : platform(args['platform']);
                 if (args['platform'] !== undefined && !selectedPlatform) return fail('Unsupported social platform');
-                const patch: Record<string, unknown> = {};
+                const patch: Partial<SocialRoutingRuleInput> = {};
                 for (const key of ['name', 'accountId', 'targetAgentId'] as const) {
                     if (typeof args[key] === 'string') patch[key] = str(args[key]);
                 }
