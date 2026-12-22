@@ -80,3 +80,34 @@ export const SocialUpdateCursorRecordSchema = z.object({
     leaseOwner: z.string().min(1).optional(),
     leaseExpiresAt: z.number().finite().optional(),
 });
+
+
+export interface SocialRoutingQueueRecord {
+    id: string;
+    platform: SocialPlatform;
+    accountId: string;
+    conversationId: string;
+    platformMessageId: string;
+    status: 'queued' | 'routed' | 'failed';
+    attempts: number;
+    assignedAgentId?: string;
+    createdAt: number;
+    updatedAt: number;
+    routedAt?: number;
+    lastError?: string;
+}
+
+export const SocialRoutingQueueRecordSchema = z.object({
+    id: z.string().min(1),
+    platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+    accountId: z.string().min(1),
+    conversationId: z.string().min(1),
+    platformMessageId: z.string().min(1),
+    status: z.enum(['queued', 'routed', 'failed']),
+    attempts: z.number().int().nonnegative(),
+    assignedAgentId: z.string().min(1).optional(),
+    createdAt: z.number().finite(),
+    updatedAt: z.number().finite(),
+    routedAt: z.number().finite().optional(),
+    lastError: z.string().optional(),
+});
