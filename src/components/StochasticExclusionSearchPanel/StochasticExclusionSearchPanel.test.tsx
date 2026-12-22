@@ -1,4 +1,3 @@
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { SesConfig, SesExecutionSettings } from '../../kernel/contracts/ses';
@@ -117,7 +116,7 @@ describe('StochasticExclusionSearchPanel', () => {
             updatedAt: '2026-12-21T10:00:00.000Z',
         };
         mocks.sessions = [stale];
-        mocks.recoverStaleSession.mockImplementation(async (id: string, epoch: number) => {
+        mocks.recoverStaleSession.mockImplementation(async (_id: string, epoch: number) => {
             const recovered = {
                 ...stale, status: 'completed',
                 runLease: { ownerId: 'new-tab', fencingEpoch: epoch + 1, acquiredAt: '2026-12-21T10:02:00.000Z' },
