@@ -224,7 +224,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             description: 'Hand an explicit inbound message (or the latest inbound by default) in an assigned social conversation to its assigned agent through the policy- and budget-gated Invocation Engine. This does not send a reply.',
             parameters: {
                 type: 'object',
-                properties: { conversationId: { type: 'string' }, inboundMessageId: { type: 'string' }, expectedAgentId: { type: 'string' } },
+                properties: { conversationId: { type: 'string' }, inboundMessageId: { type: 'string' }, expectedAgentId: { type: 'string' }, processingQueueId: { type: 'string' } },
                 required: ['conversationId'],
             },
             action: 'tool:write',
@@ -235,10 +235,17 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 const conversationId = str(args['conversationId']);
                 if (!conversationId) return fail('conversationId is required');
                 const assignment = await deps.routing.getAssignment(conversationId);
-                if (!assignment?.assignedAgentId) return fail('Conversation has no assigned agent');
-                const expectedAgentId = str(args['expectedAgentId']);
-                if (expectedAgentId && expectedAgentId !== assignment.assignedAgentId) return fail('Conversation assignment changed');
+                const queueId = str(args['processingQueueId']);
                 const inboundMessageId = str(args['inboundMessageId']);
+                const expectedAgentId = str(args['expectedAgentId']);
+                // A rule can select an agent without changing the manual owner.
+                // Only a durable running claim may authorize that route.
+                const agentId = queueId
+                    ? (inboundMessageId ? await deps.routing.resolveProcessingAgent(queueId, conversationId,
+                        (await deps.inbox.getInboundMessage(conversationId, inboundMessageId))?.platformMessageId ?? '') : null)
+                    : assignment?.assignedAgentId;
+                if (!agentId) return fail('Conversation has no valid assignment or processing claim');
+                if (expectedAgentId && expectedAgentId !== agentId) return fail('Conversation assignment changed');
                 const inbound = inboundMessageId
                     ? await deps.inbox.getInboundMessage(conversationId, inboundMessageId)
                     : await deps.inbox.getLatestInboundMessage(conversationId);
@@ -253,7 +260,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 const callerId = `social:${conversationId}:${inbound.platformMessageId}`;
                 const previous = await deps.invocation.findByCaller('social-inbox', callerId);
                 if (previous && previous.status !== 'rejected') {
-                    if (!previous.resolvedAgents.some((agent) => agent.id === assignment.assignedAgentId)) {
+                    if (!previous.resolvedAgents.some((agent) => agent.id === agentId)) {
                         return fail('Existing handoff belongs to a different agent; manual reconciliation required', `invocationId=${previous.id}`);
                     }
                     if (previous.status === 'done' && deps.drafts && previous.sessionRef?.kind === 'conversation') {
@@ -265,7 +272,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                                 inboundMessageId: inbound.id,
                                 invocationId: previous.id,
                                 sessionId: previous.sessionRef.ref,
-                                agentId: assignment.assignedAgentId,
+                                agentId: agentId,
                             });
                             return ok(
                                 `Existing completed handoff recovered as draft (${draft.status}); no outbound message was sent`,
@@ -302,7 +309,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 const invocation = await deps.invocation.invoke({
                     source: 'social-inbox',
                     caller: { kind: 'event', id: callerId },
-                    target: { agentId: assignment.assignedAgentId },
+                    target: { agentId: agentId },
                     reason: task,
                     context: { type: 'social-message', ref: conversationId },
                     constraints: { mode: 'chat' },
@@ -324,7 +331,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                         inboundMessageId: inbound.id,
                         invocationId: invocation.id,
                         sessionId: invocation.sessionRef.ref,
-                        agentId: assignment.assignedAgentId,
+                        agentId: agentId,
                     });
                     return ok(
                         `Agent response saved as draft (${draft.status}); no outbound message was sent`,
@@ -382,8 +389,8 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 const handoff = createAssistantSocialActions(deps).find((action) => action.id === 'social.conversation.handoff');
                 if (!handoff) return fail('Social handoff is unavailable');
                 const processor = new SocialAgentProcessingService(deps.routing, deps.inbox,
-                    async (conversationId, inboundMessageId, expectedAgentId) => {
-                        const result = await handoff.run({ conversationId, inboundMessageId, expectedAgentId });
+                    async (conversationId, inboundMessageId, expectedAgentId, processingQueueId) => {
+                        const result = await handoff.run({ conversationId, inboundMessageId, expectedAgentId, processingQueueId });
                         return { ok: result.ok, detail: result.detail + (result.evidence ? '; ' + result.evidence : '') };
                     });
                 try {
