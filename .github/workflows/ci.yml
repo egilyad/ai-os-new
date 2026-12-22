@@ -763,6 +763,9 @@ jobs:
             - name: Build native Host Authority prototype
               run: dotnet build host/windows/HostAuthority/HostAuthority.csproj --configuration Release
 
+            - name: Run Host Authority DPAPI and SQLite self-tests
+              run: dotnet run --project host/windows/HostAuthority/HostAuthority.csproj --configuration Release --no-build -- --self-test
+
     browser-sidecar-tests:
         name: Browser Sidecar Unit Tests
         runs-on: ubuntu-24.04
