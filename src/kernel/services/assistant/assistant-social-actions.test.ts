@@ -175,4 +175,30 @@ describe('createAssistantSocialActions', () => {
         expect(result.ok).toBe(true);
         await expect(action.run({ accountId: 'agent-1', recipientId: 'chat-name', text: 'hello' })).resolves.toMatchObject({ ok: false });
     });
+
+    it('refuses to recover another agent handoff', async () => {
+        const invoke = vi.fn();
+        const createFromInvocation = vi.fn();
+        const action = createAssistantSocialActions({
+            inbox: {
+                getLatestInboundMessage: vi.fn(async () => ({
+                    id: 'm1', platformMessageId: 'tg-1', text: 'hello',
+                })),
+                listMessages: vi.fn(async () => ({ items: [], hasMore: false })),
+            } as never,
+            routing: { getAssignment: vi.fn(async () => ({ assignedAgentId: 'new-agent' })) } as never,
+            invocation: {
+                findByCaller: vi.fn(async () => ({
+                    id: 'inv-old', status: 'done', resolvedAgents: [{ id: 'old-agent' }],
+                    sessionRef: { kind: 'conversation', ref: 'session-old' },
+                })),
+                invoke,
+            } as never,
+            drafts: { createFromInvocation } as never,
+        }).find((item) => item.id === 'social.conversation.handoff')!;
+        const result = await action.run({ conversationId: 'c1' });
+        expect(result).toMatchObject({ ok: false, detail: expect.stringContaining('different agent') });
+        expect(invoke).not.toHaveBeenCalled();
+        expect(createFromInvocation).not.toHaveBeenCalled();
+    });
 });
