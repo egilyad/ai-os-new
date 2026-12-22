@@ -253,6 +253,9 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 const callerId = `social:${conversationId}:${inbound.platformMessageId}`;
                 const previous = await deps.invocation.findByCaller('social-inbox', callerId);
                 if (previous && previous.status !== 'rejected') {
+                    if (!previous.resolvedAgents.some((agent) => agent.id === assignment.assignedAgentId)) {
+                        return fail('Existing handoff belongs to a different agent; manual reconciliation required', `invocationId=${previous.id}`);
+                    }
                     if (previous.status === 'done' && deps.drafts && previous.sessionRef?.kind === 'conversation') {
                         try {
                             const draft = await (previous.sessionRef.ref.startsWith('assistant:')
