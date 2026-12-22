@@ -1,0 +1,199 @@
+# B6.12.4.5 — Windows Host Authority protocol and implementation baseline
+
+**Status:** Design baseline for the first Windows vertical slice.  
+**Date:** 2026-12-22  
+**Depends on:** B6.12.4.4 Host Authority decision record.
+
+## 1. Concrete implementation choice
+
+Use a small **.NET 10 Windows Forms executable** as the first Host Authority implementation.
+
+- Target: `net10.0-windows`, Windows Forms, x64 self-contained publish for the first supported desktop package.
+- Process: one per interactive Windows user session; starts explicitly with the local SuperAgents OS development/runtime launcher. It is not a Windows service and does not run elevated.
+- IPC: local Windows named pipe, fixed product-specific pipe name, byte-mode length-prefixed UTF-8 JSON frames, one request per connection.
+- Pipe ACL: create through `NamedPipeServerStreamAcl.Create` with `PipeOptions.CurrentUserOnly`; use a single-instance server initially. The API creates an ACL limited to the current Windows user. The server must still treat every message as untrusted.
+- Key at rest: generate 32 random bytes once and protect the key blob with Windows DPAPI using `DataProtectionScope.CurrentUser`. Keep plaintext key only in Host Authority process memory. Do not send it over IPC or write it to logs.
+- Native confirmation: Windows Forms dialog owned by the Host Authority process. It renders the action summary from the validated canonical request, not from a caller-supplied display object.
+- Durable state: SQLite owned and opened only by Host Authority. Use a transaction to claim the approval and persist grant issuance before returning a signed envelope. The Sidecar keeps its separate SQLite replay journal.
+- Cryptography: HMAC-SHA256 over a versioned, canonical UTF-8 payload. Use fixed-time comparison and strict schema validation. Do not invent a second envelope format: share the canonical field names and signing rules with `execution_envelope.py`.
+
+The .NET 10 API references for ACL-aware named pipes and Windows DPAPI are listed below. The selected APIs are documented for .NET 10; DPAPI is Windows-only. This choice avoids adding an Electron/Tauri shell to the React app.
+
+## 2. Security properties and limits
+
+### What this design is intended to stop
+
+- A compromised renderer silently forging an approval result.
+- A renderer changing a target, field value, capability, or payload after the native confirmation.
+- Reuse of an approval or grant, including concurrent duplicate claims.
+- A Sidecar accepting an unsigned, expired, stale-session, wrong-capability, or wrong-payload mutation.
+- Other Windows user accounts connecting to the local pipe or decrypting the current-user DPAPI key blob.
+
+### What this design does not claim to stop
+
+- Malware or a hostile process already running as the same Windows user.
+- A local administrator or kernel compromise.
+- A malicious user intentionally approving an action after reading a misleading but accurately rendered request.
+- A compromised Host Authority executable or its update/install chain.
+
+DPAPI protects key material at rest; it is not a same-user process isolation mechanism. `CurrentUserOnly` restricts the pipe to the current Windows user; it does not make every same-user client trustworthy. Therefore **pipe connection is never approval**. The native dialog must show the exact effect and require an explicit user decision.
+
+## 3. IPC protocol v1
+
+All messages are UTF-8 JSON, length-prefixed with a 4-byte unsigned big-endian byte length. Maximum frame size: 64 KiB. Reject duplicate JSON keys, unknown top-level fields, invalid UTF-8, oversized frames, trailing data, and unsupported protocol versions.
+
+### 3.1 Request a native approval
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "approval.request",
+  "requestId": "32-lowercase-hex",
+  "operationId": "32-lowercase-hex",
+  "binding": {
+    "agentId": "assistant-reserved-id",
+    "runId": "run-id",
+    "invocationId": "invocation-id",
+    "sessionId": "browser-session-id",
+    "sessionGeneration": 4,
+    "capability": "browser.field.fill",
+    "args": {
+      "snapshotId": "snapshot-id",
+      "ref": "e12",
+      "expectedRole": "textbox",
+      "expectedName": "Search",
+      "expectedOrigin": "https://example.test",
+      "expectedInputKind": "text",
+      "value": "exact approved value"
+    }
+  }
+}
+```
+
+The example is illustrative, not a production schema. Each capability must have a strict allowlisted argument schema. The host rejects unsupported capabilities and unknown fields. It computes the canonical JSON and SHA-256 digest itself. A caller-provided digest is not accepted.
+
+The host also validates operationId format and uniqueness. The host derives all prompt text from the validated binding. It must not accept caller-provided `displayText`, `approvalReason`, `resolverId`, `approved`, or `inputDigest` fields.
+
+### 3.2 Native confirmation
+
+The host dialog must show, in plain native controls:
+
+- action type and capability;
+- destination origin / URL or exact browser element identity;
+- exact field name, role, and value for a fill;
+- whether the action submits or triggers page event handlers (fill does not submit, but may trigger input handlers);
+- the requesting agent/run context as untrusted context metadata;
+- a short expiry countdown.
+
+The dialog must sanitize control characters, bidi overrides, zero-width characters and excessive lengths. It must not render HTML/Markdown. For URL targets, show the ASCII/punycode host as the authoritative value. Do not silently truncate material values; require a separate expandable detail view or refuse oversized prompts.
+
+Approve and Reject are separate native buttons. Closing the dialog, timeout, host shutdown, or any UI error is Reject. No automatic approval is available in this first slice.
+
+### 3.3 Response
+
+On rejection or timeout:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "approval.result",
+  "requestId": "32-lowercase-hex",
+  "decision": "rejected"
+}
+```
+
+On approval, the host first atomically consumes its pending approval record and persists the issued grant, then returns:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "approval.result",
+  "requestId": "32-lowercase-hex",
+  "decision": "approved",
+  "envelope": {
+    "version": 1,
+    "grantId": "32-lowercase-hex",
+    "operationId": "32-lowercase-hex",
+    "capability": "browser.field.fill",
+    "agentId": "assistant-reserved-id",
+    "runId": "run-id",
+    "invocationId": "invocation-id",
+    "sessionId": "browser-session-id",
+    "sessionGeneration": 4,
+    "argsDigest": "64-lowercase-hex",
+    "issuedAt": 1797960000,
+    "expiresAt": 1797960060,
+    "proof": "base64url-hmac-sha256"
+  }
+}
+```
+
+The envelope fields must exactly match the verifier contract and canonical signing format in `execution_envelope.py`. No caller can request an arbitrary expiry; the host chooses a maximum 60-second validity window. The host returns the envelope once. If the response is lost, the host must not reissue another envelope for the same approval; recovery requires a new approval request.
+
+### 3.4 Health request
+
+A non-sensitive `health` request may return protocol version and host build ID only. It must never return signing-key material, DPAPI blobs, active approval payloads, or a generic signing oracle.
+
+## 4. Durable approval state machine
+
+Host-owned SQLite is the security ledger. Suggested records:
+
+- `approval_requests`: request ID, operation ID, canonical binding JSON, args digest, created/expiry timestamps, status.
+- `approval_decisions`: approval request ID, decision, host-observed timestamp, UI build ID.
+- `issued_grants`: grant ID, approval request ID, operation ID, issued/expiry timestamps, envelope digest, status.
+- `audit_events`: event type, timestamp, identifiers and safe metadata only.
+
+State transitions:
+
+```text
+PENDING -> REJECTED
+PENDING -> EXPIRED
+PENDING -> APPROVED -> GRANT_ISSUED
+GRANT_ISSUED -> SIDE_CAR_CONSUMED (reported; not a second approval)
+```
+
+Approval decision and grant issuance must be committed in one SQLite transaction. A unique constraint on approval request ID and grant ID prevents a second issuance. If the process crashes before commit, the request remains pending and must be confirmed again. If it crashes after commit but before the IPC response, the grant remains issued and is not reissued; the caller must create a new approval. This deliberately prefers safety over transparent retry.
+
+The Sidecar's durable replay journal remains the final one-use fence. The host ledger and Sidecar journal are separate because the host decides whether an action may be authorized, while the Sidecar decides whether a particular signed grant has already been used.
+
+## 5. Required negative tests before route integration
+
+1. A renderer sends `approved=true`, `resolverId`, `argsDigest`, or `displayText`: strict schema rejects it.
+2. Caller mutates any argument after native confirmation: Sidecar digest mismatch.
+3. Caller swaps capability or operation ID: signature/binding verification fails.
+4. Two concurrent approve requests for one request ID: exactly one grant is issued.
+5. Reuse a consumed approval: rejected.
+6. Reuse a grant after Sidecar restart: SQLite replay journal rejects it.
+7. Use grant with a stale session generation: rejected.
+8. Expired grant and clock-skew boundary: rejected.
+9. Corrupt or unavailable host DB, DPAPI blob, or Sidecar replay DB: fail closed.
+10. Host restarts after decision but before IPC response: no second grant is issued.
+11. A different Windows account connects to the pipe: OS ACL denies connection.
+12. Same-user arbitrary process connects: it can request a prompt but cannot execute without an explicit native approval for the exact binding.
+13. Dialog closes, loses focus, or times out: reject; no envelope.
+14. Prompt strings contain HTML, bidi controls, null bytes, long values, or deceptive Unicode hostnames: render safely or refuse.
+
+## 6. Integration sequence
+
+1. Add `host/windows/HostAuthority.sln` and a small WinForms host project; keep it outside the Vite/React bundle.
+2. Add protocol DTOs, strict validation, frame parser, and pipe ACL tests.
+3. Add native confirmation UI and hostile-string rendering tests.
+4. Add DPAPI key lifecycle and SQLite transaction tests.
+5. Add HMAC envelope issuer and cross-language golden vectors shared with Python verifier tests.
+6. Add a development launcher that starts the host process and waits for its health handshake.
+7. Add a TypeScript IPC client behind a Kernel service interface; no renderer access to the pipe directly until a reviewed local bridge exists.
+8. Wire Sidecar verification into every mutation route only after the end-to-end negative suite passes.
+
+## 7. Important bridge constraint
+
+A normal browser page cannot open a Windows named pipe. Do not expose the pipe through a localhost HTTP endpoint protected only by CORS or a shared bearer. The first bridge must be a trusted local Node host process or a desktop shell preload bridge that is itself authenticated and narrowly scoped. Since the repository currently has no Electron/Tauri main process, the next design task is to choose and prove this bridge.
+
+For the initial development slice, the Host Authority can be exercised by a local Node test client. Production React integration is a later gate; no browser-sidecar mutation route should accept grants until that bridge is independently secured.
+
+## 8. References
+
+- Microsoft Learn — `NamedPipeServerStreamAcl.Create` (.NET 10): https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.namedpipeserverstreamacl.create?view=net-10.0
+- Microsoft Learn — `NamedPipeServerStream` and platform support: https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.namedpipeserverstream?view=net-10.0
+- Microsoft Learn — DPAPI / `ProtectedData`: https://learn.microsoft.com/en-us/dotnet/standard/security/how-to-use-data-protection
+- Microsoft Learn — named pipes and client impersonation: https://learn.microsoft.com/en-us/dotnet/standard/io/how-to-use-named-pipes-for-network-interprocess-communication
+
