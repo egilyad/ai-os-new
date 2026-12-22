@@ -31,11 +31,8 @@ internal static class ApprovalDialog
                     }
                     catch (InvalidOperationException)
                     {
-                        // The modal loop may already be shutting down.
-                    }
-                    catch (ObjectDisposedException)
-                    {
-                        // The form completed before the cancellation callback ran.
+                        // The modal loop may already be shutting down or the form
+                        // may have completed before the callback was dispatched.
                     }
                 });
 
