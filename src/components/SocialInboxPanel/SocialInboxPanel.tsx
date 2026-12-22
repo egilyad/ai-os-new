@@ -3,7 +3,7 @@ import { eventBus, EVENTS } from '../../kernel/instances/events';
 import {
     socialGatewayService,
     socialInboxService,
-    telegramSocialAdapterFactory,
+    ensureTelegramSocialAdapter,
     telegramUpdateService,
 } from '../../kernel/instances/services-core';
 import type { SocialConversationRecord, SocialMessageRecord } from '../../kernel/services/social-gateway/social-storage';
@@ -143,7 +143,7 @@ const SocialInboxPanel: React.FC = () => {
         setError(null);
         setNotice(null);
         try {
-            telegramSocialAdapterFactory(selected.accountId);
+            ensureTelegramSocialAdapter(selected.accountId);
             const result = await socialGatewayService.sendText('telegram', {
                 accountId: selected.accountId,
                 recipientId: selected.recipientId,
