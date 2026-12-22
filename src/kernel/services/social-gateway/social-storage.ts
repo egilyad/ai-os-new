@@ -111,3 +111,34 @@ export const SocialRoutingQueueRecordSchema = z.object({
     routedAt: z.number().finite().optional(),
     lastError: z.string().optional(),
 });
+
+
+export interface SocialRoutingRuleRecord {
+    id: string;
+    name: string;
+    platform?: SocialPlatform;
+    accountId?: string;
+    eventType: 'message_received';
+    targetAgentId: string;
+    priority: number;
+    enabled: boolean;
+    overrideManualAssignment: boolean;
+    createdAt: number;
+    updatedAt: number;
+    createdBy?: string;
+}
+
+export const SocialRoutingRuleRecordSchema = z.object({
+    id: z.string().min(1),
+    name: z.string().trim().min(1).max(120),
+    platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']).optional(),
+    accountId: z.string().min(1).optional(),
+    eventType: z.literal('message_received'),
+    targetAgentId: z.string().min(1),
+    priority: z.number().int().min(-10000).max(10000),
+    enabled: z.boolean(),
+    overrideManualAssignment: z.boolean(),
+    createdAt: z.number().finite(),
+    updatedAt: z.number().finite(),
+    createdBy: z.string().min(1).optional(),
+});
