@@ -84,6 +84,13 @@ export class SocialInboxService {
         return { items: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
+    /** Resolve an explicit inbound source for a routed handoff. */
+    async getInboundMessage(conversationId: string, messageId: string): Promise<SocialMessageRecord | null> {
+        if (!conversationId.trim() || !messageId.trim()) throw new Error('Conversation and message IDs are required');
+        const message = await getDexieDb().socialMessages.get(messageId);
+        return message?.conversationId === conversationId && message.direction === 'inbound' ? message : null;
+    }
+
     /** Latest inbound independently of outbound traffic and page size. */
     async getLatestInboundMessage(conversationId: string): Promise<SocialMessageRecord | null> {
         if (!conversationId.trim()) throw new Error('conversationId is required');
