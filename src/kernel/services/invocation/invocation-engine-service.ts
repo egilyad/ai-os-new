@@ -31,6 +31,30 @@ export interface IExecutionDelegate {
 const DEFAULT_CONSTRAINTS = { mode: 'chat' as ExecutionMode };
 
 export class InvocationEngineService implements IInvocationEngineService {
+    private readonly activeExecutions = new Map<string, { count: number; observedAt: number }>();
+
+    /** Process-local count of agents currently inside this invocation engine's execution delegate. */
+    getActiveExecutionSnapshot(agentId: string): { count: number; observedAt: number | null } {
+        const snapshot = this.activeExecutions.get(agentId);
+        return { count: snapshot?.count ?? 0, observedAt: snapshot?.observedAt ?? null };
+    }
+
+    private beginAgentExecutions(agents: AgentRef[]): void {
+        const observedAt = Date.now();
+        for (const agent of agents) {
+            const current = this.activeExecutions.get(agent.id);
+            this.activeExecutions.set(agent.id, { count: (current?.count ?? 0) + 1, observedAt });
+        }
+    }
+
+    private finishAgentExecutions(agents: AgentRef[]): void {
+        for (const agent of agents) {
+            const current = this.activeExecutions.get(agent.id);
+            if (!current || current.count <= 1) this.activeExecutions.delete(agent.id);
+            else this.activeExecutions.set(agent.id, { count: current.count - 1, observedAt: Date.now() });
+        }
+    }
+
     constructor(
         private repository: InvocationRepository,
         private eventBus: IEventBus,
@@ -132,29 +156,16 @@ export class InvocationEngineService implements IInvocationEngineService {
         await this.repository.put(inv);
 
         let execution: { target: ExecutionTarget; completed: Promise<void> };
+        this.beginAgentExecutions(agents);
         try {
             execution = await this.execution.start(agents, req.context, mode, inv.id);
-        } catch (e) {
-            inv.status = 'rejected';
-            inv.rejectionReason = e instanceof Error ? e.message : String(e);
+            inv.sessionRef = execution.target;
             inv.updatedAt = Date.now();
             await this.repository.put(inv);
-            this.eventBus.emit(EVENTS.INVOCATION_REJECTED, {
+            this.eventBus.emit(EVENTS.INVOCATION_EXECUTING, {
                 invocationId: inv.id,
-                reason: inv.rejectionReason,
+                sessionRef: execution.target,
             });
-            return inv;
-        }
-
-        inv.sessionRef = execution.target;
-        inv.updatedAt = Date.now();
-        await this.repository.put(inv);
-        this.eventBus.emit(EVENTS.INVOCATION_EXECUTING, {
-            invocationId: inv.id,
-            sessionRef: execution.target,
-        });
-
-        try {
             await execution.completed;
         } catch (e) {
             inv.status = 'rejected';
@@ -166,6 +177,8 @@ export class InvocationEngineService implements IInvocationEngineService {
                 reason: inv.rejectionReason,
             });
             return inv;
+        } finally {
+            this.finishAgentExecutions(agents);
         }
 
         inv.status = 'done';
