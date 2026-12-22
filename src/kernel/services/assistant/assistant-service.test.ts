@@ -1646,7 +1646,7 @@ describe('AssistantService', () => {
             toolInput: expect.objectContaining({ valueSha256: 'a'.repeat(64) }),
         }));
         expect(JSON.stringify(requestApproval.mock.calls)).not.toContain('private form value');
-        expect(resolve).toHaveBeenCalledWith(41, 'APPROVED', undefined, 'human:assistant-approval-ui');
+        expect(resolve).toHaveBeenCalledWith(41, 'APPROVED', undefined, 'ui:direct:assistant-approval');
         expect(run).toHaveBeenCalledTimes(1);
     });
 
