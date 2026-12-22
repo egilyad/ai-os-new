@@ -285,6 +285,76 @@ describe('GeminiAugmentedResearchService', () => {
         })]);
     });
 
+    it('ignores malformed retrieved records instead of aborting the entire claim analysis', async () => {
+        const claim = {
+            id: 'claim-invalid-source',
+            text: 'A claim with malformed retrieved evidence.',
+            sourceId: 'missing-source',
+            confidence: 0.9,
+            contradictions: [],
+            timestamp: 123455,
+        };
+        const malformedSource = {
+            id: 'bad-source',
+            title: 'Invalid timestamp',
+            url: 'https://example.org/bad',
+            snippet: 'This record has an invalid timestamp.',
+            category: 'web',
+            sourceType: 'duckduckgo',
+            relevanceScore: 0.8,
+            timestamp: Number.NaN,
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                analyses: [{
+                    claimId: 'claim-invalid-source',
+                    claim: claim.text,
+                    assessment: 'supported',
+                    confidence: 0.95,
+                    reasoning: 'Model attempted to cite the malformed record.',
+                    evidenceIds: ['E1'],
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-invalid-source',
+                    title: 'Malformed evidence',
+                    initialQuestion: 'Test',
+                    status: 'complete',
+                    createdAt: 1,
+                    updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q-invalid', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources: [],
+                        claims: [claim],
+                        synthesis: null,
+                        status: 'complete',
+                        startedAt: 1,
+                    }],
+                }),
+            } as never,
+            sourceAdapterRegistry: {
+                searchBySource: vi.fn().mockResolvedValue(new Map([['duckduckgo', [malformedSource]]])),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-invalid-source');
+
+        expect(generateContent).toHaveBeenCalledOnce();
+        expect(result).toEqual([expect.objectContaining({
+            claimId: 'claim-invalid-source',
+            assessment: 'unverifiable',
+            confidence: 0,
+            evidenceMode: 'model_knowledge_only',
+            evidence: [],
+        })]);
+    });
+
     it('rejects model-invented claim IDs and evidence IDs', async () => {
         const source = {
             id: 'source-3',
