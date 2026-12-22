@@ -5,9 +5,20 @@ import { rootLogger } from '../logger-service';
 import type { TelegramService, TelegramUpdate } from '../telegram-service';
 
 const LOGGER = rootLogger.child('TelegramUpdates');
+const LEASE_TTL_MS = 90_000;
+const LEASE_RENEW_INTERVAL_MS = 20_000;
+let ownerSequence = 0;
 
 function isSafeInteger(value: unknown): value is number {
     return typeof value === 'number' && Number.isSafeInteger(value);
+}
+
+function createLeaseOwner(agentId: string): string {
+    ownerSequence += 1;
+    const random = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : Math.random().toString(36).slice(2);
+    return `telegram-poller:${agentId}:${Date.now().toString(36)}:${ownerSequence}:${random}`;
 }
 
 function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
@@ -27,7 +38,8 @@ function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
  * Telegram inbound ingestion. Offset advancement, message deduplication and
  * conversation updates are committed in one Dexie transaction.
  *
- * Polling is opt-in: registering this service never starts network activity.
+ * Polling is opt-in and guarded by a durable IndexedDB lease, so only one
+ * browser tab/window should poll a given bot account at a time.
  */
 export class TelegramUpdateService {
     private readonly pollers = new Map<string, AbortController>();
@@ -38,6 +50,15 @@ export class TelegramUpdateService {
     ) {}
 
     async pollOnce(agentId: string, timeoutSeconds = 25, signal?: AbortSignal): Promise<number> {
+        return this.pollOnceInternal(agentId, timeoutSeconds, signal);
+    }
+
+    private async pollOnceInternal(
+        agentId: string,
+        timeoutSeconds: number,
+        signal?: AbortSignal,
+        leaseOwner?: string,
+    ): Promise<number> {
         if (!agentId.trim()) throw new Error('Telegram update polling requires an agentId');
         const cursorId = `telegram:${agentId}`;
         const db = getDexieDb();
@@ -73,6 +94,9 @@ export class TelegramUpdateService {
             db.socialUpdateCursors,
             async () => {
                 const currentCursor = await db.socialUpdateCursors.get(cursorId);
+                if (leaseOwner && currentCursor?.leaseOwner !== leaseOwner) {
+                    throw new Error('Telegram polling lease was lost before updates could be committed');
+                }
                 let nextOffset = currentCursor?.nextOffset ?? 0;
 
                 for (const update of [...updates].sort((a, b) => a.update_id - b.update_id)) {
@@ -156,6 +180,7 @@ export class TelegramUpdateService {
                 }
 
                 await db.socialUpdateCursors.put({
+                    ...currentCursor,
                     id: cursorId,
                     platform: 'telegram',
                     accountId: agentId,
@@ -165,8 +190,6 @@ export class TelegramUpdateService {
             },
         );
 
-        // Publish only after the database transaction commits. Event consumers
-        // can safely query the persisted records when they receive the event.
         for (const message of insertedMessages) {
             this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_RECEIVED, message);
         }
@@ -191,8 +214,6 @@ export class TelegramUpdateService {
         const controller = this.pollers.get(agentId);
         if (!controller) return false;
         controller.abort();
-        // Keep the slot until the in-flight request observes abort and the
-        // loop's finally block runs; this prevents overlapping getUpdates calls.
         return true;
     }
 
@@ -200,11 +221,91 @@ export class TelegramUpdateService {
         return this.pollers.has(agentId);
     }
 
+    private async claimLease(agentId: string, owner: string): Promise<boolean> {
+        const db = getDexieDb();
+        const id = `telegram:${agentId}`;
+        const now = Date.now();
+        return db.transaction('rw', db.socialUpdateCursors, async () => {
+            const current = await db.socialUpdateCursors.get(id);
+            if (current?.leaseOwner && current.leaseOwner !== owner &&
+                (current.leaseExpiresAt ?? 0) > now) return false;
+            await db.socialUpdateCursors.put({
+                ...current,
+                id,
+                platform: 'telegram',
+                accountId: agentId,
+                nextOffset: current?.nextOffset ?? 0,
+                updatedAt: now,
+                leaseOwner: owner,
+                leaseExpiresAt: now + LEASE_TTL_MS,
+            });
+            return true;
+        });
+    }
+
+    private async renewLease(agentId: string, owner: string): Promise<boolean> {
+        const db = getDexieDb();
+        const id = `telegram:${agentId}`;
+        const now = Date.now();
+        return db.transaction('rw', db.socialUpdateCursors, async () => {
+            const current = await db.socialUpdateCursors.get(id);
+            if (current?.leaseOwner !== owner) return false;
+            await db.socialUpdateCursors.put({
+                ...current,
+                leaseExpiresAt: now + LEASE_TTL_MS,
+                updatedAt: now,
+            });
+            return true;
+        });
+    }
+
+    private async releaseLease(agentId: string, owner: string): Promise<void> {
+        const db = getDexieDb();
+        const id = `telegram:${agentId}`;
+        await db.transaction('rw', db.socialUpdateCursors, async () => {
+            const current = await db.socialUpdateCursors.get(id);
+            if (current?.leaseOwner !== owner) return;
+            const { leaseOwner: _leaseOwner, leaseExpiresAt: _leaseExpiresAt, ...released } = current;
+            await db.socialUpdateCursors.put({ ...released, updatedAt: Date.now() });
+        });
+    }
+
+    private async maintainLease(agentId: string, owner: string, controller: AbortController): Promise<void> {
+        while (!controller.signal.aborted) {
+            await abortableDelay(LEASE_RENEW_INTERVAL_MS, controller.signal);
+            if (controller.signal.aborted) break;
+            try {
+                const renewed = await this.renewLease(agentId, owner);
+                if (!renewed) {
+                    LOGGER.warn('TelegramUpdates', 'polling lease was lost; stopping this poller', { agentId });
+                    controller.abort();
+                    break;
+                }
+            } catch (error) {
+                LOGGER.error('TelegramUpdates', 'could not renew polling lease; stopping to avoid concurrent polling', {
+                    agentId,
+                    error: error instanceof Error ? error.message : String(error),
+                });
+                controller.abort();
+                break;
+            }
+        }
+    }
+
     private async runPollLoop(agentId: string, timeoutSeconds: number, controller: AbortController): Promise<void> {
+        const owner = createLeaseOwner(agentId);
+        let heartbeat: Promise<void> | undefined;
+        let leaseClaimed = false;
         try {
+            leaseClaimed = await this.claimLease(agentId, owner);
+            if (!leaseClaimed) {
+                LOGGER.warn('TelegramUpdates', 'another browser context owns this bot polling lease', { agentId });
+                return;
+            }
+            heartbeat = this.maintainLease(agentId, owner, controller);
             while (!controller.signal.aborted) {
                 try {
-                    await this.pollOnce(agentId, timeoutSeconds, controller.signal);
+                    await this.pollOnceInternal(agentId, timeoutSeconds, controller.signal, owner);
                 } catch (error) {
                     if (controller.signal.aborted) break;
                     LOGGER.warn('TelegramUpdates', 'long-poll request failed; retrying', {
@@ -214,13 +315,31 @@ export class TelegramUpdateService {
                     await abortableDelay(1500, controller.signal);
                 }
             }
+        } catch (error) {
+            if (!controller.signal.aborted) {
+                LOGGER.error('TelegramUpdates', 'poller could not acquire or maintain its lease', {
+                    agentId,
+                    error: error instanceof Error ? error.message : String(error),
+                });
+            }
         } finally {
+            controller.abort();
+            if (heartbeat) await heartbeat;
+            if (leaseClaimed) {
+                try {
+                    await this.releaseLease(agentId, owner);
+                } catch (error) {
+                    LOGGER.warn('TelegramUpdates', 'failed to release polling lease; it will expire automatically', {
+                        agentId,
+                        error: error instanceof Error ? error.message : String(error),
+                    });
+                }
+            }
             if (this.pollers.get(agentId) === controller) this.pollers.delete(agentId);
         }
     }
 
     destroy(): void {
         for (const controller of this.pollers.values()) controller.abort();
-        this.pollers.clear();
     }
 }
