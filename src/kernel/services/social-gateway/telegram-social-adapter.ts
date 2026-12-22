@@ -17,7 +17,7 @@ export class TelegramSocialAdapter implements ISocialAdapter {
 
     private readonly capabilities: Readonly<SocialCapabilities> = Object.freeze({
         sendText: true,
-        receiveMessages: false,
+        receiveMessages: true,
         sendMedia: false,
         editMessages: false,
         deleteMessages: false,
