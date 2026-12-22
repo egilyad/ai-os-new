@@ -44,6 +44,7 @@ vi.mock('../database-service', () => {
         where: (field: string) => ({
             equals: (value: unknown) => ({
                 sortBy: async () => [...state.routingQueue.values()].filter((item) => item[field] === value).sort((a, b) => a.createdAt - b.createdAt),
+                toArray: async () => [...state.routingQueue.values()].filter((item) => item[field] === value),
             }),
         }),
     };
@@ -213,7 +214,7 @@ describe('SocialRoutingService', () => {
 
         await service.createRule({
             id: 'rule-override', name: 'Override rule', targetAgentId: 'agent-override',
-            priority: 200, overrideManualAssignment: true,
+            priority: 50, overrideManualAssignment: true,
         });
         const overridden = await service.routeInboundMessage({
             platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-override',
@@ -224,6 +225,40 @@ describe('SocialRoutingService', () => {
             matchedRuleId: 'rule-override',
         });
         expect(state.conversations.get('c1').assignedAgentId).toBe('agent-manual');
+    });
+
+    it('selects an explicitly overriding rule even when a higher-priority ordinary rule matches', async () => {
+        await service.assignConversation('c1', 'agent-manual', 'user');
+        await service.createRule({
+            id: 'ordinary-high', name: 'Ordinary high', targetAgentId: 'agent-ordinary',
+            priority: 900, overrideManualAssignment: false,
+        });
+        await service.createRule({
+            id: 'override-low', name: 'Override low', targetAgentId: 'agent-override',
+            priority: 10, overrideManualAssignment: true,
+        });
+        const result = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-override-selection',
+        });
+        expect(result).toMatchObject({
+            assignedAgentId: 'agent-override',
+            decisionSource: 'rule',
+            matchedRuleId: 'override-low',
+        });
+    });
+
+    it('lists durable routing decision history newest first for a conversation', async () => {
+        await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-history-1',
+        });
+        await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-history-2',
+        });
+        const history = await service.listDecisionHistory({ conversationId: 'c1' });
+        expect(history).toHaveLength(2);
+        expect(history[0].platformMessageId).toBe('m-history-2');
+        expect(history[1].platformMessageId).toBe('m-history-1');
+        await expect(service.listDecisionHistory({ conversationId: ' ' })).rejects.toThrow('conversationId is required');
     });
 
     it('ignores disabled and non-matching account/platform rules', async () => {
