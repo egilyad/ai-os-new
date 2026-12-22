@@ -65,6 +65,24 @@ export class CrewService implements ICrewService {
     private executor: ICrewTaskExecutor;
     private authorization?: IAuthorizationService;
     private aborted = new Set<string>();
+    private readonly activeRoleExecutions = new Map<string, number>();
+
+    /** Process-local view of agents currently executing a Crew role. */
+    getActiveAgentIds(): string[] {
+        return [...this.activeRoleExecutions.keys()];
+    }
+
+    private async executeRole(crew: Crew, task: CrewTask, role: AgentRole, context: string): Promise<string> {
+        const agentId = role.agentId || role.id;
+        this.activeRoleExecutions.set(agentId, (this.activeRoleExecutions.get(agentId) ?? 0) + 1);
+        try {
+            return await this.executeRole(crew, task, role, context);
+        } finally {
+            const count = this.activeRoleExecutions.get(agentId) ?? 0;
+            if (count <= 1) this.activeRoleExecutions.delete(agentId);
+            else this.activeRoleExecutions.set(agentId, count - 1);
+        }
+    }
 
     constructor(deps: CrewServiceDeps) {
         this.repo = deps.repository;
@@ -465,7 +483,7 @@ export class CrewService implements ICrewService {
         if (voters.length === 0) throw new Error('Consensual process needs at least 1 role');
         const ballots: string[] = [];
         for (const voter of voters) {
-            ballots.push(await this.executor.execute({ crew, task, role: voter, context }));
+            ballots.push(await this.executeRole(crew, task, voter, context));
         }
         const counts = new Map<string, { n: number; first: number }>();
         ballots.forEach((b, i) => {
@@ -499,11 +517,7 @@ export class CrewService implements ICrewService {
         const schema = task.outputSchema ?? {};
         const missing = this.schemaViolations(output, schema);
         if (missing.length > 0) {
-            output = await this.executor.execute({
-                crew,
-                task,
-                role,
-                context:
+            output = await this.executeRole(crew, task, role, context:
                     `${context}\n\n[GUARDRAIL RETRY — previous output violated: ${missing.join('; ')}. ` +
                     `Fix it while keeping the content.]`,
             });
