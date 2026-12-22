@@ -115,3 +115,33 @@ A narrow mitigation was added in `src/kernel/services/tools/tool-exposure-servic
 This closes the **Assistant identity exposure** route through `ToolExposureService`; it does not disable the legacy tools globally and does not claim that their own execution contracts have been migrated to the Phase 78 browser mutation lane. The Assistant's supported browser surface remains the dedicated Phase 78 `assistant.browser.*` actions. The grant/facade/Sidecar envelope integration described above remains unfinished.
 
 Validation status for this follow-up: tests are authored but not yet executed. GitHub Actions returned no workflow run for the two follow-up commits at the time of this note.
+
+## B6.12.4.4 — Canonical approval adapter: implementation boundary
+
+A closer source inspection confirms that the existing approval systems cannot yet be connected by a thin adapter:
+
+- `ToolApprovalService.request()` creates an in-memory request with a string ID and returns only `'allow' | 'deny'`. Its `resolve()` is synchronous and settles the waiting promise immediately.
+- `AgemsApprovalService.claimBound()` requires a persisted numeric `approvalRequestId`, exact `agentId`, exact `toolName`, and SHA-256 digest of the persisted canonical `toolInput`; it atomically consumes only a human `APPROVED` request and rejects `AUTO_APPROVED`.
+- Phase 78 Assistant calls only `ToolApprovalService.request()`. The returned decision carries no AGEMS request ID or digest, so Phase 78 cannot currently call `claimBound()` safely.
+- The existing AGEMS `claimBound` tests already cover exact binding, digest mismatch, expiry, AUTO_APPROVED rejection and concurrent one-winner consumption. These are useful primitives, not evidence that the Assistant uses them.
+
+### Required integration shape
+
+1. Keep the existing Assistant approval UI/event channel; do not create a second dialog or approval panel.
+2. Add a durable approval-request path behind the existing ToolApproval request lifecycle for browser mutations. The UI's existing resolve action must persist the human decision before the waiting Assistant action can continue.
+3. Return trusted approval evidence to the Assistant execution path: numeric AGEMS request ID plus the digest of the exact canonical approved projection. Do not accept either value from model/tool arguments or UI payloads.
+4. Immediately before issuing a browser grant, call `claimBound()` once with the reserved Assistant agent ID, exact Assistant action ID, and trusted digest. A failed claim must stop before Sidecar dispatch.
+5. Preserve the existing fail-closed behavior on timeout, cancellation, missing UI, persistence failure and duplicate resolution.
+
+### Sensitive browser fill payload
+
+The current ephemeral approval prompt displays the proposed field value, while the durable AGEMS record would persist `toolInput`. The integration must not blindly copy the current `assistant.browser.fill` approval projection into persistent storage: it contains `valueJson`. Prefer a durable projection containing a one-way digest of the exact value and non-sensitive field identity, while keeping the human-readable value in the existing ephemeral approval prompt only. Tests must prove that changing the actual fill value invalidates the binding without persisting the raw value.
+
+### Explicit non-goals
+
+- Do not retrofit a fabricated numeric ID onto the in-memory `approval-*` string.
+- Do not substitute the weaker `AgemsApprovalService.claim()` for `claimBound()`.
+- Do not let an `allow` decision alone authorize a Sidecar grant.
+- Do not change unrelated tool approval flows until their compatibility is proven.
+
+Status: source-level contract and lifecycle audit complete for this seam; implementation is not yet present and no tests are claimed as run.
