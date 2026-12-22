@@ -34,7 +34,7 @@ describe('extractClaims', () => {
     });
 });
 
-import { computeFactCheck } from './research-algorithms';
+import { computeAnomalies, computeFactCheck } from './research-algorithms';
 import type { ResearchSession, ResearchSource, ResearchClaim } from '../contracts/research-engine';
 
 function factCheckSource(id: string, title: string): ResearchSource {
@@ -175,4 +175,88 @@ describe('computeFactCheck evidence attribution', () => {
         expect(mainCheck?.contradictingSources).toEqual([]);
     });
 
+});
+
+describe('computeAnomalies evidence attribution', () => {
+    it('does not create contradiction anomalies from references in another loop', () => {
+        const session = factCheckSession([
+            {
+                question: { id: 'q1', text: 'First loop', parentId: null, depth: 0, timestamp: 1 },
+                sources: [factCheckSource('source-a', 'Study A')],
+                claims: [factCheckClaim('claim-a', 'source-a', ['claim-b'])],
+                synthesis: null,
+                status: 'complete',
+                startedAt: 1,
+            },
+            {
+                question: { id: 'q2', text: 'Second loop', parentId: 'q1', depth: 1, timestamp: 2 },
+                sources: [factCheckSource('source-b', 'Study B')],
+                claims: [factCheckClaim('claim-b', 'source-b')],
+                synthesis: null,
+                status: 'complete',
+                startedAt: 2,
+            },
+        ]);
+
+        const result = computeAnomalies(session);
+
+        expect(result.anomalies.filter((anomaly) => anomaly.type === 'contradiction')).toEqual([]);
+    });
+
+    it('reports one contradiction for a reciprocal pair with unique distinct sources', () => {
+        const session = factCheckSession([{
+            question: { id: 'q1', text: 'Check', parentId: null, depth: 0, timestamp: 1 },
+            sources: [factCheckSource('source-a', 'Study A'), factCheckSource('source-b', 'Study B')],
+            claims: [
+                factCheckClaim('claim-a', 'source-a', ['claim-b']),
+                factCheckClaim('claim-b', 'source-b', ['claim-a']),
+            ],
+            synthesis: null,
+            status: 'complete',
+            startedAt: 1,
+        }]);
+
+        const result = computeAnomalies(session);
+        const contradictions = result.anomalies.filter((anomaly) => anomaly.type === 'contradiction');
+
+        expect(contradictions).toHaveLength(1);
+        expect(contradictions[0]?.sources).toEqual(['source-a', 'source-b']);
+        expect(contradictions[0]?.affectedClaims).toEqual(['claim-a', 'claim-b']);
+        expect(result.warningCount).toBe(2); // contradiction plus the low-data warning
+    });
+
+    it('does not attach an outdated source to claims from another loop with the same source ID', () => {
+        const session = factCheckSession([
+            {
+                question: { id: 'q1', text: 'First loop', parentId: null, depth: 0, timestamp: 1 },
+                sources: [
+                    factCheckSource('old-a', 'Old A'),
+                    factCheckSource('old-b', 'Old B'),
+                    factCheckSource('old-c', 'Old C'),
+                ],
+                claims: [
+                    factCheckClaim('old-claim-a', 'old-a'),
+                    factCheckClaim('old-claim-b', 'old-b'),
+                    factCheckClaim('old-claim-c', 'old-c'),
+                ],
+                synthesis: null,
+                status: 'complete',
+                startedAt: 1,
+            },
+            {
+                question: { id: 'q2', text: 'Second loop', parentId: 'q1', depth: 1, timestamp: 2 },
+                sources: [factCheckSource('old-a', 'New A')],
+                claims: [factCheckClaim('new-claim', 'old-a')],
+                synthesis: null,
+                status: 'complete',
+                startedAt: 2,
+            },
+        ]);
+
+        const result = computeAnomalies(session);
+        const outdated = result.anomalies.find((anomaly) => anomaly.type === 'outdated_info');
+
+        expect(outdated?.affectedClaims).toEqual(['old-claim-a', 'old-claim-b', 'old-claim-c']);
+        expect(outdated?.affectedClaims).not.toContain('new-claim');
+    });
 });
