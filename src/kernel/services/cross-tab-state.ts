@@ -633,10 +633,6 @@ class CrossTabStateSync implements ICrossTabStateSync {
         return this.localCircuitBreakers.get(`${provider}:${keyId}`);
     }
 
-    getRateLimit(provider: string, keyId: string): RateLimitState | undefined {
-        return this.localRateLimits.get(`${provider}:${keyId}`);
-    }
-
     getRecentErrors(limit = 50): ErrorEntry[] {
         return this.localErrors.slice(-limit);
     }
