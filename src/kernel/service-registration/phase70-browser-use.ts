@@ -52,7 +52,7 @@ export const registerPhase70: Phase = ({ register }) => {
                         'Run a browser automation task (navigate, click, type, screenshot) via the browser-use sidecar. ' +
                         'Requires HITL approval (AgemsApprovalService, risk=high). ' +
                         'Returns JSON with screenshot/actions/finalState. ' +
-                        'Without explicit config it tries the local sidecar at http://localhost:3100/execute.',
+                        'Legacy /execute is disabled by default in the Sidecar; explicit operator opt-in requires BROWSER_USE_LEGACY_EXECUTE_ENABLED=1.',
                     parameters: {
                         type: 'object',
                         properties: {
