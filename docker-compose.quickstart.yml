@@ -135,7 +135,11 @@ services:
             - quick-net
         ports:
             - '127.0.0.1:3100:3100'
+        # Durable Sidecar state: replay journal must survive container recreation.
+        volumes:
+            - ./data/browser-use-sidecar:/app/data:rw
         environment:
+            BROWSER_EXECUTION_REPLAY_DB: /app/data/execution-replay.sqlite3
             BROWSER_USE_ALLOWED_DOMAINS: ${BROWSER_USE_ALLOWED_DOMAINS:-}
             BROWSER_USE_LEGACY_EXECUTE_ENABLED: ${BROWSER_USE_LEGACY_EXECUTE_ENABLED:-0}
             BROWSER_USE_TOKEN: ${BROWSER_USE_TOKEN:-}
