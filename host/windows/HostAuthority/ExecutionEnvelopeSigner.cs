@@ -23,12 +23,6 @@ internal sealed record SignedExecutionEnvelope(
 
 internal static class ExecutionEnvelopeSigner
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        PropertyNamingPolicy = null
-    };
-
     public static SignedExecutionEnvelope Create(
         ReadOnlySpan<byte> signingKey,
         string grantId,
@@ -102,7 +96,8 @@ internal static class CanonicalJson
 {
     private static readonly JsonSerializerOptions Options = new()
     {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
     public static byte[] Serialize<T>(T value)
