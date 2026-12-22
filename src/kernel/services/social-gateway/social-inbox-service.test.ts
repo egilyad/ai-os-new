@@ -76,6 +76,36 @@ describe('SocialInboxService', () => {
         expect(page.hasMore).toBe(false);
     });
 
+
+    it('builds a stable conversation graph with chronological message edges', async () => {
+        state.conversations.set('c1', {
+            id: 'c1', platform: 'telegram', accountId: 'a1', recipientId: '123',
+            title: 'Support chat', lastMessageAt: 20, unreadCount: 1, createdAt: 1, updatedAt: 20,
+        });
+        state.messages.set('m2', {
+            id: 'm2', platform: 'telegram', accountId: 'a1', conversationId: 'c1',
+            recipientId: '123', direction: 'outbound', platformMessageId: '2',
+            senderId: 'a1', text: 'reply', sentAt: 20, receivedAt: 21,
+        });
+        state.messages.set('m1', {
+            id: 'm1', platform: 'telegram', accountId: 'a1', conversationId: 'c1',
+            recipientId: '123', direction: 'inbound', platformMessageId: '1',
+            senderId: 'user-1', text: 'hello', sentAt: 10, receivedAt: 11,
+        });
+        const service = new SocialInboxService({ emit: vi.fn() } as never);
+
+        const graph = await service.getConversationGraph('c1');
+        expect(graph?.nodes.map((node) => node.id)).toEqual(['c1', 'm1', 'm2']);
+        expect(graph?.edges).toEqual([
+            { id: 'contains:c1:m1', from: 'c1', to: 'm1', kind: 'contains' },
+            { id: 'contains:c1:m2', from: 'c1', to: 'm2', kind: 'contains' },
+            { id: 'precedes:m1:m2', from: 'm1', to: 'm2', kind: 'precedes' },
+        ]);
+        expect(graph?.nodes[1].data.direction).toBe('inbound');
+        expect(graph?.hasMoreMessages).toBe(false);
+        await expect(service.getConversationGraph('missing')).resolves.toBeNull();
+    });
+
     it('marks a conversation read transactionally and emits the updated unread count', async () => {
         state.conversations.set('c1', {
             id: 'c1', platform: 'telegram', accountId: 'a1', recipientId: '1',
