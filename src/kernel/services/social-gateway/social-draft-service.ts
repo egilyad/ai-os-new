@@ -33,48 +33,59 @@ export class SocialDraftService {
 
         const db = getDexieDb();
         const existingId = `social-draft:${inboundMessageId}`;
-        const existing = await db.socialDrafts.get(existingId);
-        if (existing) return existing;
+        const outcome = await db.transaction(
+            'rw',
+            db.socialDrafts,
+            db.socialMessages,
+            db.directorSessions,
+            async () => {
+                const existing = await db.socialDrafts.get(existingId);
+                if (existing) return { draft: existing, created: false };
 
-        const [message, session] = await Promise.all([
-            db.socialMessages.get(inboundMessageId),
-            db.directorSessions.get(sessionId),
-        ]);
-        if (!message || message.direction !== 'inbound' || message.conversationId !== conversationId) {
-            throw new Error('Draft source must be an inbound message in the requested conversation');
+                const [message, session] = await Promise.all([
+                    db.socialMessages.get(inboundMessageId),
+                    db.directorSessions.get(sessionId),
+                ]);
+                if (!message || message.direction !== 'inbound' || message.conversationId !== conversationId) {
+                    throw new Error('Draft source must be an inbound message in the requested conversation');
+                }
+                if (!session || session.status !== 'completed') {
+                    throw new Error('A completed persisted Conversation Director session is required');
+                }
+
+                const content = [...session.results]
+                    .reverse()
+                    .find((result) => result.success && typeof result.content === 'string' && result.content.trim())
+                    ?.content?.trim()
+                    .slice(0, MAX_DRAFT_LENGTH);
+                if (!content) throw new Error('Completed session contains no successful text response');
+
+                const now = Date.now();
+                const draft: SocialDraftRecord = {
+                    id: existingId,
+                    conversationId,
+                    inboundMessageId,
+                    invocationId,
+                    sessionId,
+                    agentId,
+                    content,
+                    status: 'draft',
+                    createdAt: now,
+                    updatedAt: now,
+                };
+                await db.socialDrafts.add(draft);
+                return { draft, created: true };
+            },
+        );
+        if (outcome.created) {
+            this.eventBus.emit(EVENTS.SOCIAL_DRAFT_CREATED, {
+                draftId: outcome.draft.id,
+                conversationId,
+                inboundMessageId,
+                status: outcome.draft.status,
+            });
         }
-        if (!session || session.status !== 'completed') {
-            throw new Error('A completed persisted Conversation Director session is required');
-        }
-
-        const content = [...session.results]
-            .reverse()
-            .find((result) => result.success && typeof result.content === 'string' && result.content.trim())
-            ?.content?.trim()
-            .slice(0, MAX_DRAFT_LENGTH);
-        if (!content) throw new Error('Completed session contains no successful text response');
-
-        const now = Date.now();
-        const draft: SocialDraftRecord = {
-            id: existingId,
-            conversationId,
-            inboundMessageId,
-            invocationId,
-            sessionId,
-            agentId,
-            content,
-            status: 'draft',
-            createdAt: now,
-            updatedAt: now,
-        };
-        await db.socialDrafts.add(draft);
-        this.eventBus.emit(EVENTS.SOCIAL_DRAFT_CREATED, {
-            draftId: draft.id,
-            conversationId,
-            inboundMessageId,
-            status: draft.status,
-        });
-        return draft;
+        return outcome.draft;
     }
 
     async get(draftId: string): Promise<SocialDraftRecord | undefined> {
@@ -93,23 +104,25 @@ export class SocialDraftService {
 
     async review(draftId: string, status: Extract<SocialDraftStatus, 'approved' | 'rejected'>): Promise<SocialDraftRecord> {
         const db = getDexieDb();
-        return db.transaction('rw', db.socialDrafts, async () => {
+        const updated = await db.transaction('rw', db.socialDrafts, async () => {
             const draft = await db.socialDrafts.get(draftId);
             if (!draft) throw new Error('Social draft was not found');
             if (draft.status !== 'draft') throw new Error(`Only draft items can be reviewed (current status: ${draft.status})`);
-            const updated: SocialDraftRecord = {
+            const now = Date.now();
+            const next: SocialDraftRecord = {
                 ...draft,
                 status,
-                reviewedAt: Date.now(),
-                updatedAt: Date.now(),
+                reviewedAt: now,
+                updatedAt: now,
             };
-            await db.socialDrafts.put(updated);
-            this.eventBus.emit(EVENTS.SOCIAL_DRAFT_UPDATED, {
-                draftId,
-                conversationId: draft.conversationId,
-                status,
-            });
-            return updated;
+            await db.socialDrafts.put(next);
+            return next;
         });
+        this.eventBus.emit(EVENTS.SOCIAL_DRAFT_UPDATED, {
+            draftId,
+            conversationId: updated.conversationId,
+            status,
+        });
+        return updated;
     }
 }
