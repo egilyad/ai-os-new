@@ -402,13 +402,19 @@ export function computeFactCheck(
         // loop. Never resolve a contradiction through a different loop.
         const contradictingClaims = [...new Set(claim.contradictions)]
             .filter((claimId) => claimId !== claim.id)
-            .map((claimId) => loop.claims.find((candidate) => candidate.id === claimId))
+            .map((claimId) => {
+                const matches = loop.claims.filter((candidate) => candidate.id === claimId);
+                return matches.length === 1 ? matches[0] : undefined;
+            })
             .filter((candidate): candidate is ResearchClaim => !!candidate);
 
         const contradictingSources = [...new Map(
             contradictingClaims
                 .filter((candidate) => candidate.sourceId !== claim.sourceId)
-                .map((candidate) => loop.sources.find((source) => source.id === candidate.sourceId))
+                .map((candidate) => {
+                    const matches = loop.sources.filter((source) => source.id === candidate.sourceId);
+                    return matches.length === 1 ? matches[0] : undefined;
+                })
                 .filter((source): source is ResearchSource => !!source)
                 .map((source) => [source.id, source]),
         ).values()];
