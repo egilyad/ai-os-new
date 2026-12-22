@@ -84,13 +84,12 @@ export class SocialInboxService {
     async markRead(conversationId: string): Promise<boolean> {
         if (!conversationId.trim()) throw new Error('conversationId is required');
         const db = getDexieDb();
-        let updated: SocialConversationRecord | undefined;
-
-        await db.transaction('rw', db.socialConversations, async () => {
+        const updated = await db.transaction('rw', db.socialConversations, async () => {
             const current = await db.socialConversations.get(conversationId);
-            if (!current || current.unreadCount === 0) return;
-            updated = { ...current, unreadCount: 0, updatedAt: Date.now() };
-            await db.socialConversations.put(updated);
+            if (!current || current.unreadCount === 0) return null;
+            const next: SocialConversationRecord = { ...current, unreadCount: 0, updatedAt: Date.now() };
+            await db.socialConversations.put(next);
+            return next;
         });
 
         if (!updated) return false;
