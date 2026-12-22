@@ -98,6 +98,8 @@ export class OrchestrationService {
     private rateLimitCostRecords: Map<string, Array<{ timestamp: number; value: number }>> =
         new Map();
     private lifecycleStates: Map<string, AgentLifecycleState> = new Map();
+    /** Active node invocations across overlapping execute() calls in this tab. */
+    private activeNodeExecutions: Map<string, number> = new Map();
     private _abortController = new AbortController();
 
     private _trimMap<K, V>(map: Map<K, V>, max: number): void {
@@ -138,6 +140,7 @@ export class OrchestrationService {
         this.rateLimitTokenRecords.clear();
         this.rateLimitCostRecords.clear();
         this.lifecycleStates.clear();
+        this.activeNodeExecutions.clear();
         this.disabledNodes.clear();
     }
 
@@ -182,6 +185,7 @@ export class OrchestrationService {
         for (const key of this.lifecycleStates.keys()) {
             if (!newNodeIds.has(key)) {
                 this.lifecycleStates.delete(key);
+                this.activeNodeExecutions.delete(key);
                 this.rateLimitTimestamps.delete(key);
                 this.rateLimitTokenRecords.delete(key);
                 this.rateLimitCostRecords.delete(key);
@@ -501,7 +505,7 @@ export class OrchestrationService {
             nodeId: node.id,
             traceId: data.traceId,
         });
-        this.transitionLifecycle(node, 'busy');
+        this.beginNodeExecution(node);
 
         let status: 'done' | 'error' = 'done';
         let output: string;
@@ -509,16 +513,16 @@ export class OrchestrationService {
 
         try {
             output = await this.executeNodeLogic(node, data, mode);
+            output = this.deps.policyService.sanitizeOutput(node.id, output);
+            this.recordRateLimitUsage(node, output);
         } catch (e: unknown) {
             const errMsg = e instanceof Error ? e.message : String(e);
             output = `Error in node ${node.label}: ${errMsg.slice(0, 2000)}`;
             status = 'error';
             this.executionStats.failedNodes++;
+        } finally {
+            this.finishNodeExecution(node, status);
         }
-
-        output = this.deps.policyService.sanitizeOutput(node.id, output);
-        this.recordRateLimitUsage(node, output);
-        this.transitionLifecycle(node, status === 'error' ? 'errored' : 'idle');
 
         const duration = Date.now() - startTime;
         if (status === 'done') this.executionStats.completedNodes++;
@@ -816,6 +820,23 @@ export class OrchestrationService {
     private filterRecent(records: Array<{ timestamp: number; value: number }>): number {
         const now = Date.now();
         return records.reduce((sum, r) => (now - r.timestamp < 86400000 ? sum + r.value : sum), 0);
+    }
+
+    /** Keep lifecycle busy until every overlapping invocation of this node has ended. */
+    private beginNodeExecution(node: ISNode): void {
+        const active = this.activeNodeExecutions.get(node.id) ?? 0;
+        this.activeNodeExecutions.set(node.id, active + 1);
+        if (active === 0) this.transitionLifecycle(node, 'busy');
+    }
+
+    private finishNodeExecution(node: ISNode, status: 'done' | 'error'): void {
+        const active = this.activeNodeExecutions.get(node.id) ?? 0;
+        if (active <= 1) {
+            this.activeNodeExecutions.delete(node.id);
+            this.transitionLifecycle(node, status === 'error' ? 'errored' : 'idle');
+            return;
+        }
+        this.activeNodeExecutions.set(node.id, active - 1);
     }
 
     private transitionLifecycle(node: ISNode, to: AgentLifecycleState) {
