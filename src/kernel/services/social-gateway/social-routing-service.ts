@@ -103,9 +103,11 @@ export class SocialRoutingService {
 
     async listQueue(options: { status?: SocialRoutingQueueRecord['status']; limit?: number } = {}): Promise<SocialRoutingQueuePage> {
         const limit = normalizeLimit(options.limit);
-        const rows = await getDexieDb().socialRoutingQueue.orderBy('createdAt').toArray();
-        const filtered = rows.filter((row) => !options.status || row.status === options.status);
-        return { items: filtered.slice(0, limit), hasMore: filtered.length > limit };
+        const table = getDexieDb().socialRoutingQueue;
+        const rows = options.status
+            ? await table.where('status').equals(options.status).sortBy('createdAt')
+            : await table.orderBy('createdAt').toArray();
+        return { items: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
     async routeInboundMessage(message: {
@@ -159,49 +161,59 @@ export class SocialRoutingService {
 
     private async processQueueItem(queueId: string): Promise<SocialRoutingResult> {
         const db = getDexieDb();
-        const queueItem = await db.socialRoutingQueue.get(queueId);
-        if (!queueItem) throw new Error('Routing queue item was not found');
-        if (queueItem.status === 'routed') {
-            return {
+        const outcome = await db.transaction('rw', db.socialRoutingQueue, db.socialConversations, async () => {
+            const queueItem = await db.socialRoutingQueue.get(queueId);
+            if (!queueItem) throw new Error('Routing queue item was not found');
+            if (queueItem.status === 'routed') {
+                return {
+                    result: {
+                        platform: queueItem.platform,
+                        accountId: queueItem.accountId,
+                        conversationId: queueItem.conversationId,
+                        platformMessageId: queueItem.platformMessageId,
+                        assignedAgentId: queueItem.assignedAgentId ?? null,
+                        routingStatus: queueItem.assignedAgentId ? 'assigned' as const : 'unassigned' as const,
+                        routedAt: queueItem.routedAt ?? queueItem.updatedAt,
+                    },
+                    alreadyRouted: true,
+                };
+            }
+            const conversation = await db.socialConversations.get(queueItem.conversationId);
+            if (!conversation) {
+                await db.socialRoutingQueue.put({
+                    ...queueItem,
+                    status: 'failed',
+                    attempts: queueItem.attempts + 1,
+                    updatedAt: Date.now(),
+                    lastError: 'Social conversation was not found during routing',
+                });
+                return { result: null, alreadyRouted: false };
+            }
+            const routedAt = Date.now();
+            const result: SocialRoutingResult = {
                 platform: queueItem.platform,
                 accountId: queueItem.accountId,
                 conversationId: queueItem.conversationId,
                 platformMessageId: queueItem.platformMessageId,
-                assignedAgentId: queueItem.assignedAgentId ?? null,
-                routingStatus: queueItem.assignedAgentId ? 'assigned' : 'unassigned',
-                routedAt: queueItem.routedAt ?? queueItem.updatedAt,
+                assignedAgentId: conversation.assignedAgentId ?? null,
+                routingStatus: conversation.assignedAgentId ? 'assigned' : 'unassigned',
+                routedAt,
             };
-        }
-        const conversation = await db.socialConversations.get(queueItem.conversationId);
-        if (!conversation) {
-            await db.socialRoutingQueue.update(queueId, {
-                status: 'failed',
+            const updated = {
+                ...queueItem,
+                status: 'routed' as const,
                 attempts: queueItem.attempts + 1,
-                updatedAt: Date.now(),
-                lastError: 'Social conversation was not found during routing',
-            });
-            throw new Error('Social conversation was not found during routing');
-        }
-        const routedAt = Date.now();
-        const result: SocialRoutingResult = {
-            platform: queueItem.platform,
-            accountId: queueItem.accountId,
-            conversationId: queueItem.conversationId,
-            platformMessageId: queueItem.platformMessageId,
-            assignedAgentId: conversation.assignedAgentId ?? null,
-            routingStatus: conversation.assignedAgentId ? 'assigned' : 'unassigned',
-            routedAt,
-        };
-        await db.socialRoutingQueue.update(queueId, {
-            status: 'routed',
-            attempts: queueItem.attempts + 1,
-            ...(conversation.assignedAgentId ? { assignedAgentId: conversation.assignedAgentId } : {}),
-            updatedAt: routedAt,
-            routedAt,
-            lastError: undefined,
+                ...(conversation.assignedAgentId ? { assignedAgentId: conversation.assignedAgentId } : {}),
+                updatedAt: routedAt,
+                routedAt,
+                lastError: undefined,
+            };
+            await db.socialRoutingQueue.put(updated);
+            return { result, alreadyRouted: false };
         });
-        this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_ROUTED, result);
-        return result;
+        if (!outcome.result) throw new Error('Social conversation was not found during routing');
+        if (!outcome.alreadyRouted) this.eventBus.emit(EVENTS.SOCIAL_MESSAGE_ROUTED, outcome.result);
+        return outcome.result;
     }
 
     destroy(): void {
