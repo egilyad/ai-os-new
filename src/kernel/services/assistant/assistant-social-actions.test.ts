@@ -120,6 +120,36 @@ describe('createAssistantSocialActions', () => {
         expect(invoke).not.toHaveBeenCalled();
     });
 
+    it('recovers a missing draft from an already completed invocation without invoking the agent again', async () => {
+        const invoke = vi.fn();
+        const createFromInvocation = vi.fn(async () => ({
+            id: 'social-draft:m1', status: 'draft', sessionId: 'director-session-1',
+        }));
+        const action = createAssistantSocialActions({
+            inbox: { listMessages: vi.fn(async () => ({ items: [{
+                id: 'm1', platform: 'telegram', accountId: 'bot', conversationId: 'c1', recipientId: '1',
+                direction: 'inbound', platformMessageId: 'tg-1', senderId: 'u1', text: 'hello', sentAt: 1, receivedAt: 2,
+            }], hasMore: false })) } as never,
+            routing: { getAssignment: vi.fn(async () => ({ conversationId: 'c1', assignedAgentId: 'agent-1' })) } as never,
+            invocation: {
+                findByCaller: vi.fn(async () => ({
+                    id: 'inv-existing', status: 'done' as const,
+                    sessionRef: { kind: 'conversation' as const, ref: 'director-session-1' },
+                })),
+                invoke,
+            } as never,
+            drafts: { createFromInvocation } as never,
+        }).find((item) => item.id === 'social.conversation.handoff')!;
+
+        const result = await action.run({ conversationId: 'c1' });
+        expect(createFromInvocation).toHaveBeenCalledWith({
+            conversationId: 'c1', inboundMessageId: 'm1', invocationId: 'inv-existing',
+            sessionId: 'director-session-1', agentId: 'agent-1',
+        });
+        expect(invoke).not.toHaveBeenCalled();
+        expect(result).toMatchObject({ ok: true, detail: expect.stringContaining('recovered as draft') });
+    });
+
     it('does not invoke an agent when the conversation is unassigned', async () => {
         const invoke = vi.fn();
         const action = createAssistantSocialActions({
