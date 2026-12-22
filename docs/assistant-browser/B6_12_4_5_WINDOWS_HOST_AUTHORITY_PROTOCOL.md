@@ -184,7 +184,10 @@ The first prototype is now committed under `host/windows/HostAuthority/`:
 - Strict top-level and nested field allowlists, recursive duplicate-property rejection, and fail-closed handling for malformed frames.
 - First supported capability is `browser.navigate` only. The native dialog shows the exact submitted URL, its ASCII/IDN host, agent/run/invocation context, and session generation.
 - Raw control and Unicode format characters are rejected in prompt-bound strings.
-- Approval response is diagnostic only: `grantStatus: not-issued`. No signing key, grant ledger, renderer bridge, or Sidecar mutation integration exists in this prototype.
+- A 256-bit signing key is generated once and protected with Windows DPAPI using `DataProtectionScope.CurrentUser`; plaintext key material is held only in Host Authority memory and zeroed on disposal.
+- Host-owned SQLite ledger uses WAL, `synchronous=FULL`, a bounded busy timeout, unique request/operation IDs, one-way decision transitions, expiry checks, and append-only audit events. It stores a SHA-256 binding digest rather than copying the raw URL.
+- A Windows CI self-test exercises DPAPI key recovery after reopening the host store, one-time decisions, expired decisions, and duplicate request rejection.
+- Approval response is still diagnostic only: `grantStatus: not-issued`. No HMAC issuer, grant ledger transaction, renderer bridge, or Sidecar mutation integration exists yet.
 
 The host build is added to the repository CI as a Windows runner job. A local .NET SDK is not available in the current editing environment, so the project has not been compiled here. The Windows CI result must be checked before treating the scaffold as build-verified.
 
