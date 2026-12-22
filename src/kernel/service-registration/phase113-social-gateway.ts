@@ -46,6 +46,7 @@ export const registerPhase113: Phase = ({ register }) => {
             const conversationDirector = container.getOptional<ConversationDirectorService>('conversationDirectorService');
             const debateService = container.getOptional<DebateSyncManager>('debateService');
             const crewService = container.getOptional<CrewService>('crewService');
+            const councilService = container.getOptional<ICouncilService>('councilService');
             return new SocialRoutingService(
                 container.get<IEventBus>('eventBus'),
                 agentService ? {
@@ -65,6 +66,9 @@ export const registerPhase113: Phase = ({ register }) => {
                         }
                         if (crewService?.getActiveAgentIds().includes(agentId)) {
                             return { agentId, status: 'busy' as const, observedAt: Date.now(), source: 'crew-service' as const };
+                        }
+                        if (councilService?.getActiveAgentIds().includes(agentId)) {
+                            return { agentId, status: 'busy' as const, observedAt: Date.now(), source: 'council-service' as const };
                         }
                         const directorSession = conversationDirector?.getSession();
                         if (conversationDirector?.getState() === 'running' && directorSession?.currentParticipantId === agentId) {
