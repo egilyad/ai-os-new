@@ -7,6 +7,7 @@ function fakeEngine() {
     const cancelled: string[] = [];
     const engine: any = {
         createSession: vi.fn(() => `sess-${++created}`),
+        getActiveSessions: vi.fn(() => []),
         getSession: vi.fn((id: string) => ({
             id,
             topic: 't',
@@ -208,6 +209,17 @@ describe('DebateSyncManager — B-16 multi-session (no single-active-debate assu
         expect(session.id).toBe('sess-1');
         expect((mgr as any)._entries.has('inv1')).toBe(true);
         expect((mgr as any)._entries.has('sess-1')).toBe(true);
+    });
+
+    it('reports participants from active debate sessions but excludes paused sessions', () => {
+        const engine = fakeEngine();
+        engine.getActiveSessions.mockReturnValue([
+            { id: 'active-1', phase: 'active', participants: [{ agentId: 'agent-a' }, { agentId: 'agent-b' }] },
+            { id: 'paused-1', phase: 'paused', participants: [{ agentId: 'agent-c' }] },
+            { id: 'active-2', phase: 'deliberating', participants: [{ agentId: 'agent-b' }, { agentId: 'agent-d' }] },
+        ]);
+        const mgr = makeManager(engine);
+        expect(mgr.getActiveAgentIds().sort()).toEqual(['agent-a', 'agent-b', 'agent-d']);
     });
 
     it('getRunCompletion exposes the per-session run promise for B-16 awaiting', () => {
