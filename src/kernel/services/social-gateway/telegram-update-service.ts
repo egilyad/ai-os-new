@@ -140,6 +140,20 @@ export class TelegramUpdateService {
                         receivedAt,
                     });
 
+                    // Queue insertion shares the ingestion transaction. If the
+                    // app closes before EventBus delivery, routing can resume later.
+                    await db.socialRoutingQueue.put({
+                        id: messageId,
+                        platform: 'telegram',
+                        accountId: agentId,
+                        conversationId,
+                        platformMessageId,
+                        status: 'queued',
+                        attempts: 0,
+                        createdAt: receivedAt,
+                        updatedAt: receivedAt,
+                    });
+
                     const conversation = await db.socialConversations.get(conversationId);
                     const title = message.chat.title
                         || (message.chat.username ? `@${message.chat.username}` : undefined)
