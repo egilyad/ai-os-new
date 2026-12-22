@@ -551,41 +551,78 @@ export function computeSummary(
     style: SummaryStyle,
     length: SummaryLength,
 ): Omit<SummarizationResult, 'id' | 'sessionId' | 'createdAt'> {
-    const allText_ = session.loops
-        .flatMap((l) => [
-            l.question.text,
-            ...l.sources.map((s) => s.snippet),
-            ...(l.synthesis?.keyFindings || []),
-            l.synthesis?.summary || '',
-        ])
-        .filter(Boolean);
-
     const wordLimit = length === 'brief' ? 100 : length === 'normal' ? 300 : 800;
-    const sentences = allText_
+    const evidenceUnits = session.loops.flatMap((loop, loopIndex) => [
+        ...loop.sources.map((source) => ({
+            text: source.snippet,
+            identity: `source:${source.url.trim().toLowerCase()}`,
+            weight: 1,
+        })),
+        ...(loop.synthesis?.keyFindings ?? []).map((text, index) => ({
+            text,
+            identity: `finding:${loopIndex}:${index}:${text.trim().toLowerCase()}`,
+            weight: 2,
+        })),
+        ...(loop.synthesis?.summary ? [{
+            text: loop.synthesis.summary,
+            identity: `synthesis:${loopIndex}`,
+            weight: 1.5,
+        }] : []),
+    ]).filter((unit) => unit.text.trim().length > 0);
+
+    const normalize = (text: string) =>
+        text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+    const candidates = new Map<string, { sentence: string; score: number; priority: number }>();
+    for (const unit of evidenceUnits) {
+        const sentences = unit.text.match(/[^.!?]+[.!?]?/g) ?? [];
+        for (const rawSentence of sentences) {
+            const sentence = rawSentence.trim();
+            const key = normalize(sentence);
+            const words = sentence.split(/\s+/).filter(Boolean).length;
+            if (!key || sentence.length <= 20 || words > wordLimit) continue;
+
+            const existing = candidates.get(key);
+            if (existing) {
+                // Repeated wording is counted once per independent evidence unit.
+                existing.score += unit.weight;
+                continue;
+            }
+            candidates.set(key, {
+                sentence,
+                score: unit.weight,
+                priority: unit.weight,
+            });
+        }
+    }
+
+    const ranked = [...candidates.values()].sort(
+        (a, b) => b.score - a.score || b.priority - a.priority || a.sentence.localeCompare(b.sentence),
+    );
+    const selected: typeof ranked = [];
+    let selectedWords = 0;
+    for (const candidate of ranked) {
+        const candidateWords = candidate.sentence.split(/\s+/).filter(Boolean).length;
+        if (selectedWords + candidateWords > wordLimit) continue;
+        selected.push(candidate);
+        selectedWords += candidateWords;
+        if (selectedWords >= wordLimit) break;
+    }
+
+    const summary = selected.map((candidate) => candidate.sentence).join(' ');
+    const totalWords = evidenceUnits
+        .map((unit) => unit.text)
         .join(' ')
-        .split(/[.!?]+/)
-        .filter((s) => s.trim().length > 20);
-
-    const scored = sentences.map((s) => ({
-        sentence: s.trim(),
-        score: allText_.filter((t) => t.toLowerCase().includes(s.toLowerCase().slice(0, 20)))
-            .length,
-    }));
-    scored.sort((a, b) => b.score - a.score);
-
-    const selected = scored.slice(0, Math.ceil(wordLimit / 30));
-    const summary = selected.map((s) => s.sentence + '.').join(' ');
-
-    const totalWords = allText_.join(' ').split(/\s+/).length;
-    const summaryWords = summary.split(/\s+/).length;
+        .split(/\s+/)
+        .filter(Boolean).length;
 
     return {
         style,
         length,
-        summary: summary || 'Insufficient data for summary.',
-        sourceCount: session.loops.reduce((s, l) => s + l.sources.length, 0),
-        compressionRatio: totalWords > 0 ? summaryWords / totalWords : 0,
-        keyPoints: selected.slice(0, 5).map((s) => s.sentence),
+        summary: summary || 'Insufficient evidence for summary.',
+        sourceCount: session.loops.reduce((count, loop) => count + loop.sources.length, 0),
+        compressionRatio: totalWords > 0 ? selectedWords / totalWords : 0,
+        keyPoints: selected.slice(0, 5).map((candidate) => candidate.sentence),
     };
 }
 
