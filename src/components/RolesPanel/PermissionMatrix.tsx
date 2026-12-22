@@ -249,7 +249,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({ roles, onUpd
                 type: applied > 0 ? 'success' : 'warning',
             });
         } catch (e) {
-            LOGGER.warn('Permission matrix import failed', e);
+            LOGGER.warn('PermissionMatrix', 'Permission import failed', { error: e instanceof Error ? e.message : String(e) });
             eventBus.emit(EVENTS.NOTIFICATION, {
                 message: `Import failed: ${e instanceof Error ? e.message : String(e)}`.slice(
                     0,
