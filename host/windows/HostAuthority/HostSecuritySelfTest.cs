@@ -59,14 +59,14 @@ internal static class HostSecuritySelfTest
                     approvedRequestId, approvedOperationId,
                     "browser.navigate", new string('a', 64), now, now + 60);
                 Assert(first.Ledger.IssueApprovedGrant(
-                    approvedRequestId, grantId, approvedOperationId, new string('d', 64),
-                    (now + 1) * 1000, (now + 31) * 1000, now + 1),
+                    approvedRequestId, grantId, approvedOperationId, new string('a', 64),
+                    new string('d', 64), (now + 1) * 1000, (now + 31) * 1000, now + 1),
                     "A live pending approval should atomically issue one grant.");
 
                 Expect<InvalidOperationException>(
                     () => first.Ledger.IssueApprovedGrant(
                         approvedRequestId, "cccccccccccccccccccccccccccccccc",
-                        approvedOperationId, new string('e', 64),
+                        approvedOperationId, new string('a', 64), new string('e', 64),
                         (now + 2) * 1000, (now + 32) * 1000, now + 2),
                     "An approval must not issue a second grant.");
 
@@ -76,7 +76,7 @@ internal static class HostSecuritySelfTest
                     "browser.navigate", new string('b', 64), now - 20, now - 10);
                 Assert(!first.Ledger.IssueApprovedGrant(
                     expiredId, "33333333333333333333333333333333",
-                    "22222222222222222222222222222222", new string('c', 64),
+                    "22222222222222222222222222222222", new string('b', 64), new string('c', 64),
                     now * 1000, (now + 30) * 1000, now),
                     "An expired approval must not issue a grant.");
 
