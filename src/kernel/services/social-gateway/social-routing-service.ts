@@ -162,11 +162,34 @@ export class SocialRoutingService {
             const item = await db.socialRoutingQueue.get(queueId);
             if (!item || item.status !== 'routed' || item.assignedAgentId !== agentId || item.processing) return false;
             const conversation = await db.socialConversations.get(item.conversationId);
-            if (conversation?.assignedAgentId !== agentId) return false;
+            if (!conversation || !this.matchesRoutingAssignment(item, conversation)) return false;
             const now = Date.now();
             await db.socialRoutingQueue.put({ ...item, processing: { state: 'running', agentId, startedAt: now }, updatedAt: now });
             return true;
         });
+    }
+
+    /** Resolve only a live claim whose routing decision still matches the
+     * conversation assignment. Rule decisions do not overwrite manual ownership. */
+    async resolveProcessingAgent(queueId: string, conversationId: string, platformMessageId: string): Promise<string | null> {
+        const db = getDexieDb();
+        return db.transaction('r', db.socialRoutingQueue, db.socialConversations, async () => {
+            const item = await db.socialRoutingQueue.get(queueId);
+            if (!item || item.status !== 'routed' || item.conversationId !== conversationId
+                || item.platformMessageId !== platformMessageId || !item.assignedAgentId
+                || item.processing?.state !== 'running' || item.processing.agentId !== item.assignedAgentId) return null;
+            const conversation = await db.socialConversations.get(conversationId);
+            return conversation && this.matchesRoutingAssignment(item, conversation) ? item.assignedAgentId : null;
+        });
+    }
+
+    private matchesRoutingAssignment(item: SocialRoutingQueueRecord, conversation: SocialConversationRecord): boolean {
+        if (!item.assignedAgentId) return false;
+        if (item.decisionSource !== 'rule') return conversation.assignedAgentId === item.assignedAgentId;
+        // Old rule decisions without a snapshot must be reviewed, not dispatched.
+        return Boolean(item.matchedRuleId && item.assignmentSnapshot
+            && item.assignmentSnapshot.agentId === (conversation.assignedAgentId ?? null)
+            && item.assignmentSnapshot.updatedAt === (conversation.assignmentUpdatedAt ?? null));
     }
 
     async finishProcessing(queueId: string, agentId: string, state: 'completed' | 'uncertain', detail: string): Promise<void> {
@@ -413,6 +436,10 @@ export class SocialRoutingService {
                 assignedAgentId: assignedAgentId ?? undefined,
                 matchedRuleId: matchedRuleId ?? undefined,
                 decisionSource,
+                assignmentSnapshot: {
+                    agentId: conversation.assignedAgentId ?? null,
+                    updatedAt: conversation.assignmentUpdatedAt ?? null,
+                },
                 availabilityStatus,
                 availabilityObservedAt: availabilitySnapshot.observedAt,
                 availabilitySource: availabilitySnapshot.source,
