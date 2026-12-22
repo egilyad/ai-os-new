@@ -31,6 +31,10 @@ export class SocialAgentProcessingService {
             const page = await this.routing.listQueue({ status: 'routed', limit, afterId });
             const results: SocialProcessingResult[] = [];
             for (const item of page.items) {
+                if (item.processing) {
+                    results.push({ queueId: item.id, outcome: 'skipped', detail: 'Existing processing claim: ' + item.processing.state });
+                    continue;
+                }
                 if (!item.assignedAgentId) {
                     results.push({ queueId: item.id, outcome: 'skipped', detail: 'No routed agent' });
                     continue;
@@ -48,11 +52,20 @@ export class SocialAgentProcessingService {
                     results.push({ queueId: item.id, outcome: 'skipped', detail: 'Inbound source missing or mismatched' });
                     continue;
                 }
+                if (!await this.routing.claimProcessing(item.id, item.assignedAgentId)) {
+                    results.push({ queueId: item.id, outcome: 'skipped', detail: 'Claim unavailable or assignment changed' });
+                    continue;
+                }
                 try {
                     const result = await this.handoff(item.conversationId, inbound.id, item.assignedAgentId);
+                    await this.routing.finishProcessing(item.id, item.assignedAgentId, result.ok ? 'completed' : 'uncertain', result.detail);
                     results.push({ queueId: item.id, outcome: result.ok ? 'processed' : 'failed', detail: result.detail });
                 } catch (error) {
-                    results.push({ queueId: item.id, outcome: 'failed', detail: error instanceof Error ? error.message : String(error) });
+                    const detail = error instanceof Error ? error.message : String(error);
+                    // If persisting the outcome fails, the durable running claim
+                    // remains in place and prevents automatic duplicate execution.
+                    try { await this.routing.finishProcessing(item.id, item.assignedAgentId, 'uncertain', detail); } catch { /* retain claim */ }
+                    results.push({ queueId: item.id, outcome: 'failed', detail });
                 }
             }
             return results;
