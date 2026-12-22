@@ -89,7 +89,7 @@ internal sealed record ApprovalRequest(
             var domain = item.GetString() ?? string.Empty;
             if (domain != domain.ToLowerInvariant() ||
                 !DomainName.IsMatch(domain) ||
-                Uri.CheckHostName(domain) != UriHostNameType.Dns ||
+                System.Uri.CheckHostName(domain) != UriHostNameType.Dns ||
                 IsLocalName(domain) ||
                 !domains.AddUnique(domain))
                 throw new InvalidDataException("Allowed domains must be unique lowercase ASCII DNS names.");
@@ -97,7 +97,7 @@ internal sealed record ApprovalRequest(
 
         var targetHost = uri.IdnHost.ToLowerInvariant();
         if (IPAddress.TryParse(targetHost, out _) ||
-            Uri.CheckHostName(targetHost) != UriHostNameType.Dns ||
+            System.Uri.CheckHostName(targetHost) != UriHostNameType.Dns ||
             IsLocalName(targetHost) ||
             !domains.Any(domain => targetHost == domain || targetHost.EndsWith("." + domain, StringComparison.Ordinal)))
             throw new InvalidDataException("Navigation target is outside the approved domain allowlist.");
