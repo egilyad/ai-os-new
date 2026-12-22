@@ -127,6 +127,7 @@ export interface SocialRoutingRuleRecord {
     priority: number;
     enabled: boolean;
     overrideManualAssignment: boolean;
+    availabilityPolicy: 'any' | 'available_only';
     createdAt: number;
     updatedAt: number;
     createdBy?: string;
@@ -142,6 +143,7 @@ export const SocialRoutingRuleRecordSchema = z.object({
     priority: z.number().int().min(-10000).max(10000),
     enabled: z.boolean(),
     overrideManualAssignment: z.boolean(),
+    availabilityPolicy: z.enum(['any', 'available_only']).default('any'),
     createdAt: z.number().finite(),
     updatedAt: z.number().finite(),
     createdBy: z.string().min(1).optional(),
