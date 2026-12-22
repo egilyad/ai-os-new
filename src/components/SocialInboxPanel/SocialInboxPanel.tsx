@@ -3,13 +3,14 @@ import { eventBus, EVENTS } from '../../kernel/instances/events';
 import {
     socialGatewayService,
     socialInboxService,
+    socialDraftService,
     ensureTelegramSocialAdapter,
     telegramUpdateService,
     toolApprovalService,
     assistantActionRegistry,
 } from '../../kernel/instances/services-core';
 import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
-import type { SocialConversationRecord, SocialMessageRecord } from '../../kernel/services/social-gateway/social-storage';
+import type { SocialConversationRecord, SocialMessageRecord, SocialDraftRecord } from '../../kernel/services/social-gateway/social-storage';
 
 type PlatformFilter = 'all' | 'telegram' | 'facebook' | 'instagram' | 'whatsapp';
 
@@ -52,6 +53,7 @@ function formatTime(value: number): string {
 const SocialInboxPanel: React.FC = () => {
     const [conversations, setConversations] = useState<SocialConversationRecord[]>([]);
     const [messages, setMessages] = useState<SocialMessageRecord[]>([]);
+    const [responseDrafts, setResponseDrafts] = useState<SocialDraftRecord[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [filter, setFilter] = useState<PlatformFilter>('all');
     const [accountId, setAccountId] = useState('');
@@ -84,6 +86,18 @@ const SocialInboxPanel: React.FC = () => {
         }
     }, [filter]);
 
+    const refreshDrafts = useCallback(async (conversationId: string | null) => {
+        if (!conversationId) {
+            setResponseDrafts([]);
+            return;
+        }
+        try {
+            setResponseDrafts(await socialDraftService.list(conversationId, 20));
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        }
+    }, []);
+
     const refreshMessages = useCallback(async (conversationId: string | null) => {
         if (!conversationId) {
             setMessages([]);
@@ -103,22 +117,30 @@ const SocialInboxPanel: React.FC = () => {
 
     useEffect(() => {
         void refreshMessages(selectedId);
-    }, [refreshMessages, selectedId]);
+        void refreshDrafts(selectedId);
+    }, [refreshMessages, refreshDrafts, selectedId]);
 
     useEffect(() => {
         const refresh = () => {
             void refreshConversations();
-            if (selectedId) void refreshMessages(selectedId);
+            if (selectedId) {
+                void refreshMessages(selectedId);
+                void refreshDrafts(selectedId);
+            }
         };
         const offConversation = eventBus.on(EVENTS.SOCIAL_CONVERSATION_UPDATED, refresh);
         const offMessage = eventBus.on(EVENTS.SOCIAL_MESSAGE_RECEIVED, refresh);
         const offAccepted = eventBus.on(EVENTS.SOCIAL_MESSAGE_ACCEPTED, refresh);
+        const offDraftCreated = eventBus.on(EVENTS.SOCIAL_DRAFT_CREATED, refresh);
+        const offDraftUpdated = eventBus.on(EVENTS.SOCIAL_DRAFT_UPDATED, refresh);
         return () => {
             offConversation();
             offMessage();
             offAccepted();
+            offDraftCreated();
+            offDraftUpdated();
         };
-    }, [refreshConversations, refreshMessages, selectedId]);
+    }, [refreshConversations, refreshMessages, refreshDrafts, selectedId]);
 
     const handleMarkRead = async () => {
         if (!selected) return;
@@ -161,6 +183,36 @@ const SocialInboxPanel: React.FC = () => {
                 return;
             }
             setNotice(`${result.detail}. ${result.evidence ?? ''}`);
+            await refreshDrafts(selected.id);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleDraftReview = async (item: SocialDraftRecord, status: 'approved' | 'rejected') => {
+        setBusy(true);
+        setError(null);
+        setNotice(null);
+        try {
+            const approval = await toolApprovalService.request({
+                toolId: 'social.draft.review',
+                agentId: ASSISTANT_AGENT_ID,
+                action: 'tool:write',
+                resource: 'social.draft.review',
+                reason: `${status === 'approved' ? 'Одобрение' : 'Отклонение'} черновика ответа для диалога ${item.conversationId}`,
+                input: { draftId: item.id, status },
+                timeoutMs: 120_000,
+            });
+            if (approval !== 'allow') {
+                setNotice('Изменение статуса черновика отменено или не получило подтверждение.');
+                return;
+            }
+            const result = await assistantActionRegistry.run('social.draft.review', { draftId: item.id, status });
+            if (!result.ok) setError(result.detail);
+            else setNotice(result.detail);
+            await refreshDrafts(selectedId);
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -328,6 +380,29 @@ const SocialInboxPanel: React.FC = () => {
                                     </article>
                                 ))}
                             </div>
+                            <section style={{ padding: '0.7rem', borderTop: '1px solid var(--border-default)', maxHeight: 260, overflowY: 'auto' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                                    <strong style={{ fontSize: '0.82rem' }}>Черновики агентов ({responseDrafts.length})</strong>
+                                    <button style={buttonStyle} onClick={() => void refreshDrafts(selected.id)} disabled={busy}>Обновить черновики</button>
+                                </div>
+                                {responseDrafts.length === 0 && <p style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>Сохранённых ответов пока нет. Передача диалога назначенному агенту создаст черновик после завершения его работы.</p>}
+                                {responseDrafts.map((item) => (
+                                    <article key={item.id} style={{ border: '1px solid var(--border-default)', borderRadius: 8, padding: '0.6rem', marginBottom: 7, background: 'var(--surface-alt)' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                                            <strong style={{ fontSize: '0.76rem' }}>Агент {item.agentId} · {item.status}</strong>
+                                            <span style={{ color: 'var(--text-secondary)', fontSize: '0.68rem' }}>{formatTime(item.createdAt)}</span>
+                                        </div>
+                                        <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: '0.82rem', marginTop: 6 }}>{item.content}</div>
+                                        {item.status === 'draft' && (
+                                            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                                                <button style={buttonStyle} onClick={() => void handleDraftReview(item, 'approved')} disabled={busy}>Одобрить</button>
+                                                <button style={buttonStyle} onClick={() => void handleDraftReview(item, 'rejected')} disabled={busy}>Отклонить</button>
+                                            </div>
+                                        )}
+                                        {item.status === 'approved' && <p style={{ color: 'var(--text-secondary)', fontSize: '0.72rem', margin: '6px 0 0' }}>Одобрено. Отправка пока выполняется отдельно.</p>}
+                                    </article>
+                                ))}
+                            </section>
                             {selected.platform === 'telegram' ? (
                                 <div style={{ padding: '0.65rem', borderTop: '1px solid var(--border-default)', display: 'flex', gap: 8, alignItems: 'flex-end' }}>
                                     <textarea
