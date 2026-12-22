@@ -189,6 +189,45 @@ function makeHarness(opts: { approval: 'allow' | 'deny'; pageTexts?: string[]; s
 describe('phase78-assistant browser recovery', () => {
     afterEach(() => vi.unstubAllGlobals());
 
+    it('builds durable browser bindings without storing navigation, link, or field secrets', async () => {
+        const h = makeHarness({ approval: 'allow' });
+        const navigate = h.actions.get('assistant.browser.navigate');
+        const click = h.actions.get('assistant.browser.click');
+        const fill = h.actions.get('assistant.browser.fill');
+        expect(navigate?.approvalBindingInput).toBeTypeOf('function');
+        expect(click?.approvalBindingInput).toBeTypeOf('function');
+        expect(fill?.approvalBindingInput).toBeTypeOf('function');
+
+        const navBinding = await navigate!.approvalBindingInput!({
+            url: 'https://example.test/path?token=nav-secret',
+        }) as Record<string, unknown>;
+        expect(navBinding.urlSha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(JSON.stringify(navBinding)).not.toContain('nav-secret');
+
+        const clickBinding = await click!.approvalBindingInput!({
+            snapshotId: OPERATION_ID,
+            ref: 'e2',
+            expectedRole: 'link',
+            expectedName: 'Private link label',
+            expectedOrigin: 'https://example.test',
+            expectedHrefPreview: 'https://example.test/path?token=link-secret',
+        }) as Record<string, unknown>;
+        expect(clickBinding.hrefSha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(JSON.stringify(clickBinding)).not.toContain('link-secret');
+
+        const fillBinding = await fill!.approvalBindingInput!({
+            snapshotId: OPERATION_ID,
+            ref: 'e3',
+            expectedRole: 'textbox',
+            expectedName: 'Search',
+            expectedOrigin: 'https://example.test',
+            expectedInputKind: 'text',
+            value: 'private form value',
+        }) as Record<string, unknown>;
+        expect(fillBinding.valueSha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(JSON.stringify(fillBinding)).not.toContain('private form value');
+    });
+
     it('inspects, requests explicit approval, and releases only the exact quarantine marker', async () => {
         const h = makeHarness({ approval: 'allow' });
         const result = await h.service.ask({ text: 'inspect browser recovery quarantine and release it' });
