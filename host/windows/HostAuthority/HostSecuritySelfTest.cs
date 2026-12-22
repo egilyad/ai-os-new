@@ -58,6 +58,11 @@ internal static class HostSecuritySelfTest
                 first.Ledger.RecordPending(
                     approvedRequestId, approvedOperationId,
                     "browser.navigate", new string('a', 64), now, now + 60);
+                Expect<InvalidOperationException>(
+                    () => first.Ledger.IssueApprovedGrant(
+                        approvedRequestId, grantId, approvedOperationId, new string('b', 64),
+                        new string('d', 64), (now + 1) * 1000, (now + 31) * 1000, now + 1),
+                    "A changed approval binding must not issue a grant.");
                 Assert(first.Ledger.IssueApprovedGrant(
                     approvedRequestId, grantId, approvedOperationId, new string('a', 64),
                     new string('d', 64), (now + 1) * 1000, (now + 31) * 1000, now + 1),
