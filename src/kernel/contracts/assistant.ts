@@ -67,6 +67,11 @@ export interface AssistantAction {
     approvalReason?: (args: Record<string, unknown>) => string;
     /** Optional bounded projection of action arguments shown for approval. */
     approvalInput?: (args: Record<string, unknown>) => unknown;
+    /**
+     * Non-reversible, complete binding projection for durable browser approval.
+     * Sensitive argument values must be represented by a digest, never plaintext.
+     */
+    approvalBindingInput?: (args: Record<string, unknown>) => unknown | Promise<unknown>;
     /** Run the action. Must not throw — return a failed result instead. */
     run(args: Record<string, unknown>, context?: AssistantActionRunContext): Promise<AssistantActionResult>;
 }
