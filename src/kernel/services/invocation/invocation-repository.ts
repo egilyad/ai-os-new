@@ -64,8 +64,10 @@ export class InvocationRepository {
     }
 
     async findByCaller(source: Invocation['source'], callerId: string): Promise<Invocation | undefined> {
-        const rows = await this.list();
-        return rows.find((invocation) => invocation.source === source && invocation.caller.id === callerId);
+        const rows = (await this.list())
+            .filter((invocation) => invocation.source === source && invocation.caller.id === callerId)
+            .sort((a, b) => b.createdAt - a.createdAt);
+        return rows[0];
     }
 
     private policyToRecord(p: InvocationPolicy): InvocationPolicyRecord {
