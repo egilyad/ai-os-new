@@ -710,7 +710,7 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                 if (seenSourceIdentities.has(identity) || seenSourceUrls.has(urlKey)) continue;
                 const evidenceId = `S${sourceByEvidenceId.size + 1}`;
                 const sourceContext =
-                    `[${evidenceId}] Source: ${source.title.slice(0, 200)}\\nURL: ${source.url.slice(0, 500)}\\nType: ${source.sourceType}\\nSnippet: ${source.snippet.slice(0, 500)}`;
+                    `[${evidenceId}] Source: ${source.title.slice(0, 200)}\nURL: ${source.url.slice(0, 500)}\nType: ${source.sourceType}\nSnippet: ${source.snippet.slice(0, 500)}`;
                 if (!appendContext(sourceContext)) continue;
                 seenSourceIdentities.add(identity);
                 seenSourceUrls.add(urlKey);
