@@ -10,6 +10,7 @@ describe('createAssistantSocialActions', () => {
         expect(actions.find((a) => a.id === 'social.conversation.assignment.get')?.action).toBe('tool:read');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.set')?.action).toBe('tool:write');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.clear')?.action).toBe('tool:write');
+        expect(actions.find((a) => a.id === 'social.routing.agent_availability.get')?.action).toBe('tool:read');
         expect(actions.find((a) => a.id === 'social.routing.history.list')?.action).toBe('tool:read');
         expect(actions.find((a) => a.id === 'social.routing.rules.list')?.action).toBe('tool:read');
         expect(actions.find((a) => a.id === 'social.routing.rules.create')?.action).toBe('tool:write');
