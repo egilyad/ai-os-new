@@ -102,6 +102,7 @@ export interface IInvocationEngineService {
         context: InvocationContext,
     ): Promise<Invocation | { rejected: string }>;
     getInvocation(id: string): Promise<Invocation | undefined>;
+    findByCaller(source: InvocationSource, callerId: string): Promise<Invocation | undefined>;
     listPolicies(): Promise<InvocationPolicy[]>;
     createPolicy(policy: Omit<InvocationPolicy, 'id'>): Promise<InvocationPolicy>;
 }
