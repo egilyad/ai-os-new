@@ -1,6 +1,7 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
 import type { AgentService } from '../services/agent-service';
+import type { CrewService } from '../services/crew/crew-service';
 import type { ConversationDirectorService } from '../services/conversation-director-service';
 import type { DebateSyncManager } from '../services/debate-runtime/debate-sync-manager';
 import type { InvocationEngineService } from '../services/invocation/invocation-engine-service';
@@ -44,6 +45,7 @@ export const registerPhase113: Phase = ({ register }) => {
             const invocationEngine = container.getOptional<InvocationEngineService>('invocationEngineService');
             const conversationDirector = container.getOptional<ConversationDirectorService>('conversationDirectorService');
             const debateService = container.getOptional<DebateSyncManager>('debateService');
+            const crewService = container.getOptional<CrewService>('crewService');
             return new SocialRoutingService(
                 container.get<IEventBus>('eventBus'),
                 agentService ? {
@@ -60,6 +62,9 @@ export const registerPhase113: Phase = ({ register }) => {
                                 observedAt: activeInvocation!.observedAt ?? Date.now(),
                                 source: 'invocation-engine' as const,
                             };
+                        }
+                        if (crewService?.getActiveAgentIds().includes(agentId)) {
+                            return { agentId, status: 'busy' as const, observedAt: Date.now(), source: 'crew-service' as const };
                         }
                         const directorSession = conversationDirector?.getSession();
                         if (conversationDirector?.getState() === 'running' && directorSession?.currentParticipantId === agentId) {
