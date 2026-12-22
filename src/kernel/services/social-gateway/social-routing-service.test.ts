@@ -290,6 +290,8 @@ describe('SocialRoutingService', () => {
             decisionSource: 'rule',
             matchedRuleId: 'ready-second',
             availabilityStatus: 'available',
+            availabilityObservedAt: 123,
+            availabilitySource: 'agent-service',
         });
         expect(state.routingQueue.get('telegram:bot-1:c1:m-availability')).toMatchObject({
             availabilityStatus: 'available',
