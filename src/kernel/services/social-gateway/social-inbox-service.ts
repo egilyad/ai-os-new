@@ -100,8 +100,10 @@ export class SocialInboxService {
             .limit(limit + 1)
             .toArray();
 
-        rows.sort((a, b) => a.sentAt - b.sentAt || a.id.localeCompare(b.id));
-        return { items: rows.slice(0, limit), hasMore: rows.length > limit };
+        // The extra row is a pagination sentinel, not part of the returned page.
+        // Trim in descending order before presenting the page chronologically.
+        const items = rows.slice(0, limit).sort((a, b) => a.sentAt - b.sentAt || a.id.localeCompare(b.id));
+        return { items, hasMore: rows.length > limit };
     }
 
 
