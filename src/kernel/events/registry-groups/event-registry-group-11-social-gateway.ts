@@ -1,7 +1,32 @@
 import { z } from 'zod';
 
 function event<N extends string, S extends z.ZodType>(name: N, schema: S) {
-    return { name, schema } as const;
+    return { name, schema     SOCIAL_MESSAGE_RECEIVED: event(
+        'social:message-received',
+        z.object({
+            platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+            accountId: z.string(),
+            conversationId: z.string(),
+            recipientId: z.string(),
+            platformMessageId: z.string(),
+            senderId: z.string(),
+            text: z.string(),
+            sentAt: z.number(),
+            receivedAt: z.number(),
+        }),
+    ),
+    SOCIAL_CONVERSATION_UPDATED: event(
+        'social:conversation-updated',
+        z.object({
+            platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+            accountId: z.string(),
+            conversationId: z.string(),
+            recipientId: z.string(),
+            lastMessageAt: z.number(),
+            unreadCount: z.number().int().nonnegative(),
+        }),
+    ),
+} as const;
 }
 
 export const EVENT_REGISTRY_GROUP_11 = {
