@@ -43,7 +43,7 @@ describe('RunHistoryService', () => {
     it('сохраняет запись по runId и возвращает её через get/list', async () => {
         const db = fakeDatabase();
         const service = new RunHistoryService({
-            database: db as unknown as {
+            database: db as unknown as ConstructorParameters<typeof RunHistoryService>[0]['database'] as unknown as {
                 getKv<T>(id: string): Promise<T | null>;
                 setKv<T>(id: string, value: T): Promise<void>;
             },
@@ -60,7 +60,7 @@ describe('RunHistoryService', () => {
     it('ограничивает размер контента и хранит индекс без дублей', async () => {
         const db = fakeDatabase();
         const service = new RunHistoryService({
-            database: db as unknown as {
+            database: db as unknown as ConstructorParameters<typeof RunHistoryService>[0]['database'] as unknown as {
                 getKv<T>(id: string): Promise<T | null>;
                 setKv<T>(id: string, value: T): Promise<void>;
             },
@@ -77,7 +77,7 @@ describe('RunHistoryService', () => {
 
     it('находит неудачные шаги с фильтром по причине', async () => {
         const db = fakeDatabase();
-        const service = new RunHistoryService({ database: db });
+        const service = new RunHistoryService({ database: db as unknown as ConstructorParameters<typeof RunHistoryService>[0]['database'] });
         await service.save({
             ...record('run-1', 100),
             status: 'failed',
@@ -107,7 +107,7 @@ describe('RunHistoryService', () => {
     it('не ломается при ошибке хранилища', async () => {
         const db = fakeDatabase();
         db.setKv.mockRejectedValueOnce(new Error('indexeddb down'));
-        const service = new RunHistoryService({ database: db });
+        const service = new RunHistoryService({ database: db as unknown as ConstructorParameters<typeof RunHistoryService>[0]['database'] });
         await expect(service.save(record('run-1', 100))).resolves.toBeUndefined();
         expect(await service.get('run-1')).toBeNull();
     });
