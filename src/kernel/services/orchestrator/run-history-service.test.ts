@@ -59,7 +59,12 @@ describe('RunHistoryService', () => {
 
     it('ограничивает размер контента и хранит индекс без дублей', async () => {
         const db = fakeDatabase();
-        const service = new RunHistoryService({ database: db });
+        const service = new RunHistoryService({
+            database: db as unknown as {
+                getKv<T>(id: string): Promise<T | null>;
+                setKv<T>(id: string, value: T): Promise<void>;
+            },
+        });
         await service.save(record('run-1', 100));
         await service.save(record('run-1', 200));
         await service.save(record('run-2', 300));
