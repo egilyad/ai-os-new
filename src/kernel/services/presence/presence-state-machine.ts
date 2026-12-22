@@ -78,7 +78,7 @@ export class PresenceStateMachine {
                 if (ended) {
                     agent.activities.delete(signal.activityId);
                     if (agent.snapshot.activityId === signal.activityId) {
-                        if (agent.snapshot.minHoldUntil > signal.occurredAt) {
+                        if (agent.snapshot.minHoldUntil > signal.occurredAt && !signal.force) {
                             const holdId = `hold:${signal.activityId}`;
                             agent.pulses.set(holdId, {
                                 ...ended,
