@@ -2970,6 +2970,7 @@ if (latestDexieVersion) {
             socialUpdateCursors: 'id, [platform+accountId], updatedAt',
             socialRoutingQueue: 'id, status, [status+createdAt], conversationId, [platform+accountId]',
             socialRoutingRules: 'id, enabled, priority, platform, accountId, updatedAt',
+            socialDrafts: 'id, conversationId, inboundMessageId, invocationId, status, createdAt, updatedAt',
         },
     });
 }
