@@ -1,5 +1,6 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
+import type { ICouncilService } from '../contracts/council';
 import type { AgentService } from '../services/agent-service';
 import type { CrewService } from '../services/crew/crew-service';
 import type { ConversationDirectorService } from '../services/conversation-director-service';
