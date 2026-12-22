@@ -1,6 +1,7 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
 import type { ICouncilService } from '../contracts/council';
+import type { ToolRunnerService } from '../services/parity/tool-runner-service';
 import type { AgentService } from '../services/agent-service';
 import type { CrewService } from '../services/crew/crew-service';
 import type { ConversationDirectorService } from '../services/conversation-director-service';
@@ -48,6 +49,7 @@ export const registerPhase113: Phase = ({ register }) => {
             const debateService = container.getOptional<DebateSyncManager>('debateService');
             const crewService = container.getOptional<CrewService>('crewService');
             const councilService = container.getOptional<ICouncilService>('councilService');
+            const toolRunnerService = container.getOptional<ToolRunnerService>('toolRunnerService');
             return new SocialRoutingService(
                 container.get<IEventBus>('eventBus'),
                 agentService ? {
@@ -70,6 +72,15 @@ export const registerPhase113: Phase = ({ register }) => {
                         }
                         if (councilService?.getActiveAgentIds().includes(agentId)) {
                             return { agentId, status: 'busy' as const, observedAt: Date.now(), source: 'council-service' as const };
+                        }
+                        const activeToolRun = toolRunnerService?.getActiveExecutionSnapshot(agentId);
+                        if ((activeToolRun?.count ?? 0) > 0) {
+                            return {
+                                agentId,
+                                status: 'busy' as const,
+                                observedAt: activeToolRun!.observedAt ?? Date.now(),
+                                source: 'tool-runner-service' as const,
+                            };
                         }
                         const directorSession = conversationDirector?.getSession();
                         if (conversationDirector?.getState() === 'running' && directorSession?.currentParticipantId === agentId) {
