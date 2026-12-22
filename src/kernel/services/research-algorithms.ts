@@ -453,39 +453,70 @@ export function computeFactCheck(
 
 export function computeAnomalies(session: ResearchSession): AnomalyReport {
     const anomalies: ResearchAnomaly[] = [];
-    const allClaims = session.loops.flatMap((l) => l.claims);
-
-    for (const claim of allClaims) {
-        if (claim.contradictions.length > 0) {
-            anomalies.push({
-                id: genId('an'),
-                type: 'contradiction',
-                severity: 'warning',
-                description: `Claim contradicts ${claim.contradictions.length} other claims`,
-                sources: [claim.sourceId],
-                affectedClaims: [claim.id, ...claim.contradictions],
-                recommendation: 'Cross-reference sources to resolve contradiction',
-                timestamp: Date.now(),
-            });
-        }
-    }
+    const allClaims = session.loops.flatMap((loop) => loop.claims);
+    const now = Date.now();
+    const outdatedBefore = now - 365 * 24 * 60 * 60 * 1000;
 
     for (const loop of session.loops) {
-        const oldSources = loop.sources.filter(
-            (s) => s.timestamp < Date.now() - 365 * 24 * 60 * 60 * 1000,
-        );
+        const reportedContradictionPairs = new Set<string>();
+
+        loop.claims.forEach((claim, claimIndex) => {
+            // Contradiction references are loop-local. Require unique claim and
+            // source identities so stale or colliding IDs cannot create alerts.
+            for (const contradictionId of new Set(claim.contradictions)) {
+                if (contradictionId === claim.id) continue;
+
+                const matches = loop.claims
+                    .map((candidate, index) => ({ candidate, index }))
+                    .filter(({ candidate }) => candidate.id === contradictionId);
+                if (matches.length !== 1) continue;
+
+                const { candidate: otherClaim, index: otherIndex } = matches[0]!;
+                if (otherClaim.id === claim.id) continue;
+
+                const pairKey = [claimIndex, otherIndex].sort((a, b) => a - b).join(':');
+                if (reportedContradictionPairs.has(pairKey)) continue;
+
+                const claimSources = loop.sources.filter((source) => source.id === claim.sourceId);
+                const otherSources = loop.sources.filter((source) => source.id === otherClaim.sourceId);
+                if (
+                    claimSources.length !== 1 ||
+                    otherSources.length !== 1 ||
+                    claimSources[0]!.id === otherSources[0]!.id
+                ) continue;
+
+                reportedContradictionPairs.add(pairKey);
+                anomalies.push({
+                    id: genId('an'),
+                    type: 'contradiction',
+                    severity: 'warning',
+                    description: 'Two claims from distinct sources are explicitly linked as contradictory.',
+                    sources: [claimSources[0]!.id, otherSources[0]!.id],
+                    affectedClaims: [claim.id, otherClaim.id],
+                    recommendation: 'Review both source passages and verify whether the claims address the same conditions.',
+                    timestamp: now,
+                });
+            }
+        });
+
+        const oldSources = loop.sources.filter((source) => source.timestamp < outdatedBefore);
         if (oldSources.length > 2) {
+            const oldSourceIds = new Set(
+                oldSources
+                    .filter((source) => loop.sources.filter((candidate) => candidate.id === source.id).length === 1)
+                    .map((source) => source.id),
+            );
             anomalies.push({
                 id: genId('an'),
                 type: 'outdated_info',
                 severity: 'info',
                 description: `${oldSources.length} sources are over 1 year old`,
-                sources: oldSources.map((s) => s.id),
-                affectedClaims: allClaims
-                    .filter((c) => oldSources.some((s) => s.id === c.sourceId))
-                    .map((c) => c.id),
+                sources: [...oldSourceIds],
+                affectedClaims: loop.claims
+                    .filter((claim) => oldSourceIds.has(claim.sourceId))
+                    .map((claim) => claim.id),
                 recommendation: 'Search for more recent sources',
-                timestamp: Date.now(),
+                timestamp: now,
             });
         }
     }
@@ -499,17 +530,17 @@ export function computeAnomalies(session: ResearchSession): AnomalyReport {
             sources: [],
             affectedClaims: [],
             recommendation: 'Run more epistemic loops to gather data',
-            timestamp: Date.now(),
+            timestamp: now,
         });
     }
 
     return {
         sessionId: session.id,
         anomalies,
-        criticalCount: anomalies.filter((a) => a.severity === 'critical').length,
-        warningCount: anomalies.filter((a) => a.severity === 'warning').length,
-        infoCount: anomalies.filter((a) => a.severity === 'info').length,
-        createdAt: Date.now(),
+        criticalCount: anomalies.filter((anomaly) => anomaly.severity === 'critical').length,
+        warningCount: anomalies.filter((anomaly) => anomaly.severity === 'warning').length,
+        infoCount: anomalies.filter((anomaly) => anomaly.severity === 'info').length,
+        createdAt: now,
     };
 }
 
