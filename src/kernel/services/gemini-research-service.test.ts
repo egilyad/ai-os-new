@@ -285,6 +285,79 @@ describe('GeminiAugmentedResearchService', () => {
         })]);
     });
 
+    it('preserves original session evidence when public retrieval fails', async () => {
+        const original = {
+            id: 'original-fallback',
+            title: 'Original session source',
+            url: 'https://example.org/session-source',
+            snippet: 'Evidence already stored in the research session.',
+            category: 'web',
+            sourceType: 'wikipedia',
+            relevanceScore: 0.75,
+            timestamp: 123456,
+        };
+        const claim = {
+            id: 'claim-retrieval-failure',
+            text: 'A claim with existing evidence.',
+            sourceId: original.id,
+            confidence: 0.8,
+            contradictions: [],
+            timestamp: 123455,
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                analyses: [{
+                    claimId: claim.id,
+                    claim: claim.text,
+                    assessment: 'supported',
+                    confidence: 0.8,
+                    reasoning: 'The stored source supports the claim.',
+                    evidenceIds: ['E1'],
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-retrieval-failure',
+                    title: 'Retrieval fallback',
+                    initialQuestion: 'Test',
+                    status: 'complete',
+                    createdAt: 1,
+                    updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q-fallback', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources: [original],
+                        claims: [claim],
+                        synthesis: null,
+                        status: 'complete',
+                        startedAt: 1,
+                    }],
+                }),
+            } as never,
+            sourceAdapterRegistry: {
+                searchBySource: vi.fn().mockRejectedValue(new Error('Public indexes unavailable')),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-retrieval-failure');
+
+        expect(generateContent).toHaveBeenCalledOnce();
+        expect(result).toEqual([expect.objectContaining({
+            claimId: claim.id,
+            assessment: 'supported',
+            evidenceMode: 'retrieved_context',
+            evidence: [expect.objectContaining({
+                evidenceId: 'E1',
+                title: 'Original session source',
+                uri: 'https://example.org/session-source',
+            })],
+        })]);
+    });
+
     it('ignores malformed retrieved records instead of aborting the entire claim analysis', async () => {
         const claim = {
             id: 'claim-invalid-source',
