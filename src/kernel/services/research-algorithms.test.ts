@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeSummary, extractClaims } from './research-algorithms';
-import type { ResearchSource } from '../contracts/research-engine';
+import { computeAnomalies, computeFactCheck, computeSummary, extractClaims } from './research-algorithms';
+import type { ResearchClaim, ResearchSession, ResearchSource } from '../contracts/research-engine';
 
 describe('extractClaims', () => {
     it('does not classify lexically similar claims as contradictions', () => {
@@ -34,8 +34,6 @@ describe('extractClaims', () => {
     });
 });
 
-import { computeAnomalies, computeFactCheck } from './research-algorithms';
-import type { ResearchSession, ResearchSource, ResearchClaim } from '../contracts/research-engine';
 
 function factCheckSource(id: string, title: string): ResearchSource {
     return {
