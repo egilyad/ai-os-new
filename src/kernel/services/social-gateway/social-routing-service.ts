@@ -32,7 +32,15 @@ export class SocialRoutingService {
     constructor(private readonly eventBus: IEventBus) {
         this.unsubscribe = eventBus.on(
             EVENTS.SOCIAL_MESSAGE_RECEIVED,
-            (message) => { void this.routeInboundMessage(message); },
+            (message) => {
+                void this.routeInboundMessage(message).catch((error) => {
+                    this.eventBus.emit(EVENTS.SOCIAL_ROUTING_FAILED, {
+                        conversationId: message.conversationId,
+                        platformMessageId: message.platformMessageId,
+                        error: error instanceof Error ? error.message : String(error),
+                    });
+                });
+            },
         );
     }
 
