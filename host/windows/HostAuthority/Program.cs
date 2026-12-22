@@ -22,12 +22,12 @@ internal static class Program
 
         if (args.Contains("--health-check", StringComparer.Ordinal))
         {
-            Console.WriteLine("Host Authority protocol=1 stage=native-prompt-only");
+            Console.WriteLine("Host Authority protocol=1 stage=host-signed-grants-sidecar-unwired");
             return 0;
         }
 
         Console.WriteLine("SuperAgents Host Authority (native-prompt prototype)");
-        Console.WriteLine("No execution grants are issued by this build.");
+        Console.WriteLine("Host can issue signed one-use grants; Sidecar enforcement is not wired yet.");
 
         using var shutdown = new CancellationTokenSource();
         Console.CancelKeyPress += (_, eventArgs) =>
