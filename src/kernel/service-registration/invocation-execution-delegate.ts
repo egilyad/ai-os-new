@@ -86,7 +86,7 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
                                     e instanceof Error ? e.message : String(e)
                                 }`,
                                 outcome: 'failure',
-                                tags: ['schedule'],
+                                tags: diaryTags,
                             })
                             .catch(() => undefined);
                         throw e;
