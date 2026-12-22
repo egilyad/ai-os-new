@@ -8,6 +8,7 @@ describe('createAssistantSocialActions', () => {
         expect(actions.find((a) => a.id === 'social.telegram.send_text')?.action).toBe('tool:net');
         expect(actions.find((a) => a.id === 'social.telegram.polling.start')?.action).toBe('tool:write');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.get')?.action).toBe('tool:read');
+        expect(actions.find((a) => a.id === 'social.conversation.handoff')?.action).toBe('tool:write');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.set')?.action).toBe('tool:write');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.clear')?.action).toBe('tool:write');
         expect(actions.find((a) => a.id === 'social.routing.agent_availability.get')?.action).toBe('tool:read');
@@ -56,6 +57,50 @@ describe('createAssistantSocialActions', () => {
         expect(getConversationGraph).toHaveBeenCalledWith('c1', { limit: 25 });
         expect(result.ok).toBe(true);
         expect(result.evidence).toContain('c1 -[contains]-> m1');
+    });
+
+    it('hands the latest inbound message to the assigned agent through Invocation without sending a reply', async () => {
+        const inbound = {
+            id: 'message-1', platform: 'telegram', accountId: 'bot-1', conversationId: 'conversation-1',
+            recipientId: '123', direction: 'inbound', platformMessageId: 'tg-55', senderId: 'user-9',
+            senderName: 'Visitor', text: 'Can you explain the pricing?', sentAt: 1000, receivedAt: 1100,
+        };
+        const listMessages = vi.fn(async () => ({ items: [inbound], hasMore: false }));
+        const getAssignment = vi.fn(async () => ({
+            conversationId: 'conversation-1', assignedAgentId: 'agent-support', updatedAt: 900, updatedBy: 'user',
+        }));
+        const invoke = vi.fn(async (request: Record<string, unknown>) => ({
+            id: 'inv-social-1', status: 'done' as const, sessionRef: { kind: 'conversation' as const, ref: 'scenario-1' },
+            request,
+        }));
+        const actions = createAssistantSocialActions({
+            inbox: { listMessages } as never,
+            routing: { getAssignment } as never,
+            invocation: { invoke } as never,
+        });
+        const action = actions.find((item) => item.id === 'social.conversation.handoff')!;
+        const result = await action.run({ conversationId: 'conversation-1' });
+        expect(action.action).toBe('tool:write');
+        expect(getAssignment).toHaveBeenCalledWith('conversation-1');
+        expect(listMessages).toHaveBeenCalledWith('conversation-1', { limit: 100 });
+        expect(invoke).toHaveBeenCalledWith(expect.objectContaining({
+            source: 'social-inbox',
+            target: { agentId: 'agent-support' },
+            context: { type: 'social-message', ref: 'conversation-1' },
+            reason: expect.stringContaining('Can you explain the pricing?'),
+        }));
+        expect(result).toMatchObject({ ok: true, detail: expect.stringContaining('no outbound message was sent') });
+    });
+
+    it('does not invoke an agent when the conversation is unassigned', async () => {
+        const invoke = vi.fn();
+        const action = createAssistantSocialActions({
+            inbox: { listMessages: vi.fn() } as never,
+            routing: { getAssignment: vi.fn(async () => ({ conversationId: 'c1', assignedAgentId: null })) } as never,
+            invocation: { invoke } as never,
+        }).find((item) => item.id === 'social.conversation.handoff')!;
+        await expect(action.run({ conversationId: 'c1' })).resolves.toMatchObject({ ok: false });
+        expect(invoke).not.toHaveBeenCalled();
     });
 
     it('sends only to the explicit Telegram chat and ensures the adapter exists', async () => {
