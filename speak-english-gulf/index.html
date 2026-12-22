@@ -69,4 +69,65 @@ button,.btn{border:0;border-radius:999px;padding:10px 17px;font-weight:700;curso
 <script>
 let lang='en';const btn=document.getElementById('langBtn');function setLang(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-en][data-ar]').forEach(el=>{el.textContent=el.dataset[lang]});btn.textContent=lang==='en'?'العربية':'English';}btn.addEventListener('click',()=>setLang(lang==='en'?'ar':'en'));document.getElementById('year').textContent=new Date().getFullYear();
 </script>
+
+<!-- SuperAgents OS: universal share menu -->
+<style id="sa-share-styles">
+#sa-share-root{position:fixed;right:18px;bottom:18px;z-index:9999;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sa-share-toggle{width:54px;height:54px;border:0;border-radius:50%;background:#1769aa;color:#fff;font-size:25px;font-weight:700;box-shadow:0 5px 22px #0003;cursor:pointer}
+#sa-share-menu{display:none;position:absolute;right:0;bottom:64px;min-width:190px;padding:8px;background:#fff;color:#172033;border:1px solid #dbe3ec;border-radius:14px;box-shadow:0 8px 30px #0003}
+#sa-share-menu[aria-hidden="false"]{display:grid;gap:5px}
+#sa-share-menu a,#sa-share-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:inherit;text-decoration:none;text-align:left;font:inherit;cursor:pointer}
+#sa-share-menu a:hover,#sa-share-menu button:hover{background:#edf4fa}
+#sa-share-status{padding:4px 10px;color:#1769aa;font-size:12px}
+@media(prefers-reduced-motion:no-preference){#sa-share-menu{animation:sa-share-in .14s ease-out}@keyframes sa-share-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+<div id="sa-share-root">
+  <div id="sa-share-menu" role="group" aria-label="Share this page" aria-hidden="true">
+    <button type="button" id="sa-share-native">↗ <span>Share…</span></button>
+    <a id="sa-share-whatsapp" target="_blank" rel="noopener noreferrer">🟢 <span>WhatsApp</span></a>
+    <a id="sa-share-telegram" target="_blank" rel="noopener noreferrer">✈️ <span>Telegram</span></a>
+    <a id="sa-share-facebook" target="_blank" rel="noopener noreferrer">ⓕ <span>Facebook</span></a>
+    <button type="button" id="sa-share-copy">🔗 <span>Copy link</span></button>
+    <div id="sa-share-status" role="status" aria-live="polite"></div>
+  </div>
+  <button type="button" id="sa-share-toggle" aria-label="Share this page" aria-expanded="false" aria-controls="sa-share-menu">↗</button>
+</div>
+<script id="sa-share-script">
+(function(){
+  var root=document.getElementById("sa-share-root");
+  if(!root)return;
+  var toggle=document.getElementById("sa-share-toggle");
+  var menu=document.getElementById("sa-share-menu");
+  var status=document.getElementById("sa-share-status");
+  var title=document.title;
+  var url=window.location.href;
+  var text=title+" "+url;
+  document.getElementById("sa-share-whatsapp").href="https://wa.me/?text="+encodeURIComponent(text);
+  document.getElementById("sa-share-telegram").href="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(title);
+  document.getElementById("sa-share-facebook").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
+  function close(){menu.setAttribute("aria-hidden","true");toggle.setAttribute("aria-expanded","false");}
+  toggle.addEventListener("click",function(){
+    var open=menu.getAttribute("aria-hidden")==="true";
+    menu.setAttribute("aria-hidden",String(!open));toggle.setAttribute("aria-expanded",String(open));
+  });
+  document.getElementById("sa-share-native").addEventListener("click",function(){
+    if(navigator.share){navigator.share({title:title,text:title,url:url}).catch(function(e){if(e.name!=="AbortError")status.textContent="Choose another sharing option.";});}
+    else{copy();}
+  });
+  function copy(){
+    function done(){status.textContent="Link copied!";}
+    function fallback(){
+      var field=document.createElement("textarea");field.value=url;field.setAttribute("readonly","");
+      field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+      var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+      document.body.removeChild(field);status.textContent=ok?"Link copied!":"Copy the page address from your browser.";
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,fallback);}else{fallback();}
+  }
+  document.getElementById("sa-share-copy").addEventListener("click",copy);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.addEventListener("click",function(e){if(!root.contains(e.target))close();});
+})();
+</script>
+
 </body></html>
