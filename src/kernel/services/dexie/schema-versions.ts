@@ -2968,6 +2968,7 @@ if (latestDexieVersion) {
             socialConversations: 'id, [platform+accountId], [platform+accountId+recipientId], lastMessageAt, updatedAt',
             socialMessages: 'id, [platform+accountId], conversationId, [conversationId+sentAt], [platform+accountId+recipientId+platformMessageId]',
             socialUpdateCursors: 'id, [platform+accountId], updatedAt',
+            socialRoutingQueue: 'id, status, [status+createdAt], conversationId, [platform+accountId]',
         },
     });
 }
