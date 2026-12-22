@@ -224,6 +224,25 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 const callerId = `social:${conversationId}:${inbound.platformMessageId}`;
                 const previous = await deps.invocation.findByCaller('social-inbox', callerId);
                 if (previous && previous.status !== 'rejected') {
+                    if (previous.status === 'done' && deps.drafts && previous.sessionRef?.kind === 'conversation') {
+                        try {
+                            const draft = await deps.drafts.createFromInvocation({
+                                conversationId,
+                                inboundMessageId: inbound.id,
+                                invocationId: previous.id,
+                                sessionId: previous.sessionRef.ref,
+                                agentId: assignment.assignedAgentId,
+                            });
+                            return ok(
+                                `Existing completed handoff recovered as draft (${draft.status}); no outbound message was sent`,
+                                `draftId=${draft.id}; invocationId=${previous.id}; sessionId=${draft.sessionId}`,
+                            );
+                        } catch (error) {
+                            return fail(
+                                `This inbound message already has a completed handoff, but draft recovery failed: ${error instanceof Error ? error.message : String(error)}; invocationId=${previous.id}`,
+                            );
+                        }
+                    }
                     return ok(
                         `This inbound message already has a handoff (${previous.status})`,
                         `invocationId=${previous.id}; sessionRef=${previous.sessionRef?.ref ?? 'n/a'}`,
