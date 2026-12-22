@@ -513,7 +513,7 @@ export class CrewService implements ICrewService {
         role: AgentRole,
         context: string,
     ): Promise<string> {
-        let output = await this.executor.execute({ crew, task, role, context });
+        let output = await this.executeRole(crew, task, role, context);
         const schema = task.outputSchema ?? {};
         const missing = this.schemaViolations(output, schema);
         if (missing.length > 0) {
