@@ -29,6 +29,7 @@ import { ProjectKnowledgeService } from '../services/assistant/project-knowledge
 import { AssistantNavigationService } from '../services/assistant/assistant-navigation-service';
 import { AssistantActionRegistry } from '../services/assistant/assistant-action-registry';
 import { createAssistantActions } from '../services/assistant/assistant-actions';
+import { createAssistantSocialActions } from '../services/assistant/assistant-social-actions';
 import { resolveProviderModel } from '../utils/provider-default-models';
 import { createAssistantOpsActions } from '../services/assistant/assistant-ops-actions';
 import { createPanelActions } from '../services/assistant/assistant-panel-actions';
@@ -193,6 +194,18 @@ export const registerPhase78: Phase = ({ register }) => {
                             return null;
                         }
                     },
+                },
+            }),
+        );
+
+        registry.registerAll(
+            createAssistantSocialActions({
+                gateway: optional('socialGatewayService'),
+                inbox: optional('socialInboxService'),
+                telegramUpdates: optional('telegramUpdateService'),
+                ensureTelegramAdapter: (accountId) => {
+                    const factory = optional<(id: string) => unknown>('telegramSocialAdapterFactory');
+                    factory?.(accountId);
                 },
             }),
         );
