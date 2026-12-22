@@ -60,6 +60,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             now_ms=1_010_000,
         )
         self.assertEqual(result["agentId"], "agent-1")
+        self.assertEqual(result["operationId"], "f" * 32)
         self.assertEqual(result["sessionGeneration"], 1)
         self.assertEqual(result["argsDigest"], payload_digest(PAYLOAD))
 
@@ -69,6 +70,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
         verifier.verify_and_consume(
             envelope,
             expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
             payload=PAYLOAD,
             now_ms=1_010_000,
         )
@@ -98,6 +100,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 make_envelope(),
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload={**PAYLOAD, "url": "https://other.example/"},
                 now_ms=1_010_000,
             )
@@ -116,6 +119,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 make_envelope(expires_at=1_005_000),
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_000,
             )
@@ -123,6 +127,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 make_envelope(expires_at=1_100_000),
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_000,
             )
@@ -132,6 +137,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
         verifier.verify_and_consume(
             make_envelope(grant_id="c" * 32, generation=3),
             expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
             payload=PAYLOAD,
             now_ms=1_010_000,
         )
@@ -139,6 +145,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 make_envelope(grant_id="d" * 32, generation=2),
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_001,
             )
@@ -151,6 +158,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 envelope,
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_000,
             )
@@ -158,6 +166,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             ExecutionEnvelopeVerifier("").verify_and_consume(
                 make_envelope(grant_id="e" * 32),
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_000,
             )
