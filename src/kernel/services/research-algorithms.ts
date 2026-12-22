@@ -463,6 +463,8 @@ export function computeAnomalies(session: ResearchSession): AnomalyReport {
         loop.claims.forEach((claim, claimIndex) => {
             // Contradiction references are loop-local. Require unique claim and
             // source identities so stale or colliding IDs cannot create alerts.
+            if (loop.claims.filter((candidate) => candidate.id === claim.id).length !== 1) return;
+
             for (const contradictionId of new Set(claim.contradictions)) {
                 if (contradictionId === claim.id) continue;
 
