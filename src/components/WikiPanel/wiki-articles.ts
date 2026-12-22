@@ -32,6 +32,7 @@ import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 import { RESEARCH_ARTICLES } from './wiki-research-imports';
 import { SOCIAL_GATEWAY_ARTICLES } from './wiki-social-gateway';
 import { AGENT_ACTIVITY_ARTICLES } from './wiki-agent-activity-branch';
+import { GEMINI_RESEARCH_ARTICLES } from './wiki-gemini-research';
 
 export type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 
@@ -5036,6 +5037,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     ...RESEARCH_ARTICLES,
     ...SOCIAL_GATEWAY_ARTICLES,
     ...AGENT_ACTIVITY_ARTICLES,
+    ...GEMINI_RESEARCH_ARTICLES,
 ];
 
 export function getAllArticles(): WikiArticle[] {
