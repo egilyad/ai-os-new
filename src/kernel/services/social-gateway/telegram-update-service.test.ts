@@ -99,9 +99,14 @@ describe('TelegramUpdateService', () => {
         expect(state.cursors.get('telegram:agent-1')?.nextOffset).toBe(92);
     });
 
-    it('keeps polling opt-in and supports stopping an active poller', () => {
+    it('keeps polling opt-in and supports stopping an active poller', async () => {
         const service = new TelegramUpdateService({
-            getUpdates: vi.fn(() => new Promise(() => {})),
+            getUpdates: vi.fn((_agentId: string, _offset?: number, _timeout?: number, signal?: AbortSignal) =>
+                signal?.aborted
+                    ? Promise.reject(new DOMException('Aborted', 'AbortError'))
+                    : new Promise<never>((_resolve, reject) => {
+                        signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+                    })),
         } as never, { emit: vi.fn() } as never);
 
         expect(service.isPolling('agent-1')).toBe(false);
@@ -109,7 +114,7 @@ describe('TelegramUpdateService', () => {
         expect(service.startPolling('agent-1')).toBe(false);
         expect(service.isPolling('agent-1')).toBe(true);
         expect(service.stopPolling('agent-1')).toBe(true);
-        expect(service.isPolling('agent-1')).toBe(false);
+        await vi.waitFor(() => expect(service.isPolling('agent-1')).toBe(false));
         service.destroy();
     });
 });
