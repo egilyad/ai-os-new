@@ -130,6 +130,17 @@ describe('PresenceStateMachine', () => {
         ]);
     });
 
+    it('allows explicit terminal releases to bypass the visual hold', () => {
+        const machine = new PresenceStateMachine();
+        machine.apply(startSignal({ minHoldMs: 2_000 }));
+
+        expect(machine.apply(endSignal({ occurredAt: 500, force: true }))).toMatchObject({
+            from: 'working_laptop',
+            to: 'idle',
+        });
+        expect(machine.getSnapshot('agent-a')?.state).toBe('idle');
+    });
+
     it('returns from a one-shot milestone pulse to the underlying activity', () => {
         const machine = new PresenceStateMachine();
         machine.apply(
