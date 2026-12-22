@@ -64,7 +64,7 @@ function llmStub(responses: Array<{ content: string; toolCalls?: unknown[] }>) {
 
 describe('AssistantService', () => {
     it('exposes assistant activity while an LLM turn is still running', async () => {
-        let resolveSend!: (value: { content: string; tokens: number }) => void;
+        let resolveSend!: (value: { content: string; toolCalls?: unknown[]; latency: number; tokens: number }) => void;
         const llm = llmStub([]);
         llm.sendMessage.mockImplementation(() => new Promise((resolve) => {
             resolveSend = resolve;
@@ -82,14 +82,15 @@ describe('AssistantService', () => {
         expect(service.getActiveExecutionSnapshot('assistant-active').count).toBe(1);
         expect(service.getActiveExecutionSnapshot('another-agent')).toEqual({ count: 0, observedAt: null });
 
-        resolveSend({ content: 'готово', tokens: 3 });
+        await vi.waitFor(() => expect(resolveSend).toBeTypeOf('function'));
+        resolveSend({ content: 'готово', tokens: 3, latency: 1 });
         await pending;
         expect(service.getActiveAgentIds()).not.toContain('assistant-active');
         expect(service.getActiveExecutionSnapshot('assistant-active')).toEqual({ count: 0, observedAt: null });
     });
 
     it('keeps assistant busy until every overlapping ask settles', async () => {
-        const resolvers: Array<(value: { content: string; tokens: number }) => void> = [];
+        const resolvers: Array<(value: { content: string; toolCalls?: unknown[]; latency: number; tokens: number }) => void> = [];
         const llm = llmStub([]);
         llm.sendMessage.mockImplementation(() => new Promise((resolve) => {
             resolvers.push(resolve);
@@ -105,9 +106,10 @@ describe('AssistantService', () => {
         const first = service.ask({ text: 'задача 1' });
         const second = service.ask({ text: 'задача 2' });
         expect(service.getActiveExecutionSnapshot('assistant-overlap').count).toBe(2);
-        resolvers[0]?.({ content: 'первый ответ', tokens: 2 });
+        await vi.waitFor(() => expect(resolvers.length).toBe(2));
+        resolvers[0]?.({ content: 'первый ответ', tokens: 2, latency: 1 });
         await vi.waitFor(() => expect(service.getActiveExecutionSnapshot('assistant-overlap').count).toBe(1));
-        resolvers[1]?.({ content: 'второй ответ', tokens: 2 });
+        resolvers[1]?.({ content: 'второй ответ', tokens: 2, latency: 1 });
         await Promise.all([first, second]);
         expect(service.getActiveExecutionSnapshot('assistant-overlap')).toEqual({ count: 0, observedAt: null });
     });
