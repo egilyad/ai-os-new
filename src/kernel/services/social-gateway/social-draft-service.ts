@@ -14,6 +14,17 @@ export interface CreateSocialDraftInput {
 
 const MAX_DRAFT_LENGTH = 20000;
 
+/** Idempotency must not silently return a draft belonging to another handoff. */
+function assertDraftProvenance(draft: SocialDraftRecord, input: CreateSocialDraftInput): void {
+    if (draft.conversationId !== input.conversationId.trim()
+        || draft.inboundMessageId !== input.inboundMessageId.trim()
+        || draft.invocationId !== input.invocationId.trim()
+        || draft.sessionId !== input.sessionId.trim()
+        || draft.agentId !== input.agentId.trim()) {
+        throw new Error('Existing social draft has different handoff provenance');
+    }
+}
+
 /**
  * Durable projection of a completed agent response for the Social Inbox.
  * It reads the persisted Director session; it never reads the mutable
@@ -41,7 +52,10 @@ export class SocialDraftService {
             db.directorSessions,
             async () => {
                 const existing = await db.socialDrafts.get(existingId);
-                if (existing) return { draft: existing, created: false };
+                if (existing) {
+                    assertDraftProvenance(existing, input);
+                    return { draft: existing, created: false };
+                }
 
                 const [message, session] = await Promise.all([
                     db.socialMessages.get(inboundMessageId),
@@ -95,7 +109,10 @@ export class SocialDraftService {
         const id = `social-draft:${input.inboundMessageId}`;
         const outcome = await db.transaction('rw', db.socialDrafts, db.socialMessages, db.invocations, async () => {
             const existing = await db.socialDrafts.get(id);
-            if (existing) return { draft: existing, created: false };
+            if (existing) {
+                    assertDraftProvenance(existing, input);
+                    return { draft: existing, created: false };
+                }
             const [message, invocation] = await Promise.all([
                 db.socialMessages.get(input.inboundMessageId),
                 db.invocations.get(input.invocationId),
