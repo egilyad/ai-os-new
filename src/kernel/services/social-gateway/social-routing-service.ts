@@ -1,7 +1,8 @@
 import type { IEventBus } from '../../types/interfaces';
 import { EVENTS } from '../../events/event-registry';
 import { getDexieDb } from '../database-service';
-import type { SocialConversationRecord, SocialRoutingQueueRecord } from './social-storage';
+import type { SocialConversationRecord, SocialRoutingQueueRecord, SocialRoutingRuleRecord } from './social-storage';
+import { SocialRoutingRuleRecordSchema } from './social-storage';
 
 export interface SocialConversationAssignment {
     conversationId: string;
@@ -17,12 +18,27 @@ export interface SocialRoutingResult {
     platformMessageId: string;
     assignedAgentId: string | null;
     routingStatus: 'assigned' | 'unassigned';
+    decisionSource: 'manual' | 'rule' | 'fallback';
+    matchedRuleId: string | null;
     routedAt: number;
 }
 
 export interface SocialRoutingQueuePage {
     items: SocialRoutingQueueRecord[];
     hasMore: boolean;
+}
+
+export interface SocialRoutingRuleInput {
+    id?: string;
+    name: string;
+    platform?: SocialConversationRecord['platform'];
+    accountId?: string;
+    eventType?: 'message_received';
+    targetAgentId: string;
+    priority?: number;
+    enabled?: boolean;
+    overrideManualAssignment?: boolean;
+    createdBy?: string;
 }
 
 function normalizeLimit(limit: number | undefined): number {
@@ -110,6 +126,60 @@ export class SocialRoutingService {
         return { items: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
+    async listRules(options: { enabled?: boolean; limit?: number } = {}): Promise<SocialRoutingRuleRecord[]> {
+        const limit = normalizeLimit(options.limit);
+        const rows = await getDexieDb().socialRoutingRules.toArray();
+        return rows
+            .filter((rule) => options.enabled === undefined || rule.enabled === options.enabled)
+            .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+            .slice(0, limit);
+    }
+
+    async createRule(input: SocialRoutingRuleInput): Promise<SocialRoutingRuleRecord> {
+        const now = Date.now();
+        const rule = SocialRoutingRuleRecordSchema.parse({
+            id: input.id?.trim() || crypto.randomUUID(),
+            name: input.name,
+            platform: input.platform,
+            accountId: input.accountId,
+            eventType: input.eventType ?? 'message_received',
+            targetAgentId: input.targetAgentId,
+            priority: input.priority ?? 0,
+            enabled: input.enabled ?? true,
+            overrideManualAssignment: input.overrideManualAssignment ?? false,
+            createdAt: now,
+            updatedAt: now,
+            createdBy: input.createdBy,
+        });
+        await getDexieDb().socialRoutingRules.add(rule);
+        return rule;
+    }
+
+    async updateRule(ruleId: string, patch: Partial<SocialRoutingRuleInput>): Promise<SocialRoutingRuleRecord> {
+        if (!ruleId.trim()) throw new Error('ruleId is required');
+        const table = getDexieDb().socialRoutingRules;
+        const current = await table.get(ruleId);
+        if (!current) throw new Error('Social routing rule was not found');
+        const next = SocialRoutingRuleRecordSchema.parse({
+            ...current,
+            ...patch,
+            id: current.id,
+            createdAt: current.createdAt,
+            updatedAt: Date.now(),
+        });
+        await table.put(next);
+        return next;
+    }
+
+    async deleteRule(ruleId: string): Promise<boolean> {
+        if (!ruleId.trim()) throw new Error('ruleId is required');
+        const table = getDexieDb().socialRoutingRules;
+        const current = await table.get(ruleId);
+        if (!current) return false;
+        await table.delete(ruleId);
+        return true;
+    }
+
     async routeInboundMessage(message: {
         platform: SocialConversationRecord['platform'];
         accountId: string;
@@ -172,7 +242,7 @@ export class SocialRoutingService {
 
     private async processQueueItem(queueId: string): Promise<SocialRoutingResult> {
         const db = getDexieDb();
-        const outcome = await db.transaction('rw', db.socialRoutingQueue, db.socialConversations, async () => {
+        const outcome = await db.transaction('rw', db.socialRoutingQueue, db.socialConversations, db.socialRoutingRules, async () => {
             const queueItem = await db.socialRoutingQueue.get(queueId);
             if (!queueItem) throw new Error('Routing queue item was not found');
             if (queueItem.status === 'routed') {
@@ -184,6 +254,8 @@ export class SocialRoutingService {
                         platformMessageId: queueItem.platformMessageId,
                         assignedAgentId: queueItem.assignedAgentId ?? null,
                         routingStatus: queueItem.assignedAgentId ? 'assigned' as const : 'unassigned' as const,
+                        decisionSource: queueItem.decisionSource ?? (queueItem.assignedAgentId ? 'manual' as const : 'fallback' as const),
+                        matchedRuleId: queueItem.matchedRuleId ?? null,
                         routedAt: queueItem.routedAt ?? queueItem.updatedAt,
                     },
                     alreadyRouted: true,
@@ -200,21 +272,42 @@ export class SocialRoutingService {
                 });
                 return { result: null, alreadyRouted: false };
             }
+            const rules = (await db.socialRoutingRules.toArray())
+                .filter((rule) => rule.enabled
+                    && rule.eventType === 'message_received'
+                    && (!rule.platform || rule.platform === queueItem.platform)
+                    && (!rule.accountId || rule.accountId === queueItem.accountId))
+                .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+            const matchingRule = rules[0];
+            const hasManualAssignment = Boolean(conversation.assignedAgentId);
+            const useRule = Boolean(matchingRule)
+                && (!hasManualAssignment || matchingRule!.overrideManualAssignment);
+            const assignedAgentId = hasManualAssignment && !useRule
+                ? conversation.assignedAgentId!
+                : useRule ? matchingRule!.targetAgentId : null;
+            const decisionSource: SocialRoutingResult['decisionSource'] = hasManualAssignment && !useRule
+                ? 'manual'
+                : useRule ? 'rule' : 'fallback';
+            const matchedRuleId = useRule ? matchingRule!.id : null;
             const routedAt = Date.now();
             const result: SocialRoutingResult = {
                 platform: queueItem.platform,
                 accountId: queueItem.accountId,
                 conversationId: queueItem.conversationId,
                 platformMessageId: queueItem.platformMessageId,
-                assignedAgentId: conversation.assignedAgentId ?? null,
-                routingStatus: conversation.assignedAgentId ? 'assigned' : 'unassigned',
+                assignedAgentId,
+                routingStatus: assignedAgentId ? 'assigned' : 'unassigned',
+                decisionSource,
+                matchedRuleId,
                 routedAt,
             };
             const updated = {
                 ...queueItem,
                 status: 'routed' as const,
                 attempts: queueItem.attempts + 1,
-                ...(conversation.assignedAgentId ? { assignedAgentId: conversation.assignedAgentId } : {}),
+                assignedAgentId: assignedAgentId ?? undefined,
+                matchedRuleId: matchedRuleId ?? undefined,
+                decisionSource,
                 updatedAt: routedAt,
                 routedAt,
                 lastError: undefined,
