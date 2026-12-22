@@ -1684,4 +1684,49 @@ describe('AssistantService', () => {
         expect(run).not.toHaveBeenCalled();
     });
 
+
+    it('does not dispatch when the durable one-use approval claim fails', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'must not run' }));
+        registry.register({
+            id: 'assistant.browser.navigate',
+            group: 'work',
+            description: 'navigate',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalInput: () => ({ url: 'https://example.com' }),
+            approvalBindingInput: () => ({ urlSha256: 'c'.repeat(64) }),
+            run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'claim-fails', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Browser action blocked.' },
+        ]);
+        const requestApproval = vi.fn(async () => ({ id: 42 }));
+        const resolve = vi.fn(async () => {});
+        const claimBound = vi.fn(async () => { throw new Error('digest mismatch'); });
+        const append = vi.fn(async () => ({}));
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            browserMutationLock: makeBrowserMutationLock() as never,
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+            browserApprovalAuthority: { requestApproval, resolve, claimBound } as never,
+            audit: { append } as never,
+        });
+
+        await service.ask({ text: 'navigate' });
+
+        expect(requestApproval).toHaveBeenCalledTimes(1);
+        expect(resolve).toHaveBeenCalledTimes(1);
+        expect(claimBound).toHaveBeenCalledTimes(1);
+        expect(append).not.toHaveBeenCalled();
+        expect(run).not.toHaveBeenCalled();
+    });
+
 });
