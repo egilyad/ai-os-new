@@ -266,13 +266,19 @@ describe('SocialRoutingService', () => {
             ['agent-busy', 'busy' as const],
             ['agent-ready', 'available' as const],
         ]);
+        const availabilityCalls = new Map<string, number>();
         const serviceWithAvailability = new SocialRoutingService(eventBus as never, {
-            getAvailability: (agentId) => ({
-                agentId,
-                status: availability.get(agentId) ?? 'unknown',
-                observedAt: 123,
-                source: 'agent-service',
-            }),
+            getAvailability: (agentId) => {
+                const calls = (availabilityCalls.get(agentId) ?? 0) + 1;
+                availabilityCalls.set(agentId, calls);
+                return {
+                    agentId,
+                    // Simulate the state changing immediately after the rule match.
+                    status: calls > 1 ? 'busy' : availability.get(agentId) ?? 'unknown',
+                    observedAt: 123,
+                    source: 'agent-service',
+                };
+            },
         });
         await serviceWithAvailability.createRule({
             id: 'busy-first', name: 'Busy first', targetAgentId: 'agent-busy',
@@ -298,6 +304,7 @@ describe('SocialRoutingService', () => {
             availabilityObservedAt: 123,
             availabilitySource: 'agent-service',
         });
+        expect(availabilityCalls.get('agent-ready')).toBe(1);
         serviceWithAvailability.destroy();
     });
 
