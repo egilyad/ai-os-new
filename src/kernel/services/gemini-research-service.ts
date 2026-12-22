@@ -434,19 +434,30 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 if (isUsableResearchSource(originalSource)) evidence.push(originalSource);
 
                 if (this.deps.sourceAdapterRegistry && !this._abortController.signal.aborted) {
-                    const retrieved = await this.deps.sourceAdapterRegistry.searchBySource(
-                        claim.text,
-                        FREE_RESEARCH_SOURCE_TYPES,
-                        this._abortController.signal,
-                    );
-                    for (const source of [...retrieved.values()].flat()) {
-                        if (!isUsableResearchSource(source)) continue;
-                        const duplicate = evidence.some(
-                            (existing) =>
-                                existing.id === source.id ||
-                                (!!existing.url && existing.url === source.url),
+                    try {
+                        const retrieved = await this.deps.sourceAdapterRegistry.searchBySource(
+                            claim.text,
+                            FREE_RESEARCH_SOURCE_TYPES,
+                            this._abortController.signal,
                         );
-                        if (!duplicate) evidence.push(source);
+                        for (const source of [...retrieved.values()].flat()) {
+                            if (!isUsableResearchSource(source)) continue;
+                            const duplicate = evidence.some(
+                                (existing) =>
+                                    existing.id === source.id ||
+                                    (!!existing.url && existing.url === source.url),
+                            );
+                            if (!duplicate) evidence.push(source);
+                        }
+                    } catch (retrievalError) {
+                        if (
+                            this._abortController.signal.aborted ||
+                            (retrievalError instanceof DOMException && retrievalError.name === 'AbortError')
+                        ) throw retrievalError;
+                        LOGGER.warn('GeminiResearch', 'claim evidence retrieval failed; using available session evidence', {
+                            claimId: claim.id,
+                            error: retrievalError instanceof Error ? retrievalError.message : String(retrievalError),
+                        });
                     }
                 }
                 evidenceByClaim.set(claim.id, evidence.slice(0, 5));
