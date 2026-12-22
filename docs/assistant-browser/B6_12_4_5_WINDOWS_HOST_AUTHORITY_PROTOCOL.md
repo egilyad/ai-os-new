@@ -175,16 +175,27 @@ The Sidecar's durable replay journal remains the final one-use fence. The host l
 13. Dialog closes, loses focus, or times out: reject; no envelope.
 14. Prompt strings contain HTML, bidi controls, null bytes, long values, or deceptive Unicode hostnames: render safely or refuse.
 
-## 6. Integration sequence
+## 6. Implementation progress
 
-1. Add `host/windows/HostAuthority.sln` and a small WinForms host project; keep it outside the Vite/React bundle.
-2. Add protocol DTOs, strict validation, frame parser, and pipe ACL tests.
-3. Add native confirmation UI and hostile-string rendering tests.
-4. Add DPAPI key lifecycle and SQLite transaction tests.
-5. Add HMAC envelope issuer and cross-language golden vectors shared with Python verifier tests.
-6. Add a development launcher that starts the host process and waits for its health handshake.
-7. Add a TypeScript IPC client behind a Kernel service interface; no renderer access to the pipe directly until a reviewed local bridge exists.
-8. Wire Sidecar verification into every mutation route only after the end-to-end negative suite passes.
+The first prototype is now committed under `host/windows/HostAuthority/`:
+
+- .NET 10 Windows Forms executable, separate from the Vite/React bundle.
+- Current-user-only, single-instance named pipe with asynchronous length-prefixed UTF-8 JSON framing and a 64 KiB frame limit.
+- Strict top-level and nested field allowlists, recursive duplicate-property rejection, and fail-closed handling for malformed frames.
+- First supported capability is `browser.navigate` only. The native dialog shows the exact submitted URL, its ASCII/IDN host, agent/run/invocation context, and session generation.
+- Raw control and Unicode format characters are rejected in prompt-bound strings.
+- Approval response is diagnostic only: `grantStatus: not-issued`. No signing key, grant ledger, renderer bridge, or Sidecar mutation integration exists in this prototype.
+
+The host build is added to the repository CI as a Windows runner job. A local .NET SDK is not available in the current editing environment, so the project has not been compiled here. The Windows CI result must be checked before treating the scaffold as build-verified.
+
+### Remaining integration sequence
+
+1. Add protocol and native UI tests on Windows, including malformed frames, duplicate keys, hostile Unicode, and close/timeout behavior.
+2. Add DPAPI key lifecycle and host-owned SQLite transaction tests.
+3. Add HMAC envelope issuer and cross-language signing vectors shared with Python verifier tests.
+4. Add a development launcher that starts the host process and waits for its health handshake.
+5. Add a narrowly scoped untrusted Sync Server relay to the pipe; it must not become an approval authority.
+6. Wire Sidecar verification into every mutation route only after the end-to-end negative suite passes.
 
 ## 7. Browser-to-pipe bridge: relay is not authority
 
