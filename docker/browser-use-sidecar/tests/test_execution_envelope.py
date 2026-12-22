@@ -81,6 +81,15 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             sign_envelope(envelope, secret),
             "a04a743c39595a2182659337dcef459a15141e1220f9c83117b4d2f154e2ec40",
         )
+        envelope["proof"] = sign_envelope(envelope, secret)
+        verified = ExecutionEnvelopeVerifier(secret, self.db_path).verify_and_consume(
+            envelope,
+            expected_capability="browser.navigate",
+            expected_operation_id="f" * 32,
+            payload=payload,
+            now_ms=1_010_000,
+        )
+        self.assertEqual(verified["operationId"], "f" * 32)
 
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
