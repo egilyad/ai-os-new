@@ -1,3 +1,4 @@
+import { SocialAgentProcessingService } from '../social-gateway/social-agent-processing-service';
 import type { AssistantAction, AssistantActionResult } from '../../contracts/assistant';
 import type { SocialPlatform } from '../../contracts/social-gateway';
 import type { SocialGatewayService } from '../social-gateway/social-gateway-service';
@@ -330,6 +331,40 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     return fail(
                         `Agent invocation completed but draft extraction failed: ${error instanceof Error ? error.message : String(error)}; no outbound message was sent. invocationId=${invocation.id}`,
                     );
+                }
+            },
+        },
+        {
+            id: 'social.routing.process_routed',
+            group: 'work',
+            description: 'Explicitly process a bounded page of routed messages through the assigned agent and save drafts only. Never sends messages. Use the last queueId as afterId to continue.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    limit: { type: 'integer', minimum: 1, maximum: 100 },
+                    afterId: { type: 'string' },
+                },
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.inbox || !deps.routing || !deps.invocation || !deps.drafts) {
+                    return fail('Social inbox, routing, Invocation Engine, or drafts are unavailable');
+                }
+                const handoff = createAssistantSocialActions(deps).find((action) => action.id === 'social.conversation.handoff');
+                if (!handoff) return fail('Social handoff is unavailable');
+                const processor = new SocialAgentProcessingService(deps.routing, deps.inbox,
+                    async (conversationId, inboundMessageId, expectedAgentId) => {
+                        const result = await handoff.run({ conversationId, inboundMessageId, expectedAgentId });
+                        return { ok: result.ok, detail: result.detail + (result.evidence ? '; ' + result.evidence : '') };
+                    });
+                try {
+                    const results = await processor.processRouted(
+                        typeof args['limit'] === 'number' ? args['limit'] : 20,
+                        str(args['afterId']) || undefined,
+                    );
+                    return ok('Social processing page completed; no outbound messages sent', JSON.stringify(results));
+                } catch (error) {
+                    return fail(error instanceof Error ? error.message : String(error));
                 }
             },
         },
