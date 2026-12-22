@@ -87,6 +87,9 @@ export interface ICrewService extends ILifecycle {
     listTasks(crewId: string): Promise<CrewTask[]>;
     getTask(taskId: string): Promise<CrewTask | null>;
 
+    /** Process-local active role execution participants; does not include queued or paused tasks. */
+    getActiveAgentIds(): string[];
+
     /** Sequential / hierarchical / consensual run over the crew's tasks. */
     startCrew(crewId: string): Promise<CrewRunResult>;
     abortCrew(crewId: string): Promise<void>;
