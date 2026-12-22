@@ -136,6 +136,7 @@ internal sealed class PipeHost
             request.RequestId,
             grantId,
             request.OperationId,
+            request.ComputeBindingDigest(),
             envelopeDigest,
             issuedAtMs,
             expiresAtMs,
