@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,7 +11,6 @@ from execution_envelope import (
     payload_digest,
     sign_envelope,
 )
-
 
 SECRET = "test-execution-authority-key-32-bytes-minimum"
 PAYLOAD = {
@@ -50,62 +50,65 @@ def make_envelope(
 
 
 class ExecutionEnvelopeTests(unittest.TestCase):
-    def test_accepts_valid_envelope_and_returns_verified_identity(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
-        result = verifier.verify_and_consume(
-            make_envelope(),
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = str(Path(self.temp_dir.name) / "replay.sqlite3")
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def verifier(self):
+        return ExecutionEnvelopeVerifier(SECRET, self.db_path)
+
+    def verify(self, verifier, envelope, *, operation_id="f" * 32,
+               payload=PAYLOAD, now_ms=1_010_000):
+        return verifier.verify_and_consume(
+            envelope,
             expected_capability="browser.navigate",
-            expected_operation_id="f" * 32,
-            payload=PAYLOAD,
-            now_ms=1_010_000,
+            expected_operation_id=operation_id,
+            payload=payload,
+            now_ms=now_ms,
         )
+
+    def test_accepts_valid_envelope_and_returns_verified_identity(self):
+        result = self.verify(self.verifier(), make_envelope())
         self.assertEqual(result["agentId"], "agent-1")
         self.assertEqual(result["operationId"], "f" * 32)
         self.assertEqual(result["sessionGeneration"], 1)
         self.assertEqual(result["argsDigest"], payload_digest(PAYLOAD))
 
-    def test_rejects_replay_of_consumed_grant(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
+    def test_rejects_replay_even_after_verifier_restart(self):
         envelope = make_envelope()
-        verifier.verify_and_consume(
-            envelope,
-            expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
-            payload=PAYLOAD,
-            now_ms=1_010_000,
-        )
+        self.verify(self.verifier(), envelope)
+        restarted_verifier = self.verifier()
         with self.assertRaisesRegex(EnvelopeError, "already been consumed"):
-            verifier.verify_and_consume(
-                envelope,
-                expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
-                payload=PAYLOAD,
+            self.verify(restarted_verifier, envelope, now_ms=1_010_001)
+
+    def test_rejects_stale_generation_after_verifier_restart(self):
+        self.verify(
+            self.verifier(),
+            make_envelope(grant_id="c" * 32, generation=3),
+        )
+        restarted_verifier = self.verifier()
+        with self.assertRaisesRegex(EnvelopeError, "generation is stale"):
+            self.verify(
+                restarted_verifier,
+                make_envelope(grant_id="d" * 32, generation=2),
                 now_ms=1_010_001,
             )
 
     def test_rejects_operation_id_substitution(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
         with self.assertRaisesRegex(EnvelopeError, "operation id"):
-            verifier.verify_and_consume(
-                make_envelope(),
-                expected_capability="browser.navigate",
-                expected_operation_id="0" * 32,
-                payload=PAYLOAD,
-                now_ms=1_010_000,
-            )
+            self.verify(self.verifier(), make_envelope(), operation_id="0" * 32)
 
     def test_rejects_payload_or_capability_substitution(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
         with self.assertRaisesRegex(EnvelopeError, "payload"):
-            verifier.verify_and_consume(
-                make_envelope(),
-                expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
+            self.verify(
+                self.verifier(), make_envelope(),
                 payload={**PAYLOAD, "url": "https://other.example/"},
-                now_ms=1_010_000,
             )
         with self.assertRaisesRegex(EnvelopeError, "capability"):
-            verifier.verify_and_consume(
+            self.verifier().verify_and_consume(
                 make_envelope(),
                 expected_capability="browser.raw.act",
                 expected_operation_id="f" * 32,
@@ -114,57 +117,47 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             )
 
     def test_rejects_expired_and_overlong_envelopes(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
         with self.assertRaisesRegex(EnvelopeError, "expired"):
-            verifier.verify_and_consume(
-                make_envelope(expires_at=1_005_000),
-                expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
-                payload=PAYLOAD,
-                now_ms=1_010_000,
+            self.verify(
+                self.verifier(), make_envelope(expires_at=1_005_000)
             )
         with self.assertRaisesRegex(EnvelopeError, "lifetime"):
-            verifier.verify_and_consume(
-                make_envelope(expires_at=1_100_000),
-                expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
-                payload=PAYLOAD,
-                now_ms=1_010_000,
+            self.verify(
+                self.verifier(), make_envelope(expires_at=1_100_000)
             )
 
-    def test_rejects_stale_session_generation(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
-        verifier.verify_and_consume(
-            make_envelope(grant_id="c" * 32, generation=3),
-            expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
-            payload=PAYLOAD,
-            now_ms=1_010_000,
-        )
-        with self.assertRaisesRegex(EnvelopeError, "generation is stale"):
-            verifier.verify_and_consume(
-                make_envelope(grant_id="d" * 32, generation=2),
-                expected_capability="browser.navigate",
-                expected_operation_id="f" * 32,
-                payload=PAYLOAD,
-                now_ms=1_010_001,
-            )
-
-    def test_rejects_invalid_signature_and_unconfigured_authority(self):
-        verifier = ExecutionEnvelopeVerifier(SECRET)
+    def test_rejects_invalid_signature(self):
         envelope = make_envelope()
         envelope["agentId"] = "forged-agent"
         with self.assertRaisesRegex(EnvelopeError, "signature"):
-            verifier.verify_and_consume(
-                envelope,
+            self.verify(self.verifier(), envelope)
+
+    def test_fails_closed_without_durable_replay_store(self):
+        with self.assertRaisesRegex(EnvelopeError, "replay store is not configured"):
+            ExecutionEnvelopeVerifier(SECRET).verify_and_consume(
+                make_envelope(),
                 expected_capability="browser.navigate",
                 expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_000,
             )
-        with self.assertRaisesRegex(EnvelopeError, "not configured"):
-            ExecutionEnvelopeVerifier("").verify_and_consume(
-                make_envelope(grant_id="e" * 32),
+
+    def test_fails_closed_when_replay_store_cannot_be_opened(self):
+        invalid_path = str(Path(self.temp_dir.name) / "is-a-file" / "replay.sqlite3")
+        Path(self.temp_dir.name, "is-a-file").write_text("not a directory")
+        with self.assertRaisesRegex(EnvelopeError, "replay store is unavailable"):
+            ExecutionEnvelopeVerifier(SECRET, invalid_path).verify_and_consume(
+                make_envelope(),
+                expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
+                payload=PAYLOAD,
+                now_ms=1_010_000,
+            )
+
+    def test_rejects_unconfigured_signing_authority(self):
+        with self.assertRaisesRegex(EnvelopeError, "authority is not configured"):
+            ExecutionEnvelopeVerifier("", self.db_path).verify_and_consume(
+                make_envelope(),
                 expected_capability="browser.navigate",
                 expected_operation_id="f" * 32,
                 payload=PAYLOAD,
