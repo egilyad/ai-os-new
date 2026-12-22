@@ -691,7 +691,9 @@ describe('ChatExecutor', () => {
                 });
             const localExecutor = new ChatExecutor(deps, deps.llmClient);
             try {
-                localExecutor.handleMessage(makeRequest());
+                localExecutor.handleMessage(makeRequest({
+                    options: { ...makeRequest().options, metadata: { agentId: 'agent-stale' } },
+                }));
                 await flushMicrotasks();
                 expect(capturedSignal).toBeDefined();
                 expect(capturedSignal!.aborted).toBe(false);
@@ -699,6 +701,10 @@ describe('ChatExecutor', () => {
                 vi.advanceTimersByTime(61000);
                 await flushMicrotasks();
                 expect(capturedSignal!.aborted).toBe(true);
+                expect(localExecutor.getActiveExecutionSnapshot('agent-stale')).toEqual({
+                    count: 0,
+                    observedAt: null,
+                });
                 resolveSend(undefined);
             } finally {
                 vi.useRealTimers();
