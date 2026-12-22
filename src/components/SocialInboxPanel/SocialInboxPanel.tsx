@@ -290,13 +290,13 @@ const SocialInboxPanel: React.FC = () => {
                                     <textarea
                                         aria-label="Текст сообщения"
                                         value={draft}
-                                        onChange={(event) => { setDraft(event.target.value.slice(0, 4096)); setConfirmSend(false); }}
+                                        onChange={(event) => { setDraft(event.target.value.slice(0, 4096)); }}
                                         placeholder="Ответить в Telegram…"
                                         rows={2}
                                         style={{ ...inputStyle, flex: 1, resize: 'vertical', fontFamily: 'inherit' }}
                                     />
                                     <button style={buttonStyle} onClick={() => void handleSend()} disabled={busy || !draft.trim()}>
-                                        {busy ? 'Отправка…' : confirmSend ? 'Подтвердить отправку' : 'Отправить'}
+                                        {busy ? 'Отправка…' : 'Отправить'}
                                     </button>
                                 </div>
                             ) : (
