@@ -1,6 +1,7 @@
 import sys
 import asyncio
 import time
+import uuid
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
@@ -11,7 +12,9 @@ import server
 
 
 class ConnectedRequest:
-    headers = {}
+    def __init__(self):
+        self.headers = {"x-browser-operation-id": uuid.uuid4().hex}
+
     async def is_disconnected(self):
         return False
 
@@ -74,6 +77,17 @@ class BrowserOperationLedgerTests(unittest.IsolatedAsyncioTestCase):
 
     def tearDown(self):
         server._browser_operations.clear()
+
+    async def test_missing_operation_id_is_rejected_before_dispatch(self):
+        request = ConnectedRequest()
+        request.headers = {}
+        execute = AsyncMock()
+
+        with self.assertRaises(server.HTTPException) as raised:
+            await server._run_browser_operation(request, execute)
+
+        self.assertEqual(raised.exception.status_code, 428)
+        execute.assert_not_awaited()
 
     async def test_status_and_duplicate_do_not_reexecute(self):
         request = ConnectedRequest()
@@ -161,7 +175,7 @@ class BrowserOperationLedgerTests(unittest.IsolatedAsyncioTestCase):
 class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
     async def test_disconnected_request_does_not_dispatch_after_lock(self):
         request = AsyncMock()
-        request.headers = {}
+        request.headers = {"x-browser-operation-id": uuid.uuid4().hex}
         request.is_disconnected = AsyncMock(return_value=True)
         with patch.object(server, "_click_semantic_locked", new_callable=AsyncMock) as dispatch:
             with self.assertRaises(server.HTTPException) as raised:
