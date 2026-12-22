@@ -185,7 +185,7 @@ class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_disconnected_fill_and_navigation_do_not_dispatch(self):
         request = AsyncMock()
-        request.headers = {}
+        request.headers = {"x-browser-operation-id": uuid.uuid4().hex}
         request.is_disconnected = AsyncMock(return_value=True)
         for route, inner in [(server.fill_semantic, "_fill_semantic_locked"), (server.act, "_act_locked")]:
             with patch.object(server, inner, new_callable=AsyncMock) as dispatch:
@@ -197,7 +197,7 @@ class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_disconnect_while_queued_is_checked_after_lock(self):
         request = AsyncMock()
-        request.headers = {}
+        request.headers = {"x-browser-operation-id": uuid.uuid4().hex}
         request.is_disconnected = AsyncMock(return_value=False)
         await server._act_session_lock.acquire()
         try:
