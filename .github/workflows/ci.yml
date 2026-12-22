@@ -746,6 +746,23 @@ jobs:
                     src/components/Assistant/AssistantPanel.test.tsx \
                     --pool=forks --no-coverage
 
+    windows-host-authority-build:
+        name: Windows Host Authority Build
+        runs-on: windows-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Show .NET SDK
+              run: dotnet --info
+
+            - name: Build native Host Authority prototype
+              run: dotnet build host/windows/HostAuthority/HostAuthority.csproj --configuration Release
+
     browser-sidecar-tests:
         name: Browser Sidecar Unit Tests
         runs-on: ubuntu-24.04
