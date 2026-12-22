@@ -51,7 +51,7 @@ describe('TelegramSocialAdapter', () => {
 
         expect(adapter.getCapabilities()).toEqual({
             sendText: true,
-            receiveMessages: false,
+            receiveMessages: true,
             sendMedia: false,
             editMessages: false,
             deleteMessages: false,
