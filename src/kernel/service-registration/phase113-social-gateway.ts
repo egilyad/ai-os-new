@@ -7,7 +7,7 @@ import { SocialGatewayService } from '../services/social-gateway/social-gateway-
 import { TelegramSocialAdapter } from '../services/social-gateway/telegram-social-adapter';
 import { TelegramUpdateService } from '../services/social-gateway/telegram-update-service';
 import { SocialInboxService } from '../services/social-gateway/social-inbox-service';
-import { SocialRoutingService } from '../services/social-gateway/social-routing-service';
+import { SocialRoutingService, type SocialAgentAvailabilityStatus } from '../services/social-gateway/social-routing-service';
 import { telegramService } from '../services/telegram-service';
 
 export const registerPhase113: Phase = ({ register }) => {
@@ -44,7 +44,7 @@ export const registerPhase113: Phase = ({ register }) => {
                     getAvailability: (agentId) => {
                         const agent = agentService.getAgents().find((item) => item.id === agentId);
                         const rawStatus = agent?.status;
-                        const status = rawStatus === 'ready' || rawStatus === 'idle'
+                        const status: SocialAgentAvailabilityStatus = rawStatus === 'ready' || rawStatus === 'idle'
                             ? 'available'
                             : rawStatus === 'busy'
                               ? 'busy'
