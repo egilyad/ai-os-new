@@ -46,7 +46,7 @@ export interface ISocialAdapter {
 
 export interface ISocialChannelRegistry {
     register(adapter: ISocialAdapter): void;
-    unregister(platform: SocialPlatform): boolean;
+    unregister(platform: SocialPlatform, accountId: string): boolean;
     get(platform: SocialPlatform, accountId: string): ISocialAdapter | undefined;
     has(platform: SocialPlatform, accountId: string): boolean;
     listPlatforms(): SocialPlatform[];
