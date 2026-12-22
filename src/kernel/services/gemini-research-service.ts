@@ -191,6 +191,23 @@ const FREE_RESEARCH_SOURCE_TYPES: SourceType[] = [
     'crossref',
 ];
 
+function canonicalizeResearchSourceUrl(value: string): string {
+    const url = new URL(value);
+    url.hash = '';
+    for (const key of [...url.searchParams.keys()]) {
+        if (/^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i.test(key)) {
+            url.searchParams.delete(key);
+        }
+    }
+    url.searchParams.sort();
+    const pathname = url.pathname.replace(/\/+$/, '');
+    return `${url.origin}${pathname}${url.search}`;
+}
+
+function researchSourceIdentity(source: ResearchSource): string {
+    return `${source.sourceType}:${source.id.trim()}`;
+}
+
 function isUsableResearchSource(source: unknown): source is ResearchSource {
     if (!source || typeof source !== 'object') return false;
     const candidate = source as Partial<ResearchSource>;
@@ -323,25 +340,16 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                         FREE_RESEARCH_SOURCE_TYPES,
                         signal,
                     );
-                    const seen = new Set<string>();
+                    const seenIds = new Set<string>();
+                    const seenUrls = new Set<string>();
                     for (const source of [...results.values()].flat()) {
-                        if (
-                            !source ||
-                            !FREE_RESEARCH_SOURCE_TYPES.includes(source.sourceType) ||
-                            typeof source.title !== 'string' ||
-                            !source.title.trim() ||
-                            typeof source.snippet !== 'string' ||
-                            !source.snippet.trim() ||
-                            typeof source.url !== 'string' ||
-                            !/^https?:\/\//i.test(source.url) ||
-                            !Number.isFinite(source.relevanceScore) ||
-                            !Number.isFinite(source.timestamp)
-                        ) continue;
-                        const key = source.url.trim().replace(/\/$/, '').toLowerCase();
-                        if (!seen.has(key)) {
-                            seen.add(key);
-                            retrievedSources.push(source);
-                        }
+                        if (!isUsableResearchSource(source)) continue;
+                        const idKey = researchSourceIdentity(source);
+                        const urlKey = canonicalizeResearchSourceUrl(source.url);
+                        if (seenIds.has(idKey) || seenUrls.has(urlKey)) continue;
+                        seenIds.add(idKey);
+                        seenUrls.add(urlKey);
+                        retrievedSources.push(source);
                     }
                     retrievedSources = retrievedSources.slice(0, 12);
                 } catch (retrievalError) {
@@ -488,10 +496,11 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                         );
                         for (const source of [...retrieved.values()].flat()) {
                             if (!isUsableResearchSource(source)) continue;
+                            const sourceUrlKey = canonicalizeResearchSourceUrl(source.url);
                             const duplicate = evidence.some(
                                 (existing) =>
-                                    existing.id === source.id ||
-                                    (!!existing.url && existing.url === source.url),
+                                    researchSourceIdentity(existing) === researchSourceIdentity(source) ||
+                                    canonicalizeResearchSourceUrl(existing.url) === sourceUrlKey,
                             );
                             if (!duplicate) evidence.push(source);
                         }
