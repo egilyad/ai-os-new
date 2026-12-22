@@ -168,7 +168,7 @@ export interface QueryResult<T> {
 
 export type { RecordedEventRow };
 import type { RecordedEventRow } from './dexie/recorded-event-row';
-import type { SocialConversationRecord, SocialMessageRecord, SocialUpdateCursorRecord } from './social-gateway/social-storage';
+import type { SocialConversationRecord, SocialMessageRecord, SocialUpdateCursorRecord, SocialRoutingQueueRecord } from './social-gateway/social-storage';
 
 export class SuperAgentsDB extends Dexie {
     notes!: Table<KeyNote>;
@@ -218,6 +218,7 @@ export class SuperAgentsDB extends Dexie {
     socialConversations!: Table<SocialConversationRecord>;
     socialMessages!: Table<SocialMessageRecord>;
     socialUpdateCursors!: Table<SocialUpdateCursorRecord>;
+    socialRoutingQueue!: Table<SocialRoutingQueueRecord>;
     agentExecutions!: Table<AgentExecution>;
     agentConfigRevisions!: Table<AgentConfigRevision>;
     agentApiKeys!: Table<AgentApiKey>;
