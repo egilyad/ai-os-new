@@ -2,20 +2,40 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
     conversations: new Map<string, any>(),
+    routingQueue: new Map<string, any>(),
     transactionTail: Promise.resolve(),
 }));
 
 vi.mock('../database-service', () => {
-    const table = {
+    const conversationTable = {
         get: async (id: string) => state.conversations.get(id),
         put: async (record: { id: string }) => {
             state.conversations.set(record.id, record);
             return record.id;
         },
     };
+    const queueTable = {
+        get: async (id: string) => state.routingQueue.get(id),
+        put: async (record: { id: string }) => {
+            state.routingQueue.set(record.id, record);
+            return record.id;
+        },
+        update: async (id: string, changes: Record<string, unknown>) => {
+            const current = state.routingQueue.get(id);
+            if (current) state.routingQueue.set(id, { ...current, ...changes });
+            return current ? 1 : 0;
+        },
+        orderBy: () => ({ toArray: async () => [...state.routingQueue.values()].sort((a, b) => a.createdAt - b.createdAt) }),
+        where: (field: string) => ({
+            equals: (value: unknown) => ({
+                sortBy: async () => [...state.routingQueue.values()].filter((item) => item[field] === value).sort((a, b) => a.createdAt - b.createdAt),
+            }),
+        }),
+    };
     return {
         getDexieDb: () => ({
-            socialConversations: table,
+            socialConversations: conversationTable,
+            socialRoutingQueue: queueTable,
             transaction: async (...args: any[]) => {
                 const run = state.transactionTail.then(() => args[args.length - 1]());
                 state.transactionTail = run.then(() => undefined, () => undefined);
@@ -35,6 +55,7 @@ describe('SocialRoutingService', () => {
 
     beforeEach(() => {
         state.conversations.clear();
+        state.routingQueue.clear();
         state.transactionTail = Promise.resolve();
         handlers = new Map();
         emit = vi.fn();
@@ -83,6 +104,8 @@ describe('SocialRoutingService', () => {
             assignedAgentId: 'agent-a', routingStatus: 'assigned',
         }));
         expect(emit).not.toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ACCEPTED, expect.anything());
+        expect([...state.routingQueue.values()]).toHaveLength(1);
+        expect([...state.routingQueue.values()][0]).toMatchObject({ status: 'routed', assignedAgentId: 'agent-a' });
     });
 
     it('routes to the explicit unassigned fallback when no agent is assigned', async () => {
@@ -91,6 +114,48 @@ describe('SocialRoutingService', () => {
         });
         expect(result).toMatchObject({ assignedAgentId: null, routingStatus: 'unassigned' });
         expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ROUTED, result);
+    });
+
+
+    it('recovers a durable queued record after the original event is gone', async () => {
+        state.routingQueue.set('telegram:bot-1:c1:m-recover', {
+            id: 'telegram:bot-1:c1:m-recover',
+            platform: 'telegram',
+            accountId: 'bot-1',
+            conversationId: 'c1',
+            platformMessageId: 'm-recover',
+            status: 'queued',
+            attempts: 0,
+            createdAt: 20,
+            updatedAt: 20,
+        });
+        const result = await service.processPending();
+        expect(result).toEqual({ processed: 1, failed: 0 });
+        expect(state.routingQueue.get('telegram:bot-1:c1:m-recover')).toMatchObject({
+            status: 'routed',
+            routingStatus: undefined,
+            assignedAgentId: undefined,
+            attempts: 1,
+        });
+        expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ROUTED, expect.objectContaining({
+            conversationId: 'c1',
+            platformMessageId: 'm-recover',
+            routingStatus: 'unassigned',
+        }));
+    });
+
+    it('does not emit a second routed event when a queue record is already routed', async () => {
+        const message = {
+            platform: 'telegram' as const,
+            accountId: 'bot-1',
+            conversationId: 'c1',
+            platformMessageId: 'm-idempotent',
+        };
+        const first = await service.routeInboundMessage(message);
+        const eventCount = emit.mock.calls.filter(([event]) => event === EVENTS.SOCIAL_MESSAGE_ROUTED).length;
+        const second = await service.routeInboundMessage(message);
+        expect(second).toEqual(first);
+        expect(emit.mock.calls.filter(([event]) => event === EVENTS.SOCIAL_MESSAGE_ROUTED)).toHaveLength(eventCount);
     });
 
     it('unsubscribes on destroy', () => {
