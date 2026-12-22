@@ -1578,4 +1578,110 @@ describe('AssistantService', () => {
         }
     });
 
+
+    it('claims a one-use durable browser approval before dispatch without persisting field contents', async () => {
+        const registry = new AssistantActionRegistry();
+        const order: string[] = [];
+        const run = vi.fn(async () => { order.push('run'); return { ok: true, detail: 'filled' }; });
+        registry.register({
+            id: 'assistant.browser.fill',
+            group: 'work',
+            description: 'fill one safe field',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalReason: () => 'Approve filling Search with the requested text?',
+            approvalInput: () => ({ field: 'Search', valueJson: JSON.stringify('private form value') }),
+            approvalBindingInput: async () => ({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                role: 'textbox',
+                field: 'Search',
+                origin: 'https://example.com',
+                inputKind: 'text',
+                valueSha256: 'a'.repeat(64),
+            }),
+            run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'durable-fill', type: 'function', function: { name: 'assistant.browser.fill', arguments: '{}' } }] },
+            { content: 'The field was filled.' },
+        ]);
+        const request = vi.fn(async () => { order.push('human-ui'); return 'allow' as const; });
+        const requestApproval = vi.fn(async (input: Record<string, unknown>) => {
+            order.push('persist-pending');
+            return { ...input, id: 41 };
+        });
+        const resolve = vi.fn(async () => { order.push('persist-human-approval'); });
+        const claimBound = vi.fn(async (input: Record<string, unknown>) => {
+            order.push('claim-bound');
+            expect(input).toMatchObject({
+                approvalRequestId: 41,
+                expectedAgentId: 'assistant',
+                expectedToolName: 'assistant.browser.fill',
+            });
+            expect(input.expectedInputDigest).toMatch(/^[a-f0-9]{64}$/);
+        });
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            browserMutationLock: makeBrowserMutationLock() as never,
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+            browserApprovalAuthority: { requestApproval, resolve, claimBound } as never,
+            audit: { append: vi.fn(async () => { order.push('audit'); return {}; }) } as never,
+        });
+
+        await service.ask({ text: 'fill the search field' });
+
+        expect(order).toEqual(['human-ui', 'persist-pending', 'persist-human-approval', 'claim-bound', 'audit', 'run', 'audit']);
+        expect(requestApproval).toHaveBeenCalledWith(expect.objectContaining({
+            agentId: 'assistant',
+            toolName: 'assistant.browser.fill',
+            category: 'browser',
+            riskLevel: 'high',
+            toolInput: expect.objectContaining({ valueSha256: 'a'.repeat(64) }),
+        }));
+        expect(JSON.stringify(requestApproval.mock.calls)).not.toContain('private form value');
+        expect(resolve).toHaveBeenCalledWith(41, 'APPROVED', undefined, 'human:assistant-approval-ui');
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
+    it('blocks a bound browser mutation when durable approval authority is missing', async () => {
+        const registry = new AssistantActionRegistry();
+        const run = vi.fn(async () => ({ ok: true, detail: 'must not run' }));
+        registry.register({
+            id: 'assistant.browser.navigate',
+            group: 'work',
+            description: 'navigate',
+            parameters: { type: 'object', properties: {} },
+            action: 'tool:exec',
+            approvalRequired: true,
+            approvalInput: () => ({ url: 'https://example.com' }),
+            approvalBindingInput: () => ({ urlSha256: 'b'.repeat(64) }),
+            run,
+        });
+        const llm = llmStub([
+            { content: '', toolCalls: [{ id: 'missing-authority', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
+            { content: 'Browser action blocked.' },
+        ]);
+        const request = vi.fn(async () => 'allow' as const);
+        const service = new AssistantService({
+            llm: llm.service,
+            actions: registry,
+            knowledge: makeKnowledge(),
+            events: makeEvents(),
+            agentId: 'assistant',
+            browserMutationLock: makeBrowserMutationLock() as never,
+            permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'profile allows' })) } as unknown as AgentPermissionService,
+            approvalService: { request } as unknown as IToolApprovalService,
+        });
+        await service.ask({ text: 'navigate' });
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(run).not.toHaveBeenCalled();
+    });
+
 });
