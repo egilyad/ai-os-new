@@ -70,6 +70,23 @@ describe('AgentService.resolveAgent (Director B-seam)', () => {
         expect(makeService(null).resolveAgent('agent-1')).toBeNull();
     });
 
+    it('reports unknown lifecycle state instead of the legacy implicit ready default', () => {
+        const svc = makeService(topology);
+        expect(svc.getLifecycleState('agent-1')).toBe('ready');
+        expect(svc.getLifecycleStateSnapshot('agent-1')).toEqual({
+            state: null,
+            observedAt: null,
+        });
+    });
+
+    it('reports explicitly set lifecycle state with an observation timestamp', () => {
+        const svc = makeService(topology);
+        svc.setLifecycleState('agent-1', 'busy');
+        const snapshot = svc.getLifecycleStateSnapshot('agent-1');
+        expect(snapshot.state).toBe('busy');
+        expect(snapshot.observedAt).toEqual(expect.any(Number));
+    });
+
     it('getAgents возвращает список из активной топологии', () => {
         const svc = makeService(topology);
         const agents = svc.getAgents();
