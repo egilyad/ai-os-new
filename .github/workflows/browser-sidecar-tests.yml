@@ -6,8 +6,10 @@ on:
     paths:
       - "docker/browser-use-sidecar/**"
       - ".github/workflows/browser-sidecar-tests.yml"
+  # Run the focused Sidecar security suite on feature branches too; PR-only
+  # filtering is not enough when a branch is developed before/without a PR.
   push:
-    branches: [main, master]
+    branches: ['**']
     paths:
       - "docker/browser-use-sidecar/**"
       - ".github/workflows/browser-sidecar-tests.yml"
