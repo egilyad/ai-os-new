@@ -249,7 +249,9 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (previous && previous.status !== 'rejected') {
                     if (previous.status === 'done' && deps.drafts && previous.sessionRef?.kind === 'conversation') {
                         try {
-                            const draft = await deps.drafts.createFromInvocation({
+                            const draft = await (previous.sessionRef.ref.startsWith('assistant:')
+                                ? deps.drafts.createFromAssistantInvocation.bind(deps.drafts)
+                                : deps.drafts.createFromInvocation.bind(deps.drafts))({
                                 conversationId,
                                 inboundMessageId: inbound.id,
                                 invocationId: previous.id,
@@ -306,7 +308,9 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     );
                 }
                 try {
-                    const draft = await deps.drafts.createFromInvocation({
+                    const draft = await (invocation.sessionRef.ref.startsWith('assistant:')
+                        ? deps.drafts.createFromAssistantInvocation.bind(deps.drafts)
+                        : deps.drafts.createFromInvocation.bind(deps.drafts))({
                         conversationId,
                         inboundMessageId: inbound.id,
                         invocationId: invocation.id,
