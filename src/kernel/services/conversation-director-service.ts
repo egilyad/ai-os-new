@@ -120,6 +120,17 @@ export class ConversationDirectorService implements IConversationDirectorService
         void this.directorRepository.put(this.session).catch(() => undefined);
     }
 
+    /** Await the durable session write when a caller needs to consume its result. */
+    private async flushPersistence(): Promise<void> {
+        if (!this.directorRepository || !this.session) return;
+        try {
+            await this.directorRepository.put(this.session);
+        } catch {
+            // Persistence is best-effort for ordinary runs; consumers will
+            // detect the missing record and must not fabricate a response.
+        }
+    }
+
     async loadScenario(id: string, invocationId?: string): Promise<ConversationScenario> {
         const found = await this.scenarioRepository.get(id);
         if (!found) {
@@ -209,7 +220,7 @@ export class ConversationDirectorService implements IConversationDirectorService
             throw e;
         } finally {
             this.isRunning = false;
-            this.persist();
+            await this.flushPersistence();
         }
     }
 
