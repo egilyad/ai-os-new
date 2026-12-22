@@ -1,0 +1,128 @@
+using System.Windows.Forms;
+
+namespace SuperAgents.HostAuthority;
+
+internal static class ApprovalDialog
+{
+    public static Task<bool> ShowAsync(ApprovalRequest request, CancellationToken cancellationToken)
+    {
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var form = BuildForm(request);
+                completion.TrySetResult(form.ShowDialog() == DialogResult.OK);
+            }
+            catch (Exception)
+            {
+                completion.TrySetResult(false);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "HostAuthority.NativeApprovalDialog"
+        };
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+
+        cancellationToken.Register(() => completion.TrySetResult(false));
+        return completion.Task;
+    }
+
+    private static Form BuildForm(ApprovalRequest request)
+    {
+        var form = new Form
+        {
+            Text = "SuperAgents — Browser action approval",
+            Width = 680,
+            Height = 440,
+            MinimumSize = new System.Drawing.Size(560, 360),
+            StartPosition = FormStartPosition.CenterScreen,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            ShowInTaskbar = true,
+            TopMost = true
+        };
+
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 5,
+            Padding = new Padding(18),
+        };
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var heading = new Label
+        {
+            Text = "Allow one browser navigation?",
+            AutoSize = true,
+            Font = new System.Drawing.Font(System.Drawing.SystemFonts.MessageBoxFont!, System.Drawing.FontStyle.Bold),
+            Padding = new Padding(0, 0, 0, 12)
+        };
+
+        var context = new Label
+        {
+            Text = $"Capability: browser.navigate\r\nAgent: {request.AgentId}\r\nRun: {request.RunId}",
+            AutoSize = true,
+            MaximumSize = new System.Drawing.Size(620, 0),
+            Padding = new Padding(0, 0, 0, 12)
+        };
+
+        var targetLabel = new Label
+        {
+            Text = $"Destination host (ASCII): {request.Uri.IdnHost}",
+            AutoSize = true,
+            Padding = new Padding(0, 0, 0, 6)
+        };
+
+        var target = new TextBox
+        {
+            Text = request.Uri.AbsoluteUri,
+            Multiline = true,
+            ReadOnly = true,
+            ScrollBars = ScrollBars.Vertical,
+            Dock = DockStyle.Fill,
+            WordWrap = true,
+            Font = new System.Drawing.Font(System.Drawing.FontFamily.GenericMonospace, 9)
+        };
+
+        var warning = new Label
+        {
+            Text = "This approval covers this exact URL and one navigation only. It does not approve clicks, form submission, or other browser actions.",
+            AutoSize = true,
+            MaximumSize = new System.Drawing.Size(620, 0),
+            Padding = new Padding(0, 12, 0, 12)
+        };
+
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            AutoSize = true
+        };
+
+        var reject = new Button { Text = "Reject", DialogResult = DialogResult.Cancel, Width = 110 };
+        var approve = new Button { Text = "Approve this navigation", DialogResult = DialogResult.OK, Width = 190 };
+        buttons.Controls.Add(reject);
+        buttons.Controls.Add(approve);
+
+        layout.Controls.Add(heading, 0, 0);
+        layout.Controls.Add(context, 0, 1);
+        layout.Controls.Add(target, 0, 2);
+        layout.Controls.Add(warning, 0, 3);
+        layout.Controls.Add(buttons, 0, 4);
+        form.Controls.Add(layout);
+        form.AcceptButton = approve;
+        form.CancelButton = reject;
+        form.Shown += (_, _) => approve.Focus();
+        return form;
+    }
+}
