@@ -73,6 +73,7 @@ describe('createAssistantSocialActions', () => {
             senderName: 'Visitor', text: 'Can you explain the pricing?', sentAt: 1000, receivedAt: 1100,
         };
         const listMessages = vi.fn(async () => ({ items: [previousOutbound, inbound], hasMore: false }));
+        const getLatestInboundMessage = vi.fn(async () => inbound);
         const getAssignment = vi.fn(async () => ({
             conversationId: 'conversation-1', assignedAgentId: 'agent-support', updatedAt: 900, updatedBy: 'user',
         }));
@@ -82,7 +83,7 @@ describe('createAssistantSocialActions', () => {
             request,
         }));
         const actions = createAssistantSocialActions({
-            inbox: { listMessages } as never,
+            inbox: { listMessages, getLatestInboundMessage } as never,
             routing: { getAssignment } as never,
             invocation: { invoke, findByCaller } as never,
         });
@@ -104,10 +105,10 @@ describe('createAssistantSocialActions', () => {
     it('does not create a second invocation for an inbound message already handed off', async () => {
         const invoke = vi.fn();
         const findByCaller = vi.fn(async () => ({
-            id: 'inv-existing', status: 'done' as const, sessionRef: { kind: 'conversation' as const, ref: 'scenario-existing' },
+            id: 'inv-existing', status: 'done' as const, resolvedAgents: [{ id: 'agent-1' }], sessionRef: { kind: 'conversation' as const, ref: 'scenario-existing' },
         }));
         const action = createAssistantSocialActions({
-            inbox: { listMessages: vi.fn(async () => ({ items: [{
+            inbox: { getLatestInboundMessage: vi.fn(async () => ({ id: 'm1', platform: 'telegram', accountId: 'bot', conversationId: 'c1', recipientId: '1', direction: 'inbound', platformMessageId: 'tg-1', senderId: 'u1', text: 'hello', sentAt: 1, receivedAt: 2 })), listMessages: vi.fn(async () => ({ items: [{
                 id: 'm1', platform: 'telegram', accountId: 'bot', conversationId: 'c1', recipientId: '1',
                 direction: 'inbound', platformMessageId: 'tg-1', senderId: 'u1', text: 'hello', sentAt: 1, receivedAt: 2,
             }], hasMore: false })) } as never,
@@ -116,7 +117,7 @@ describe('createAssistantSocialActions', () => {
         }).find((item) => item.id === 'social.conversation.handoff')!;
         const result = await action.run({ conversationId: 'c1' });
         expect(findByCaller).toHaveBeenCalledWith('social-inbox', 'social:c1:tg-1');
-        expect(result).toMatchObject({ ok: true, detail: expect.stringContaining('already has a handoff') });
+        expect(result).toMatchObject({ ok: false, detail: expect.stringContaining('already has a handoff') });
         expect(invoke).not.toHaveBeenCalled();
     });
 
@@ -133,7 +134,7 @@ describe('createAssistantSocialActions', () => {
             routing: { getAssignment: vi.fn(async () => ({ conversationId: 'c1', assignedAgentId: 'agent-1' })) } as never,
             invocation: {
                 findByCaller: vi.fn(async () => ({
-                    id: 'inv-existing', status: 'done' as const,
+                    id: 'inv-existing', status: 'done' as const, resolvedAgents: [{ id: 'agent-1' }],
                     sessionRef: { kind: 'conversation' as const, ref: 'director-session-1' },
                 })),
                 invoke,
