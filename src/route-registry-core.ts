@@ -192,6 +192,14 @@ export const CORE_SECTIONS: NavSection[] = [
                 lazy: true,
             },
             {
+                id: 'social-inbox',
+                labelKey: 'nav.channels',
+                label: 'Social Inbox',
+                icon: Icons.messagesSquare,
+                color: '#0ea5e9',
+                lazy: true,
+            },
+            {
                 id: 'group-chat',
                 labelKey: 'nav.group_chat',
                 icon: Icons.users,
