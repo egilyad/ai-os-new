@@ -199,4 +199,47 @@ describe('OrchestrationService', () => {
         expect(cognitiveService.executeAgentNode).toHaveBeenCalled();
         expect(svc.getExecutionStats().totalExecutions).toBe(1);
     });
+    it('keeps an agent busy until all overlapping executions have finished', async () => {
+        const resolvers: Array<(value: string) => void> = [];
+        const cognitiveService = {
+            executeAgentNode: vi.fn(
+                () => new Promise<string>((resolve) => resolvers.push(resolve)),
+            ),
+        };
+        const deps = makeDeps({ cognitiveService });
+        const emit = vi.fn();
+        deps.eventBus.emit = emit;
+        const svc = new OrchestrationService(deps);
+        const topology: ISTopology = {
+            id: 'overlap',
+            name: 'Overlap',
+            version: '1.0.0',
+            nodes: [
+                { id: 'entry', type: 'router', label: 'Entry', config: {} },
+                { id: 'agent-1', type: 'agent', label: 'Agent', config: {} },
+            ],
+            edges: [{ id: 'edge', from: 'entry', to: 'agent-1', trigger: 'on_success' }],
+        } as unknown as ISTopology;
+        svc.mount(topology);
+
+        const first = svc.execute({ requestId: 'first' });
+        const second = svc.execute({ requestId: 'second' });
+        await vi.waitFor(() => expect(resolvers).toHaveLength(2));
+
+        const lifecycleEvents = () =>
+            emit.mock.calls
+                .map((call) => call[1] as { id?: string; to?: string })
+                .filter((event) => event?.id === 'agent-1');
+        expect(lifecycleEvents().filter((event) => event.to === 'busy')).toHaveLength(1);
+        expect(lifecycleEvents().some((event) => event.to === 'idle')).toBe(false);
+
+        resolvers[0]!('first result');
+        await first;
+        expect(lifecycleEvents().some((event) => event.to === 'idle')).toBe(false);
+
+        resolvers[1]!('second result');
+        await second;
+        expect(lifecycleEvents().filter((event) => event.to === 'idle')).toHaveLength(1);
+    });
+
 });
