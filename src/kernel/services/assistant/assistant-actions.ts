@@ -202,7 +202,8 @@ function fail(detail: string): AssistantActionResult {
 }
 
 /** UI-owned capabilities (keys, MCP, skills, scheduler). */
-export interface AssistantUiActionDeps {
+export interface AssistantUiActionDeps
+    extends Pick<AssistantActionDeps, 'ses' | 'blending' | 'stochastic' | 'topicResearch'> {
     keys?: AssistantActionDeps['keys'];
     mcp?: AssistantActionDeps['mcp'];
     skills?: AssistantActionDeps['skills'];
