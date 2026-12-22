@@ -63,6 +63,11 @@ export class InvocationRepository {
         return rows.map((r) => this.fromRecord(r));
     }
 
+    async findByCaller(source: Invocation['source'], callerId: string): Promise<Invocation | undefined> {
+        const rows = await this.list();
+        return rows.find((invocation) => invocation.source === source && invocation.caller.id === callerId);
+    }
+
     private policyToRecord(p: InvocationPolicy): InvocationPolicyRecord {
         return {
             id: p.id,
