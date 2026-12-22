@@ -75,6 +75,7 @@ export const PresenceSignalSchema = z.discriminatedUnion('kind', [
         ...signalBase,
         kind: z.literal('end'),
         activityId: z.string().min(1),
+        force: z.boolean().optional(),
     }),
     z.object({
         ...signalBase,
