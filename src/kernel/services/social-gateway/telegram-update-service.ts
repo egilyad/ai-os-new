@@ -191,7 +191,8 @@ export class TelegramUpdateService {
         const controller = this.pollers.get(agentId);
         if (!controller) return false;
         controller.abort();
-        this.pollers.delete(agentId);
+        // Keep the slot until the in-flight request observes abort and the
+        // loop's finally block runs; this prevents overlapping getUpdates calls.
         return true;
     }
 
