@@ -39,7 +39,7 @@ function factCheckSource(id: string, title: string): ResearchSource {
     return {
         id,
         title,
-        url: `https://example.org/${title.toLowerCase().replace(/\\s+/g, '-')}`,
+        url: `https://example.org/${title.toLowerCase().replace(/\s+/g, '-')}`,
         snippet: `Evidence record for ${title}.`,
         category: 'academic',
         sourceType: 'arxiv',
@@ -325,6 +325,6 @@ describe('computeSummary evidence ranking', () => {
 
         const result = computeSummary(session, 'extractive', 'brief');
 
-        expect(result.summary.split(/\\s+/).filter(Boolean).length).toBeLessThanOrEqual(100);
+        expect(result.summary.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(100);
     });
 });
