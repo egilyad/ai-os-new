@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({
     sessions: new Map<string, any>(),
     drafts: new Map<string, any>(),
     conversations: new Map<string, any>(),
+    invocations: new Map<string, any>(),
 }));
 
 vi.mock('../database-service', () => {
@@ -31,6 +32,7 @@ vi.mock('../database-service', () => {
         directorSessions: table(state.sessions),
         socialDrafts: table(state.drafts),
         socialConversations: table(state.conversations),
+        invocations: table(state.invocations),
         transaction: async (_mode: string, ...args: any[]) => args[args.length - 1](),
     };
     return { getDexieDb: () => db };
@@ -42,6 +44,7 @@ describe('SocialDraftService', () => {
         state.sessions.clear();
         state.drafts.clear();
         state.conversations.clear();
+        state.invocations.clear();
     });
 
     it('creates one durable draft from the last successful text result of a completed Director session', async () => {
@@ -139,5 +142,39 @@ describe('SocialDraftService', () => {
         expect(state.drafts.get('d').status).toBe('send_uncertain');
         await expect(service.sendApproved('d', gateway)).rejects.toThrow('Only approved');
         expect(sendText).toHaveBeenCalledTimes(1);
+    });
+
+    it('recovers a completed assistant response without a Director session', async () => {
+        state.messages.set('in-1', { id: 'in-1', direction: 'inbound', conversationId: 'conv-1', platformMessageId: '42' });
+        state.invocations.set('inv-1', {
+            id: 'inv-1', status: 'done', source: 'social-inbox', contextType: 'social-message',
+            contextRef: 'conv-1', callerId: 'social:conv-1:42',
+            sessionRef: { kind: 'conversation', ref: 'assistant:inv-1' },
+            resolvedAgents: [{ id: 'agent-1' }], assistantResponse: '  Full answer  ',
+        });
+        const service = new SocialDraftService({ emit: vi.fn() } as never);
+        const input = { conversationId: 'conv-1', inboundMessageId: 'in-1', invocationId: 'inv-1',
+            sessionId: 'assistant:inv-1', agentId: 'agent-1' };
+        const draft = await service.createFromAssistantInvocation(input);
+        expect(draft.content).toBe('Full answer');
+        expect(draft.status).toBe('draft');
+        expect((await service.createFromAssistantInvocation(input)).id).toBe(draft.id);
+        expect(state.drafts.size).toBe(1);
+    });
+
+    it('rejects an assistant response with mismatched provenance', async () => {
+        state.messages.set('in-1', { id: 'in-1', direction: 'inbound', conversationId: 'conv-1', platformMessageId: '42' });
+        state.invocations.set('inv-1', {
+            id: 'inv-1', status: 'done', source: 'social-inbox', contextType: 'social-message',
+            contextRef: 'other', callerId: 'social:conv-1:42',
+            sessionRef: { kind: 'conversation', ref: 'assistant:inv-1' },
+            resolvedAgents: [{ id: 'agent-1' }], assistantResponse: 'Answer',
+        });
+        const service = new SocialDraftService({ emit: vi.fn() } as never);
+        await expect(service.createFromAssistantInvocation({
+            conversationId: 'conv-1', inboundMessageId: 'in-1', invocationId: 'inv-1',
+            sessionId: 'assistant:inv-1', agentId: 'agent-1',
+        })).rejects.toThrow('matching completed assistant invocation');
+        expect(state.drafts.size).toBe(0);
     });
 });
