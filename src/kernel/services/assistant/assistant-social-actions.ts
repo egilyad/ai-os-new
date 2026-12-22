@@ -220,10 +220,10 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
         {
             id: 'social.conversation.handoff',
             group: 'work',
-            description: 'Hand the latest inbound message in an assigned social conversation to its assigned agent through the policy- and budget-gated Invocation Engine. This does not send a reply.',
+            description: 'Hand an explicit inbound message (or the latest inbound by default) in an assigned social conversation to its assigned agent through the policy- and budget-gated Invocation Engine. This does not send a reply.',
             parameters: {
                 type: 'object',
-                properties: { conversationId: { type: 'string' } },
+                properties: { conversationId: { type: 'string' }, inboundMessageId: { type: 'string' } },
                 required: ['conversationId'],
             },
             action: 'tool:write',
@@ -235,7 +235,10 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (!conversationId) return fail('conversationId is required');
                 const assignment = await deps.routing.getAssignment(conversationId);
                 if (!assignment?.assignedAgentId) return fail('Conversation has no assigned agent');
-                const inbound = await deps.inbox.getLatestInboundMessage(conversationId);
+                const inboundMessageId = str(args['inboundMessageId']);
+                const inbound = inboundMessageId
+                    ? await deps.inbox.getInboundMessage(conversationId, inboundMessageId)
+                    : await deps.inbox.getLatestInboundMessage(conversationId);
                 const page = await deps.inbox.listMessages(conversationId, { limit: 100 });
                 if (!inbound) return fail('Conversation has no inbound message to hand off');
                 const messageText = inbound.text.slice(0, 6000);
