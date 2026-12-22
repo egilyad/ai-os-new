@@ -1,4 +1,30 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const state = vi.hoisted(() => ({
+    messages: new Map<string, any>(),
+    conversations: new Map<string, any>(),
+    transactionTail: Promise.resolve(),
+}));
+
+vi.mock('../database-service', () => {
+    const table = (map: Map<string, any>) => ({
+        get: async (id: string) => map.get(id),
+        put: async (record: { id: string }) => {
+            map.set(record.id, record);
+            return record.id;
+        },
+    });
+    const db = {
+        socialMessages: table(state.messages),
+        socialConversations: table(state.conversations),
+        transaction: async (...args: any[]) => {
+            const run = state.transactionTail.then(() => args[args.length - 1]());
+            state.transactionTail = run.then(() => undefined, () => undefined);
+            return run;
+        },
+    };
+    return { getDexieDb: () => db };
+});
 import type { ISocialAdapter } from '../../contracts/social-gateway';
 import { SocialChannelRegistry } from './social-channel-registry';
 import { SocialGatewayService } from './social-gateway-service';
@@ -24,6 +50,8 @@ function makeAdapter(platform: 'telegram' | 'facebook' | 'instagram' | 'whatsapp
         checkHealth: vi.fn(async () => ({ healthy: true, checkedAt: 123 })),
     };
 }
+
+beforeEach(() => { state.messages.clear(); state.conversations.clear(); state.transactionTail = Promise.resolve(); });
 
 describe('SocialChannelRegistry', () => {
     it('registers, retrieves, lists and unregisters adapters', () => {
@@ -82,6 +110,15 @@ describe('SocialGatewayService', () => {
             text: 'hello',
         });
         expect(result.status).toBe('accepted');
+        expect(state.messages.get('telegram:agent-1:chat-1:platform-message-1')).toMatchObject({
+            direction: 'outbound',
+            text: 'hello',
+            platformMessageId: 'platform-message-1',
+        });
+        expect(state.conversations.get('telegram:agent-1:chat-1')).toMatchObject({
+            unreadCount: 0,
+            lastMessageAt: 123,
+        });
         expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ACCEPTED, {
             platform: 'telegram',
             accountId: 'agent-1',
