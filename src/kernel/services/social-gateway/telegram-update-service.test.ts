@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
     messages: new Map<string, any>(),
     conversations: new Map<string, any>(),
     cursors: new Map<string, any>(),
+    transactionTail: Promise.resolve(),
 }));
 
 vi.mock('../database-service', () => {
@@ -18,7 +19,11 @@ vi.mock('../database-service', () => {
         socialMessages: table(state.messages),
         socialConversations: table(state.conversations),
         socialUpdateCursors: table(state.cursors),
-        transaction: async (...args: any[]) => args[args.length - 1](),
+        transaction: async (...args: any[]) => {
+            const run = state.transactionTail.then(() => args[args.length - 1]());
+            state.transactionTail = run.then(() => undefined, () => undefined);
+            return run;
+        },
     };
     return { getDexieDb: () => db };
 });
@@ -43,6 +48,7 @@ describe('TelegramUpdateService', () => {
         state.messages.clear();
         state.conversations.clear();
         state.cursors.clear();
+        state.transactionTail = Promise.resolve();
     });
 
     it('persists incoming messages and advances the durable update offset', async () => {
@@ -97,6 +103,39 @@ describe('TelegramUpdateService', () => {
         await expect(service.pollOnce('agent-1')).resolves.toBe(0);
         expect(state.messages.size).toBe(0);
         expect(state.cursors.get('telegram:agent-1')?.nextOffset).toBe(92);
+    });
+
+
+    it('prevents a second service instance from polling the same account and releases the lease on stop', async () => {
+        const makeTelegram = () => ({
+            getUpdates: vi.fn((_agentId: string, _offset?: number, _timeout?: number, signal?: AbortSignal) =>
+                signal?.aborted
+                    ? Promise.reject(new DOMException('Aborted', 'AbortError'))
+                    : new Promise<never>((_resolve, reject) => {
+                        signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+                    })),
+        });
+        const telegramA = makeTelegram();
+        const telegramB = makeTelegram();
+        const serviceA = new TelegramUpdateService(telegramA as never, { emit: vi.fn() } as never);
+        const serviceB = new TelegramUpdateService(telegramB as never, { emit: vi.fn() } as never);
+
+        expect(serviceA.startPolling('shared-agent')).toBe(true);
+        await vi.waitFor(() => expect(telegramA.getUpdates).toHaveBeenCalledTimes(1));
+
+        expect(serviceB.startPolling('shared-agent')).toBe(true);
+        await vi.waitFor(() => expect(serviceB.isPolling('shared-agent')).toBe(false));
+        expect(telegramB.getUpdates).not.toHaveBeenCalled();
+
+        expect(serviceA.stopPolling('shared-agent')).toBe(true);
+        await vi.waitFor(() => expect(serviceA.isPolling('shared-agent')).toBe(false));
+
+        expect(serviceB.startPolling('shared-agent')).toBe(true);
+        await vi.waitFor(() => expect(telegramB.getUpdates).toHaveBeenCalledTimes(1));
+        serviceB.stopPolling('shared-agent');
+        await vi.waitFor(() => expect(serviceB.isPolling('shared-agent')).toBe(false));
+        serviceA.destroy();
+        serviceB.destroy();
     });
 
     it('keeps polling opt-in and supports stopping an active poller', async () => {
