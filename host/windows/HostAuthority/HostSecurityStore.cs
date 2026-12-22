@@ -22,17 +22,19 @@ internal sealed class HostSecurityStore : IDisposable
 
     public static HostSecurityStore OpenDefault()
     {
-        if (!OperatingSystem.IsWindows())
-            throw new PlatformNotSupportedException("Host Authority requires Windows DPAPI.");
-
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (string.IsNullOrWhiteSpace(localAppData))
             throw new InvalidOperationException("Windows LocalAppData is unavailable.");
+        return OpenAtDirectory(Path.Combine(localAppData, "SuperAgents", "HostAuthority"));
+    }
 
-        var directory = Path.Combine(localAppData, "SuperAgents", "HostAuthority");
+    internal static HostSecurityStore OpenAtDirectory(string directory)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Host Authority requires Windows DPAPI.");
+
         Directory.CreateDirectory(directory);
         var key = LoadOrCreateKey(Path.Combine(directory, "signing-key.dpapi"));
-
         try
         {
             return new HostSecurityStore(directory, key);
@@ -43,6 +45,8 @@ internal sealed class HostSecurityStore : IDisposable
             throw;
         }
     }
+
+    internal ReadOnlySpan<byte> SigningKey => _signingKey;
 
     private static byte[] LoadOrCreateKey(string keyPath)
     {
