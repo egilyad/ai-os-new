@@ -622,5 +622,26 @@ const APPJS = `(function(){
 `;
 writeFileSync(resolve(outDir, 'assets/app.js'), APPJS, 'utf8');
 
+
 console.log(`wiki site: ${articles.length} articles + index -> wiki-site/ (search entries: ${search.length})`);
+
+// Extend the repository sitemap at build time so every generated Wiki article
+// is discoverable without committing generated HTML files.
+const sitemapPath = resolve(root, 'sitemap.xml');
+if (existsSync(sitemapPath)) {
+    let sitemap = readFileSync(sitemapPath, 'utf8');
+    const known = new Set([...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((m) => m[1]));
+    const generatedUrls = [
+        ...articles.map((a) => `${WIKI_BASE}${a.slug}.html`),
+        `${WIKI_BASE}architecture-graph.html`,
+    ];
+    const missing = generatedUrls.filter((url) => !known.has(url));
+    if (missing.length) {
+        const entries = missing.map((url) => `  <url><loc>${url}</loc></url>`).join('\\n');
+        sitemap = sitemap.replace('</urlset>', `${entries}\\n</urlset>`);
+        writeFileSync(sitemapPath, sitemap, 'utf8');
+        console.log(`sitemap: added ${missing.length} generated Wiki URLs`);
+    }
+}
+
 
