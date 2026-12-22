@@ -43,7 +43,12 @@ export const registerPhase113: Phase = ({ register }) => {
                 agentService ? {
                     getAvailability: (agentId) => {
                         const agent = agentService.getAgents().find((item) => item.id === agentId);
-                        const rawStatus = agent?.status;
+                        const agent = agentService.getAgents().find((item) => item.id === agentId);
+                        if (!agent) {
+                            return { agentId, status: 'unknown' as const, observedAt: Date.now(), source: 'unavailable' as const };
+                        }
+                        const snapshot = agentService.getLifecycleStateSnapshot(agentId);
+                        const rawStatus = snapshot.state;
                         const status: SocialAgentAvailabilityStatus = rawStatus === 'ready' || rawStatus === 'idle'
                             ? 'available'
                             : rawStatus === 'busy'
@@ -53,7 +58,12 @@ export const registerPhase113: Phase = ({ register }) => {
                                 : rawStatus === 'initializing' || rawStatus === 'degraded' || rawStatus === 'errored' || rawStatus === 'terminated'
                                   ? 'unavailable'
                                   : 'unknown';
-                        return { agentId, status, observedAt: Date.now(), source: 'agent-service' as const };
+                        return {
+                            agentId,
+                            status,
+                            observedAt: snapshot.observedAt ?? Date.now(),
+                            source: snapshot.state ? 'agent-service' as const : 'unavailable' as const,
+                        };
                     },
                 } : undefined,
             );
