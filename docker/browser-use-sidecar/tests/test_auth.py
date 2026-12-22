@@ -1,6 +1,7 @@
+import asyncio
+import os
 import sys
 import unittest
-import os
 from unittest.mock import patch
 from pathlib import Path
 
@@ -19,7 +20,6 @@ class SidecarBearerAuthTests(unittest.TestCase):
         self.assertFalse(server._valid_bearer_token("test-secret", "test-secret"))
         self.assertFalse(server._valid_bearer_token("Bearer wrong", "test-secret"))
 
-
     def test_legacy_autonomous_execute_is_disabled_unless_explicitly_enabled(self):
         with patch.dict(os.environ, {"BROWSER_USE_LEGACY_EXECUTE_ENABLED": ""}):
             self.assertFalse(server._legacy_execute_enabled())
@@ -34,7 +34,6 @@ class SidecarBearerAuthTests(unittest.TestCase):
                 with self.assertRaises(server.HTTPException) as raised:
                     await server.execute(server.ExecuteRequest(task="open https://example.com"))
                 self.assertEqual(raised.exception.status_code, 410)
-        import asyncio
         asyncio.run(invoke())
 
 
