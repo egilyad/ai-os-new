@@ -241,5 +241,34 @@ describe('OrchestrationService', () => {
         await second;
         expect(lifecycleEvents().filter((event) => event.to === 'idle')).toHaveLength(1);
     });
+    it('clears the active execution count and marks the agent errored after a failed invocation', async () => {
+        const cognitiveService = {
+            executeAgentNode: vi.fn(async () => {
+                throw new Error('provider failure');
+            }),
+        };
+        const deps = makeDeps({ cognitiveService });
+        const emit = vi.fn();
+        deps.eventBus.emit = emit;
+        const svc = new OrchestrationService(deps);
+        svc.mount({
+            id: 'failed-run',
+            name: 'Failed run',
+            version: '1.0.0',
+            nodes: [
+                { id: 'entry', type: 'router', label: 'Entry', config: {} },
+                { id: 'agent-1', type: 'agent', label: 'Agent', config: {} },
+            ],
+            edges: [{ id: 'edge', from: 'entry', to: 'agent-1', trigger: 'on_success' }],
+        } as unknown as ISTopology);
+
+        await svc.execute({ requestId: 'failed-run' });
+
+        const lifecycleEvents = emit.mock.calls
+            .map((call) => call[1] as { id?: string; to?: string })
+            .filter((event) => event?.id === 'agent-1');
+        expect(lifecycleEvents.map((event) => event.to)).toEqual(['busy', 'errored']);
+    });
+
 
 });
