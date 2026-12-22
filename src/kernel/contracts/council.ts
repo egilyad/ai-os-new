@@ -30,6 +30,7 @@ export interface CreateCouncilInput {
     participants?: Array<{
         name: string;
         kind: CouncilRoleKind;
+        agentId?: string;
         lensId?: string;
         polarityId?: string;
     }>;
