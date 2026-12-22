@@ -73,7 +73,7 @@ internal static class ApprovalDialog
 
         var context = new Label
         {
-            Text = $"Capability: browser.navigate\r\nAgent: {request.AgentId}\r\nRun: {request.RunId}\r\nInvocation: {request.InvocationId}\r\nSession generation: {request.SessionGeneration}",
+            Text = $"Capability: browser.navigate\r\nCaller-asserted agent: {request.AgentId}\r\nCaller-asserted run: {request.RunId}\r\nCaller-asserted invocation: {request.InvocationId}\r\nCaller-asserted session: {request.SessionId}\r\nSession generation: {request.SessionGeneration}\r\n\r\nWarning: this local IPC prototype does not authenticate the calling process or these identity fields.",
             AutoSize = true,
             MaximumSize = new System.Drawing.Size(620, 0),
             Padding = new Padding(0, 0, 0, 12)
