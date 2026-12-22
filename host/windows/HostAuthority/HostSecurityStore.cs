@@ -269,13 +269,14 @@ internal sealed class ApprovalLedger : IDisposable
         string requestId,
         string grantId,
         string operationId,
+        string bindingDigest,
         string envelopeDigest,
         long issuedAtMs,
         long expiresAtMs,
         long nowSeconds)
     {
         if (!IsHexValue(grantId, 32) || !IsHexValue(operationId, 32) ||
-            !IsHexValue(envelopeDigest, 64))
+            !IsHexValue(bindingDigest, 64) || !IsHexValue(envelopeDigest, 64))
             throw new InvalidDataException("Grant identifiers or envelope digest are malformed.");
         if (expiresAtMs <= issuedAtMs || expiresAtMs - issuedAtMs > 60_000)
             throw new InvalidDataException("Grant lifetime must be between 1 and 60 seconds.");
@@ -291,11 +292,13 @@ internal sealed class ApprovalLedger : IDisposable
                 SET status = 'GRANT_ISSUED'
                 WHERE request_id = $requestId
                   AND operation_id = $operationId
+                  AND binding_digest = $bindingDigest
                   AND status = 'PENDING'
                   AND expires_at > $nowSeconds;
                 """;
             update.Parameters.AddWithValue("$requestId", requestId);
             update.Parameters.AddWithValue("$operationId", operationId);
+            update.Parameters.AddWithValue("$bindingDigest", bindingDigest);
             update.Parameters.AddWithValue("$nowSeconds", nowSeconds);
             if (update.ExecuteNonQuery() != 1)
             {
