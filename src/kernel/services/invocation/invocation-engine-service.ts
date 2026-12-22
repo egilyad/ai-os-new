@@ -26,7 +26,7 @@ export interface IExecutionDelegate {
         mode: ExecutionMode,
         invocationId?: string,
         reason?: string,
-    ): Promise<{ target: ExecutionTarget; completed: Promise<void> }>;
+    ): Promise<{ target: ExecutionTarget; completed: Promise<void | { assistantResponse: string }> }>;
 }
 
 const DEFAULT_CONSTRAINTS = { mode: 'chat' as ExecutionMode };
@@ -167,7 +167,10 @@ export class InvocationEngineService implements IInvocationEngineService {
                 invocationId: inv.id,
                 sessionRef: execution.target,
             });
-            await execution.completed;
+            const result = await execution.completed;
+            if (result && typeof result.assistantResponse === 'string') {
+                inv.assistantResponse = result.assistantResponse.slice(0, 20000);
+            }
         } catch (e) {
             inv.status = 'rejected';
             inv.rejectionReason = e instanceof Error ? e.message : String(e);
