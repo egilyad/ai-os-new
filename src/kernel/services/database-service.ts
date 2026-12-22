@@ -94,8 +94,8 @@ import type {
     ProjectAgentAssignment,
 } from '../types/project-types';
 import type { IDatabaseService } from '../types/interfaces';
-import type { SocialConversationRecord, SocialMessageRecord, SocialUpdateCursorRecord, SocialRoutingQueueRecord, SocialRoutingRuleRecord } from './social-gateway/social-storage';
-import { SocialConversationRecordSchema, SocialMessageRecordSchema, SocialUpdateCursorRecordSchema, SocialRoutingQueueRecordSchema, SocialRoutingRuleRecordSchema } from './social-gateway/social-storage';
+import type { SocialConversationRecord, SocialMessageRecord, SocialUpdateCursorRecord, SocialRoutingQueueRecord, SocialRoutingRuleRecord, SocialDraftRecord } from './social-gateway/social-storage';
+import { SocialConversationRecordSchema, SocialMessageRecordSchema, SocialUpdateCursorRecordSchema, SocialRoutingQueueRecordSchema, SocialRoutingRuleRecordSchema, SocialDraftRecordSchema } from './social-gateway/social-storage';
 import { REDACTED_MARKER, SuperAgentsDB } from './dexie-schema';
 import { rootLogger } from './logger-service';
 import { ssrSafeStorage } from '../utils/ssr-storage';
@@ -177,6 +177,7 @@ const TABLE_SCHEMA_MAP: Record<string, z.ZodType<unknown>> = {
     socialUpdateCursors: SocialUpdateCursorRecordSchema,
     socialRoutingQueue: SocialRoutingQueueRecordSchema,
     socialRoutingRules: SocialRoutingRuleRecordSchema,
+    socialDrafts: SocialDraftRecordSchema,
 };
 
 const DEFAULT_INTEGRITY_SCAN_MS = 30 * 60 * 1000;
@@ -512,6 +513,9 @@ export class DatabaseService implements IDatabaseService {
     }
     get socialRoutingRules(): Table<SocialRoutingRuleRecord> {
         return getDexieDb().socialRoutingRules;
+    }
+    get socialDrafts(): Table<SocialDraftRecord> {
+        return getDexieDb().socialDrafts;
     }
     get a2aAgents(): Table<A2AAgent> {
         return getDexieDb().a2aAgents;
