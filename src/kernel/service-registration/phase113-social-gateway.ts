@@ -15,6 +15,7 @@ import { SocialGatewayService } from '../services/social-gateway/social-gateway-
 import { TelegramSocialAdapter } from '../services/social-gateway/telegram-social-adapter';
 import { TelegramUpdateService } from '../services/social-gateway/telegram-update-service';
 import { SocialInboxService } from '../services/social-gateway/social-inbox-service';
+import { SocialDraftService } from '../services/social-gateway/social-draft-service';
 import { SocialRoutingService, type SocialAgentAvailabilityStatus } from '../services/social-gateway/social-routing-service';
 import { telegramService } from '../services/telegram-service';
 
@@ -41,6 +42,10 @@ export const registerPhase113: Phase = ({ register }) => {
     register(
         'socialInboxService',
         (container) => new SocialInboxService(container.get<IEventBus>('eventBus')),
+    );
+    register(
+        'socialDraftService',
+        (container) => new SocialDraftService(container.get<IEventBus>('eventBus')),
     );
     register(
         'socialRoutingService',
