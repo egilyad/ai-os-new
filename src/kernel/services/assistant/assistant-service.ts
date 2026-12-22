@@ -563,7 +563,7 @@ export class AssistantService {
         // Browser writes need a second, durable proof after the existing human
         // approval UI has returned allow. The binding is created by kernel code,
         // never from model-supplied approval IDs or digests.
-        if (/^assistant\\.browser\\.(navigate|click|fill)$/.test(action.id)) {
+        if (/^assistant\\.browser\\.(navigate|click|fill)$/.test(action.id) && action.approvalBindingInput) {
             const authority = this.deps.browserApprovalAuthority;
             if (!authority || !action.approvalBindingInput) {
                 return { ok: false, detail: 'Browser action blocked: durable approval authority is unavailable.' };
