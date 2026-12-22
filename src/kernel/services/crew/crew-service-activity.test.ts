@@ -25,16 +25,22 @@ describe('CrewService active execution tracking', () => {
         expect(service.getActiveAgentIds()).toEqual([]);
     });
 
-    it('uses role id as the activity key when no registered agent link exists', async () => {
+    it('does not attribute an unlinked role id to a registered agent', async () => {
+        let resolveExecution!: (value: string) => void;
+        const executor = {
+            execute: vi.fn(() => new Promise<string>((resolve) => { resolveExecution = resolve; })),
+        };
         const service = new CrewService({
             repository: {} as never,
             eventBus: { emit: vi.fn() } as never,
-            executor: { execute: vi.fn(async () => 'done') },
+            executor,
         });
-        const result = await (service as unknown as {
+        const execution = (service as unknown as {
             executeRole(crew: unknown, task: unknown, role: unknown, context: string): Promise<string>;
         }).executeRole({} as never, {} as never, { id: 'role-only' } as never, '');
-        expect(result).toBe('done');
+        expect(service.getActiveAgentIds()).toEqual([]);
+        resolveExecution('done');
+        await expect(execution).resolves.toBe('done');
         expect(service.getActiveAgentIds()).toEqual([]);
     });
 });
