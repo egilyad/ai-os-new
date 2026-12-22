@@ -38,6 +38,26 @@ export const EVENT_REGISTRY_GROUP_11 = {
             receivedAt: z.number(),
         }),
     ),
+    SOCIAL_MESSAGE_ROUTED: event(
+        'social:message-routed',
+        z.object({
+            platform: z.enum(['telegram', 'facebook', 'instagram', 'whatsapp']),
+            accountId: z.string(),
+            conversationId: z.string(),
+            platformMessageId: z.string(),
+            assignedAgentId: z.string().nullable(),
+            routingStatus: z.enum(['assigned', 'unassigned']),
+            routedAt: z.number(),
+        }),
+    ),
+    SOCIAL_ROUTING_FAILED: event(
+        'social:routing-failed',
+        z.object({
+            conversationId: z.string(),
+            platformMessageId: z.string(),
+            error: z.string(),
+        }),
+    ),
     SOCIAL_CONVERSATION_UPDATED: event(
         'social:conversation-updated',
         z.object({
