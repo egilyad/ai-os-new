@@ -345,6 +345,55 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             },
         },
         {
+            id: 'social.routing.processing.reconcile',
+            group: 'work',
+            description: 'Recover a durable draft from an already completed invocation and reconcile its claim. Never invokes an agent or sends a message.',
+            parameters: {
+                type: 'object',
+                properties: { queueId: { type: 'string' } },
+                required: ['queueId'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing || !deps.inbox || !deps.invocation || !deps.drafts) {
+                    return fail('Social recovery services are unavailable');
+                }
+                const queueId = str(args['queueId']);
+                if (!queueId) return fail('queueId is required');
+                if (typeof navigator === 'undefined' || !navigator.locks) return fail('Web Locks are required');
+                try {
+                    return await navigator.locks.request('social-agent-processing', { ifAvailable: true }, async (lock) => {
+                        if (!lock) return fail('Social processing is already running');
+                        const item = await deps.routing!.getQueueItem(queueId);
+                        if (!item?.processing || !item.assignedAgentId || item.processing.agentId !== item.assignedAgentId
+                            || !['running', 'uncertain'].includes(item.processing.state)) {
+                            return fail('No recoverable processing claim');
+                        }
+                        const inbound = await deps.inbox!.getInboundMessage(item.conversationId, `${item.conversationId}:${item.platformMessageId}`);
+                        if (!inbound || inbound.platform !== item.platform || inbound.accountId !== item.accountId) {
+                            return fail('Inbound source missing or mismatched');
+                        }
+                        const invocation = await deps.invocation!.findByCaller('social-inbox', `social:${item.conversationId}:${item.platformMessageId}`);
+                        if (!invocation || invocation.status !== 'done' || invocation.source !== 'social-inbox'
+                            || invocation.contextType !== 'social-message' || invocation.contextRef !== item.conversationId
+                            || !invocation.resolvedAgents.some(agent => agent.id === item.assignedAgentId)
+                            || invocation.sessionRef?.kind !== 'conversation') {
+                            return fail('No matching completed invocation; claim retained for manual review');
+                        }
+                        const input = { conversationId: item.conversationId, inboundMessageId: inbound.id,
+                            invocationId: invocation.id, sessionId: invocation.sessionRef.ref, agentId: item.assignedAgentId };
+                        const draft = await (input.sessionId.startsWith('assistant:')
+                            ? deps.drafts!.createFromAssistantInvocation(input)
+                            : deps.drafts!.createFromInvocation(input));
+                        await deps.routing!.reconcileProcessing(queueId, item.assignedAgentId, draft.id);
+                        return ok('Existing draft reconciled; no agent execution or outbound message', `draftId=${draft.id}; invocationId=${invocation.id}`);
+                    });
+                } catch (error) {
+                    return fail(error instanceof Error ? error.message : String(error));
+                }
+            },
+        },
+        {
             id: 'social.routing.processing.inspect',
             group: 'work',
             description: 'Inspect durable processing claims on routed messages. Running and uncertain claims require reconciliation; they are not automatically retried.',
