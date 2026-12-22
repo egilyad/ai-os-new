@@ -160,3 +160,50 @@ Implemented on the existing Phase 78 Assistant path:
 Important boundary: the durable AGEMS request is created only after the existing ephemeral UI returns `allow`. A crash before the durable record/claim completes therefore results in no browser dispatch. The UI remains the human decision point; AGEMS is the durable, identity-bound, one-use execution proof. The resolver marker `ui:direct:assistant-approval` deliberately uses the existing `ui:direct:` convention so Phase 69's `ApprovalExecutionBridge` will not invoke ToolRunner a second time. It identifies the direct Assistant approval path, not an individual account identity.
 
 Validation status: implementation and regression tests are committed; tests have not yet been executed in this environment. Do not treat them as passed until the matching GitHub Actions run completes.
+
+
+## B6.12.4.5 — Sidecar verifier integration: trust-boundary re-audit (2026-12-22)
+
+This checkpoint re-opened the exact verifier, its tests, the Sidecar routes, the BrowserUse transport, the Assistant approval path, and the existing Node browser-approval journal. It deliberately does **not** wire a client-supplied envelope into the Sidecar: the required trusted issuer is still missing.
+
+### Confirmed current state
+
+- `docker/browser-use-sidecar/execution_envelope.py` implements HMAC-SHA256 proof verification, exact capability and canonical payload digest checks, issued/expiry bounds (maximum 60 seconds), session-generation fencing, and one-use grant IDs.
+- `ExecutionEnvelopeVerifier` currently keeps consumed grant IDs and session generations in process memory. Its replay protection therefore does not survive a Sidecar restart; this is not yet a durable replay authority.
+- `docker/browser-use-sidecar/server.py` does not import or invoke the verifier. `/act`, `/click`, and `/fill` currently require an operation ID, but an operation ID is only a reconciliation key and is not an authorization grant.
+- The legacy autonomous `/execute` endpoint is disabled by default and requires the explicit `BROWSER_USE_LEGACY_EXECUTE_ENABLED=1` opt-in. It must remain disabled.
+- `BrowserUseService` is renderer-side TypeScript. Its current configuration reads Sidecar URL/token from Vite/local storage and its mutation methods send operation IDs; no trusted local signing authority is injected into it. A signing key placed in this service, Vite variables, local storage, or Dexie would be exposed to the renderer and is prohibited.
+- The existing `server/browser-approval-store.mjs` is a useful server-owned durable journal with exact binding, expiry, authenticated resolver principal validation, and one-use `claimBound`. However, its own module documentation explicitly says it has no HTTP routes and does not authenticate callers. No server adapter was found that supplies a trusted resolver principal or connects this journal to the Assistant's AGEMS claim.
+- The Assistant's AGEMS claim currently runs in the Kernel/renderer approval path. A result returned to renderer code is not, by itself, a proof that a separate Sidecar or local server can independently trust. Passing a claimed flag, approval ID, or digest from renderer to a new `/grant` endpoint would simply move the trust assumption and would not establish the requested boundary.
+
+### Security decision — do not fake the authority
+
+Do not:
+- add a Sidecar `/grant` endpoint that accepts a renderer assertion that AGEMS was claimed;
+- ship the HMAC key through `VITE_*`, frontend configuration, local storage, IndexedDB/Dexie, or browser code;
+- treat `BROWSER_USE_TOKEN` or `X-Browser-Operation-Id` as proof of human approval;
+- claim that the in-memory replay map is durable across restarts;
+- enable `/execute` as a workaround.
+
+The verifier is a valid protocol primitive, but connecting it before a trustworthy issuer exists would create a security-shaped bypass rather than enforcement.
+
+### Required architecture decision before implementation
+
+A privileged local authority must own both the grant-signing key and the source of approval truth. Select and implement one real process boundary:
+
+1. **Preferred local-host boundary:** a trusted desktop/main-process or local host service owns the signing key, validates a server/host-owned one-use approval record, issues the envelope, and exposes only narrow capability-specific issue/consume operations to the renderer. The renderer never receives the key. The authority must derive caller/session identity from its trusted host context, not from request JSON.
+2. **Server-owned approval boundary:** move the browser mutation approval record and resolver decision into the existing Node server-owned journal, add an authenticated resolver adapter that supplies `resolverPrincipal` internally, and make that same authority atomically claim the exact binding and sign the one-use envelope. The current renderer-only AGEMS claim cannot be treated as server-verifiable evidence without an explicit migration/bridge.
+
+Whichever boundary is selected, the Sidecar must independently verify the signed envelope before dispatch and bind it to the exact route capability, canonical route payload, operation ID, browser session ID/generation, caller identity and expiry. Replay state must be durable or the system must fail closed after restart until a safe recovery/fencing procedure advances the session generation. Every mutation route, including raw `/act`, must have a narrow action-to-capability mapping; `computer.use` cannot inherit a broad grant for arbitrary actions.
+
+### Next implementation sequence
+
+1. Choose the actual trusted host boundary and establish how it authenticates the resolver and obtains the one-use approval claim.
+2. Implement a small authority port/adapter in that process; add contract tests proving that renderer-supplied approval claims cannot issue grants.
+3. Make the envelope include and cryptographically bind the Sidecar operation ID (the current Python verifier's envelope schema does not yet contain that field).
+4. Add durable one-use replay storage and restart/session-fencing tests; do not rely on the verifier's current process-local dictionaries.
+5. Propagate the envelope from the existing Assistant mutation facade through BrowserUseService as a request header, without exposing signing material.
+6. Wire capability-specific verification into `/click`, `/fill`, and the explicitly allowed `/act` action subset before any browser state is touched. Keep `/execute` disabled.
+7. Test that missing, malformed, substituted, expired, replayed, wrong-session, wrong-operation-ID, and wrong-capability envelopes are rejected before dispatch, even when the ordinary Sidecar bearer token is valid.
+
+Validation: source-level inspection only. No local tests or GitHub Actions run was available during this checkpoint. This is an architecture boundary decision, not an implementation-complete claim.
