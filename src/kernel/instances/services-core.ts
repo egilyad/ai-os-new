@@ -164,6 +164,7 @@ import type { AssistantDiaryService } from '../services/assistant/assistant-diar
 import type { AssistantViewService } from '../services/assistant/assistant-view-service';
 import type { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
 import type { SocialInboxService } from '../services/social-gateway/social-inbox-service';
+import type { SocialDraftService } from '../services/social-gateway/social-draft-service';
 import type { TelegramUpdateService } from '../services/social-gateway/telegram-update-service';
 
 export const projectKnowledgeService =
@@ -182,6 +183,7 @@ export const assistantViewService = lazyService<AssistantViewService>('assistant
 // ── Social Gateway ──
 export const socialGatewayService = lazyService<SocialGatewayService>('socialGatewayService');
 export const socialInboxService = lazyService<SocialInboxService>('socialInboxService');
+export const socialDraftService = lazyService<SocialDraftService>('socialDraftService');
 export const telegramUpdateService = lazyService<TelegramUpdateService>('telegramUpdateService');
 export function ensureTelegramSocialAdapter(accountId: string): void {
     getContainer().get<(id: string) => unknown>('telegramSocialAdapterFactory')(accountId);
