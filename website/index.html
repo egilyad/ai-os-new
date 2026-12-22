@@ -525,5 +525,50 @@ setTimeout(function(){ document.querySelectorAll(".reveal").forEach(function(el)
   resize(); frame();
 })();
 </script>
+
+<style id="easy-share-style">
+.easy-share{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9999;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 18px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:#155eef;color:#fff;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s}
+.easy-share:hover{background:#0d4bc7;transform:translateY(-2px)}
+.easy-share:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+.easy-share svg{width:20px;height:20px;flex:none}
+.easy-share-status{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 60px);z-index:9999;padding:8px 12px;border-radius:10px;background:#101827;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+@media(max-width:480px){.easy-share{min-height:48px;padding:0 15px;font-size:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom))}}
+</style>
+<button class="easy-share" id="easyShareButton" type="button" aria-label="Поделиться этой страницей" title="Поделиться этой страницей">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span>Поделиться</span>
+</button>
+<div class="easy-share-status" id="easyShareStatus" role="status" aria-live="polite" hidden></div>
+<script id="easy-share-script">
+(function(){
+  var button=document.getElementById("easyShareButton");
+  var status=document.getElementById("easyShareStatus");
+  if(!button||!status)return;
+  var label=button.querySelector("span");
+  function feedback(message){
+    status.textContent=message;status.hidden=false;
+    window.clearTimeout(feedback.timer);
+    feedback.timer=window.setTimeout(function(){status.hidden=true;},2200);
+  }
+  function copyLink(){
+    var url=window.location.href;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){feedback("Ссылка скопирована");},function(){fallbackCopy(url);});
+    }else{fallbackCopy(url);}
+  }
+  function fallbackCopy(url){
+    var field=document.createElement("textarea");field.value=url;field.setAttribute("readonly","");
+    field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+    var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(field);
+    if(ok){feedback("Ссылка скопирована");}
+    else{feedback("Скопируйте адрес страницы из строки браузера");}
+  }
+  button.addEventListener("click",function(){
+    var shareData={title:document.title,text:document.title,url:window.location.href};
+    if(navigator.share){navigator.share(shareData).catch(function(error){if(error&&error.name!=="AbortError")copyLink();});}
+    else{copyLink();}
+  });
+})();
+</script>
 </body>
 </html>
