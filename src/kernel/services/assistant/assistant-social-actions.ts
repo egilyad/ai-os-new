@@ -235,8 +235,8 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (!conversationId) return fail('conversationId is required');
                 const assignment = await deps.routing.getAssignment(conversationId);
                 if (!assignment?.assignedAgentId) return fail('Conversation has no assigned agent');
+                const inbound = await deps.inbox.getLatestInboundMessage(conversationId);
                 const page = await deps.inbox.listMessages(conversationId, { limit: 100 });
-                const inbound = [...page.items].reverse().find((message) => message.direction === 'inbound');
                 if (!inbound) return fail('Conversation has no inbound message to hand off');
                 const messageText = inbound.text.slice(0, 6000);
                 const conversationContext = page.items.slice(-12).map((message) => {
