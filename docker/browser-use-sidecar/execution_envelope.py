@@ -17,6 +17,7 @@ from typing import Any
 _ENVELOPE_FIELDS = {
     "version",
     "grantId",
+    "operationId",
     "capability",
     "argsDigest",
     "agentId",
@@ -95,6 +96,7 @@ class ExecutionEnvelopeVerifier:
         envelope: Any,
         *,
         expected_capability: str,
+        expected_operation_id: str,
         payload: Any,
         now_ms: int | None = None,
     ) -> dict[str, Any]:
@@ -105,13 +107,15 @@ class ExecutionEnvelopeVerifier:
             raise EnvelopeError("unsupported execution envelope version")
 
         string_fields = (
-            "grantId", "capability", "argsDigest", "agentId",
+            "grantId", "operationId", "capability", "argsDigest", "agentId",
             "runId", "invocationId", "sessionId", "proof",
         )
         if any(not isinstance(envelope.get(key), str) or not envelope[key] for key in string_fields):
             raise EnvelopeError("execution envelope identity is incomplete")
         if not _HEX_32.fullmatch(envelope["grantId"]):
             raise EnvelopeError("execution grant id is invalid")
+        if not _HEX_32.fullmatch(envelope["operationId"]):
+            raise EnvelopeError("execution operation id is invalid")
         if not _HEX_64.fullmatch(envelope["argsDigest"]):
             raise EnvelopeError("execution argument digest is invalid")
         if not _HEX_64.fullmatch(envelope["proof"]):
@@ -124,6 +128,10 @@ class ExecutionEnvelopeVerifier:
 
         if envelope["capability"] != expected_capability:
             raise EnvelopeError("execution capability does not match endpoint")
+        if not isinstance(expected_operation_id, str) or not hmac.compare_digest(
+            envelope["operationId"], expected_operation_id
+        ):
+            raise EnvelopeError("execution operation id does not match request")
         digest = payload_digest(payload)
         if not hmac.compare_digest(envelope["argsDigest"], digest):
             raise EnvelopeError("execution payload does not match approved binding")
@@ -163,6 +171,7 @@ class ExecutionEnvelopeVerifier:
 
         return {
             "grantId": grant_id,
+            "operationId": envelope["operationId"],
             "capability": expected_capability,
             "agentId": envelope["agentId"],
             "runId": envelope["runId"],
