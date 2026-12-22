@@ -4,6 +4,7 @@ import type { ISocialAdapter, ISocialChannelRegistry } from '../contracts/social
 import { SocialChannelRegistry } from '../services/social-gateway/social-channel-registry';
 import { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
 import { TelegramSocialAdapter } from '../services/social-gateway/telegram-social-adapter';
+import { TelegramUpdateService } from '../services/social-gateway/telegram-update-service';
 import { telegramService } from '../services/telegram-service';
 
 export const registerPhase113: Phase = ({ register }) => {
@@ -18,6 +19,13 @@ export const registerPhase113: Phase = ({ register }) => {
             registry.register(adapter);
             return adapter;
         },
+    );
+    register(
+        'telegramUpdateService',
+        (container) => new TelegramUpdateService(
+            telegramService,
+            container.get<IEventBus>('eventBus'),
+        ),
     );
     register(
         'socialGatewayService',
