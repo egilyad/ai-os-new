@@ -73,7 +73,11 @@ export class CrewService implements ICrewService {
     }
 
     private async executeRole(crew: Crew, task: CrewTask, role: AgentRole, context: string): Promise<string> {
-        const agentId = role.agentId || role.id;
+        // A role id is not proof of a registered agent identity. Only an explicit
+        // link may contribute to Social Gateway agent availability.
+        const agentId = role.agentId;
+        if (!agentId) return this.executor.execute({ crew, task, role, context });
+
         this.activeRoleExecutions.set(agentId, (this.activeRoleExecutions.get(agentId) ?? 0) + 1);
         try {
             return await this.executor.execute({ crew, task, role, context });
