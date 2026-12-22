@@ -24,6 +24,7 @@ def make_envelope(
     *,
     grant_id="a" * 32,
     capability="browser.navigate",
+    operation_id="f" * 32,
     payload=PAYLOAD,
     generation=1,
     issued_at=1_000_000,
@@ -32,6 +33,7 @@ def make_envelope(
     envelope = {
         "version": 1,
         "grantId": grant_id,
+        "operationId": operation_id,
         "capability": capability,
         "argsDigest": payload_digest(payload),
         "agentId": "agent-1",
@@ -53,6 +55,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
         result = verifier.verify_and_consume(
             make_envelope(),
             expected_capability="browser.navigate",
+            expected_operation_id="f" * 32,
             payload=PAYLOAD,
             now_ms=1_010_000,
         )
@@ -73,8 +76,20 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 envelope,
                 expected_capability="browser.navigate",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_001,
+            )
+
+    def test_rejects_operation_id_substitution(self):
+        verifier = ExecutionEnvelopeVerifier(SECRET)
+        with self.assertRaisesRegex(EnvelopeError, "operation id"):
+            verifier.verify_and_consume(
+                make_envelope(),
+                expected_capability="browser.navigate",
+                expected_operation_id="0" * 32,
+                payload=PAYLOAD,
+                now_ms=1_010_000,
             )
 
     def test_rejects_payload_or_capability_substitution(self):
@@ -90,6 +105,7 @@ class ExecutionEnvelopeTests(unittest.TestCase):
             verifier.verify_and_consume(
                 make_envelope(),
                 expected_capability="browser.raw.act",
+                expected_operation_id="f" * 32,
                 payload=PAYLOAD,
                 now_ms=1_010_000,
             )
