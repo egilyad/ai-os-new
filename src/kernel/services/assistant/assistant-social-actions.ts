@@ -335,6 +335,32 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             },
         },
         {
+            id: 'social.routing.processing.inspect',
+            group: 'work',
+            description: 'Inspect durable processing claims on routed messages. Running and uncertain claims require reconciliation; they are not automatically retried.',
+            parameters: {
+                type: 'object',
+                properties: { limit: { type: 'integer', minimum: 1, maximum: 100 }, afterId: { type: 'string' } },
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                try {
+                    const page = await deps.routing.listQueue({
+                        status: 'routed',
+                        limit: typeof args['limit'] === 'number' ? args['limit'] : 20,
+                        afterId: str(args['afterId']) || undefined,
+                    });
+                    return ok('Social processing journal page', JSON.stringify({
+                        items: page.items.map(item => ({ queueId: item.id, conversationId: item.conversationId, agentId: item.assignedAgentId, processing: item.processing ?? null })),
+                        nextAfterId: page.hasMore ? page.items[page.items.length - 1]?.id : undefined,
+                    }));
+                } catch (error) {
+                    return fail(error instanceof Error ? error.message : String(error));
+                }
+            },
+        },
+        {
             id: 'social.routing.process_routed',
             group: 'work',
             description: 'Explicitly process a bounded page of routed messages through the assigned agent and save drafts only. Never sends messages. Use the last queueId as afterId to continue.',
