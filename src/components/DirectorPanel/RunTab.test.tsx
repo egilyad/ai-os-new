@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import type { ConversationScenario } from '../../kernel/contracts/conversation/scenario';
+import type { SessionCheckpoint } from '../../kernel/contracts/conversation/session';
 import { useDirectorStore } from '../../stores/directorStore';
 
 const { controlsStub } = vi.hoisted(() => ({
@@ -16,7 +17,7 @@ const { controlsStub } = vi.hoisted(() => ({
         loadHistory: vi.fn(),
         getSession: vi.fn((): unknown => undefined),
         checkpoint: vi.fn(() => 'cp1'),
-        getCheckpoints: vi.fn(() => []),
+        getCheckpoints: vi.fn((): SessionCheckpoint[] => []),
         restoreCheckpoint: vi.fn(() => true),
     },
 }));
