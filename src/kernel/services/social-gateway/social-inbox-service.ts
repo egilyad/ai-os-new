@@ -13,6 +13,29 @@ export interface SocialInboxMessagePage {
     hasMore: boolean;
 }
 
+
+export interface SocialConversationGraphNode {
+    id: string;
+    kind: 'conversation' | 'message';
+    label: string;
+    timestamp: number;
+    data: Record<string, string | number>;
+}
+
+export interface SocialConversationGraphEdge {
+    id: string;
+    from: string;
+    to: string;
+    kind: 'contains' | 'precedes';
+}
+
+export interface SocialConversationGraph {
+    conversationId: string;
+    nodes: SocialConversationGraphNode[];
+    edges: SocialConversationGraphEdge[];
+    hasMoreMessages: boolean;
+}
+
 export interface ListSocialConversationsOptions {
     accountId?: string;
     platform?: SocialConversationRecord['platform'];
@@ -79,6 +102,75 @@ export class SocialInboxService {
 
         rows.sort((a, b) => a.sentAt - b.sentAt || a.id.localeCompare(b.id));
         return { items: rows.slice(0, limit), hasMore: rows.length > limit };
+    }
+
+
+    /**
+     * Build a deterministic graph projection for an inbox conversation.
+     * The projection is derived from persisted inbox records; it does not
+     * create a second source of truth or mutate the underlying messages.
+     */
+    async getConversationGraph(
+        conversationId: string,
+        options: ListSocialMessagesOptions = {},
+    ): Promise<SocialConversationGraph | null> {
+        if (!conversationId.trim()) throw new Error('conversationId is required');
+        const conversation = await getDexieDb().socialConversations.get(conversationId);
+        if (!conversation) return null;
+
+        const page = await this.listMessages(conversationId, options);
+        const nodes: SocialConversationGraphNode[] = [{
+            id: conversation.id,
+            kind: 'conversation',
+            label: conversation.title || conversation.recipientId,
+            timestamp: conversation.createdAt,
+            data: {
+                platform: conversation.platform,
+                accountId: conversation.accountId,
+                recipientId: conversation.recipientId,
+                unreadCount: conversation.unreadCount,
+                lastMessageAt: conversation.lastMessageAt,
+            },
+        }];
+        const edges: SocialConversationGraphEdge[] = [];
+        let previousMessageId: string | undefined;
+
+        for (const message of page.items) {
+            nodes.push({
+                id: message.id,
+                kind: 'message',
+                label: message.text.slice(0, 160),
+                timestamp: message.sentAt,
+                data: {
+                    direction: message.direction,
+                    senderId: message.senderId,
+                    platformMessageId: message.platformMessageId,
+                    sentAt: message.sentAt,
+                },
+            });
+            edges.push({
+                id: `contains:${conversation.id}:${message.id}`,
+                from: conversation.id,
+                to: message.id,
+                kind: 'contains',
+            });
+            if (previousMessageId) {
+                edges.push({
+                    id: `precedes:${previousMessageId}:${message.id}`,
+                    from: previousMessageId,
+                    to: message.id,
+                    kind: 'precedes',
+                });
+            }
+            previousMessageId = message.id;
+        }
+
+        return {
+            conversationId,
+            nodes,
+            edges,
+            hasMoreMessages: page.hasMore,
+        };
     }
 
     async markRead(conversationId: string): Promise<boolean> {
