@@ -37,7 +37,7 @@ internal static class ApprovalDialog
         {
             Text = "SuperAgents — Browser action approval",
             Width = 680,
-            Height = 440,
+            Height = 520,
             MinimumSize = new System.Drawing.Size(560, 360),
             StartPosition = FormStartPosition.CenterScreen,
             FormBorderStyle = FormBorderStyle.FixedDialog,
@@ -51,13 +51,15 @@ internal static class ApprovalDialog
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 6,
+            RowCount = 8,
             Padding = new Padding(18),
         };
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -95,6 +97,24 @@ internal static class ApprovalDialog
             Font = new System.Drawing.Font(System.Drawing.FontFamily.GenericMonospace, 9)
         };
 
+        var allowlistLabel = new Label
+        {
+            Text = "Approved domain allowlist:",
+            AutoSize = true,
+            Padding = new Padding(0, 8, 0, 4)
+        };
+
+        var allowlist = new TextBox
+        {
+            Text = string.Join(Environment.NewLine, request.AllowedDomains),
+            Multiline = true,
+            ReadOnly = true,
+            ScrollBars = ScrollBars.Vertical,
+            Dock = DockStyle.Fill,
+            WordWrap = true,
+            Font = new System.Drawing.Font(System.Drawing.FontFamily.GenericMonospace, 9)
+        };
+
         var warning = new Label
         {
             Text = "This approval covers this exact URL and one navigation only. It does not approve clicks, form submission, or other browser actions.",
@@ -119,8 +139,10 @@ internal static class ApprovalDialog
         layout.Controls.Add(context, 0, 1);
         layout.Controls.Add(targetLabel, 0, 2);
         layout.Controls.Add(target, 0, 3);
-        layout.Controls.Add(warning, 0, 4);
-        layout.Controls.Add(buttons, 0, 5);
+        layout.Controls.Add(allowlistLabel, 0, 4);
+        layout.Controls.Add(allowlist, 0, 5);
+        layout.Controls.Add(warning, 0, 6);
+        layout.Controls.Add(buttons, 0, 7);
         form.Controls.Add(layout);
         form.AcceptButton = approve;
         form.CancelButton = reject;
