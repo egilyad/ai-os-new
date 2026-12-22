@@ -115,6 +115,24 @@ describe('LlmCouncilPort', () => {
         ).resolves.toBe('stance');
     });
 
+    it('does not attribute synthetic participant ids to registered agents', async () => {
+        const client = makeClient({ content: 'stance' });
+        const port = new LlmCouncilPort(makeOpts(client));
+        await port.draftStance({ topic: 'X', participant: { id: 'cmember-generated', name: 'P', kind: 'pro' } });
+        const calls = client.chat.mock.calls[0]!;
+        expect(calls[2]).toEqual({});
+        expect(calls[3]).toBeUndefined();
+    });
+
+    it('uses the explicit linked agent id for Council attribution', async () => {
+        const client = makeClient({ content: 'stance' });
+        const port = new LlmCouncilPort(makeOpts(client));
+        await port.draftStance({ topic: 'X', participant: { id: 'cmember-generated', agentId: 'agent-42', name: 'P', kind: 'pro' } });
+        const calls = client.chat.mock.calls[0]!;
+        expect(calls[2]).toEqual({ agentId: 'agent-42', role: 'pro' });
+        expect(calls[3]).toBe('agent-42');
+    });
+
     it('judgeRound парсит JSON и возвращает winner', async () => {
         const client = makeClient({
             content: '{"winnerId":"p1","scores":{"p1":8},"rationale":"good"}',
