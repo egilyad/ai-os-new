@@ -96,6 +96,8 @@ export interface BrowserExecutionGrant {
 export interface BrowserExecutionEnvelope {
     version: 1;
     grantId: string;
+    /** Stable 128-bit operation identity; cryptographically bound to this one mutation. */
+    operationId: string;
     capability: BrowserCapability;
     argsDigest: string;
     agentId: string;
