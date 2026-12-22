@@ -11,6 +11,7 @@
 import type { Phase } from './helpers';
 import type { IContainer } from '../container';
 import type { IEventBus } from '../types/interfaces';
+import type { IInvocationEngineService } from '../contracts/invocation';
 import type { ILLMClientService } from '../contracts/provider-adapter';
 import type { IWikiBrainService } from '../contracts/wiki-brain';
 import type { MemoryOrchestrator } from '../services/memory-orchestrator';
@@ -204,6 +205,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 inbox: optional('socialInboxService'),
                 telegramUpdates: optional('telegramUpdateService'),
                 routing: optional('socialRoutingService'),
+                invocation: optional<IInvocationEngineService>('invocationEngineService'),
                 actorId: ASSISTANT_AGENT_ID,
                 ensureTelegramAdapter: (accountId) => {
                     const factory = optional<(id: string) => unknown>('telegramSocialAdapterFactory');
