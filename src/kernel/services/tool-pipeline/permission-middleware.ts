@@ -70,7 +70,7 @@ export function createPermissionMiddleware(
                     resource,
                 };
             }
-            const decision = await permissionService.evaluate(ctx.agentId, action, resource);
+            const decision = await permissionService.evaluate(ctx.agentId ?? 'system', action, resource);
             switch (decision.effect) {
                 case 'allow':
                     return { kind: 'allow' };
