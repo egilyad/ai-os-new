@@ -133,7 +133,9 @@ No caller can request an arbitrary expiry; the host chooses a maximum 60-second 
 
 The DPAPI-protected random 32-byte key must be encoded as lowercase hex when configuring the Python verifier's UTF-8 string secret, so both sides HMAC the same 64 ASCII bytes. The private key material remains in Host Authority and the verifier-side secret remains server-side only; neither is ever sent to the renderer.
 
-**Prototype behavior:** the initial committed Host Authority skeleton intentionally does not implement this approved-envelope response yet. It returns `decision: approved|rejected` with `grantStatus: not-issued` for a valid native prompt. That response is diagnostic only and MUST NOT be treated as authorization. The host cannot issue a grant until DPAPI custody, SQLite atomic claim-and-issue, HMAC signing and cross-language vectors are implemented.
+**Current prototype behavior:** for a valid `browser.navigate` request, Host Authority shows the native prompt, signs a 30-second envelope, and atomically transitions the matching SQLite approval from `PENDING` to `GRANT_ISSUED` while persisting the unique grant ID and envelope digest. The response includes `grantStatus: issued` and the signed envelope. Rejection and expiry return no envelope. Duplicate request or grant issuance fails closed.
+
+**Important:** the Python Sidecar verifier is still not wired into `/act`; the current Sidecar will not independently accept or consume this envelope yet. Do not treat grant issuance as proof that the browser action ran.
 
 ### 3.4 Health request
 
@@ -185,12 +187,12 @@ The first prototype is now committed under `host/windows/HostAuthority/`:
 - .NET 10 Windows Forms executable, separate from the Vite/React bundle.
 - Current-user-only, single-instance named pipe with asynchronous length-prefixed UTF-8 JSON framing and a 64 KiB frame limit.
 - Strict top-level and nested field allowlists, recursive duplicate-property rejection, and fail-closed handling for malformed frames.
-- First supported capability is `browser.navigate` only. The native dialog shows the exact submitted URL, its ASCII/IDN host, agent/run/invocation context, and session generation.
+- First supported capability is `browser.navigate` only. The native dialog shows the exact submitted URL, its ASCII/IDN host, explicit domain allowlist, agent/run/invocation context, and session generation. IP literals and local hostnames are rejected.
 - Raw control and Unicode format characters are rejected in prompt-bound strings.
 - A 256-bit signing key is generated once and protected with Windows DPAPI using `DataProtectionScope.CurrentUser`; plaintext key material is held only in Host Authority memory and zeroed on disposal.
-- Host-owned SQLite ledger uses WAL, `synchronous=FULL`, a bounded busy timeout, unique request/operation IDs, one-way decision transitions, expiry checks, and append-only audit events. It stores a SHA-256 binding digest rather than copying the raw URL.
+- Host-owned SQLite ledger uses WAL, `synchronous=FULL`, a bounded busy timeout, unique request/operation IDs, expiry checks, and append-only audit events. The `PENDING` → `GRANT_ISSUED` transition and unique grant insertion are one transaction. It stores a SHA-256 binding digest rather than copying the raw URL.
 - A Windows CI self-test exercises DPAPI key recovery after reopening the host store, one-time decisions, expired decisions, and duplicate request rejection.
-- A canonical JSON/HMAC-SHA256 envelope signer has a fixed golden vector shared by the C# self-test and Python Sidecar verifier test.
+- A canonical JSON/HMAC-SHA256 envelope signer has a fixed golden vector shared by the C# self-test and Python Sidecar verifier test; the exact `/act` navigation payload is signed.
 - The first real issuance path is implemented for `browser.navigate`: the request must include an explicit allowlist, the native prompt displays it, and the signature covers the exact Sidecar `/act` payload (`action: goto`, `url`, `allowedDomains`). IP literals and local-name targets are rejected by Host Authority.
 - Host SQLite atomically transitions `PENDING` to `GRANT_ISSUED` and inserts the unique grant record plus envelope digest. The response is returned only after commit; duplicate issuance is rejected.
 - The Host Authority can now return `grantStatus: issued` with a 30-second envelope. **The Sidecar verifier is still not wired to `/act`; this grant is not yet accepted by the browser actuator.** The renderer relay and Sidecar mutation integration remain unimplemented.
