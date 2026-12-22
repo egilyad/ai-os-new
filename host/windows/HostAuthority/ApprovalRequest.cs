@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -11,6 +12,7 @@ internal sealed record ApprovalRequest(
     string InvocationId,
     string SessionId,
     int SessionGeneration,
+    string RawUrl,
     Uri Uri)
 {
     private static readonly Regex HexId = new("^[a-f0-9]{32}$", RegexOptions.CultureInvariant);
@@ -54,6 +56,7 @@ internal sealed record ApprovalRequest(
             ReadString(binding, "invocationId", 128),
             ReadString(binding, "sessionId", 128),
             generation,
+            rawUrl,
             uri);
     }
 
@@ -62,10 +65,13 @@ internal sealed record ApprovalRequest(
         if (!element.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String)
             throw new InvalidDataException($"Missing string field: {name}.");
         var result = value.GetString() ?? string.Empty;
-        if (result.Length is 0 || result.Length > maxLength || result.Any(char.IsControl))
+        if (result.Length is 0 || result.Length > maxLength || result.Any(IsUnsafeDisplayCharacter))
             throw new InvalidDataException($"Invalid string field: {name}.");
         return result;
     }
+
+    private static bool IsUnsafeDisplayCharacter(char value) =>
+        char.IsControl(value) || CharUnicodeInfo.GetUnicodeCategory(value) == UnicodeCategory.Format;
 
     private static void RequireExact(JsonElement element, params string[] expected)
     {
