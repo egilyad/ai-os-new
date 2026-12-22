@@ -92,6 +92,7 @@ export class TelegramUpdateService {
             db.socialMessages,
             db.socialConversations,
             db.socialUpdateCursors,
+            db.socialRoutingQueue,
             async () => {
                 const currentCursor = await db.socialUpdateCursors.get(cursorId);
                 if (leaseOwner && currentCursor?.leaseOwner !== leaseOwner) {
