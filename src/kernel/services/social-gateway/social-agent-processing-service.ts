@@ -14,7 +14,7 @@ export class SocialAgentProcessingService {
     constructor(
         private readonly routing: SocialRoutingService,
         private readonly inbox: SocialInboxService,
-        private readonly handoff: (conversationId: string, inboundMessageId: string, expectedAgentId: string) => Promise<{ ok: boolean; detail: string }>,
+        private readonly handoff: (conversationId: string, inboundMessageId: string, expectedAgentId: string, queueId: string) => Promise<{ ok: boolean; detail: string }>,
     ) {}
 
     async processRouted(limit = 20, afterId?: string): Promise<SocialProcessingResult[]> {
@@ -39,13 +39,6 @@ export class SocialAgentProcessingService {
                     results.push({ queueId: item.id, outcome: 'skipped', detail: 'No routed agent' });
                     continue;
                 }
-                const assignment = await this.routing.getAssignment(item.conversationId);
-                // The handoff resolves the current assignment. Do not silently
-                // dispatch an old routing decision to a different agent.
-                if (!assignment?.assignedAgentId || assignment.assignedAgentId !== item.assignedAgentId) {
-                    results.push({ queueId: item.id, outcome: 'skipped', detail: 'Assignment changed or missing' });
-                    continue;
-                }
                 const messageId = `${item.conversationId}:${item.platformMessageId}`;
                 const inbound = await this.inbox.getInboundMessage(item.conversationId, messageId);
                 if (!inbound || inbound.platform !== item.platform || inbound.accountId !== item.accountId) {
@@ -57,7 +50,7 @@ export class SocialAgentProcessingService {
                     continue;
                 }
                 try {
-                    const result = await this.handoff(item.conversationId, inbound.id, item.assignedAgentId);
+                    const result = await this.handoff(item.conversationId, inbound.id, item.assignedAgentId, item.id);
                     await this.routing.finishProcessing(item.id, item.assignedAgentId, result.ok ? 'completed' : 'uncertain', result.detail);
                     results.push({ queueId: item.id, outcome: result.ok ? 'processed' : 'failed', detail: result.detail });
                 } catch (error) {
