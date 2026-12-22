@@ -427,10 +427,20 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
         if (!session) throw new Error(`Session ${sessionId} not found`);
 
         const allClaimEntries = session.loops.flatMap((loop) =>
-            loop.claims.map((claim) => ({
-                claim,
-                originalSource: loop.sources.find((source) => source.id === claim.sourceId),
-            })),
+            loop.claims.map((claim) => {
+                const matchingSources = loop.sources.filter(
+                    (source) => source?.id?.trim() === claim.sourceId?.trim(),
+                );
+                return {
+                    claim,
+                    // ResearchClaim.sourceId has no provider field. Resolve it only
+                    // when the ID maps to exactly one usable source in this loop.
+                    originalSource: matchingSources.length === 1 && isUsableResearchSource(matchingSources[0])
+                        ? matchingSources[0]
+                        : undefined,
+                    ambiguousOriginalSource: matchingSources.length > 1,
+                };
+            }),
         ).slice(0, 20);
         if (allClaimEntries.length === 0) return [];
 
@@ -482,10 +492,16 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
 
         try {
             const evidenceByClaim = new Map<string, ResearchSource[]>();
-            for (const { claim, originalSource } of claimEntries) {
+            for (const { claim, originalSource, ambiguousOriginalSource } of claimEntries) {
                 if (this._abortController.signal.aborted) break;
                 const evidence: ResearchSource[] = [];
                 if (isUsableResearchSource(originalSource)) evidence.push(originalSource);
+                if (ambiguousOriginalSource) {
+                    LOGGER.warn('GeminiResearch', 'claim source ID is ambiguous within its research loop', {
+                        claimId: claim.id,
+                        sourceId: claim.sourceId,
+                    });
+                }
 
                 if (this.deps.sourceAdapterRegistry && !this._abortController.signal.aborted) {
                     try {
@@ -561,10 +577,24 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                 }
 
                 const batchClaimIds = new Set(batch.map(({ claim }) => claim.id));
+                const responseCounts = new Map<string, number>();
+                for (const analysis of parsed.analyses) {
+                    if (!batchClaimIds.has(analysis.claimId)) continue;
+                    responseCounts.set(analysis.claimId, (responseCounts.get(analysis.claimId) ?? 0) + 1);
+                }
                 const seenClaimIds = new Set<string>();
                 for (const analysis of parsed.analyses) {
                     if (!batchClaimIds.has(analysis.claimId) || seenClaimIds.has(analysis.claimId)) continue;
                     seenClaimIds.add(analysis.claimId);
+                    if ((responseCounts.get(analysis.claimId) ?? 0) > 1) {
+                        const claim = batch.find(({ claim }) => claim.id === analysis.claimId)!.claim;
+                        addUnverifiable(
+                            claim.id,
+                            claim.text,
+                            'Gemini returned multiple analyses for this claim ID. The conflicting outputs were excluded, so the claim remains unverifiable.',
+                        );
+                        continue;
+                    }
                     const validEvidence = (analysis.evidenceIds ?? [])
                         .filter((id, index, all) => {
                             const record = evidenceRecords.get(id);
