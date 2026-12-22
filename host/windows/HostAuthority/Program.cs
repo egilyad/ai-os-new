@@ -40,7 +40,7 @@ internal static class Program
         {
             using var security = HostSecurityStore.OpenDefault();
             Console.WriteLine($"Security store ready: {security.DataDirectory}");
-            await new PipeHost(security.Ledger).RunAsync(shutdown.Token);
+            await new PipeHost(security).RunAsync(shutdown.Token);
             return 0;
         }
         catch (OperationCanceledException)
