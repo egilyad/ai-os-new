@@ -208,7 +208,7 @@ internal sealed class ApprovalLedger : IDisposable
         transaction.Commit();
     }
 
-    public void RecordDecision(string requestId, bool approved, long decidedAt)
+    public bool RecordDecision(string requestId, bool approved, long decidedAt)
     {
         using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
@@ -227,12 +227,35 @@ internal sealed class ApprovalLedger : IDisposable
             update.Parameters.AddWithValue("$status", nextStatus);
             update.Parameters.AddWithValue("$requestId", requestId);
             update.Parameters.AddWithValue("$decidedAt", decidedAt);
-            if (update.ExecuteNonQuery() != 1)
-                throw new InvalidOperationException("Approval is expired, unknown, or already decided.");
+            if (update.ExecuteNonQuery() == 1)
+            {
+                InsertAudit(connection, transaction, requestId, nextStatus, decidedAt);
+                transaction.Commit();
+                return approved;
+            }
         }
 
-        InsertAudit(connection, transaction, requestId, nextStatus, decidedAt);
-        transaction.Commit();
+        using (var expire = connection.CreateCommand())
+        {
+            expire.Transaction = transaction;
+            expire.CommandText = """
+                UPDATE approval_requests
+                SET status = 'EXPIRED'
+                WHERE request_id = $requestId
+                  AND status = 'PENDING'
+                  AND expires_at <= $decidedAt;
+                """;
+            expire.Parameters.AddWithValue("$requestId", requestId);
+            expire.Parameters.AddWithValue("$decidedAt", decidedAt);
+            if (expire.ExecuteNonQuery() == 1)
+            {
+                InsertAudit(connection, transaction, requestId, "EXPIRED", decidedAt);
+                transaction.Commit();
+                return false;
+            }
+        }
+
+        throw new InvalidOperationException("Approval is unknown or already decided.");
     }
 
     private SqliteConnection OpenConnection()
