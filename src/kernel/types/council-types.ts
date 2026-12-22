@@ -32,6 +32,8 @@ export type CouncilChannel = 'forum' | 'whisper';
 
 export interface CouncilParticipant {
     id: string;
+    /** Optional link to a registered SuperAgents agent; distinct from this session-local participant id. */
+    agentId?: string;
     name: string;
     kind: CouncilRoleKind;
     /** Analytical lens id (council-lenses.ts). */
