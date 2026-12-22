@@ -88,6 +88,26 @@ async function seedDefaultRoomPolicy(svc: InvocationEngineService): Promise<void
     }
 }
 
+const DEFAULT_SOCIAL_POLICY_NAME = 'Social Inbox Handoff (assistant-approved)';
+
+async function seedDefaultSocialPolicy(svc: InvocationEngineService): Promise<void> {
+    try {
+        const existing = await svc.listPolicies();
+        if (existing.some((p) => p.name === DEFAULT_SOCIAL_POLICY_NAME)) return;
+        await svc.createPolicy({
+            name: DEFAULT_SOCIAL_POLICY_NAME,
+            enabled: true,
+            createdBy: 'system',
+            match: { source: 'social-inbox' },
+            actions: { target: { agentId: '__social_handoff__' }, mode: 'chat' },
+            allowAgentInitiatedInvocation: false,
+            priority: 0,
+        });
+    } catch {
+        // Non-fatal: social handoff remains unavailable until a policy exists.
+    }
+}
+
 const DEFAULT_SCHEDULE_POLICY_NAME = 'Scheduled Tasks (system-triggered)';
 
 async function seedDefaultSchedulePolicy(svc: InvocationEngineService): Promise<void> {
@@ -179,7 +199,9 @@ export const registerPhase21: Phase = ({ register }) => {
         );
         // Seed the default manual-Room policy once, on first resolution.
         void seedDefaultRoomPolicy(svc);
-        // Seed the default scheduled-tasks policy + bridge scheduler events in.
+        // Seed the default scheduled-tasks and social handoff policies.
+        void seedDefaultSocialPolicy(svc);
+        // Bridge scheduler events in.
         void seedDefaultSchedulePolicy(svc);
         bridgeSchedulerToInvocation(svc, c.get<IEventBus>('eventBus'));
         return svc;
