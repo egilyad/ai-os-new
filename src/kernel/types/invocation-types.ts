@@ -22,6 +22,7 @@ export interface InvocationRecord {
     constraints: InvocationConstraints;
     policyRef: string;
     sessionRef?: ExecutionTarget;
+    assistantResponse?: string;
     rejectionReason?: string;
     createdAt: number;
     updatedAt: number;
