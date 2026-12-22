@@ -89,6 +89,46 @@ export class SocialDraftService {
         return outcome.draft;
     }
 
+    /** Recover the full assistant answer from the completed invocation record. */
+    async createFromAssistantInvocation(input: CreateSocialDraftInput): Promise<SocialDraftRecord> {
+        const db = getDexieDb();
+        const id = `social-draft:${input.inboundMessageId}`;
+        const outcome = await db.transaction('rw', db.socialDrafts, db.socialMessages, db.invocations, async () => {
+            const existing = await db.socialDrafts.get(id);
+            if (existing) return { draft: existing, created: false };
+            const [message, invocation] = await Promise.all([
+                db.socialMessages.get(input.inboundMessageId),
+                db.invocations.get(input.invocationId),
+            ]);
+            if (!message || message.direction !== 'inbound' || message.conversationId !== input.conversationId) {
+                throw new Error('Draft source must be an inbound message in the requested conversation');
+            }
+            if (!invocation || invocation.status !== 'done' || invocation.source !== 'social-inbox'
+                || invocation.contextType !== 'social-message' || invocation.contextRef !== input.conversationId
+                || invocation.callerId !== `social:${input.conversationId}:${message.platformMessageId}`
+                || invocation.sessionRef?.ref !== input.sessionId
+                || !invocation.resolvedAgents.some((agent) => agent.id === input.agentId)
+                || !input.sessionId.startsWith('assistant:')) {
+                throw new Error('A matching completed assistant invocation is required');
+            }
+            const content = invocation.assistantResponse?.trim().slice(0, MAX_DRAFT_LENGTH);
+            if (!content) throw new Error('Completed assistant invocation contains no text response');
+            const now = Date.now();
+            const draft: SocialDraftRecord = {
+                id, conversationId: input.conversationId, inboundMessageId: input.inboundMessageId,
+                invocationId: input.invocationId, sessionId: input.sessionId, agentId: input.agentId,
+                content, status: 'draft', createdAt: now, updatedAt: now,
+            };
+            await db.socialDrafts.add(draft);
+            return { draft, created: true };
+        });
+        if (outcome.created) this.eventBus.emit(EVENTS.SOCIAL_DRAFT_CREATED, {
+            draftId: outcome.draft.id, conversationId: input.conversationId,
+            inboundMessageId: input.inboundMessageId, status: outcome.draft.status,
+        });
+        return outcome.draft;
+    }
+
     async get(draftId: string): Promise<SocialDraftRecord | undefined> {
         return getDexieDb().socialDrafts.get(draftId);
     }
