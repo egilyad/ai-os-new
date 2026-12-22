@@ -56,6 +56,15 @@ describe('InvocationEngineService active execution tracking', () => {
         expect(service.getActiveExecutionSnapshot('agent-1')).toEqual({ count: 0, observedAt: null });
     });
 
+    it('rejects a target that is not present in the registered agent directory', async () => {
+        const start = vi.fn();
+        const service = setup({ start: start as never });
+        const result = await service.invoke({ ...request, target: { agentId: 'not-registered' } });
+        expect(result.status).toBe('rejected');
+        expect(result.rejectionReason).toBe('no agents resolved for target');
+        expect(start).not.toHaveBeenCalled();
+    });
+
     it('passes the invocation reason into the execution delegate', async () => {
         const start = vi.fn(async () => ({
             target: { kind: 'conversation' as const, ref: 'session' },
