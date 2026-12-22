@@ -20,6 +20,7 @@
     "content": [],
     "titles": [
       "«ai second brain» мэтта вулфа: архитектура и переносимые идеи для superagents os",
+      "🧠 superagents os",
       "00 — overview: herdr (технологическая карточка-обзор)",
       "01 — source audit: herdr (herdr-core + herdr-app)",
       "01 — system architecture",
@@ -4038,7 +4039,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1883,
-      "hash": "ad0cab0c6b3ed599138d3743d48ecc79923b558f"
+      "hash": "299d41070ae0b4f43dfbc634e9b1e3d27c902342"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -6764,17 +6765,17 @@
       "path": "README_EN.md",
       "category": "repo",
       "language": "en",
-      "title": "SuperAgents OS",
-      "bytes": 59984,
-      "hash": "9c213e752be748be9e95fbef5b3c429d1165799a"
+      "title": "🧠 SuperAgents OS",
+      "bytes": 37321,
+      "hash": "eaea99e5dc45987aa56f99bff502f263e2d9d143"
     },
     {
       "path": "README.md",
       "category": "repo",
       "language": "mixed",
-      "title": "SuperAgents OS — Wiki",
-      "bytes": 53683,
-      "hash": "3db0307a4edaf1fff07b9218fe992bc22faf1c13"
+      "title": "🧠 SuperAgents OS",
+      "bytes": 45640,
+      "hash": "0de7838aad922ac0ca6012d54ecc0a1bf91d230a"
     },
     {
       "path": "src/kernel/DEPENDENCY_MAP.md",
