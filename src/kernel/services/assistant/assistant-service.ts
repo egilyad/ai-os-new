@@ -582,7 +582,7 @@ export class AssistantService {
                 if (!Number.isSafeInteger(request.id) || (request.id as number) < 1) {
                     throw new Error('durable approval did not return a valid request ID');
                 }
-                await authority.resolve(request.id as number, 'APPROVED', undefined, 'human:assistant-approval-ui');
+                await authority.resolve(request.id as number, 'APPROVED', undefined, 'ui:direct:assistant-approval');
                 await authority.claimBound({
                     approvalRequestId: request.id as number,
                     expectedAgentId: this.deps.agentId,
