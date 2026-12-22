@@ -51,9 +51,10 @@ internal static class ApprovalDialog
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 5,
+            RowCount = 6,
             Padding = new Padding(18),
         };
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -116,9 +117,10 @@ internal static class ApprovalDialog
 
         layout.Controls.Add(heading, 0, 0);
         layout.Controls.Add(context, 0, 1);
-        layout.Controls.Add(target, 0, 2);
-        layout.Controls.Add(warning, 0, 3);
-        layout.Controls.Add(buttons, 0, 4);
+        layout.Controls.Add(targetLabel, 0, 2);
+        layout.Controls.Add(target, 0, 3);
+        layout.Controls.Add(warning, 0, 4);
+        layout.Controls.Add(buttons, 0, 5);
         form.Controls.Add(layout);
         form.AcceptButton = approve;
         form.CancelButton = reject;
