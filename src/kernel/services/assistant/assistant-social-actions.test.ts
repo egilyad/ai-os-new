@@ -60,12 +60,17 @@ describe('createAssistantSocialActions', () => {
     });
 
     it('hands the latest inbound message to the assigned agent through Invocation without sending a reply', async () => {
+        const previousOutbound = {
+            id: 'message-0', platform: 'telegram', accountId: 'bot-1', conversationId: 'conversation-1',
+            recipientId: '123', direction: 'outbound', platformMessageId: 'tg-54', senderId: 'agent-support',
+            senderName: 'Support', text: 'Which plan are you interested in?', sentAt: 900, receivedAt: 900,
+        };
         const inbound = {
             id: 'message-1', platform: 'telegram', accountId: 'bot-1', conversationId: 'conversation-1',
             recipientId: '123', direction: 'inbound', platformMessageId: 'tg-55', senderId: 'user-9',
             senderName: 'Visitor', text: 'Can you explain the pricing?', sentAt: 1000, receivedAt: 1100,
         };
-        const listMessages = vi.fn(async () => ({ items: [inbound], hasMore: false }));
+        const listMessages = vi.fn(async () => ({ items: [previousOutbound, inbound], hasMore: false }));
         const getAssignment = vi.fn(async () => ({
             conversationId: 'conversation-1', assignedAgentId: 'agent-support', updatedAt: 900, updatedBy: 'user',
         }));
@@ -90,6 +95,7 @@ describe('createAssistantSocialActions', () => {
             context: { type: 'social-message', ref: 'conversation-1' },
             reason: expect.stringContaining('Can you explain the pricing?'),
         }));
+        expect((invoke.mock.calls[0]?.[0] as { reason: string }).reason).toContain('Which plan are you interested in?');
         expect(result).toMatchObject({ ok: true, detail: expect.stringContaining('no outbound message was sent') });
     });
 
