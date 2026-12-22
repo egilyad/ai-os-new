@@ -5,6 +5,7 @@ import {
     socialInboxService,
     ensureTelegramSocialAdapter,
     telegramUpdateService,
+    toolApprovalService,
 } from '../../kernel/instances/services-core';
 import type { SocialConversationRecord, SocialMessageRecord } from '../../kernel/services/social-gateway/social-storage';
 
@@ -53,7 +54,6 @@ const SocialInboxPanel: React.FC = () => {
     const [filter, setFilter] = useState<PlatformFilter>('all');
     const [accountId, setAccountId] = useState('');
     const [draft, setDraft] = useState('');
-    const [confirmSend, setConfirmSend] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
@@ -134,15 +134,23 @@ const SocialInboxPanel: React.FC = () => {
 
     const handleSend = async () => {
         if (!selected || !draft.trim()) return;
-        if (!confirmSend) {
-            setConfirmSend(true);
-            setNotice('Подтвердите отправку повторным нажатием.');
-            return;
-        }
         setBusy(true);
         setError(null);
         setNotice(null);
         try {
+            const approval = await toolApprovalService.request({
+                toolId: 'social.telegram.send_text',
+                agentId: selected.accountId,
+                action: 'tool:net',
+                resource: 'telegram.sendText',
+                reason: `Отправка сообщения в Telegram-чат ${selected.recipientId}`,
+                input: { accountId: selected.accountId, recipientId: selected.recipientId, text: draft.trim() },
+                timeoutMs: 120_000,
+            });
+            if (approval !== 'allow') {
+                setNotice('Отправка отменена или не получила подтверждение.');
+                return;
+            }
             ensureTelegramSocialAdapter(selected.accountId);
             const result = await socialGatewayService.sendText('telegram', {
                 accountId: selected.accountId,
@@ -150,13 +158,11 @@ const SocialInboxPanel: React.FC = () => {
                 text: draft.trim(),
             });
             setDraft('');
-            setConfirmSend(false);
             setNotice(`Telegram API принял сообщение (${result.platformMessageId}); доставка не подтверждена.`);
             await refreshMessages(selected.id);
             await refreshConversations();
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
-            setConfirmSend(false);
         } finally {
             setBusy(false);
         }
@@ -234,7 +240,7 @@ const SocialInboxPanel: React.FC = () => {
                         {conversations.map((conversation) => (
                             <button
                                 key={conversation.id}
-                                onClick={() => { setSelectedId(conversation.id); setConfirmSend(false); setNotice(null); }}
+                                onClick={() => { setSelectedId(conversation.id); setNotice(null); }}
                                 style={{
                                     width: '100%', textAlign: 'left', border: 0,
                                     borderBottom: '1px solid var(--border-default)',
