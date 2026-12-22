@@ -66,6 +66,14 @@ describe('TelegramService secure bot storage', () => {
         expect(rows).toHaveLength(0);
     });
 
+    it('rejects malformed allowlists before storing a bot', async () => {
+        await expect(telegramService.setBot('a1', {
+            botToken: GOOD_TOKEN,
+            allowedChatIds: [123, Number.NaN] as number[],
+        })).rejects.toThrow(/allowed chat IDs/i);
+        expect(rows).toHaveLength(0);
+    });
+
     it('stores only encrypted tokens', async () => {
         await telegramService.setBot('a1', { botToken: GOOD_TOKEN });
         expect(rows).toHaveLength(1);
