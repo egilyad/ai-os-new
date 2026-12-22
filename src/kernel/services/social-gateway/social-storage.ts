@@ -11,6 +11,9 @@ export interface SocialConversationRecord {
     unreadCount: number;
     createdAt: number;
     updatedAt: number;
+    assignedAgentId?: string;
+    assignmentUpdatedAt?: number;
+    assignmentUpdatedBy?: string;
 }
 
 export interface SocialMessageRecord {
@@ -48,6 +51,9 @@ export const SocialConversationRecordSchema = z.object({
     unreadCount: z.number().int().nonnegative(),
     createdAt: z.number().finite(),
     updatedAt: z.number().finite(),
+    assignedAgentId: z.string().min(1).optional(),
+    assignmentUpdatedAt: z.number().finite().optional(),
+    assignmentUpdatedBy: z.string().min(1).optional(),
 });
 
 export const SocialMessageRecordSchema = z.object({
