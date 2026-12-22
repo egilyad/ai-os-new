@@ -1,4 +1,4 @@
-import { lazyService } from '../service-helper';
+import { getContainer, lazyService } from '../service-helper';
 import type { SettingsService } from '../services/settings-service';
 import type { IMemoryEngine } from '../contracts/memory';
 import type { MCPService } from '../services/mcp-service';
@@ -162,6 +162,9 @@ import type { AssistantService } from '../services/assistant/assistant-service';
 import type { CapabilityTrustService } from '../services/capability-trust/capability-trust-service';
 import type { AssistantDiaryService } from '../services/assistant/assistant-diary-service';
 import type { AssistantViewService } from '../services/assistant/assistant-view-service';
+import type { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
+import type { SocialInboxService } from '../services/social-gateway/social-inbox-service';
+import type { TelegramUpdateService } from '../services/social-gateway/telegram-update-service';
 
 export const projectKnowledgeService =
     lazyService<ProjectKnowledgeService>('projectKnowledgeService');
@@ -175,6 +178,14 @@ export const projectAssistantService = lazyService<AssistantService>('projectAss
 export const capabilityTrustService = lazyService<CapabilityTrustService>('capabilityTrustService');
 export const assistantDiaryService = lazyService<AssistantDiaryService>('assistantDiaryService');
 export const assistantViewService = lazyService<AssistantViewService>('assistantViewService');
+
+// ── Social Gateway ──
+export const socialGatewayService = lazyService<SocialGatewayService>('socialGatewayService');
+export const socialInboxService = lazyService<SocialInboxService>('socialInboxService');
+export const telegramUpdateService = lazyService<TelegramUpdateService>('telegramUpdateService');
+export function ensureTelegramSocialAdapter(accountId: string): void {
+    getContainer().get<(id: string) => unknown>('telegramSocialAdapterFactory')(accountId);
+}
 
 // ── Debate Services ──
 import type { DebateHumanService } from '../services/debate-runtime/debate-human-service';
