@@ -1,6 +1,7 @@
 import type { IEventBus } from '../../types/interfaces';
 import { EVENTS } from '../../events/event-registry';
 import { getDexieDb } from '../database-service';
+import type { SocialGatewayService } from './social-gateway-service';
 import type { SocialDraftRecord, SocialDraftStatus } from './social-storage';
 
 export interface CreateSocialDraftInput {
@@ -100,6 +101,68 @@ export class SocialDraftService {
             .equals(conversationId)
             .toArray();
         return rows.sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id)).slice(0, Math.min(limit, 100));
+    }
+
+    /**
+     * Explicit send only. Claim before network I/O, across tabs, so a crash or
+     * ambiguous transport error cannot silently cause a duplicate send.
+     * A stuck 'sending' record requires manual reconciliation.
+     */
+    async sendApproved(
+        draftId: string,
+        gateway: SocialGatewayService,
+        ensureTelegramAdapter?: (accountId: string) => unknown,
+    ): Promise<SocialDraftRecord> {
+        const db = getDexieDb();
+        const claimed = await db.transaction('rw', db.socialDrafts, db.socialConversations, async () => {
+            const draft = await db.socialDrafts.get(draftId);
+            if (!draft) throw new Error('Social draft was not found');
+            if (draft.status !== 'approved') throw new Error('Only approved drafts can be sent');
+            const conversation = await db.socialConversations.get(draft.conversationId);
+            if (!conversation || conversation.platform !== 'telegram') {
+                throw new Error('An existing Telegram conversation is required');
+            }
+            if (!/^-?\d+$/.test(conversation.recipientId) || draft.content.length > 4096) {
+                throw new Error('Invalid Telegram recipient or message length');
+            }
+            const now = Date.now();
+            const next: SocialDraftRecord = { ...draft, status: 'sending', sendAttemptAt: now, updatedAt: now };
+            await db.socialDrafts.put(next);
+            return { draft: next, conversation };
+        });
+        this.eventBus.emit(EVENTS.SOCIAL_DRAFT_UPDATED, {
+            draftId, conversationId: claimed.draft.conversationId, status: 'sending',
+        });
+        try {
+            ensureTelegramAdapter?.(claimed.conversation.accountId);
+            const result = await gateway.sendText('telegram', {
+                accountId: claimed.conversation.accountId,
+                recipientId: claimed.conversation.recipientId,
+                text: claimed.draft.content,
+                idempotencyKey: draftId,
+            });
+            const sent: SocialDraftRecord = {
+                ...claimed.draft, status: 'sent', sentAt: result.acceptedAt,
+                sentPlatformMessageId: result.platformMessageId, updatedAt: Date.now(),
+            };
+            await db.socialDrafts.put(sent);
+            this.eventBus.emit(EVENTS.SOCIAL_DRAFT_UPDATED, {
+                draftId, conversationId: sent.conversationId, status: 'sent',
+            });
+            return sent;
+        } catch (error) {
+            // Even a local write failure after API acceptance is ambiguous.
+            // Never automatically retry this draft.
+            const uncertain: SocialDraftRecord = {
+                ...claimed.draft, status: 'send_uncertain', updatedAt: Date.now(),
+                sendError: error instanceof Error ? error.message : String(error),
+            };
+            await db.socialDrafts.put(uncertain);
+            this.eventBus.emit(EVENTS.SOCIAL_DRAFT_UPDATED, {
+                draftId, conversationId: uncertain.conversationId, status: 'send_uncertain',
+            });
+            throw new Error('Send outcome requires reconciliation; do not retry automatically');
+        }
     }
 
     async review(draftId: string, status: Extract<SocialDraftStatus, 'approved' | 'rejected'>): Promise<SocialDraftRecord> {
