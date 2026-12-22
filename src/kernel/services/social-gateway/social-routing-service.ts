@@ -137,13 +137,21 @@ export class SocialRoutingService {
         return conversation ? this.toAssignment(conversation) : null;
     }
 
-    async listQueue(options: { status?: SocialRoutingQueueRecord['status']; limit?: number } = {}): Promise<SocialRoutingQueuePage> {
+    async listQueue(options: { status?: SocialRoutingQueueRecord['status']; limit?: number; afterId?: string } = {}): Promise<SocialRoutingQueuePage> {
         const limit = normalizeLimit(options.limit);
         const table = getDexieDb().socialRoutingQueue;
         const rows = options.status
             ? await table.where('status').equals(options.status).sortBy('createdAt')
             : await table.orderBy('createdAt').toArray();
-        return { items: rows.slice(0, limit), hasMore: rows.length > limit };
+        // Stable keyset cursor: timestamps alone are not unique.
+        rows.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+        const cursor = options.afterId ? rows.find((row) => row.id === options.afterId) : undefined;
+        if (options.afterId && !cursor) throw new Error('Routing queue cursor was not found');
+        const remaining = cursor
+            ? rows.filter((row) => row.createdAt > cursor.createdAt ||
+                (row.createdAt === cursor.createdAt && row.id.localeCompare(cursor.id) > 0))
+            : rows;
+        return { items: remaining.slice(0, limit), hasMore: remaining.length > limit };
     }
 
     getAgentAvailability(agentId: string): SocialAgentAvailabilitySnapshot {
