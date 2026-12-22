@@ -43,6 +43,14 @@ interface AgentAvatarProps {
     showStatus?: boolean;
 }
 
+function hashString(value: string): number {
+    let hash = 0;
+    for (let index = 0; index < value.length; index++) {
+        hash = (hash * 31 + value.charCodeAt(index)) | 0;
+    }
+    return hash >>> 0;
+}
+
 const SIZE_MAP: Record<string, number> = { sm: 32, md: 40, lg: 64 };
 
 export const AgentAvatar: React.FC<AgentAvatarProps> = ({
