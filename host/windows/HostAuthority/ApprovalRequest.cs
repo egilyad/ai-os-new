@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -16,6 +17,21 @@ internal sealed record ApprovalRequest(
     Uri Uri)
 {
     private static readonly Regex HexId = new("^[a-f0-9]{32}$", RegexOptions.CultureInvariant);
+
+    public string ComputeBindingDigest()
+    {
+        var canonical = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            agentId = AgentId,
+            runId = RunId,
+            invocationId = InvocationId,
+            sessionId = SessionId,
+            sessionGeneration = SessionGeneration,
+            capability = "browser.navigate",
+            args = new { url = RawUrl }
+        });
+        return Convert.ToHexString(SHA256.HashData(canonical)).ToLowerInvariant();
+    }
 
     public static ApprovalRequest Parse(JsonElement root)
     {
