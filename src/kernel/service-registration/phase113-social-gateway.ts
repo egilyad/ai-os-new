@@ -43,7 +43,6 @@ export const registerPhase113: Phase = ({ register }) => {
                 agentService ? {
                     getAvailability: (agentId) => {
                         const agent = agentService.getAgents().find((item) => item.id === agentId);
-                        const agent = agentService.getAgents().find((item) => item.id === agentId);
                         if (!agent) {
                             return { agentId, status: 'unknown' as const, observedAt: Date.now(), source: 'unavailable' as const };
                         }
