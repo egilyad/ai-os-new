@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
     conversations: new Map<string, any>(),
     routingQueue: new Map<string, any>(),
+    routingRules: new Map<string, any>(),
     transactionTail: Promise.resolve(),
 }));
 
@@ -13,6 +14,20 @@ vi.mock('../database-service', () => {
             state.conversations.set(record.id, record);
             return record.id;
         },
+    };
+    const rulesTable = {
+        get: async (id: string) => state.routingRules.get(id),
+        add: async (record: { id: string }) => {
+            if (state.routingRules.has(record.id)) throw new Error('Duplicate rule');
+            state.routingRules.set(record.id, record);
+            return record.id;
+        },
+        put: async (record: { id: string }) => {
+            state.routingRules.set(record.id, record);
+            return record.id;
+        },
+        delete: async (id: string) => state.routingRules.delete(id),
+        toArray: async () => [...state.routingRules.values()],
     };
     const queueTable = {
         get: async (id: string) => state.routingQueue.get(id),
@@ -36,6 +51,7 @@ vi.mock('../database-service', () => {
         getDexieDb: () => ({
             socialConversations: conversationTable,
             socialRoutingQueue: queueTable,
+            socialRoutingRules: rulesTable,
             transaction: async (...args: any[]) => {
                 const run = state.transactionTail.then(() => args[args.length - 1]());
                 state.transactionTail = run.then(() => undefined, () => undefined);
@@ -56,6 +72,7 @@ describe('SocialRoutingService', () => {
     beforeEach(() => {
         state.conversations.clear();
         state.routingQueue.clear();
+        state.routingRules.clear();
         state.transactionTail = Promise.resolve();
         handlers = new Map();
         emit = vi.fn();
@@ -152,6 +169,98 @@ describe('SocialRoutingService', () => {
         const second = await service.routeInboundMessage(message);
         expect(second).toEqual(first);
         expect(emit.mock.calls.filter(([event]) => event === EVENTS.SOCIAL_MESSAGE_ROUTED)).toHaveLength(eventCount);
+    });
+
+    it('orders matching rules by priority and persists the applied rule decision', async () => {
+        await service.createRule({
+            id: 'rule-low', name: 'Low priority', platform: 'telegram',
+            targetAgentId: 'agent-low', priority: 10,
+        });
+        await service.createRule({
+            id: 'rule-high', name: 'High priority', platform: 'telegram',
+            targetAgentId: 'agent-high', priority: 90,
+        });
+        const result = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-rule',
+        });
+        expect(result).toMatchObject({
+            assignedAgentId: 'agent-high',
+            routingStatus: 'assigned',
+            decisionSource: 'rule',
+            matchedRuleId: 'rule-high',
+        });
+        expect(state.routingQueue.get('telegram:bot-1:c1:m-rule')).toMatchObject({
+            assignedAgentId: 'agent-high',
+            decisionSource: 'rule',
+            matchedRuleId: 'rule-high',
+            status: 'routed',
+        });
+    });
+
+    it('keeps manual assignments ahead of rules unless a rule explicitly overrides them', async () => {
+        await service.assignConversation('c1', 'agent-manual', 'user');
+        await service.createRule({
+            id: 'rule-normal', name: 'Normal rule', targetAgentId: 'agent-rule', priority: 100,
+        });
+        const manual = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-manual',
+        });
+        expect(manual).toMatchObject({
+            assignedAgentId: 'agent-manual',
+            decisionSource: 'manual',
+            matchedRuleId: null,
+        });
+
+        await service.createRule({
+            id: 'rule-override', name: 'Override rule', targetAgentId: 'agent-override',
+            priority: 200, overrideManualAssignment: true,
+        });
+        const overridden = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-override',
+        });
+        expect(overridden).toMatchObject({
+            assignedAgentId: 'agent-override',
+            decisionSource: 'rule',
+            matchedRuleId: 'rule-override',
+        });
+        expect(state.conversations.get('c1').assignedAgentId).toBe('agent-manual');
+    });
+
+    it('ignores disabled and non-matching account/platform rules', async () => {
+        await service.createRule({
+            id: 'disabled', name: 'Disabled', targetAgentId: 'agent-disabled', enabled: false, priority: 500,
+        });
+        await service.createRule({
+            id: 'wrong-account', name: 'Wrong account', platform: 'telegram',
+            accountId: 'other-bot', targetAgentId: 'agent-other', priority: 400,
+        });
+        await service.createRule({
+            id: 'wrong-platform', name: 'Wrong platform', platform: 'whatsapp',
+            targetAgentId: 'agent-whatsapp', priority: 300,
+        });
+        const result = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-no-match',
+        });
+        expect(result).toMatchObject({
+            assignedAgentId: null,
+            decisionSource: 'fallback',
+            matchedRuleId: null,
+        });
+    });
+
+    it('supports validated rule updates, filtering and deletion', async () => {
+        const created = await service.createRule({
+            id: 'rule-edit', name: 'Initial', targetAgentId: 'agent-a', priority: 1,
+        });
+        expect(created.enabled).toBe(true);
+        expect(created.overrideManualAssignment).toBe(false);
+        await service.updateRule('rule-edit', { name: 'Updated', enabled: false, priority: 5 });
+        await expect(service.listRules({ enabled: false })).resolves.toMatchObject([
+            { id: 'rule-edit', name: 'Updated', enabled: false, priority: 5 },
+        ]);
+        await expect(service.updateRule('rule-edit', { priority: 10001 })).rejects.toThrow();
+        await expect(service.deleteRule('rule-edit')).resolves.toBe(true);
+        await expect(service.deleteRule('rule-edit')).resolves.toBe(false);
     });
 
     it('unsubscribes on destroy', () => {
