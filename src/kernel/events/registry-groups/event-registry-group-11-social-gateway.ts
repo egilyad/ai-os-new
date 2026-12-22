@@ -58,6 +58,23 @@ export const EVENT_REGISTRY_GROUP_11 = {
             error: z.string(),
         }),
     ),
+    SOCIAL_DRAFT_CREATED: event(
+        'social:draft-created',
+        z.object({
+            draftId: z.string(),
+            conversationId: z.string(),
+            inboundMessageId: z.string(),
+            status: z.enum(['draft', 'approved', 'rejected', 'sent']),
+        }),
+    ),
+    SOCIAL_DRAFT_UPDATED: event(
+        'social:draft-updated',
+        z.object({
+            draftId: z.string(),
+            conversationId: z.string(),
+            status: z.enum(['draft', 'approved', 'rejected', 'sent']),
+        }),
+    ),
     SOCIAL_CONVERSATION_UPDATED: event(
         'social:conversation-updated',
         z.object({
