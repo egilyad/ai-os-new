@@ -94,6 +94,8 @@ export interface SocialRoutingQueueRecord {
     matchedRuleId?: string;
     decisionSource?: 'manual' | 'rule' | 'fallback';
     availabilityStatus?: 'available' | 'busy' | 'paused' | 'unavailable' | 'unknown';
+    availabilityObservedAt?: number;
+    availabilitySource?: 'agent-service' | 'unavailable';
     createdAt: number;
     updatedAt: number;
     routedAt?: number;
@@ -112,6 +114,8 @@ export const SocialRoutingQueueRecordSchema = z.object({
     matchedRuleId: z.string().min(1).optional(),
     decisionSource: z.enum(['manual', 'rule', 'fallback']).optional(),
     availabilityStatus: z.enum(['available', 'busy', 'paused', 'unavailable', 'unknown']).optional(),
+    availabilityObservedAt: z.number().finite().optional(),
+    availabilitySource: z.enum(['agent-service', 'unavailable']).optional(),
     createdAt: z.number().finite(),
     updatedAt: z.number().finite(),
     routedAt: z.number().finite().optional(),
