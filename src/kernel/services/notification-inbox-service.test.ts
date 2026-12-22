@@ -93,7 +93,10 @@ describe('NotificationInboxService', () => {
 
         const restored = new NotificationInboxService({
             eventBus: fakeBus(),
-            database: db,
+            database: db as unknown as {
+                getKv<T>(id: string): Promise<T | null>;
+                setKv<T>(id: string, value: T): Promise<void>;
+            },
             now: () => 2000,
         });
         await restored.init();
