@@ -393,46 +393,42 @@ export function computeFactCheck(
     session: ResearchSession,
     maxClaims = 30,
 ): Omit<FactCheckReport, 'createdAt'> {
-    const allClaims = session.loops.flatMap((l) => l.claims);
-    const allSources = session.loops.flatMap((l) => l.sources);
-    const sourceMap = new Map(allSources.map((s) => [s.id, s]));
+    const claimsToCheck = session.loops.flatMap((loop) =>
+        loop.claims.map((claim) => ({ claim, loop })),
+    ).slice(0, Math.max(0, maxClaims));
 
-    const claimsToCheck = allClaims.length > maxClaims ? allClaims.slice(0, maxClaims) : allClaims;
-    const checks: FactCheckResult[] = claimsToCheck.map((claim) => {
-        const contradictingIds = claim.contradictions;
-        const contradictingSources = contradictingIds
-            .map((cid) => {
-                const c = allClaims.find((cl) => cl.id === cid);
-                return c ? sourceMap.get(c.sourceId) : undefined;
-            })
-            .filter((s): s is ResearchSource => !!s);
+    const checks: FactCheckResult[] = claimsToCheck.map(({ claim, loop }) => {
+        // Claim IDs and source IDs are only meaningful within their research
+        // loop. Never resolve a contradiction through a different loop.
+        const contradictingClaims = [...new Set(claim.contradictions)]
+            .filter((claimId) => claimId !== claim.id)
+            .map((claimId) => loop.claims.find((candidate) => candidate.id === claimId))
+            .filter((candidate): candidate is ResearchClaim => !!candidate);
 
-        const supportingIds = allClaims.filter(
-            (c) => c.id !== claim.id && c.text.includes(claim.text.slice(0, 50)),
-        );
-        const supportingSources = supportingIds
-            .map((c) => sourceMap.get(c.sourceId))
-            .filter((s): s is ResearchSource => !!s && s.id !== claim.sourceId);
+        const contradictingSources = [...new Map(
+            contradictingClaims
+                .filter((candidate) => candidate.sourceId !== claim.sourceId)
+                .map((candidate) => loop.sources.find((source) => source.id === candidate.sourceId))
+                .filter((source): source is ResearchSource => !!source)
+                .map((source) => [source.id, source]),
+        ).values()];
 
-        let status: FactCheckResult['status'];
-        if (contradictingSources.length > 0 && supportingSources.length === 0) {
-            status = 'contradicted';
-        } else if (contradictingSources.length > 0 && supportingSources.length > 0) {
-            status = 'partially_supported';
-        } else if (claim.confidence > 0.5) {
-            status = 'supported';
-        } else {
-            status = 'unverifiable';
-        }
+        // Similar text and extractor relevance scores are not independent
+        // corroboration. This algorithm has no explicit supporting-evidence
+        // relation, so it must not manufacture supporting sources.
+        const status: FactCheckResult['status'] =
+            contradictingSources.length > 0 ? 'contradicted' : 'unverifiable';
 
         return {
             id: genId('fc'),
             claim: claim.text,
             status,
-            supportingSources,
+            supportingSources: [],
             contradictingSources,
-            confidence: claim.confidence,
-            explanation: `${status}: ${claim.text.slice(0, 60)}...`,
+            confidence: status === 'contradicted' ? 0.5 : 0,
+            explanation: status === 'contradicted'
+                ? `Contradictory claim references resolve to ${contradictingSources.length} distinct source(s) in the same research loop.`
+                : 'No independently linked supporting or contradicting evidence is available; the claim remains unverifiable.',
             timestamp: Date.now(),
         };
     });
