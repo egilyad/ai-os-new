@@ -154,3 +154,36 @@ export const SocialRoutingRuleRecordSchema = z.object({
     updatedAt: z.number().finite(),
     createdBy: z.string().min(1).optional(),
 });
+
+
+export type SocialDraftStatus = 'draft' | 'approved' | 'rejected' | 'sent';
+
+export interface SocialDraftRecord {
+    id: string;
+    conversationId: string;
+    inboundMessageId: string;
+    invocationId: string;
+    sessionId: string;
+    agentId: string;
+    content: string;
+    status: SocialDraftStatus;
+    createdAt: number;
+    updatedAt: number;
+    reviewedAt?: number;
+    sentAt?: number;
+}
+
+export const SocialDraftRecordSchema = z.object({
+    id: z.string().min(1),
+    conversationId: z.string().min(1),
+    inboundMessageId: z.string().min(1),
+    invocationId: z.string().min(1),
+    sessionId: z.string().min(1),
+    agentId: z.string().min(1),
+    content: z.string().trim().min(1).max(20000),
+    status: z.enum(['draft', 'approved', 'rejected', 'sent']),
+    createdAt: z.number().finite(),
+    updatedAt: z.number().finite(),
+    reviewedAt: z.number().finite().optional(),
+    sentAt: z.number().finite().optional(),
+});
