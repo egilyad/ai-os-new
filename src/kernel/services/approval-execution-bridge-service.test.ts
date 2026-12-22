@@ -84,4 +84,28 @@ describe('ApprovalExecutionBridge (phase73)', () => {
         expect(compArgs).toMatchObject({ approvedRequestId: 7 });
         bridge.destroy();
     });
+
+    it('does not replay Assistant direct approvals through ToolRunner', async () => {
+        const callTool = vi.fn(async () => 'should not run');
+        const bridge = new ApprovalExecutionBridge({
+            approval: { delegates: {} } as never,
+            toolRunner: { callTool } as never,
+        });
+        bridge.start();
+        const approval = (bridge as unknown as { deps: { approval: { delegates: Record<string, unknown> } } }).deps.approval;
+        const onResolved = approval.delegates.onResolved as (
+            req: unknown,
+            status: 'APPROVED' | 'REJECTED',
+        ) => void;
+        onResolved(compReq({
+            agentId: 'assistant',
+            toolName: 'assistant.browser.fill',
+            toolInput: { valueSha256: 'a'.repeat(64) },
+            resolvedBy: 'ui:direct:assistant-approval',
+        }), 'APPROVED');
+        await new Promise((r) => setTimeout(r, 20));
+        expect(callTool).not.toHaveBeenCalled();
+        bridge.destroy();
+    });
+
 });
