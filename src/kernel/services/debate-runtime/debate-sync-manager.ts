@@ -132,6 +132,21 @@ export class DebateSyncManager {
         return phase === 'completed' || phase === 'failed' || phase === 'cancelled';
     }
 
+    /**
+     * Agent ids participating in non-paused, non-terminal debate runs.
+     * Conservative session-level signal, not a per-token execution claim.
+     */
+    getActiveAgentIds(): string[] {
+        const active = new Set<string>();
+        for (const session of this.engine?.getActiveSessions() ?? []) {
+            if (session.phase === 'paused') continue;
+            for (const participant of session.participants ?? []) {
+                if (participant.agentId) active.add(participant.agentId);
+            }
+        }
+        return [...active];
+    }
+
     /** Get the currently-viewed debate session (single-view projection). */
     getActiveDebateSession(): DebateSession | null {
         const id = this._activeSessionId;
