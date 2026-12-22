@@ -1087,4 +1087,77 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result[5]?.reasoning).toContain('research service failed');
     });
 
+    it('rejects duplicate claim IDs instead of mixing evidence across research loops', async () => {
+        const duplicateClaim = {
+            id: 'claim-reused',
+            text: 'A claim extracted in one loop.',
+            sourceId: 'source-a',
+            confidence: 0.9,
+            contradictions: [],
+            timestamp: 10,
+        };
+        const otherClaim = {
+            ...duplicateClaim,
+            text: 'A different claim extracted in another loop.',
+            sourceId: 'source-b',
+            timestamp: 20,
+        };
+        const source = (id: string, title: string) => ({
+            id,
+            title,
+            url: `https://example.org/${id}`,
+            snippet: `Evidence for ${title}.`,
+            category: 'web',
+            sourceType: 'wikipedia',
+            relevanceScore: 0.9,
+            timestamp: 123456,
+        });
+        const generateContent = vi.fn();
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-duplicate-claim-id',
+                    title: 'Duplicate claim IDs',
+                    initialQuestion: 'Test attribution',
+                    status: 'complete',
+                    createdAt: 1,
+                    updatedAt: 2,
+                    loops: [
+                        {
+                            question: { id: 'q1', text: 'First loop', parentId: null, depth: 0, timestamp: 1 },
+                            sources: [source('source-a', 'Source A')],
+                            claims: [duplicateClaim],
+                            synthesis: null,
+                            status: 'complete',
+                            startedAt: 1,
+                        },
+                        {
+                            question: { id: 'q2', text: 'Second loop', parentId: 'q1', depth: 1, timestamp: 2 },
+                            sources: [source('source-b', 'Source B')],
+                            claims: [otherClaim],
+                            synthesis: null,
+                            status: 'complete',
+                            startedAt: 2,
+                        },
+                    ],
+                }),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-duplicate-claim-id');
+
+        expect(generateContent).not.toHaveBeenCalled();
+        expect(result).toHaveLength(1);
+        expect(result[0]).toEqual(expect.objectContaining({
+            claimId: 'claim-reused',
+            claim: 'A claim extracted in one loop.',
+            assessment: 'unverifiable',
+            confidence: 0,
+            evidenceMode: 'model_knowledge_only',
+            evidence: [],
+        }));
+        expect(result[0]?.reasoning).toContain('appears more than once');
+    });
+
 });
