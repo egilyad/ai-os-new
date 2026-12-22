@@ -70,7 +70,7 @@ internal static class ApprovalDialog
 
         var context = new Label
         {
-            Text = $"Capability: browser.navigate\r\nAgent: {request.AgentId}\r\nRun: {request.RunId}",
+            Text = $"Capability: browser.navigate\r\nAgent: {request.AgentId}\r\nRun: {request.RunId}\r\nInvocation: {request.InvocationId}\r\nSession generation: {request.SessionGeneration}",
             AutoSize = true,
             MaximumSize = new System.Drawing.Size(620, 0),
             Padding = new Padding(0, 0, 0, 12)
@@ -85,7 +85,7 @@ internal static class ApprovalDialog
 
         var target = new TextBox
         {
-            Text = request.Uri.AbsoluteUri,
+            Text = request.RawUrl,
             Multiline = true,
             ReadOnly = true,
             ScrollBars = ScrollBars.Vertical,
