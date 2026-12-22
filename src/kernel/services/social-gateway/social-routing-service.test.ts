@@ -301,6 +301,20 @@ describe('SocialRoutingService', () => {
         serviceWithAvailability.destroy();
     });
 
+    it('returns stored availability metadata for an already routed queue item', async () => {
+        const first = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-repeat',
+        });
+        const second = await service.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-repeat',
+        });
+        expect(second).toMatchObject({
+            availabilityStatus: first.availabilityStatus,
+            availabilityObservedAt: first.availabilityObservedAt,
+            availabilitySource: first.availabilitySource,
+        });
+    });
+
     it('fails closed for available-only rules when availability is unknown', async () => {
         const serviceWithUnknownAvailability = new SocialRoutingService(eventBus as never, {
             getAvailability: (agentId) => ({
