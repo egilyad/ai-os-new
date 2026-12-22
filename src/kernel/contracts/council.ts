@@ -65,6 +65,8 @@ export interface ICouncilService extends ILifecycle {
     createSession(input: CreateCouncilInput): Promise<CouncilSession>;
     getSession(id: string): Promise<CouncilSession | null>;
     listSessions(): Promise<CouncilSession[]>;
+    /** Registered agents currently executing an advisory Council LLM stance draft. */
+    getActiveAgentIds(): string[];
 
     /** Proposal phase: each proponent/opponent posts an opening stance. */
     submitProposal(sessionId: string, authorId: string, stance: string): Promise<CouncilMessage>;
