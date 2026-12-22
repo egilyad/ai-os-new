@@ -248,7 +248,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     limit: typeof args['limit'] === 'number' ? args['limit'] : undefined,
                 });
                 return ok(`${history.length} routing decision(s) for ${conversationId}`, history.map((item) =>
-                    `${item.routedAt ?? item.updatedAt}: ${item.platformMessageId} -> ${item.assignedAgentId ?? 'unassigned'} [${item.decisionSource ?? 'legacy/unknown'}; rule=${item.matchedRuleId ?? 'none'}]`,
+                    `${item.routedAt ?? item.updatedAt}: ${item.platformMessageId} -> ${item.assignedAgentId ?? 'unassigned'} [${item.decisionSource ?? 'legacy/unknown'}; rule=${item.matchedRuleId ?? 'none'}; availability=${item.availabilityStatus ?? 'unknown'} @ ${item.availabilityObservedAt ?? 'n/a'} from ${item.availabilitySource ?? 'legacy/unknown'}]`,
                 ).join(' | ') || 'No routing decisions');
             },
         },
