@@ -219,6 +219,10 @@ export class InvocationEngineService implements IInvocationEngineService {
         return this.repository.get(id);
     }
 
+    async findByCaller(source: Invocation['source'], callerId: string): Promise<Invocation | undefined> {
+        return this.repository.findByCaller(source, callerId);
+    }
+
     async listPolicies(): Promise<InvocationPolicy[]> {
         return this.repository.listPolicies();
     }
