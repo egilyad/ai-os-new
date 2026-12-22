@@ -14,10 +14,10 @@ export class SocialAgentProcessingService {
     constructor(
         private readonly routing: SocialRoutingService,
         private readonly inbox: SocialInboxService,
-        private readonly handoff: (conversationId: string, inboundMessageId: string) => Promise<{ ok: boolean; detail: string }>,
+        private readonly handoff: (conversationId: string, inboundMessageId: string, expectedAgentId: string) => Promise<{ ok: boolean; detail: string }>,
     ) {}
 
-    async processRouted(limit = 20): Promise<SocialProcessingResult[]> {
+    async processRouted(limit = 20, afterId?: string): Promise<SocialProcessingResult[]> {
         if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
             throw new Error('Processing limit must be an integer from 1 to 100');
         }
@@ -28,7 +28,7 @@ export class SocialAgentProcessingService {
         }
         return navigator.locks.request('social-agent-processing', { ifAvailable: true }, async (lock) => {
             if (!lock) throw new Error('Social processing is already running');
-            const page = await this.routing.listQueue({ status: 'routed', limit });
+            const page = await this.routing.listQueue({ status: 'routed', limit, afterId });
             const results: SocialProcessingResult[] = [];
             for (const item of page.items) {
                 if (!item.assignedAgentId) {
@@ -49,7 +49,7 @@ export class SocialAgentProcessingService {
                     continue;
                 }
                 try {
-                    const result = await this.handoff(item.conversationId, inbound.id);
+                    const result = await this.handoff(item.conversationId, inbound.id, item.assignedAgentId);
                     results.push({ queueId: item.id, outcome: result.ok ? 'processed' : 'failed', detail: result.detail });
                 } catch (error) {
                     results.push({ queueId: item.id, outcome: 'failed', detail: error instanceof Error ? error.message : String(error) });
