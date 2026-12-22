@@ -265,3 +265,27 @@ This change is **not yet connected to** `/act`, `/click`, or `/fill`; those rout
 ### Validation
 
 Source changes and test cases are committed. Tests have not been run in this environment, so no pass claim is made. The next step is to add verifier tests for mandatory operation IDs and then implement durable replay/session fencing before wiring the verifier into the mutation routes.
+
+
+## B6.12.4.5.3 — Durable Sidecar replay journal (2026-12-22)
+
+### Implemented
+
+- Replaced the verifier's process-local `_consumed` and `_session_generations` dictionaries with a SQLite replay journal.
+- Grant consumption and session-generation fencing now run in one `BEGIN IMMEDIATE` transaction. The primary key on `grant_id` makes one-use consumption atomic across verifier instances/processes sharing the same database.
+- SQLite uses WAL mode, a 5-second busy timeout and `synchronous=FULL`. Expired replay rows are pruned inside the transaction; the 10,000-live-grant capacity limit remains.
+- The verifier now fails closed if `BROWSER_EXECUTION_REPLAY_DB` is absent, the database cannot be opened, or a transaction fails. It no longer silently falls back to memory-only replay protection.
+- Added tests for replay rejection after constructing a fresh verifier (simulated process restart), stale session generation after restart, missing database configuration, and unavailable database storage.
+- Added a persistent `./data/browser-use-sidecar:/app/data` bind mount to the opt-in quickstart Sidecar service and set its replay database path to `/app/data/execution-replay.sqlite3`.
+
+### Boundaries and operational notes
+
+- This database is durable only while the configured path is backed by persistent storage. Do not place it on a container ephemeral layer or a temporary directory.
+- SQLite is the single-host/single-volume replay journal; do not share this file over an unreliable network filesystem or use it as a multi-host consensus store.
+- The verifier is still not imported or invoked by `server.py`; therefore no Sidecar route is currently enforcing the journal. The new storage path is infrastructure preparation, not an active mutation gate.
+- No HMAC key was added to Compose or frontend configuration. The trusted grant issuer/host authority remains unimplemented; no renderer-supplied approval claim is trusted.
+- `/execute` remains disabled by default. The operation ID remains a reconciliation identifier as well as a signed-envelope binding; it is not itself authorization.
+
+### Validation
+
+Tests were updated but have not been executed in this environment. GitHub Actions status must be checked independently; no successful CI result is claimed. Before wiring the verifier, run the Sidecar unit suite and test concurrent consumption against the same SQLite file, process restart, disk-full/read-only failure, and backup/restore behavior.
