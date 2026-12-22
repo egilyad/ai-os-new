@@ -194,6 +194,10 @@ export class SocialRoutingService {
 
     /** Reconcile an existing claim only after a durable draft has been verified.
      * This never releases the claim for another agent execution. */
+    async getQueueItem(queueId: string): Promise<SocialRoutingQueueRecord | undefined> {
+        return getDexieDb().socialRoutingQueue.get(queueId);
+    }
+
     async reconcileProcessing(queueId: string, agentId: string, draftId: string): Promise<void> {
         const db = getDexieDb();
         await db.transaction('rw', db.socialRoutingQueue, db.socialDrafts, async () => {
