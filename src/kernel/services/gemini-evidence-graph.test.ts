@@ -132,7 +132,7 @@ describe('analyzeGeminiEvidenceGraph', () => {
                     integrityEvidenceIds: [],
                 },
                 {
-                    claimId: 'C3', claim: 'A claim with one record.', assessment: 'uncertain', confidence: 0.2,
+                    claimId: 'C3', claim: 'A claim with one record.', assessment: 'partially_supported', confidence: 0.2,
                     evidenceContext: { citedSourceCount: 1, distinctDomainCount: 1, sourceDiversity: 'single_domain', freshness: 'fresh' },
                     integrityEvidenceIds: ['EI1'],
                 },
