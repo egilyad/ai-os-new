@@ -119,18 +119,17 @@ describe('LlmCouncilPort', () => {
         const client = makeClient({ content: 'stance' });
         const port = new LlmCouncilPort(makeOpts(client));
         await port.draftStance({ topic: 'X', participant: { id: 'cmember-generated', name: 'P', kind: 'pro' } });
-        const calls = client.chat.mock.calls[0]!;
-        expect(calls[2]).toEqual({});
-        expect(calls[3]).toBeUndefined();
+        const options = (client.chat as Mock).mock.calls[0]![1] as { cacheScope: Record<string, unknown> };
+        expect(options.cacheScope).toEqual({ role: 'pro' });
+        expect(options.cacheScope).not.toHaveProperty('agentId');
     });
 
     it('uses the explicit linked agent id for Council attribution', async () => {
         const client = makeClient({ content: 'stance' });
         const port = new LlmCouncilPort(makeOpts(client));
         await port.draftStance({ topic: 'X', participant: { id: 'cmember-generated', agentId: 'agent-42', name: 'P', kind: 'pro' } });
-        const calls = client.chat.mock.calls[0]!;
-        expect(calls[2]).toEqual({ agentId: 'agent-42', role: 'pro' });
-        expect(calls[3]).toBe('agent-42');
+        const options = (client.chat as Mock).mock.calls[0]![1] as { cacheScope: Record<string, unknown> };
+        expect(options.cacheScope).toEqual({ agentId: 'agent-42', role: 'pro' });
     });
 
     it('judgeRound парсит JSON и возвращает winner', async () => {
