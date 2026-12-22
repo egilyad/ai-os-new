@@ -92,24 +92,12 @@ export function extractClaims(sources: ResearchSource[], _question: string): Res
             });
         }
     }
-    detectContradictions(claims);
+    // Similar wording is not evidence of a contradiction. The previous
+    // Jaccard-overlap heuristic marked near-duplicate claims as contradictory,
+    // which then excluded them from synthesis and polluted anomaly reports.
+    // Keep extraction neutral; semantic conflict assessment belongs to the
+    // evidence-grounded research integrity analysis.
     return claims;
-}
-
-export function detectContradictions(claims: ResearchClaim[]): void {
-    for (let i = 0; i < claims.length; i++) {
-        for (let j = i + 1; j < claims.length; j++) {
-            const wordsA = new Set(claims[i]!.text.toLowerCase().split(/\s+/));
-            const wordsB = new Set(claims[j]!.text.toLowerCase().split(/\s+/));
-            const overlap = [...wordsA].filter((w) => wordsB.has(w)).length;
-            const total = new Set([...wordsA, ...wordsB]).size;
-            const jaccard = total > 0 ? overlap / total : 0;
-            if (jaccard > 0.6 && jaccard < 0.95) {
-                claims[i]!.contradictions.push(claims[j]!.id);
-                claims[j]!.contradictions.push(claims[i]!.id);
-            }
-        }
-    }
 }
 
 export function synthesize(claims: ResearchClaim[], question: string): ResearchSynthesis {
