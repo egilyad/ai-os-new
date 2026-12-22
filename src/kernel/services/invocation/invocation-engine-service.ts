@@ -25,6 +25,7 @@ export interface IExecutionDelegate {
         context: InvocationContext,
         mode: ExecutionMode,
         invocationId?: string,
+        reason?: string,
     ): Promise<{ target: ExecutionTarget; completed: Promise<void> }>;
 }
 
@@ -158,7 +159,7 @@ export class InvocationEngineService implements IInvocationEngineService {
         let execution: { target: ExecutionTarget; completed: Promise<void> };
         this.beginAgentExecutions(agents);
         try {
-            execution = await this.execution.start(agents, req.context, mode, inv.id);
+            execution = await this.execution.start(agents, req.context, mode, inv.id, req.reason);
             inv.sessionRef = execution.target;
             inv.updatedAt = Date.now();
             await this.repository.put(inv);
