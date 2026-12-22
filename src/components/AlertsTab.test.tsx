@@ -22,7 +22,7 @@ const webhook = {
     id: 'wh-1',
     name: 'Ops',
     url: 'https://example.com/hook',
-    provider: 'generic',
+    provider: 'slack',
     events: ['alert'],
     enabled: true,
 } as unknown as WebhookConfig;
