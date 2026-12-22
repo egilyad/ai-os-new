@@ -140,7 +140,19 @@ export interface AssistantServiceDeps {
 }
 
 export class AssistantService {
+    private activeAskCount = 0;
+    private activeAskObservedAt: number | null = null;
+
     constructor(private readonly deps: AssistantServiceDeps) {}
+
+    getActiveAgentIds(): string[] {
+        return this.activeAskCount > 0 ? [this.deps.agentId] : [];
+    }
+
+    getActiveExecutionSnapshot(agentId: string): { count: number; observedAt: number | null } {
+        if (agentId !== this.deps.agentId) return { count: 0, observedAt: null };
+        return { count: this.activeAskCount, observedAt: this.activeAskObservedAt };
+    }
 
     /** The system prompt of the assistant (identity + rules). */
     systemPrompt(): string {
@@ -454,8 +466,20 @@ export class AssistantService {
         }
     }
 
-    /** Run one turn of the assistant. */
+    /** Run one turn and expose its activity to availability consumers. */
     async ask(req: AssistantTurnRequest): Promise<AssistantTurnResult> {
+        this.activeAskCount += 1;
+        if (this.activeAskObservedAt === null) this.activeAskObservedAt = Date.now();
+        try {
+            return await this.askTurn(req);
+        } finally {
+            this.activeAskCount = Math.max(0, this.activeAskCount - 1);
+            if (this.activeAskCount === 0) this.activeAskObservedAt = null;
+        }
+    }
+
+    /** Internal turn body; public ask() owns activity lifetime. */
+    private async askTurn(req: AssistantTurnRequest): Promise<AssistantTurnResult> {
         const requestId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const startedAt = Date.now();
         await this.ensurePermissionState();
