@@ -17,7 +17,7 @@ export interface SocialAgentAvailabilitySnapshot {
     agentId: string;
     status: SocialAgentAvailabilityStatus;
     observedAt: number;
-    source: 'agent-service' | 'unavailable';
+    source: 'agent-service' | 'invocation-engine' | 'unavailable';
 }
 
 export interface ISocialAgentAvailabilityProvider {
@@ -35,7 +35,7 @@ export interface SocialRoutingResult {
     matchedRuleId: string | null;
     availabilityStatus: SocialAgentAvailabilityStatus;
     availabilityObservedAt: number;
-    availabilitySource: 'agent-service' | 'unavailable';
+    availabilitySource: 'agent-service' | 'invocation-engine' | 'unavailable';
     routedAt: number;
 }
 
