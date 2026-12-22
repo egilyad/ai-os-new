@@ -132,8 +132,14 @@ internal sealed class HostSecurityStore : IDisposable
 
     public void Dispose()
     {
-        Ledger.Dispose();
-        CryptographicOperations.ZeroMemory(_signingKey);
+        try
+        {
+            Ledger.Dispose();
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(_signingKey);
+        }
     }
 }
 
