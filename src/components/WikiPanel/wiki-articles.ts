@@ -31,6 +31,7 @@ import { BACKUP_GUIDE_ARTICLE } from './wiki-backup-guide';
 import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 import { RESEARCH_ARTICLES } from './wiki-research-imports';
 import { SOCIAL_GATEWAY_ARTICLES } from './wiki-social-gateway';
+import { AGENT_ACTIVITY_ARTICLES } from './wiki-agent-activity-branch';
 
 export type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 
@@ -5034,6 +5035,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     BACKUP_GUIDE_ARTICLE,
     ...RESEARCH_ARTICLES,
     ...SOCIAL_GATEWAY_ARTICLES,
+    ...AGENT_ACTIVITY_ARTICLES,
 ];
 
 export function getAllArticles(): WikiArticle[] {
