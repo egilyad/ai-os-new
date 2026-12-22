@@ -517,10 +517,12 @@ export class CrewService implements ICrewService {
         const schema = task.outputSchema ?? {};
         const missing = this.schemaViolations(output, schema);
         if (missing.length > 0) {
-            output = await this.executeRole(crew, task, role, context:
-                    `${context}\n\n[GUARDRAIL RETRY — previous output violated: ${missing.join('; ')}. ` +
-                    `Fix it while keeping the content.]`,
-            });
+            output = await this.executeRole(
+                crew,
+                task,
+                role,
+                `${context}\n\n[GUARDRAIL RETRY — previous output violated: ${missing.join('; ')}. Fix it while keeping the content.]`,
+            );
         }
         return output;
     }
