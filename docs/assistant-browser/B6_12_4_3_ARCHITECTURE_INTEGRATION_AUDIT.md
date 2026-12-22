@@ -207,3 +207,40 @@ Whichever boundary is selected, the Sidecar must independently verify the signed
 7. Test that missing, malformed, substituted, expired, replayed, wrong-session, wrong-operation-ID, and wrong-capability envelopes are rejected before dispatch, even when the ordinary Sidecar bearer token is valid.
 
 Validation: source-level inspection only. No local tests or GitHub Actions run was available during this checkpoint. This is an architecture boundary decision, not an implementation-complete claim.
+
+
+## B6.12.4.5.1 — Existing Node process boundary audit (2026-12-22)
+
+### Processes found in the repository
+
+| Process | Existing role | Why it is not yet a trusted grant authority |
+|---|---|---|
+| Vite / React UI | Browser-rendered application; `npm run dev` starts Vite. | Renderer is untrusted for signing-key custody. |
+| `server/sync-server.mjs` | Node HTTP + WebSocket Company Gateway, started by `npm run sync-server` / `npm run dev:shared`. | Its primary authentication is a shared `SYNC_SECRET` bearer, accepted by browser clients. That authenticates possession of a shared token, not a distinct human approval decision. CORS/Origin checks are browser request controls, not resolver authentication. |
+| `server/browser-sidecar.mjs` | Optional Node + Playwright browser process, bound to loopback by default. | Optional `BROWSER_SIDECAR_TOKEN` is another shared bearer; the implementation explicitly permits requests with no Origin from local tooling. It has no authenticated human-resolver principal or AGEMS claim adapter. |
+| `docker/browser-use-sidecar/server.py` | FastAPI + Playwright sidecar, optionally token-protected. | Same distinction: ordinary Sidecar token is transport authentication, not an approval authority. |
+| `server/run-dev.mjs` | Starts sync server and Vite as child processes. | It is a development supervisor, not an authenticated desktop host or privilege broker. |
+| Electron/Tauri main process | No app-owned Electron/Tauri main/preload entrypoint or corresponding dependency was found in the inspected root package manifest and process launch scripts. | There is no existing desktop IPC trust boundary to reuse in this repository today. |
+
+### Decision
+
+Do **not** attach the HMAC signer to `sync-server.mjs` or either browser sidecar yet. Doing so would put grant issuance behind a shared bearer credential that the renderer already needs, and would let a caller with that credential request grants without proving the exact human approval lifecycle. A strict Origin allowlist does not repair that issue: non-browser local clients can omit Origin, and Origin is not a cryptographic user identity.
+
+The existing `server/browser-approval-store.mjs` remains useful as a durable journal primitive, but its `decide()` contract intentionally requires a trusted resolver principal supplied internally by a server adapter. No such adapter or host-authenticated resolver was found. The current Assistant's ToolApproval/AGEMS path lives in the renderer, so it cannot simply be relabelled as a server-authenticated resolver.
+
+### Safe implementation boundary
+
+The repository currently has no demonstrated privileged host process. Therefore the next code change must **not** add a permissive `/grant` endpoint. First introduce a real host-owned authority boundary (for example, a narrowly scoped local broker launched and supervised by a trusted desktop host with authenticated IPC, or an equivalent OS-protected local service). Its resolver principal must originate outside renderer-controlled JSON and its key must never be returned to the renderer.
+
+Until that host boundary exists:
+- keep all browser mutation grants unavailable;
+- keep `/execute` disabled by default;
+- keep the current Phase 78 approval, audit intent, operation ID and quarantine safeguards;
+- do not claim Sidecar envelope enforcement is active;
+- do not enable mutation dispatch merely because a renderer-side AGEMS claim succeeded.
+
+This is a deliberate fail-closed architecture finding, not a stalled implementation. It prevents a false security boundary from being introduced into the existing product.
+
+### Next concrete work item
+
+Define and test the host-authority protocol independently of browser dispatch: authenticated host channel, resolver principal provenance, approval claim input/output, canonical capability payload, operation ID binding, durable nonce consumption, session-generation fencing, and failure/restart behavior. Only after those invariants are executable in a host-owned process should the Sidecar verifier be wired to accept envelopes.
