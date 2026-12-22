@@ -270,5 +270,42 @@ describe('OrchestrationService', () => {
         expect(lifecycleEvents.map((event) => event.to)).toEqual(['busy', 'errored']);
     });
 
+    it('does not mark a paused agent available when an in-flight invocation finishes', async () => {
+        let resolveInvocation!: (value: string) => void;
+        const cognitiveService = {
+            executeAgentNode: vi.fn(
+                () => new Promise<string>((resolve) => {
+                    resolveInvocation = resolve;
+                }),
+            ),
+        };
+        const deps = makeDeps({ cognitiveService });
+        const emit = vi.fn();
+        deps.eventBus.emit = emit;
+        const svc = new OrchestrationService(deps);
+        svc.mount({
+            id: 'pause-in-flight',
+            name: 'Pause in flight',
+            version: '1.0.0',
+            nodes: [
+                { id: 'entry', type: 'router', label: 'Entry', config: {} },
+                { id: 'agent-1', type: 'agent', label: 'Agent', config: {} },
+            ],
+            edges: [{ id: 'edge', from: 'entry', to: 'agent-1', trigger: 'on_success' }],
+        } as unknown as ISTopology);
+
+        const execution = svc.execute({ requestId: 'pause-in-flight' });
+        await vi.waitFor(() => expect(resolveInvocation).toBeTypeOf('function'));
+        svc.setNodeDisabled('agent-1', true);
+        resolveInvocation('finished after pause');
+        await execution;
+
+        const lifecycleEvents = emit.mock.calls
+            .map((call) => call[1] as { id?: string; to?: string })
+            .filter((event) => event?.id === 'agent-1');
+        expect(lifecycleEvents.map((event) => event.to)).toEqual(['busy', 'paused']);
+        expect(svc.isNodeDisabled('agent-1')).toBe(true);
+    });
+
 
 });
