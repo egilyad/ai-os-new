@@ -76,7 +76,7 @@ export class CrewService implements ICrewService {
         const agentId = role.agentId || role.id;
         this.activeRoleExecutions.set(agentId, (this.activeRoleExecutions.get(agentId) ?? 0) + 1);
         try {
-            return await this.executeRole(crew, task, role, context);
+            return await this.executor.execute({ crew, task, role, context });
         } finally {
             const count = this.activeRoleExecutions.get(agentId) ?? 0;
             if (count <= 1) this.activeRoleExecutions.delete(agentId);
