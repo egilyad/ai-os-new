@@ -24,6 +24,33 @@ internal static class HostSecuritySelfTest
                 originalKey = first.SigningKey.ToArray();
                 Assert(originalKey.Length == 32, "DPAPI key must be 256 bits.");
 
+                var vectorKey = Enumerable.Range(0, 32).Select(value => (byte)value).ToArray();
+                var vector = ExecutionEnvelopeSigner.Create(
+                    vectorKey,
+                    new string('a', 32),
+                    new string('f', 32),
+                    "browser.navigate",
+                    "agent-1",
+                    "run-1",
+                    "invoke-1",
+                    new string('b', 32),
+                    1,
+                    1_000_000,
+                    1_030_000,
+                    new
+                    {
+                        action = "goto",
+                        url = "https://example.com/",
+                        allowedDomains = new[] { "example.com" }
+                    });
+                Assert(
+                    vector.ArgsDigest == "532e472fc17f859abc71bba297bf79db9a468f8c997f3cc8e52928802a4735cb",
+                    "C# payload digest must match the Python canonical JSON vector.");
+                Assert(
+                    vector.Proof == "a04a743c39595a2182659337dcef459a15141e1220f9c83117b4d2f154e2ec40",
+                    "C# HMAC proof must match the Python verifier golden vector.");
+                CryptographicOperations.ZeroMemory(vectorKey);
+
                 var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 const string approvedRequestId = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
                 first.Ledger.RecordPending(
