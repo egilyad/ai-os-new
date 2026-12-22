@@ -128,12 +128,12 @@ export class ConceptBlendingLlmAdapter implements ConceptBlendingLlmPort {
             estimatedTokens: estimateTokens(system + payload) + this.maxOutputTokens,
             requestsPerMinute: this.requestsPerMinute,
             tokensPerMinute: this.tokensPerMinute,
-            signal: input.signal,
+            signal: input.signal ?? new AbortController().signal,
             options: {
                 temperature: 0.7,
                 topP: 0.95,
                 maxTokens: this.maxOutputTokens,
-                cacheScope: { agentId: 'concept-blending', roleId: input.phase },
+                cacheScope: { agentId: 'concept-blending', role: input.phase },
             },
         });
         return parsePhaseResult(response.content, input.phase);
