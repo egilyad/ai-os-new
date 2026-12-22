@@ -230,7 +230,10 @@ export class InvocationEngineService implements IInvocationEngineService {
     private resolveAgents(target: InvocationTarget): AgentRef[] {
         const all = this.directory.getAgents();
         if ('agentId' in target) {
-            return [{ id: target.agentId }];
+            const registered = all.find((agent) => agent.id === target.agentId);
+            return registered
+                ? [{ id: registered.id, role: registered.role, expertise: registered.specializations }]
+                : [];
         }
         if ('role' in target) {
             return all
