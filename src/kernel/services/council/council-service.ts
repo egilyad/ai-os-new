@@ -47,6 +47,12 @@ export class CouncilService implements ICouncilService {
     private events: IEventBus;
     private llm?: ICouncilLlmPort;
     private provenance?: import('../../contracts/trust').IProvenanceService;
+    private readonly activeAgentDrafts = new Map<string, number>();
+
+    /** Registered agents currently awaiting a Council LLM stance draft. */
+    getActiveAgentIds(): string[] {
+        return [...this.activeAgentDrafts.keys()];
+    }
 
     constructor(deps: CouncilServiceDeps) {
         this.repo = deps.repository;
@@ -74,6 +80,7 @@ export class CouncilService implements ICouncilService {
         const id = genId('council');
         const participants: CouncilParticipant[] = (input.participants ?? []).map((p) => ({
             id: genId('cmember'),
+            agentId: p.agentId,
             name: p.name,
             kind: p.kind,
             lensId: p.lensId,
@@ -179,10 +186,23 @@ export class CouncilService implements ICouncilService {
         // Optional LLM co-draft is advisory only — the submitted stance always wins.
         if (this.llm) {
             try {
-                const draft = await this.llm.draftStance({
-                    topic: session.topic,
-                    participant: author,
-                });
+                const linkedAgentId = author.agentId;
+                if (linkedAgentId) {
+                    this.activeAgentDrafts.set(linkedAgentId, (this.activeAgentDrafts.get(linkedAgentId) ?? 0) + 1);
+                }
+                let draft: string;
+                try {
+                    draft = await this.llm.draftStance({
+                        topic: session.topic,
+                        participant: author,
+                    });
+                } finally {
+                    if (linkedAgentId) {
+                        const activeCount = this.activeAgentDrafts.get(linkedAgentId) ?? 0;
+                        if (activeCount <= 1) this.activeAgentDrafts.delete(linkedAgentId);
+                        else this.activeAgentDrafts.set(linkedAgentId, activeCount - 1);
+                    }
+                }
                 LOGGER.debug('CouncilService', 'llm draft stance (advisory)', {
                     len: draft.length,
                 });
