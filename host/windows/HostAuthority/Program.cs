@@ -14,6 +14,12 @@ internal static class Program
             return 2;
         }
 
+        if (args.Contains("--self-test", StringComparer.Ordinal))
+        {
+            HostSecuritySelfTest.Run();
+            return 0;
+        }
+
         if (args.Contains("--health-check", StringComparer.Ordinal))
         {
             Console.WriteLine("Host Authority protocol=1 stage=native-prompt-only");
