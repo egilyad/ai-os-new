@@ -680,8 +680,16 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
 
         const sourceByEvidenceId = new Map<string, ResearchSource>();
         const claimByEvidenceId = new Map<string, { id: string; text: string; sourceId: string; contradictions: string[] }>();
-        const seenSourceIds = new Set<string>();
+        const seenSourceIdentities = new Set<string>();
+        const seenSourceUrls = new Set<string>();
         const seenClaimIds = new Set<string>();
+        const sourceIdProviders = new Map<string, Set<string>>();
+        for (const source of session.loops.flatMap((loop) => loop.sources)) {
+            if (!isUsableResearchSource(source)) continue;
+            const providers = sourceIdProviders.get(source.id.trim()) ?? new Set<string>();
+            providers.add(source.sourceType);
+            sourceIdProviders.set(source.id.trim(), providers);
+        }
         const contextParts: string[] = [];
         let contextLength = 0;
         const appendContext = (part: string): boolean => {
@@ -696,18 +704,27 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
         for (const loop of session.loops) {
             appendContext(`Loop question: ${loop.question.text.slice(0, 500)}`);
             for (const source of loop.sources) {
-                if (!source?.id || seenSourceIds.has(source.id)) continue;
+                if (!isUsableResearchSource(source)) continue;
+                const identity = researchSourceIdentity(source);
+                const urlKey = canonicalizeResearchSourceUrl(source.url);
+                if (seenSourceIdentities.has(identity) || seenSourceUrls.has(urlKey)) continue;
                 const evidenceId = `S${sourceByEvidenceId.size + 1}`;
                 const sourceContext =
-                    `[${evidenceId}] Source: ${source.title.slice(0, 200)}\nURL: ${source.url.slice(0, 500)}\nType: ${source.sourceType}\nSnippet: ${source.snippet.slice(0, 500)}`;
+                    `[${evidenceId}] Source: ${source.title.slice(0, 200)}\\nURL: ${source.url.slice(0, 500)}\\nType: ${source.sourceType}\\nSnippet: ${source.snippet.slice(0, 500)}`;
                 if (!appendContext(sourceContext)) continue;
-                seenSourceIds.add(source.id);
+                seenSourceIdentities.add(identity);
+                seenSourceUrls.add(urlKey);
                 sourceByEvidenceId.set(evidenceId, source);
             }
             for (const claim of loop.claims) {
                 if (!claim?.id || seenClaimIds.has(claim.id)) continue;
                 const evidenceId = `C${claimByEvidenceId.size + 1}`;
-                const sourceRef = [...sourceByEvidenceId.entries()].find(([, source]) => source.id === claim.sourceId)?.[0];
+                const matchingProviders = sourceIdProviders.get(claim.sourceId)?.size ?? 0;
+                const sourceRef = matchingProviders === 1
+                    ? [...sourceByEvidenceId.entries()].find(([, source]) =>
+                        source.id === claim.sourceId && sourceIdProviders.get(claim.sourceId)?.has(source.sourceType),
+                    )?.[0]
+                    : undefined;
                 const claimContext =
                     `[${evidenceId}] Claim: ${claim.text.slice(0, 500)}\nSource reference: ${sourceRef ?? 'unresolved'}\nRecorded contradictions: ${claim.contradictions.join('; ').slice(0, 500) || 'none'}`;
                 if (!appendContext(claimContext)) continue;
