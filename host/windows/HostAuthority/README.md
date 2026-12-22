@@ -17,11 +17,11 @@ This is the first Windows-only native host slice for Browser approval.
 
 **This prototype does not issue signed execution envelopes.** An approval response includes `grantStatus: "not-issued"`. It is impossible to use this response as Sidecar authorization. Do not wire it to `/act`, `/click`, or `/fill`.
 
-The next stages are atomic approval-to-grant issuance, HMAC envelope signing, cross-language signing vectors, and an untrusted relay endpoint. Sidecar route enforcement remains disabled until those stages and the negative tests are complete.
+The canonical JSON/HMAC envelope signer now has a fixed golden vector shared with the Python Sidecar verifier tests. The next stages are binding the complete Sidecar request body, atomic approval-to-grant issuance, and an untrusted relay endpoint. Sidecar route enforcement remains disabled until those stages and the negative tests are complete.
 
 ## Security self-test
 
-The Windows CI job runs a DPAPI + SQLite smoke suite, including key recovery after process restart, one-time approval decisions, expired approvals, and duplicate request rejection:
+The Windows CI job runs a DPAPI + SQLite smoke suite, including key recovery after process restart, one-time approval decisions, expired approvals, duplicate request rejection, and byte-for-byte HMAC parity with the Python verifier:
 
 ```powershell
 dotnet run --project .\\HostAuthority.csproj -c Release -- --self-test
