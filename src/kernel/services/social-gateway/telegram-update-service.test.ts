@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
     messages: new Map<string, any>(),
     conversations: new Map<string, any>(),
     cursors: new Map<string, any>(),
+    routingQueue: new Map<string, any>(),
     transactionTail: Promise.resolve(),
 }));
 
@@ -19,6 +20,7 @@ vi.mock('../database-service', () => {
         socialMessages: table(state.messages),
         socialConversations: table(state.conversations),
         socialUpdateCursors: table(state.cursors),
+        socialRoutingQueue: table(state.routingQueue),
         transaction: async (...args: any[]) => {
             const run = state.transactionTail.then(() => args[args.length - 1]());
             state.transactionTail = run.then(() => undefined, () => undefined);
@@ -48,6 +50,7 @@ describe('TelegramUpdateService', () => {
         state.messages.clear();
         state.conversations.clear();
         state.cursors.clear();
+        state.routingQueue.clear();
         state.transactionTail = Promise.resolve();
     });
 
@@ -74,6 +77,7 @@ describe('TelegramUpdateService', () => {
             title: 'Alex',
         });
         expect(state.cursors.get('telegram:agent-1')).toMatchObject({ nextOffset: 41 });
+        expect(state.routingQueue.get('telegram:agent-1:telegram:agent-1:123:7')).toMatchObject({ status: 'queued', attempts: 0 });
         expect(emit).toHaveBeenCalledTimes(2);
     });
 
