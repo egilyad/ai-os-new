@@ -2965,6 +2965,9 @@ if (latestDexieVersion) {
             stochasticClusters: 'id, researchId, [researchId+analysisVersion]',
             stochasticAnalysisStages: 'id, researchId, [researchId+analysisVersion], stage, status',
             stochasticSyntheses: 'id, researchId, [researchId+analysisVersion], sectionId',
+            socialConversations: 'id, [platform+accountId], [platform+accountId+recipientId], lastMessageAt, updatedAt',
+            socialMessages: 'id, [platform+accountId], conversationId, [conversationId+sentAt], [platform+accountId+platformMessageId]',
+            socialUpdateCursors: 'id, [platform+accountId], updatedAt',
         },
     });
 }
