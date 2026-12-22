@@ -56,6 +56,23 @@ describe('InvocationEngineService active execution tracking', () => {
         expect(service.getActiveExecutionSnapshot('agent-1')).toEqual({ count: 0, observedAt: null });
     });
 
+    it('passes the invocation reason into the execution delegate', async () => {
+        const start = vi.fn(async () => ({
+            target: { kind: 'conversation' as const, ref: 'session' },
+            completed: Promise.resolve(),
+        }));
+        const service = setup({ start });
+        const result = await service.invoke({ ...request, reason: 'Process this social message' });
+        expect(result.status).toBe('done');
+        expect(start).toHaveBeenCalledWith(
+            [{ id: 'agent-1' }],
+            request.context,
+            'chat',
+            result.id,
+            'Process this social message',
+        );
+    });
+
     it('clears active execution tracking when delegate start throws', async () => {
         const service = setup({
             start: vi.fn(async () => { throw new Error('delegate unavailable'); }),
