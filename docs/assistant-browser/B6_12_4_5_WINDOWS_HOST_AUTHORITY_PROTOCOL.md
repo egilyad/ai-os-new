@@ -143,23 +143,22 @@ A non-sensitive `health` request may return protocol version and host build ID o
 
 ## 4. Durable approval state machine
 
-Host-owned SQLite is the security ledger. Suggested records:
+Host-owned SQLite is the security ledger. The current implementation contains:
 
-- `approval_requests`: request ID, operation ID, canonical binding JSON, args digest, created/expiry timestamps, status.
-- `approval_decisions`: approval request ID, decision, host-observed timestamp, UI build ID.
-- `issued_grants`: grant ID, approval request ID, operation ID, issued/expiry timestamps, envelope digest, status.
-- `audit_events`: event type, timestamp, identifiers and safe metadata only.
+- `approval_requests`: request ID, operation ID, capability, canonical binding digest, created/expiry timestamps, and status.
+- `issued_grants`: unique grant ID, request ID, operation ID, issued/expiry timestamps, signed-envelope digest, and status.
+- `audit_events`: event type, timestamp, request ID, and safe metadata. Raw URLs and signing keys are not copied into the ledger.
 
 State transitions:
 
 ```text
 PENDING -> REJECTED
 PENDING -> EXPIRED
-PENDING -> APPROVED -> GRANT_ISSUED
-GRANT_ISSUED -> SIDE_CAR_CONSUMED (reported; not a second approval)
+PENDING -> GRANT_ISSUED
+GRANT_ISSUED -> SIDE_CAR_CONSUMED (future Sidecar report; not a second approval)
 ```
 
-Approval decision and grant issuance must be committed in one SQLite transaction. A unique constraint on approval request ID and grant ID prevents a second issuance. If the process crashes before commit, the request remains pending and must be confirmed again. If it crashes after commit but before the IPC response, the grant remains issued and is not reissued; the caller must create a new approval. This deliberately prefers safety over transparent retry.
+For approval, the host signs the exact operation in memory, then updates the matching pending row and inserts the unique grant row plus audit event in one SQLite transaction. The update is bound to the persisted request ID, operation ID, and binding digest. If the process crashes before commit, the transaction rolls back and no envelope is returned. If it crashes after commit but before the IPC response, the grant remains issued and cannot be reissued; the caller must create a new approval. This deliberately prefers safety over transparent retry.
 
 The Sidecar's durable replay journal remains the final one-use fence. The host ledger and Sidecar journal are separate because the host decides whether an action may be authorized, while the Sidecar decides whether a particular signed grant has already been used.
 
