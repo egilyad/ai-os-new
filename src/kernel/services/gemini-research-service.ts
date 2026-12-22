@@ -418,15 +418,37 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
         const session = this.deps.researchEngine.getSession(sessionId);
         if (!session) throw new Error(`Session ${sessionId} not found`);
 
-        try {
-            const claimEntries = session.loops.flatMap((loop) =>
-                loop.claims.map((claim) => ({
-                    claim,
-                    originalSource: loop.sources.find((source) => source.id === claim.sourceId),
-                })),
-            ).slice(0, 20);
-            if (claimEntries.length === 0) return [];
+        const claimEntries = session.loops.flatMap((loop) =>
+            loop.claims.map((claim) => ({
+                claim,
+                originalSource: loop.sources.find((source) => source.id === claim.sourceId),
+            })),
+        ).slice(0, 20);
+        if (claimEntries.length === 0) return [];
 
+        const results: GeminiClaimAnalysis[] = [];
+        const addUnverifiable = (claimId: string, claimText: string, reason: string) => {
+            results.push({
+                claimId,
+                claim: claimText,
+                assessment: 'unverifiable',
+                confidence: 0,
+                reasoning: reason,
+                evidenceMode: 'model_knowledge_only',
+                evidence: [],
+            });
+        };
+        const fillUnprocessedClaims = (reason: string) => {
+            const completedClaimIds = new Set(results.map((result) => result.claimId));
+            for (const { claim } of claimEntries) {
+                if (!completedClaimIds.has(claim.id)) {
+                    addUnverifiable(claim.id, claim.text, reason);
+                    completedClaimIds.add(claim.id);
+                }
+            }
+        };
+
+        try {
             const evidenceByClaim = new Map<string, ResearchSource[]>();
             for (const { claim, originalSource } of claimEntries) {
                 if (this._abortController.signal.aborted) break;
@@ -463,18 +485,6 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                 evidenceByClaim.set(claim.id, evidence.slice(0, 5));
             }
 
-            const results: GeminiClaimAnalysis[] = [];
-            const addUnverifiable = (claimId: string, claimText: string, reason: string) => {
-                results.push({
-                    claimId,
-                    claim: claimText,
-                    assessment: 'unverifiable',
-                    confidence: 0,
-                    reasoning: reason,
-                    evidenceMode: 'model_knowledge_only',
-                    evidence: [],
-                });
-            };
             const batchSize = 5;
             for (let i = 0; i < claimEntries.length; i += batchSize) {
                 if (this._abortController.signal.aborted) break;
@@ -564,10 +574,18 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
                     }
                 }
             }
+            if (this._abortController.signal.aborted) {
+                fillUnprocessedClaims('Analysis was cancelled before this claim could be processed. It remains unverifiable.');
+            }
             return results;
         } catch (e) {
             LOGGER.error('GeminiResearch', 'analyzeClaims failed', { sessionId, error: String(e) });
-            return [];
+            fillUnprocessedClaims(
+                this._abortController.signal.aborted
+                    ? 'Analysis was cancelled before this claim could be processed. It remains unverifiable.'
+                    : 'Analysis could not be completed because the research service failed. This claim remains unverifiable.',
+            );
+            return results;
         }
     }
 
