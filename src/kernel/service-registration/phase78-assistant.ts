@@ -206,6 +206,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 telegramUpdates: optional('telegramUpdateService'),
                 routing: optional('socialRoutingService'),
                 invocation: optional<IInvocationEngineService>('invocationEngineService'),
+                drafts: optional('socialDraftService'),
                 actorId: ASSISTANT_AGENT_ID,
                 ensureTelegramAdapter: (accountId) => {
                     const factory = optional<(id: string) => unknown>('telegramSocialAdapterFactory');
