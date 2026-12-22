@@ -77,7 +77,9 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
                                 tags: diaryTags,
                             })
                             .catch(() => undefined);
-                        return { assistantResponse: answer.content || '' };
+                        if (context.type === 'social-message') {
+                            return { assistantResponse: answer.content || '' };
+                        }
                     } catch (e) {
                         await this.assistantDiary
                             ?.()
