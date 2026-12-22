@@ -201,4 +201,75 @@ describe('createAssistantSocialActions', () => {
         expect(invoke).not.toHaveBeenCalled();
         expect(createFromInvocation).not.toHaveBeenCalled();
     });
+
+    describe('processing recovery', () => {
+        const queueId = 'telegram:bot:c1:7';
+        const item = {
+            id: queueId, conversationId: 'c1', platformMessageId: '7', platform: 'telegram',
+            accountId: 'bot', assignedAgentId: 'worker', processing: { state: 'uncertain', agentId: 'worker' },
+        };
+        const inbound = { id: 'c1:7', platform: 'telegram', accountId: 'bot' };
+        const invocation = {
+            id: 'inv-1', status: 'done', source: 'social-inbox', contextType: 'social-message',
+            contextRef: 'c1', resolvedAgents: [{ id: 'worker' }],
+            sessionRef: { kind: 'conversation', ref: 'assistant:inv-1' },
+        };
+
+        it('recovers a completed assistant invocation without executing or sending', async () => {
+            vi.stubGlobal('navigator', { locks: { request: async (_name: string, _options: unknown, cb: (lock: object) => unknown) => cb({}) } });
+            try {
+                const invoke = vi.fn();
+                const findByCaller = vi.fn(async () => invocation);
+                const reconcileProcessing = vi.fn(async () => {});
+                const createFromAssistantInvocation = vi.fn(async () => ({ id: 'social-draft:c1:7' }));
+                const sendApproved = vi.fn();
+                const action = createAssistantSocialActions({
+                    routing: { getQueueItem: vi.fn(async () => item), reconcileProcessing } as never,
+                    inbox: { getInboundMessage: vi.fn(async () => inbound) } as never,
+                    invocation: { findByCaller, invoke } as never,
+                    drafts: { createFromAssistantInvocation, sendApproved } as never,
+                }).find(a => a.id === 'social.routing.processing.reconcile')!;
+                expect(action.action).toBe('tool:write');
+                expect(await action.run({ queueId })).toMatchObject({ ok: true });
+                expect(findByCaller).toHaveBeenCalledWith('social-inbox', 'social:c1:7');
+                expect(createFromAssistantInvocation).toHaveBeenCalledWith({
+                    conversationId: 'c1', inboundMessageId: 'c1:7', invocationId: 'inv-1',
+                    sessionId: 'assistant:inv-1', agentId: 'worker',
+                });
+                expect(reconcileProcessing).toHaveBeenCalledWith(queueId, 'worker', 'social-draft:c1:7');
+                expect(invoke).not.toHaveBeenCalled();
+                expect(sendApproved).not.toHaveBeenCalled();
+            } finally { vi.unstubAllGlobals(); }
+        });
+
+        it('retains the claim when invocation provenance does not match', async () => {
+            vi.stubGlobal('navigator', { locks: { request: async (_name: string, _options: unknown, cb: (lock: object) => unknown) => cb({}) } });
+            try {
+                const createFromAssistantInvocation = vi.fn();
+                const reconcileProcessing = vi.fn();
+                const action = createAssistantSocialActions({
+                    routing: { getQueueItem: vi.fn(async () => item), reconcileProcessing } as never,
+                    inbox: { getInboundMessage: vi.fn(async () => inbound) } as never,
+                    invocation: { findByCaller: vi.fn(async () => ({ ...invocation, resolvedAgents: [{ id: 'other' }] })), invoke: vi.fn() } as never,
+                    drafts: { createFromAssistantInvocation } as never,
+                }).find(a => a.id === 'social.routing.processing.reconcile')!;
+                expect(await action.run({ queueId })).toMatchObject({ ok: false, detail: expect.stringContaining('claim retained') });
+                expect(createFromAssistantInvocation).not.toHaveBeenCalled();
+                expect(reconcileProcessing).not.toHaveBeenCalled();
+            } finally { vi.unstubAllGlobals(); }
+        });
+
+        it('does not recover while another tab holds the processing lock', async () => {
+            vi.stubGlobal('navigator', { locks: { request: async (_name: string, _options: unknown, cb: (lock: null) => unknown) => cb(null) } });
+            try {
+                const getQueueItem = vi.fn();
+                const action = createAssistantSocialActions({
+                    routing: { getQueueItem } as never, inbox: {} as never,
+                    invocation: {} as never, drafts: {} as never,
+                }).find(a => a.id === 'social.routing.processing.reconcile')!;
+                expect(await action.run({ queueId })).toMatchObject({ ok: false, detail: expect.stringContaining('already running') });
+                expect(getQueueItem).not.toHaveBeenCalled();
+            } finally { vi.unstubAllGlobals(); }
+        });
+    });
 });
