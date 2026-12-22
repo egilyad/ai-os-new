@@ -184,11 +184,23 @@ The Sidecar's durable replay journal remains the final one-use fence. The host l
 7. Add a TypeScript IPC client behind a Kernel service interface; no renderer access to the pipe directly until a reviewed local bridge exists.
 8. Wire Sidecar verification into every mutation route only after the end-to-end negative suite passes.
 
-## 7. Important bridge constraint
+## 7. Browser-to-pipe bridge: relay is not authority
 
-A normal browser page cannot open a Windows named pipe. Do not expose the pipe through a localhost HTTP endpoint protected only by CORS or a shared bearer. The first bridge must be a trusted local Node host process or a desktop shell preload bridge that is itself authenticated and narrowly scoped. Since the repository currently has no Electron/Tauri main process, the next design task is to choose and prove this bridge.
+A normal browser page cannot open a Windows named pipe. The existing local Node Sync Server may be used as a **thin, untrusted relay**:
 
-For the initial development slice, the Host Authority can be exercised by a local Node test client. Production React integration is a later gate; no browser-sidecar mutation route should accept grants until that bridge is independently secured.
+```text
+React renderer
+   -> existing local HTTP / Sync Server (relay only)
+      -> Windows named pipe
+         -> Host Authority native confirmation + signing
+            -> signed envelope returned through the relay
+```
+
+The relay may authenticate its ordinary application session and rate-limit requests, but its `SYNC_SECRET`, Origin checks, and process identity are not evidence of human approval. The relay must not possess the HMAC key, create resolver principals, set an approved flag, or transform a pending decision into a grant. Host Authority independently validates the complete request, renders the native prompt from that request, and signs only after the native Approve button is clicked.
+
+This keeps the existing Sync Server in its current role as transport and avoids adding an Electron/Tauri shell. A compromised relay can request prompts, delay/drop responses, or cause denial of service; it cannot silently mint a grant or alter a signed action. Host Authority should serialize prompts, bound pending requests, rate-limit abusive callers, and fail closed if the relay disconnects before the approval is committed.
+
+For the initial development slice, exercise the Host Authority with a local Node test client and prove the named-pipe ACL. Then add a narrowly scoped relay endpoint that forwards opaque protocol frames without interpreting approval state. Production React integration is a later gate; no browser-sidecar mutation route should accept grants until the full bridge and negative tests are complete.
 
 ## 8. References
 
