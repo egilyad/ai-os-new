@@ -34,6 +34,8 @@ export interface SocialRoutingResult {
     decisionSource: 'manual' | 'rule' | 'fallback';
     matchedRuleId: string | null;
     availabilityStatus: SocialAgentAvailabilityStatus;
+    availabilityObservedAt: number;
+    availabilitySource: 'agent-service' | 'unavailable';
     routedAt: number;
 }
 
@@ -334,9 +336,10 @@ export class SocialRoutingService {
             const assignedAgentId = hasManualAssignment && !useRule
                 ? conversation.assignedAgentId!
                 : useRule ? matchingRule!.targetAgentId : null;
-            const availabilityStatus = assignedAgentId
-                ? this.getAgentAvailability(assignedAgentId).status
-                : 'unknown';
+            const availabilitySnapshot = assignedAgentId
+                ? this.getAgentAvailability(assignedAgentId)
+                : { agentId: '', status: 'unknown' as const, observedAt: Date.now(), source: 'unavailable' as const };
+            const availabilityStatus = availabilitySnapshot.status;
             const decisionSource: SocialRoutingResult['decisionSource'] = hasManualAssignment && !useRule
                 ? 'manual'
                 : useRule ? 'rule' : 'fallback';
@@ -352,6 +355,8 @@ export class SocialRoutingService {
                 decisionSource,
                 matchedRuleId,
                 availabilityStatus,
+                availabilityObservedAt: availabilitySnapshot.observedAt,
+                availabilitySource: availabilitySnapshot.source,
                 routedAt,
             };
             const updated = {
@@ -362,6 +367,8 @@ export class SocialRoutingService {
                 matchedRuleId: matchedRuleId ?? undefined,
                 decisionSource,
                 availabilityStatus,
+                availabilityObservedAt: availabilitySnapshot.observedAt,
+                availabilitySource: availabilitySnapshot.source,
                 updatedAt: routedAt,
                 routedAt,
                 lastError: undefined,
