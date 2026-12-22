@@ -10,6 +10,8 @@ describe('createAssistantSocialActions', () => {
         expect(actions.find((a) => a.id === 'social.conversation.assignment.get')?.action).toBe('tool:read');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.set')?.action).toBe('tool:write');
         expect(actions.find((a) => a.id === 'social.conversation.assignment.clear')?.action).toBe('tool:write');
+        expect(actions.find((a) => a.id === 'social.routing.queue.list')?.action).toBe('tool:read');
+        expect(actions.find((a) => a.id === 'social.routing.queue.recover')?.action).toBe('tool:write');
     });
 
     it('reads inbox conversations through the inbox service', async () => {
