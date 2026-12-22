@@ -61,8 +61,8 @@ export function createPermissionMiddleware(
                 authzAllowed = authzDec.effect === 'allow';
             }
             const { action, resource } = resolver(ctx.toolId);
-            if (!ctx.agentId && !authzAllowed) {
-                if (action === 'tool:read') return { kind: 'allow' };
+            if (!ctx.agentId) {
+                if (authzAllowed || action === 'tool:read') return { kind: 'allow' };
                 return {
                     kind: 'ask',
                     reason: 'no agent identity — elevated tool requires approval',
