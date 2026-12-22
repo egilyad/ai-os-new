@@ -1,6 +1,8 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
 import type { AgentService } from '../services/agent-service';
+import type { ConversationDirectorService } from '../services/conversation-director-service';
+import type { DebateSyncManager } from '../services/debate-runtime/debate-sync-manager';
 import type { InvocationEngineService } from '../services/invocation/invocation-engine-service';
 import type { ISocialAdapter, ISocialChannelRegistry } from '../contracts/social-gateway';
 import { SocialChannelRegistry } from '../services/social-gateway/social-channel-registry';
@@ -40,6 +42,8 @@ export const registerPhase113: Phase = ({ register }) => {
         (container) => {
             const agentService = container.getOptional<AgentService>('agentService');
             const invocationEngine = container.getOptional<InvocationEngineService>('invocationEngineService');
+            const conversationDirector = container.getOptional<ConversationDirectorService>('conversationDirectorService');
+            const debateService = container.getOptional<DebateSyncManager>('debateService');
             return new SocialRoutingService(
                 container.get<IEventBus>('eventBus'),
                 agentService ? {
@@ -56,6 +60,13 @@ export const registerPhase113: Phase = ({ register }) => {
                                 observedAt: activeInvocation!.observedAt ?? Date.now(),
                                 source: 'invocation-engine' as const,
                             };
+                        }
+                        const directorSession = conversationDirector?.getSession();
+                        if (conversationDirector?.getState() === 'running' && directorSession?.currentParticipantId === agentId) {
+                            return { agentId, status: 'busy' as const, observedAt: directorSession.updatedAt, source: 'conversation-director' as const };
+                        }
+                        if (debateService?.getActiveAgentIds().includes(agentId)) {
+                            return { agentId, status: 'busy' as const, observedAt: Date.now(), source: 'debate-sync-manager' as const };
                         }
                         const snapshot = agentService.getLifecycleStateSnapshot(agentId);
                         const rawStatus = snapshot.state;
