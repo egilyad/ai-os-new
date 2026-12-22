@@ -1,5 +1,6 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
+import type { AgentService } from '../services/agent-service';
 import type { ISocialAdapter, ISocialChannelRegistry } from '../contracts/social-gateway';
 import { SocialChannelRegistry } from '../services/social-gateway/social-channel-registry';
 import { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
@@ -35,7 +36,28 @@ export const registerPhase113: Phase = ({ register }) => {
     );
     register(
         'socialRoutingService',
-        (container) => new SocialRoutingService(container.get<IEventBus>('eventBus')),
+        (container) => {
+            const agentService = container.getOptional<AgentService>('agentService');
+            return new SocialRoutingService(
+                container.get<IEventBus>('eventBus'),
+                agentService ? {
+                    getAvailability: (agentId) => {
+                        const agent = agentService.getAgents().find((item) => item.id === agentId);
+                        const rawStatus = agent?.status;
+                        const status = rawStatus === 'ready' || rawStatus === 'idle'
+                            ? 'available'
+                            : rawStatus === 'busy'
+                              ? 'busy'
+                              : rawStatus === 'paused'
+                                ? 'paused'
+                                : rawStatus === 'initializing' || rawStatus === 'degraded' || rawStatus === 'errored' || rawStatus === 'terminated'
+                                  ? 'unavailable'
+                                  : 'unknown';
+                        return { agentId, status, observedAt: Date.now(), source: 'agent-service' as const };
+                    },
+                } : undefined,
+            );
+        },
     );
     register(
         'socialGatewayService',
