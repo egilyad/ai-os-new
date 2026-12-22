@@ -1,6 +1,7 @@
 import type { Phase } from './helpers';
 import type { IEventBus } from '../types/interfaces';
 import type { AgentService } from '../services/agent-service';
+import type { InvocationEngineService } from '../services/invocation/invocation-engine-service';
 import type { ISocialAdapter, ISocialChannelRegistry } from '../contracts/social-gateway';
 import { SocialChannelRegistry } from '../services/social-gateway/social-channel-registry';
 import { SocialGatewayService } from '../services/social-gateway/social-gateway-service';
@@ -38,6 +39,7 @@ export const registerPhase113: Phase = ({ register }) => {
         'socialRoutingService',
         (container) => {
             const agentService = container.getOptional<AgentService>('agentService');
+            const invocationEngine = container.getOptional<InvocationEngineService>('invocationEngineService');
             return new SocialRoutingService(
                 container.get<IEventBus>('eventBus'),
                 agentService ? {
@@ -45,6 +47,15 @@ export const registerPhase113: Phase = ({ register }) => {
                         const agent = agentService.getAgents().find((item) => item.id === agentId);
                         if (!agent) {
                             return { agentId, status: 'unknown' as const, observedAt: Date.now(), source: 'unavailable' as const };
+                        }
+                        const activeInvocation = invocationEngine?.getActiveExecutionSnapshot(agentId);
+                        if ((activeInvocation?.count ?? 0) > 0) {
+                            return {
+                                agentId,
+                                status: 'busy' as const,
+                                observedAt: activeInvocation!.observedAt ?? Date.now(),
+                                source: 'invocation-engine' as const,
+                            };
                         }
                         const snapshot = agentService.getLifecycleStateSnapshot(agentId);
                         const rawStatus = snapshot.state;
