@@ -32,6 +32,7 @@ import { AssistantActionRegistry } from '../services/assistant/assistant-action-
 import { formatUntrustedBrowserPage } from '../services/browser/browser-content-guard';
 import { BrowserOperationError } from '../services/browser/browser-use-service';
 import { safeBrowserApprovalText, safeBrowserApprovalUrl } from '../services/browser/browser-approval-guard';
+import { agemsApprovalService, digestApprovalInput } from '../services/agems-approval-service';
 import { createAssistantActions } from '../services/assistant/assistant-actions';
 import { resolveProviderModel } from '../utils/provider-default-models';
 import { createAssistantOpsActions } from '../services/assistant/assistant-ops-actions';
@@ -517,6 +518,10 @@ export const registerPhase78: Phase = ({ register }) => {
                 approvalRequired: true,
                 approvalReason: (args) => `Разрешить одну навигацию браузера: ${safeBrowserApprovalUrl(args['url'])}?`,
                 approvalInput: (args) => ({ url: safeBrowserApprovalUrl(args['url']) }),
+                approvalBindingInput: async (args) => ({
+                    url: safeBrowserApprovalUrl(args['url']),
+                    urlSha256: await digestApprovalInput(typeof args['url'] === 'string' ? args['url'].trim() : ''),
+                }),
                 run: async (args, context) => {
                     const url = typeof args['url'] === 'string' ? args['url'].trim() : '';
                     if (!/^https?:\/\//i.test(url) || url.length > 2048) {
@@ -573,6 +578,15 @@ export const registerPhase78: Phase = ({ register }) => {
                     origin: safeBrowserApprovalUrl(args['expectedOrigin']),
                     inputKind: safeBrowserApprovalText(args['expectedInputKind'], 24),
                     valueJson: JSON.stringify(safeBrowserApprovalText(args['value'], 2000)),
+                }),
+                approvalBindingInput: async (args) => ({
+                    snapshotId: args['snapshotId'],
+                    ref: args['ref'],
+                    role: args['expectedRole'],
+                    field: args['expectedName'],
+                    origin: args['expectedOrigin'],
+                    inputKind: args['expectedInputKind'],
+                    valueSha256: await digestApprovalInput(typeof args['value'] === 'string' ? args['value'] : ''),
                 }),
                 run: async (args, context) => {
                     const snapshotId = typeof args['snapshotId'] === 'string' ? args['snapshotId'] : '';
@@ -640,6 +654,14 @@ export const registerPhase78: Phase = ({ register }) => {
                     origin: safeBrowserApprovalUrl(args['expectedOrigin']),
                     destination: safeBrowserApprovalUrl(args['expectedHrefPreview'], args['expectedOrigin']),
                     name: safeBrowserApprovalText(args['expectedName'], 120),
+                }),
+                approvalBindingInput: async (args) => ({
+                    snapshotId: args['snapshotId'],
+                    ref: args['ref'],
+                    role: args['expectedRole'],
+                    name: args['expectedName'],
+                    origin: args['expectedOrigin'],
+                    hrefSha256: await digestApprovalInput(typeof args['expectedHrefPreview'] === 'string' ? args['expectedHrefPreview'] : ''),
                 }),
                 run: async (args, context) => {
                     const snapshotId = typeof args['snapshotId'] === 'string' ? args['snapshotId'] : '';
@@ -1561,6 +1583,7 @@ export const registerPhase78: Phase = ({ register }) => {
             approvalService: c.has('toolApprovalService')
                 ? c.get<ToolApprovalService>('toolApprovalService')
                 : undefined,
+            browserApprovalAuthority: agemsApprovalService,
             browserMutationLock: c.has('distributedLock')
                 ? c.get<IDistributedLock>('distributedLock')
                 : undefined,
