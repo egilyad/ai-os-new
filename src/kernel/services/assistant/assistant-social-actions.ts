@@ -10,6 +10,7 @@ export interface AssistantSocialActionDeps {
     inbox?: SocialInboxService;
     telegramUpdates?: TelegramUpdateService;
     routing?: SocialRoutingService;
+    actorId?: string;
     ensureTelegramAdapter?: (accountId: string) => unknown;
 }
 
@@ -174,18 +175,16 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 properties: {
                     conversationId: { type: 'string' },
                     agentId: { type: 'string' },
-                    updatedBy: { type: 'string' },
                 },
-                required: ['conversationId', 'agentId', 'updatedBy'],
+                required: ['conversationId', 'agentId'],
             },
             action: 'tool:write',
             run: async (args) => {
                 if (!deps.routing) return fail('Social routing service is not available');
                 const conversationId = str(args['conversationId']);
                 const agentId = str(args['agentId']);
-                const updatedBy = str(args['updatedBy']);
-                if (!conversationId || !agentId || !updatedBy) return fail('conversationId, agentId and updatedBy are required');
-                const assignment = await deps.routing.assignConversation(conversationId, agentId, updatedBy);
+                if (!conversationId || !agentId) return fail('conversationId and agentId are required');
+                const assignment = await deps.routing.assignConversation(conversationId, agentId, deps.actorId ?? 'assistant');
                 return ok(`Conversation assigned to ${agentId}`, JSON.stringify(assignment));
             },
         },
@@ -197,17 +196,15 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 type: 'object',
                 properties: {
                     conversationId: { type: 'string' },
-                    updatedBy: { type: 'string' },
                 },
-                required: ['conversationId', 'updatedBy'],
+                required: ['conversationId'],
             },
             action: 'tool:write',
             run: async (args) => {
                 if (!deps.routing) return fail('Social routing service is not available');
                 const conversationId = str(args['conversationId']);
-                const updatedBy = str(args['updatedBy']);
-                if (!conversationId || !updatedBy) return fail('conversationId and updatedBy are required');
-                const assignment = await deps.routing.unassignConversation(conversationId, updatedBy);
+                if (!conversationId) return fail('conversationId is required');
+                const assignment = await deps.routing.unassignConversation(conversationId, deps.actorId ?? 'assistant');
                 return ok('Conversation is now unassigned', JSON.stringify(assignment));
             },
         },
