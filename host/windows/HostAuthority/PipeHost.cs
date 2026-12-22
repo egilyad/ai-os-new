@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 using System.IO.Pipes;
 using System.Text.Json;
 using System.Security.Cryptography;
@@ -10,9 +11,10 @@ internal sealed class PipeHost
 {
     private const string PipeName = "superagents-host-authority-v1";
     private const int MaxFrameBytes = 64 * 1024;
-    private readonly ApprovalLedger _ledger;
+    private readonly HostSecurityStore _security;
+    private ApprovalLedger Ledger => _security.Ledger;
 
-    public PipeHost(ApprovalLedger ledger) => _ledger = ledger;
+    public PipeHost(HostSecurityStore security) => _security = security;
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -87,7 +89,7 @@ internal sealed class PipeHost
         var request = ApprovalRequest.Parse(root);
         var createdAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var expiresAt = checked(createdAt + 60);
-        _ledger.RecordPending(
+        Ledger.RecordPending(
             request.RequestId,
             request.OperationId,
             "browser.navigate",
@@ -96,20 +98,73 @@ internal sealed class PipeHost
             expiresAt);
 
         var uiApproved = await ApprovalDialog.ShowAsync(request, cancellationToken);
-        var persistedApproval = _ledger.RecordDecision(
+        if (!uiApproved)
+        {
+            Ledger.RecordRejectedDecision(
+                request.RequestId,
+                DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                protocolVersion = 1,
+                type = "approval.result",
+                requestId = request.RequestId,
+                decision = "rejected",
+                grantStatus = "not-issued"
+            }), cancellationToken);
+            return;
+        }
+
+        var issuedAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var expiresAtMs = checked(issuedAtMs + 30_000);
+        var grantId = Guid.NewGuid().ToString("N");
+        var envelope = ExecutionEnvelopeSigner.Create(
+            _security.SigningKey,
+            grantId,
+            request.OperationId,
+            "browser.navigate",
+            request.AgentId,
+            request.RunId,
+            request.InvocationId,
+            request.SessionId,
+            request.SessionGeneration,
+            issuedAtMs,
+            expiresAtMs,
+            request.ToSidecarPayload());
+
+        var envelopeDigest = Convert.ToHexString(
+            SHA256.HashData(CanonicalJson.Serialize(envelope))).ToLowerInvariant();
+        var persistedGrant = Ledger.IssueApprovedGrant(
             request.RequestId,
-            uiApproved,
+            grantId,
+            request.OperationId,
+            envelopeDigest,
+            issuedAtMs,
+            expiresAtMs,
             DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
-        // Deliberately no envelope: the durable decision journal is not yet
-        // an execution authority. Sidecar mutations remain unauthorized.
+        if (!persistedGrant)
+        {
+            await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                protocolVersion = 1,
+                type = "approval.result",
+                requestId = request.RequestId,
+                decision = "rejected",
+                grantStatus = "expired"
+            }), cancellationToken);
+            return;
+        }
+
+        // The envelope is returned only after the approval->grant transition
+        // and grant record commit atomically in the host-owned SQLite ledger.
         await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(new
         {
             protocolVersion = 1,
             type = "approval.result",
             requestId = request.RequestId,
-            decision = persistedApproval ? "approved" : "rejected",
-            grantStatus = "not-issued"
+            decision = "approved",
+            grantStatus = "issued",
+            envelope
         }), cancellationToken);
     }
 
