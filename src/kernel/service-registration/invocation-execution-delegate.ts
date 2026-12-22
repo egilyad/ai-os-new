@@ -48,6 +48,7 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
         context: InvocationContext,
         mode: ExecutionMode,
         invocationId?: string,
+        reason?: string,
     ): Promise<{ target: ExecutionTarget; completed: Promise<void> }> {
         // A scheduled task addressed to the assistant is not a director
         // scenario: it must run through the assistant's own brain, with its
@@ -57,7 +58,9 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
         if (mode !== 'debate' && only?.id === ASSISTANT_AGENT_ID) {
             const brain = this.assistant?.();
             if (brain) {
-                const prompt = context.ref || 'Scheduled task';
+                const prompt = context.type === 'social-message'
+                    ? (reason || 'Process the inbound social message')
+                    : (context.ref || 'Scheduled task');
                 const completed = (async () => {
                     try {
                         const answer = await brain.ask({ text: prompt });
@@ -121,7 +124,9 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
         }
 
         // chat / director-scenario → ConversationDirector scenario (ConversationCore).
-        const topic = context.ref || 'Invocation-triggered conversation';
+        const topic = context.type === 'social-message'
+            ? (reason || `Process inbound social conversation ${context.ref}`)
+            : (context.ref || 'Invocation-triggered conversation');
         const turns: TurnProposal[] = agents.map((a) => ({
             participantId: a.id,
             objective: {
