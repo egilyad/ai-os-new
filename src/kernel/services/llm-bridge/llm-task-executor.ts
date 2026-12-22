@@ -115,11 +115,11 @@ export class LlmCrewExecutor implements ICrewTaskExecutor {
         if (hasTools && this.opts.toolRunner) {
             try {
                 const allowed = this.opts.toolCheck
-                    ? await this.opts.toolCheck(input.role.id, 'tool:use')
+                    ? await this.opts.toolCheck(input.role.agentId ?? input.role.id, 'tool:use')
                     : true;
                 if (allowed) {
                     const res = await this.opts.toolRunner.runWithTools(user, {
-                        agentId: input.role.id,
+                        agentId: input.role.agentId ?? input.role.id,
                         system,
                         maxRounds: 2,
                     });
@@ -136,8 +136,8 @@ export class LlmCrewExecutor implements ICrewTaskExecutor {
                 this.opts,
                 system,
                 user,
-                { agentId: input.role.id, sessionId: input.crew.id, role: input.role.role },
-                input.role.id,
+                { agentId: input.role.agentId ?? input.role.id, sessionId: input.crew.id, role: input.role.role },
+                input.role.agentId ?? input.role.id,
             );
         } catch (e) {
             // L2: do NOT mask an LLM failure as a fake "completed" string —
