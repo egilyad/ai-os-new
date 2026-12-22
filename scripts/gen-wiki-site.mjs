@@ -255,7 +255,7 @@ function page({ title, contentHtml, activeSlug, metaHtml = '', extraHead = '', b
     const description = contentHtml
         .replace(/<[^>]+>/g, ' ')
         .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 160) || 'Документация SuperAgents OS: архитектура, панели, агенты, память, исследования и руководства.';
     const pagePath =
