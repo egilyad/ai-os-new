@@ -141,6 +141,30 @@ export interface ToolRunnerDeps {
 export class ToolRunnerService implements IToolRunnerService {
     private deps: ToolRunnerDeps;
     private tools = new Map<string, ToolDef>();
+    private readonly activeAgents = new Map<string, { count: number; observedAt: number }>();
+
+    /** Agents currently executing a runner tool or tool-loop. */
+    getActiveAgentIds(): string[] {
+        return [...this.activeAgents.keys()];
+    }
+
+    getActiveExecutionSnapshot(agentId: string): { count: number; observedAt: number | null } {
+        const active = this.activeAgents.get(agentId);
+        return { count: active?.count ?? 0, observedAt: active?.observedAt ?? null };
+    }
+
+    private beginAgentExecution(agentId: string): void {
+        const active = this.activeAgents.get(agentId);
+        if (active) active.count += 1;
+        else this.activeAgents.set(agentId, { count: 1, observedAt: now() });
+    }
+
+    private finishAgentExecution(agentId: string): void {
+        const active = this.activeAgents.get(agentId);
+        if (!active) return;
+        if (active.count <= 1) this.activeAgents.delete(agentId);
+        else active.count -= 1;
+    }
 
     constructor(deps: ToolRunnerDeps) {
         this.deps = deps;
@@ -268,6 +292,7 @@ export class ToolRunnerService implements IToolRunnerService {
             effectiveArgs = (pre.input as Record<string, unknown>) ?? args;
         }
 
+        this.beginAgentExecution(agentId);
         const started = now();
         try {
             let out = (await tool.run(effectiveArgs)).slice(0, 8000);
@@ -324,6 +349,8 @@ export class ToolRunnerService implements IToolRunnerService {
                 duration: now() - started,
             });
             throw new Error(`Tool ${name} failed: ${msg}`, { cause: e });
+        } finally {
+            this.finishAgentExecution(agentId);
         }
     }
 
@@ -353,6 +380,8 @@ export class ToolRunnerService implements IToolRunnerService {
         }));
         const maxRounds = Math.max(1, Math.min(5, opts.maxRounds ?? 3));
 
+        this.beginAgentExecution(agentId);
+        try {
         const result = await runToolLoop(
             messages,
             async (conversation, toolSchemas) => {
@@ -391,6 +420,9 @@ export class ToolRunnerService implements IToolRunnerService {
             toolCalls: result.toolCalls,
             rounds: result.rounds,
         };
+        } finally {
+            this.finishAgentExecution(agentId);
+        }
     }
 
     private registerBuiltin(): void {
