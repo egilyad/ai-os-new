@@ -59,12 +59,21 @@ internal static class ExecutionEnvelopeSigner
 
         // The Python verifier receives the 32-byte random DPAPI key as 64
         // lowercase ASCII hex characters and HMACs those exact UTF-8 bytes.
-        var verifierSecret = Encoding.ASCII.GetBytes(
-            Convert.ToHexString(signingKey).ToLowerInvariant());
-        var proof = Convert.ToHexString(
-            HMACSHA256.HashData(verifierSecret, CanonicalJson.Serialize(unsigned)))
-            .ToLowerInvariant();
+        // Keep the derived verifier secret in stack memory, not a managed string.
+        Span<char> keyHex = stackalloc char[64];
+        if (!Convert.TryToHexString(signingKey, keyHex, out var charsWritten) || charsWritten != 64)
+            throw new CryptographicException("Unable to encode Host Authority signing key.");
+        for (var index = 0; index < keyHex.Length; index++)
+            keyHex[index] = char.ToLowerInvariant(keyHex[index]);
+
+        Span<byte> verifierSecret = stackalloc byte[64];
+        Encoding.ASCII.GetBytes(keyHex, verifierSecret);
+        var signingBytes = CanonicalJson.Serialize(unsigned);
+        var proofBytes = HMACSHA256.HashData(verifierSecret, signingBytes);
         CryptographicOperations.ZeroMemory(verifierSecret);
+        keyHex.Clear();
+        var proof = Convert.ToHexString(proofBytes).ToLowerInvariant();
+        CryptographicOperations.ZeroMemory(proofBytes);
 
         return new SignedExecutionEnvelope(
             unsigned.Version, unsigned.GrantId, unsigned.OperationId,
