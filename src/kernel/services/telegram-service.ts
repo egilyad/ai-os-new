@@ -281,11 +281,20 @@ export class TelegramService {
             throw new Error(payload?.description || `Telegram getUpdates failed: HTTP ${response.status}`);
         }
 
-        return payload.result.filter((item): item is TelegramUpdate => {
+        const updates = payload.result.filter((item): item is TelegramUpdate => {
             if (!item || typeof item !== 'object') return false;
             const update = item as Partial<TelegramUpdate>;
             return Number.isSafeInteger(update.update_id) && (update.update_id as number) >= 0;
         });
+        // Preserve update_id for non-whitelisted chats so the ingestion layer
+        // can advance the durable offset without persisting their content.
+        return bot.allowedChatIds
+            ? updates.map((update) =>
+                update.message && !bot.allowedChatIds!.includes(update.message.chat.id)
+                    ? { update_id: update.update_id }
+                    : update,
+            )
+            : updates;
     }
 
     async bridgeMessage(agentId: string, text: string, chatId: number): Promise<void> {
