@@ -17,7 +17,7 @@ export interface SocialAgentAvailabilitySnapshot {
     agentId: string;
     status: SocialAgentAvailabilityStatus;
     observedAt: number;
-    source: 'agent-service' | 'invocation-engine' | 'crew-service' | 'council-service' | 'conversation-director' | 'debate-sync-manager' | 'unavailable';
+    source: 'agent-service' | 'invocation-engine' | 'crew-service' | 'council-service' | 'tool-runner-service' | 'conversation-director' | 'debate-sync-manager' | 'unavailable';
 }
 
 export interface ISocialAgentAvailabilityProvider {
@@ -35,7 +35,7 @@ export interface SocialRoutingResult {
     matchedRuleId: string | null;
     availabilityStatus: SocialAgentAvailabilityStatus;
     availabilityObservedAt: number;
-    availabilitySource: 'agent-service' | 'invocation-engine' | 'crew-service' | 'council-service' | 'conversation-director' | 'debate-sync-manager' | 'unavailable';
+    availabilitySource: 'agent-service' | 'invocation-engine' | 'crew-service' | 'council-service' | 'tool-runner-service' | 'conversation-director' | 'debate-sync-manager' | 'unavailable';
     routedAt: number;
 }
 
