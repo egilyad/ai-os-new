@@ -8,6 +8,9 @@ internal sealed class PipeHost
 {
     private const string PipeName = "superagents-host-authority-v1";
     private const int MaxFrameBytes = 64 * 1024;
+    private readonly ApprovalLedger _ledger;
+
+    public PipeHost(ApprovalLedger ledger) => _ledger = ledger;
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -80,16 +83,30 @@ internal sealed class PipeHost
             throw new InvalidDataException("Unsupported request type.");
 
         var request = ApprovalRequest.Parse(root);
-        var approved = await ApprovalDialog.ShowAsync(request, cancellationToken);
+        var createdAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var expiresAt = checked(createdAt + 60);
+        _ledger.RecordPending(
+            request.RequestId,
+            request.OperationId,
+            "browser.navigate",
+            request.ComputeBindingDigest(),
+            createdAt,
+            expiresAt);
 
-        // Deliberately no envelope: this prototype proves the native UI and
-        // pipe boundary only. It cannot authorize or execute a Sidecar action.
+        var uiApproved = await ApprovalDialog.ShowAsync(request, cancellationToken);
+        var persistedApproval = _ledger.RecordDecision(
+            request.RequestId,
+            uiApproved,
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+
+        // Deliberately no envelope: the durable decision journal is not yet
+        // an execution authority. Sidecar mutations remain unauthorized.
         await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(new
         {
             protocolVersion = 1,
             type = "approval.result",
             requestId = request.RequestId,
-            decision = approved ? "approved" : "rejected",
+            decision = persistedApproval ? "approved" : "rejected",
             grantStatus = "not-issued"
         }), cancellationToken);
     }
