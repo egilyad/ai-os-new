@@ -576,7 +576,7 @@ export class AssistantService {
                     toolInput: bindingInput,
                     category: 'browser',
                     riskLevel: 'high',
-                    description: action.approvalReason?.(args) ?? action.id,
+                    description: `Human-approved Assistant browser mutation: ${action.id}`,
                     expiresAt: Date.now() + 120_000,
                 });
                 if (!Number.isSafeInteger(request.id) || (request.id as number) < 1) {
