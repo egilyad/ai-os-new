@@ -209,6 +209,32 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             },
         },
         {
+            id: 'social.routing.history.list',
+            group: 'work',
+            description: 'Read durable routing decisions for one conversation, newest first. Includes assignment source and matched rule ID.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    conversationId: { type: 'string' },
+                    limit: { type: 'integer', minimum: 1, maximum: 100 },
+                },
+                required: ['conversationId'],
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const conversationId = str(args['conversationId']);
+                if (!conversationId) return fail('conversationId is required');
+                const history = await deps.routing.listDecisionHistory({
+                    conversationId,
+                    limit: typeof args['limit'] === 'number' ? args['limit'] : undefined,
+                });
+                return ok(`${history.length} routing decision(s) for ${conversationId}`, history.map((item) =>
+                    `${item.routedAt ?? item.updatedAt}: ${item.platformMessageId} -> ${item.assignedAgentId ?? 'unassigned'} [${item.decisionSource ?? 'legacy/unknown'}; rule=${item.matchedRuleId ?? 'none'}]`,
+                ).join(' | ') || 'No routing decisions');
+            },
+        },
+        {
             id: 'social.routing.rules.list',
             group: 'work',
             description: 'List social routing rules ordered by priority. Rules only resolve assignments; they do not dispatch agents.',
