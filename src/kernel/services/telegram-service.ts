@@ -290,7 +290,7 @@ export class TelegramService {
         // can advance the durable offset without persisting their content.
         return bot.allowedChatIds
             ? updates.map((update) =>
-                update.message && !bot.allowedChatIds!.includes(update.message.chat.id)
+                update.message && (!Number.isSafeInteger(update.message.chat?.id) || !bot.allowedChatIds!.includes(update.message.chat.id))
                     ? { update_id: update.update_id }
                     : update,
             )
