@@ -71,7 +71,9 @@ describe('SocialDraftService', () => {
         };
 
         const first = await service.createFromInvocation(input);
-        const second = await service.createFromInvocation({ ...input, invocationId: 'inv-duplicate' });
+        const second = await service.createFromInvocation(input);
+        await expect(service.createFromInvocation({ ...input, invocationId: 'inv-duplicate' }))
+            .rejects.toThrow('different handoff provenance');
 
         expect(first.content).toBe('Final response');
         expect(first.status).toBe('draft');
