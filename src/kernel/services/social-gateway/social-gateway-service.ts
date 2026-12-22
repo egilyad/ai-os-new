@@ -62,6 +62,7 @@ export class SocialGatewayService {
 
                 const current = await db.socialConversations.get(conversationId);
                 const updated: SocialConversationRecord = {
+                    ...current,
                     id: conversationId,
                     platform,
                     accountId: input.accountId,
