@@ -181,8 +181,18 @@ def health() -> dict[str, Any]:
     return {"ok": True, "agent": _agent_configured(), "maxSteps": MAX_STEPS}
 
 
+def _legacy_execute_enabled() -> bool:
+    """The autonomous legacy endpoint stays off unless an operator opts in explicitly."""
+    return os.environ.get("BROWSER_USE_LEGACY_EXECUTE_ENABLED", "").strip().lower() in ("1", "true", "yes")
+
+
 @app.post("/execute")
 async def execute(req: ExecuteRequest) -> dict[str, Any]:
+    if not _legacy_execute_enabled():
+        raise HTTPException(
+            status_code=410,
+            detail="legacy autonomous /execute is disabled; use the governed Assistant browser actions",
+        )
     allowed = req.allowedDomains or (
         [d.strip() for d in os.environ.get("BROWSER_USE_ALLOWED_DOMAINS", "").split(",") if d.strip()]
         or None
@@ -1197,10 +1207,10 @@ def _valid_operation_id(operation_id: str) -> bool:
     return len(operation_id) == 32 and all(c in "0123456789abcdef" for c in operation_id)
 
 
-def _begin_browser_operation(request: Request) -> str | None:
+def _begin_browser_operation(request: Request) -> str:
     operation_id = request.headers.get("x-browser-operation-id")
     if operation_id is None:
-        return None
+        raise HTTPException(status_code=428, detail="X-Browser-Operation-Id is required for browser mutations")
     if not _valid_operation_id(operation_id):
         raise HTTPException(status_code=422, detail="invalid browser operation id")
     if operation_id in _browser_operations:
