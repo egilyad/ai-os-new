@@ -397,7 +397,7 @@ export class RoleExperimentRunner {
                     temperature: experiment.config.generation.temperature,
                     topP: experiment.config.generation.topP,
                     maxTokens: experiment.config.generation.maxOutputTokens,
-                    cacheScope: { agentId: run.agentId, roleId: run.roleId ?? 'baseline' },
+                    cacheScope: { agentId: run.agentId, role: run.roleId ?? 'baseline' },
                 },
             });
         } catch (error) {
