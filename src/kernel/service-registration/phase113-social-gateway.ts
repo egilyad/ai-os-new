@@ -11,7 +11,7 @@ export const registerPhase113: Phase = ({ register }) => {
     register('socialChannelRegistry', () => new SocialChannelRegistry());
     register(
         'telegramSocialAdapterFactory',
-        (container) => (agentId: string) => {
+        (container) => (agentId: string): ISocialAdapter => {
             const registry = container.get<ISocialChannelRegistry>('socialChannelRegistry');
             const existing = registry.get('telegram', agentId);
             if (existing) return existing;
