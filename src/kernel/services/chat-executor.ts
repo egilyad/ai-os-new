@@ -21,6 +21,22 @@ export class ChatExecutor {
     private deps: ChatServiceDeps;
     private llmClient: ILLMClientService;
     private activeRequests = new Map<string, { controller: AbortController; timestamp: number }>();
+
+    /** Active requests attributed to registered agents; retained until executeRequest finally settles. */
+    private readonly activeAgentRequests = new Map<string, { agentId: string; observedAt: number }>();
+
+    getActiveAgentIds(): string[] {
+        return [...new Set([...this.activeAgentRequests.values()].map((entry) => entry.agentId))];
+    }
+
+    getActiveExecutionSnapshot(agentId: string): { count: number; observedAt: number | null } {
+        const active = [...this.activeAgentRequests.values()].filter((entry) => entry.agentId === agentId);
+        return {
+            count: active.length,
+            observedAt: active.length > 0 ? Math.min(...active.map((entry) => entry.observedAt)) : null,
+        };
+    }
+
     private executingMessages = new Set<string>();
     private cacheInflight = new Map<string, Promise<void>>();
     private readonly MAX_CACHE_INFLIGHT = 100;
@@ -230,6 +246,7 @@ export class ChatExecutor {
             }
         }
         this.activeRequests.clear();
+        this.activeAgentRequests.clear();
         this.executingMessages.clear();
         this.cacheInflight.clear();
         for (const unsub of this._unsubs) unsub();
@@ -249,10 +266,15 @@ export class ChatExecutor {
         }
 
         const sessionController = new AbortController();
+        const requestAgentId = req.options?.metadata?.agentId;
+        const observedAt = Date.now();
         this.activeRequests.set(req.requestId, {
             controller: sessionController,
-            timestamp: Date.now(),
+            timestamp: observedAt,
         });
+        if (typeof requestAgentId === 'string' && requestAgentId.trim()) {
+            this.activeAgentRequests.set(req.requestId, { agentId: requestAgentId, observedAt });
+        }
         this.startStaleTimer();
 
         try {
@@ -867,6 +889,7 @@ export class ChatExecutor {
             }
         } finally {
             this.activeRequests.delete(req.requestId);
+            this.activeAgentRequests.delete(req.requestId);
         }
     }
 
