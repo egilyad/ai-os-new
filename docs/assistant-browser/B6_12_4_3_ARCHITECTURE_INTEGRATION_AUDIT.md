@@ -145,3 +145,18 @@ The current ephemeral approval prompt displays the proposed field value, while t
 - Do not change unrelated tool approval flows until their compatibility is proven.
 
 Status: source-level contract and lifecycle audit complete for this seam; implementation is not yet present and no tests are claimed as run.
+
+## B6.12.4.7 — Assistant browser durable approval claim wired
+
+Implemented on the existing Phase 78 Assistant path:
+
+- `AssistantAction` now supports an optional asynchronous `approvalBindingInput` projection. It is separate from `approvalInput`, which remains the human-readable, ephemeral approval dialog projection.
+- The three canonical browser mutation actions (navigate, click, fill) now provide complete binding projections. URL and link destinations are represented by SHA-256 digests; field contents are represented by SHA-256 only. The fill binding also includes snapshot ID, semantic ref, role, field, origin and input kind.
+- After the existing ToolApproval UI returns `allow`, `AssistantService` creates an AGEMS request for the reserved Assistant identity and exact action ID, records a generic description (never the approval prompt, which may contain field text), resolves it as approved, then calls `claimBound()` with the digest of the complete binding projection.
+- The browser action is not dispatched unless the durable request is created, resolved, and atomically claimed. Missing authority, malformed IDs, persistence errors, digest mismatch, identity mismatch, expiry, replay, or claim failure all stop execution.
+- The existing approval dialog is unchanged; no second dialog, panel, or browser subsystem was added.
+- Regression coverage was added for the ordering (human UI decision → durable pending record → durable human approval → one-use claim → audit intent → action), fail-closed behavior when the authority is missing, and the absence of plaintext field values/URL query secrets from durable binding records.
+
+Important boundary: the durable AGEMS request is created only after the existing ephemeral UI returns `allow`. A crash before the durable record/claim completes therefore results in no browser dispatch. The UI remains the human decision point; AGEMS is the durable, identity-bound, one-use execution proof. The generic resolver marker `human:assistant-approval-ui` identifies the approval channel, not an individual account identity.
+
+Validation status: implementation and regression tests are committed; tests have not yet been executed in this environment. Do not treat them as passed until the matching GitHub Actions run completes.
