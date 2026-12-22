@@ -172,7 +172,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     const sender = message.senderName ?? message.senderId;
                     const body = message.text.slice(0, 1000);
                     return `[${message.direction}] ${new Date(message.sentAt).toISOString()} ${sender}: ${body}`;
-                }).join('\\n');
+                }).join('\n');
                 const callerId = `social:${conversationId}:${inbound.platformMessageId}`;
                 const previous = await deps.invocation.findByCaller('social-inbox', callerId);
                 if (previous && previous.status !== 'rejected') {
