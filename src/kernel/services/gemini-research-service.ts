@@ -191,6 +191,28 @@ const FREE_RESEARCH_SOURCE_TYPES: SourceType[] = [
     'crossref',
 ];
 
+function isUsableResearchSource(source: unknown): source is ResearchSource {
+    if (!source || typeof source !== 'object') return false;
+    const candidate = source as Partial<ResearchSource>;
+    if (
+        typeof candidate.id !== 'string' || !candidate.id.trim() ||
+        typeof candidate.title !== 'string' || !candidate.title.trim() ||
+        typeof candidate.snippet !== 'string' || !candidate.snippet.trim() ||
+        typeof candidate.url !== 'string' ||
+        !Number.isFinite(candidate.relevanceScore) ||
+        !Number.isFinite(candidate.timestamp) ||
+        Math.abs(candidate.timestamp!) > 8.64e15 ||
+        !FREE_RESEARCH_SOURCE_TYPES.includes(candidate.sourceType as SourceType)
+    ) return false;
+
+    try {
+        const url = new URL(candidate.url);
+        return (url.protocol === 'https:' || url.protocol === 'http:') && Boolean(url.hostname);
+    } catch {
+        return false;
+    }
+}
+
 export class GeminiAugmentedResearchService implements IGeminiResearchService {
     private _initialized = false;
     private _model = PROVIDER_DEFAULT_MODELS.gemini;
@@ -409,7 +431,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
             for (const { claim, originalSource } of claimEntries) {
                 if (this._abortController.signal.aborted) break;
                 const evidence: ResearchSource[] = [];
-                if (originalSource?.snippet.trim()) evidence.push(originalSource);
+                if (isUsableResearchSource(originalSource)) evidence.push(originalSource);
 
                 if (this.deps.sourceAdapterRegistry && !this._abortController.signal.aborted) {
                     const retrieved = await this.deps.sourceAdapterRegistry.searchBySource(
@@ -418,7 +440,7 @@ export class GeminiAugmentedResearchService implements IGeminiResearchService {
                         this._abortController.signal,
                     );
                     for (const source of [...retrieved.values()].flat()) {
-                        if (!source.snippet.trim()) continue;
+                        if (!isUsableResearchSource(source)) continue;
                         const duplicate = evidence.some(
                             (existing) =>
                                 existing.id === source.id ||
