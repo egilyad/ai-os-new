@@ -82,6 +82,19 @@ describe('LlmCrewExecutor', () => {
         expect(client.chat).not.toHaveBeenCalled();
     });
 
+    it('uses linked agentId instead of the role id for tool and LLM attribution', async () => {
+        const client = makeClient({ content: 'linked agent result' });
+        const runWithTools = vi.fn(async () => ({ output: 'tool result' }));
+        const toolCheck = vi.fn(async () => true);
+        const exec = new LlmCrewExecutor(makeOpts(client, { toolRunner: { runWithTools }, toolCheck }));
+        await exec.execute({
+            ...crewInput,
+            role: { ...crewInput.role, id: 'role-1', agentId: 'agent-42', tools: ['search'] },
+        });
+        expect(toolCheck).toHaveBeenCalledWith('agent-42', 'tool:use');
+        expect(runWithTools).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ agentId: 'agent-42' }));
+    });
+
     it('без инструментов не использует tool-loop', async () => {
         const runWithTools = vi.fn();
         const client = makeClient({ content: 'chat output' });
