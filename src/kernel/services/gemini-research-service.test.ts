@@ -1160,4 +1160,64 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result[0]?.reasoning).toContain('appears more than once');
     });
 
+    it('deduplicates canonical URLs without conflating provider-scoped source IDs', async () => {
+        const source = (id: string, sourceType: string, url: string, title: string) => ({
+            id,
+            title,
+            url,
+            snippet: `Snippet for ${title}.`,
+            category: 'academic',
+            sourceType,
+            relevanceScore: 0.8,
+            timestamp: 123456,
+        });
+        const arxiv = source(
+            'shared-provider-id',
+            'arxiv',
+            'https://EXAMPLE.org/paper/42/?utm_source=feed&b=2&a=1#abstract',
+            'Canonical paper',
+        );
+        const samePaperDifferentUrl = source(
+            'different-provider-id',
+            'openalex',
+            'https://example.org/paper/42?a=1&b=2&utm_campaign=weekly',
+            'Duplicate representation',
+        );
+        const differentPaperSameProviderId = source(
+            'shared-provider-id',
+            'pubmed',
+            'https://pubmed.example.org/record/42',
+            'Different provider record',
+        );
+        const searchBySource = vi.fn().mockResolvedValue(new Map([
+            ['arxiv', [arxiv]],
+            ['openalex', [samePaperDifferentUrl]],
+            ['pubmed', [differentPaperSameProviderId]],
+        ]));
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({ answer: 'Two distinct records were retained.' }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {} as never,
+            sourceAdapterRegistry: { searchBySource } as never,
+        });
+
+        const result = await service.enhancedSearch('Check source identity.');
+
+        expect(result.sources).toHaveLength(2);
+        expect(result.sources.map((item) => item.uri)).toEqual([
+            arxiv.url,
+            differentPaperSameProviderId.url,
+        ]);
+        const prompt = (generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>)
+            .map((message) => message.content)
+            .join('\\n');
+        expect(prompt).toContain('Canonical paper');
+        expect(prompt).not.toContain('Duplicate representation');
+        expect(prompt).toContain('Different provider record');
+    });
+
 });
