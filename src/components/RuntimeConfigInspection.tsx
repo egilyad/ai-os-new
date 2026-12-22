@@ -49,9 +49,6 @@ const asRecord = (value: unknown): UnknownRecord | null =>
 const asString = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value.trim() : null;
 
-const asStringArray = (value: unknown): string[] =>
-    Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
-
 function allowlistFallbackChains(value: unknown): RuntimeConfigReport['fallback']['chains'] {
     const record = asRecord(value);
     if (!record) return {};
