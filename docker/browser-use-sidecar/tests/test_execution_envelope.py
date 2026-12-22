@@ -1,5 +1,6 @@
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 from pathlib import Path
 
@@ -83,6 +84,22 @@ class ExecutionEnvelopeTests(unittest.TestCase):
         restarted_verifier = self.verifier()
         with self.assertRaisesRegex(EnvelopeError, "already been consumed"):
             self.verify(restarted_verifier, envelope, now_ms=1_010_001)
+
+    def test_concurrent_consumption_has_exactly_one_winner(self):
+        envelope = make_envelope()
+        verifiers = [self.verifier(), self.verifier()]
+
+        def attempt(verifier):
+            try:
+                self.verify(verifier, envelope)
+                return "accepted"
+            except EnvelopeError:
+                return "rejected"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(attempt, verifiers))
+        self.assertEqual(results.count("accepted"), 1)
+        self.assertEqual(results.count("rejected"), 1)
 
     def test_rejects_stale_generation_after_verifier_restart(self):
         self.verify(
