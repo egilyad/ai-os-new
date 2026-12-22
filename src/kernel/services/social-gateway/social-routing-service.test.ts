@@ -295,6 +295,8 @@ describe('SocialRoutingService', () => {
         });
         expect(state.routingQueue.get('telegram:bot-1:c1:m-availability')).toMatchObject({
             availabilityStatus: 'available',
+            availabilityObservedAt: 123,
+            availabilitySource: 'agent-service',
         });
         serviceWithAvailability.destroy();
     });
