@@ -1284,4 +1284,159 @@ describe('GeminiAugmentedResearchService', () => {
         expect(prompt).toContain('Source reference: unresolved');
     });
 
+    it('does not select an arbitrary original source when provider IDs collide', async () => {
+        const source = (sourceType: string, url: string, title: string) => ({
+            id: 'shared-source-id',
+            title,
+            url,
+            snippet: `Evidence from ${title}.`,
+            category: 'academic',
+            sourceType,
+            relevanceScore: 0.9,
+            timestamp: 123456,
+        });
+        const claim = {
+            id: 'claim-ambiguous-source',
+            text: 'The ambiguous source supports this claim.',
+            sourceId: 'shared-source-id',
+            confidence: 0.9,
+            contradictions: [],
+            timestamp: 1,
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                analyses: [{
+                    claimId: claim.id,
+                    claim: claim.text,
+                    assessment: 'supported',
+                    confidence: 0.9,
+                    reasoning: 'The supplied source supports it.',
+                    evidenceIds: ['E1'],
+                }],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-ambiguous-original-source',
+                    title: 'Ambiguous original source',
+                    initialQuestion: 'Test source attribution',
+                    status: 'complete',
+                    createdAt: 1,
+                    updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q1', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources: [
+                            source('arxiv', 'https://example.org/arxiv', 'Arxiv source'),
+                            source('pubmed', 'https://example.org/pubmed', 'PubMed source'),
+                        ],
+                        claims: [claim],
+                        synthesis: null,
+                        status: 'complete',
+                        startedAt: 1,
+                    }],
+                }),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-ambiguous-original-source');
+
+        expect(result).toHaveLength(1);
+        expect(result[0]).toEqual(expect.objectContaining({
+            claimId: claim.id,
+            assessment: 'unverifiable',
+            confidence: 0,
+            evidence: [],
+            evidenceMode: 'model_knowledge_only',
+        }));
+        expect(generateContent).toHaveBeenCalledOnce();
+        const prompt = (generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>)
+            .map((message) => message.content)
+            .join('\\n');
+        expect(prompt).toContain('No source records available for this claim.');
+        expect(prompt).not.toContain('Arxiv source');
+        expect(prompt).not.toContain('PubMed source');
+    });
+
+    it('marks a claim unverifiable when Gemini returns duplicate analyses for its ID', async () => {
+        const claim = {
+            id: 'claim-duplicate-output',
+            text: 'A claim with conflicting model outputs.',
+            sourceId: 'source-duplicate-output',
+            confidence: 0.8,
+            contradictions: [],
+            timestamp: 1,
+        };
+        const source = {
+            id: claim.sourceId,
+            title: 'Verified retrieval record',
+            url: 'https://example.org/duplicate-output',
+            snippet: 'A retrieved source record.',
+            category: 'web',
+            sourceType: 'wikipedia',
+            relevanceScore: 0.9,
+            timestamp: 123456,
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({
+                analyses: [
+                    {
+                        claimId: claim.id,
+                        claim: claim.text,
+                        assessment: 'supported',
+                        confidence: 0.9,
+                        reasoning: 'First response.',
+                        evidenceIds: ['E1'],
+                    },
+                    {
+                        claimId: claim.id,
+                        claim: claim.text,
+                        assessment: 'contradicted',
+                        confidence: 0.8,
+                        reasoning: 'Conflicting second response.',
+                        evidenceIds: ['E1'],
+                    },
+                ],
+            }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-duplicate-model-output',
+                    title: 'Duplicate model output',
+                    initialQuestion: 'Test duplicate analysis',
+                    status: 'complete',
+                    createdAt: 1,
+                    updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q1', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources: [source],
+                        claims: [claim],
+                        synthesis: null,
+                        status: 'complete',
+                        startedAt: 1,
+                    }],
+                }),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-duplicate-model-output');
+
+        expect(result).toHaveLength(1);
+        expect(result[0]).toEqual(expect.objectContaining({
+            claimId: claim.id,
+            assessment: 'unverifiable',
+            confidence: 0,
+            evidence: [],
+            evidenceMode: 'model_knowledge_only',
+        }));
+        expect(result[0]?.reasoning).toContain('multiple analyses');
+    });
+
 });
