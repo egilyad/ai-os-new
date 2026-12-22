@@ -51,6 +51,37 @@ def make_envelope(
 
 
 class ExecutionEnvelopeTests(unittest.TestCase):
+    def test_cross_language_hmac_golden_vector(self):
+        secret = bytes(range(32)).hex()
+        payload = {
+            "action": "goto",
+            "url": "https://example.com/",
+            "allowedDomains": ["example.com"],
+        }
+        envelope = {
+            "version": 1,
+            "grantId": "a" * 32,
+            "operationId": "f" * 32,
+            "capability": "browser.navigate",
+            "argsDigest": payload_digest(payload),
+            "agentId": "agent-1",
+            "runId": "run-1",
+            "invocationId": "invoke-1",
+            "sessionId": "b" * 32,
+            "sessionGeneration": 1,
+            "issuedAt": 1_000_000,
+            "expiresAt": 1_030_000,
+            "proof": "",
+        }
+        self.assertEqual(
+            envelope["argsDigest"],
+            "532e472fc17f859abc71bba297bf79db9a468f8c997f3cc8e52928802a4735cb",
+        )
+        self.assertEqual(
+            sign_envelope(envelope, secret),
+            "a04a743c39595a2182659337dcef459a15141e1220f9c83117b4d2f154e2ec40",
+        )
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.db_path = str(Path(self.temp_dir.name) / "replay.sqlite3")
