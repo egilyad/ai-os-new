@@ -41,6 +41,29 @@ function platform(value: unknown): SocialPlatform | undefined {
 export function createAssistantSocialActions(deps: AssistantSocialActionDeps): AssistantAction[] {
     return [
         {
+            id: 'social.draft.send',
+            group: 'work',
+            description: 'Send an approved draft to its original Telegram conversation. Requires separate network approval. An uncertain send must be reconciled, not retried.',
+            parameters: {
+                type: 'object',
+                properties: { draftId: { type: 'string' } },
+                required: ['draftId'],
+            },
+            action: 'tool:net',
+            run: async (args) => {
+                if (!deps.drafts || !deps.gateway) return fail('Social draft or gateway service is not available');
+                const draftId = str(args['draftId']);
+                if (!draftId) return fail('draftId is required');
+                try {
+                    const draft = await deps.drafts.sendApproved(draftId, deps.gateway, deps.ensureTelegramAdapter);
+                    return ok('Telegram API accepted the draft; delivery/read is not confirmed',
+                        `draftId=${draft.id}; messageId=${draft.sentPlatformMessageId}`);
+                } catch (error) {
+                    return fail(error instanceof Error ? error.message : String(error));
+                }
+            },
+        },
+        {
             id: 'social.drafts.list',
             group: 'work',
             description: 'List saved agent response drafts for a social conversation. Does not send messages.',
