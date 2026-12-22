@@ -188,6 +188,7 @@ const ForumPanelLazy = React.lazy(() => import('./components/ForumPanel/ForumPan
 const DirectorPanelLazy = React.lazy(() => import('./components/DirectorPanel/DirectorPanel'));
 const RoomPanelLazy = React.lazy(() => import('./components/RoomPanel/RoomPanel'));
 const ChannelPanelLazy = React.lazy(() => import('./components/ChannelPanel/ChannelPanel'));
+const SocialInboxPanelLazy = React.lazy(() => import('./components/SocialInboxPanel/SocialInboxPanel'));
 const ProjectsPanelLazy = React.lazy(() => import('./components/ProjectsPanel/ProjectsPanel'));
 const FleetPanelLazy = React.lazy(() => import('./components/FleetPanel/FleetPanel'));
 const GovernancePanelLazy = React.lazy(
@@ -506,6 +507,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     director: DirectorPanelLazy,
     room: RoomPanelLazy,
     channels: ChannelPanelLazy,
+    'social-inbox': SocialInboxPanelLazy,
     projects: ProjectsPanelLazy,
     fleet: FleetPanelLazy,
     governance: GovernancePanelLazy,
