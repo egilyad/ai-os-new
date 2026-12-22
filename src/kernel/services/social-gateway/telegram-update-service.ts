@@ -2,7 +2,7 @@ import type { IEventBus } from '../../types/interfaces';
 import { EVENTS } from '../../events/event-registry';
 import { getDexieDb } from '../database-service';
 import { rootLogger } from '../logger-service';
-import type { TelegramService, TelegramUpdate } from '../telegram-service';
+import type { TelegramService } from '../telegram-service';
 
 const LOGGER = rootLogger.child('TelegramUpdates');
 const LEASE_TTL_MS = 90_000;
@@ -265,7 +265,9 @@ export class TelegramUpdateService {
         await db.transaction('rw', db.socialUpdateCursors, async () => {
             const current = await db.socialUpdateCursors.get(id);
             if (current?.leaseOwner !== owner) return;
-            const { leaseOwner: _leaseOwner, leaseExpiresAt: _leaseExpiresAt, ...released } = current;
+            const released = { ...current };
+            delete released.leaseOwner;
+            delete released.leaseExpiresAt;
             await db.socialUpdateCursors.put({ ...released, updatedAt: Date.now() });
         });
     }
