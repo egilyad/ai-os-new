@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
     conversations: new Map<string, any>(),
     routingQueue: new Map<string, any>(),
     routingRules: new Map<string, any>(),
+    drafts: new Map<string, any>(),
     transactionTail: Promise.resolve(),
 }));
 
@@ -53,6 +54,7 @@ vi.mock('../database-service', () => {
             socialConversations: conversationTable,
             socialRoutingQueue: queueTable,
             socialRoutingRules: rulesTable,
+            socialDrafts: { get: async (id: string) => state.drafts.get(id) },
             transaction: async (...args: any[]) => {
                 const run = state.transactionTail.then(() => args[args.length - 1]());
                 state.transactionTail = run.then(() => undefined, () => undefined);
@@ -74,6 +76,7 @@ describe('SocialRoutingService', () => {
         state.conversations.clear();
         state.routingQueue.clear();
         state.routingRules.clear();
+        state.drafts.clear();
         state.transactionTail = Promise.resolve();
         handlers = new Map();
         emit = vi.fn();
@@ -424,5 +427,32 @@ describe('SocialRoutingService', () => {
         const item = [...state.routingQueue.values()][0];
         delete item.assignmentSnapshot;
         expect(await service.claimProcessing(item.id, 'rule-agent')).toBe(false);
+    });
+
+    it('reconciles a running claim only with a matching durable draft', async () => {
+        await service.assignConversation('c1', 'agent-a', 'user');
+        await service.routeInboundMessage({ platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm1' });
+        const id = 'telegram:bot-1:c1:m1';
+        expect(await service.claimProcessing(id, 'agent-a')).toBe(true);
+        await expect(service.reconcileProcessing(id, 'agent-a', 'missing')).rejects.toThrow('Matching durable draft');
+        state.drafts.set('draft1', { id: 'draft1', conversationId: 'c1', inboundMessageId: 'c1:m1', agentId: 'agent-b' });
+        await expect(service.reconcileProcessing(id, 'agent-a', 'draft1')).rejects.toThrow('Matching durable draft');
+        state.drafts.get('draft1').agentId = 'agent-a';
+        await service.reconcileProcessing(id, 'agent-a', 'draft1');
+        expect(state.routingQueue.get(id).processing.state).toBe('completed');
+        expect(await service.claimProcessing(id, 'agent-a')).toBe(false);
+        await expect(service.reconcileProcessing(id, 'agent-a', 'draft1')).rejects.toThrow('No matching recoverable');
+    });
+
+    it('allows reconciliation of uncertain claims but never reclaims them', async () => {
+        await service.assignConversation('c1', 'agent-a', 'user');
+        await service.routeInboundMessage({ platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm2' });
+        const id = 'telegram:bot-1:c1:m2';
+        expect(await service.claimProcessing(id, 'agent-a')).toBe(true);
+        await service.finishProcessing(id, 'agent-a', 'uncertain', 'interrupted');
+        expect(await service.claimProcessing(id, 'agent-a')).toBe(false);
+        state.drafts.set('draft2', { id: 'draft2', conversationId: 'c1', inboundMessageId: 'c1:m2', agentId: 'agent-a' });
+        await service.reconcileProcessing(id, 'agent-a', 'draft2');
+        expect(state.routingQueue.get(id).processing.state).toBe('completed');
     });
 });
