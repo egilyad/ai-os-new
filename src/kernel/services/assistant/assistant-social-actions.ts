@@ -223,7 +223,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             description: 'Hand an explicit inbound message (or the latest inbound by default) in an assigned social conversation to its assigned agent through the policy- and budget-gated Invocation Engine. This does not send a reply.',
             parameters: {
                 type: 'object',
-                properties: { conversationId: { type: 'string' }, inboundMessageId: { type: 'string' } },
+                properties: { conversationId: { type: 'string' }, inboundMessageId: { type: 'string' }, expectedAgentId: { type: 'string' } },
                 required: ['conversationId'],
             },
             action: 'tool:write',
@@ -235,6 +235,8 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (!conversationId) return fail('conversationId is required');
                 const assignment = await deps.routing.getAssignment(conversationId);
                 if (!assignment?.assignedAgentId) return fail('Conversation has no assigned agent');
+                const expectedAgentId = str(args['expectedAgentId']);
+                if (expectedAgentId && expectedAgentId !== assignment.assignedAgentId) return fail('Conversation assignment changed');
                 const inboundMessageId = str(args['inboundMessageId']);
                 const inbound = inboundMessageId
                     ? await deps.inbox.getInboundMessage(conversationId, inboundMessageId)
@@ -271,8 +273,8 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                             );
                         }
                     }
-                    return ok(
-                        `This inbound message already has a handoff (${previous.status})`,
+                    return fail(
+                        `This inbound message already has a handoff (${previous.status}); no new draft was confirmed`,
                         `invocationId=${previous.id}; sessionRef=${previous.sessionRef?.ref ?? 'n/a'}`,
                     );
                 }
@@ -305,7 +307,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     return fail(`Social handoff ${invocation.status}: ${invocation.rejectionReason ?? 'execution did not complete'}`);
                 }
                 if (!deps.drafts || invocation.sessionRef?.kind !== 'conversation') {
-                    return ok(
+                    return fail(
                         `Agent completed the handoff, but no durable draft was created (draft service or conversation session reference unavailable); no outbound message was sent`,
                         `invocationId=${invocation.id}; conversationId=${conversationId}; messageId=${inbound.id}; sessionRef=${invocation.sessionRef?.ref ?? 'n/a'}`,
                     );
