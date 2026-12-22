@@ -91,6 +91,8 @@ export interface SocialRoutingQueueRecord {
     status: 'queued' | 'routed' | 'failed';
     attempts: number;
     assignedAgentId?: string;
+    matchedRuleId?: string;
+    decisionSource?: 'manual' | 'rule' | 'fallback';
     createdAt: number;
     updatedAt: number;
     routedAt?: number;
@@ -106,6 +108,8 @@ export const SocialRoutingQueueRecordSchema = z.object({
     status: z.enum(['queued', 'routed', 'failed']),
     attempts: z.number().int().nonnegative(),
     assignedAgentId: z.string().min(1).optional(),
+    matchedRuleId: z.string().min(1).optional(),
+    decisionSource: z.enum(['manual', 'rule', 'fallback']).optional(),
     createdAt: z.number().finite(),
     updatedAt: z.number().finite(),
     routedAt: z.number().finite().optional(),
