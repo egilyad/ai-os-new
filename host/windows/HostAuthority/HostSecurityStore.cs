@@ -171,7 +171,7 @@ internal sealed class ApprovalLedger : IDisposable
                 binding_digest TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
                 expires_at INTEGER NOT NULL,
-                status TEXT NOT NULL CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'))
+                status TEXT NOT NULL CHECK (status IN ('PENDING', 'GRANT_ISSUED', 'REJECTED', 'EXPIRED'))
             );
 
             CREATE TABLE IF NOT EXISTS audit_events (
@@ -180,6 +180,17 @@ internal sealed class ApprovalLedger : IDisposable
                 event_type TEXT NOT NULL,
                 occurred_at INTEGER NOT NULL,
                 metadata TEXT NOT NULL,
+                FOREIGN KEY(request_id) REFERENCES approval_requests(request_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS issued_grants (
+                grant_id TEXT PRIMARY KEY NOT NULL,
+                request_id TEXT NOT NULL UNIQUE,
+                operation_id TEXT NOT NULL UNIQUE,
+                issued_at INTEGER NOT NULL,
+                expires_at INTEGER NOT NULL,
+                envelope_digest TEXT NOT NULL,
+                status TEXT NOT NULL CHECK (status IN ('ISSUED', 'REVOKED', 'EXPIRED')),
                 FOREIGN KEY(request_id) REFERENCES approval_requests(request_id)
             );
 
@@ -220,55 +231,142 @@ internal sealed class ApprovalLedger : IDisposable
         transaction.Commit();
     }
 
-    public bool RecordDecision(string requestId, bool approved, long decidedAt)
+    public bool RecordRejectedDecision(string requestId, long decidedAt)
     {
         using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
-        var nextStatus = approved ? "APPROVED" : "REJECTED";
 
         using (var update = connection.CreateCommand())
         {
             update.Transaction = transaction;
             update.CommandText = """
                 UPDATE approval_requests
-                SET status = $status
+                SET status = 'REJECTED'
                 WHERE request_id = $requestId
                   AND status = 'PENDING'
                   AND expires_at > $decidedAt;
                 """;
-            update.Parameters.AddWithValue("$status", nextStatus);
             update.Parameters.AddWithValue("$requestId", requestId);
             update.Parameters.AddWithValue("$decidedAt", decidedAt);
             if (update.ExecuteNonQuery() == 1)
             {
-                InsertAudit(connection, transaction, requestId, nextStatus, decidedAt);
+                InsertAudit(connection, transaction, requestId, "REJECTED", decidedAt);
                 transaction.Commit();
-                return approved;
+                return true;
             }
         }
 
-        using (var expire = connection.CreateCommand())
+        if (MarkExpired(connection, transaction, requestId, decidedAt))
         {
-            expire.Transaction = transaction;
-            expire.CommandText = """
-                UPDATE approval_requests
-                SET status = 'EXPIRED'
-                WHERE request_id = $requestId
-                  AND status = 'PENDING'
-                  AND expires_at <= $decidedAt;
-                """;
-            expire.Parameters.AddWithValue("$requestId", requestId);
-            expire.Parameters.AddWithValue("$decidedAt", decidedAt);
-            if (expire.ExecuteNonQuery() == 1)
-            {
-                InsertAudit(connection, transaction, requestId, "EXPIRED", decidedAt);
-                transaction.Commit();
-                return false;
-            }
+            transaction.Commit();
+            return false;
         }
 
         throw new InvalidOperationException("Approval is unknown or already decided.");
     }
+
+    public bool IssueApprovedGrant(
+        string requestId,
+        string grantId,
+        string operationId,
+        string envelopeDigest,
+        long issuedAtMs,
+        long expiresAtMs,
+        long nowSeconds)
+    {
+        if (!IsHexValue(grantId, 32) || !IsHexValue(operationId, 32) ||
+            !IsHexValue(envelopeDigest, 64))
+            throw new InvalidDataException("Grant identifiers or envelope digest are malformed.");
+        if (expiresAtMs <= issuedAtMs || expiresAtMs - issuedAtMs > 60_000)
+            throw new InvalidDataException("Grant lifetime must be between 1 and 60 seconds.");
+
+        using var connection = OpenConnection();
+        using var transaction = connection.BeginTransaction();
+
+        using (var update = connection.CreateCommand())
+        {
+            update.Transaction = transaction;
+            update.CommandText = """
+                UPDATE approval_requests
+                SET status = 'GRANT_ISSUED'
+                WHERE request_id = $requestId
+                  AND operation_id = $operationId
+                  AND status = 'PENDING'
+                  AND expires_at > $nowSeconds;
+                """;
+            update.Parameters.AddWithValue("$requestId", requestId);
+            update.Parameters.AddWithValue("$operationId", operationId);
+            update.Parameters.AddWithValue("$nowSeconds", nowSeconds);
+            if (update.ExecuteNonQuery() != 1)
+            {
+                if (MarkExpired(connection, transaction, requestId, nowSeconds))
+                {
+                    transaction.Commit();
+                    return false;
+                }
+                throw new InvalidOperationException("Approval is unknown, mismatched, expired, or already consumed.");
+            }
+        }
+
+        using (var insert = connection.CreateCommand())
+        {
+            insert.Transaction = transaction;
+            insert.CommandText = """
+                INSERT INTO issued_grants
+                    (grant_id, request_id, operation_id, issued_at, expires_at, envelope_digest, status)
+                VALUES
+                    ($grantId, $requestId, $operationId, $issuedAt, $expiresAt, $digest, 'ISSUED');
+                """;
+            insert.Parameters.AddWithValue("$grantId", grantId);
+            insert.Parameters.AddWithValue("$requestId", requestId);
+            insert.Parameters.AddWithValue("$operationId", operationId);
+            insert.Parameters.AddWithValue("$issuedAt", issuedAtMs);
+            insert.Parameters.AddWithValue("$expiresAt", expiresAtMs);
+            insert.Parameters.AddWithValue("$digest", envelopeDigest);
+            insert.ExecuteNonQuery();
+        }
+
+        InsertAudit(
+            connection, transaction, requestId, "GRANT_ISSUED", nowSeconds,
+            "{\"grantId\":\"" + grantId + "\",\"envelopeDigest\":\"" + envelopeDigest + "\"}");
+        transaction.Commit();
+        return true;
+    }
+
+    public bool HasIssuedGrant(string grantId)
+    {
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT 1 FROM issued_grants WHERE grant_id = $grantId AND status = 'ISSUED' LIMIT 1;";
+        command.Parameters.AddWithValue("$grantId", grantId);
+        return command.ExecuteScalar() is not null;
+    }
+
+    private static bool MarkExpired(
+        SqliteConnection connection, SqliteTransaction transaction,
+        string requestId, long nowSeconds)
+    {
+        using var expire = connection.CreateCommand();
+        expire.Transaction = transaction;
+        expire.CommandText = """
+            UPDATE approval_requests
+            SET status = 'EXPIRED'
+            WHERE request_id = $requestId
+              AND status = 'PENDING'
+              AND expires_at <= $nowSeconds;
+            """;
+        expire.Parameters.AddWithValue("$requestId", requestId);
+        expire.Parameters.AddWithValue("$nowSeconds", nowSeconds);
+        if (expire.ExecuteNonQuery() != 1)
+            return false;
+
+        InsertAudit(connection, transaction, requestId, "EXPIRED", nowSeconds);
+        return true;
+    }
+
+    private static bool IsHexValue(string value, int length) =>
+        value.Length == length && value.All(character =>
+            character is >= '0' and <= '9' or >= 'a' and <= 'f');
 
     private SqliteConnection OpenConnection()
     {
@@ -282,17 +380,18 @@ internal sealed class ApprovalLedger : IDisposable
 
     private static void InsertAudit(
         SqliteConnection connection, SqliteTransaction transaction,
-        string requestId, string eventType, long occurredAt)
+        string requestId, string eventType, long occurredAt, string metadata = "{}")
     {
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
             INSERT INTO audit_events (request_id, event_type, occurred_at, metadata)
-            VALUES ($requestId, $eventType, $occurredAt, '{}');
+            VALUES ($requestId, $eventType, $occurredAt, $metadata);
             """;
         command.Parameters.AddWithValue("$requestId", requestId);
         command.Parameters.AddWithValue("$eventType", eventType);
         command.Parameters.AddWithValue("$occurredAt", occurredAt);
+        command.Parameters.AddWithValue("$metadata", metadata);
         command.ExecuteNonQuery();
     }
 
