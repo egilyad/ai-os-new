@@ -12,6 +12,7 @@ export interface AssistantSocialActionDeps {
     telegramUpdates?: TelegramUpdateService;
     routing?: SocialRoutingService;
     invocation?: IInvocationEngineService;
+    drafts?: SocialDraftService;
     actorId?: string;
     ensureTelegramAdapter?: (accountId: string) => unknown;
 }
@@ -38,6 +39,52 @@ function platform(value: unknown): SocialPlatform | undefined {
  * AssistantService's normal permission waterfall requests human approval. */
 export function createAssistantSocialActions(deps: AssistantSocialActionDeps): AssistantAction[] {
     return [
+        {
+            id: 'social.drafts.list',
+            group: 'work',
+            description: 'List saved agent response drafts for a social conversation. Does not send messages.',
+            parameters: {
+                type: 'object',
+                properties: { conversationId: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
+                required: ['conversationId'],
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.drafts) return fail('Social draft service is not available');
+                const conversationId = str(args['conversationId']);
+                if (!conversationId) return fail('conversationId is required');
+                const rows = await deps.drafts.list(conversationId, typeof args['limit'] === 'number' ? args['limit'] : 20);
+                return ok(`Found ${rows.length} draft(s)`, JSON.stringify(rows));
+            },
+        },
+        {
+            id: 'social.draft.review',
+            group: 'work',
+            description: 'Approve or reject an existing social response draft. Approval does not send it.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    draftId: { type: 'string' },
+                    status: { type: 'string', enum: ['approved', 'rejected'] },
+                },
+                required: ['draftId', 'status'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.drafts) return fail('Social draft service is not available');
+                const draftId = str(args['draftId']);
+                const status = args['status'];
+                if (!draftId || (status !== 'approved' && status !== 'rejected')) {
+                    return fail('draftId and status approved|rejected are required');
+                }
+                try {
+                    const draft = await deps.drafts.review(draftId, status);
+                    return ok(`Draft ${draft.id} marked ${draft.status}; no message was sent`);
+                } catch (error) {
+                    return fail(error instanceof Error ? error.message : String(error));
+                }
+            },
+        },
         {
             id: 'social.conversations.list',
             group: 'work',
@@ -209,10 +256,29 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (invocation.status !== 'done') {
                     return fail(`Social handoff ${invocation.status}: ${invocation.rejectionReason ?? 'execution did not complete'}`);
                 }
-                return ok(
-                    `Inbound message handed to ${assignment.assignedAgentId}; no outbound message was sent`,
-                    `invocationId=${invocation.id}; conversationId=${conversationId}; messageId=${inbound.id}; sessionRef=${invocation.sessionRef?.ref ?? 'n/a'}`,
-                );
+                if (!deps.drafts || invocation.sessionRef?.kind !== 'conversation') {
+                    return ok(
+                        `Agent completed the handoff, but no durable draft was created (draft service or conversation session reference unavailable); no outbound message was sent`,
+                        `invocationId=${invocation.id}; conversationId=${conversationId}; messageId=${inbound.id}; sessionRef=${invocation.sessionRef?.ref ?? 'n/a'}`,
+                    );
+                }
+                try {
+                    const draft = await deps.drafts.createFromInvocation({
+                        conversationId,
+                        inboundMessageId: inbound.id,
+                        invocationId: invocation.id,
+                        sessionId: invocation.sessionRef.ref,
+                        agentId: assignment.assignedAgentId,
+                    });
+                    return ok(
+                        `Agent response saved as draft (${draft.status}); no outbound message was sent`,
+                        `draftId=${draft.id}; invocationId=${invocation.id}; sessionId=${draft.sessionId}`,
+                    );
+                } catch (error) {
+                    return fail(
+                        `Agent invocation completed but draft extraction failed: ${error instanceof Error ? error.message : String(error)}; no outbound message was sent. invocationId=${invocation.id}`,
+                    );
+                }
             },
         },
         {
