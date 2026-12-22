@@ -12,6 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const docsDir = resolve(root, 'docs/wiki');
 const outDir = resolve(root, 'wiki-site');
 const REPO = 'https://github.com/egilyad/ai-os-new';
+const WIKI_BASE = 'https://egilyad.github.io/ai-os-new/wiki/';
 
 if (!existsSync(docsDir)) {
     console.error('docs/wiki not found — run `npm run gen:wiki-docs` first');
@@ -251,11 +252,47 @@ function navHtml(activeSlug) {
 }
 
 function page({ title, contentHtml, activeSlug, metaHtml = '', extraHead = '', bodyAppend = '' }) {
+    const description = contentHtml
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
+        .replace(/\\s+/g, ' ')
+        .trim()
+        .slice(0, 160) || 'Документация SuperAgents OS: архитектура, панели, агенты, память, исследования и руководства.';
+    const pagePath =
+        activeSlug === '__home__' ? '' : activeSlug === '__arch__' ? 'architecture-graph.html' : `${activeSlug}.html`;
+    const canonical = `${WIKI_BASE}${pagePath}`;
+    const schemaType = activeSlug === '__home__' ? 'CollectionPage' : activeSlug === '__arch__' ? 'WebPage' : 'TechArticle';
+    const schema = {
+        '@context': 'https://schema.org',
+        '@type': schemaType,
+        name: `${title} — Wiki SuperAgents OS`,
+        headline: title,
+        description,
+        inLanguage: 'ru',
+        url: canonical,
+        publisher: {
+            '@type': 'Organization',
+            name: 'SuperAgents OS',
+            url: 'https://egilyad.github.io/ai-os-new/website/',
+        },
+    };
+    const socialType = activeSlug === '__home__' ? 'website' : 'article';
     return `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="${escHtml(description)}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="${socialType}">
+<meta property="og:site_name" content="Wiki SuperAgents OS">
+<meta property="og:title" content="${escHtml(title)} — Wiki SuperAgents OS">
+<meta property="og:description" content="${escHtml(description)}">
+<meta property="og:url" content="${canonical}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${escHtml(title)} — Wiki SuperAgents OS">
+<meta name="twitter:description" content="${escHtml(description)}">
+<script type="application/ld+json">${JSON.stringify(schema)}</script>
 <title>${escHtml(title)} — Wiki SuperAgents OS</title>
 <link rel="stylesheet" href="./assets/style.css">
 ${extraHead}
