@@ -16,7 +16,7 @@ internal static class HostSecuritySelfTest
             Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
 
-        byte[] originalKey;
+        byte[] originalKey = Array.Empty<byte>();
         try
         {
             using (var first = HostSecurityStore.OpenAtDirectory(directory))
@@ -57,11 +57,12 @@ internal static class HostSecuritySelfTest
                     "DPAPI-protected signing key must survive Host Authority restart.");
             }
 
-            CryptographicOperations.ZeroMemory(originalKey);
             Console.WriteLine("Host Authority security self-tests passed.");
         }
         finally
         {
+            if (originalKey.Length > 0)
+                CryptographicOperations.ZeroMemory(originalKey);
             try
             {
                 Directory.Delete(directory, recursive: true);
