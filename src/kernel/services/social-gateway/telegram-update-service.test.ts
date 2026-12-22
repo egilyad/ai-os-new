@@ -160,4 +160,23 @@ describe('TelegramUpdateService', () => {
         await vi.waitFor(() => expect(service.isPolling('agent-1')).toBe(false));
         service.destroy();
     });
+    it('preserves manual assignment when a new message arrives', async () => {
+        const telegram = { getUpdates: vi.fn()
+            .mockResolvedValueOnce([messageUpdate(40, 7)])
+            .mockResolvedValueOnce([messageUpdate(41, 8)]) };
+        const service = new TelegramUpdateService(telegram as never, { emit: vi.fn() } as never);
+        await service.pollOnce('agent-1');
+        const id = 'telegram:agent-1:123';
+        state.conversations.set(id, {
+            ...state.conversations.get(id), assignedAgentId: 'worker-1',
+            assignmentUpdatedAt: 123, assignmentUpdatedBy: 'user',
+        });
+        await service.pollOnce('agent-1');
+        expect(state.conversations.get(id)).toMatchObject({
+            assignedAgentId: 'worker-1', assignmentUpdatedAt: 123,
+            assignmentUpdatedBy: 'user', unreadCount: 2,
+        });
+        expect(state.routingQueue.size).toBe(2);
+    });
+
 });
