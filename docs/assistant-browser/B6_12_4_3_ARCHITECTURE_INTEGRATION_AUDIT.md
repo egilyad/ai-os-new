@@ -102,3 +102,16 @@ Read-only methods may use the same identity and audit correlation, but must not 
 - Preserve the existing Kernel → Services → Panels architecture, EventBus, DI, Dexie/IndexedDB, Assistant, ToolApprovalService, BrowserUseService and Playwright Sidecar.
 - Keep Gemini-first behavior and existing SSRF, domain allowlist, semantic target validation, mutation serialization, quarantine and reconciliation safeguards.
 - This audit makes no claim that tests or CI were run; the GitHub file reads establish source-level findings only.
+
+## B6.12.4.6 follow-up — Assistant identity isolation
+
+A narrow mitigation was added in `src/kernel/services/tools/tool-exposure-service.ts`:
+
+- When the resolved caller identity is the reserved `assistant` agent, `browser.act` and `computer.use` are hard-denied by the unified tool exposure layer.
+- The hard deny is applied after profile/allow-list resolution and therefore wins even if a persisted agent selection explicitly lists either legacy tool.
+- Other agents retain the existing opt-in behavior: the legacy tools remain available only when explicitly included in that agent's tool selection.
+- Regression tests cover both sides: the Assistant cannot list or invoke either legacy tool even with an explicit allow-list; a different agent can still opt in.
+
+This closes the **Assistant identity exposure** route through `ToolExposureService`; it does not disable the legacy tools globally and does not claim that their own execution contracts have been migrated to the Phase 78 browser mutation lane. The Assistant's supported browser surface remains the dedicated Phase 78 `assistant.browser.*` actions. The grant/facade/Sidecar envelope integration described above remains unfinished.
+
+Validation status for this follow-up: tests are authored but not yet executed. GitHub Actions returned no workflow run for the two follow-up commits at the time of this note.
