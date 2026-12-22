@@ -192,6 +192,31 @@ export class SocialRoutingService {
             && item.assignmentSnapshot.updatedAt === (conversation.assignmentUpdatedAt ?? null));
     }
 
+    /** Reconcile an existing claim only after a durable draft has been verified.
+     * This never releases the claim for another agent execution. */
+    async reconcileProcessing(queueId: string, agentId: string, draftId: string): Promise<void> {
+        const db = getDexieDb();
+        await db.transaction('rw', db.socialRoutingQueue, db.socialDrafts, async () => {
+            const item = await db.socialRoutingQueue.get(queueId);
+            if (!item?.processing || item.processing.agentId !== agentId
+                || !['running', 'uncertain'].includes(item.processing.state)
+                || item.assignedAgentId !== agentId) {
+                throw new Error('No matching recoverable processing claim');
+            }
+            const draft = await db.socialDrafts.get(draftId);
+            const inboundId = `${item.conversationId}:${item.platformMessageId}`;
+            if (!draft || draft.conversationId !== item.conversationId
+                || draft.inboundMessageId !== inboundId || draft.agentId !== agentId) {
+                throw new Error('Matching durable draft is required');
+            }
+            const now = Date.now();
+            await db.socialRoutingQueue.put({ ...item, processing: {
+                ...item.processing, state: 'completed', finishedAt: now,
+                detail: `Manually reconciled with draft ${draftId}`,
+            }, updatedAt: now });
+        });
+    }
+
     async finishProcessing(queueId: string, agentId: string, state: 'completed' | 'uncertain', detail: string): Promise<void> {
         const db = getDexieDb();
         await db.transaction('rw', db.socialRoutingQueue, async () => {
