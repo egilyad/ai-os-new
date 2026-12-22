@@ -50,6 +50,8 @@ function formatTime(value: number): string {
     return new Date(value).toLocaleString();
 }
 
+import { SocialProcessingJournal } from './SocialProcessingJournal';
+
 const SocialInboxPanel: React.FC = () => {
     const [conversations, setConversations] = useState<SocialConversationRecord[]>([]);
     const [messages, setMessages] = useState<SocialMessageRecord[]>([]);
@@ -312,6 +314,7 @@ const SocialInboxPanel: React.FC = () => {
 
     return (
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <SocialProcessingJournal />
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                 <div>
                     <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Unified Social Inbox</h2>
