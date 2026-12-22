@@ -98,10 +98,14 @@ describe('buildGeminiEvidenceDependencyGraph', () => {
         expect(trace?.nodes.map((node) => node.id)).toEqual([
             'claim:C1', 'evidence:EI1', 'anomaly:1', 'cluster:SC1', 'position:1:1', 'tension:1',
         ]);
-        expect(trace?.edges.every((edge) =>
-            trace.nodes.some((node) => node.id === edge.from)
-            && trace.nodes.some((node) => node.id === edge.to),
-        )).toBe(true);
+        expect(trace?.edges).toEqual(graph.edges.filter((edge) =>
+            trace?.nodes.some((node) => node.id === edge.from)
+            && trace?.nodes.some((node) => node.id === edge.to),
+        ));
+        // This relationship closes a cycle back to the root and must survive BFS.
+        expect(trace?.edges).toContainEqual(expect.objectContaining({
+            from: 'anomaly:1', to: 'claim:C1', type: 'affects',
+        }));
         expect(trace?.nodes.some((node) => node.id === 'position:1:2')).toBe(false);
     });
 
