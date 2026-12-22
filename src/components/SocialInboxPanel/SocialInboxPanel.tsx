@@ -191,6 +191,37 @@ const SocialInboxPanel: React.FC = () => {
         }
     };
 
+    const handleDraftSend = async (item: SocialDraftRecord) => {
+        if (!selected || selected.id !== item.conversationId || selected.platform !== 'telegram') return;
+        setBusy(true);
+        setError(null);
+        setNotice(null);
+        try {
+            const approval = await toolApprovalService.request({
+                toolId: 'social.draft.send',
+                agentId: ASSISTANT_AGENT_ID,
+                action: 'tool:net',
+                resource: 'telegram.sendText',
+                reason: `Отправка одобренного черновика в Telegram, чат ${selected.recipientId}`,
+                input: { draftId: item.id, conversationId: selected.id, text: item.content },
+                timeoutMs: 120_000,
+            });
+            if (approval !== 'allow') {
+                setNotice('Отправка отменена или не получила подтверждение.');
+                return;
+            }
+            const result = await assistantActionRegistry.run('social.draft.send', { draftId: item.id });
+            if (!result.ok) setError(result.detail);
+            else setNotice(result.detail);
+            await refreshDrafts(item.conversationId);
+            await refreshMessages(item.conversationId);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const handleDraftReview = async (item: SocialDraftRecord, status: 'approved' | 'rejected') => {
         setBusy(true);
         setError(null);
@@ -399,7 +430,12 @@ const SocialInboxPanel: React.FC = () => {
                                                 <button style={buttonStyle} onClick={() => void handleDraftReview(item, 'rejected')} disabled={busy}>Отклонить</button>
                                             </div>
                                         )}
-                                        {item.status === 'approved' && <p style={{ color: 'var(--text-secondary)', fontSize: '0.72rem', margin: '6px 0 0' }}>Одобрено. Отправка пока выполняется отдельно.</p>}
+                                        {item.status === 'approved' && selected.platform === 'telegram' && (
+                                            <button style={{ ...buttonStyle, marginTop: 8 }} onClick={() => void handleDraftSend(item)} disabled={busy}>Отправить в Telegram</button>
+                                        )}
+                                        {item.status === 'approved' && selected.platform !== 'telegram' && <p>Отправка для этой платформы пока недоступна.</p>}
+                                        {(item.status === 'sending' || item.status === 'send_uncertain') && <p>Исход отправки требует проверки. Повторная отправка заблокирована.</p>}
+                                        {item.status === 'sent' && <p>Telegram принял сообщение. Доставка и прочтение не подтверждены.</p>}
                                     </article>
                                 ))}
                             </section>
