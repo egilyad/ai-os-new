@@ -209,6 +209,122 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             },
         },
         {
+            id: 'social.routing.rules.list',
+            group: 'work',
+            description: 'List social routing rules ordered by priority. Rules only resolve assignments; they do not dispatch agents.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    enabled: { type: 'boolean' },
+                    limit: { type: 'integer', minimum: 1, maximum: 100 },
+                },
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const page = await deps.routing.listRules({
+                    enabled: typeof args['enabled'] === 'boolean' ? args['enabled'] : undefined,
+                    limit: typeof args['limit'] === 'number' ? args['limit'] : undefined,
+                });
+                return ok(`${page.length} routing rule(s)`, page.map((rule) =>
+                    `${rule.priority}: ${rule.name} -> ${rule.targetAgentId} [${rule.enabled ? 'enabled' : 'disabled'}; ${rule.platform ?? 'any platform'}; ${rule.accountId ?? 'any account'}; manual override=${rule.overrideManualAssignment}]`,
+                ).join(' | ') || 'No routing rules');
+            },
+        },
+        {
+            id: 'social.routing.rules.create',
+            group: 'work',
+            description: 'Create a social inbound-message routing rule. This only selects an agent assignment; it never starts the agent or sends a reply.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    name: { type: 'string', minLength: 1, maxLength: 120 },
+                    platform: { type: 'string', enum: ['telegram', 'facebook', 'instagram', 'whatsapp'] },
+                    accountId: { type: 'string' },
+                    targetAgentId: { type: 'string' },
+                    priority: { type: 'integer', minimum: -10000, maximum: 10000 },
+                    enabled: { type: 'boolean' },
+                    overrideManualAssignment: { type: 'boolean' },
+                },
+                required: ['name', 'targetAgentId'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const name = str(args['name']);
+                const targetAgentId = str(args['targetAgentId']);
+                const selectedPlatform = args['platform'] === undefined ? undefined : platform(args['platform']);
+                if (!name || !targetAgentId) return fail('name and targetAgentId are required');
+                if (args['platform'] !== undefined && !selectedPlatform) return fail('Unsupported social platform');
+                const rule = await deps.routing.createRule({
+                    name,
+                    targetAgentId,
+                    platform: selectedPlatform,
+                    accountId: str(args['accountId']) || undefined,
+                    priority: typeof args['priority'] === 'number' ? args['priority'] : undefined,
+                    enabled: typeof args['enabled'] === 'boolean' ? args['enabled'] : undefined,
+                    overrideManualAssignment: typeof args['overrideManualAssignment'] === 'boolean' ? args['overrideManualAssignment'] : undefined,
+                    createdBy: deps.actorId ?? 'assistant',
+                });
+                return ok(`Created routing rule ${rule.id}`, JSON.stringify(rule));
+            },
+        },
+        {
+            id: 'social.routing.rules.update',
+            group: 'work',
+            description: 'Update a social routing rule. Changes require approval and affect subsequent inbound messages.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    ruleId: { type: 'string' },
+                    name: { type: 'string', minLength: 1, maxLength: 120 },
+                    platform: { type: 'string', enum: ['telegram', 'facebook', 'instagram', 'whatsapp'] },
+                    accountId: { type: 'string' },
+                    targetAgentId: { type: 'string' },
+                    priority: { type: 'integer', minimum: -10000, maximum: 10000 },
+                    enabled: { type: 'boolean' },
+                    overrideManualAssignment: { type: 'boolean' },
+                },
+                required: ['ruleId'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const ruleId = str(args['ruleId']);
+                if (!ruleId) return fail('ruleId is required');
+                const selectedPlatform = args['platform'] === undefined ? undefined : platform(args['platform']);
+                if (args['platform'] !== undefined && !selectedPlatform) return fail('Unsupported social platform');
+                const patch: Record<string, unknown> = {};
+                for (const key of ['name', 'accountId', 'targetAgentId'] as const) {
+                    if (typeof args[key] === 'string') patch[key] = str(args[key]);
+                }
+                if (args['platform'] !== undefined) patch['platform'] = selectedPlatform;
+                if (typeof args['priority'] === 'number') patch['priority'] = args['priority'];
+                if (typeof args['enabled'] === 'boolean') patch['enabled'] = args['enabled'];
+                if (typeof args['overrideManualAssignment'] === 'boolean') patch['overrideManualAssignment'] = args['overrideManualAssignment'];
+                const rule = await deps.routing.updateRule(ruleId, patch);
+                return ok(`Updated routing rule ${rule.id}`, JSON.stringify(rule));
+            },
+        },
+        {
+            id: 'social.routing.rules.delete',
+            group: 'work',
+            description: 'Delete a social routing rule. Existing queue decisions retain their rule ID for audit.',
+            parameters: {
+                type: 'object',
+                properties: { ruleId: { type: 'string' } },
+                required: ['ruleId'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const ruleId = str(args['ruleId']);
+                if (!ruleId) return fail('ruleId is required');
+                const deleted = await deps.routing.deleteRule(ruleId);
+                return deleted ? ok(`Deleted routing rule ${ruleId}`) : fail('Social routing rule was not found');
+            },
+        },
+        {
             id: 'social.routing.queue.list',
             group: 'work',
             description: 'Read durable social routing queue records without dispatching agent work.',
