@@ -25,6 +25,28 @@ describe('createAssistantSocialActions', () => {
         expect(result.evidence).toContain('telegram/agent-1/123');
     });
 
+
+    it('exposes the conversation graph as a read-only Assistant action', async () => {
+        const graph = {
+            conversationId: 'c1',
+            nodes: [
+                { id: 'c1', kind: 'conversation', label: 'Support chat', timestamp: 1, data: {} },
+                { id: 'm1', kind: 'message', label: 'hello', timestamp: 2, data: {} },
+            ],
+            edges: [{ id: 'contains:c1:m1', from: 'c1', to: 'm1', kind: 'contains' }],
+            hasMoreMessages: false,
+        };
+        const getConversationGraph = vi.fn(async () => graph);
+        const action = createAssistantSocialActions({
+            inbox: { getConversationGraph } as never,
+        }).find((item) => item.id === 'social.conversation.graph')!;
+        expect(action.action).toBe('tool:read');
+        const result = await action.run({ conversationId: 'c1', limit: 25 });
+        expect(getConversationGraph).toHaveBeenCalledWith('c1', { limit: 25 });
+        expect(result.ok).toBe(true);
+        expect(result.evidence).toContain('c1 -[contains]-> m1');
+    });
+
     it('sends only to the explicit Telegram chat and ensures the adapter exists', async () => {
         const sendText = vi.fn(async () => ({ status: 'accepted' as const, platformMessageId: '55', acceptedAt: 1000 }));
         const ensureTelegramAdapter = vi.fn();
