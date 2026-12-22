@@ -209,6 +209,24 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             },
         },
         {
+            id: 'social.routing.agent_availability.get',
+            group: 'work',
+            description: 'Read the current AgentService lifecycle snapshot for a target agent. This is an instantaneous state read, not a reservation or guarantee of execution capacity.',
+            parameters: {
+                type: 'object',
+                properties: { agentId: { type: 'string' } },
+                required: ['agentId'],
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const agentId = str(args['agentId']);
+                if (!agentId) return fail('agentId is required');
+                const snapshot = deps.routing.getAgentAvailability(agentId);
+                return ok(`Agent ${agentId}: ${snapshot.status}`, JSON.stringify(snapshot));
+            },
+        },
+        {
             id: 'social.routing.history.list',
             group: 'work',
             description: 'Read durable routing decisions for one conversation, newest first. Includes assignment source and matched rule ID.',
@@ -253,7 +271,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     limit: typeof args['limit'] === 'number' ? args['limit'] : undefined,
                 });
                 return ok(`${page.length} routing rule(s)`, page.map((rule) =>
-                    `${rule.priority}: ${rule.name} -> ${rule.targetAgentId} [${rule.enabled ? 'enabled' : 'disabled'}; ${rule.platform ?? 'any platform'}; ${rule.accountId ?? 'any account'}; manual override=${rule.overrideManualAssignment}]`,
+                    `${rule.priority}: ${rule.name} -> ${rule.targetAgentId} [${rule.enabled ? 'enabled' : 'disabled'}; ${rule.platform ?? 'any platform'}; ${rule.accountId ?? 'any account'}; manual override=${rule.overrideManualAssignment}; availability=${rule.availabilityPolicy ?? 'any'}]`,
                 ).join(' | ') || 'No routing rules');
             },
         },
@@ -271,6 +289,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     priority: { type: 'integer', minimum: -10000, maximum: 10000 },
                     enabled: { type: 'boolean' },
                     overrideManualAssignment: { type: 'boolean' },
+                    availabilityPolicy: { type: 'string', enum: ['any', 'available_only'] },
                 },
                 required: ['name', 'targetAgentId'],
             },
@@ -290,6 +309,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     priority: typeof args['priority'] === 'number' ? args['priority'] : undefined,
                     enabled: typeof args['enabled'] === 'boolean' ? args['enabled'] : undefined,
                     overrideManualAssignment: typeof args['overrideManualAssignment'] === 'boolean' ? args['overrideManualAssignment'] : undefined,
+                    availabilityPolicy: args['availabilityPolicy'] === 'available_only' ? 'available_only' : args['availabilityPolicy'] === 'any' ? 'any' : undefined,
                     createdBy: deps.actorId ?? 'assistant',
                 });
                 return ok(`Created routing rule ${rule.id}`, JSON.stringify(rule));
@@ -328,6 +348,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (typeof args['priority'] === 'number') patch['priority'] = args['priority'];
                 if (typeof args['enabled'] === 'boolean') patch['enabled'] = args['enabled'];
                 if (typeof args['overrideManualAssignment'] === 'boolean') patch['overrideManualAssignment'] = args['overrideManualAssignment'];
+                if (args['availabilityPolicy'] === 'available_only' || args['availabilityPolicy'] === 'any') patch['availabilityPolicy'] = args['availabilityPolicy'];
                 const rule = await deps.routing.updateRule(ruleId, patch);
                 return ok(`Updated routing rule ${rule.id}`, JSON.stringify(rule));
             },
