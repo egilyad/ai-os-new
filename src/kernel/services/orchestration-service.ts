@@ -147,9 +147,22 @@ export class OrchestrationService {
     setNodeDisabled(nodeId: string, disabled: boolean) {
         if (disabled) this.disabledNodes.add(nodeId);
         else this.disabledNodes.delete(nodeId);
-        const lifecycle: AgentLifecycleState = disabled ? 'paused' : 'ready';
+        const previous = this.lifecycleStates.get(nodeId) ?? 'ready';
+        const activeExecutions = this.activeNodeExecutions.get(nodeId) ?? 0;
+        const lifecycle: AgentLifecycleState = disabled
+            ? 'paused'
+            : activeExecutions > 0
+              ? 'busy'
+              : 'ready';
         this.lifecycleStates.set(nodeId, lifecycle);
         this._trimMap(this.lifecycleStates, this.MAX_LIFECYCLE_STATES);
+        if (previous !== lifecycle) {
+            this.deps.eventBus.emit(EVENTS.AGENT_LIFECYCLE_CHANGE, {
+                id: nodeId,
+                from: previous,
+                to: lifecycle,
+            });
+        }
         if (this.activeTopology) {
             this.activeTopology = {
                 ...this.activeTopology,
@@ -833,7 +846,12 @@ export class OrchestrationService {
         const active = this.activeNodeExecutions.get(node.id) ?? 0;
         if (active <= 1) {
             this.activeNodeExecutions.delete(node.id);
-            this.transitionLifecycle(node, status === 'error' ? 'errored' : 'idle');
+            const finalState: AgentLifecycleState = this.disabledNodes.has(node.id)
+                ? 'paused'
+                : status === 'error'
+                  ? 'errored'
+                  : 'idle';
+            this.transitionLifecycle(node, finalState);
             return;
         }
         this.activeNodeExecutions.set(node.id, active - 1);
