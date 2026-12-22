@@ -14,13 +14,17 @@ internal sealed record ApprovalRequest(
     string SessionId,
     int SessionGeneration,
     string RawUrl,
+    IReadOnlyList<string> AllowedDomains,
     Uri Uri)
 {
     private static readonly Regex HexId = new("^[a-f0-9]{32}$", RegexOptions.CultureInvariant);
+    private static readonly Regex DomainName = new(
+        "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$",
+        RegexOptions.CultureInvariant);
 
     public string ComputeBindingDigest()
     {
-        var canonical = JsonSerializer.SerializeToUtf8Bytes(new
+        var canonical = CanonicalJson.Serialize(new
         {
             agentId = AgentId,
             runId = RunId,
@@ -28,10 +32,17 @@ internal sealed record ApprovalRequest(
             sessionId = SessionId,
             sessionGeneration = SessionGeneration,
             capability = "browser.navigate",
-            args = new { url = RawUrl }
+            args = new { url = RawUrl, allowedDomains = AllowedDomains }
         });
         return Convert.ToHexString(SHA256.HashData(canonical)).ToLowerInvariant();
     }
+
+    public object ToSidecarPayload() => new
+    {
+        action = "goto",
+        url = RawUrl,
+        allowedDomains = AllowedDomains
+    };
 
     public static ApprovalRequest Parse(JsonElement root)
     {
@@ -50,11 +61,11 @@ internal sealed record ApprovalRequest(
             throw new InvalidDataException("Only browser.navigate is enabled in this prototype.");
 
         var generationElement = binding.GetProperty("sessionGeneration");
-        if (!generationElement.TryGetInt32(out var generation) || generation < 0)
-            throw new InvalidDataException("Invalid session generation.");
+        if (!generationElement.TryGetInt32(out var generation) || generation < 1)
+            throw new InvalidDataException("Session generation must be a positive integer.");
 
         var args = binding.GetProperty("args");
-        RequireExact(args, "url");
+        RequireExact(args, "url", "allowedDomains");
         var rawUrl = ReadString(args, "url", 2048);
         if (!System.Uri.TryCreate(rawUrl, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
@@ -63,6 +74,27 @@ internal sealed record ApprovalRequest(
         {
             throw new InvalidDataException("Only absolute HTTP(S) URLs without user-info are allowed.");
         }
+
+        var domainsElement = args.GetProperty("allowedDomains");
+        if (domainsElement.ValueKind != JsonValueKind.Array ||
+            domainsElement.GetArrayLength() is < 1 or > 32)
+            throw new InvalidDataException("An explicit allowlist of 1 to 32 domains is required.");
+
+        var domains = new List<string>();
+        foreach (var item in domainsElement.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String)
+                throw new InvalidDataException("Allowed domains must be strings.");
+            var domain = item.GetString() ?? string.Empty;
+            if (domain != domain.ToLowerInvariant() ||
+                !DomainName.IsMatch(domain) ||
+                !domains.AddUnique(domain))
+                throw new InvalidDataException("Allowed domains must be unique lowercase ASCII DNS names.");
+        }
+
+        var targetHost = uri.IdnHost.ToLowerInvariant();
+        if (!domains.Any(domain => targetHost == domain || targetHost.EndsWith("." + domain, StringComparison.Ordinal)))
+            throw new InvalidDataException("Navigation target is outside the approved domain allowlist.");
 
         return new ApprovalRequest(
             requestId,
@@ -73,6 +105,7 @@ internal sealed record ApprovalRequest(
             ReadString(binding, "sessionId", 128),
             generation,
             rawUrl,
+            domains.AsReadOnly(),
             uri);
     }
 
@@ -101,5 +134,16 @@ internal sealed record ApprovalRequest(
         }
         if (remaining.Count != 0)
             throw new InvalidDataException("Required properties are missing.");
+    }
+}
+
+internal static class ListExtensions
+{
+    public static bool AddUnique(this List<string> values, string value)
+    {
+        if (values.Contains(value, StringComparer.Ordinal))
+            return false;
+        values.Add(value);
+        return true;
     }
 }
