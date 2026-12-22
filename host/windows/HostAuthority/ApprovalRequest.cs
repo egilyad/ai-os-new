@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -88,12 +89,17 @@ internal sealed record ApprovalRequest(
             var domain = item.GetString() ?? string.Empty;
             if (domain != domain.ToLowerInvariant() ||
                 !DomainName.IsMatch(domain) ||
+                Uri.CheckHostName(domain) != UriHostNameType.Dns ||
+                IsLocalName(domain) ||
                 !domains.AddUnique(domain))
                 throw new InvalidDataException("Allowed domains must be unique lowercase ASCII DNS names.");
         }
 
         var targetHost = uri.IdnHost.ToLowerInvariant();
-        if (!domains.Any(domain => targetHost == domain || targetHost.EndsWith("." + domain, StringComparison.Ordinal)))
+        if (IPAddress.TryParse(targetHost, out _) ||
+            Uri.CheckHostName(targetHost) != UriHostNameType.Dns ||
+            IsLocalName(targetHost) ||
+            !domains.Any(domain => targetHost == domain || targetHost.EndsWith("." + domain, StringComparison.Ordinal)))
             throw new InvalidDataException("Navigation target is outside the approved domain allowlist.");
 
         return new ApprovalRequest(
@@ -118,6 +124,12 @@ internal sealed record ApprovalRequest(
             throw new InvalidDataException($"Invalid string field: {name}.");
         return result;
     }
+
+    private static bool IsLocalName(string host) =>
+        host == "localhost" ||
+        host.EndsWith(".localhost", StringComparison.Ordinal) ||
+        host.EndsWith(".local", StringComparison.Ordinal) ||
+        host.EndsWith(".internal", StringComparison.Ordinal);
 
     private static bool IsUnsafeDisplayCharacter(char value) =>
         char.IsControl(value) || CharUnicodeInfo.GetUnicodeCategory(value) == UnicodeCategory.Format;
