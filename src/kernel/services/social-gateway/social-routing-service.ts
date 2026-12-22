@@ -213,11 +213,11 @@ export class SocialRoutingService {
         let processed = 0;
         let failed = 0;
         try {
-            const [queued, failed] = await Promise.all([
+            const [queuedPage, failedPage] = await Promise.all([
                 this.listQueue({ status: 'queued', limit }),
                 this.listQueue({ status: 'failed', limit }),
             ]);
-            const pending = [...queued.items, ...failed.items]
+            const pending = [...queuedPage.items, ...failedPage.items]
                 .sort((a, b) => a.createdAt - b.createdAt)
                 .slice(0, normalizeLimit(limit));
             for (const item of pending) {
