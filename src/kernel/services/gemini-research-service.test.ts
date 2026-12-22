@@ -1220,4 +1220,68 @@ describe('GeminiAugmentedResearchService', () => {
         expect(prompt).toContain('Different provider record');
     });
 
+    it('leaves anomaly claim source references unresolved when provider IDs collide', async () => {
+        const source = (sourceType: string, url: string, title: string) => ({
+            id: 'shared-id',
+            title,
+            url,
+            snippet: `Snippet for ${title}.`,
+            category: 'academic',
+            sourceType,
+            relevanceScore: 0.8,
+            timestamp: 123456,
+        });
+        const session = {
+            id: 'session-source-id-collision',
+            title: 'Provider ID collision',
+            initialQuestion: 'Which source supports the claim?',
+            status: 'complete',
+            createdAt: 1,
+            updatedAt: 2,
+            loops: [
+                {
+                    question: { id: 'q1', text: 'First source', parentId: null, depth: 0, timestamp: 1 },
+                    sources: [source('arxiv', 'https://example.org/arxiv-record', 'Arxiv record')],
+                    claims: [{
+                        id: 'claim-1',
+                        text: 'A claim with an ambiguous source reference.',
+                        sourceId: 'shared-id',
+                        confidence: 0.8,
+                        contradictions: [],
+                        timestamp: 1,
+                    }],
+                    synthesis: null,
+                    status: 'complete',
+                    startedAt: 1,
+                },
+                {
+                    question: { id: 'q2', text: 'Second source', parentId: 'q1', depth: 1, timestamp: 2 },
+                    sources: [source('pubmed', 'https://example.org/pubmed-record', 'PubMed record')],
+                    claims: [],
+                    synthesis: null,
+                    status: 'complete',
+                    startedAt: 2,
+                },
+            ],
+        };
+        const generateContent = vi.fn().mockResolvedValue({
+            content: JSON.stringify({ anomalies: [] }),
+            latency: 1,
+            tokens: { prompt: 1, completion: 1, total: 2 },
+        });
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: { getSession: vi.fn(() => session) } as never,
+        });
+
+        await service.detectAnomalies('session-source-id-collision');
+
+        const prompt = (generateContent.mock.calls[0]?.[0] as Array<{ content?: string }>)
+            .map((message) => message.content)
+            .join('\\n');
+        expect(prompt).toContain('Arxiv record');
+        expect(prompt).toContain('PubMed record');
+        expect(prompt).toContain('Source reference: unresolved');
+    });
+
 });
