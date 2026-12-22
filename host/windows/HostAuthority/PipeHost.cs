@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.IO.Pipes;
 using System.Text.Json;
+using System.Security.Cryptography;
+using Microsoft.Data.Sqlite;
 
 namespace SuperAgents.HostAuthority;
 
@@ -37,7 +39,7 @@ internal sealed class PipeHost
                 Console.Error.WriteLine("Rejected local IPC request: frame timeout");
             }
             catch (Exception exception) when (
-                exception is IOException or JsonException or InvalidDataException or ArgumentException)
+                exception is IOException or JsonException or InvalidDataException or ArgumentException or SqliteException or InvalidOperationException or CryptographicException)
             {
                 // Malformed or disconnected clients never receive an approval.
                 Console.Error.WriteLine($"Rejected local IPC request: {exception.GetType().Name}");
