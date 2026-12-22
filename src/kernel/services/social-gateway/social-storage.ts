@@ -34,6 +34,8 @@ export interface SocialUpdateCursorRecord {
     accountId: string;
     nextOffset: number;
     updatedAt: number;
+    leaseOwner?: string;
+    leaseExpiresAt?: number;
 }
 
 export const SocialConversationRecordSchema = z.object({
@@ -69,4 +71,6 @@ export const SocialUpdateCursorRecordSchema = z.object({
     accountId: z.string().min(1),
     nextOffset: z.number().int().nonnegative(),
     updatedAt: z.number().finite(),
+    leaseOwner: z.string().min(1).optional(),
+    leaseExpiresAt: z.number().finite().optional(),
 });
