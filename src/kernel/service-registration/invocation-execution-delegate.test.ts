@@ -15,6 +15,7 @@ describe('InvocationExecutionDelegate social message context', () => {
         const director = {
             loadScenario: vi.fn(async () => scenario),
             run: vi.fn(async () => undefined),
+            getSession: vi.fn(() => ({ id: 'director-session-1' })),
         };
         const debate = { startDebate: vi.fn(), getRunCompletion: vi.fn() };
         const delegate = new InvocationExecutionDelegate(
@@ -32,6 +33,6 @@ describe('InvocationExecutionDelegate social message context', () => {
         );
         expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({ topic: task }));
         expect(director.loadScenario).toHaveBeenCalledWith('scenario-social-1', 'invocation-1');
-        expect(result.target).toEqual({ kind: 'conversation', ref: 'scenario-social-1' });
+        expect(result.target).toEqual({ kind: 'conversation', ref: 'director-session-1' });
     });
 });
