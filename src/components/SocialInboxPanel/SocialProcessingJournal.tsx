@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { assistantActionRegistry, toolApprovalService } from '../../kernel/instances/services-core';
 import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
 
@@ -17,11 +17,14 @@ export const SocialProcessingJournal: React.FC = () => {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [open, setOpen] = useState(false);
+    const requestVersion = useRef(0);
 
     const load = useCallback(async (afterId?: string) => {
+        const version = ++requestVersion.current;
         const result = await assistantActionRegistry.run('social.routing.processing.inspect', { limit: 20, afterId });
         if (!result.ok || !result.evidence) throw new Error(result.detail || 'Журнал недоступен');
         const page = JSON.parse(result.evidence) as { items: JournalItem[]; nextAfterId?: string };
+        if (version !== requestVersion.current) return;
         setItems(page.items);
         setCursor(afterId);
         setNext(page.nextAfterId);
@@ -32,7 +35,7 @@ export const SocialProcessingJournal: React.FC = () => {
         let active = true;
         setBusy(true);
         load().catch(e => { if (active) setError(String(e)); }).finally(() => { if (active) setBusy(false); });
-        return () => { active = false; };
+        return () => { active = false; requestVersion.current++; };
     }, [open, load]);
 
     const refresh = async (afterId?: string) => {
