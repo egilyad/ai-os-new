@@ -99,6 +99,7 @@ export interface SocialRoutingQueueRecord {
     createdAt: number;
     updatedAt: number;
     routedAt?: number;
+    assignmentSnapshot?: { agentId: string | null; updatedAt: number | null };
     processing?: {
         state: 'running' | 'completed' | 'uncertain';
         agentId: string;
@@ -126,6 +127,10 @@ export const SocialRoutingQueueRecordSchema = z.object({
     createdAt: z.number().finite(),
     updatedAt: z.number().finite(),
     routedAt: z.number().finite().optional(),
+    assignmentSnapshot: z.object({
+        agentId: z.string().min(1).nullable(),
+        updatedAt: z.number().finite().nullable(),
+    }).optional(),
     processing: z.object({
         state: z.enum(['running', 'completed', 'uncertain']),
         agentId: z.string().min(1),
