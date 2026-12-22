@@ -4,7 +4,8 @@ export type InvocationSource =
     | 'expertise-match'
     | 'module-event'
     | 'consensus-request'
-    | 'schedule';
+    | 'schedule'
+    | 'social-inbox';
 
 export interface InvocationCaller {
     kind: 'human' | 'event' | 'schedule';
@@ -17,6 +18,7 @@ export type InvocationContext =
     | { type: 'forum-topic'; ref: string }
     | { type: 'room'; ref: string }
     | { type: 'conversation'; ref: string }
+    | { type: 'social-message'; ref: string }
     | { type: 'scheduled'; ref: string };
 
 export type ExecutionMode = 'chat' | 'debate' | 'director-scenario';
