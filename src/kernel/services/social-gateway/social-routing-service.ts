@@ -154,6 +154,33 @@ export class SocialRoutingService {
         return { items: remaining.slice(0, limit), hasMore: remaining.length > limit };
     }
 
+    /** Atomically claim a routed record before invoking an agent. A previous
+     * running/uncertain/completed claim is never automatically retried. */
+    async claimProcessing(queueId: string, agentId: string): Promise<boolean> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.socialRoutingQueue, db.socialConversations, async () => {
+            const item = await db.socialRoutingQueue.get(queueId);
+            if (!item || item.status !== 'routed' || item.assignedAgentId !== agentId || item.processing) return false;
+            const conversation = await db.socialConversations.get(item.conversationId);
+            if (conversation?.assignedAgentId !== agentId) return false;
+            const now = Date.now();
+            await db.socialRoutingQueue.put({ ...item, processing: { state: 'running', agentId, startedAt: now }, updatedAt: now });
+            return true;
+        });
+    }
+
+    async finishProcessing(queueId: string, agentId: string, state: 'completed' | 'uncertain', detail: string): Promise<void> {
+        const db = getDexieDb();
+        await db.transaction('rw', db.socialRoutingQueue, async () => {
+            const item = await db.socialRoutingQueue.get(queueId);
+            if (!item?.processing || item.processing.state !== 'running' || item.processing.agentId !== agentId) {
+                throw new Error('Social processing claim is missing or changed');
+            }
+            const now = Date.now();
+            await db.socialRoutingQueue.put({ ...item, processing: { ...item.processing, state, finishedAt: now, detail: detail.slice(0, 4000) }, updatedAt: now });
+        });
+    }
+
     getAgentAvailability(agentId: string): SocialAgentAvailabilitySnapshot {
         if (!agentId.trim()) throw new Error('agentId is required');
         return this.availabilityProvider?.getAvailability(agentId) ?? {
