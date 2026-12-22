@@ -289,3 +289,12 @@ Source changes and test cases are committed. Tests have not been run in this env
 ### Validation
 
 Tests were updated but have not been executed in this environment. GitHub Actions status must be checked independently; no successful CI result is claimed. Before wiring the verifier, run the Sidecar unit suite and test concurrent consumption against the same SQLite file, process restart, disk-full/read-only failure, and backup/restore behavior.
+
+
+## B6.12.4.5.4 — Wire envelope module into the existing CI gate (2026-12-22)
+
+- Repository audit found that `.github/workflows/ci.yml` already contains a dedicated `browser-sidecar-tests` job. A second branch-local workflow would have duplicated that gate and would not be a reliable substitute for the repository's default-branch workflow.
+- Updated the existing CI job's Python compilation step to include `execution_envelope.py` alongside `server.py` and `ssrf_guard.py`. The same job runs `unittest discover -s tests -v`, including the durable replay and concurrency tests.
+- Removed the redundant branch-local workflow file.
+- The PR head was verified as `d2f25084373f53db184e3a801c6ce3cbbc722843`; PR #57 remains open, draft, and unmerged.
+- GitHub returned no workflow runs or combined status for this head at audit time. CI execution is therefore still unverified; no pass is claimed.
