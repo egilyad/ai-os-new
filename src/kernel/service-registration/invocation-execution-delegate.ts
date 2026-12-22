@@ -58,9 +58,11 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
         if (mode !== 'debate' && only?.id === ASSISTANT_AGENT_ID) {
             const brain = this.assistant?.();
             if (brain) {
-                const prompt = context.type === 'social-message'
-                    ? (reason || 'Process the inbound social message')
-                    : (context.ref || 'Scheduled task');
+                const prompt = context.type === 'social-message' || context.type === 'scheduled'
+                    ? (reason || context.ref || 'Process the task')
+                    : (context.ref || reason || 'Invocation task');
+                const diaryLabel = context.type === 'social-message' ? 'Social handoff' : 'Scheduled run';
+                const diaryTags = context.type === 'social-message' ? ['social', 'handoff'] : ['schedule'];
                 const completed = (async () => {
                     try {
                         const answer = await brain.ask({ text: prompt });
@@ -68,11 +70,11 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
                             ?.()
                             ?.write({
                                 kind: 'action',
-                                text: `Scheduled run "${prompt}" → ${(answer.content || '')
+                                text: `${diaryLabel} "${prompt}" → ${(answer.content || '')
                                     .replace(/\s+/g, ' ')
                                     .slice(0, 200)}`,
                                 outcome: 'success',
-                                tags: ['schedule'],
+                                tags: diaryTags,
                             })
                             .catch(() => undefined);
                     } catch (e) {
@@ -80,7 +82,7 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
                             ?.()
                             ?.write({
                                 kind: 'action',
-                                text: `Scheduled run "${prompt}" failed: ${
+                                text: `${diaryLabel} "${prompt}" failed: ${
                                     e instanceof Error ? e.message : String(e)
                                 }`,
                                 outcome: 'failure',
