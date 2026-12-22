@@ -181,6 +181,61 @@ describe('ChatExecutor', () => {
         });
     });
 
+    describe('agent activity tracking', () => {
+        it('tracks requests by agent until the request actually settles', async () => {
+            let resolveSend!: (value: { content: string; tokens: number; finishReason: string }) => void;
+            deps.llmClient.sendMessage = vi.fn(() => new Promise((resolve) => {
+                resolveSend = resolve;
+            })) as unknown as ILLMClientService['sendMessage'];
+
+            executor.handleMessage(makeRequest({
+                options: { ...makeRequest().options, metadata: { agentId: 'agent-chat-1' } },
+            }));
+
+            await vi.waitFor(() => {
+                expect(executor.getActiveExecutionSnapshot('agent-chat-1').count).toBe(1);
+            });
+            expect(executor.getActiveAgentIds()).toContain('agent-chat-1');
+
+            resolveSend({ content: 'finished', tokens: 4, finishReason: 'stop' });
+            await vi.waitFor(() => {
+                expect(executor.getActiveExecutionSnapshot('agent-chat-1')).toEqual({
+                    count: 0,
+                    observedAt: null,
+                });
+            });
+            expect(executor.getActiveAgentIds()).not.toContain('agent-chat-1');
+        });
+
+        it('tracks concurrent requests for the same agent independently', async () => {
+            const resolvers: Array<(value: { content: string; tokens: number; finishReason: string }) => void> = [];
+            deps.llmClient.sendMessage = vi.fn(() => new Promise((resolve) => {
+                resolvers.push(resolve);
+            })) as unknown as ILLMClientService['sendMessage'];
+
+            executor.handleMessage(makeRequest({
+                requestId: 'req-agent-a',
+                options: { ...makeRequest().options, metadata: { agentId: 'agent-chat-2' } },
+            }));
+            executor.handleMessage(makeRequest({
+                requestId: 'req-agent-b',
+                options: { ...makeRequest().options, metadata: { agentId: 'agent-chat-2' } },
+            }));
+
+            await vi.waitFor(() => {
+                expect(executor.getActiveExecutionSnapshot('agent-chat-2').count).toBe(2);
+            });
+            resolvers[0]?.({ content: 'first', tokens: 2, finishReason: 'stop' });
+            await vi.waitFor(() => {
+                expect(executor.getActiveExecutionSnapshot('agent-chat-2').count).toBe(1);
+            });
+            resolvers[1]?.({ content: 'second', tokens: 2, finishReason: 'stop' });
+            await vi.waitFor(() => {
+                expect(executor.getActiveExecutionSnapshot('agent-chat-2').count).toBe(0);
+            });
+        });
+    });
+
     describe('handleMessage', () => {
         it('should emit done response on successful LLM call', async () => {
             const req = makeRequest();
