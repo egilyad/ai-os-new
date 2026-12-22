@@ -6,7 +6,9 @@ import {
     ensureTelegramSocialAdapter,
     telegramUpdateService,
     toolApprovalService,
+    assistantActionRegistry,
 } from '../../kernel/instances/services-core';
+import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
 import type { SocialConversationRecord, SocialMessageRecord } from '../../kernel/services/social-gateway/social-storage';
 
 type PlatformFilter = 'all' | 'telegram' | 'facebook' | 'instagram' | 'whatsapp';
@@ -125,6 +127,40 @@ const SocialInboxPanel: React.FC = () => {
         try {
             await socialInboxService.markRead(selected.id);
             await refreshConversations();
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : String(cause));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleHandoff = async () => {
+        if (!selected?.assignedAgentId) return;
+        setBusy(true);
+        setError(null);
+        setNotice(null);
+        try {
+            const approval = await toolApprovalService.request({
+                toolId: 'social.conversation.handoff',
+                agentId: ASSISTANT_AGENT_ID,
+                action: 'tool:write',
+                resource: 'social.conversation.handoff',
+                reason: `Передача последнего входящего сообщения агенту ${selected.assignedAgentId}`,
+                input: { conversationId: selected.id },
+                timeoutMs: 120_000,
+            });
+            if (approval !== 'allow') {
+                setNotice('Передача агенту отменена или не получила подтверждение.');
+                return;
+            }
+            const result = await assistantActionRegistry.run('social.conversation.handoff', {
+                conversationId: selected.id,
+            });
+            if (!result.ok) {
+                setError(result.detail);
+                return;
+            }
+            setNotice(`${result.detail}. ${result.evidence ?? ''}`);
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         } finally {
@@ -270,9 +306,16 @@ const SocialInboxPanel: React.FC = () => {
                                     <strong>{selected.title || selected.recipientId}</strong>
                                     <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>{selected.platform} · {selected.accountId} · chat {selected.recipientId}</div>
                                 </div>
-                                <button style={buttonStyle} onClick={() => void handleMarkRead()} disabled={busy || selected.unreadCount === 0}>
-                                    Отметить прочитанным ({selected.unreadCount})
-                                </button>
+                                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                    {selected.assignedAgentId && (
+                                        <button style={buttonStyle} onClick={() => void handleHandoff()} disabled={busy}>
+                                            {busy ? 'Обработка…' : `Передать агенту · ${selected.assignedAgentId}`}
+                                        </button>
+                                    )}
+                                    <button style={buttonStyle} onClick={() => void handleMarkRead()} disabled={busy || selected.unreadCount === 0}>
+                                        Отметить прочитанным ({selected.unreadCount})
+                                    </button>
+                                </div>
                             </div>
                             <div style={{ padding: '0.75rem', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                                 {messages.length === 0 && <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Сообщений пока нет.</p>}
