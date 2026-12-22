@@ -209,6 +209,51 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
             },
         },
         {
+            id: 'social.routing.queue.list',
+            group: 'work',
+            description: 'Read durable social routing queue records without dispatching agent work.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    status: { type: 'string', enum: ['queued', 'routed', 'failed'] },
+                    limit: { type: 'integer', minimum: 1, maximum: 100 },
+                },
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const status = args['status'];
+                if (status !== undefined && status !== 'queued' && status !== 'routed' && status !== 'failed') {
+                    return fail('Unsupported routing queue status');
+                }
+                const page = await deps.routing.listQueue({
+                    status: status as 'queued' | 'routed' | 'failed' | undefined,
+                    limit: typeof args['limit'] === 'number' ? args['limit'] : undefined,
+                });
+                return ok(
+                    `${page.items.length} routing record(s)${page.hasMore ? ' (more available)' : ''}`,
+                    page.items.map((item) => `${item.status}: ${item.platform}/${item.accountId}/${item.conversationId}/${item.platformMessageId} attempts=${item.attempts}`).join(' | ') || 'Routing queue is empty',
+                );
+            },
+        },
+        {
+            id: 'social.routing.queue.recover',
+            group: 'work',
+            description: 'Retry queued or failed routing records. This only resolves assignments and never starts agents or sends replies.',
+            parameters: {
+                type: 'object',
+                properties: { limit: { type: 'integer', minimum: 1, maximum: 100 } },
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const result = await deps.routing.processPending(
+                    typeof args['limit'] === 'number' ? args['limit'] : undefined,
+                );
+                return ok(`Routing recovery processed ${result.processed}; failed ${result.failed}`, JSON.stringify(result));
+            },
+        },
+        {
             id: 'social.telegram.send_text',
             group: 'work',
             description: 'Send a Telegram text message to an explicit numeric chat ID. The Assistant permission gate asks for human approval before sending.',
