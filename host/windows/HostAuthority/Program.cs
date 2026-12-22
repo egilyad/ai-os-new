@@ -32,7 +32,9 @@ internal static class Program
 
         try
         {
-            await new PipeHost().RunAsync(shutdown.Token);
+            using var security = HostSecurityStore.OpenDefault();
+            Console.WriteLine($"Security store ready: {security.DataDirectory}");
+            await new PipeHost(security.Ledger).RunAsync(shutdown.Token);
             return 0;
         }
         catch (OperationCanceledException)
