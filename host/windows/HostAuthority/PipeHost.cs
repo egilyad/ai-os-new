@@ -48,6 +48,8 @@ internal sealed class PipeHost
         RejectDuplicateProperties(document.RootElement);
 
         var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("IPC message must be a JSON object.");
         var type = RequiredString(root, "type", 32);
         var version = RequiredInt32(root, "protocolVersion");
         if (version != 1)
@@ -92,7 +94,7 @@ internal sealed class PipeHost
         if (length is 0 or > MaxFrameBytes)
             throw new InvalidDataException("Invalid IPC frame length.");
 
-        var payload = new byte[length];
+        var payload = new byte[checked((int)length)];
         await ReadExactlyAsync(stream, payload, cancellationToken);
         return payload;
     }
