@@ -155,14 +155,14 @@ export class LlmCouncilPort implements ICouncilLlmPort {
 
     async draftStance(input: {
         topic: string;
-        participant: { id: string; name: string; kind: string };
+        participant: { id: string; agentId?: string; name: string; kind: string };
     }): Promise<string> {
         return chatWithFallback(
             this.opts,
             `You are ${input.participant.name} (${input.participant.kind}) in a structured debate. Be sharp and evidence-driven.`,
             `Topic: ${input.topic}\nDraft your opening stance in 5 sentences or less.`,
-            { agentId: input.participant.id, role: input.participant.kind },
-            input.participant.id,
+            { ...(input.participant.agentId ? { agentId: input.participant.agentId } : {}), role: input.participant.kind },
+            input.participant.agentId,
         );
     }
 
