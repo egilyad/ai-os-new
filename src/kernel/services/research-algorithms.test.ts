@@ -151,4 +151,28 @@ describe('computeFactCheck evidence attribution', () => {
         expect(mainCheck?.contradictingSources[0]?.id).toBe('source-b');
         expect(mainCheck?.supportingSources).toEqual([]);
     });
+    it('does not choose an arbitrary source when a contradiction source ID is duplicated within a loop', () => {
+        const session = factCheckSession([{
+            question: { id: 'q1', text: 'Check', parentId: null, depth: 0, timestamp: 1 },
+            sources: [
+                factCheckSource('source-a', 'Study A'),
+                factCheckSource('shared-source', 'Study B'),
+                factCheckSource('shared-source', 'Study C'),
+            ],
+            claims: [
+                factCheckClaim('claim-a', 'source-a', ['claim-b']),
+                factCheckClaim('claim-b', 'shared-source'),
+            ],
+            synthesis: null,
+            status: 'complete',
+            startedAt: 1,
+        }]);
+
+        const result = computeFactCheck(session);
+        const mainCheck = result.checks[0];
+
+        expect(mainCheck?.status).toBe('unverifiable');
+        expect(mainCheck?.contradictingSources).toEqual([]);
+    });
+
 });
