@@ -73,7 +73,6 @@ export function traceGeminiEvidenceDependencyGraph(
     const visited = new Set<string>([startNodeId]);
     const queue = [startNodeId];
     const nodes: GeminiEvidenceGraphNode[] = [root];
-    const edges: GeminiEvidenceGraphEdge[] = [];
 
     while (queue.length > 0) {
         const currentId = queue.shift()!;
@@ -87,10 +86,12 @@ export function traceGeminiEvidenceDependencyGraph(
             visited.add(neighborId);
             queue.push(neighborId);
             nodes.push(neighbor);
-            edges.push(edge);
         }
     }
 
+    // Keep every recorded relationship inside the component, including cycles
+    // and multiple typed links that do not discover a new BFS node.
+    const edges = graph.edges.filter((edge) => visited.has(edge.from) && visited.has(edge.to));
     return { rootNodeId: startNodeId, nodes, edges };
 }
 
