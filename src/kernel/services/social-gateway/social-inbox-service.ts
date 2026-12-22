@@ -84,6 +84,17 @@ export class SocialInboxService {
         return { items: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
+    /** Latest inbound independently of outbound traffic and page size. */
+    async getLatestInboundMessage(conversationId: string): Promise<SocialMessageRecord | null> {
+        if (!conversationId.trim()) throw new Error('conversationId is required');
+        const rows = await getDexieDb().socialMessages
+            .orderBy('sentAt')
+            .reverse()
+            .filter((row) => row.conversationId === conversationId && row.direction === 'inbound')
+            .toArray();
+        return rows.sort((a, b) => b.sentAt - a.sentAt || b.id.localeCompare(a.id))[0] ?? null;
+    }
+
     async listMessages(
         conversationId: string,
         options: ListSocialMessagesOptions = {},
