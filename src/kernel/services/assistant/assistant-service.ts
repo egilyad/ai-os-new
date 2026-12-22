@@ -25,6 +25,8 @@ import type {
     AssistantTurnResult,
 } from '../../contracts/assistant';
 import type { IToolApprovalService } from '../../contracts/tool-approval';
+import { digestApprovalInput } from '../agems-approval-service';
+import type { AgemsApprovalService } from '../agems-approval-service';
 import type { IDistributedLock, LockAcquisition } from '../../contracts/cross-tab-lock';
 import type { IEventBus } from '../../types/interfaces';
 import { EVENTS } from '../../events/event-names';
@@ -271,6 +273,8 @@ export interface AssistantServiceDeps {
     lifecycle?: { status(agentId: string): string };
     permissionService?: AgentPermissionService;
     approvalService?: IToolApprovalService;
+    /** Durable one-use authority for browser mutations; required for browser writes. */
+    browserApprovalAuthority?: Pick<AgemsApprovalService, 'requestApproval' | 'resolve' | 'claimBound'>;
     /** Cross-tab lease protecting browser mutations from concurrent Assistant turns. */
     browserMutationLock?: IDistributedLock;
     /** The trust ledger — what is verified vs only documented. */
@@ -554,8 +558,46 @@ export class AssistantService {
             input: action.approvalInput?.(args) ?? args,
         });
         if (signal?.aborted) return { ok: false, detail: 'Action cancelled after approval; execution was not started.' };
-        if (verdict === 'allow') return null;
-        return { ok: false, detail: 'The user did not allow this action.' };
+        if (verdict !== 'allow') return { ok: false, detail: 'The user did not allow this action.' };
+
+        // Browser writes need a second, durable proof after the existing human
+        // approval UI has returned allow. The binding is created by kernel code,
+        // never from model-supplied approval IDs or digests.
+        if (/^assistant\\.browser\\.(navigate|click|fill)$/.test(action.id)) {
+            const authority = this.deps.browserApprovalAuthority;
+            if (!authority || !action.approvalBindingInput) {
+                return { ok: false, detail: 'Browser action blocked: durable approval authority is unavailable.' };
+            }
+            try {
+                const bindingInput = await action.approvalBindingInput(args);
+                const request = await authority.requestApproval({
+                    agentId: this.deps.agentId,
+                    toolName: action.id,
+                    toolInput: bindingInput,
+                    category: 'browser',
+                    riskLevel: 'high',
+                    description: action.approvalReason?.(args) ?? action.id,
+                    expiresAt: Date.now() + 120_000,
+                });
+                if (!Number.isSafeInteger(request.id) || (request.id as number) < 1) {
+                    throw new Error('durable approval did not return a valid request ID');
+                }
+                await authority.resolve(request.id as number, 'APPROVED', undefined, 'human:assistant-approval-ui');
+                await authority.claimBound({
+                    approvalRequestId: request.id as number,
+                    expectedAgentId: this.deps.agentId,
+                    expectedToolName: action.id,
+                    expectedInputDigest: await digestApprovalInput(bindingInput),
+                });
+            } catch (error) {
+                LOGGER.warn('Assistant', 'browser action blocked because durable approval could not be claimed', {
+                    action: action.id,
+                    error: error instanceof Error ? error.message : String(error),
+                });
+                return { ok: false, detail: 'Browser action blocked: durable approval could not be verified and consumed.' };
+            }
+        }
+        return null;
     }
 
     /** Browser mutations require a durable audit intent before the sidecar is invoked. */
