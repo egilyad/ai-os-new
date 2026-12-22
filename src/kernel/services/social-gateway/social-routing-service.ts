@@ -126,6 +126,20 @@ export class SocialRoutingService {
         return { items: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
+    async listDecisionHistory(options: { conversationId: string; limit?: number }): Promise<SocialRoutingQueueRecord[]> {
+        const conversationId = options.conversationId.trim();
+        if (!conversationId) throw new Error('conversationId is required');
+        const limit = normalizeLimit(options.limit);
+        const rows = await getDexieDb().socialRoutingQueue
+            .where('conversationId')
+            .equals(conversationId)
+            .toArray();
+        return rows
+            .filter((item) => item.status === 'routed')
+            .sort((a, b) => (b.routedAt ?? b.updatedAt) - (a.routedAt ?? a.updatedAt) || a.id.localeCompare(b.id))
+            .slice(0, limit);
+    }
+
     async listRules(options: { enabled?: boolean; limit?: number } = {}): Promise<SocialRoutingRuleRecord[]> {
         const limit = normalizeLimit(options.limit);
         const rows = await getDexieDb().socialRoutingRules.toArray();
@@ -272,16 +286,18 @@ export class SocialRoutingService {
                 });
                 return { result: null, alreadyRouted: false };
             }
-            const rules = (await db.socialRoutingRules.toArray())
+            const matchingRules = (await db.socialRoutingRules.toArray())
                 .filter((rule) => rule.enabled
                     && rule.eventType === 'message_received'
                     && (!rule.platform || rule.platform === queueItem.platform)
                     && (!rule.accountId || rule.accountId === queueItem.accountId))
                 .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt || a.id.localeCompare(b.id));
-            const matchingRule = rules[0];
             const hasManualAssignment = Boolean(conversation.assignedAgentId);
-            const useRule = Boolean(matchingRule)
-                && (!hasManualAssignment || matchingRule!.overrideManualAssignment);
+            // A manual assignment is preserved unless an explicitly overriding rule matches.
+            const matchingRule = hasManualAssignment
+                ? matchingRules.find((rule) => rule.overrideManualAssignment)
+                : matchingRules[0];
+            const useRule = Boolean(matchingRule);
             const assignedAgentId = hasManualAssignment && !useRule
                 ? conversation.assignedAgentId!
                 : useRule ? matchingRule!.targetAgentId : null;
