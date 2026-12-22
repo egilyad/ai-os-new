@@ -331,17 +331,26 @@ export class SocialRoutingService {
             const eligibleRules = hasManualAssignment
                 ? matchingRules.filter((rule) => rule.overrideManualAssignment)
                 : matchingRules;
+            let matchingRuleAvailability: SocialAgentAvailabilitySnapshot | null = null;
             const matchingRule = eligibleRules.find((rule) => {
-                if (rule.availabilityPolicy !== 'available_only') return true;
-                return this.getAgentAvailability(rule.targetAgentId).status === 'available';
+                const snapshot = this.getAgentAvailability(rule.targetAgentId);
+                if (rule.availabilityPolicy === 'available_only' && snapshot.status !== 'available') {
+                    return false;
+                }
+                // Keep the exact snapshot used to accept this rule; do not query
+                // availability again and persist a different state for the same decision.
+                matchingRuleAvailability = snapshot;
+                return true;
             });
             const useRule = Boolean(matchingRule);
             const assignedAgentId = hasManualAssignment && !useRule
                 ? conversation.assignedAgentId!
                 : useRule ? matchingRule!.targetAgentId : null;
-            const availabilitySnapshot = assignedAgentId
-                ? this.getAgentAvailability(assignedAgentId)
-                : { agentId: '', status: 'unknown' as const, observedAt: Date.now(), source: 'unavailable' as const };
+            const availabilitySnapshot = useRule && matchingRuleAvailability
+                ? matchingRuleAvailability
+                : assignedAgentId
+                    ? this.getAgentAvailability(assignedAgentId)
+                    : { agentId: '', status: 'unknown' as const, observedAt: Date.now(), source: 'unavailable' as const };
             const availabilityStatus = availabilitySnapshot.status;
             const decisionSource: SocialRoutingResult['decisionSource'] = hasManualAssignment && !useRule
                 ? 'manual'
