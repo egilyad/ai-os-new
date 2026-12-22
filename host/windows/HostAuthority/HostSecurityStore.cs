@@ -51,7 +51,7 @@ internal sealed class HostSecurityStore : IDisposable
     private static byte[] LoadOrCreateKey(string keyPath)
     {
         if (File.Exists(keyPath))
-            return UnprotectKey(File.ReadAllBytes(keyPath));
+            return UnprotectKey(ReadProtectedKeyFile(keyPath));
 
         var plaintext = RandomNumberGenerator.GetBytes(32);
         byte[] protectedBytes;
@@ -101,6 +101,14 @@ internal sealed class HostSecurityStore : IDisposable
                 // A leftover DPAPI ciphertext is not signing-key plaintext.
             }
         }
+    }
+
+    private static byte[] ReadProtectedKeyFile(string keyPath)
+    {
+        var length = new FileInfo(keyPath).Length;
+        if (length is <= 0 or > 4096)
+            throw new CryptographicException("Stored DPAPI key blob has an invalid size.");
+        return File.ReadAllBytes(keyPath);
     }
 
     private static byte[] UnprotectKey(byte[] protectedBytes)
