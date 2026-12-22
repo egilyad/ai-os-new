@@ -88,6 +88,7 @@ export class AgentService implements IAgentResolver {
     private stats: Map<string, AgentStats> = new Map();
     private groups: AgentGroup[] = [];
     private lifecycleStates = new Map<string, AgentLifecycleState>();
+    private lifecycleStateObservedAt = new Map<string, number>();
     private unsubs: Array<() => void> = [];
     private _onUnload: (() => void) | null = null;
 
@@ -367,6 +368,7 @@ export class AgentService implements IAgentResolver {
         }
         if (added) {
             this.lifecycleStates.set(this.systemAgentNodes[0]!.id, 'ready');
+            this.lifecycleStateObservedAt.set(this.systemAgentNodes[0]!.id, Date.now());
             LOGGER.info(
                 'AgentService',
                 'Seeded built-in agents into the mounted topology',
@@ -482,6 +484,7 @@ export class AgentService implements IAgentResolver {
                 to: AgentLifecycleState;
             }>(EVENTS.AGENT_LIFECYCLE_CHANGE, (d) => {
                 this.lifecycleStates.set(d.id, d.to);
+                this.lifecycleStateObservedAt.set(d.id, Date.now());
             }),
             this.deps.eventBus.onSafe<{ id: string }>(EVENTS.AGENT_HEALTH_CHANGE, () => {
                 if (this.autoSpawnConfig.enabled) this.evaluateAutoSpawn();
@@ -729,6 +732,7 @@ export class AgentService implements IAgentResolver {
         this.deps.orchestrator.mount({ ...top });
         this.transitionLifecycle(agentId, this.lifecycleStates.get(agentId), 'terminated');
         this.lifecycleStates.delete(agentId);
+        this.lifecycleStateObservedAt.delete(agentId);
         for (const group of this.groups) {
             group.agentIds = group.agentIds.filter((id) => id !== agentId);
         }
@@ -1013,6 +1017,19 @@ export class AgentService implements IAgentResolver {
         return this.lifecycleStates.get(agentId) || 'ready';
     }
 
+    /** Returns only an explicitly observed lifecycle state; unlike getLifecycleState,
+     * this does not turn a missing state into the legacy default of `ready`.
+     * The timestamp is process-local and is not a durable heartbeat. */
+    getLifecycleStateSnapshot(agentId: string): {
+        state: AgentLifecycleState | null;
+        observedAt: number | null;
+    } {
+        return {
+            state: this.lifecycleStates.get(agentId) ?? null,
+            observedAt: this.lifecycleStateObservedAt.get(agentId) ?? null,
+        };
+    }
+
     setLifecycleState(agentId: string, state: AgentLifecycleState) {
         this.transitionLifecycle(agentId, this.lifecycleStates.get(agentId), state);
     }
@@ -1024,6 +1041,7 @@ export class AgentService implements IAgentResolver {
     ) {
         if (from === to) return;
         this.lifecycleStates.set(id, to);
+        this.lifecycleStateObservedAt.set(id, Date.now());
         this.deps.eventBus.emit(EVENTS.AGENT_LIFECYCLE_CHANGE, {
             id,
             from: from || 'initializing',
