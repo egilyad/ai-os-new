@@ -3,11 +3,13 @@ import type { SocialPlatform } from '../../contracts/social-gateway';
 import type { SocialGatewayService } from '../social-gateway/social-gateway-service';
 import type { SocialInboxService } from '../social-gateway/social-inbox-service';
 import type { TelegramUpdateService } from '../social-gateway/telegram-update-service';
+import type { SocialRoutingService } from '../social-gateway/social-routing-service';
 
 export interface AssistantSocialActionDeps {
     gateway?: SocialGatewayService;
     inbox?: SocialInboxService;
     telegramUpdates?: TelegramUpdateService;
+    routing?: SocialRoutingService;
     ensureTelegramAdapter?: (accountId: string) => unknown;
 }
 
@@ -139,6 +141,74 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                 if (!conversationId) return fail('conversationId is required');
                 const changed = await deps.inbox.markRead(conversationId);
                 return ok(changed ? 'Conversation marked as read' : 'Conversation was already read or does not exist', conversationId);
+            },
+        },
+        {
+            id: 'social.conversation.assignment.get',
+            group: 'work',
+            description: 'Read the assigned agent for a social conversation; null means unassigned.',
+            parameters: {
+                type: 'object',
+                properties: { conversationId: { type: 'string' } },
+                required: ['conversationId'],
+            },
+            action: 'tool:read',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const conversationId = str(args['conversationId']);
+                if (!conversationId) return fail('conversationId is required');
+                const assignment = await deps.routing.getAssignment(conversationId);
+                if (!assignment) return fail('Conversation was not found');
+                return ok(
+                    assignment.assignedAgentId ? `Assigned to ${assignment.assignedAgentId}` : 'Conversation is unassigned',
+                    JSON.stringify(assignment),
+                );
+            },
+        },
+        {
+            id: 'social.conversation.assignment.set',
+            group: 'work',
+            description: 'Assign or reassign a social conversation to an agent. This changes local routing state and requires approval.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    conversationId: { type: 'string' },
+                    agentId: { type: 'string' },
+                    updatedBy: { type: 'string' },
+                },
+                required: ['conversationId', 'agentId', 'updatedBy'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const conversationId = str(args['conversationId']);
+                const agentId = str(args['agentId']);
+                const updatedBy = str(args['updatedBy']);
+                if (!conversationId || !agentId || !updatedBy) return fail('conversationId, agentId and updatedBy are required');
+                const assignment = await deps.routing.assignConversation(conversationId, agentId, updatedBy);
+                return ok(`Conversation assigned to ${agentId}`, JSON.stringify(assignment));
+            },
+        },
+        {
+            id: 'social.conversation.assignment.clear',
+            group: 'work',
+            description: 'Remove the assigned agent from a social conversation. This changes local routing state and requires approval.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    conversationId: { type: 'string' },
+                    updatedBy: { type: 'string' },
+                },
+                required: ['conversationId', 'updatedBy'],
+            },
+            action: 'tool:write',
+            run: async (args) => {
+                if (!deps.routing) return fail('Social routing service is not available');
+                const conversationId = str(args['conversationId']);
+                const updatedBy = str(args['updatedBy']);
+                if (!conversationId || !updatedBy) return fail('conversationId and updatedBy are required');
+                const assignment = await deps.routing.unassignConversation(conversationId, updatedBy);
+                return ok('Conversation is now unassigned', JSON.stringify(assignment));
             },
         },
         {
