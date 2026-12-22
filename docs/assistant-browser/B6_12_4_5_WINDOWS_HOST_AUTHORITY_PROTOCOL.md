@@ -11,7 +11,7 @@ Use a small **.NET 10 Windows Forms executable** as the first Host Authority imp
 - Target: `net10.0-windows`, Windows Forms, x64 self-contained publish for the first supported desktop package.
 - Process: one per interactive Windows user session; starts explicitly with the local SuperAgents OS development/runtime launcher. It is not a Windows service and does not run elevated.
 - IPC: local Windows named pipe, fixed product-specific pipe name, byte-mode length-prefixed UTF-8 JSON frames, one request per connection.
-- Pipe ACL: create through `NamedPipeServerStreamAcl.Create` with `PipeOptions.CurrentUserOnly`; use a single-instance server initially. The API creates an ACL limited to the current Windows user. The server must still treat every message as untrusted.
+- Pipe ACL: create a single-instance `NamedPipeServerStream` with `PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous`. The .NET Windows implementation restricts access to the current Windows user. The server must still treat every message as untrusted.
 - Key at rest: generate 32 random bytes once and protect the key blob with Windows DPAPI using `DataProtectionScope.CurrentUser`. Keep plaintext key only in Host Authority process memory. Do not send it over IPC or write it to logs.
 - Native confirmation: Windows Forms dialog owned by the Host Authority process. It renders the action summary from the validated canonical request, not from a caller-supplied display object.
 - Durable state: SQLite owned and opened only by Host Authority. Use a transaction to claim the approval and persist grant issuance before returning a signed envelope. The Sidecar keeps its separate SQLite replay journal.
@@ -129,6 +129,8 @@ On approval, the host first atomically consumes its pending approval record and 
 ```
 
 The envelope fields must exactly match the verifier contract and canonical signing format in `execution_envelope.py`. No caller can request an arbitrary expiry; the host chooses a maximum 60-second validity window. The host returns the envelope once. If the response is lost, the host must not reissue another envelope for the same approval; recovery requires a new approval request.
+
+**Prototype behavior:** the initial committed Host Authority skeleton intentionally does not implement this approved-envelope response yet. It returns `decision: approved|rejected` with `grantStatus: not-issued` for a valid native prompt. That response is diagnostic only and MUST NOT be treated as authorization. The host cannot issue a grant until DPAPI custody, SQLite atomic claim-and-issue, HMAC signing and cross-language vectors are implemented.
 
 ### 3.4 Health request
 
