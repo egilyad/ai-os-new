@@ -630,15 +630,16 @@ console.log(`wiki site: ${articles.length} articles + index -> wiki-site/ (searc
 const sitemapPath = resolve(root, 'sitemap.xml');
 if (existsSync(sitemapPath)) {
     let sitemap = readFileSync(sitemapPath, 'utf8');
-    const known = new Set([...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((m) => m[1]));
+    const known = new Set([...sitemap.matchAll(new RegExp('<loc>(.*?)</loc>', 'g'))].map((m) => m[1]));
     const generatedUrls = [
         ...articles.map((a) => `${WIKI_BASE}${a.slug}.html`),
         `${WIKI_BASE}architecture-graph.html`,
     ];
     const missing = generatedUrls.filter((url) => !known.has(url));
     if (missing.length) {
-        const entries = missing.map((url) => `  <url><loc>${url}</loc></url>`).join('\\n');
-        sitemap = sitemap.replace('</urlset>', `${entries}\\n</urlset>`);
+        const newline = String.fromCharCode(10);
+        const entries = missing.map((url) => `  <url><loc>${url}</loc></url>`).join(newline);
+        sitemap = sitemap.replace('</urlset>', `${entries}${newline}</urlset>`);
         writeFileSync(sitemapPath, sitemap, 'utf8');
         console.log(`sitemap: added ${missing.length} generated Wiki URLs`);
     }
