@@ -206,6 +206,54 @@ describe('TelegramService explicit chat sending', () => {
     });
 });
 
+describe('TelegramService inbound updates', () => {
+    beforeEach(() => {
+        rows.length = 0;
+        vaultState.locked = false;
+        vi.unstubAllGlobals();
+    });
+
+    it('requests message updates and redacts non-whitelisted chat content while preserving offsets', async () => {
+        await telegramService.setBot('agent-inbound', {
+            botToken: GOOD_TOKEN,
+            allowedChatIds: [123],
+        });
+        const allowed = {
+            update_id: 10,
+            message: { message_id: 1, date: 100, chat: { id: 123, type: 'private' }, text: 'allowed' },
+        };
+        const blocked = {
+            update_id: 11,
+            message: { message_id: 2, date: 101, chat: { id: 999, type: 'private' }, text: 'private content' },
+        };
+        const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => ({
+            ok: true,
+            status: 200,
+            json: async () => ({ ok: true, result: [allowed, blocked, { update_id: 'invalid' }] }),
+        }));
+        vi.stubGlobal('fetch', fetchMock);
+
+        const updates = await telegramService.getUpdates('agent-inbound', 8, 12);
+
+        expect(updates).toEqual([allowed, { update_id: 11 }]);
+        expect(JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit)?.body))).toEqual({
+            offset: 8,
+            timeout: 12,
+            allowed_updates: ['message'],
+        });
+    });
+
+    it('validates offsets and long-poll timeout bounds before fetching', async () => {
+        await telegramService.setBot('agent-inbound', { botToken: GOOD_TOKEN });
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+
+        await expect(telegramService.getUpdates('agent-inbound', -1)).rejects.toThrow(/offset/i);
+        await expect(telegramService.getUpdates('agent-inbound', 0, 51)).rejects.toThrow(/timeout/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+});
+
 describe('TelegramService bridgeMessage', () => {
     beforeEach(() => {
         rows.length = 0;
