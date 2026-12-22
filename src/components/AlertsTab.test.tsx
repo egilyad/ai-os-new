@@ -37,7 +37,7 @@ describe('AlertsTab', () => {
             <AlertsTab
                 webhooks={[webhook]}
                 setWebhooks={vi.fn()}
-                webhookForm={{ name: '', url: '', provider: 'generic', events: [] }}
+                webhookForm={{ name: '', url: '', provider: 'slack', events: [] }}
                 setWebhookForm={vi.fn()}
                 eventOptions={[]}
                 providerOptions={[]}
