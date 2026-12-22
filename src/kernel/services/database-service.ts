@@ -94,8 +94,8 @@ import type {
     ProjectAgentAssignment,
 } from '../types/project-types';
 import type { IDatabaseService } from '../types/interfaces';
-import type { SocialConversationRecord, SocialMessageRecord, SocialUpdateCursorRecord } from './social-gateway/social-storage';
-import { SocialConversationRecordSchema, SocialMessageRecordSchema, SocialUpdateCursorRecordSchema } from './social-gateway/social-storage';
+import type { SocialConversationRecord, SocialMessageRecord, SocialUpdateCursorRecord, SocialRoutingQueueRecord } from './social-gateway/social-storage';
+import { SocialConversationRecordSchema, SocialMessageRecordSchema, SocialUpdateCursorRecordSchema, SocialRoutingQueueRecordSchema } from './social-gateway/social-storage';
 import { REDACTED_MARKER, SuperAgentsDB } from './dexie-schema';
 import { rootLogger } from './logger-service';
 import { ssrSafeStorage } from '../utils/ssr-storage';
@@ -175,6 +175,7 @@ const TABLE_SCHEMA_MAP: Record<string, z.ZodType<unknown>> = {
     socialConversations: SocialConversationRecordSchema,
     socialMessages: SocialMessageRecordSchema,
     socialUpdateCursors: SocialUpdateCursorRecordSchema,
+    socialRoutingQueue: SocialRoutingQueueRecordSchema,
 };
 
 const DEFAULT_INTEGRITY_SCAN_MS = 30 * 60 * 1000;
@@ -504,6 +505,9 @@ export class DatabaseService implements IDatabaseService {
     }
     get socialUpdateCursors(): Table<SocialUpdateCursorRecord> {
         return getDexieDb().socialUpdateCursors;
+    }
+    get socialRoutingQueue(): Table<SocialRoutingQueueRecord> {
+        return getDexieDb().socialRoutingQueue;
     }
     get a2aAgents(): Table<A2AAgent> {
         return getDexieDb().a2aAgents;
