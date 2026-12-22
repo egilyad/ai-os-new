@@ -1198,6 +1198,8 @@ async def _fill_semantic_locked(req: SemanticFillRequest) -> dict[str, Any]:
 
 
 # B6.7: bounded process-local operation status; never stores payloads or results.
+# Operation IDs provide dedupe/reconciliation only; they are not approval grants.
+# The signed execution-envelope verifier remains a separate, not-yet-wired boundary.
 # Missing entries are UNKNOWN, including after restart; never proof of non-execution.
 _browser_operations: dict[str, str] = {}
 _BROWSER_OPERATION_LIMIT = 256
