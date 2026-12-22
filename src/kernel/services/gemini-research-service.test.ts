@@ -1016,4 +1016,75 @@ describe('GeminiAugmentedResearchService', () => {
         expect(result.anomalies).toEqual([]);
     });
 
+    it('preserves completed claim batches when a later Gemini request fails', async () => {
+        const claims = Array.from({ length: 6 }, (_, index) => ({
+            id: `claim-${index + 1}`,
+            text: `Claim number ${index + 1}.`,
+            sourceId: `source-${index + 1}`,
+            confidence: 0.8,
+            contradictions: [],
+            timestamp: 123400 + index,
+        }));
+        const sources = claims.map((claim, index) => ({
+            id: claim.sourceId,
+            title: `Source ${index + 1}`,
+            url: `https://example.org/source-${index + 1}`,
+            snippet: `Evidence snippet ${index + 1}.`,
+            category: 'web',
+            sourceType: 'wikipedia',
+            relevanceScore: 0.8,
+            timestamp: 123400 + index,
+        }));
+        const generateContent = vi.fn()
+            .mockResolvedValueOnce({
+                content: JSON.stringify({
+                    analyses: claims.slice(0, 5).map((claim, index) => ({
+                        claimId: claim.id,
+                        claim: claim.text,
+                        assessment: 'supported',
+                        confidence: 0.8,
+                        reasoning: 'The supplied source supports this claim.',
+                        evidenceIds: [`E${index + 1}`],
+                    })),
+                }),
+                latency: 1,
+                tokens: { prompt: 1, completion: 1, total: 2 },
+            })
+            .mockRejectedValueOnce(new Error('Gemini request failed'));
+        const service = new GeminiAugmentedResearchService({
+            googleGenAI: { isConfigured: true, generateContent } as never,
+            researchEngine: {
+                getSession: () => ({
+                    id: 'session-partial-failure',
+                    title: 'Partial batch failure',
+                    initialQuestion: 'Test',
+                    status: 'complete',
+                    createdAt: 1,
+                    updatedAt: 1,
+                    loops: [{
+                        question: { id: 'q-partial', text: 'Test', parentId: null, depth: 0, timestamp: 1 },
+                        sources,
+                        claims,
+                        synthesis: null,
+                        status: 'complete',
+                        startedAt: 1,
+                    }],
+                }),
+            } as never,
+        });
+
+        const result = await service.analyzeClaims('session-partial-failure');
+
+        expect(generateContent).toHaveBeenCalledTimes(2);
+        expect(result).toHaveLength(6);
+        expect(result.slice(0, 5).every((analysis) => analysis.assessment === 'supported')).toBe(true);
+        expect(result[5]).toEqual(expect.objectContaining({
+            claimId: 'claim-6',
+            assessment: 'unverifiable',
+            confidence: 0,
+            evidence: [],
+        }));
+        expect(result[5]?.reasoning).toContain('research service failed');
+    });
+
 });
