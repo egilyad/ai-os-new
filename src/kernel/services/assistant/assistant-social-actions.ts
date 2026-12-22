@@ -5,6 +5,7 @@ import type { SocialInboxService } from '../social-gateway/social-inbox-service'
 import type { TelegramUpdateService } from '../social-gateway/telegram-update-service';
 import type { SocialRoutingRuleInput, SocialRoutingService } from '../social-gateway/social-routing-service';
 import type { IInvocationEngineService } from '../../contracts/invocation';
+import type { SocialDraftService } from '../social-gateway/social-draft-service';
 
 export interface AssistantSocialActionDeps {
     gateway?: SocialGatewayService;
