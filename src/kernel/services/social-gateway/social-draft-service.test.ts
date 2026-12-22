@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
     drafts: new Map<string, any>(),
     conversations: new Map<string, any>(),
     invocations: new Map<string, any>(),
+    transactionTail: Promise.resolve(),
 }));
 
 vi.mock('../database-service', () => {
@@ -33,7 +34,11 @@ vi.mock('../database-service', () => {
         socialDrafts: table(state.drafts),
         socialConversations: table(state.conversations),
         invocations: table(state.invocations),
-        transaction: async (_mode: string, ...args: any[]) => args[args.length - 1](),
+        transaction: async (_mode: string, ...args: any[]) => {
+            const run = state.transactionTail.then(() => args[args.length - 1]());
+            state.transactionTail = run.then(() => undefined, () => undefined);
+            return run;
+        },
     };
     return { getDexieDb: () => db };
 });
@@ -45,6 +50,7 @@ describe('SocialDraftService', () => {
         state.drafts.clear();
         state.conversations.clear();
         state.invocations.clear();
+        state.transactionTail = Promise.resolve();
     });
 
     it('creates one durable draft from the last successful text result of a completed Director session', async () => {
@@ -179,4 +185,20 @@ describe('SocialDraftService', () => {
         })).rejects.toThrow('matching completed assistant invocation');
         expect(state.drafts.size).toBe(0);
     });
+    it('claims an approved draft once when two sends race', async () => {
+        state.conversations.set('conv-1', { id: 'conv-1', platform: 'telegram', accountId: 'bot', recipientId: '123' });
+        state.drafts.set('d', { id: 'd', conversationId: 'conv-1', content: 'Reply', status: 'approved' });
+        const sendText = vi.fn(async () => ({ status: 'accepted', platformMessageId: '42', acceptedAt: 123 }));
+        const service = new SocialDraftService({ emit: vi.fn() } as never);
+        const gateway = { sendText } as never;
+        const results = await Promise.allSettled([
+            service.sendApproved('d', gateway),
+            service.sendApproved('d', gateway),
+        ]);
+        expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+        expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1);
+        expect(sendText).toHaveBeenCalledTimes(1);
+        expect(state.drafts.get('d').status).toBe('sent');
+    });
+
 });
