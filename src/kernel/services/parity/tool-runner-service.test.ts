@@ -121,6 +121,41 @@ describe('callTool P1 durable trail', () => {
     });
 });
 
+describe('ToolRunner agent activity', () => {
+    function deferred<T>() {
+        let resolve!: (value: T) => void;
+        const promise = new Promise<T>((r) => { resolve = r; });
+        return { promise, resolve };
+    }
+
+    it('tracks a direct tool execution until it settles, including concurrent calls', async () => {
+        const gate = deferred<string>();
+        const svc = makeService();
+        svc.addTool({ name: 'wait', description: 'wait', run: async () => gate.promise });
+        const first = svc.callTool('agent-active', 'wait');
+        const second = svc.callTool('agent-active', 'wait');
+        expect(svc.getActiveAgentIds()).toContain('agent-active');
+        expect(svc.getActiveExecutionSnapshot('agent-active').count).toBe(2);
+        gate.resolve('done');
+        await Promise.all([first, second]);
+        expect(svc.getActiveAgentIds()).not.toContain('agent-active');
+        expect(svc.getActiveExecutionSnapshot('agent-active')).toEqual({ count: 0, observedAt: null });
+    });
+
+    it('tracks the complete runWithTools loop and clears activity after completion', async () => {
+        const gate = deferred<{ content: string; toolCalls: never[] }>();
+        const svc = new ToolRunnerService({
+            events: { emit: vi.fn() } as never,
+            llm: { chat: vi.fn(() => gate.promise) } as never,
+        });
+        const run = svc.runWithTools('wait', { agentId: 'agent-loop' });
+        expect(svc.getActiveExecutionSnapshot('agent-loop').count).toBe(1);
+        gate.resolve({ content: 'done', toolCalls: [] });
+        await run;
+        expect(svc.getActiveAgentIds()).not.toContain('agent-loop');
+    });
+});
+
 describe('runWithTools P2 link passthrough', () => {
     it('carries runId/taskId into every trail record', async () => {
         const trail: Array<Record<string, unknown>> = [];
