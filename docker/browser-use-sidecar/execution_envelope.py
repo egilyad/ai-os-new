@@ -1,7 +1,7 @@
 """Signed, one-use Browser Execution Envelope verification for the Sidecar.
 
-The shared HMAC key is an execution-authority secret, not the ordinary
-BROWSER_USE_TOKEN. Keep it in the local secret store / process environment.
+The HMAC key and SQLite replay journal are authority-side secrets/state. Neither
+may be exposed to browser JavaScript or the ordinary sidecar bearer token.
 """
 from __future__ import annotations
 
@@ -10,24 +10,15 @@ import hmac
 import json
 import os
 import re
-import threading
+import sqlite3
 import time
+from pathlib import Path
 from typing import Any
 
 _ENVELOPE_FIELDS = {
-    "version",
-    "grantId",
-    "operationId",
-    "capability",
-    "argsDigest",
-    "agentId",
-    "runId",
-    "invocationId",
-    "sessionId",
-    "sessionGeneration",
-    "issuedAt",
-    "expiresAt",
-    "proof",
+    "version", "grantId", "operationId", "capability", "argsDigest",
+    "agentId", "runId", "invocationId", "sessionId", "sessionGeneration",
+    "issuedAt", "expiresAt", "proof",
 }
 _HEX_64 = re.compile(r"^[a-f0-9]{64}$")
 _HEX_32 = re.compile(r"^[a-f0-9]{32}$")
@@ -44,11 +35,8 @@ def canonical_json(value: Any) -> bytes:
     """Canonical JSON shared with the TypeScript authority implementation."""
     try:
         return json.dumps(
-            value,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-            allow_nan=False,
+            value, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
         ).encode("utf-8")
     except (TypeError, ValueError) as exc:
         raise EnvelopeError("execution payload is not canonical JSON") from exc
@@ -68,20 +56,18 @@ def sign_envelope(envelope: dict[str, Any], secret: str) -> str:
     if len(secret.encode("utf-8")) < 32:
         raise EnvelopeError("execution signing key must contain at least 32 bytes")
     return hmac.new(
-        secret.encode("utf-8"),
-        envelope_signing_bytes(envelope),
-        hashlib.sha256,
+        secret.encode("utf-8"), envelope_signing_bytes(envelope), hashlib.sha256
     ).hexdigest()
 
 
 class ExecutionEnvelopeVerifier:
-    """Verifies signatures, exact payload binding, TTL, generation and one-use IDs."""
+    """Verifies envelopes and durably consumes grants/session generations in SQLite."""
 
-    def __init__(self, secret: str | None = None) -> None:
+    def __init__(self, secret: str | None = None, replay_db_path: str | None = None) -> None:
         self._secret = secret
-        self._lock = threading.Lock()
-        self._consumed: dict[str, int] = {}
-        self._session_generations: dict[str, int] = {}
+        self._replay_db_path = replay_db_path or os.environ.get(
+            "BROWSER_EXECUTION_REPLAY_DB", ""
+        )
 
     def _get_secret(self) -> str:
         secret = self._secret if self._secret is not None else os.environ.get(
@@ -90,6 +76,83 @@ class ExecutionEnvelopeVerifier:
         if len(secret.encode("utf-8")) < 32:
             raise EnvelopeError("execution envelope authority is not configured")
         return secret
+
+    def _connect_replay_db(self) -> sqlite3.Connection:
+        if not self._replay_db_path:
+            raise EnvelopeError("durable execution replay store is not configured")
+        db_path = Path(self._replay_db_path).expanduser().resolve()
+        try:
+            db_path.parent.mkdir(parents=True, exist_ok=True)
+            connection = sqlite3.connect(str(db_path), timeout=5.0, isolation_level=None)
+            connection.execute("PRAGMA busy_timeout = 5000")
+            connection.execute("PRAGMA journal_mode = WAL")
+            connection.execute("PRAGMA synchronous = FULL")
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS consumed_grants (
+                    grant_id TEXT PRIMARY KEY,
+                    expires_at INTEGER NOT NULL
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS session_generations (
+                    session_id TEXT PRIMARY KEY,
+                    generation INTEGER NOT NULL
+                )
+            """)
+            return connection
+        except (OSError, sqlite3.Error) as exc:
+            raise EnvelopeError("durable execution replay store is unavailable") from exc
+
+    def _consume_durably(self, grant_id: str, expires_at: int, session_id: str,
+                         generation: int, now: int) -> None:
+        connection = self._connect_replay_db()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("DELETE FROM consumed_grants WHERE expires_at <= ?", (now,))
+            count = connection.execute(
+                "SELECT COUNT(*) FROM consumed_grants"
+            ).fetchone()[0]
+            if count >= _REPLAY_LIMIT:
+                raise EnvelopeError("execution replay guard is at capacity")
+
+            existing = connection.execute(
+                "SELECT expires_at FROM consumed_grants WHERE grant_id = ?",
+                (grant_id,),
+            ).fetchone()
+            if existing is not None:
+                raise EnvelopeError("execution grant has already been consumed")
+
+            current = connection.execute(
+                "SELECT generation FROM session_generations WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+            if current is not None and generation < current[0]:
+                raise EnvelopeError("execution session generation is stale")
+
+            connection.execute(
+                "INSERT INTO consumed_grants(grant_id, expires_at) VALUES (?, ?)",
+                (grant_id, expires_at),
+            )
+            connection.execute("""
+                INSERT INTO session_generations(session_id, generation) VALUES (?, ?)
+                ON CONFLICT(session_id) DO UPDATE SET generation =
+                    MAX(session_generations.generation, excluded.generation)
+            """, (session_id, generation))
+            connection.execute("COMMIT")
+        except EnvelopeError:
+            try:
+                connection.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+            raise
+        except sqlite3.Error as exc:
+            try:
+                connection.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+            raise EnvelopeError("durable execution replay store transaction failed") from exc
+        finally:
+            connection.close()
 
     def verify_and_consume(
         self,
@@ -102,7 +165,6 @@ class ExecutionEnvelopeVerifier:
     ) -> dict[str, Any]:
         if not isinstance(envelope, dict) or set(envelope) != _ENVELOPE_FIELDS:
             raise EnvelopeError("execution envelope shape is invalid")
-
         if envelope.get("version") != 1:
             raise EnvelopeError("unsupported execution envelope version")
 
@@ -110,7 +172,8 @@ class ExecutionEnvelopeVerifier:
             "grantId", "operationId", "capability", "argsDigest", "agentId",
             "runId", "invocationId", "sessionId", "proof",
         )
-        if any(not isinstance(envelope.get(key), str) or not envelope[key] for key in string_fields):
+        if any(not isinstance(envelope.get(key), str) or not envelope[key]
+               for key in string_fields):
             raise EnvelopeError("execution envelope identity is incomplete")
         if not _HEX_32.fullmatch(envelope["grantId"]):
             raise EnvelopeError("execution grant id is invalid")
@@ -120,7 +183,9 @@ class ExecutionEnvelopeVerifier:
             raise EnvelopeError("execution argument digest is invalid")
         if not _HEX_64.fullmatch(envelope["proof"]):
             raise EnvelopeError("execution envelope proof is invalid")
-        if not isinstance(envelope.get("sessionGeneration"), int) or isinstance(envelope["sessionGeneration"], bool) or envelope["sessionGeneration"] < 1:
+        if (not isinstance(envelope.get("sessionGeneration"), int)
+                or isinstance(envelope["sessionGeneration"], bool)
+                or envelope["sessionGeneration"] < 1):
             raise EnvelopeError("execution session generation is invalid")
         for key in ("issuedAt", "expiresAt"):
             if not isinstance(envelope.get(key), int) or isinstance(envelope[key], bool):
@@ -128,55 +193,36 @@ class ExecutionEnvelopeVerifier:
 
         if envelope["capability"] != expected_capability:
             raise EnvelopeError("execution capability does not match endpoint")
-        if not isinstance(expected_operation_id, str) or not hmac.compare_digest(
-            envelope["operationId"], expected_operation_id
-        ):
+        if (not isinstance(expected_operation_id, str)
+                or not hmac.compare_digest(envelope["operationId"], expected_operation_id)):
             raise EnvelopeError("execution operation id does not match request")
         digest = payload_digest(payload)
         if not hmac.compare_digest(envelope["argsDigest"], digest):
             raise EnvelopeError("execution payload does not match approved binding")
 
-        secret = self._get_secret()
-        expected_proof = sign_envelope(envelope, secret)
+        expected_proof = sign_envelope(envelope, self._get_secret())
         if not hmac.compare_digest(envelope["proof"], expected_proof):
             raise EnvelopeError("execution envelope signature is invalid")
 
         now = int(time.time() * 1000) if now_ms is None else now_ms
-        issued_at = envelope["issuedAt"]
-        expires_at = envelope["expiresAt"]
+        issued_at, expires_at = envelope["issuedAt"], envelope["expiresAt"]
         if issued_at > now + _CLOCK_SKEW_MS:
             raise EnvelopeError("execution envelope is not yet valid")
         if expires_at <= now or expires_at <= issued_at or expires_at - issued_at > _MAX_TTL_MS:
             raise EnvelopeError("execution envelope has expired or has an invalid lifetime")
 
-        grant_id = envelope["grantId"]
-        session_id = envelope["sessionId"]
-        generation = envelope["sessionGeneration"]
-
-        with self._lock:
-            # Expired replay records can be discarded; live grant IDs remain one-use.
-            for key, expiry in list(self._consumed.items()):
-                if expiry <= now:
-                    self._consumed.pop(key, None)
-            if grant_id in self._consumed:
-                raise EnvelopeError("execution grant has already been consumed")
-            if len(self._consumed) >= _REPLAY_LIMIT:
-                raise EnvelopeError("execution replay guard is at capacity")
-
-            current_generation = self._session_generations.get(session_id, 0)
-            if generation < current_generation:
-                raise EnvelopeError("execution session generation is stale")
-            self._session_generations[session_id] = generation
-            self._consumed[grant_id] = expires_at
-
+        self._consume_durably(
+            envelope["grantId"], expires_at, envelope["sessionId"],
+            envelope["sessionGeneration"], now,
+        )
         return {
-            "grantId": grant_id,
+            "grantId": envelope["grantId"],
             "operationId": envelope["operationId"],
             "capability": expected_capability,
             "agentId": envelope["agentId"],
             "runId": envelope["runId"],
             "invocationId": envelope["invocationId"],
-            "sessionId": session_id,
-            "sessionGeneration": generation,
+            "sessionId": envelope["sessionId"],
+            "sessionGeneration": envelope["sessionGeneration"],
             "argsDigest": digest,
         }
