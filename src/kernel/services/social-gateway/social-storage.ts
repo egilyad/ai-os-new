@@ -95,7 +95,7 @@ export interface SocialRoutingQueueRecord {
     decisionSource?: 'manual' | 'rule' | 'fallback';
     availabilityStatus?: 'available' | 'busy' | 'paused' | 'unavailable' | 'unknown';
     availabilityObservedAt?: number;
-    availabilitySource?: 'agent-service' | 'invocation-engine' | 'conversation-director' | 'debate-sync-manager' | 'unavailable';
+    availabilitySource?: 'agent-service' | 'invocation-engine' | 'crew-service' | 'conversation-director' | 'debate-sync-manager' | 'unavailable';
     createdAt: number;
     updatedAt: number;
     routedAt?: number;
@@ -115,7 +115,7 @@ export const SocialRoutingQueueRecordSchema = z.object({
     decisionSource: z.enum(['manual', 'rule', 'fallback']).optional(),
     availabilityStatus: z.enum(['available', 'busy', 'paused', 'unavailable', 'unknown']).optional(),
     availabilityObservedAt: z.number().finite().optional(),
-    availabilitySource: z.enum(['agent-service', 'invocation-engine', 'conversation-director', 'debate-sync-manager', 'unavailable']).optional(),
+    availabilitySource: z.enum(['agent-service', 'invocation-engine', 'crew-service', 'conversation-director', 'debate-sync-manager', 'unavailable']).optional(),
     createdAt: z.number().finite(),
     updatedAt: z.number().finite(),
     routedAt: z.number().finite().optional(),
