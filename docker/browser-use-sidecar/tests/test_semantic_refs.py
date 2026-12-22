@@ -188,6 +188,7 @@ class BrowserDisconnectTests(unittest.IsolatedAsyncioTestCase):
         request.headers = {"x-browser-operation-id": uuid.uuid4().hex}
         request.is_disconnected = AsyncMock(return_value=True)
         for route, inner in [(server.fill_semantic, "_fill_semantic_locked"), (server.act, "_act_locked")]:
+            request.headers = {"x-browser-operation-id": uuid.uuid4().hex}
             with patch.object(server, inner, new_callable=AsyncMock) as dispatch:
                 with self.assertRaises(server.HTTPException) as raised:
                     await route(object(), request)
@@ -679,24 +680,11 @@ class ActNavigationGuardTests(unittest.IsolatedAsyncioTestCase):
         page = FakePage()
         page.goto = AsyncMock(return_value=type("Response", (), {"status": 200})())
         page.unroute = AsyncMock()
+
         def check_url(url, allowed):
             if "127.0.0.1" in url or "10.0.0.1" in url:
                 raise server.HTTPException(status_code=422, detail="internal address blocked")
             return url
-
-        with (
-            patch.object(server, "_ensure_act_page", new=AsyncMock(return_value=page)),
-            patch.object(server, "_check_url", side_effect=check_url),
-            patch.object(server, "_compact_shot", return_value="fake-shot"),
-        ):
-            result = await server._act_locked(
-                server.ActRequest(action="goto", url="https://example.com/start")
-            )
-
-        self.assertIn("goto https://example.com/start", result["output"])
-        page.route.assert_awaited_once()
-        page.unroute.assert_awaited_once()
-        guard = page.route.await_args.args[1]
 
         class Route:
             def __init__(self, url):
@@ -710,18 +698,31 @@ class ActNavigationGuardTests(unittest.IsolatedAsyncioTestCase):
             async def continue_(self):
                 self.continued = True
 
-        blocked_redirect = Route("http://127.0.0.1/private")
-        await guard(blocked_redirect)
-        self.assertTrue(blocked_redirect.aborted)
-        self.assertFalse(blocked_redirect.continued)
+        with (
+            patch.object(server, "_ensure_act_page", new=AsyncMock(return_value=page)),
+            patch.object(server, "_check_url", side_effect=check_url),
+            patch.object(server, "_compact_shot", return_value="fake-shot"),
+        ):
+            result = await server._act_locked(
+                server.ActRequest(action="goto", url="https://example.com/start")
+            )
+            self.assertIn("goto https://example.com/start", result["output"])
+            page.route.assert_awaited_once()
+            page.unroute.assert_awaited_once()
+            guard = page.route.await_args.args[1]
 
-        blocked_subresource = Route("http://10.0.0.1/metadata")
-        await guard(blocked_subresource)
-        self.assertTrue(blocked_subresource.aborted)
+            blocked_redirect = Route("http://127.0.0.1/private")
+            await guard(blocked_redirect)
+            self.assertTrue(blocked_redirect.aborted)
+            self.assertFalse(blocked_redirect.continued)
 
-        public_request = Route("https://cdn.example.com/app.js")
-        await guard(public_request)
-        self.assertTrue(public_request.continued)
+            blocked_subresource = Route("http://10.0.0.1/metadata")
+            await guard(blocked_subresource)
+            self.assertTrue(blocked_subresource.aborted)
+
+            public_request = Route("https://cdn.example.com/app.js")
+            await guard(public_request)
+            self.assertTrue(public_request.continued)
 
     async def test_goto_rechecks_final_url_after_navigation(self):
         page = FakePage()
