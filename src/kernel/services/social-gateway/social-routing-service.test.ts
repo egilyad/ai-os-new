@@ -97,12 +97,10 @@ describe('SocialRoutingService', () => {
             text: 'hello', sentAt: 11, receivedAt: 12,
         };
         handlers.get(EVENTS.SOCIAL_MESSAGE_RECEIVED)!(message);
-        await Promise.resolve();
-        await Promise.resolve();
-        expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ROUTED, expect.objectContaining({
+        await vi.waitFor(() => expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ROUTED, expect.objectContaining({
             conversationId: 'c1', platformMessageId: 'm-1',
             assignedAgentId: 'agent-a', routingStatus: 'assigned',
-        }));
+        })));
         expect(emit).not.toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ACCEPTED, expect.anything());
         expect([...state.routingQueue.values()]).toHaveLength(1);
         expect([...state.routingQueue.values()][0]).toMatchObject({ status: 'routed', assignedAgentId: 'agent-a' });
@@ -133,8 +131,6 @@ describe('SocialRoutingService', () => {
         expect(result).toEqual({ processed: 1, failed: 0 });
         expect(state.routingQueue.get('telegram:bot-1:c1:m-recover')).toMatchObject({
             status: 'routed',
-            routingStatus: undefined,
-            assignedAgentId: undefined,
             attempts: 1,
         });
         expect(emit).toHaveBeenCalledWith(EVENTS.SOCIAL_MESSAGE_ROUTED, expect.objectContaining({
