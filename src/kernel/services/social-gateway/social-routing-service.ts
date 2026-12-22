@@ -11,6 +11,19 @@ export interface SocialConversationAssignment {
     updatedBy: string | null;
 }
 
+export type SocialAgentAvailabilityStatus = 'available' | 'busy' | 'paused' | 'unavailable' | 'unknown';
+
+export interface SocialAgentAvailabilitySnapshot {
+    agentId: string;
+    status: SocialAgentAvailabilityStatus;
+    observedAt: number;
+    source: 'agent-service' | 'unavailable';
+}
+
+export interface ISocialAgentAvailabilityProvider {
+    getAvailability(agentId: string): SocialAgentAvailabilitySnapshot;
+}
+
 export interface SocialRoutingResult {
     platform: SocialConversationRecord['platform'];
     accountId: string;
@@ -20,6 +33,7 @@ export interface SocialRoutingResult {
     routingStatus: 'assigned' | 'unassigned';
     decisionSource: 'manual' | 'rule' | 'fallback';
     matchedRuleId: string | null;
+    availabilityStatus: SocialAgentAvailabilityStatus;
     routedAt: number;
 }
 
@@ -38,6 +52,7 @@ export interface SocialRoutingRuleInput {
     priority?: number;
     enabled?: boolean;
     overrideManualAssignment?: boolean;
+    availabilityPolicy?: 'any' | 'available_only';
     createdBy?: string;
 }
 
@@ -57,7 +72,10 @@ export class SocialRoutingService {
     private destroyed = false;
     private processing = false;
 
-    constructor(private readonly eventBus: IEventBus) {
+    constructor(
+        private readonly eventBus: IEventBus,
+        private readonly availabilityProvider?: ISocialAgentAvailabilityProvider,
+    ) {
         this.unsubscribe = eventBus.on(
             EVENTS.SOCIAL_MESSAGE_RECEIVED,
             (message) => {
@@ -126,6 +144,16 @@ export class SocialRoutingService {
         return { items: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
+    getAgentAvailability(agentId: string): SocialAgentAvailabilitySnapshot {
+        if (!agentId.trim()) throw new Error('agentId is required');
+        return this.availabilityProvider?.getAvailability(agentId) ?? {
+            agentId,
+            status: 'unknown',
+            observedAt: Date.now(),
+            source: 'unavailable',
+        };
+    }
+
     async listDecisionHistory(options: { conversationId: string; limit?: number }): Promise<SocialRoutingQueueRecord[]> {
         const conversationId = options.conversationId.trim();
         if (!conversationId) throw new Error('conversationId is required');
@@ -161,6 +189,7 @@ export class SocialRoutingService {
             priority: input.priority ?? 0,
             enabled: input.enabled ?? true,
             overrideManualAssignment: input.overrideManualAssignment ?? false,
+            availabilityPolicy: input.availabilityPolicy ?? 'any',
             createdAt: now,
             updatedAt: now,
             createdBy: input.createdBy,
@@ -294,13 +323,20 @@ export class SocialRoutingService {
                 .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt || a.id.localeCompare(b.id));
             const hasManualAssignment = Boolean(conversation.assignedAgentId);
             // A manual assignment is preserved unless an explicitly overriding rule matches.
-            const matchingRule = hasManualAssignment
-                ? matchingRules.find((rule) => rule.overrideManualAssignment)
-                : matchingRules[0];
+            const eligibleRules = hasManualAssignment
+                ? matchingRules.filter((rule) => rule.overrideManualAssignment)
+                : matchingRules;
+            const matchingRule = eligibleRules.find((rule) => {
+                if (rule.availabilityPolicy !== 'available_only') return true;
+                return this.getAgentAvailability(rule.targetAgentId).status === 'available';
+            });
             const useRule = Boolean(matchingRule);
             const assignedAgentId = hasManualAssignment && !useRule
                 ? conversation.assignedAgentId!
                 : useRule ? matchingRule!.targetAgentId : null;
+            const availabilityStatus = assignedAgentId
+                ? this.getAgentAvailability(assignedAgentId).status
+                : 'unknown';
             const decisionSource: SocialRoutingResult['decisionSource'] = hasManualAssignment && !useRule
                 ? 'manual'
                 : useRule ? 'rule' : 'fallback';
@@ -315,6 +351,7 @@ export class SocialRoutingService {
                 routingStatus: assignedAgentId ? 'assigned' : 'unassigned',
                 decisionSource,
                 matchedRuleId,
+                availabilityStatus,
                 routedAt,
             };
             const updated = {
@@ -324,6 +361,7 @@ export class SocialRoutingService {
                 assignedAgentId: assignedAgentId ?? undefined,
                 matchedRuleId: matchedRuleId ?? undefined,
                 decisionSource,
+                availabilityStatus,
                 updatedAt: routedAt,
                 routedAt,
                 lastError: undefined,
