@@ -56,15 +56,10 @@ All messages are UTF-8 JSON, length-prefixed with a 4-byte unsigned big-endian b
     "invocationId": "invocation-id",
     "sessionId": "browser-session-id",
     "sessionGeneration": 4,
-    "capability": "browser.field.fill",
+    "capability": "browser.navigate",
     "args": {
-      "snapshotId": "snapshot-id",
-      "ref": "e12",
-      "expectedRole": "textbox",
-      "expectedName": "Search",
-      "expectedOrigin": "https://example.test",
-      "expectedInputKind": "text",
-      "value": "exact approved value"
+      "url": "https://example.com/",
+      "allowedDomains": ["example.com"]
     }
   }
 }
@@ -122,7 +117,7 @@ On approval, the host first atomically consumes its pending approval record and 
     "sessionGeneration": 4,
     "argsDigest": "64-lowercase-hex",
     "issuedAt": 1797960000000,
-    "expiresAt": 1797960060000,
+    "expiresAt": 1797960030000,
     "proof": "64-lowercase-hex-hmac-sha256"
   }
 }
@@ -195,8 +190,10 @@ The first prototype is now committed under `host/windows/HostAuthority/`:
 - A 256-bit signing key is generated once and protected with Windows DPAPI using `DataProtectionScope.CurrentUser`; plaintext key material is held only in Host Authority memory and zeroed on disposal.
 - Host-owned SQLite ledger uses WAL, `synchronous=FULL`, a bounded busy timeout, unique request/operation IDs, one-way decision transitions, expiry checks, and append-only audit events. It stores a SHA-256 binding digest rather than copying the raw URL.
 - A Windows CI self-test exercises DPAPI key recovery after reopening the host store, one-time decisions, expired decisions, and duplicate request rejection.
-- A canonical JSON/HMAC-SHA256 envelope signer now exists, with a fixed golden vector shared by the C# self-test and Python Sidecar verifier test. It signs the same camelCase envelope shape and hex-encoded DPAPI key convention as the verifier.
-- Approval response is still diagnostic only: `grantStatus: not-issued`. The signer is not yet connected to the approval transaction; complete Sidecar request binding, atomic grant issuance, renderer relay, and Sidecar mutation integration remain unimplemented.
+- A canonical JSON/HMAC-SHA256 envelope signer has a fixed golden vector shared by the C# self-test and Python Sidecar verifier test.
+- The first real issuance path is implemented for `browser.navigate`: the request must include an explicit allowlist, the native prompt displays it, and the signature covers the exact Sidecar `/act` payload (`action: goto`, `url`, `allowedDomains`). IP literals and local-name targets are rejected by Host Authority.
+- Host SQLite atomically transitions `PENDING` to `GRANT_ISSUED` and inserts the unique grant record plus envelope digest. The response is returned only after commit; duplicate issuance is rejected.
+- The Host Authority can now return `grantStatus: issued` with a 30-second envelope. **The Sidecar verifier is still not wired to `/act`; this grant is not yet accepted by the browser actuator.** The renderer relay and Sidecar mutation integration remain unimplemented.
 
 The host build is added to the repository CI as a Windows runner job. A local .NET SDK is not available in the current editing environment, so the project has not been compiled here. The Windows CI result must be checked before treating the scaffold as build-verified.
 
