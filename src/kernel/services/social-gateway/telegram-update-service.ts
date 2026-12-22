@@ -161,6 +161,8 @@ export class TelegramUpdateService {
                         || [message.chat.first_name, message.chat.last_name].filter(Boolean).join(' ')
                         || senderName;
                     const updated = {
+                        // Preserve assignment and other conversation metadata on new inbound messages.
+                        ...conversation,
                         id: conversationId,
                         platform: 'telegram' as const,
                         accountId: agentId,
