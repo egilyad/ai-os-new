@@ -143,8 +143,14 @@ export class SocialRoutingService {
         let processed = 0;
         let failed = 0;
         try {
-            const page = await this.listQueue({ limit });
-            for (const item of page.items) {
+            const [queued, failed] = await Promise.all([
+                this.listQueue({ status: 'queued', limit }),
+                this.listQueue({ status: 'failed', limit }),
+            ]);
+            const pending = [...queued.items, ...failed.items]
+                .sort((a, b) => a.createdAt - b.createdAt)
+                .slice(0, normalizeLimit(limit));
+            for (const item of pending) {
                 if (item.status === 'routed') continue;
                 try {
                     await this.processQueueItem(item.id);
