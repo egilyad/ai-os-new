@@ -181,7 +181,7 @@ export function createAssistantSocialActions(deps: AssistantSocialActionDeps): A
                     messageText,
                     '',
                     'Analyze the request and prepare an internal response or next-step recommendation. Do not send or publish anything; outbound communication is a separate approved action.',
-                ].join('\\n');
+                ].join('\n');
                 const invocation = await deps.invocation.invoke({
                     source: 'social-inbox',
                     caller: { kind: 'event', id: `social:${conversationId}:${inbound.platformMessageId}` },
