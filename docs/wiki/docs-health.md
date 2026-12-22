@@ -28,9 +28,9 @@
 | &nbsp;&nbsp;авто-панели техник | 84 | покрыты статьёй [Каталог панелей: раздел → маршрут → компонент → статья](./panels-catalog.md), пробелом не считаются |
 | Проблемы манифеста | 0 | ссылки в `docs/manifest.json` резолвятся |
 | Проблемы модели сущности | 0 | `docs/entity-model.json` разбирается и соответствует [Стандарт документации](./docs-standard.md) |
-| README → вики | 138 (RU) / 138 (EN) | ссылки README.md и README_EN.md в `docs/wiki/*.md` резолвятся |
-| README RU/EN расхождение | 0 | разница наборов статей между README.md и README_EN.md |
-| Статьи вне README | 343 | не залинкованные напрямую из README.md |
+| README → вики | 27 (RU) / 26 (EN) | ссылки README.md и README_EN.md в `docs/wiki/*.md` резолвятся |
+| README RU/EN расхождение | 1 | разница наборов статей между README.md и README_EN.md |
+| Статьи вне README | 454 | не залинкованные напрямую из README.md |
 | Статьи недостижимые по ссылкам | 1 | нет пути от README через внутренние ссылки (каталоги, индексы) |
 
 Итог: **здорово** — hard-ошибок нет.
@@ -44,6 +44,9 @@
 - assistant-admin (agents)
 - stochastic-search (research)
 - model-explorer (ai-providers)
+
+README RU/EN расхождение (1):
+- README.md only: dev-scripts
 
 Помечены verified, но без источников (2):
 - audit-index

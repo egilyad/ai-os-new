@@ -3823,7 +3823,7 @@
       "language": "ru",
       "title": "Проверки и показатели",
       "bytes": 4076,
-      "hash": "72809e8bfa7da8ae5301b66d05017a28a1aaa549"
+      "hash": "2773b740cb7657f472a0e9c02b016036a6c70e0b"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -4039,7 +4039,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1883,
-      "hash": "299d41070ae0b4f43dfbc634e9b1e3d27c902342"
+      "hash": "8feaa593ee535b49ad4413d5d4ae3ccabc5bb12b"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -5142,8 +5142,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Wiki SuperAgents OS",
-      "bytes": 53144,
-      "hash": "04959ce32b5467bf7b5a56cb56e10b68244995f0"
+      "bytes": 53420,
+      "hash": "dcd3598d44c9c40a5e4dcf84dff70e5296d51bd6"
     },
     {
       "path": "docs/wiki/record-a-skill.md",

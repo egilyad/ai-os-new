@@ -37,9 +37,10 @@ _Основной язык подробной документации — ру�
 
 Не найдено.
 
-## Совпадающие заголовки (106)
+## Совпадающие заголовки (107)
 
 - ««ai second brain» мэтта вулфа: архитектура и переносимые идеи для superagents os»: `docs/research/sources/Matt_Wolfe_Second_Brain_анализ_SuperAgents_OS.md`, `docs/wiki/research-matt-wolfe-second-brain-superagents-os.md`
+- «🧠 superagents os»: `README.md`, `README_EN.md`
 - «00 — overview: herdr (технологическая карточка-обзор)»: `docs/research/sources/00_OVERVIEW.md`, `docs/wiki/research-00-overview.md`
 - «01 — source audit: herdr (herdr-core + herdr-app)»: `docs/research/sources/01_SOURCE_AUDIT.md`, `docs/wiki/research-01-source-audit.md`
 - «01 — system architecture»: `.superagents/skills/superagents-architecture/Chapters/01-system-architecture.md`, `docs/01-system-architecture.md`
@@ -58,8 +59,7 @@ _Основной язык подробной документации — ру�
 - «13 — implementation handoff (пакет для coding agent)»: `docs/research/sources/13_IMPLEMENTATION_HANDOFF.md`, `docs/wiki/research-13-implementation-handoff.md`
 - «agentdesktop как инфраструктурный чертёж для superagents os»: `docs/research/sources/Agentdesktop_анализ_SuperAgents_OS.md`, `docs/wiki/research-agentdesktop-superagents-os.md`
 - «agentteams — коллаборативная мультиагентная среда: командная координация, жизненный цикл задач и интеграция с superagents os»: `docs/research/sources/AgentTeams_Collaborative_MultiAgent_OS_Research_for_SuperAgents_OS.md`, `docs/wiki/research-agentteams-collaborative-multiagent-os-research-for-superagents-os.md`
-- «ai co-founder: master build prompt»: `docs/research/sources/AI_CoFounder_Master_Prompt_v2_RU.md`, `docs/wiki/research-ai-cofounder-master-prompt-v2-ru.md`
-- … +86 заголовков
+- … +87 заголовков
 
 ## Код-сущности (существующие авто-каталоги)
 

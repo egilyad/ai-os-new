@@ -70,7 +70,7 @@
     {
       "id": "research",
       "title": "Исследования и технологии",
-      "articles": 78
+      "articles": 80
     },
     {
       "id": "research-audits",
@@ -12854,6 +12854,68 @@
       "related": [
         "research-hub-memory-systems",
         "research-knowledge-map"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-google-spannercg",
+      "type": "article",
+      "slug": "research-google-spannercg",
+      "title": "Google SpannerCG: граф структуры кода для AI-агентов",
+      "section": "research",
+      "status": "needs-check",
+      "tags": [
+        "Google",
+        "SpannerCG",
+        "Code Graph",
+        "MCP",
+        "code intelligence",
+        "исследования"
+      ],
+      "sources": [
+        "https://github.com/cloudspannerecosystem/spannercg",
+        "https://cloud.google.com/blog/"
+      ],
+      "related": [
+        "research-graphify-for-superagents-os-and-opencode-research",
+        "dev-graph",
+        "comp-tools-mcp",
+        "comp-knowledge-rag"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-starnet-agent-station",
+      "type": "article",
+      "slug": "research-starnet-agent-station",
+      "title": "StarNet: локальная станция для команды AI-агентов",
+      "section": "research",
+      "status": "needs-check",
+      "tags": [
+        "StarNet",
+        "multi-agent",
+        "agent runtime",
+        "local-first",
+        "skills",
+        "MCP",
+        "исследования"
+      ],
+      "sources": [
+        "https://github.com/androoAGI/starnet",
+        "https://github.com/androoAGI/starnet/releases",
+        "https://starnetos.com/",
+        "https://starnetos.com/docs/getting-started"
+      ],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-hub-tools",
+        "roles-for-agents",
+        "record-a-skill",
+        "execution-trail",
+        "memory",
+        "comp-tools-mcp"
       ],
       "reviewed": null,
       "tests": []

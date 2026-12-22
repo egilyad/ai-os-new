@@ -5,7 +5,7 @@
 > Полная документация системы: панели, агенты, дебаты, память, провайдеры, диагностика, история разработки, архитектура и руководства для разработчиков.
 > Страницы автосгенерированы из корпуса Wiki (`scripts/gen-wiki-docs.mjs`). Та же документация доступна в приложении в панели «Wiki».
 
-Всего материалов: **480** в 16 разделах.
+Всего материалов: **482** в 16 разделах.
 
 > Разработчикам: начните с [Обзор для разработчиков](./dev-overview.md), затем [Структура](./dev-layout.md) и [Каталог компонентов](./dev-component-catalog.md).
 
@@ -26,7 +26,7 @@
 | Заметки | 5 |
 | Состояние разработки | 11 |
 | Разработчикам | 77 |
-| Исследования и технологии | 78 |
+| Исследования и технологии | 80 |
 | Аудиты проекта | 8 |
 | Планы и спецификации исследований | 15 |
 
@@ -448,7 +448,7 @@
 - [Инструкция по запуску тестов](./testing-runbook.md) — _verified_
 - [NVIDIA SkillEvaluator — оценка агентных скиллов](./dev-skillevaluator.md) — _documented_
 
-## Исследования и технологии (78)
+## Исследования и технологии (80)
 
 - [Библиотека исследований и аналитики](./research-library-index.md) — _documented_
 - [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md) — _documented_
@@ -528,6 +528,8 @@
 - [SuperAgents OS как SaaS-продукт — технико-коммерческое исследование](./research-superagents-os-saas-feasibility-report-ru.md) — _documented_
 - [Herdr — Technology Graph Card](./research-technology-graph-card.md) — _documented_
 - [Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем](./research-toc-superagents-os.md) — _documented_
+- [Google SpannerCG: граф структуры кода для AI-агентов](./research-google-spannercg.md) — _needs-check_
+- [StarNet: локальная станция для команды AI-агентов](./research-starnet-agent-station.md) — _needs-check_
 
 ## Аудиты проекта (8)
 
