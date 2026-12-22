@@ -261,6 +261,72 @@ describe('SocialRoutingService', () => {
         await expect(service.listDecisionHistory({ conversationId: ' ' })).rejects.toThrow('conversationId is required');
     });
 
+    it('skips busy available-only targets and selects the next available matching rule', async () => {
+        const availability = new Map([
+            ['agent-busy', 'busy' as const],
+            ['agent-ready', 'available' as const],
+        ]);
+        const serviceWithAvailability = new SocialRoutingService(eventBus as never, {
+            getAvailability: (agentId) => ({
+                agentId,
+                status: availability.get(agentId) ?? 'unknown',
+                observedAt: 123,
+                source: 'agent-service',
+            }),
+        });
+        await serviceWithAvailability.createRule({
+            id: 'busy-first', name: 'Busy first', targetAgentId: 'agent-busy',
+            priority: 100, availabilityPolicy: 'available_only',
+        });
+        await serviceWithAvailability.createRule({
+            id: 'ready-second', name: 'Ready second', targetAgentId: 'agent-ready',
+            priority: 50, availabilityPolicy: 'available_only',
+        });
+        const result = await serviceWithAvailability.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-availability',
+        });
+        expect(result).toMatchObject({
+            assignedAgentId: 'agent-ready',
+            decisionSource: 'rule',
+            matchedRuleId: 'ready-second',
+            availabilityStatus: 'available',
+        });
+        expect(state.routingQueue.get('telegram:bot-1:c1:m-availability')).toMatchObject({
+            availabilityStatus: 'available',
+        });
+        serviceWithAvailability.destroy();
+    });
+
+    it('fails closed for available-only rules when availability is unknown', async () => {
+        const serviceWithUnknownAvailability = new SocialRoutingService(eventBus as never, {
+            getAvailability: (agentId) => ({
+                agentId, status: 'unknown', observedAt: 456, source: 'unavailable',
+            }),
+        });
+        await serviceWithUnknownAvailability.createRule({
+            id: 'unknown-target', name: 'Unknown target', targetAgentId: 'agent-unknown',
+            availabilityPolicy: 'available_only',
+        });
+        const result = await serviceWithUnknownAvailability.routeInboundMessage({
+            platform: 'telegram', accountId: 'bot-1', conversationId: 'c1', platformMessageId: 'm-unknown',
+        });
+        expect(result).toMatchObject({
+            assignedAgentId: null,
+            decisionSource: 'fallback',
+            matchedRuleId: null,
+            availabilityStatus: 'unknown',
+        });
+        serviceWithUnknownAvailability.destroy();
+    });
+
+    it('exposes unknown availability when no provider is registered', () => {
+        expect(service.getAgentAvailability('agent-missing')).toMatchObject({
+            agentId: 'agent-missing',
+            status: 'unknown',
+            source: 'unavailable',
+        });
+    });
+
     it('ignores disabled and non-matching account/platform rules', async () => {
         await service.createRule({
             id: 'disabled', name: 'Disabled', targetAgentId: 'agent-disabled', enabled: false, priority: 500,
