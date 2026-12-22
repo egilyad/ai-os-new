@@ -76,7 +76,9 @@ describe('RunProvenanceLinkService', () => {
 
     it('не делает ничего для неизвестного запуска', async () => {
         const deps = fakeDeps(null);
-        const svc = new RunProvenanceLinkService(deps);
+        const svc = new RunProvenanceLinkService(
+            deps as unknown as ConstructorParameters<typeof RunProvenanceLinkService>[0],
+        );
         await expect(svc.link('missing', 'project-1')).resolves.toEqual({
             linked: 0,
             failures: 0,
