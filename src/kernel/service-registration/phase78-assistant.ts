@@ -203,6 +203,7 @@ export const registerPhase78: Phase = ({ register }) => {
                 gateway: optional('socialGatewayService'),
                 inbox: optional('socialInboxService'),
                 telegramUpdates: optional('telegramUpdateService'),
+                routing: optional('socialRoutingService'),
                 ensureTelegramAdapter: (accountId) => {
                     const factory = optional<(id: string) => unknown>('telegramSocialAdapterFactory');
                     factory?.(accountId);
