@@ -719,10 +719,11 @@ ${evidenceContext.length ? evidenceContext.join('\n\n') : 'No source records ava
             for (const claim of loop.claims) {
                 if (!claim?.id || seenClaimIds.has(claim.id)) continue;
                 const evidenceId = `C${claimByEvidenceId.size + 1}`;
-                const matchingProviders = sourceIdProviders.get(claim.sourceId)?.size ?? 0;
+                const claimSourceId = claim.sourceId.trim();
+                const matchingProviders = sourceIdProviders.get(claimSourceId)?.size ?? 0;
                 const sourceRef = matchingProviders === 1
                     ? [...sourceByEvidenceId.entries()].find(([, source]) =>
-                        source.id === claim.sourceId && sourceIdProviders.get(claim.sourceId)?.has(source.sourceType),
+                        source.id.trim() === claimSourceId && sourceIdProviders.get(claimSourceId)?.has(source.sourceType),
                     )?.[0]
                     : undefined;
                 const claimContext =
