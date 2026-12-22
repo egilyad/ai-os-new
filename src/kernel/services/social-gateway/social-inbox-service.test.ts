@@ -44,6 +44,7 @@ vi.mock('../database-service', () => {
     return { getDexieDb: () => db };
 });
 
+import { EVENTS } from '../../events/event-registry';
 import { SocialInboxService } from './social-inbox-service';
 
 describe('SocialInboxService', () => {
