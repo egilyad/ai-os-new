@@ -25,15 +25,15 @@ internal static class HostSecuritySelfTest
                 Assert(originalKey.Length == 32, "DPAPI key must be 256 bits.");
 
                 var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                const string approvedRequestId = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
                 first.Ledger.RecordPending(
-                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "11111111111111111111111111111111",
+                    approvedRequestId, "11111111111111111111111111111111",
                     "browser.navigate", new string('a', 64), now, now + 60);
-                var requestId = GetOnlyRequestId(first.Ledger, directory);
-                Assert(first.Ledger.RecordDecision(requestId, approved: true, now + 1),
+                Assert(first.Ledger.RecordDecision(approvedRequestId, approved: true, now + 1),
                     "A live pending approval should persist as approved.");
 
                 Expect<InvalidOperationException>(
-                    () => first.Ledger.RecordDecision(requestId, approved: true, now + 2),
+                    () => first.Ledger.RecordDecision(approvedRequestId, approved: true, now + 2),
                     "An approval must not be decided twice.");
 
                 var expiredId = NewId();
@@ -75,13 +75,6 @@ internal static class HostSecuritySelfTest
                 // Do not mask the actual self-test failure.
             }
         }
-    }
-
-    private static string GetOnlyRequestId(ApprovalLedger ledger, string directory)
-    {
-        // The first request ID is generated before insertion; return it via a stable
-        // marker file is unnecessary. The test uses a fixed value in the ledger.
-        return "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     }
 
     private static string NewId() => Guid.NewGuid().ToString("N");
