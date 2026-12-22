@@ -71,8 +71,8 @@ function toBrowserPreview(raw: unknown): { dataUrl: string; alt: string } | unde
     if (typeof raw !== 'string') return undefined;
     const value = raw.trim();
     if (!value || value.length > 200_000) return undefined;
-    const dataUrl = /^(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/i.exec(value);
-    if (dataUrl) return { dataUrl: dataUrl[1], alt: 'Последний скриншот браузера' };
+    const dataUrl = /^(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/i.exec(value)?.[1];
+    if (dataUrl) return { dataUrl, alt: 'Последний скриншот браузера' };
     if (!/^[A-Za-z0-9+/=]+$/.test(value)) return undefined;
     const mime = value.startsWith('iVBOR') ? 'image/png' : value.startsWith('UklGR') ? 'image/webp' : 'image/jpeg';
     return { dataUrl: `data:${mime};base64,${value}`, alt: 'Последний скриншот браузера' };
@@ -1659,7 +1659,6 @@ export const registerPhase78: Phase = ({ register }) => {
             diary: c.has('assistantDiaryService')
                 ? c.get<AssistantDiaryService>('assistantDiaryService')
                 : undefined,
-            audit: c.has('auditService') ? c.get<IAuditService>('auditService') : undefined,
             exam: c.has('assistantExamService')
                 ? c.get<AssistantExamService>('assistantExamService')
                 : undefined,
