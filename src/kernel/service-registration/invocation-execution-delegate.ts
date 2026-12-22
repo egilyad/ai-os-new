@@ -49,7 +49,7 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
         mode: ExecutionMode,
         invocationId?: string,
         reason?: string,
-    ): Promise<{ target: ExecutionTarget; completed: Promise<void> }> {
+    ): Promise<{ target: ExecutionTarget; completed: Promise<void | { assistantResponse: string }> }> {
         // A scheduled task addressed to the assistant is not a director
         // scenario: it must run through the assistant's own brain, with its
         // knowledge, actions and permission gate. Otherwise the prompt would
@@ -77,6 +77,7 @@ export class InvocationExecutionDelegate implements IExecutionDelegate {
                                 tags: diaryTags,
                             })
                             .catch(() => undefined);
+                        return { assistantResponse: answer.content || '' };
                     } catch (e) {
                         await this.assistantDiary
                             ?.()
