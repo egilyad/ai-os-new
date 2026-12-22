@@ -10,6 +10,33 @@ const LOGGER = rootLogger.child('Telegram');
 // returned directly or used as a fallback.
 const vault = lazyService<IKeyVaultService>('keyVault');
 
+export interface TelegramIncomingMessage {
+    message_id: number;
+    date: number;
+    chat: {
+        id: number;
+        type: string;
+        title?: string;
+        username?: string;
+        first_name?: string;
+        last_name?: string;
+    };
+    from?: {
+        id: number;
+        is_bot?: boolean;
+        first_name?: string;
+        last_name?: string;
+        username?: string;
+    };
+    text?: string;
+    caption?: string;
+}
+
+export interface TelegramUpdate {
+    update_id: number;
+    message?: TelegramIncomingMessage;
+}
+
 export interface TelegramBridge {
     agentId: string;
     botToken: string;
@@ -216,6 +243,49 @@ export class TelegramService {
         } catch (error) {
             return { healthy: false, reason: error instanceof Error ? error.message : String(error) };
         }
+    }
+
+    /**
+     * Fetch one Telegram long-poll batch. The caller owns durable offset
+     * management and must only advance it after persisting the batch.
+     */
+    async getUpdates(
+        agentId: string,
+        offset?: number,
+        timeoutSeconds = 25,
+        signal?: AbortSignal,
+    ): Promise<TelegramUpdate[]> {
+        if (offset !== undefined && (!Number.isSafeInteger(offset) || offset < 0)) {
+            throw new Error('Telegram update offset must be a non-negative safe integer');
+        }
+        if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 0 || timeoutSeconds > 50) {
+            throw new Error('Telegram long-poll timeout must be between 0 and 50 seconds');
+        }
+        const bot = await this.getBot(agentId);
+        if (!bot) throw new Error(`No bot for agent ${agentId}`);
+
+        const response = await fetch(`https://api.telegram.org/bot${bot.botToken}/getUpdates`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                ...(offset !== undefined ? { offset } : {}),
+                timeout: timeoutSeconds,
+                allowed_updates: ['message'],
+            }),
+            ...(signal ? { signal } : { signal: AbortSignal.timeout((timeoutSeconds + 15) * 1000) }),
+        });
+        const payload = await response.json().catch(() => null) as
+            | { ok?: boolean; result?: unknown; description?: string }
+            | null;
+        if (!response.ok || payload?.ok !== true || !Array.isArray(payload.result)) {
+            throw new Error(payload?.description || `Telegram getUpdates failed: HTTP ${response.status}`);
+        }
+
+        return payload.result.filter((item): item is TelegramUpdate => {
+            if (!item || typeof item !== 'object') return false;
+            const update = item as Partial<TelegramUpdate>;
+            return Number.isSafeInteger(update.update_id) && (update.update_id as number) >= 0;
+        });
     }
 
     async bridgeMessage(agentId: string, text: string, chatId: number): Promise<void> {
