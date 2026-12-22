@@ -48,7 +48,7 @@ internal sealed class PipeHost
         }
     }
 
-    private static async Task HandleConnectionAsync(Stream pipe, CancellationToken cancellationToken)
+    private async Task HandleConnectionAsync(Stream pipe, CancellationToken cancellationToken)
     {
         using var frameTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         frameTimeout.CancelAfter(TimeSpan.FromSeconds(10));
