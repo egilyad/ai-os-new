@@ -225,8 +225,8 @@ export class PresenceEventAdapter {
             if (!agentId) return;
             this.taskOwners.delete(key);
             const base = { agentId, occurredAt: this.now(), sourceEvent };
-            send({ ...base, kind: 'end', activityId: 'task:' + key });
-            send({ ...base, kind: 'end', activityId: 'hitl:' + key });
+            send({ ...base, kind: 'end', activityId: 'task:' + key, force: true });
+            send({ ...base, kind: 'end', activityId: 'hitl:' + key, force: true });
         };
         const clearCrewTasks = (crewId: string, sourceEvent: string, taskIds?: string[]) => {
             const selected = taskIds ? new Set(taskIds) : null;
@@ -289,12 +289,12 @@ export class PresenceEventAdapter {
                         occurredAt: this.now(),
                         sourceEvent: EVENTS.TASK_STARTED,
                     };
-                    send({ ...previousBase, kind: 'end', activityId: 'task:' + key });
-                    send({ ...previousBase, kind: 'end', activityId: 'hitl:' + key });
+                    send({ ...previousBase, kind: 'end', activityId: 'task:' + key, force: true });
+                    send({ ...previousBase, kind: 'end', activityId: 'hitl:' + key, force: true });
                 }
                 this.taskOwners.set(key, resolvedAgentId);
                 const base = { agentId: resolvedAgentId, occurredAt: this.now(), sourceEvent: EVENTS.TASK_STARTED };
-                send({ ...base, kind: 'end', activityId: 'hitl:' + key });
+                send({ ...base, kind: 'end', activityId: 'hitl:' + key, force: true });
                 send({ ...base, kind: 'start', activityId: 'task:' + key,
                     state: 'working_laptop', priority: PRESENCE_STATE_PRIORITY.working_laptop });
             }),
@@ -323,7 +323,7 @@ export class PresenceEventAdapter {
             this.bus.on(EVENTS.TOOL_APPROVAL_RESOLVED, ({ id, agentId }) => {
                 if (!agentId) return;
                 send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.TOOL_APPROVAL_RESOLVED,
-                    kind: 'end', activityId: 'approval:' + id });
+                    kind: 'end', activityId: 'approval:' + id, force: true });
             }),
             this.bus.on(EVENTS.AGENT_LIFECYCLE_CHANGE, ({ id, to }) => {
                 const base = { agentId: id, occurredAt: this.now(), sourceEvent: EVENTS.AGENT_LIFECYCLE_CHANGE };
@@ -369,7 +369,7 @@ export class PresenceEventAdapter {
                 if (!agents) return;
                 for (const agentId of agents) {
                     send({ agentId, occurredAt: this.now(), sourceEvent: EVENTS.DEBATE_SESSION_COMPLETED,
-                        kind: 'end', activityId: 'debate:' + sessionId });
+                        kind: 'end', activityId: 'debate:' + sessionId, force: true });
                 }
                 this.debateAgents.delete(sessionId);
             }),
