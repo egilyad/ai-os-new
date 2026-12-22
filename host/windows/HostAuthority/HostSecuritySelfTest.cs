@@ -53,27 +53,37 @@ internal static class HostSecuritySelfTest
 
                 var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 const string approvedRequestId = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+                const string approvedOperationId = "11111111111111111111111111111111";
+                const string grantId = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
                 first.Ledger.RecordPending(
-                    approvedRequestId, "11111111111111111111111111111111",
+                    approvedRequestId, approvedOperationId,
                     "browser.navigate", new string('a', 64), now, now + 60);
-                Assert(first.Ledger.RecordDecision(approvedRequestId, approved: true, now + 1),
-                    "A live pending approval should persist as approved.");
+                Assert(first.Ledger.IssueApprovedGrant(
+                    approvedRequestId, grantId, approvedOperationId, new string('d', 64),
+                    (now + 1) * 1000, (now + 31) * 1000, now + 1),
+                    "A live pending approval should atomically issue one grant.");
 
                 Expect<InvalidOperationException>(
-                    () => first.Ledger.RecordDecision(approvedRequestId, approved: true, now + 2),
-                    "An approval must not be decided twice.");
+                    () => first.Ledger.IssueApprovedGrant(
+                        approvedRequestId, "cccccccccccccccccccccccccccccccc",
+                        approvedOperationId, new string('e', 64),
+                        (now + 2) * 1000, (now + 32) * 1000, now + 2),
+                    "An approval must not issue a second grant.");
 
                 var expiredId = NewId();
                 first.Ledger.RecordPending(
                     expiredId, "22222222222222222222222222222222",
                     "browser.navigate", new string('b', 64), now - 20, now - 10);
-                Assert(!first.Ledger.RecordDecision(expiredId, approved: true, now),
-                    "An expired approval must not persist as approved.");
+                Assert(!first.Ledger.IssueApprovedGrant(
+                    expiredId, "33333333333333333333333333333333",
+                    "22222222222222222222222222222222", new string('c', 64),
+                    now * 1000, (now + 30) * 1000, now),
+                    "An expired approval must not issue a grant.");
 
                 Expect<SqliteException>(
                     () => first.Ledger.RecordPending(
-                        expiredId, "33333333333333333333333333333333",
-                        "browser.navigate", new string('c', 64), now, now + 60),
+                        expiredId, "44444444444444444444444444444444",
+                        "browser.navigate", new string('f', 64), now, now + 60),
                     "A consumed request identifier must not be reusable.");
             }
 
@@ -82,6 +92,8 @@ internal static class HostSecuritySelfTest
                 Assert(
                     CryptographicOperations.FixedTimeEquals(originalKey, restarted.SigningKey),
                     "DPAPI-protected signing key must survive Host Authority restart.");
+                Assert(restarted.Ledger.HasIssuedGrant("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"),
+                    "Issued grant record must survive Host Authority restart.");
             }
 
             Console.WriteLine("Host Authority security self-tests passed.");
