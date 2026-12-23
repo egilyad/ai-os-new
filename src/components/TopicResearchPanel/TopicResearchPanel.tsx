@@ -318,13 +318,56 @@ const TopicResearchPanel: React.FC = () => {
                                     <div>Ready now: {plan.waves.flatMap((wave) => wave.nodeIds).length} · Blocked: {plan.blocked.length} · Deferred: {plan.deferredNodeIds.length}</div>
                                     {plan.blocked.map((block) => <div key={block.nodeId}>{block.nodeId}: {block.detail}</div>)}
                                 </section>}
-                                <h3 style={{ fontSize: 13, marginTop: 22 }}>Coverage snapshots</h3>
-                                {selected.coverageSnapshots.length === 0 ? <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>No coverage snapshots recorded.</div> : selected.coverageSnapshots.map((snapshot) => (
-                                    <div key={snapshot.id} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', marginBottom: 7 }}>
-                                        <div style={{ fontSize: 12, fontWeight: 650 }}>Cycle {snapshot.cycleNumber} · {snapshot.cells.length} cells</div>
-                                        <div style={{ color: 'var(--slate-500)', fontSize: 11, marginTop: 4 }}>{snapshot.calculatedAt} · {snapshot.knownUnknowns.length} known unknowns</div>
-                                    </div>
-                                ))}
+                                <section aria-label="Coverage Matrix details" style={{ marginTop: 22 }}>
+                                    <h3 style={{ fontSize: 13, margin: '0 0 10px' }}>Coverage Matrix · detailed cells</h3>
+                                    {selected.coverageSnapshots.length === 0 ? (
+                                        <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>No coverage snapshots recorded.</div>
+                                    ) : selected.coverageSnapshots.map((snapshot) => (
+                                        <div key={snapshot.id} style={{ padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)', marginBottom: 12, background: 'var(--surface-alt)' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 12, fontWeight: 650 }}>
+                                                <span>Cycle {snapshot.cycleNumber} · {snapshot.cells.length} cells</span>
+                                                <span style={{ color: 'var(--slate-500)', fontWeight: 400 }}>{snapshot.calculatedAt} · {snapshot.knownUnknowns.length} known unknowns</span>
+                                            </div>
+                                            <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                                                {snapshot.cells.length === 0 ? (
+                                                    <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>This snapshot contains no assessed cells.</div>
+                                                ) : snapshot.cells.map((cell) => {
+                                                    const profileNode = selected.profile.nodes.find((node) => node.id === cell.profileNodeId);
+                                                    return (
+                                                        <article key={cell.id} style={{ border: '1px solid var(--border-default)', borderRadius: 7, padding: 10, background: 'var(--bg-panel)' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                                                                <strong style={{ fontSize: 12 }}>{cell.dimension} · {profileNode?.title ?? cell.profileNodeId}</strong>
+                                                                <span data-coverage-state={cell.state} style={{ fontSize: 11, padding: '3px 7px', borderRadius: 999, border: '1px solid var(--border-default)', color: 'var(--slate-200)' }}>
+                                                                    {cell.state.replaceAll('_', ' ')}
+                                                                </span>
+                                                            </div>
+                                                            <p style={{ fontSize: 12, lineHeight: 1.5, margin: '7px 0', color: 'var(--slate-300)' }}>{cell.explanation || 'No explanation recorded.'}</p>
+                                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, color: 'var(--slate-500)', fontSize: 11 }}>
+                                                                <span>Questions: {cell.questionIds.length ? cell.questionIds.join(', ') : '—'}</span>
+                                                                <span>Claims: {cell.claimIds.length ? cell.claimIds.join(', ') : '—'}</span>
+                                                                <span>Sources: {cell.sourceRefIds.length ? cell.sourceRefIds.join(', ') : '—'}</span>
+                                                                <span>Answer revisions: {cell.answerRevisionIds.length ? cell.answerRevisionIds.join(', ') : '—'}</span>
+                                                            </div>
+                                                            {cell.knownUnknowns.length > 0 && (
+                                                                <ul style={{ margin: '7px 0 0', paddingLeft: 18, color: 'var(--slate-300)', fontSize: 11 }}>
+                                                                    {cell.knownUnknowns.map((item, index) => <li key={index}>{item}</li>)}
+                                                                </ul>
+                                                            )}
+                                                        </article>
+                                                    );
+                                                })}
+                                            </div>
+                                            {snapshot.knownUnknowns.length > 0 && (
+                                                <div style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid var(--border-default)' }}>
+                                                    <strong style={{ fontSize: 11 }}>Snapshot known unknowns</strong>
+                                                    <ul style={{ margin: '5px 0 0', paddingLeft: 18, color: 'var(--slate-300)', fontSize: 11 }}>
+                                                        {snapshot.knownUnknowns.map((item, index) => <li key={index}>{item}</li>)}
+                                                    </ul>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </section>
                             </>
                         )}
                     </main>
