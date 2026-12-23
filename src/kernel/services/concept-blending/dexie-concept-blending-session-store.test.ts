@@ -77,6 +77,6 @@ describe('DexieConceptBlendingSessionStore', () => {
         const first = session('cb-1');
         await store.create(first);
         await expect(store.create(first)).rejects.toThrow('already exists');
-        await expect(store.saveCheckpoint(session('missing'))).rejects.toThrow('not found');
+        await expect(store.saveCheckpoint(session('missing'), first.updatedAt)).rejects.toThrow('not found');
     });
 });
