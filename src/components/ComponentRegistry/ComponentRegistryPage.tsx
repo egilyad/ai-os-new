@@ -50,7 +50,7 @@ export const ComponentRegistryPage: React.FC = () => {
                             padding: '1rem',
                             border: '1px solid var(--border-subtle)',
                             borderRadius: 10,
-                            background: 'var(--surface-secondary, rgba(255,255,255,0.025))',
+                            background: 'var(--surface-secondary, var(--bg-card))',
                             color: 'inherit',
                             textDecoration: 'none',
                         }}
@@ -61,15 +61,15 @@ export const ComponentRegistryPage: React.FC = () => {
                         <h2 style={{ margin: '0 0 0.45rem', fontSize: '1rem', color: 'var(--text-main)' }}>
                             {passport.name}
                         </h2>
-                        <p style={{ margin: '0 0 0.85rem', color: 'var(--slate-400)', fontSize: '0.84rem', lineHeight: 1.5 }}>
+                        <p style={{ margin: '0 0 0.85rem', color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: 1.5 }}>
                             {passport.summary}
                         </p>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', fontSize: '0.72rem' }}>
                             <span style={{ color: 'var(--text-main)' }}>
                                 Реализация: {STATUS_LABELS[passport.statuses.implementation] ?? passport.statuses.implementation}
                             </span>
-                            <span style={{ color: 'var(--slate-500)' }}>·</span>
-                            <span style={{ color: 'var(--slate-400)' }}>
+                            <span style={{ color: 'var(--text-muted)' }}>·</span>
+                            <span style={{ color: 'var(--text-muted)' }}>
                                 Документация: {passport.statuses.documentation}
                             </span>
                         </div>
