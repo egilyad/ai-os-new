@@ -69,7 +69,7 @@ const EnrichedKnowledgePanel: React.FC = () => {
                   background: selectedId === item.materialId ? 'var(--surface-alt)' : 'transparent',
                   color: 'var(--text-main)', cursor: 'pointer' }}>
                 <strong style={{ display: 'block', fontSize: 13 }}>{item.title || item.domain}</strong>
-                <span style={muted}>{item.category} · trust {item.trustScore.toFixed(2)}</span>
+                <span style={muted}>{item.category} · {item.trustDossier ? `trust ${item.trustScore.toFixed(2)}` : 'trust not assessed'}</span>
               </button>
             ))}
           </section>
@@ -86,7 +86,7 @@ const EnrichedKnowledgePanel: React.FC = () => {
                   <dt>Gap</dt><dd style={{ margin: 0 }}>{selected.provenance.gapId}</dd>
                   <dt>Query</dt><dd style={{ margin: 0 }}>{selected.provenance.query}</dd>
                   <dt>Material ID</dt><dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{selected.materialId}</dd>
-                  <dt>Trust score</dt><dd style={{ margin: 0 }}>{selected.trustScore.toFixed(2)}</dd>
+                  <dt>Trust score</dt><dd style={{ margin: 0 }}>{selected.trustDossier ? selected.trustScore.toFixed(2) : 'Not assessed (default score)'}</dd>
                   <dt>Primary source</dt><dd style={{ margin: 0 }}>{selected.trustDossier ? (selected.trustDossier.isPrimarySource ? 'Yes' : 'No') : 'Not assessed'}</dd>
                 </dl>
               </>
