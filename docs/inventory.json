@@ -4110,8 +4110,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ",
-      "bytes": 6517,
-      "hash": "78f8a0263a59534d57e7ff0022e43d15e36311a6"
+      "bytes": 7818,
+      "hash": "af9e890a75400830dffc95631e0136056f62b93e"
     },
     {
       "path": "docs/wiki/component-spec-role-stochastic-search.md",
@@ -4150,8 +4150,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Матрица покрытия",
-      "bytes": 9014,
-      "hash": "25e9e98c67cde4cf29363734501555eadca296da"
+      "bytes": 9058,
+      "hash": "c5abb481fb0aa651f37dda08f260b18604ec8c30"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -4223,7 +4223,7 @@
       "language": "ru",
       "title": "Проверки и показатели",
       "bytes": 4076,
-      "hash": "f1e1abcb27e45f328523dac2536065a016b552d5"
+      "hash": "50674482f9aebea9df4fa75064c5f5e2e423643f"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -4351,7 +4351,7 @@
       "language": "ru",
       "title": "Граф знаний",
       "bytes": 4991,
-      "hash": "f659e275b5a887ed898bf6a447ba184a3fdcd4c3"
+      "hash": "315b97884b3211d976dde4cc0fedecd89ddbbc90"
     },
     {
       "path": "docs/wiki/dev-history.md",
@@ -4439,7 +4439,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1927,
-      "hash": "b40da290fd966aa3bd669e3b16af8ea0b3d41dc4"
+      "hash": "5c912e8fdc462f08c751d2064b75299db30690bf"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -6415,7 +6415,7 @@
       "language": "ru",
       "title": "Возможности и сценарии",
       "bytes": 9923,
-      "hash": "fc48184caa3c1e87ed27473c3ede7b449ff34126"
+      "hash": "b44800ec8bebb6bb71747fc6d31a3bec29c99efb"
     },
     {
       "path": "docs/wiki/system-audit-prompt.md",
