@@ -5160,3 +5160,58 @@
   background: var(--surface-alt);
   color: var(--text-main);
 }
+
+
+/* Debate surfaces: keep the arena and its live controls readable in light mode. */
+[data-theme='light'] .debate-arena-root > div:first-child {
+  background: var(--bg-panel) !important;
+  border-bottom-color: var(--border) !important;
+}
+[data-theme='light'] .debate-arena-root > div:first-child button {
+  color: var(--text-muted) !important;
+}
+[data-theme='light'] .debate-arena-root > div:first-child button[aria-pressed='true'],
+[data-theme='light'] .debate-arena-root > div:first-child button:focus-visible {
+  color: var(--accent-color) !important;
+}
+[data-theme='light'] .debate-live-panel select {
+  background: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+}
+[data-theme='light'] .debate-live-panel select option {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+[data-theme='light'] .debate-live-panel [style*="rgba(0,0,0"],
+[data-theme='light'] .debate-arena-root [style*="rgba(0, 0, 0"],
+[data-theme='light'] .debate-arena-root [style*="rgba(0,0,0"] {
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main);
+  border-color: var(--border);
+}
+[data-theme='light'] .debate-live-panel [style*="slate-200"],
+[data-theme='light'] .debate-live-panel [style*="slate-300"],
+[data-theme='light'] .debate-live-panel [style*="slate-400"] {
+  color: var(--text-main) !important;
+}
+[data-theme='light'] .debate-live-panel [style*="slate-500"] {
+  color: var(--text-muted) !important;
+}
+[data-theme='light'] .debate-panel-header,
+[data-theme='light'] .debate-topic-text,
+[data-theme='light'] .debate-agent-name,
+[data-theme='light'] .debate-stat-value {
+  color: var(--text-main);
+}
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-inject-bar {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
