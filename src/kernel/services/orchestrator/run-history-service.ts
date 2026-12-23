@@ -43,6 +43,9 @@ export class RunHistoryService implements IRunHistoryService {
         const persist = async (): Promise<void> => {
             try {
                 const index = (await this.deps.database.getKv<string[]>(INDEX_KEY)) ?? [];
+                const previous = !index.includes(stored.runId)
+                    ? await this.deps.database.getKv<RunHistoryRecord>(`${PREFIX}${stored.runId}`)
+                    : null;
                 await this.deps.database.setKv(`${PREFIX}${stored.runId}`, stored);
                 if (!index.includes(stored.runId)) {
                     const updated = [...index, stored.runId];
@@ -51,9 +54,13 @@ export class RunHistoryService implements IRunHistoryService {
                         await this.deps.database.setKv(INDEX_KEY, retained);
                     } catch (e) {
                         // Do not leave a newly written record orphaned if indexing fails.
-                        if (this.deps.database.deleteKv) {
+                        if (previous || this.deps.database.deleteKv) {
                             try {
-                                await this.deps.database.deleteKv(`${PREFIX}${stored.runId}`);
+                                if (previous) {
+                                    await this.deps.database.setKv(`${PREFIX}${stored.runId}`, previous);
+                                } else {
+                                    await this.deps.database.deleteKv!(`${PREFIX}${stored.runId}`);
+                                }
                             } catch (cleanupError) {
                                 LOGGER.error('RunHistoryService', 'Failed to roll back unindexed run', { runId: stored.runId, error: cleanupError });
                             }
