@@ -17,8 +17,10 @@ const quickLaunchStyle = (color: string): React.CSSProperties => ({
     display: 'flex',
     alignItems: 'center',
     gap: 8,
-    padding: '0.7rem 1.1rem',
-    borderRadius: 12,
+    padding: '0.65rem 0.85rem',
+    flex: '1 1 190px',
+    minWidth: 0,
+    borderRadius: 14,
     cursor: 'pointer',
     border: `1px solid ${color}44`,
     background: 'linear-gradient(145deg, #fffefa 0%, #f4ece2 100%)',
@@ -131,8 +133,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                             <img
                                 src="/debate-arena-desktop.svg"
                                 alt="AI agents gathered around a round debate table"
-                                width={88}
-                                height={88}
+                                width={72}
+                                height={72}
                                 style={{
                                     width: 72,
                                     height: 72,
@@ -348,7 +350,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--slate-500)', marginBottom: '0.55rem' }}>
                         ✅ Готово
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '1rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 116px), 1fr))', gap: 'clamp(0.55rem, 2vw, 0.9rem)' }}>
                         {live.map((item) => (
                             <AppTile
                                 key={item.id}
