@@ -263,10 +263,10 @@ const StochasticExclusionSearchPanel: React.FC = () => {
     const isBusy = Boolean(busyId);
 
     return (
-        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '1.25rem', color: 'var(--slate-200)' }}>
+        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '1.25rem', color: 'var(--text-main)' }}>
             <header style={{ marginBottom: 18 }}>
                 <h1 style={{ margin: 0, fontSize: '1.35rem' }}>{t('ses.title')}</h1>
-                <p style={{ color: 'var(--slate-400)', margin: '0.35rem 0 0' }}>{t('ses.subtitle')}</p>
+                <p style={{ color: 'var(--text-muted)', margin: '0.35rem 0 0' }}>{t('ses.subtitle')}</p>
             </header>
             {error && <div role="alert" style={{ marginBottom: 12, color: tokens.error }}>{error}</div>}
 
@@ -324,7 +324,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                     </label>
                 </div>
                 <details>
-                    <summary style={{ cursor: 'pointer', color: 'var(--slate-400)' }}>{t('ses.advanced_settings')}</summary>
+                    <summary style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>{t('ses.advanced_settings')}</summary>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10, marginTop: 10 }}>
                         <label style={{ display: 'grid', gap: 5 }}>
                             <span>{t('stochastic_search.max_tokens')}</span>
@@ -359,7 +359,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px,0.75fr) minmax(0,2fr)', gap: 14 }}>
                 <section style={cardStyle}>
                     <h2 style={{ margin: '0 0 10px', fontSize: '1rem' }}>{t('ses.sessions')}</h2>
-                    {!sessions.length && <p style={{ color: 'var(--slate-500)' }}>{t('ses.no_sessions')}</p>}
+                    {!sessions.length && <p style={{ color: 'var(--text-muted)' }}>{t('ses.no_sessions')}</p>}
                     <div style={{ display: 'grid', gap: 7 }}>
                         {sessions.map((session) => (
                             <button key={session.id} type="button" onClick={() => setSelectedId(session.id)} style={{
@@ -371,7 +371,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                                 borderColor: session.id === selectedId ? tokens.accent : tokens.borderDefault,
                             }}>
                                 <span style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{session.execution.question.slice(0, 58)}</span>
-                                <span style={{ color: 'var(--slate-400)', fontSize: '0.75rem' }}>
+                                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                                     {statusLabel(session.status)} · {session.accepted.length}/{session.config.targetCount}
                                 </span>
                             </button>
@@ -380,13 +380,13 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                 </section>
 
                 <section style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-                    {!selected && <div style={cardStyle}><p style={{ color: 'var(--slate-500)' }}>{t('ses.select_session')}</p></div>}
+                    {!selected && <div style={cardStyle}><p style={{ color: 'var(--text-muted)' }}>{t('ses.select_session')}</p></div>}
                     {selected && <>
                         <div style={cardStyle}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
                                 <div style={{ minWidth: 0 }}>
                                     <h2 style={{ margin: 0, fontSize: '1rem' }}>{selected.execution.question}</h2>
-                                    <p style={{ margin: '6px 0 0', color: 'var(--slate-400)', fontSize: '0.8rem' }}>
+                                    <p style={{ margin: '6px 0 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                                         {selected.execution.provider} / {selected.execution.model} · {statusLabel(selected.status)} · {formatDate(selected.updatedAt)}
                                     </p>
                                 </div>
@@ -413,7 +413,7 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                                     )}
                                 </div>
                             </div>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12, color: 'var(--slate-400)', fontSize: '0.82rem' }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12, color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                                 <span>{t('ses.accepted')}: <b>{selected.accepted.length}/{selected.config.targetCount}</b></span>
                                 <span>{t('ses.attempts')}: <b>{selected.totalAttempts}/{selected.config.maxTotalAttempts}</b></span>
                                 <span>{t('ses.duplicates')}: <b>{selected.rejectedDuplicates}</b></span>
@@ -427,16 +427,16 @@ const StochasticExclusionSearchPanel: React.FC = () => {
 
                         <div style={cardStyle}>
                             <h3 style={{ margin: '0 0 10px', fontSize: '0.95rem' }}>{t('ses.accepted_history')}</h3>
-                            {!selected.accepted.length && <p style={{ color: 'var(--slate-500)' }}>{t('ses.no_accepted_items')}</p>}
+                            {!selected.accepted.length && <p style={{ color: 'var(--text-muted)' }}>{t('ses.no_accepted_items')}</p>}
                             <div style={{ display: 'grid', gap: 8 }}>
                                 {selected.accepted.map((item) => (
                                     <article key={item.id} style={{ padding: 10, borderRadius: 8, background: tokens.surfaceAlt }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                                             <b>{item.step}. {item.summary}</b>
-                                            <span style={{ color: 'var(--slate-400)', whiteSpace: 'nowrap' }}>{item.score.toFixed(2)}</span>
+                                            <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{item.score.toFixed(2)}</span>
                                         </div>
                                         <p style={{ margin: '6px 0', whiteSpace: 'pre-wrap', fontSize: '0.85rem' }}>{item.content}</p>
-                                        <small style={{ color: 'var(--slate-500)' }}>{formatDate(item.acceptedAt)}</small>
+                                        <small style={{ color: 'var(--text-muted)' }}>{formatDate(item.acceptedAt)}</small>
                                     </article>
                                 ))}
                             </div>
@@ -464,11 +464,11 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                                     <div key={attempt.step + ':' + attempt.attempt} style={{ padding: 9, borderRadius: 8, background: tokens.surfaceAlt, fontSize: '0.82rem' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                                             <b>{attempt.step}.{attempt.attempt} · {attempt.candidateSummary || t('ses.no_candidate')}</b>
-                                            <span style={{ color: attempt.accepted ? tokens.success : isError ? tokens.error : 'var(--slate-400)' }}>
+                                            <span style={{ color: attempt.accepted ? tokens.success : isError ? tokens.error : 'var(--text-muted)' }}>
                                                 {attempt.accepted ? t('ses.accepted_label') : isError ? t('ses.error_label') : t('ses.rejected_label')}
                                             </span>
                                         </div>
-                                        {attempt.rejectionReason && <p style={{ margin: '5px 0 0', color: 'var(--slate-400)' }}>{attempt.rejectionReason}</p>}
+                                        {attempt.rejectionReason && <p style={{ margin: '5px 0 0', color: 'var(--text-muted)' }}>{attempt.rejectionReason}</p>}
                                     </div>
                                     );
                                 })}
@@ -488,13 +488,13 @@ const StochasticExclusionSearchPanel: React.FC = () => {
                         </option>)}
                     </select>
                 </div>
-                <p style={{ margin: '6px 0 10px', color: 'var(--slate-500)', fontSize: '0.8rem' }}>{t('ses.datasets_read_only_note')}</p>
+                <p style={{ margin: '6px 0 10px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>{t('ses.datasets_read_only_note')}</p>
                 {datasetItems.map((item) => (
                     <div key={item.itemId} style={{ padding: '8px 0', borderTop: '1px solid ' + tokens.borderDefault, fontSize: '0.82rem' }}>
                         <b>{item.status}</b> · {item.score === undefined ? '—' : item.score.toFixed(2)} · {item.outputText.slice(0, 240)}
                     </div>
                 ))}
-                {selectedDatasetId && !datasetItems.length && <p style={{ color: 'var(--slate-500)' }}>{t('ses.empty_dataset')}</p>}
+                {selectedDatasetId && !datasetItems.length && <p style={{ color: 'var(--text-muted)' }}>{t('ses.empty_dataset')}</p>}
             </section>
         </div>
     );
