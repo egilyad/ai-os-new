@@ -177,7 +177,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
             <div
                 style={{
                     padding: '1rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     fontSize: '0.85rem',
                     textAlign: 'center',
                 }}
@@ -195,7 +195,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                     style={{
                         fontSize: '0.75rem',
                         fontWeight: 700,
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         marginBottom: 8,
                         display: 'flex',
                         alignItems: 'center',
@@ -295,7 +295,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                     style={{
                                         fontSize: '0.82rem',
                                         fontWeight: 600,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         flex: 1,
                                     }}
                                 >
@@ -304,10 +304,10 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                 <span
                                     style={{
                                         fontSize: '0.65rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         padding: '2px 6px',
                                         borderRadius: 4,
-                                        background: 'rgba(255,255,255,0.04)',
+                                        background: 'var(--surface-alt)',
                                     }}
                                 >
                                     {identity.baseRole || agent.role}
@@ -341,7 +341,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                         borderRadius: 6,
                                         border: '1px solid rgba(100,116,139,0.2)',
                                         background: 'transparent',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         cursor: restarting === agent.id ? 'not-allowed' : 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -371,14 +371,14 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             fontSize: '0.65rem',
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 2,
                                         }}
                                     >
                                         <span>
                                             <Thermometer size={10} /> Temperature
                                         </span>
-                                        <span style={{ fontWeight: 600, color: 'var(--slate-200)' }}>
+                                        <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                                             {temp.toFixed(1)}
                                         </span>
                                     </div>
@@ -400,14 +400,14 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             fontSize: '0.65rem',
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 2,
                                         }}
                                     >
                                         <span>
                                             <FileText size={10} /> Max Tokens
                                         </span>
-                                        <span style={{ fontWeight: 600, color: 'var(--slate-200)' }}>
+                                        <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                                             {maxTokens}
                                         </span>
                                     </div>
@@ -452,8 +452,8 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                         padding: '0.3rem 0.5rem',
                                         borderRadius: 6,
                                         border: '1px solid rgba(100,116,139,0.2)',
-                                        background: 'rgba(15,23,42,0.4)',
-                                        color: 'var(--slate-200)',
+                                        background: 'var(--bg-panel)',
+                                        color: 'var(--text-main)',
                                         fontSize: '0.75rem',
                                         outline: 'none',
                                     }}
