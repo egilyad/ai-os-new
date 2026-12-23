@@ -5948,3 +5948,43 @@
 :root[data-theme='light'] .modal-error {
   color: var(--error) !important;
 }
+
+
+/* Brand accents for legacy blue controls in the warm light theme. */
+:root[data-theme='light'] .provider-action-btn--sandbox,
+:root[data-theme='light'] .provider-action-btn--sandbox:hover,
+:root[data-theme='light'] .provider-highlight,
+:root[data-theme='light'] .connector-add-icon-box,
+:root[data-theme='light'] .modal-step-number,
+:root[data-theme='light'] .modal-dot--done,
+:root[data-theme='light'] .tasks-item-id,
+:root[data-theme='light'] .agents-filter-btn--active,
+:root[data-theme='light'] .agents-view-btn--active,
+:root[data-theme='light'] .agents-card-avatar--active,
+:root[data-theme='light'] .agents-modal-header-icon,
+:root[data-theme='light'] .agents-tool-item--equipped,
+:root[data-theme='light'] .agents-infra-value-badge {
+  background: var(--accent-tint) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+:root[data-theme='light'] .provider-sla-toggle,
+:root[data-theme='light'] .modal-dot--active,
+:root[data-theme='light'] .agents-tool-icon--equipped {
+  background: var(--accent) !important;
+}
+:root[data-theme='light'] .modal-sidebar-header-icon,
+:root[data-theme='light'] .vault-icon-box {
+  background: linear-gradient(135deg, var(--terracotta), var(--accent)) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme='light'] .modal-sidebar-footer-title,
+:root[data-theme='light'] .tasks-item-detail-highlight,
+:root[data-theme='light'] .agents-config-optimize,
+:root[data-theme='light'] .agents-tool-name--equipped {
+  color: var(--accent) !important;
+}
+:root[data-theme='light'] .connector-security-banner {
+  background: linear-gradient(135deg, var(--success-tint), var(--accent-tint)) !important;
+  border-color: var(--border-default) !important;
+}
