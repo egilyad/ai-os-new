@@ -87,7 +87,7 @@ const DEFAULTS: SystemSettings = {
     historyPersistence: true,
     fallbackEnabled: true,
     debugMode: false,
-    theme: 'dark',
+    theme: 'light',
     language: 'en',
     explorationFactor: 0.1,
     slaMode: 'BALANCED',
