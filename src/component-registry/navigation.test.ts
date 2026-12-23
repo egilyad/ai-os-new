@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NAV_SECTIONS } from '../route-registry';
 import { listComponentPassports } from './selectors';
 import { normalizeAppRoute } from '../shared/utils/normalize-app-route';
+import { PANEL_COMPONENTS } from '../route-imports';
 
 describe('Component Registry navigation integration', () => {
     it('exposes one registry entry instead of duplicating every passport in the sidebar', () => {
@@ -31,6 +32,31 @@ describe('Component Registry navigation integration', () => {
         }
     });
 
+
+
+    it('connects the unified registry route and every declared passport panel to a lazy panel', () => {
+        expect(PANEL_COMPONENTS['component-registry']).toBeDefined();
+
+        for (const passport of listComponentPassports()) {
+            const panelId = passport.implementation.panelId;
+            if (panelId) {
+                expect(
+                    PANEL_COMPONENTS[panelId],
+                    `Missing PANEL_COMPONENTS mapping for ${passport.id} -> ${panelId}`,
+                ).toBeDefined();
+            }
+        }
+    });
+
+    it('keeps a stable detail route for every passport, including planned components', () => {
+        const passports = listComponentPassports();
+        const detailPaths = passports.map((passport) => `/components/${passport.id}`);
+
+        expect(new Set(detailPaths).size).toBe(passports.length);
+        for (const path of detailPaths) {
+            expect(path).toMatch(/^\\/components\\/[a-z0-9-]+$/);
+        }
+    });
 
     it('exposes Concept Blending as its own Research panel without duplicating the passport entry', () => {
         const section = NAV_SECTIONS.find((item) => item.id === 'section-research');
