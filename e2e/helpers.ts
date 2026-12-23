@@ -295,7 +295,7 @@ export async function stubGemini(page: Page) {
                     })}`,
                     '',
                     '',
-                ].join('\\n'),
+                ].join('\n'),
             });
         }
         return route.fulfill({
