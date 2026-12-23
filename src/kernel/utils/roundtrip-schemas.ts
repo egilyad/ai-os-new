@@ -26,7 +26,7 @@ export const memoryPayloadSchema = z.array(
             vector: z.array(z.number()).optional(),
             metadata: z
                 .object({
-                    source: z.union([z.string(), z.number()]),
+                    source: z.union([z.string(), z.number()]).transform(String),
                     type: z.string(),
                     timestamp: z.number(),
                     importance: z.number(),
