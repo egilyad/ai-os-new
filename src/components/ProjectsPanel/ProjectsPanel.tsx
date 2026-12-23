@@ -1070,7 +1070,7 @@ const ProjectsPanel: React.FC = () => {
                                         wordBreak: 'break-word',
                                         maxHeight: 320,
                                         overflowY: 'auto',
-                                        background: 'rgba(0,0,0,0.2)',
+                                        background: 'var(--surface-alt)',
                                         padding: '0.6rem',
                                         borderRadius: 6,
                                     }}
@@ -1604,7 +1604,7 @@ const ProjectsPanel: React.FC = () => {
                                                 opacity: 0.8,
                                                 whiteSpace: 'pre-wrap',
                                                 wordBreak: 'break-word',
-                                                background: 'rgba(0,0,0,0.2)',
+                                                background: 'var(--surface-alt)',
                                                 padding: '0.5rem',
                                                 borderRadius: 6,
                                                 maxHeight: 300,
