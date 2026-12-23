@@ -42,7 +42,7 @@ export const useUiPreferences = create<UiPreferencesState & UiPreferencesActions
     persist(
         (set, get) => ({
             onboardingCompleted: false,
-            theme: 'dark',
+            theme: 'light',
             defaultLayout: 'default' as LayoutMode,
             perRouteLayout: {},
             collapsedSections: [],
@@ -111,7 +111,7 @@ export const useUiPreferences = create<UiPreferencesState & UiPreferencesActions
                     const v0 = persisted as Partial<UiPreferencesState>;
                     return {
                         onboardingCompleted: v0.onboardingCompleted ?? false,
-                        theme: v0.theme ?? 'dark',
+                        theme: v0.theme ?? 'light',
                         defaultLayout: v0.defaultLayout ?? ('default' as LayoutMode),
                         perRouteLayout: v0.perRouteLayout ?? {},
                         collapsedSections: v0.collapsedSections ?? [],
