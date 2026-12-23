@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoleExperimentRecord, RoleRunRecord } from '../../contracts/role-stochastic-search';
 import type { RoleRunLeaseProof } from '../../contracts/role-experiment-store';
+import type { SuperAgentsDB } from '../dexie-schema';
 
-const state = vi.hoisted(() => ({ db: null as any }));
+const state = vi.hoisted(() => ({ db: null as unknown as SuperAgentsDB }));
 
 vi.mock('../database-service', () => ({
     getDexieDb: () => {
