@@ -257,7 +257,7 @@ const TasksPanel: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     height: '100%',
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-muted)',
                 }}
                 role="status"
                 aria-label={t('tasks.loading_aria')}
@@ -302,12 +302,12 @@ const TasksPanel: React.FC = () => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 12,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         <Play size={28} color="#3b82f6" aria-hidden="true" /> {t('tasks.title')}
                     </h2>
-                    <p style={{ color: 'var(--slate-400)', margin: 0, fontSize: '0.85rem' }}>
+                    <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.85rem' }}>
                         {t('tasks.subtitle')}
                     </p>
                 </div>
@@ -315,7 +315,7 @@ const TasksPanel: React.FC = () => {
                     style={{
                         display: 'flex',
                         gap: '0.5rem',
-                        background: 'var(--bg-elevated)',
+                        background: 'var(--bg-panel)',
                         padding: '0.3rem',
                         borderRadius: 12,
                         border: '1px solid rgba(255,255,255,0.05)',
@@ -419,7 +419,7 @@ const TasksPanel: React.FC = () => {
                             border: `1px solid ${stat.color}20`,
                             background: `linear-gradient(145deg, ${stat.color}05 0%, rgba(0,0,0,0.2) 100%)`,
                             backdropFilter: 'blur(10px)',
-                            backgroundColor: 'rgba(255,255,255,0.02)',
+                            backgroundColor: 'var(--surface-alt)',
                         }}
                     >
                         <div
@@ -434,7 +434,7 @@ const TasksPanel: React.FC = () => {
                                 style={{
                                     fontSize: '0.75rem',
                                     fontWeight: 700,
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     textTransform: 'uppercase',
                                     letterSpacing: '0.05em',
                                 }}
@@ -443,7 +443,7 @@ const TasksPanel: React.FC = () => {
                             </div>
                             <div style={{ color: stat.color }}>{stat.icon}</div>
                         </div>
-                        <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--slate-50)' }}>
+                        <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-main)' }}>
                             {stat.value}
                         </div>
                     </div>
@@ -455,7 +455,7 @@ const TasksPanel: React.FC = () => {
                         padding: '0 1.25rem',
                         borderRadius: 16,
                         border: '1px solid rgba(255,255,255,0.05)',
-                        background: 'rgba(255,255,255,0.02)',
+                        background: 'var(--surface-alt)',
                         backdropFilter: 'blur(10px)',
                         display: 'flex',
                         alignItems: 'center',
@@ -486,9 +486,9 @@ const TasksPanel: React.FC = () => {
                         style={{
                             padding: '0.6rem',
                             borderRadius: 8,
-                            background: 'rgba(255,255,255,0.05)',
-                            border: 'var(--1px solid var(--border-default))',
-                            color: 'var(--slate-200)',
+                            background: 'var(--surface-alt)',
+                            border: '1px solid var(--border)',
+                            color: 'var(--text-main)',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
@@ -514,11 +514,11 @@ const TasksPanel: React.FC = () => {
             {/* AGEMS Kanban — 5 columns, drag between statuses */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--slate-500)', letterSpacing: 0.5, textTransform: 'uppercase' }}>AGEMS Kanban · {agemsTasks.length} tasks</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>AGEMS Kanban · {agemsTasks.length} tasks</span>
                     <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
-                        <button onClick={() => void handleSeedDemo()} disabled={seedingDemo} title={t('tasks.seed_demo')} aria-label={t('tasks.seed_demo')} style={{ padding: '4px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, border: 'var(--1px solid var(--border-subtle))', background: 'transparent', color: 'var(--slate-500)', cursor: 'pointer' }}>☕</button>
-                        <button onClick={() => setKanbanView('board')} style={{ padding: '4px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, border: kanbanView === 'board' ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.08)', background: kanbanView === 'board' ? 'rgba(59,130,246,0.12)' : 'transparent', color: kanbanView === 'board' ? '#60a5fa' : 'var(--slate-500)', cursor: 'pointer' }}>Board</button>
-                        <button onClick={() => setKanbanView('list')} style={{ padding: '4px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, border: kanbanView === 'list' ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.08)', background: kanbanView === 'list' ? 'rgba(59,130,246,0.12)' : 'transparent', color: kanbanView === 'list' ? '#60a5fa' : 'var(--slate-500)', cursor: 'pointer' }}>List</button>
+                        <button onClick={() => void handleSeedDemo()} disabled={seedingDemo} title={t('tasks.seed_demo')} aria-label={t('tasks.seed_demo')} style={{ padding: '4px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, border: 'var(--1px solid var(--border-subtle))', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}>☕</button>
+                        <button onClick={() => setKanbanView('board')} style={{ padding: '4px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, border: kanbanView === 'board' ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.08)', background: kanbanView === 'board' ? 'rgba(59,130,246,0.12)' : 'transparent', color: kanbanView === 'board' ? '#60a5fa' : 'var(--text-muted)', cursor: 'pointer' }}>Board</button>
+                        <button onClick={() => setKanbanView('list')} style={{ padding: '4px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600, border: kanbanView === 'list' ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.08)', background: kanbanView === 'list' ? 'rgba(59,130,246,0.12)' : 'transparent', color: kanbanView === 'list' ? '#60a5fa' : 'var(--text-muted)', cursor: 'pointer' }}>List</button>
                     </div>
                 </div>
                 {kanbanView === 'board' ? (
@@ -526,15 +526,15 @@ const TasksPanel: React.FC = () => {
                         {KANBAN_COLUMNS.map((col) => {
                             const colTasks = filteredAgemsTasks.filter((t) => col.status.includes(t.status));
                             return (
-                                <div key={col.title} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void handleDrop(e, col.status[0] as AgemsTaskStatus)} style={{ background: 'rgba(255,255,255,0.02)', border: `1px solid ${col.color}20`, borderTop: `3px solid ${col.color}`, borderRadius: 10, padding: '8px 6px', display: 'flex', flexDirection: 'column', gap: 6, minHeight: 160 }}>
+                                <div key={col.title} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void handleDrop(e, col.status[0] as AgemsTaskStatus)} style={{ background: 'var(--surface-alt)', border: `1px solid ${col.color}20`, borderTop: `3px solid ${col.color}`, borderRadius: 10, padding: '8px 6px', display: 'flex', flexDirection: 'column', gap: 6, minHeight: 160 }}>
                                     <div style={{ fontSize: 10, fontWeight: 800, color: col.color, letterSpacing: 0.5, textTransform: 'uppercase', display: 'flex', justifyContent: 'space-between' }}>
                                         <span>{col.title}</span><span style={{ background: `${col.color}20`, padding: '1px 6px', borderRadius: 6 }}>{colTasks.length}</span>
                                     </div>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, overflowY: 'auto' }}>
                                         {colTasks.map((t) => (
-                                            <div key={t.id} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)} onClick={() => setSelectedTask(t)} style={{ padding: '8px 8px', borderRadius: 8, background: 'rgba(0,0,0,0.25)', border: t.lockedBy && t.lockedUntil && t.lockedUntil > Date.now() ? '1px solid rgba(245,158,11,0.4)' : '1px solid rgba(255,255,255,0.06)', cursor: 'grab', fontSize: 11 }}>
+                                            <div key={t.id} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)} onClick={() => setSelectedTask(t)} style={{ padding: '8px 8px', borderRadius: 8, background: 'var(--surface-alt)', border: t.lockedBy && t.lockedUntil && t.lockedUntil > Date.now() ? '1px solid rgba(245,158,11,0.4)' : '1px solid rgba(255,255,255,0.06)', cursor: 'grab', fontSize: 11 }}>
                                                 <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title} {t.lockedBy && t.lockedUntil && t.lockedUntil > Date.now() ? '🔒' : ''}</div>
-                                                <div style={{ fontSize: 10, color: 'var(--slate-500)', marginTop: 2 }}>{t.priority} · {t.cronSchedule ? '⏰ ' + (t.cronSchedule.kind === 'preset' ? t.cronSchedule.preset : 'custom') : t.type}</div>
+                                                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{t.priority} · {t.cronSchedule ? '⏰ ' + (t.cronSchedule.kind === 'preset' ? t.cronSchedule.preset : 'custom') : t.type}</div>
                                                 {t.labels && t.labels.length > 0 && (
                                                     <div style={{ display: 'flex', gap: 3, marginTop: 3, flexWrap: 'wrap' }}>
                                                         {t.labels.map((lbl) => <span key={lbl} style={{ fontSize: 9, padding: '1px 4px', borderRadius: 4, background: 'rgba(59,130,246,0.12)', color: '#60a5fa' }}>{lbl}</span>)}
@@ -542,7 +542,7 @@ const TasksPanel: React.FC = () => {
                                                 )}
                                             </div>
                                         ))}
-                                        {colTasks.length === 0 && <div style={{ fontSize: 10, color: 'var(--slate-500)', textAlign: 'center', padding: 8, border: '1px dashed rgba(255,255,255,0.08)', borderRadius: 8 }}>Drop here</div>}
+                                        {colTasks.length === 0 && <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: 8, border: '1px dashed rgba(255,255,255,0.08)', borderRadius: 8 }}>Drop here</div>}
                                     </div>
                                 </div>
                             );
@@ -551,34 +551,34 @@ const TasksPanel: React.FC = () => {
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         {filteredAgemsTasks.length === 0 && (agemsTasks.length > 0 ? (
-                            <div style={{ fontSize: 11, color: 'var(--slate-500)', textAlign: 'center', padding: 12 }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: 12 }}>
                                 {t('tasks.empty_search')}
                             </div>
                         ) : null)}
                         {filteredAgemsTasks.map((t) => (
-                            <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', fontSize: 12 }}>
+                            <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid rgba(255,255,255,0.06)', fontSize: 12 }}>
                                 <span style={{ fontWeight: 600, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title} {t.cronSchedule ? '⏰' : ''}</span>
                                 <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 6, background: 'rgba(59,130,246,0.12)', color: '#60a5fa' }}>{t.cronSchedule ? (t.cronSchedule.kind === 'preset' ? t.cronSchedule.preset : 'custom') : t.status}</span>
-                                <span style={{ fontSize: 10, color: 'var(--slate-500)' }}>{t.priority}</span>
+                                <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{t.priority}</span>
                             </div>
                         ))}
-                        {agemsTasks.length === 0 && <div style={{ fontSize: 11, color: 'var(--slate-500)', textAlign: 'center', padding: 12 }}>No AGEMS tasks — create one below</div>}
+                        {agemsTasks.length === 0 && <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: 12 }}>No AGEMS tasks — create one below</div>}
                     </div>
                 )}
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <input placeholder="New AGEMS task title…" value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newTaskTitle.trim()) void handleCreateAgemsTask(); }} style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: 'rgba(255,255,255,0.05)', color: 'inherit', fontSize: 12 }} />
-                    <button onClick={() => setShowCronPicker((p) => !p)} style={{ padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: newTaskCron ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.05)', color: newTaskCron ? '#60a5fa' : 'var(--slate-400)', fontWeight: 600, fontSize: 11, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    <input placeholder="New AGEMS task title…" value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newTaskTitle.trim()) void handleCreateAgemsTask(); }} style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'inherit', fontSize: 12 }} />
+                    <button onClick={() => setShowCronPicker((p) => !p)} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: newTaskCron ? 'rgba(59,130,246,0.2)' : 'var(--surface-alt)', color: newTaskCron ? '#60a5fa' : 'var(--text-muted)', fontWeight: 600, fontSize: 11, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         {newTaskCron ? formatCronPreview(newTaskCron) : '⏰ Schedule'}
                     </button>
-                    <button onClick={() => void handleCreateAgemsTask()} disabled={!newTaskTitle.trim()} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: newTaskTitle.trim() ? '#3b82f6' : 'rgba(255,255,255,0.08)', color: 'white', fontWeight: 700, fontSize: 12, cursor: newTaskTitle.trim() ? 'pointer' : 'not-allowed' }}>Create</button>
+                    <button onClick={() => void handleCreateAgemsTask()} disabled={!newTaskTitle.trim()} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: newTaskTitle.trim() ? '#3b82f6' : 'var(--border)', color: 'white', fontWeight: 700, fontSize: 12, cursor: newTaskTitle.trim() ? 'pointer' : 'not-allowed' }}>Create</button>
                 </div>
                 {showCronPicker && (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '8px 0' }}>
                         {getPresets().map((p) => (
-                            <button key={p.key} onClick={() => setNewTaskCron({ kind: 'preset', preset: p.key as 'DAILY' | 'WEEKDAY' | 'WEEKLY' | 'MONTHLY' | 'HOURLY' })} style={{ padding: '4px 10px', borderRadius: 6, border: 'var(--1px solid var(--border-default))', background: newTaskCron?.kind === 'preset' && newTaskCron.preset === p.key ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.05)', color: newTaskCron?.kind === 'preset' && newTaskCron.preset === p.key ? '#60a5fa' : 'var(--slate-400)', fontSize: 11, cursor: 'pointer' }}>{p.label}</button>
+                            <button key={p.key} onClick={() => setNewTaskCron({ kind: 'preset', preset: p.key as 'DAILY' | 'WEEKDAY' | 'WEEKLY' | 'MONTHLY' | 'HOURLY' })} style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border)', background: newTaskCron?.kind === 'preset' && newTaskCron.preset === p.key ? 'rgba(59,130,246,0.2)' : 'var(--surface-alt)', color: newTaskCron?.kind === 'preset' && newTaskCron.preset === p.key ? '#60a5fa' : 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>{p.label}</button>
                         ))}
                         {newTaskCron && (
-                            <button onClick={() => setNewTaskCron(undefined)} style={{ padding: '4px 10px', borderRadius: 6, border: 'var(--1px solid var(--border-default))', background: 'rgba(255,255,255,0.05)', color: 'var(--slate-400)', fontSize: 11, cursor: 'pointer' }}>Clear</button>
+                            <button onClick={() => setNewTaskCron(undefined)} style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>Clear</button>
                         )}
                     </div>
                 )}
@@ -599,7 +599,7 @@ const TasksPanel: React.FC = () => {
                             alignItems: 'center',
                             justifyContent: 'center',
                             height: '100%',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             gap: '1rem',
                             padding: '3rem',
                         }}
@@ -610,7 +610,7 @@ const TasksPanel: React.FC = () => {
                         <p style={{ fontSize: '1.1rem', fontWeight: 600 }}>
                             {searchQuery ? t('tasks.empty_search') : t('tasks.empty_none')}
                         </p>
-                        <p style={{ fontSize: '0.85rem', color: 'var(--slate-400)' }}>
+                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                             {searchQuery ? 'Try a different search term' : t('tasks.empty_hint')}
                         </p>
                     </div>
@@ -631,7 +631,7 @@ const TasksPanel: React.FC = () => {
                                     border: '1px solid rgba(255,255,255,0.05)',
                                     borderLeftWidth: 4,
                                     borderLeftColor: getStatusColor(task.status),
-                                    background: 'rgba(255,255,255,0.02)',
+                                    background: 'var(--surface-alt)',
                                     backdropFilter: 'blur(10px)',
                                     display: 'grid',
                                     gridTemplateColumns: '1fr 280px',
@@ -669,7 +669,7 @@ const TasksPanel: React.FC = () => {
                                                 <span
                                                     style={{
                                                         fontSize: '0.65rem',
-                                                        color: 'var(--slate-500)',
+                                                        color: 'var(--text-muted)',
                                                         fontFamily: 'monospace',
                                                     }}
                                                 >
@@ -719,13 +719,13 @@ const TasksPanel: React.FC = () => {
                                         </span>
                                         <span style={taskMetaItem}>
                                             <Clock size={14} aria-hidden="true" /> Priority:{' '}
-                                            <strong style={{ color: 'var(--slate-50)' }}>
+                                            <strong style={{ color: 'var(--text-main)' }}>
                                                 {task.priority}
                                             </strong>
                                         </span>
                                         <span style={taskMetaItem}>
                                             <Loader2 size={14} aria-hidden="true" /> Steps:{' '}
-                                            <strong style={{ color: 'var(--slate-50)' }}>
+                                            <strong style={{ color: 'var(--text-main)' }}>
                                                 {task.steps.length}
                                             </strong>
                                         </span>
@@ -742,7 +742,7 @@ const TasksPanel: React.FC = () => {
                                             style={{
                                                 flex: 1,
                                                 height: 4,
-                                                background: 'rgba(255,255,255,0.05)',
+                                                background: 'var(--surface-alt)',
                                                 borderRadius: 2,
                                                 overflow: 'hidden',
                                             }}
@@ -780,7 +780,7 @@ const TasksPanel: React.FC = () => {
                                         style={{
                                             fontSize: '0.7rem',
                                             fontWeight: 800,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             textTransform: 'uppercase',
                                             marginBottom: '0.75rem',
                                             letterSpacing: '0.05em',
@@ -866,7 +866,7 @@ const TasksPanel: React.FC = () => {
                                                         <div
                                                             style={{
                                                                 fontSize: '0.65rem',
-                                                                color: 'var(--slate-500)',
+                                                                color: 'var(--text-muted)',
                                                             }}
                                                         >
                                                             {step.duration}
@@ -879,7 +879,7 @@ const TasksPanel: React.FC = () => {
                                             <div
                                                 style={{
                                                     fontSize: '0.75rem',
-                                                    color: 'var(--slate-500)',
+                                                    color: 'var(--text-muted)',
                                                     fontStyle: 'italic',
                                                     padding: '0.5rem 0',
                                                 }}
