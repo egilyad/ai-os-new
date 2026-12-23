@@ -111,6 +111,8 @@ export interface ComponentRelation {
 }
 
 export interface ComponentImplementationRefs {
+  /** Canonical store identifier, when the component exposes a store. */
+  storeId?: string;
   routeId?: string;
   panelId?: string;
   panelPath?: string;
