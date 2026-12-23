@@ -289,7 +289,8 @@ describe('RouterService latency balancing', () => {
             const rankedProviders = ranked.map((k) => k.provider);
             // Gemini-first policy takes precedence over raw latency.
             expect(rankedProviders[0]).toBe('Gemini');
-            expect(rankedProviders.length).toBe(3);
+            // Free-only routing excludes the OpenRouter fixture.
+            expect(rankedProviders).toEqual(['Gemini', 'Groq']);
         });
 
         it('should not apply penalty when latency is at or below median', async () => {
