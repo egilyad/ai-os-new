@@ -21,7 +21,7 @@ function config() {
         scheduleMode: 'round_robin' as const,
         generation: { maxOutputTokens: 128, temperature: 0.2 },
         runner: { concurrency: 1, rpmLimit: 10, tpmLimit: 10000 },
-        budget: { maxTotalTokens: 100_000 },
+        budget: { maxTotalTokens: 100_000 } as import('../../contracts/role-stochastic-search').RoleExperimentConfig['budget'],
     };
 }
 
