@@ -13,7 +13,12 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
     section: 'research-plans',
     tags: ['VisualMind', 'Component Registry', 'SES', 'engineering-spec', 'source-document'],
     freshness: 'documented',
-    sources: ['STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md (Gmail attachment)'],
+    sources: [
+      'docs/sessions/2026-12-21-ses-integration-r1.md',
+      'src/kernel/contracts/ses.ts',
+      'src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx',
+      'src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx',
+    ],
     related: ['component-spec-role-stochastic-search', 'research-library-index'],
     body: `## Назначение страницы
 
@@ -55,7 +60,13 @@ export const COMPONENT_SPEC_ARTICLES: WikiArticle[] = [
     section: 'research-plans',
     tags: ['VisualMind', 'Component Registry', 'roles', 'stochastic-search', 'engineering-spec'],
     freshness: 'documented',
-    sources: ['ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md (Gmail attachment)'],
+    sources: [
+      'docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md',
+      'src/kernel/contracts/role-stochastic-search.ts',
+      'src/kernel/services/role-stochastic-search/role-experiment-runner.ts',
+      'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx',
+      'src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx',
+    ],
     related: ['component-spec-ses', 'roles-for-agents', 'research-library-index'],
     body: `## Назначение страницы
 
@@ -93,8 +104,11 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
     tags: ['VisualMind', 'Component Registry', 'Concept Blending', 'audit', 'implementation-spec'],
     freshness: 'documented',
     sources: [
-      'CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md (Gmail attachment)',
-      'CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md (Gmail attachment)',
+      'src/kernel/contracts/concept-blending-pipeline.ts',
+      'src/kernel/services/concept-blending/concept-blending-pipeline.ts',
+      'src/kernel/services/concept-blending/concept-blending-pipeline.test.ts',
+      'src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx',
+      'src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx',
     ],
     related: ['panel-debate-toolkit', 'research-library-index'],
     body: `## Назначение страницы
@@ -137,18 +151,14 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
     tags: ['VisualMind', 'Component Registry', 'KGD', 'EK', 'shared-specification'],
     freshness: 'documented',
     sources: [
-      'KNOWLEDGE_GAP_DISCOVERY_ENRICHED_KNOWLEDGE_ENGINEERING_SPEC_RU.md',
-      'KGD_EK_ARCHITECTURE.md',
-      'KGD_EK_DATA_MODEL.md',
-      'KGD_EK_IMPLEMENTATION_SPEC.md',
-      'KGD_EK_EVENTS_AND_CONTRACTS.md',
-      'KGD_EK_UI_SPEC.md',
-      'KGD_EK_EXECUTION_PLAN.md',
-      'KGD_EK_FILE_TREE.md',
-      'KGD_EK_REPOSITORY_INTEGRATION.md',
-      'KGD_EK_TESTING_SPEC.md',
-      'KGD_EK_OPEN_QUESTIONS.md',
-      'KGD_EK_COVERAGE_AND_COMPLETENESS.md',
+      'docs/knowledge-enrichment/E0_AUDIT_REPORT.md',
+      'docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md',
+      'src/kernel/contracts/kgd.ts',
+      'src/kernel/services/kgd/kgd-pipeline.ts',
+      'src/kernel/services/kgd/kgd-pipeline.test.ts',
+      'src/kernel/services/ek/kgd-enrichment-coordinator.ts',
+      'src/kernel/services/ek/kgd-enrichment-coordinator.test.ts',
+      'src/kernel/service-registration/phase117-kgd.ts',
     ],
     related: ['research-library-index', 'memory', 'panel-knowledge'],
     body: `## Назначение страницы
@@ -214,9 +224,12 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
     tags: ['VisualMind', 'Component Registry', 'Topic Research', 'PRE-SPEC', 'audit'],
     freshness: 'documented',
     sources: [
-      'TOPIC_PROFILER_REPOSITORY_AUDIT_RU.md',
-      'QUESTION_GRID_COVERAGE_RESEARCH_RU.md',
-      'TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md',
+      'docs/topic-research-system/R0_AUDIT_REPORT.md',
+      'docs/topic-research-system/R1_ENGINEERING_SPEC.md',
+      'docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md',
+      'src/kernel/contracts/topic-research-system.ts',
+      'src/kernel/services/topic-research/topic-research-orchestrator.ts',
+      'src/kernel/services/topic-research/topic-research-orchestrator.test.ts',
     ],
     related: ['research-topicgraph-roadmap', 'research-library-index'],
     body: `## Назначение страницы
@@ -260,7 +273,14 @@ PRE-SPEC остаётся PRE-SPEC. Текущий R0-аудит закрыва�
     section: 'research-plans',
     tags: ['VisualMind', 'Component Registry', 'Agent Presence', 'research'],
     freshness: 'documented',
-    sources: ['AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md (Gmail attachment)'],
+    sources: [
+      'docs/agent-presence-system/R0_AUDIT_REPORT.md',
+      'src/kernel/contracts/presence.ts',
+      'src/kernel/services/presence/presence-state-machine.ts',
+      'src/kernel/services/presence/presence-state-machine.test.ts',
+      'src/components/PresencePanel/PresencePanel.tsx',
+      'src/components/PresencePanel/PresencePanel.test.tsx',
+    ],
     related: ['agents', 'panel-fleet', 'research-library-index'],
     body: `## Назначение страницы
 
