@@ -24,6 +24,13 @@ afterEach(() => {
 });
 
 describe('DebateStrategyBuilder Deploy (Zone 2)', () => {
+    it('uses theme-aware light surfaces for the builder root', () => {
+        const { container } = render(<DebateStrategyBuilder />);
+        const root = container.querySelector('.debate-strategy-builder');
+        expect(root).not.toBeNull();
+        expect((root as HTMLElement).style.background).toBe('var(--bg-main)');
+    });
+
     it('registers the strategy instead of only toasting', () => {
         render(<DebateStrategyBuilder />);
         fireEvent.change(screen.getByPlaceholderText('Strategy name'), {
