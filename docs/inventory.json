@@ -3,23 +3,24 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 836,
+    "documents": 883,
     "byCategory": {
       "repo": 40,
-      "top": 290,
+      "top": 331,
       "audits": 25,
-      "wiki": 481
+      "wiki": 487
     },
     "byLanguage": {
-      "en": 93,
-      "mixed": 267,
-      "ru": 476
+      "en": 133,
+      "mixed": 269,
+      "ru": 481
     }
   },
   "duplicates": {
     "content": [],
     "titles": [
       "«ai second brain» мэтта вулфа: архитектура и переносимые идеи для superagents os",
+      "🧠 superagents os",
       "00 — overview: herdr (технологическая карточка-обзор)",
       "01 — source audit: herdr (herdr-core + herdr-app)",
       "01 — system architecture",
@@ -559,6 +560,22 @@
       "title": "10 — Experiments Framework",
       "bytes": 4692,
       "hash": "2f02dd340a39842c9aca4be9bda5b0b319a7e980"
+    },
+    {
+      "path": "docs/agent-presence-system/R0_AUDIT_REPORT.md",
+      "category": "top",
+      "language": "en",
+      "title": "Agent Presence System — R0 Repository Audit Report",
+      "bytes": 11895,
+      "hash": "8bff8aef049b8f056cc4a336e042e195dfdecb82"
+    },
+    {
+      "path": "docs/agent-presence-system/R1_STATE_MACHINE_DESIGN.md",
+      "category": "top",
+      "language": "en",
+      "title": "Agent Presence System — R1 State Machine Design",
+      "bytes": 6392,
+      "hash": "860cd68b5d22c1a4f12ccf7eecb26c66e010e5ed"
     },
     {
       "path": "docs/arhive-research/новое/audit-wave2-2026-10-31.md",
@@ -1185,6 +1202,62 @@
       "hash": "e16df5897e835507c1fea2a2b523c94edf6f23f5"
     },
     {
+      "path": "docs/assistant-browser/ASSISTANT_BROWSER_MVP.md",
+      "category": "top",
+      "language": "en",
+      "title": "Assistant Browser MVP",
+      "bytes": 37070,
+      "hash": "939e3f9b556a0d2a9541881f5b6cbc47aceeafad"
+    },
+    {
+      "path": "docs/assistant-browser/B6_12_4_3_ARCHITECTURE_INTEGRATION_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "B6.12.4.3 — Browser Execution Architecture Integration Audit",
+      "bytes": 32596,
+      "hash": "0ab7037945fc1cd40fe8b0c2103ef9387209731c"
+    },
+    {
+      "path": "docs/assistant-browser/B6_12_4_4_HOST_AUTHORITY_DECISION.md",
+      "category": "top",
+      "language": "en",
+      "title": "B6.12.4.4 — Host Authority decision record",
+      "bytes": 9137,
+      "hash": "d88723259f4ec706f62c89a478b87bc6acc0efe5"
+    },
+    {
+      "path": "docs/assistant-browser/B6_12_4_5_WINDOWS_HOST_AUTHORITY_PROTOCOL.md",
+      "category": "top",
+      "language": "en",
+      "title": "B6.12.4.5 — Windows Host Authority protocol and implementation baseline",
+      "bytes": 17280,
+      "hash": "936ea52e4d08b8704da4db061487c006360e8316"
+    },
+    {
+      "path": "docs/assistant-browser/B6_12_4_6_SERVER_APPROVAL_AUTH_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "B6.12.4.2.4.1.f.4.1 — Server-owned Browser Approval authentication audit",
+      "bytes": 5008,
+      "hash": "cee712437793ca4d2fca20956eabe9ff8fc88110"
+    },
+    {
+      "path": "docs/assistant-browser/B6_NEXT_ARCHITECTURE_ROADMAP.md",
+      "category": "top",
+      "language": "en",
+      "title": "Browser Operator — B6 closeout and next architecture",
+      "bytes": 24188,
+      "hash": "6915f6b1596462d5f04ede6318fa5fcac787204f"
+    },
+    {
+      "path": "docs/assistant-browser/MUSE_BROWSER_CONTROL_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "Muse Browser Control — Comparative Audit",
+      "bytes": 34910,
+      "hash": "5e244b143e80ec92bb0452b6642269944957ddd1"
+    },
+    {
       "path": "docs/audits/waves/card-11-security-trust.md",
       "category": "audits",
       "language": "ru",
@@ -1417,6 +1490,38 @@
       "hash": "4e366985b937c04ea1db0a50c536fcfc3e114aa0"
     },
     {
+      "path": "docs/google-gemini/STAGE_1_2_API_VERSION_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "Google Gemini Update — Stage 1.2 API Version Audit",
+      "bytes": 3490,
+      "hash": "0a8487e5415b66c5ef56f1628d78a3351590babf"
+    },
+    {
+      "path": "docs/google-gemini/STAGE_2_MODEL_INVENTORY.md",
+      "category": "top",
+      "language": "en",
+      "title": "Google Gemini Update — Stage 2 Model Inventory",
+      "bytes": 18924,
+      "hash": "3d59da8b0461f70a9b50ef0e857b2999245a0263"
+    },
+    {
+      "path": "docs/google-gemini/STAGE_3_SDK_MIGRATION_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "Google Gemini Update — Stage 3 SDK migration audit",
+      "bytes": 11884,
+      "hash": "d24b17bdc6d04a97beedfc7594172ea88a15115c"
+    },
+    {
+      "path": "docs/google-gemini/STAGE_4_SURFACE_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "Google / Gemini Update — Stage 4 surface audit",
+      "bytes": 40997,
+      "hash": "c34a4ea3e98c7347b1e4ffb0fd6a55d51c03105e"
+    },
+    {
       "path": "docs/guides/coding-agents-levels.md",
       "category": "top",
       "language": "ru",
@@ -1431,6 +1536,62 @@
       "title": "OpenCode Desktop 1.19.4 как ядро расширяемой AI-экосистемы",
       "bytes": 56303,
       "hash": "ccf8c2e6db0c975fc9c9819e12174f8b5c0b00df"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E0_AUDIT_REPORT.md",
+      "category": "top",
+      "language": "en",
+      "title": "KGD + EK — E0 Repository Audit Report",
+      "bytes": 16240,
+      "hash": "b4961dbeea263762ac782dc9145499219c5dc210"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E1_CONFIG_PROJECTION.md",
+      "category": "top",
+      "language": "en",
+      "title": "E1 offline config projection",
+      "bytes": 1293,
+      "hash": "815a93a3ebb7756593fd064e0fa0961f04187e31"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E1_EMBEDDING_INSPECTION.md",
+      "category": "top",
+      "language": "en",
+      "title": "E1 embedding inspection",
+      "bytes": 1696,
+      "hash": "fd9544f22af698d85ebe71e970ad0f454e791793"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E1_PREFLIGHT.md",
+      "category": "top",
+      "language": "en",
+      "title": "KGD + EK — E1 Pilot Preflight",
+      "bytes": 7617,
+      "hash": "16f5c0768603b651fddd2fc44fe367140b8de35a"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E1_RUNTIME_CAPTURE.md",
+      "category": "top",
+      "language": "en",
+      "title": "E1 Runtime Capture — safe browser snapshot",
+      "bytes": 5184,
+      "hash": "2999b02fba7a0551b82b93ac1f0c544c7750b829"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E1_RUNTIME_INSPECTION_PLAN.md",
+      "category": "top",
+      "language": "en",
+      "title": "E1 runtime inspection plan",
+      "bytes": 2024,
+      "hash": "2496d429f492d2aec03f9c329eb24a62e01afad5"
+    },
+    {
+      "path": "docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md",
+      "category": "top",
+      "language": "en",
+      "title": "E1 runtime route audit",
+      "bytes": 3138,
+      "hash": "fdf16b9967a6f577f0fb109e4baea965e52bf64b"
     },
     {
       "path": "docs/known-issues-deferred.md",
@@ -1517,8 +1678,8 @@
       "category": "top",
       "language": "mixed",
       "title": "Библиотека исследований",
-      "bytes": 25419,
-      "hash": "f26bee26198f9e2fa48d264a61b8adf195b0cf3e"
+      "bytes": 25635,
+      "hash": "6136ba8caed29d8582e1d8234326211b49d48757"
     },
     {
       "path": "docs/research/sources/00_OVERVIEW.md",
@@ -2241,6 +2402,14 @@
       "hash": "4439bbc96abeb9bd8071501b8b427b76ec2ac37e"
     },
     {
+      "path": "docs/roadmaps/component-development-map.md",
+      "category": "top",
+      "language": "mixed",
+      "title": "Component Development Map — VisualMind / SuperAgents OS",
+      "bytes": 57068,
+      "hash": "9f6a6a85afdbe6cde55cad303ee2c6b256efc625"
+    },
+    {
       "path": "docs/roadmaps/ROADMAP_00_INDEX.md",
       "category": "top",
       "language": "ru",
@@ -2881,6 +3050,46 @@
       "hash": "45bf2cc90d940e62e3b347379e628f799e8066b1"
     },
     {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p0.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P0 implementation session",
+      "bytes": 2390,
+      "hash": "636cae30f0e10b86e1fb7699fe12c05c20b4f472"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p1.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P1 implementation session",
+      "bytes": 1917,
+      "hash": "b237aaf07e8072896fd371586cfa1f50c722c15f"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p2-canvas.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P2 Visual Canvas",
+      "bytes": 1989,
+      "hash": "6c1cb8db8d658a0ceec63c62a6fabbf81a694550"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p2.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P2 implementation session",
+      "bytes": 1580,
+      "hash": "c4fbd505374e03e1ba8223509ea2fcb2488d0ed5"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p3.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P3 implementation session",
+      "bytes": 2068,
+      "hash": "71157606bd117b82afa585744ed672205368ae5f"
+    },
+    {
       "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p4.md",
       "category": "top",
       "language": "en",
@@ -2900,9 +3109,81 @@
       "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p6.md",
       "category": "top",
       "language": "en",
-      "title": "AI Graph Builder — P6a Styles and Export",
-      "bytes": 3983,
-      "hash": "c7dc64b2763b81620e8e942a0053f257570dc616"
+      "title": "AI Graph Builder — P6 Styles, Export, Memory and History",
+      "bytes": 3206,
+      "hash": "21d5dbb903d41ac382c7e85a28924ffc80b68cd3"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p7a.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P7a: source merge",
+      "bytes": 2187,
+      "hash": "9c173d5798c5f6963c0a45b93d5632d86fd2be97"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p7b.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P7b: durable text evidence and citation spans",
+      "bytes": 2921,
+      "hash": "e7caaa069e49d747e73ca08a7b84be78a52aae2f"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p7c1.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P7c1: verified PDF page evidence contract",
+      "bytes": 2702,
+      "hash": "1174805479106230d51b275b79acea31bc00707e"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-ai-graph-builder-p7c2.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P7c2: page-aware PDF extraction",
+      "bytes": 2755,
+      "hash": "071faf1c788a863b6c5e4e34ec9b3700f0d314ef"
+    },
+    {
+      "path": "docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md",
+      "category": "top",
+      "language": "en",
+      "title": "SES + Role Stochastic Search — repository integration audit (R0)",
+      "bytes": 32473,
+      "hash": "c7b5ea9f422a1d23056084e6e59c796d016f5872"
+    },
+    {
+      "path": "docs/sessions/2026-12-21-gemini-components-roadmap.md",
+      "category": "top",
+      "language": "en",
+      "title": "Gemini Components — implementation roadmap",
+      "bytes": 4599,
+      "hash": "dde3cf24ec1beb08808b47087df96a90063cb5d1"
+    },
+    {
+      "path": "docs/sessions/2026-12-21-ses-ai-graph-builder-p7c3.md",
+      "category": "top",
+      "language": "en",
+      "title": "AI Graph Builder — P7c3: conservative source merge and rich citation locations",
+      "bytes": 4604,
+      "hash": "4c8b4ba205b9a263acc281d8b97a898599299471"
+    },
+    {
+      "path": "docs/sessions/2026-12-21-ses-integration-r1.md",
+      "category": "top",
+      "language": "en",
+      "title": "Stochastic Exclusion Search — integration R1",
+      "bytes": 5722,
+      "hash": "a2e15592fa061118033609075c8cca13fbeed6db"
+    },
+    {
+      "path": "docs/sessions/2026-12-22-gemini-integration-checkpoint-r1.md",
+      "category": "top",
+      "language": "en",
+      "title": "Gemini components — integration checkpoint R1",
+      "bytes": 2773,
+      "hash": "d66286ac558c58cd1e9e68cbf10003dcd669a6e3"
     },
     {
       "path": "docs/STRUCTURE.md",
@@ -2927,6 +3208,54 @@
       "title": "🪪 SuperAgents OS — Digital System Passport",
       "bytes": 4866,
       "hash": "dcb910509722d9f68395f2b0cdafae3f243827d6"
+    },
+    {
+      "path": "docs/topic-research-system/R0_AUDIT_REPORT.md",
+      "category": "top",
+      "language": "en",
+      "title": "Topic Research System — R0 Repository Audit Report",
+      "bytes": 12312,
+      "hash": "d3e41384f9d5e2f74e546bc97a5f85839bc747e0"
+    },
+    {
+      "path": "docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md",
+      "category": "top",
+      "language": "en",
+      "title": "TRS R1-C implementation checkpoint — Coverage Matrix",
+      "bytes": 2660,
+      "hash": "2a50382f01de4d0e0be3f867b9791b26b49414eb"
+    },
+    {
+      "path": "docs/topic-research-system/R1_D_PERSISTENCE_CHECKPOINT.md",
+      "category": "top",
+      "language": "en",
+      "title": "TRS R1-D implementation checkpoint — Dexie persistence",
+      "bytes": 3872,
+      "hash": "edf56d91c01f7d0df6ad59862d751151770309e0"
+    },
+    {
+      "path": "docs/topic-research-system/R1_E_JOURNAL_ORCHESTRATOR_CHECKPOINT.md",
+      "category": "top",
+      "language": "en",
+      "title": "TRS R1-E — Idempotent Journal & Research Orchestrator",
+      "bytes": 4342,
+      "hash": "e14ebb0b5ff1b27cfa601f3c8dccb4cce8d3cbeb"
+    },
+    {
+      "path": "docs/topic-research-system/R1_ENGINEERING_SPEC.md",
+      "category": "top",
+      "language": "en",
+      "title": "Topic Research System (TRS) — R1 Engineering Specification",
+      "bytes": 23161,
+      "hash": "24835df8dedf7dfaa15d03251debf5218b05f67e"
+    },
+    {
+      "path": "docs/topic-research-system/R1_IMPLEMENTATION_CHECKPOINT.md",
+      "category": "top",
+      "language": "en",
+      "title": "TRS R1 implementation checkpoint — A/B",
+      "bytes": 3304,
+      "hash": "104f352cce2be1a755e856446494cd724374bbd1"
     },
     {
       "path": "docs/UNIFIED_PLAN.md",
@@ -3761,6 +4090,54 @@
       "hash": "b65b80f7853af070ba7c07da304d1d01da52aef6"
     },
     {
+      "path": "docs/wiki/component-spec-agent-presence.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Agent Presence System — исходное исследование",
+      "bytes": 15437,
+      "hash": "f60b28930a4342fe2aba76bafc8a2866068bf6a9"
+    },
+    {
+      "path": "docs/wiki/component-spec-concept-blending.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Concept Blending — исходные документы",
+      "bytes": 3639,
+      "hash": "c65ee851263063790ed4287d7043d12669e115f4"
+    },
+    {
+      "path": "docs/wiki/component-spec-kgd-ek.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ",
+      "bytes": 6517,
+      "hash": "78f8a0263a59534d57e7ff0022e43d15e36311a6"
+    },
+    {
+      "path": "docs/wiki/component-spec-role-stochastic-search.md",
+      "category": "wiki",
+      "language": "mixed",
+      "title": "Role Stochastic Search — исходное ТЗ",
+      "bytes": 3206,
+      "hash": "a4b136bcd402b9b5232005032965409175b79f66"
+    },
+    {
+      "path": "docs/wiki/component-spec-ses.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Stochastic Exclusion Search — исходное ТЗ",
+      "bytes": 3580,
+      "hash": "7312561aadc20cec8ff275a8abda71416b2b5492"
+    },
+    {
+      "path": "docs/wiki/component-spec-topic-research-system.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Topic Research System — исходный пакет исследований",
+      "bytes": 4779,
+      "hash": "8ea7ee3cac4f82f51c3163f289c6dca2603b3c10"
+    },
+    {
       "path": "docs/wiki/computer-browser-use.md",
       "category": "wiki",
       "language": "ru",
@@ -4013,8 +4390,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Внешние библиотеки",
-      "bytes": 3737,
-      "hash": "6b0b3a3d395502ecb5d7bb935b72a150941ea931"
+      "bytes": 3763,
+      "hash": "d4dc23295c6e54316442d3b1f28d9ac8181b5f1e"
     },
     {
       "path": "docs/wiki/dev-mcp-tools.md",
@@ -4061,8 +4438,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Карта реальности проекта",
-      "bytes": 1883,
-      "hash": "ad0cab0c6b3ed599138d3743d48ecc79923b558f"
+      "bytes": 1884,
+      "hash": "8e9c54d7fc0153b65dba208abc8941857c2febcb"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -4373,8 +4750,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "AI Graph Builder: пользовательские knowledge-графы",
-      "bytes": 10355,
-      "hash": "8096e8f1c3df235fc9ce885bd1b0543e9e8cc797"
+      "bytes": 15444,
+      "hash": "13e1dcef7c31570ace9a3cbf7516e5ecd4ec2e4e"
     },
     {
       "path": "docs/wiki/panel-analytics.md",
@@ -5173,8 +5550,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Wiki SuperAgents OS",
-      "bytes": 53144,
-      "hash": "04959ce32b5467bf7b5a56cb56e10b68244995f0"
+      "bytes": 53989,
+      "hash": "30ddc570c06b8987adcf9ef1061c703433846ce5"
     },
     {
       "path": "docs/wiki/record-a-skill.md",
@@ -6796,17 +7173,17 @@
       "path": "README_EN.md",
       "category": "repo",
       "language": "en",
-      "title": "SuperAgents OS",
-      "bytes": 59984,
-      "hash": "9c213e752be748be9e95fbef5b3c429d1165799a"
+      "title": "🧠 SuperAgents OS",
+      "bytes": 37362,
+      "hash": "9123477190ac89da8bf95a0423772dd2777448c8"
     },
     {
       "path": "README.md",
       "category": "repo",
       "language": "mixed",
-      "title": "SuperAgents OS — Wiki",
-      "bytes": 53683,
-      "hash": "3db0307a4edaf1fff07b9218fe992bc22faf1c13"
+      "title": "🧠 SuperAgents OS",
+      "bytes": 45640,
+      "hash": "0de7838aad922ac0ca6012d54ecc0a1bf91d230a"
     },
     {
       "path": "src/kernel/DEPENDENCY_MAP.md",

@@ -3,22 +3,22 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1872,
-    "edges": 3581,
+    "nodes": 1935,
+    "edges": 3659,
     "byType": {
       "audit": 25,
-      "code": 839,
-      "test": 255,
-      "panel": 273,
-      "article": 480
+      "code": 881,
+      "test": 263,
+      "panel": 279,
+      "article": 487
     },
     "byKind": {
       "audit_test": 26,
       "audit_mention": 64,
       "documents": 267,
-      "test": 368,
-      "source": 1258,
-      "related": 1598
+      "test": 385,
+      "source": 1300,
+      "related": 1617
     }
   },
   "nodes": [
@@ -318,6 +318,11 @@
       "label": "docs/005-mcp-integration.md"
     },
     {
+      "id": "file:docs/agent-presence-system/R0_AUDIT_REPORT.md",
+      "type": "code",
+      "label": "docs/agent-presence-system/R0_AUDIT_REPORT.md"
+    },
+    {
       "id": "file:docs/entity-model.json",
       "type": "code",
       "label": "docs/entity-model.json"
@@ -326,6 +331,16 @@
       "id": "file:docs/inventory.json",
       "type": "code",
       "label": "docs/inventory.json"
+    },
+    {
+      "id": "file:docs/knowledge-enrichment/E0_AUDIT_REPORT.md",
+      "type": "code",
+      "label": "docs/knowledge-enrichment/E0_AUDIT_REPORT.md"
+    },
+    {
+      "id": "file:docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md",
+      "type": "code",
+      "label": "docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md"
     },
     {
       "id": "file:docs/manifest.json",
@@ -793,9 +808,34 @@
       "label": "docs/research/sources/TopicGraph_Roadmap.md"
     },
     {
+      "id": "file:docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md",
+      "type": "code",
+      "label": "docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md"
+    },
+    {
+      "id": "file:docs/sessions/2026-12-21-ses-integration-r1.md",
+      "type": "code",
+      "label": "docs/sessions/2026-12-21-ses-integration-r1.md"
+    },
+    {
       "id": "file:docs/STRUCTURE.md",
       "type": "code",
       "label": "docs/STRUCTURE.md"
+    },
+    {
+      "id": "file:docs/topic-research-system/R0_AUDIT_REPORT.md",
+      "type": "code",
+      "label": "docs/topic-research-system/R0_AUDIT_REPORT.md"
+    },
+    {
+      "id": "file:docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md",
+      "type": "code",
+      "label": "docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md"
+    },
+    {
+      "id": "file:docs/topic-research-system/R1_ENGINEERING_SPEC.md",
+      "type": "code",
+      "label": "docs/topic-research-system/R1_ENGINEERING_SPEC.md"
     },
     {
       "id": "file:docs/UNIFIED_PLAN.md",
@@ -1103,6 +1143,31 @@
       "label": "src/components/AgentTasksPanel/AgentTasksPanel.tsx"
     },
     {
+      "id": "file:src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx",
+      "type": "test",
+      "label": "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx"
+    },
+    {
+      "id": "file:src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx",
+      "type": "code",
+      "label": "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx"
+    },
+    {
+      "id": "file:src/components/AIGraphBuilderPanel/GraphCanvas.test.ts",
+      "type": "test",
+      "label": "src/components/AIGraphBuilderPanel/GraphCanvas.test.ts"
+    },
+    {
+      "id": "file:src/components/AIGraphBuilderPanel/GraphCanvas.tsx",
+      "type": "code",
+      "label": "src/components/AIGraphBuilderPanel/GraphCanvas.tsx"
+    },
+    {
+      "id": "file:src/components/AIGraphBuilderPanel/GraphChatSidebar.tsx",
+      "type": "code",
+      "label": "src/components/AIGraphBuilderPanel/GraphChatSidebar.tsx"
+    },
+    {
       "id": "file:src/components/AnalyticsPanel/AnalyticsPanel.test.tsx",
       "type": "test",
       "label": "src/components/AnalyticsPanel/AnalyticsPanel.test.tsx"
@@ -1251,6 +1316,16 @@
       "id": "file:src/components/ChatSessionsManagerPanel.test.tsx",
       "type": "test",
       "label": "src/components/ChatSessionsManagerPanel.test.tsx"
+    },
+    {
+      "id": "file:src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx",
+      "type": "code",
+      "label": "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx"
+    },
+    {
+      "id": "file:src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx",
+      "type": "code",
+      "label": "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx"
     },
     {
       "id": "file:src/components/ConfigHistoryView",
@@ -1848,6 +1923,16 @@
       "label": "src/components/PoolStatusPanel/PoolStatusPanel.tsx"
     },
     {
+      "id": "file:src/components/PresencePanel/PresencePanel.test.tsx",
+      "type": "code",
+      "label": "src/components/PresencePanel/PresencePanel.test.tsx"
+    },
+    {
+      "id": "file:src/components/PresencePanel/PresencePanel.tsx",
+      "type": "code",
+      "label": "src/components/PresencePanel/PresencePanel.tsx"
+    },
+    {
       "id": "file:src/components/PressureMapPanel/PressureMapPanel.tsx",
       "type": "code",
       "label": "src/components/PressureMapPanel/PressureMapPanel.tsx"
@@ -1973,6 +2058,16 @@
       "label": "src/components/RolesPanel/RolesPanel.tsx"
     },
     {
+      "id": "file:src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx",
+      "type": "code",
+      "label": "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx"
+    },
+    {
+      "id": "file:src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx",
+      "type": "code",
+      "label": "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx"
+    },
+    {
       "id": "file:src/components/RoomPanel/RoomPanel.test.tsx",
       "type": "test",
       "label": "src/components/RoomPanel/RoomPanel.test.tsx"
@@ -2096,6 +2191,16 @@
       "id": "file:src/components/SteelmanPanel/",
       "type": "code",
       "label": "src/components/SteelmanPanel/"
+    },
+    {
+      "id": "file:src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx",
+      "type": "code",
+      "label": "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx"
+    },
+    {
+      "id": "file:src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx",
+      "type": "code",
+      "label": "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx"
     },
     {
       "id": "file:src/components/SynthesisPanel/SynthesisPanel.test.tsx",
@@ -2713,6 +2818,11 @@
       "label": "src/kernel/contracts/budget.ts"
     },
     {
+      "id": "file:src/kernel/contracts/concept-blending-pipeline.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/concept-blending-pipeline.ts"
+    },
+    {
       "id": "file:src/kernel/contracts/debate-quality-settings.ts",
       "type": "code",
       "label": "src/kernel/contracts/debate-quality-settings.ts"
@@ -2721,6 +2831,16 @@
       "id": "file:src/kernel/contracts/debate-types.ts",
       "type": "code",
       "label": "src/kernel/contracts/debate-types.ts"
+    },
+    {
+      "id": "file:src/kernel/contracts/graph-builder.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/graph-builder.ts"
+    },
+    {
+      "id": "file:src/kernel/contracts/graph/types.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/graph/types.ts"
     },
     {
       "id": "file:src/kernel/contracts/invocation.ts",
@@ -2733,6 +2853,11 @@
       "label": "src/kernel/contracts/junction-engine.ts"
     },
     {
+      "id": "file:src/kernel/contracts/kgd.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/kgd.ts"
+    },
+    {
       "id": "file:src/kernel/contracts/memory-store.ts",
       "type": "code",
       "label": "src/kernel/contracts/memory-store.ts"
@@ -2741,6 +2866,11 @@
       "id": "file:src/kernel/contracts/plugin.ts",
       "type": "code",
       "label": "src/kernel/contracts/plugin.ts"
+    },
+    {
+      "id": "file:src/kernel/contracts/presence.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/presence.ts"
     },
     {
       "id": "file:src/kernel/contracts/pricing.ts",
@@ -2753,6 +2883,21 @@
       "label": "src/kernel/contracts/provider-adapter.ts"
     },
     {
+      "id": "file:src/kernel/contracts/role-stochastic-search.test.ts",
+      "type": "test",
+      "label": "src/kernel/contracts/role-stochastic-search.test.ts"
+    },
+    {
+      "id": "file:src/kernel/contracts/role-stochastic-search.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/role-stochastic-search.ts"
+    },
+    {
+      "id": "file:src/kernel/contracts/ses.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/ses.ts"
+    },
+    {
       "id": "file:src/kernel/contracts/session-memory.ts",
       "type": "code",
       "label": "src/kernel/contracts/session-memory.ts"
@@ -2761,6 +2906,11 @@
       "id": "file:src/kernel/contracts/storage/skills-store.ts",
       "type": "code",
       "label": "src/kernel/contracts/storage/skills-store.ts"
+    },
+    {
+      "id": "file:src/kernel/contracts/topic-research-system.ts",
+      "type": "code",
+      "label": "src/kernel/contracts/topic-research-system.ts"
     },
     {
       "id": "file:src/kernel/contracts/transaction.ts",
@@ -2801,6 +2951,16 @@
       "id": "file:src/kernel/dal/event-log-repository.ts",
       "type": "code",
       "label": "src/kernel/dal/event-log-repository.ts"
+    },
+    {
+      "id": "file:src/kernel/dal/graph-builder-repository.test.ts",
+      "type": "test",
+      "label": "src/kernel/dal/graph-builder-repository.test.ts"
+    },
+    {
+      "id": "file:src/kernel/dal/graph-builder-repository.ts",
+      "type": "code",
+      "label": "src/kernel/dal/graph-builder-repository.ts"
     },
     {
       "id": "file:src/kernel/dal/memory-repository.test.ts",
@@ -2948,6 +3108,16 @@
       "label": "src/kernel/service-registration/index.ts"
     },
     {
+      "id": "file:src/kernel/service-registration/phase114-graph-builder.ts",
+      "type": "code",
+      "label": "src/kernel/service-registration/phase114-graph-builder.ts"
+    },
+    {
+      "id": "file:src/kernel/service-registration/phase117-kgd.ts",
+      "type": "code",
+      "label": "src/kernel/service-registration/phase117-kgd.ts"
+    },
+    {
       "id": "file:src/kernel/service-registration/phase21-invocation.ts",
       "type": "code",
       "label": "src/kernel/service-registration/phase21-invocation.ts"
@@ -2986,6 +3156,11 @@
       "id": "file:src/kernel/service-registration/phase71-computer-use-loop.ts",
       "type": "code",
       "label": "src/kernel/service-registration/phase71-computer-use-loop.ts"
+    },
+    {
+      "id": "file:src/kernel/service-registration/phase78-assistant.test.ts",
+      "type": "test",
+      "label": "src/kernel/service-registration/phase78-assistant.test.ts"
     },
     {
       "id": "file:src/kernel/service-registration/phase78-assistant.ts",
@@ -3343,6 +3518,16 @@
       "label": "src/kernel/services/computer/sidecar-computer-executor.ts"
     },
     {
+      "id": "file:src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+      "type": "code",
+      "label": "src/kernel/services/concept-blending/concept-blending-pipeline.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/concept-blending/concept-blending-pipeline.ts",
+      "type": "code",
+      "label": "src/kernel/services/concept-blending/concept-blending-pipeline.ts"
+    },
+    {
       "id": "file:src/kernel/services/config-history.test.ts",
       "type": "test",
       "label": "src/kernel/services/config-history.test.ts"
@@ -3643,6 +3828,16 @@
       "label": "src/kernel/services/dexie-schema.ts"
     },
     {
+      "id": "file:src/kernel/services/ek/kgd-enrichment-coordinator.test.ts",
+      "type": "code",
+      "label": "src/kernel/services/ek/kgd-enrichment-coordinator.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/ek/kgd-enrichment-coordinator.ts",
+      "type": "code",
+      "label": "src/kernel/services/ek/kgd-enrichment-coordinator.ts"
+    },
+    {
       "id": "file:src/kernel/services/elo/elo-service.test.ts",
       "type": "test",
       "label": "src/kernel/services/elo/elo-service.test.ts"
@@ -3741,6 +3936,16 @@
       "id": "file:src/kernel/services/frontier/simulation-service.ts",
       "type": "code",
       "label": "src/kernel/services/frontier/simulation-service.ts"
+    },
+    {
+      "id": "file:src/kernel/services/graph-builder/graph-builder-service.test.ts",
+      "type": "test",
+      "label": "src/kernel/services/graph-builder/graph-builder-service.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/graph-builder/graph-builder-service.ts",
+      "type": "code",
+      "label": "src/kernel/services/graph-builder/graph-builder-service.ts"
     },
     {
       "id": "file:src/kernel/services/graph/graph-modes.ts",
@@ -3901,6 +4106,16 @@
       "id": "file:src/kernel/services/key-storage-hydrator.ts",
       "type": "code",
       "label": "src/kernel/services/key-storage-hydrator.ts"
+    },
+    {
+      "id": "file:src/kernel/services/kgd/kgd-pipeline.test.ts",
+      "type": "code",
+      "label": "src/kernel/services/kgd/kgd-pipeline.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/kgd/kgd-pipeline.ts",
+      "type": "code",
+      "label": "src/kernel/services/kgd/kgd-pipeline.ts"
     },
     {
       "id": "file:src/kernel/services/knowledge-generator/knowledge-generator-service.test.ts",
@@ -4313,6 +4528,16 @@
       "label": "src/kernel/services/policy-service.ts"
     },
     {
+      "id": "file:src/kernel/services/presence/presence-state-machine.test.ts",
+      "type": "code",
+      "label": "src/kernel/services/presence/presence-state-machine.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/presence/presence-state-machine.ts",
+      "type": "code",
+      "label": "src/kernel/services/presence/presence-state-machine.ts"
+    },
+    {
       "id": "file:src/kernel/services/pricing-service.test.ts",
       "type": "test",
       "label": "src/kernel/services/pricing-service.test.ts"
@@ -4448,6 +4673,11 @@
       "label": "src/kernel/services/reconnection-service.ts"
     },
     {
+      "id": "file:src/kernel/services/research-algorithms.test.ts",
+      "type": "test",
+      "label": "src/kernel/services/research-algorithms.test.ts"
+    },
+    {
       "id": "file:src/kernel/services/research-algorithms.ts",
       "type": "code",
       "label": "src/kernel/services/research-algorithms.ts"
@@ -4521,6 +4751,16 @@
       "id": "file:src/kernel/services/role-service.ts",
       "type": "code",
       "label": "src/kernel/services/role-service.ts"
+    },
+    {
+      "id": "file:src/kernel/services/role-stochastic-search/role-experiment-runner.test.ts",
+      "type": "test",
+      "label": "src/kernel/services/role-stochastic-search/role-experiment-runner.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/role-stochastic-search/role-experiment-runner.ts",
+      "type": "code",
+      "label": "src/kernel/services/role-stochastic-search/role-experiment-runner.ts"
     },
     {
       "id": "file:src/kernel/services/role-team-service.ts",
@@ -4866,6 +5106,16 @@
       "id": "file:src/kernel/services/tool-repair-service.ts",
       "type": "code",
       "label": "src/kernel/services/tool-repair-service.ts"
+    },
+    {
+      "id": "file:src/kernel/services/topic-research/topic-research-orchestrator.test.ts",
+      "type": "code",
+      "label": "src/kernel/services/topic-research/topic-research-orchestrator.test.ts"
+    },
+    {
+      "id": "file:src/kernel/services/topic-research/topic-research-orchestrator.ts",
+      "type": "code",
+      "label": "src/kernel/services/topic-research/topic-research-orchestrator.ts"
     },
     {
       "id": "file:src/kernel/services/trace-service.test.ts",
@@ -5750,6 +6000,13 @@
       "label": "agreement-anchoring",
       "section": "techniques",
       "route": "/agreement-anchoring"
+    },
+    {
+      "id": "panel:ai-graph-builder",
+      "type": "panel",
+      "label": "ai-graph-builder",
+      "section": "dashboard",
+      "route": "/ai-graph-builder"
     },
     {
       "id": "panel:alliance",
@@ -6704,6 +6961,13 @@
       "route": "/knowledge"
     },
     {
+      "id": "panel:knowledge-gap-discovery",
+      "type": "panel",
+      "label": "knowledge-gap-discovery",
+      "section": "wiki",
+      "route": "/knowledge-gap-discovery"
+    },
+    {
       "id": "panel:knowledge-generator",
       "type": "panel",
       "label": "knowledge-generator",
@@ -6977,6 +7241,13 @@
       "route": "/prediction-market"
     },
     {
+      "id": "panel:presence",
+      "type": "panel",
+      "label": "presence",
+      "section": "agents",
+      "route": "/presence"
+    },
+    {
       "id": "panel:pressure",
       "type": "panel",
       "label": "pressure",
@@ -7143,6 +7414,13 @@
       "label": "role-reversal",
       "section": "techniques",
       "route": "/role-reversal"
+    },
+    {
+      "id": "panel:role-stochastic-search",
+      "type": "panel",
+      "label": "role-stochastic-search",
+      "section": "research",
+      "route": "/role-stochastic-search"
     },
     {
       "id": "panel:roles",
@@ -7383,6 +7661,13 @@
       "route": "/steelman"
     },
     {
+      "id": "panel:stochastic-exclusion-search",
+      "type": "panel",
+      "label": "stochastic-exclusion-search",
+      "section": "research",
+      "route": "/stochastic-exclusion-search"
+    },
+    {
       "id": "panel:stochastic-search",
       "type": "panel",
       "label": "stochastic-search",
@@ -7472,6 +7757,13 @@
       "label": "topic-graph",
       "section": "dashboard",
       "route": "/topic-graph"
+    },
+    {
+      "id": "panel:topic-research",
+      "type": "panel",
+      "label": "topic-research",
+      "section": "research",
+      "route": "/topic-research"
     },
     {
       "id": "panel:topics",
@@ -8300,6 +8592,48 @@
       "status": "documented"
     },
     {
+      "id": "wiki:component-spec-agent-presence",
+      "type": "article",
+      "label": "Agent Presence System — исходное исследование",
+      "section": "research-plans",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:component-spec-concept-blending",
+      "type": "article",
+      "label": "Concept Blending — исходные документы",
+      "section": "research-plans",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:component-spec-kgd-ek",
+      "type": "article",
+      "label": "Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ",
+      "section": "research-plans",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:component-spec-role-stochastic-search",
+      "type": "article",
+      "label": "Role Stochastic Search — исходное ТЗ",
+      "section": "research-plans",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:component-spec-ses",
+      "type": "article",
+      "label": "Stochastic Exclusion Search — исходное ТЗ",
+      "section": "research-plans",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:component-spec-topic-research-system",
+      "type": "article",
+      "label": "Topic Research System — исходный пакет исследований",
+      "section": "research-plans",
+      "status": "documented"
+    },
+    {
       "id": "wiki:computer-browser-use",
       "type": "article",
       "label": "Computer & Browser Use: как управлять компьютером через агентов",
@@ -8835,6 +9169,13 @@
       "id": "wiki:panel-agents-market",
       "type": "article",
       "label": "Панели: Агенты — маркетплейс и протокол",
+      "section": "panels",
+      "status": "documented"
+    },
+    {
+      "id": "wiki:panel-ai-graph-builder",
+      "type": "article",
+      "label": "AI Graph Builder: пользовательские knowledge-графы",
       "section": "panels",
       "status": "documented"
     },
@@ -18661,6 +19002,306 @@
       "kind": "related"
     },
     {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:docs/agent-presence-system/R0_AUDIT_REPORT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/components/PresencePanel/PresencePanel.test.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/components/PresencePanel/PresencePanel.test.tsx",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/components/PresencePanel/PresencePanel.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/kernel/contracts/presence.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/kernel/services/presence/presence-state-machine.test.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/kernel/services/presence/presence-state-machine.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "file:src/kernel/services/presence/presence-state-machine.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "wiki:agents",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "wiki:panel-fleet",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-agent-presence",
+      "to": "wiki:research-library-index",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/kernel/contracts/concept-blending-pipeline.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "file:src/kernel/services/concept-blending/concept-blending-pipeline.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "wiki:panel-debate-toolkit",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-concept-blending",
+      "to": "wiki:research-library-index",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:docs/knowledge-enrichment/E0_AUDIT_REPORT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/contracts/kgd.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/service-registration/phase117-kgd.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/services/ek/kgd-enrichment-coordinator.test.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/services/ek/kgd-enrichment-coordinator.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/services/ek/kgd-enrichment-coordinator.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/services/kgd/kgd-pipeline.test.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/services/kgd/kgd-pipeline.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "file:src/kernel/services/kgd/kgd-pipeline.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "wiki:memory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "wiki:panel-knowledge",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-kgd-ek",
+      "to": "wiki:research-library-index",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/kernel/contracts/role-stochastic-search.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/kernel/contracts/role-stochastic-search.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/kernel/services/role-stochastic-search/role-experiment-runner.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "file:src/kernel/services/role-stochastic-search/role-experiment-runner.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "wiki:component-spec-ses",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "wiki:research-library-index",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-role-stochastic-search",
+      "to": "wiki:roles-for-agents",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "file:docs/sessions/2026-12-21-ses-integration-r1.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "file:src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "file:src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "file:src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "file:src/kernel/contracts/ses.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "wiki:component-spec-role-stochastic-search",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-ses",
+      "to": "wiki:research-library-index",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:docs/topic-research-system/R0_AUDIT_REPORT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:docs/topic-research-system/R1_ENGINEERING_SPEC.md",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:src/kernel/contracts/topic-research-system.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:src/kernel/services/topic-research/topic-research-orchestrator.test.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:src/kernel/services/topic-research/topic-research-orchestrator.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "file:src/kernel/services/topic-research/topic-research-orchestrator.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "wiki:research-library-index",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:component-spec-topic-research-system",
+      "to": "wiki:research-topicgraph-roadmap",
+      "kind": "related"
+    },
+    {
       "from": "wiki:computer-browser-use",
       "to": "file:server/browser-sidecar.mjs",
       "kind": "source"
@@ -18879,6 +19520,11 @@
       "from": "wiki:dev-adr",
       "to": "wiki:docs-index",
       "kind": "related"
+    },
+    {
+      "from": "wiki:dev-assistant-progress",
+      "to": "file:src/kernel/service-registration/phase78-assistant.test.ts",
+      "kind": "test"
     },
     {
       "from": "wiki:dev-assistant-progress",
@@ -21721,6 +22367,86 @@
       "kind": "related"
     },
     {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/components/AIGraphBuilderPanel/GraphCanvas.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/components/AIGraphBuilderPanel/GraphCanvas.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/components/AIGraphBuilderPanel/GraphChatSidebar.tsx",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/contracts/graph-builder.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/contracts/graph/types.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/dal/graph-builder-repository.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/dal/graph-builder-repository.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/service-registration/phase114-graph-builder.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/services/graph-builder/graph-builder-service.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "file:src/kernel/services/graph-builder/graph-builder-service.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "wiki:comp-memory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "wiki:dev-components",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "wiki:dev-event-catalog",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:panel-ai-graph-builder",
+      "to": "wiki:panel-graph-workbench",
+      "kind": "related"
+    },
+    {
       "from": "wiki:panel-analytics",
       "to": "file:src/components/AnalyticsPanel/AnalyticsPanel.test.tsx",
       "kind": "test"
@@ -24074,6 +24800,11 @@
       "from": "wiki:panel-research-cockpit",
       "to": "file:src/components/ResearchCockpit/ResearchCockpit.tsx",
       "kind": "source"
+    },
+    {
+      "from": "wiki:panel-research-cockpit",
+      "to": "file:src/kernel/services/research-algorithms.test.ts",
+      "kind": "test"
     },
     {
       "from": "wiki:panel-research-cockpit",

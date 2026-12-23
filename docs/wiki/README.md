@@ -5,7 +5,7 @@
 > Полная документация системы: панели, агенты, дебаты, память, провайдеры, диагностика, история разработки, архитектура и руководства для разработчиков.
 > Страницы автосгенерированы из корпуса Wiki (`scripts/gen-wiki-docs.mjs`). Та же документация доступна в приложении в панели «Wiki».
 
-Всего материалов: **481** в 16 разделах.
+Всего материалов: **487** в 16 разделах.
 
 > Разработчикам: начните с [Обзор для разработчиков](./dev-overview.md), затем [Структура](./dev-layout.md) и [Каталог компонентов](./dev-component-catalog.md).
 
@@ -28,7 +28,7 @@
 | Разработчикам | 77 |
 | Исследования и технологии | 78 |
 | Аудиты проекта | 8 |
-| Планы и спецификации исследований | 15 |
+| Планы и спецификации исследований | 21 |
 
 ## Руководство (11)
 
@@ -44,7 +44,7 @@
 - [Возможности и сценарии](./scenarios.md) — _verified_
 - [Резервное копирование и восстановление](./guide-backup-restore.md) — _verified_
 
-## Панели (156)
+## Панели (157)
 
 - [Graph Workbench](./panel-graph-workbench.md) — _verified_
 - [AI Graph Builder: пользовательские knowledge-графы](./panel-ai-graph-builder.md) — _documented_
@@ -541,7 +541,7 @@
 - [SuperAgents OS (ai-os-new): аудит и карта пробелов до полноценной мультиагентной системы](./research-gap-analysis-superagents-os.md) — _documented_
 - [OpenReach: Deep Technical Audit — адаптация для этичного education lead generation](./research-openreach-audit-ru-1.md) — _documented_
 
-## Планы и спецификации исследований (15)
+## Планы и спецификации исследований (21)
 
 - [06 — TARGET ARCHITECTURE (предлагаемая)](./research-06-target-architecture.md) — _documented_
 - [07 — SPEC: интеграция SuperAgents OS ↔ herdr-core](./research-07-spec.md) — _documented_
@@ -558,3 +558,9 @@
 - [MegaMemory — Integration Roadmap для SuperAgents OS](./research-megamemory-integration-roadmap.md) — _documented_
 - [SuperAgents OS — Роадмап развития: декабрь 2026 — май 2027](./research-superagents-os-roadmap.md) — _documented_
 - [Topic Graph: дорожная карта развития](./research-topicgraph-roadmap.md) — _documented_
+- [Stochastic Exclusion Search — исходное ТЗ](./component-spec-ses.md) — _documented_
+- [Role Stochastic Search — исходное ТЗ](./component-spec-role-stochastic-search.md) — _documented_
+- [Concept Blending — исходные документы](./component-spec-concept-blending.md) — _documented_
+- [Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ](./component-spec-kgd-ek.md) — _documented_
+- [Topic Research System — исходный пакет исследований](./component-spec-topic-research-system.md) — _documented_
+- [Agent Presence System — исходное исследование](./component-spec-agent-presence.md) — _documented_

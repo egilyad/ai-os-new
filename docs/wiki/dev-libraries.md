@@ -10,11 +10,11 @@
 
 > Автосгенерировано `scripts/gen-wiki-libraries.mjs` из `package.json`. Не редактировать вручную.
 
-Прямые зависимости проекта: **25** runtime и **34** dev.
+Прямые зависимости проекта: **26** runtime и **34** dev.
 Версии — объявленные диапазоны, а не зафиксированные в lock-файле; лицензии и
 транзитивное дерево здесь не проверяются (`npm audit` — отдельный job CI).
 
-## Runtime (25)
+## Runtime (26)
 
 | Пакет | Версия |
 | --- | --- |
@@ -29,17 +29,18 @@
 | `@tiptap/starter-kit` | ^3.27.1 |
 | `@xyflow/react` | ^12.10.2 |
 | `dexie` | ^4.4.2 |
-| `dompurify` | ^3.4.12 |
+| `dompurify` | ^3.5.2 |
 | `framer-motion` | ^12.38.0 |
 | `groq-sdk` | ^1.4.0 |
 | `lucide-react` | ^1.14.0 |
 | `meriyah` | ^7.1.0 |
 | `mermaid` | ^12.2.0 |
 | `monaco-editor` | ^0.52.2 |
+| `pdfjs-dist` | 5.4.394 |
 | `react` | ^19.2.5 |
 | `react-dom` | ^19.2.5 |
 | `react-is` | ^19.2.7 |
-| `react-router-dom` | ^7.15.0 |
+| `react-router-dom` | ^7.18.6 |
 | `vis-network` | ^10.1.2 |
 | `zod` | ^4.4.3 |
 | `zustand` | ^4.5.7 |

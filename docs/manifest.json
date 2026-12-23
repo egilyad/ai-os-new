@@ -80,7 +80,7 @@
     {
       "id": "research-plans",
       "title": "Планы и спецификации исследований",
-      "articles": 15
+      "articles": 21
     }
   ],
   "articles": [
@@ -182,10 +182,10 @@
       ],
       "reviewed": null,
       "tests": [
-        "src/kernel/dal/graph-builder-repository.test.ts",
-        "src/kernel/services/graph-builder/graph-builder-service.test.ts",
         "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx",
-        "src/components/AIGraphBuilderPanel/GraphCanvas.test.ts"
+        "src/components/AIGraphBuilderPanel/GraphCanvas.test.ts",
+        "src/kernel/services/graph-builder/graph-builder-service.test.ts",
+        "src/kernel/dal/graph-builder-repository.test.ts"
       ]
     },
     {
@@ -219,7 +219,9 @@
         "memory-center-audit"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/kernel/services/research-algorithms.test.ts"
+      ]
     },
     {
       "id": "wiki:research-multiagent-patterns",
@@ -7468,7 +7470,8 @@
         "src/kernel/services/assistant/assistant-service.test.ts",
         "src/kernel/services/tool-loop/tool-loop.test.ts",
         "src/kernel/services/task-executor-dispatcher.test.ts",
-        "src/kernel/services/assistant/assistant-ops-actions.test.ts"
+        "src/kernel/services/assistant/assistant-ops-actions.test.ts",
+        "src/kernel/service-registration/phase78-assistant.test.ts"
       ]
     },
     {
@@ -12896,6 +12899,197 @@
       ],
       "reviewed": null,
       "tests": []
+    },
+    {
+      "id": "wiki:component-spec-ses",
+      "type": "article",
+      "slug": "component-spec-ses",
+      "title": "Stochastic Exclusion Search — исходное ТЗ",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "SES",
+        "engineering-spec",
+        "source-document"
+      ],
+      "sources": [
+        "docs/sessions/2026-12-21-ses-integration-r1.md",
+        "src/kernel/contracts/ses.ts",
+        "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx",
+        "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx"
+      ],
+      "related": [
+        "component-spec-role-stochastic-search",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-role-stochastic-search",
+      "type": "article",
+      "slug": "component-spec-role-stochastic-search",
+      "title": "Role Stochastic Search — исходное ТЗ",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "roles",
+        "stochastic-search",
+        "engineering-spec"
+      ],
+      "sources": [
+        "docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md",
+        "src/kernel/contracts/role-stochastic-search.ts",
+        "src/kernel/services/role-stochastic-search/role-experiment-runner.ts",
+        "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx",
+        "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx"
+      ],
+      "related": [
+        "component-spec-ses",
+        "roles-for-agents",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/contracts/role-stochastic-search.test.ts",
+        "src/kernel/services/role-stochastic-search/role-experiment-runner.test.ts",
+        "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-concept-blending",
+      "type": "article",
+      "slug": "component-spec-concept-blending",
+      "title": "Concept Blending — исходные документы",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "Concept Blending",
+        "audit",
+        "implementation-spec"
+      ],
+      "sources": [
+        "src/kernel/contracts/concept-blending-pipeline.ts",
+        "src/kernel/services/concept-blending/concept-blending-pipeline.ts",
+        "src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+        "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx",
+        "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx"
+      ],
+      "related": [
+        "panel-debate-toolkit",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+        "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-kgd-ek",
+      "type": "article",
+      "slug": "component-spec-kgd-ek",
+      "title": "Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "KGD",
+        "EK",
+        "shared-specification"
+      ],
+      "sources": [
+        "docs/knowledge-enrichment/E0_AUDIT_REPORT.md",
+        "docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md",
+        "src/kernel/contracts/kgd.ts",
+        "src/kernel/services/kgd/kgd-pipeline.ts",
+        "src/kernel/services/kgd/kgd-pipeline.test.ts",
+        "src/kernel/services/ek/kgd-enrichment-coordinator.ts",
+        "src/kernel/services/ek/kgd-enrichment-coordinator.test.ts",
+        "src/kernel/service-registration/phase117-kgd.ts"
+      ],
+      "related": [
+        "research-library-index",
+        "memory",
+        "panel-knowledge"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/kgd/kgd-pipeline.test.ts",
+        "src/kernel/services/ek/kgd-enrichment-coordinator.test.ts"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-topic-research-system",
+      "type": "article",
+      "slug": "component-spec-topic-research-system",
+      "title": "Topic Research System — исходный пакет исследований",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "Topic Research",
+        "PRE-SPEC",
+        "audit"
+      ],
+      "sources": [
+        "docs/topic-research-system/R0_AUDIT_REPORT.md",
+        "docs/topic-research-system/R1_ENGINEERING_SPEC.md",
+        "docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md",
+        "src/kernel/contracts/topic-research-system.ts",
+        "src/kernel/services/topic-research/topic-research-orchestrator.ts",
+        "src/kernel/services/topic-research/topic-research-orchestrator.test.ts"
+      ],
+      "related": [
+        "research-topicgraph-roadmap",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/topic-research/topic-research-orchestrator.test.ts"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-agent-presence",
+      "type": "article",
+      "slug": "component-spec-agent-presence",
+      "title": "Agent Presence System — исходное исследование",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "Agent Presence",
+        "research"
+      ],
+      "sources": [
+        "docs/agent-presence-system/R0_AUDIT_REPORT.md",
+        "src/kernel/contracts/presence.ts",
+        "src/kernel/services/presence/presence-state-machine.ts",
+        "src/kernel/services/presence/presence-state-machine.test.ts",
+        "src/components/PresencePanel/PresencePanel.tsx",
+        "src/components/PresencePanel/PresencePanel.test.tsx"
+      ],
+      "related": [
+        "agents",
+        "panel-fleet",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/presence/presence-state-machine.test.ts",
+        "src/components/PresencePanel/PresencePanel.test.tsx"
+      ]
     }
   ],
   "panels": [
@@ -12937,6 +13131,16 @@
       "route": "/knowledge",
       "component": "src/components/KnowledgePanel/KnowledgePanel",
       "article": "panel-knowledge",
+      "status": "live"
+    },
+    {
+      "id": "panel:ai-graph-builder",
+      "type": "panel",
+      "panelId": "ai-graph-builder",
+      "section": "dashboard",
+      "route": "/ai-graph-builder",
+      "component": "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel",
+      "article": null,
       "status": "live"
     },
     {
@@ -14380,6 +14584,16 @@
       "status": "live"
     },
     {
+      "id": "panel:presence",
+      "type": "panel",
+      "panelId": "presence",
+      "section": "agents",
+      "route": "/presence",
+      "component": "src/components/PresencePanel/PresencePanel",
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:roles",
       "type": "panel",
       "panelId": "roles",
@@ -14740,6 +14954,16 @@
       "status": "live"
     },
     {
+      "id": "panel:knowledge-gap-discovery",
+      "type": "panel",
+      "panelId": "knowledge-gap-discovery",
+      "section": "wiki",
+      "route": "/knowledge-gap-discovery",
+      "component": "src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:architecture-map",
       "type": "panel",
       "panelId": "architecture-map",
@@ -14920,6 +15144,26 @@
       "status": "live"
     },
     {
+      "id": "panel:stochastic-exclusion-search",
+      "type": "panel",
+      "panelId": "stochastic-exclusion-search",
+      "section": "research",
+      "route": "/stochastic-exclusion-search",
+      "component": "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
+      "id": "panel:role-stochastic-search",
+      "type": "panel",
+      "panelId": "role-stochastic-search",
+      "section": "research",
+      "route": "/role-stochastic-search",
+      "component": "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:research-engine",
       "type": "panel",
       "panelId": "research-engine",
@@ -14927,6 +15171,16 @@
       "route": "/research-engine",
       "component": "src/components/ResearchHub",
       "article": "panel-research",
+      "status": "live"
+    },
+    {
+      "id": "panel:topic-research",
+      "type": "panel",
+      "panelId": "topic-research",
+      "section": "research",
+      "route": "/topic-research",
+      "component": "src/components/TopicResearchPanel/TopicResearchPanel",
+      "article": null,
       "status": "live"
     },
     {
@@ -15627,16 +15881,6 @@
       "route": "/files",
       "component": "src/components/WorkspacePanel/WorkspacePanel",
       "article": "panel-files-editors",
-      "status": "live"
-    },
-    {
-      "id": "panel:component-ai-graph-builder",
-      "type": "panel",
-      "panelId": "component-ai-graph-builder",
-      "section": "other",
-      "route": "/components/ai-graph-builder",
-      "component": "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel",
-      "article": "panel-ai-graph-builder",
       "status": "live"
     }
   ],
