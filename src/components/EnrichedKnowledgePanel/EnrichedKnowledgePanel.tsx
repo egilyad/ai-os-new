@@ -58,7 +58,7 @@ const EnrichedKnowledgePanel: React.FC = () => {
 
       {error && <div role="alert" style={{ ...card, marginTop: 12, borderColor: 'var(--danger, #dc2626)' }}>{error}</div>}
       {loading ? <p style={muted}>Loading persisted evidence…</p> : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, .8fr) minmax(0, 2fr)', gap: 16, marginTop: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16, marginTop: 16 }}>
           <section style={card} aria-label="Persisted enrichment materials">
             <strong>Materials · {materials.length}</strong>
             {materials.length === 0 ? <p style={muted}>No enrichment materials have been persisted yet.</p> : materials.map((item) => (
