@@ -205,9 +205,11 @@ export class MemoryService implements IMemoryEngine {
         const embedder = this.deps.getEmbedder?.();
         if (!embedder) return undefined;
 
+        const model = embedder.describe?.()?.model ?? '';
+        const cacheKey = (text: string): string => JSON.stringify([model, text]);
         const pending: string[] = [];
         const cached: Array<number[] | undefined> = texts.map((text) => {
-            const hit = this.embeddingCache.get(text);
+            const hit = this.embeddingCache.get(cacheKey(text));
             if (hit) return hit;
             pending.push(text);
             return undefined;
@@ -219,7 +221,7 @@ export class MemoryService implements IMemoryEngine {
             pending.forEach((text, idx) => {
                 const vector = vectors[idx];
                 if (!vector) return;
-                this.embeddingCache.set(text, vector);
+                this.embeddingCache.set(cacheKey(text), vector);
                 if (this.embeddingCache.size > EMBEDDING_CACHE_MAX) {
                     const oldest = this.embeddingCache.keys().next().value;
                     if (oldest !== undefined) this.embeddingCache.delete(oldest);
