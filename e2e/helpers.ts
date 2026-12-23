@@ -103,9 +103,17 @@ export async function idbPut(
                                 // request in oncomplete throws (inactive tx)
                                 // and leaves the promise hanging forever.
                                 const countReq = os.count();
-                                countReq.onsuccess = () =>
-                                    resolve(countReq.result as number);
+                                let count = 0;
+                                countReq.onsuccess = () => {
+                                    count = countReq.result as number;
+                                };
                                 countReq.onerror = () => reject(countReq.error);
+                                // Do not close the sidecar or reload the app until
+                                // the write transaction has actually committed.
+                                tx.oncomplete = () => {
+                                    db.close();
+                                    resolve(count);
+                                };
                                 tx.onerror = () => reject(tx.error);
                                 tx.onabort = () => reject(tx.error);
                             } catch (e) {
