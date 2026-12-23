@@ -5510,3 +5510,82 @@
 [data-theme='light'] .hive-status-badge {
   color: var(--text-main);
 }
+
+
+/* Light theme: Tasks, Model Browser and Agents panels — legacy muted text
+   values were tuned for dark surfaces and need semantic contrast here. */
+[data-theme='light'] .tasks-subtitle,
+[data-theme='light'] .tasks-stat-label,
+[data-theme='light'] .tasks-item-details,
+[data-theme='light'] .tasks-item-steps-title,
+[data-theme='light'] .tasks-item-step-label--todo,
+[data-theme='light'] .tasks-item-step-duration,
+[data-theme='light'] .tasks-item-steps-empty,
+[data-theme='light'] .tasks-empty,
+[data-theme='light'] .tasks-empty-desc,
+[data-theme='light'] .tasks-loading {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .tasks-item-detail strong,
+[data-theme='light'] .tasks-item-step-label--active {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .tasks-item-steps {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .model-browser-subtitle,
+[data-theme='light'] .model-browser-item-info,
+[data-theme='light'] .model-browser-cap,
+[data-theme='light'] .model-browser-empty {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .model-browser-filter-pill {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .model-browser-filter-pill--active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--on-accent, #ffffff);
+}
+
+[data-theme='light'] .agents-header-subtitle,
+[data-theme='light'] .agents-templates-label,
+[data-theme='light'] .agents-search-icon,
+[data-theme='light'] .agents-filter-label,
+[data-theme='light'] .agents-card-role,
+[data-theme='light'] .agents-card-tag-more,
+[data-theme='light'] .agents-card-tag-empty,
+[data-theme='light'] .agents-card-stat-label,
+[data-theme='light'] .agents-card-engine-label,
+[data-theme='light'] .agents-empty-desc,
+[data-theme='light'] .agents-modal-header-role {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-card-desc,
+[data-theme='light'] .agents-card-engine-value {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .agents-filter-btn,
+[data-theme='light'] .agents-view-btn {
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-filter-btn:hover,
+[data-theme='light'] .agents-view-btn:hover,
+[data-theme='light'] .agents-view-btn.is-active {
+  color: var(--text-main);
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+}
