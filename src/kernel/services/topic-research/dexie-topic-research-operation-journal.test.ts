@@ -234,4 +234,27 @@ describe('DexieTopicResearchOperationJournal', () => {
     }
     expect((await journal.listBySession('s1')).length).toBe(1);
   });
+  it('rejects unsafe cycle numbers and sequence counters in persisted finalization history', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const prefix = 'topic-research:follow-up:finalization:' + encodeURIComponent(base.sessionId) + ':';
+    const headKey = 'topic-research:follow-up:finalization-head:' + encodeURIComponent(base.sessionId);
+    const rowKey = prefix + 'unsafe';
+    const valid = {
+      id: 'unsafe', sessionId: base.sessionId, cycleNumber: 1,
+      sequence: 1, finalizedAt: base.at,
+    };
+    mocks.rows.set(rowKey, {
+      id: rowKey, value: { ...valid, cycleNumber: Number.MAX_SAFE_INTEGER + 1 },
+    });
+    await expect(journal.acquire(base)).rejects.toThrow(/finalization record is corrupted/);
+
+    mocks.rows.set(rowKey, {
+      id: rowKey, value: { ...valid, sequence: Number.MAX_SAFE_INTEGER + 1 },
+    });
+    await expect(journal.acquire(base)).rejects.toThrow(/finalization record is corrupted/);
+
+    expect(mocks.add).not.toHaveBeenCalled();
+    expect(mocks.rows.has(headKey)).toBe(false);
+  });
+
 });
