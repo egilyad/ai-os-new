@@ -44,6 +44,17 @@ describe('SettingsService theme bootstrap', () => {
         expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     });
 
+    it('keeps nested theme config synchronized when the theme changes', async () => {
+        const service = createService({ theme: 'dark', themeConfig: { mode: 'dark' } });
+
+        await service.init();
+        await service.updateSettings({ theme: 'light' });
+
+        expect(service.getSettings().theme).toBe('light');
+        expect(service.getSettings().themeConfig.mode).toBe('light');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    });
+
     it('notifies listeners with the canonical theme after loading', async () => {
         setTheme('light');
         const service = createService({ theme: 'dark' });
