@@ -31,7 +31,7 @@ import {
 import { eventBus, EVENTS } from '../../kernel/instances';
 import { ensureAssistantWiring } from './assistant-wiring';
 import { useSpeech } from './use-speech';
-import PresenceAvatarRenderer from './PresenceAvatarRenderer';
+import PresenceAvatarRenderer, { type AssistantFaceStyle } from './PresenceAvatarRenderer';
 import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
 import type { PresenceState } from '../../kernel/contracts/presence';
 import { browserUseService } from '../../kernel/instances/services-extras';
@@ -44,8 +44,8 @@ interface TrustRow {
     stale: boolean;
 }
 
-const AssistantFace: React.FC<{ state: PresenceState }> = ({ state }) => (
-    <PresenceAvatarRenderer state={state} label="Project assistant presence" />
+const AssistantFace: React.FC<{ state: PresenceState; faceStyle: AssistantFaceStyle }> = ({ state, faceStyle }) => (
+    <PresenceAvatarRenderer state={state} faceStyle={faceStyle} label="Project assistant presence" />
 );
 
 const ActionChips: React.FC<{ actions: AssistantMessage['actions'] }> = ({ actions }) => {
@@ -87,6 +87,15 @@ const AssistantPanel: React.FC = () => {
     const loadSession = useAssistantStore((s) => s.loadSession);
     const newSession = useAssistantStore((s) => s.newSession);
     const deleteSession = useAssistantStore((s) => s.deleteSession);
+    const [faceStyle, setFaceStyle] = useState<AssistantFaceStyle>(() => {
+        try {
+            const saved = localStorage.getItem('assistant.faceStyle');
+            return saved === 'robot' || saved === 'orb' ? saved : 'classic';
+        } catch { return 'classic'; }
+    });
+    useEffect(() => {
+        try { localStorage.setItem('assistant.faceStyle', faceStyle); } catch { /* storage unavailable */ }
+    }, [faceStyle]);
     const [showHistory, setShowHistory] = useState(false);
     const [showBrowserControls, setShowBrowserControls] = useState(false);
     const [browserSidecarUrl, setBrowserSidecarUrl] = useState(() => {
@@ -302,7 +311,7 @@ const AssistantPanel: React.FC = () => {
                 />
             </div>
             <header className="assistant-head">
-                <AssistantFace state={visualState} />
+                <AssistantFace state={visualState} faceStyle={faceStyle} />
                 <div className="assistant-head__text">
                     <h1>Помощник проекта</h1>
                     <p>
@@ -328,6 +337,15 @@ const AssistantPanel: React.FC = () => {
                     )}
                 </div>
                 <div className="assistant-head__controls">
+                    <label>
+                        Лицо
+                        <select aria-label="Лицо ассистента" value={faceStyle}
+                            onChange={(e) => setFaceStyle(e.target.value as AssistantFaceStyle)}>
+                            <option value="classic">Classic</option>
+                            <option value="robot">Robot</option>
+                            <option value="orb">Orb</option>
+                        </select>
+                    </label>
                     <button
                         className={`assistant-icon-btn${speech.supported ? '' : ' is-disabled'}`}
                         onClick={speech.toggleListening}
