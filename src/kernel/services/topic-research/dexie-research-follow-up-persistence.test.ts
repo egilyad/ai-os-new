@@ -74,7 +74,7 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/cannot be overwritten/);
   });
 
-  it('rejects malformed review entry enums, duplicate tasks, and inconsistent dispositions', async () => {
+  it('rejects malformed review entry enums, duplicate entry IDs, and inconsistent dispositions', async () => {
     const store = new DexieResearchFollowUpPersistence();
     const valid = review();
 
@@ -85,7 +85,7 @@ describe('DexieResearchFollowUpPersistence', () => {
 
     await expect(store.appendReviewHistory({
       ...valid,
-      entries: [valid.entries[0], { ...valid.entries[0], id: valid.id + ':task-2' }],
+      entries: [valid.entries[0], { ...valid.entries[0], taskId: 'task-2' }],
     })).rejects.toThrow(/invalid, empty, or duplicate/);
 
     await expect(store.appendReviewHistory({
@@ -97,6 +97,20 @@ describe('DexieResearchFollowUpPersistence', () => {
       ...valid,
       sessionRevision: Number.MAX_SAFE_INTEGER + 1,
     })).rejects.toThrow(/history is invalid/);
+  });
+
+  it('accepts aggregated review history with entries from earlier batches and repeated task IDs', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const first = review('review-5');
+    const second = review('review-6');
+    await store.appendReviewHistory({
+      ...second,
+      entries: [
+        { ...first.entries[0], id: 'review-5:task-1' },
+        { ...second.entries[0], id: 'review-6:task-1' },
+      ],
+    });
+    expect(await store.listReviewHistories(sessionId)).toHaveLength(1);
   });
 
   it('rejects foreign, future, and stale-session review history', async () => {
