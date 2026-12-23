@@ -511,10 +511,10 @@
   --border-strong: #B9B5AC;
   --accent: var(--terracotta-strong);
   --accent-color: var(--terracotta-strong);
-  --accent-hover: #AE4E30;
+  --accent-hover: var(--terracotta);
   --accent-glow: rgba(201, 100, 66, 0.25);
   --accent-tint: rgba(217, 119, 87, 0.14);
-  --on-accent: #FFFFFF;
+  --on-accent: var(--graphite);
   --header-bg: rgba(250, 249, 245, 0.94);
   --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.06);
   --shadow-md: 0 4px 12px rgba(20, 20, 19, 0.09);
