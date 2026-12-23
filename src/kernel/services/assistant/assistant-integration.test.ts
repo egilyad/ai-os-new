@@ -21,7 +21,6 @@ import type { AssistantService } from './assistant-service';
 import type { AssistantDiaryService } from './assistant-diary-service';
 import type { AssistantExamService } from './assistant-exam-service';
 import type { ILLMClientService } from '../../contracts/provider-adapter';
-import type { ISecurityService } from '../../types/interfaces';
 
 let container: Container;
 let eventBus: EventBus;
@@ -35,15 +34,6 @@ beforeAll(() => {
     container.register('database', coreDatabase);
     container.register('eventBus', eventBus);
     container.register('storageLayer', createDexieStorage());
-    // KeyService is lazily constructed by later phases and requires the bootstrap security port.
-    container.register('securityService', {
-        initialize: vi.fn(async () => true),
-        encrypt: vi.fn(async (text: string) => text),
-        decrypt: vi.fn(async (text: string) => text),
-        isLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        changePassword: vi.fn(async () => true),
-    } satisfies ISecurityService);
     registerServices(container, eventBus, () => {
         /* lifecycle registration is not needed for the wiring test */
     });
