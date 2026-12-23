@@ -145,6 +145,8 @@ vi.mock('../../i18n/useTranslation', () => ({
 }));
 
 vi.mock('../../kernel/instances', () => ({
+    // Plugin navigation is additive; the dashboard fixture has no contributed panels.
+    pluginHost: { listPanels: vi.fn(() => []) },
     getDexieDb: () => ({ tables: [], apiKeys: { toArray: async () => [] } }),
     rootLogger: {
         child: vi.fn(() => ({
