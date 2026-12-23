@@ -55,6 +55,25 @@ describe('SettingsService theme bootstrap', () => {
         expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     });
 
+    it('preserves extended theme presets without coercing the binary theme config mode', async () => {
+        const service = createService({
+            theme: 'cyberpunk',
+            themeConfig: { mode: 'dark' },
+        });
+
+        await service.init();
+
+        expect(service.getSettings().theme).toBe('cyberpunk');
+        expect(service.getSettings().themeConfig.mode).toBe('dark');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('cyberpunk');
+
+        await service.updateSettings({ theme: 'nature' });
+
+        expect(service.getSettings().theme).toBe('nature');
+        expect(service.getSettings().themeConfig.mode).toBe('dark');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('nature');
+    });
+
     it('notifies listeners with the canonical theme after loading', async () => {
         setTheme('light');
         const service = createService({ theme: 'dark' });
