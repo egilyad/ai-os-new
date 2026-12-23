@@ -47,7 +47,7 @@ const OverviewHubs: React.FC<OverviewHubsProps> = ({ onNavigate }) => {
     const refresh = useCallback(() => {
         void service
             .snapshot()
-            .then(setCards)
+            .then((cards) => setCards(cards))
             .catch(() => setCards([]));
     }, [service]);
 
