@@ -183,6 +183,26 @@ describe('DexieTopicResearchSessionStore', () => {
     await expect(store.saveCheckpoint(rewritten, 2)).rejects.toThrow(/resolution history.*append-only/);
   });
 
+  it('compares Question Grid timestamps by instant rather than timezone string order', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = {
+      ...session(),
+      grid: { ...session().grid, updatedAt: '2026-12-21T12:00:00+02:00' },
+    };
+    await store.create(value);
+    const laterInstant = {
+      ...value, revision: 2, updatedAt: '2026-12-21T10:30:00.000Z',
+      grid: { ...value.grid, topicTitle: 'Updated title', updatedAt: '2026-12-21T10:30:00.000Z' },
+    };
+    await expect(store.saveCheckpoint(laterInstant, 1)).resolves.toBeUndefined();
+
+    const earlierInstant = {
+      ...laterInstant, revision: 3, updatedAt: '2026-12-21T10:31:00.000Z',
+      grid: { ...laterInstant.grid, topicTitle: 'Older title', updatedAt: '2026-12-21T12:29:00+03:00' },
+    };
+    await expect(store.saveCheckpoint(earlierInstant, 2)).rejects.toThrow(/version cannot move backwards/);
+  });
+
   it('claims and explicitly recovers a running session with monotonically increasing fencing epochs', async () => {
     const store = new DexieTopicResearchSessionStore();
     await store.create(session());
