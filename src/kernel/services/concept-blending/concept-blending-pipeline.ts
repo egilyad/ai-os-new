@@ -74,7 +74,6 @@ export class ConceptBlendingPipeline {
           ...session, currentPhaseIndex: idx + 1, phaseOutputs,
           candidates: result.candidates ?? session.candidates, updatedAt: this.now(),
         };
-        await options?.onCheckpoint?.(session);
       } catch (err) {
         session = {
           ...session, status: options?.signal?.aborted ? 'paused' : 'failed', currentPhaseIndex: idx,
@@ -83,6 +82,8 @@ export class ConceptBlendingPipeline {
         await options?.onCheckpoint?.(session);
         return session;
       }
+      // A persistence failure must not be treated as an LLM phase failure.
+      await options?.onCheckpoint?.(session);
     }
     const ranked = rankCandidates(session);
     session = { ...session, status: 'completed', selectedCandidateId: session.selectedCandidateId ?? ranked[0]?.id, updatedAt: this.now() };
