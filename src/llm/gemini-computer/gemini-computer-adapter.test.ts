@@ -206,7 +206,7 @@ describe('gemini-computer wire format', () => {
                 };
             }) as unknown as typeof fetch,
         );
-        const adapter = new GeminiComputerAdapter();
+        const adapter = new GeminiComputerAdapter(undefined, false);
         const first = await adapter.doSendMessage([{ role: 'user', content: 'go' }], 'auto', 'k', opts(), undefined);
         expect(first.toolCalls).toHaveLength(1);
         const second = await adapter.doSendMessage(
@@ -235,7 +235,7 @@ describe('gemini-computer wire format', () => {
             'fetch',
             vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) })) as unknown as typeof fetch,
         );
-        const adapter = new GeminiComputerAdapter();
+        const adapter = new GeminiComputerAdapter(undefined, false);
         await expect(
             adapter.doSendMessage(
                 [
@@ -270,7 +270,7 @@ describe('gemini-computer wire format', () => {
                 }),
             })) as unknown as typeof fetch,
         );
-        const adapter = new GeminiComputerAdapter();
+        const adapter = new GeminiComputerAdapter(undefined, false);
         const res = await adapter.doSendMessage([{ role: 'user', content: 'go' }], 'auto', 'k', opts(), undefined);
         expect(res.toolCalls).toBeUndefined();
         expect(res.content).toMatch(/blocked by safety policy: captcha/);
