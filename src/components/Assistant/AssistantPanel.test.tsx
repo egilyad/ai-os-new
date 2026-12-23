@@ -75,6 +75,7 @@ describe('AssistantPanel', () => {
         browserHealth.mockReset();
         browserHealth.mockResolvedValue({ ok: true, via: 'sidecar', detail: 'ready' });
         localStorage.removeItem('browserUse.sidecarUrl');
+        localStorage.removeItem('assistant.faceStyle');
         useAssistantStore.setState({ messages: [], busy: false, error: null });
     });
 
@@ -84,6 +85,21 @@ describe('AssistantPanel', () => {
         renderPanel();
         expect(screen.getByText('Помощник проекта')).toBeDefined();
         expect(screen.getByRole('button', { name: /Где находится панель памяти/ })).toBeDefined();
+    });
+
+    it('persists and restores each assistant character', () => {
+        const { unmount } = renderPanel();
+        const select = screen.getByLabelText('Лицо ассистента');
+        expect((select as HTMLSelectElement).value).toBe('classic');
+        for (const style of ['robot', 'orb', 'muse', 'anthropic', 'classic']) {
+            fireEvent.change(select, { target: { value: style } });
+            expect(localStorage.getItem('assistant.faceStyle')).toBe(style);
+        }
+        fireEvent.change(select, { target: { value: 'muse' } });
+        unmount();
+        const { container } = renderPanel();
+        expect((screen.getByLabelText('Лицо ассистента') as HTMLSelectElement).value).toBe('muse');
+        expect(container.querySelector('.presence-avatar--muse')).not.toBeNull();
     });
 
     it('shows the assistant as an agent node of the topology', () => {
