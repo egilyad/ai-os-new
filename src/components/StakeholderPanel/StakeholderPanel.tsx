@@ -34,7 +34,7 @@ export const StakeholderPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Users size={22} color="#ec4899" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Stakeholder — {t('nav.stakeholder')}
                 </h2>
                 <span
@@ -61,7 +61,7 @@ export const StakeholderPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Identifies affected stakeholders from topic keywords (10 templates: patients,
                 taxpayers, business, environment, workers…) and forces addressing their
                 perspectives. Relevance 0-1 by keyword hits.
@@ -74,7 +74,7 @@ export const StakeholderPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(236,72,153,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -85,7 +85,7 @@ export const StakeholderPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -97,9 +97,9 @@ export const StakeholderPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -110,7 +110,7 @@ export const StakeholderPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Language
@@ -120,9 +120,9 @@ export const StakeholderPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -150,15 +150,15 @@ export const StakeholderPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -172,9 +172,9 @@ export const StakeholderPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -189,8 +189,8 @@ export const StakeholderPanel: React.FC = () => {
                                     style={{
                                         padding: '8px 10px',
                                         borderRadius: 8,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                     }}
                                 >
                                     <div
@@ -205,7 +205,7 @@ export const StakeholderPanel: React.FC = () => {
                                             style={{
                                                 fontSize: 12,
                                                 fontWeight: 700,
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                             }}
                                         >
                                             {s.label}
@@ -241,7 +241,7 @@ export const StakeholderPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             lineHeight: 1.4,
                                         }}
                                     >
@@ -257,8 +257,8 @@ export const StakeholderPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -268,7 +268,7 @@ export const StakeholderPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -281,9 +281,9 @@ export const StakeholderPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -295,12 +295,12 @@ export const StakeholderPanel: React.FC = () => {
                                 margin: 0,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-300)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
                                 fontSize: 12,
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.5,
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                border: '1px solid var(--border)',
                                 maxHeight: 260,
                                 overflowY: 'auto',
                             }}
@@ -311,7 +311,7 @@ export const StakeholderPanel: React.FC = () => {
                     <div
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
