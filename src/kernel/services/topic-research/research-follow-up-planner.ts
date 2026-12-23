@@ -12,7 +12,9 @@ export interface ResearchFollowUpBlockedTask {
   readonly taskId: string;
   readonly dependencyQuestionId: string;
   readonly reason: 'dependency_not_satisfied' | 'dependency_failed' | 'dependency_paused'
-    | 'dependency_blocked' | 'dependency_skipped' | 'dependency_not_found_not_accepted';
+    | 'dependency_blocked' | 'dependency_skipped' | 'dependency_contradicted'
+    | 'dependency_partial' | 'dependency_outdated' | 'dependency_unresearched'
+    | 'dependency_not_found_not_accepted';
   readonly detail: string;
 }
 export interface ResearchFollowUpPlan {
@@ -27,20 +29,52 @@ export interface ResearchFollowUpPlan {
   readonly dependencies: readonly { readonly taskId: string; readonly dependsOnTaskIds: readonly string[] }[];
 }
 
-function terminalQuestion(question: QuestionNode, edge: QuestionDependency): boolean {
-  if (question.disposition === 'not_found') return Boolean(edge.acceptNotFound);
-  if (question.disposition === 'out_of_scope' || question.disposition === 'dismissed') return true;
-  const accepted = edge.acceptEpistemicStatuses ?? ['complete'];
-  return accepted.includes(question.epistemicStatus as 'complete' | 'verified_multi');
-}
-function blockReason(question: QuestionNode, edge: QuestionDependency): ResearchFollowUpBlockedTask['reason'] | undefined {
-  if (terminalQuestion(question, edge)) return undefined;
-  const state: Partial<Record<QuestionNode['executionState'], ResearchFollowUpBlockedTask['reason']>> = {
-    failed: 'dependency_failed', paused: 'dependency_paused', blocked: 'dependency_blocked',
-    skipped: 'dependency_skipped', running: 'dependency_not_satisfied', queued: 'dependency_not_satisfied',
+function dependencySatisfaction(
+  dependency: QuestionDependency,
+  prerequisite: QuestionNode,
+): { satisfied: true } | { satisfied: false; reason: ResearchFollowUpBlockedTask['reason']; detail: string } {
+  const stateReason: Partial<Record<QuestionNode['executionState'], ResearchFollowUpBlockedTask['reason']>> = {
+    failed: 'dependency_failed',
+    paused: 'dependency_paused',
+    blocked: 'dependency_blocked',
+    skipped: 'dependency_skipped',
   };
-  if (question.disposition === 'not_found' && !edge.acceptNotFound) return 'dependency_not_found_not_accepted';
-  return state[question.executionState] ?? 'dependency_not_satisfied';
+  const stateBlock = stateReason[prerequisite.executionState];
+  if (stateBlock) {
+    return { satisfied: false, reason: stateBlock, detail: `Dependency ${prerequisite.id} is ${prerequisite.executionState}.` };
+  }
+  if (prerequisite.executionState === 'running' || prerequisite.executionState === 'queued') {
+    return {
+      satisfied: false,
+      reason: 'dependency_not_satisfied',
+      detail: `Dependency ${prerequisite.id} is still ${prerequisite.executionState}; persisted completion is not established.`,
+    };
+  }
+  if (prerequisite.disposition === 'not_found') {
+    return dependency.acceptNotFound
+      ? { satisfied: true }
+      : {
+          satisfied: false,
+          reason: 'dependency_not_found_not_accepted',
+          detail: `Dependency ${prerequisite.id} ended with not_found; this edge does not accept not_found.`,
+        };
+  }
+  const accepted = dependency.acceptEpistemicStatuses ?? ['complete'];
+  if (accepted.includes(prerequisite.epistemicStatus as 'complete' | 'verified_multi')) {
+    return { satisfied: true };
+  }
+  const epistemicReason: Partial<Record<QuestionNode['epistemicStatus'], ResearchFollowUpBlockedTask['reason']>> = {
+    contradicted: 'dependency_contradicted',
+    partial: 'dependency_partial',
+    outdated: 'dependency_outdated',
+    unresearched: 'dependency_unresearched',
+  };
+  const reason = epistemicReason[prerequisite.epistemicStatus];
+  return {
+    satisfied: false,
+    reason: reason ?? 'dependency_not_satisfied',
+    detail: `Dependency ${prerequisite.id} has epistemic status ${prerequisite.epistemicStatus}; accepted status: ${accepted.join(', ')}.`,
+  };
 }
 function unique(values: readonly string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
@@ -156,7 +190,7 @@ export function planResearchFollowUps(input: {
         if (!prerequisite) throw new Error(`Question ${question.id} references missing dependency ${edge.questionId}.`);
         // A satisfied prerequisite must not wait for unrelated follow-up
         // work that happens to target the same question.
-        if (terminalQuestion(prerequisite, edge)) continue;
+        const satisfaction = dependencySatisfaction(edge, prerequisite);\n        if (satisfaction.satisfied) continue;
         const candidates = tasksByQuestion.get(prerequisite.id) ?? [];
         if (candidates.length) {
           // Keep self-dependencies in the graph: silently dropping one would
@@ -164,14 +198,11 @@ export function planResearchFollowUps(input: {
           for (const candidate of candidates) deps.add(candidate);
           continue;
         }
-        const reason = blockReason(prerequisite, edge);
-        if (reason) {
-          blockedTasks.add(task.id);
-          blocked.push({
-            taskId: task.id, dependencyQuestionId: prerequisite.id, reason,
-            detail: `Prerequisite question ${prerequisite.id} has status ${prerequisite.epistemicStatus} / ${prerequisite.executionState}; no queued follow-up task can satisfy this dependency.`,
-          });
-        }
+        blockedTasks.add(task.id);
+        blocked.push({
+          taskId: task.id, dependencyQuestionId: prerequisite.id, reason: satisfaction.reason,
+          detail: `${satisfaction.detail} No queued follow-up task can satisfy this dependency.`,
+        });
       }
     }
     dependencies.set(task.id, deps);
