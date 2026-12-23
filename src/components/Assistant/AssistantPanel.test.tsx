@@ -10,7 +10,7 @@ const { handlers, ask, confirmNav, browserHealth, presenceSnapshots } = vi.hoist
     presenceSnapshots: [] as Array<{ agentId: string; state: string }>,
 }));
 
-vi.mock('../../kernel/instances/services-extras', () => ({ browserUseService: { health: (...args: unknown[]) => browserHealth(...args) } }));
+vi.mock('../../kernel/instances/services-extras', () => ({ browserUseService: { health: () => browserHealth() } }));
 
 vi.mock('../../kernel/instances/services-core', () => ({
     projectAssistantService: {
