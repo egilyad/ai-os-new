@@ -72,7 +72,7 @@ export const ScratchpadPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <ClipboardList size={22} color="#6366f1" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Scratchpad — {t('nav.scratchpad')}
                 </h2>
                 <span
@@ -99,7 +99,7 @@ export const ScratchpadPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Pre-generation tactical analysis — not visible to other agents. Finds unchallenged
                 opponent args (no `but/however` later) and contradictions (market vs regulation,
                 freedom vs security).
@@ -111,7 +111,7 @@ export const ScratchpadPanel: React.FC = () => {
                         padding: 10,
                         borderRadius: 8,
                         background: 'rgba(239,68,68,0.08)',
-                        border: 'var(--1px solid var(--error-tint))',
+                        border: '1px solid var(--error-tint)',
                         fontSize: 13,
                         color: '#f87171',
                     }}
@@ -127,7 +127,7 @@ export const ScratchpadPanel: React.FC = () => {
                         padding: 10,
                         borderRadius: 8,
                         background: 'rgba(239,68,68,0.08)',
-                        border: 'var(--1px solid var(--error-tint))',
+                        border: '1px solid var(--error-tint)',
                         fontSize: 13,
                         color: '#f87171',
                         display: 'flex',
@@ -160,7 +160,7 @@ export const ScratchpadPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(99,102,241,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -171,7 +171,7 @@ export const ScratchpadPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -181,9 +181,9 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -200,7 +200,7 @@ export const ScratchpadPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -214,9 +214,9 @@ export const ScratchpadPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -227,7 +227,7 @@ export const ScratchpadPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 250,
                     }}
@@ -239,9 +239,9 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -275,15 +275,15 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -297,9 +297,9 @@ export const ScratchpadPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -324,10 +324,10 @@ export const ScratchpadPanel: React.FC = () => {
                                             background:
                                                 a.agentId === agentId
                                                     ? 'rgba(99,102,241,0.08)'
-                                                    : 'rgba(255,255,255,0.03)',
+                                                    : 'var(--surface-alt)',
                                             border: `1px solid ${a.agentId === agentId ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.06)'}`,
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                         }}
                                     >
                                         <span
@@ -336,7 +336,7 @@ export const ScratchpadPanel: React.FC = () => {
                                                 color:
                                                     a.agentId === agentId
                                                         ? '#a78bfa'
-                                                        : 'var(--slate-400)',
+                                                        : 'var(--text-muted)',
                                             }}
                                         >
                                             {a.agentName} r{a.round}
@@ -351,15 +351,15 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 8,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -373,9 +373,9 @@ export const ScratchpadPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -389,7 +389,7 @@ export const ScratchpadPanel: React.FC = () => {
                                     background: 'rgba(245,158,11,0.08)',
                                     border: '1px solid rgba(245,158,11,0.2)',
                                     fontSize: 13,
-                                    color: 'var(--slate-200)',
+                                    color: 'var(--text-main)',
                                     lineHeight: 1.5,
                                 }}
                             >
@@ -404,15 +404,15 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -427,9 +427,9 @@ export const ScratchpadPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -446,7 +446,7 @@ export const ScratchpadPanel: React.FC = () => {
                                             background: 'rgba(239,68,68,0.06)',
                                             border: '1px solid rgba(239,68,68,0.12)',
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                         }}
                                     >
                                         {w.slice(0, 120)}
@@ -460,15 +460,15 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -483,9 +483,9 @@ export const ScratchpadPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -502,7 +502,7 @@ export const ScratchpadPanel: React.FC = () => {
                                             background: 'rgba(34,197,94,0.06)',
                                             border: '1px solid rgba(34,197,94,0.12)',
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                         }}
                                     >
                                         {o}
@@ -516,15 +516,15 @@ export const ScratchpadPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 12,
-                                color: 'var(--slate-300)',
+                                color: 'var(--text-main)',
                                 marginBottom: 6,
                             }}
                         >
@@ -534,7 +534,7 @@ export const ScratchpadPanel: React.FC = () => {
                             <div
                                 style={{
                                     fontSize: 11,
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontStyle: 'italic',
                                 }}
                             >
@@ -546,12 +546,12 @@ export const ScratchpadPanel: React.FC = () => {
                                     margin: 0,
                                     padding: '8px 10px',
                                     borderRadius: 6,
-                                    background: 'var(--slate-900)',
-                                    color: 'var(--slate-400)',
+                                    background: 'var(--bg-panel)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 11,
                                     whiteSpace: 'pre-wrap',
                                     lineHeight: 1.4,
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    border: '1px solid var(--border)',
                                     maxHeight: 120,
                                     overflowY: 'auto',
                                 }}
