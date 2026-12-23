@@ -287,7 +287,8 @@ describe('RouterService latency balancing', () => {
 
             const ranked = router.getRankedProviders('auto', 'test prompt', 'normal');
             const rankedProviders = ranked.map((k) => k.provider);
-            expect(rankedProviders[0]).toBe('Groq');
+            // Gemini-first policy takes precedence over raw latency.
+            expect(rankedProviders[0]).toBe('Gemini');
             expect(rankedProviders.length).toBe(3);
         });
 
