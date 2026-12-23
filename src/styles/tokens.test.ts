@@ -20,5 +20,6 @@ describe('CSS design token references', () => {
         expect(tokens.surface).toBe('var(--surface)');
         expect(tokens.slate[50]).toBe('var(--slate-50)');
         expect(tokens.accent).toBe('var(--accent)');
+        expect(tokens.onAccent).toBe('var(--on-accent)');
     });
 });
