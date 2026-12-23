@@ -50,7 +50,7 @@
 | Redactor | `src/redactor.js` (78) | 13 правил: PRIVATE_KEY, GOOGLE_API_KEY (AIza…), ANTHROPIC (sk-ant…), OPENAI (sk-…), GITHUB_TOKEN, SLACK, AWS AKIA/ASIA, JWT (eyJ…), STRIPE, TELEGRAM, BEARER, URL-креды, ENV_SECRET; base64≥600 → `[BASE64_BLOB:…c]`; data-URI → маркер размера |
 | Парсеры | `src/parsers/` (2 293) | `codex.js` (660; JSONL+hooks.json), `antigravity.js` (611; transcript.jsonl + conversation_summaries.db), `opencode.js` (485; plugin+settings-DB), `claude.js` (242; JSONL+session_id с префиксом — PR#1), `kiro.js` (222; sessions + workflow-step субагенты) |
 | Синк | `src/history_sync.js` (1 178), `src/importer.js` (348) | инкрементальный реиндекс, кэш-файлы, `fs.watch` на .md/Obsidian (v1.11+) |
-| Знания | `src/knowledge.js` (984) | индексация локальных .md (Obsidian/Jekyll/Hugo), FTS5 «sub-5ms» для радара; `mirrorChronicleToMarkdown` → `cards/*.md` + `_kb-index.md` с `wikilinks` |
+| Знания | `src/knowledge.js` (984) | индексация локальных .md (Obsidian/Jekyll/Hugo), FTS5 «sub-5ms» для радара; `mirrorChronicleToMarkdown` → `cards/*.md` + `_kb-index.md` с `[Wiki-ссылки и связи между статьями](./wikilinks.md)` |
 | Установка хуков | `src/setup.js` (2 310) | Codex `$CODEX_HOME/hooks.json` (trust-hash байтово стабилен), Claude `.claude.json` UserPromptSubmit/Stop, OpenCode-плагин, Kiro hook, AntiGravity `~/.gemini/config/hooks.json` (`crossmem-radar`); injectMode `on_demand`/`every_turn` |
 | Daemon | `src/core_daemon.js` (1 349) | порт 39229 (loopback), boot-lock, watchdog 60с, self-healing cleanup, health-telemetry (локальный json) |
 | Апдейтер | `src/updater.js` (574) | только `github.com/WiseYaroslav28/crossmem` releases; проверка main+beta; НЕТ авто-исполнения скачанного без валидации [HIGH] |
@@ -76,7 +76,7 @@
 
 **События и watchers.** Хуки IDE (Codex hooks.json, Claude UserPromptSubmit/Stop, OpenCode-плагин, Kiro, AntiGravity crossmem-radar) → pipeline (`executeMemoryPipeline`) → парсеры → redactor → SQLite; `fs.watch` на knowledge-папках; фоновый инкрементальный синк (`scheduleBackgroundSync` / `runIncrementalSyncNow`) — поэтому `syncFirst:false` не блокирует поиск.
 
-**Obsidian/Markdown.** Двунаправленно: (а) knowledge-папки (Obsidian/Jekyll/Hugo/ticket) индексируются в отдельный FTS («sub-5ms») и подключаются к радару; (б) `crossmem kb mirror --target .crossmem-kb --auto on` выгружает Chronicle в `cards/*.md` + `_kb-index.md` с `wikilinks`, не трогая рукописные .md [HIGH].
+**Obsidian/Markdown.** Двунаправленно: (а) knowledge-папки (Obsidian/Jekyll/Hugo/ticket) индексируются в отдельный FTS («sub-5ms») и подключаются к радару; (б) `crossmem kb mirror --target .crossmem-kb --auto on` выгружает Chronicle в `cards/*.md` + `_kb-index.md` с `[Wiki-ссылки и связи между статьями](./wikilinks.md)`, не трогая рукописные .md [HIGH].
 
 ## 6. Chronicle: три уровня памяти (задание 3)
 

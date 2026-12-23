@@ -3,22 +3,22 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1936,
-    "edges": 3659,
+    "nodes": 1944,
+    "edges": 3671,
     "byType": {
       "audit": 25,
-      "code": 881,
-      "test": 263,
+      "code": 885,
+      "test": 265,
       "panel": 280,
-      "article": 487
+      "article": 489
     },
     "byKind": {
       "audit_test": 26,
       "audit_mention": 64,
       "documents": 267,
-      "test": 385,
-      "source": 1300,
-      "related": 1617
+      "test": 387,
+      "source": 1305,
+      "related": 1622
     }
   },
   "nodes": [
@@ -1448,6 +1448,11 @@
       "label": "src/components/DebatePanel/DebateWorkspacePanel"
     },
     {
+      "id": "file:src/components/DebatePanel/StrategySelector.test.tsx",
+      "type": "test",
+      "label": "src/components/DebatePanel/StrategySelector.test.tsx"
+    },
+    {
       "id": "file:src/components/DebatePanel/StrategySelector.tsx",
       "type": "code",
       "label": "src/components/DebatePanel/StrategySelector.tsx"
@@ -2581,6 +2586,11 @@
       "id": "file:src/components/WikiPanel/wiki-articles.ts",
       "type": "code",
       "label": "src/components/WikiPanel/wiki-articles.ts"
+    },
+    {
+      "id": "file:src/components/WikiPanel/wiki-link-resolver.ts",
+      "type": "code",
+      "label": "src/components/WikiPanel/wiki-link-resolver.ts"
     },
     {
       "id": "file:src/components/WikiPanel/wiki-skillevaluator.ts",
@@ -5906,6 +5916,26 @@
       "id": "file:src/stores/useKeyStore.ts",
       "type": "code",
       "label": "src/stores/useKeyStore.ts"
+    },
+    {
+      "id": "file:src/styles/panels.css",
+      "type": "code",
+      "label": "src/styles/panels.css"
+    },
+    {
+      "id": "file:src/styles/tokens.test.ts",
+      "type": "test",
+      "label": "src/styles/tokens.test.ts"
+    },
+    {
+      "id": "file:src/styles/tokens.ts",
+      "type": "code",
+      "label": "src/styles/tokens.ts"
+    },
+    {
+      "id": "file:src/styles/variables.css",
+      "type": "code",
+      "label": "src/styles/variables.css"
     },
     {
       "id": "file:vite.config.ts",
@@ -11091,6 +11121,13 @@
       "status": "documented"
     },
     {
+      "id": "wiki:theme-warm-paper",
+      "type": "article",
+      "label": "Единая палитра Warm Paper",
+      "section": "guide",
+      "status": "verified"
+    },
+    {
       "id": "wiki:weekly-commits",
       "type": "article",
       "label": "Последние коммиты за неделю",
@@ -11103,6 +11140,13 @@
       "label": "Что такое SuperAgents OS",
       "section": "guide",
       "status": "documented"
+    },
+    {
+      "id": "wiki:wikilinks",
+      "type": "article",
+      "label": "Wiki-ссылки и связи между статьями",
+      "section": "guide",
+      "status": "verified"
     },
     {
       "id": "wiki:zone-1",
@@ -19422,6 +19466,11 @@
       "from": "wiki:debate-strategies-cheatsheet",
       "to": "wiki:debates",
       "kind": "related"
+    },
+    {
+      "from": "wiki:debate-strategies",
+      "to": "file:src/components/DebatePanel/StrategySelector.test.tsx",
+      "kind": "test"
     },
     {
       "from": "wiki:debate-strategies",
@@ -29414,6 +29463,36 @@
       "kind": "related"
     },
     {
+      "from": "wiki:theme-warm-paper",
+      "to": "file:src/styles/panels.css",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:theme-warm-paper",
+      "to": "file:src/styles/tokens.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:theme-warm-paper",
+      "to": "file:src/styles/tokens.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:theme-warm-paper",
+      "to": "file:src/styles/variables.css",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:theme-warm-paper",
+      "to": "wiki:panel-settings",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:theme-warm-paper",
+      "to": "wiki:wikilinks",
+      "kind": "related"
+    },
+    {
       "from": "wiki:weekly-commits",
       "to": "file:git log --since=\"7 days ago\"",
       "kind": "source"
@@ -29451,6 +29530,31 @@
     {
       "from": "wiki:what-is",
       "to": "wiki:providers",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:wikilinks",
+      "to": "file:src/components/WikiPanel/wiki-articles.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:wikilinks",
+      "to": "file:src/components/WikiPanel/wiki-link-resolver.ts",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:wikilinks",
+      "to": "wiki:architecture",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:wikilinks",
+      "to": "wiki:panel-wiki-brain",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:wikilinks",
+      "to": "wiki:panel-wiki",
       "kind": "related"
     },
     {

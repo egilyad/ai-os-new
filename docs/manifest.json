@@ -5,7 +5,7 @@
     {
       "id": "guide",
       "title": "Руководство",
-      "articles": 11
+      "articles": 13
     },
     {
       "id": "panels",
@@ -2819,7 +2819,9 @@
         "debates"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/components/DebatePanel/StrategySelector.test.tsx"
+      ]
     },
     {
       "id": "wiki:debate-strategies-cheatsheet",
@@ -3821,6 +3823,58 @@
       ],
       "reviewed": null,
       "tests": []
+    },
+    {
+      "id": "wiki:wikilinks",
+      "type": "article",
+      "slug": "wikilinks",
+      "title": "Wiki-ссылки и связи между статьями",
+      "section": "guide",
+      "status": "verified",
+      "tags": [
+        "wiki",
+        "ссылки",
+        "навигация",
+        "граф знаний"
+      ],
+      "sources": [
+        "src/components/WikiPanel/wiki-link-resolver.ts",
+        "src/components/WikiPanel/wiki-articles.ts"
+      ],
+      "related": [
+        "panel-wiki",
+        "panel-wiki-brain",
+        "architecture"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:theme-warm-paper",
+      "type": "article",
+      "slug": "theme-warm-paper",
+      "title": "Единая палитра Warm Paper",
+      "section": "guide",
+      "status": "verified",
+      "tags": [
+        "дизайн-система",
+        "светлая тема",
+        "цвета",
+        "CSS-токены"
+      ],
+      "sources": [
+        "src/styles/variables.css",
+        "src/styles/tokens.ts",
+        "src/styles/panels.css"
+      ],
+      "related": [
+        "wikilinks",
+        "panel-settings"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/styles/tokens.test.ts"
+      ]
     },
     {
       "id": "wiki:for-developers",

@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 883,
+    "documents": 885,
     "byCategory": {
       "repo": 40,
-      "top": 331,
+      "top": 332,
       "audits": 25,
-      "wiki": 487
+      "wiki": 488
     },
     "byLanguage": {
-      "en": 133,
+      "en": 134,
       "mixed": 269,
-      "ru": 481
+      "ru": 482
     }
   },
   "duplicates": {
@@ -1464,6 +1464,14 @@
       "title": "🧠 Cognitive Runtime Specification (CRS)",
       "bytes": 4398,
       "hash": "d0f001ac46fb241b00e14bc36cafb40e3799ef7f"
+    },
+    {
+      "path": "docs/deployment/CLOUDFLARE_PAGES_PWA.md",
+      "category": "top",
+      "language": "en",
+      "title": "Cloudflare Pages and mobile PWA",
+      "bytes": 2908,
+      "hash": "2119b9004e637dcc780b0f2dee71193704656625"
     },
     {
       "path": "docs/design/topic-graph-design.md",
@@ -4439,7 +4447,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1927,
-      "hash": "1690ece4b59833e7bf2cb5b0d912265264fd0911"
+      "hash": "76c1e036b792c8dddb7f31e87ba4860c5b66cde7"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -5550,8 +5558,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Wiki SuperAgents OS",
-      "bytes": 53989,
-      "hash": "30ddc570c06b8987adcf9ef1061c703433846ce5"
+      "bytes": 54165,
+      "hash": "e2d74337b237e74d36a559f68dcaf209cea105b5"
     },
     {
       "path": "docs/wiki/record-a-skill.md",
@@ -6014,8 +6022,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "KOMPL — Knowledge Graph Analysis",
-      "bytes": 19030,
-      "hash": "dedd874da34af994e512b4b06ededa95ee09e526"
+      "bytes": 19098,
+      "hash": "1415d15f079e0efbd1d653f3a70ce3215a4ff1bc"
     },
     {
       "path": "docs/wiki/research-kompl-mcp-agent-analysis.md",
@@ -6054,8 +6062,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "«AI Second Brain» Мэтта Вулфа: архитектура и переносимые идеи для SuperAgents OS",
-      "bytes": 38403,
-      "hash": "bc6a46589cf0dfbee532dbaf11fdae6b4bb3eee6"
+      "bytes": 38607,
+      "hash": "2f4d10fe7ba5b006aaf380d3e50c621c81385650"
     },
     {
       "path": "docs/wiki/research-megamemory-architecture-analysis.md",
@@ -6142,8 +6150,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Obsidian × SuperAgents OS — Архитектурное исследование интеграции",
-      "bytes": 85703,
-      "hash": "137b575e847aa4da2860980ed853fdc0bcdd9022"
+      "bytes": 85839,
+      "hash": "dfeb81430da8166b3d96cab3310385d3e7a1b5fd"
     },
     {
       "path": "docs/wiki/research-opennotebook-superagents-os.md",
@@ -6214,8 +6222,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "CrossMem и AntiGravity Features: глубокое техническое исследование и архитектура универсальной кросс-агентной памяти",
-      "bytes": 56151,
-      "hash": "f54873c9888aa2112b971de42add4b587ceff360"
+      "bytes": 56287,
+      "hash": "869975af5550a49da51733bd89f472893eac36ca"
     },
     {
       "path": "docs/wiki/research-report-marketing-os-ru.md",
@@ -6294,8 +6302,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Second Brain Starter — глубокий технический анализ и потенциал интеграции с SuperAgents OS",
-      "bytes": 102638,
-      "hash": "a321421e3296816c96ede7e49899d0c70cd8a656"
+      "bytes": 102910,
+      "hash": "8b0ea4e9776ea12a843506b5bbc2e6ffff56d0ca"
     },
     {
       "path": "docs/wiki/research-self-evolving-multi-agent-ecosystems-research.md",
@@ -6952,6 +6960,14 @@
       "title": "Что такое SuperAgents OS",
       "bytes": 2163,
       "hash": "c423efe8a1e7980ff62a6ae3b927783d29daf705"
+    },
+    {
+      "path": "docs/wiki/wikilinks.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Wiki-ссылки и связи между статьями",
+      "bytes": 2287,
+      "hash": "2555b430fb4770b512b3559a60d2fe713aea886f"
     },
     {
       "path": "docs/wiki/zone-1.md",

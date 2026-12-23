@@ -66,7 +66,7 @@ Gist [llm-wiki.md](https://gist.github.com/karpathy/442a6bf555914893e9891c11519d
 
 ### 2.3. Codex-агент: операции с файлами [V — GitHub + видео-главы]
 
-Codex (Rust CLI; локально на машине; sandbox; approval-режимы suggest/auto-edit/full-auto — из README-фактов, v0.175.0) работает в каталоге vault как кодовая база: читает RAW → пишет/обновляет Wiki-страницы → обновляет index → дописывает log [V — паттерн gist, продемонстрирован в главах 9:41 «The Buildout» и 18:19 «Querying the Wiki»]. Кросс-линкинг (глава 29:11 «Automating The Wiki Linking») — установление `wikilinks` между сгенерированными статьями, чтобы граф Obsidian связывался [I].
+Codex (Rust CLI; локально на машине; sandbox; approval-режимы suggest/auto-edit/full-auto — из README-фактов, v0.175.0) работает в каталоге vault как кодовая база: читает RAW → пишет/обновляет Wiki-страницы → обновляет index → дописывает log [V — паттерн gist, продемонстрирован в главах 9:41 «The Buildout» и 18:19 «Querying the Wiki»]. Кросс-линкинг (глава 29:11 «Automating The Wiki Linking») — установление `[Wiki-ссылки и связи между статьями](./wikilinks.md)` между сгенерированными статьями, чтобы граф Obsidian связывался [I].
 
 ### 2.4. Human-controlled и autonomous обновления (главы 19:28 / 21:25) [I]
 
@@ -103,7 +103,7 @@ flowchart TB
         SCHEMA["AGENTS.md<br/>контракт: структура/конвенции/ops"]
         READ["Чтение RAW + Wiki"]
         WRITE["Запись/обновление страниц"]
-        LINK["Кросс-линкинг wikilinks"]
+        LINK["Кросс-линкинг [Wiki-ссылки и связи между статьями](./wikilinks.md)"]
     end
     subgraph VAULT["Vault (Obsidian) = git repo"]
         WIKI["Wiki/ — статьи (entity/concept/synthesis)<br/>Journal/ · CRM/"]
@@ -175,7 +175,7 @@ flowchart LR
 | index.md — контентный каталог, читается агентом первым | Orama BM25+embeddings (гибридный retrieval) | **эквивалент по назначению, сильнее по механике** (у Wolfe — только при сотнях страниц) |
 | log.md — append-only журнал с парсимыми префиксами | EventBus-события; но нет единого человеческого журнала знаний | **частично**: EventBus есть, знания-лога нет |
 | AGENTS.md — человеко-машинный контракт «как вести wiki» | Нет прямого аналога; навыки ОС фиксируют behavior, но не как «контракт ведения базы знаний» | **отсутствует** — заимствовать |
-| Кросс-линкинг wikilinks + graph view | Project Graph / Topic Graph (визуализация) | **есть эквивалент** |
+| Кросс-линкинг [Wiki-ссылки и связи между статьями](./wikilinks.md) + graph view | Project Graph / Topic Graph (визуализация) | **есть эквивалент** |
 | Ingest по одному с обсуждением (human-in-the-loop) | Assistant (panel.act) с действиями; Research Cockpit | **есть эквивалент** |
 | Query с возвратом ответов в wiki | Дебаты + синтез сохраняются в Wiki-Brain | **есть эквивалент** |
 | Lint: противоречия/orphans/stale/пропуски | Нет — генераторы пишут в память, ревизийной чистки нет | **отсутствует** — главный пробел |
