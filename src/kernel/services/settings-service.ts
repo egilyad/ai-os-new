@@ -52,7 +52,7 @@ const SETTINGS_KEY = 'super_agents_os_settings';
 const PROFILES_KEY = 'super_agents_settings_profiles';
 
 const DEFAULT_THEME_CONFIG: ThemeConfig = {
-    mode: 'dark',
+    mode: 'light',
     primaryColor: '#3b82f6',
     accentColor: '#a855f7',
     fontFamily: 'Inter, system-ui, sans-serif',
