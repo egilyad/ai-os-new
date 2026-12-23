@@ -5802,7 +5802,7 @@
 :root[data-theme='light'] .agents-view-toggle,
 :root[data-theme='light'] .agents-card-toggle-btn,
 :root[data-theme='light'] .agents-modal-header,
-:root[data-theme='light']'] .agents-modal-sidebar {
+:root[data-theme='light'] .agents-modal-sidebar {
   background: var(--surface-alt) !important;
   color: var(--text-main);
   border-color: var(--border-default) !important;
