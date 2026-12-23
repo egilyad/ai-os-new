@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({
         { id: 'role-analyst', name: 'Analyst' },
         { id: 'role-architect', name: 'Architect' },
     ],
-    experiments: [] as Array<Record<string, any>>,
+    experiments: [] as Array<Record<string, unknown>>,
     createExperiment: vi.fn(),
     executeExperiment: vi.fn(),
     requestStop: vi.fn(),
