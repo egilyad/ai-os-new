@@ -6,7 +6,7 @@ type Row = { id: string; value: EnrichmentMaterial; version: number };
 
 export interface EkMaterialStore {
   putBatch(materials: readonly EnrichmentMaterial[]): Promise<void>;
-  list(corpusId: string, gapId?: string): Promise<EnrichmentMaterial[]>;
+  list(corpusId?: string, gapId?: string): Promise<EnrichmentMaterial[]>;
 }
 
 /** Append-only evidence: never overwrite an earlier retrieval. */
@@ -31,11 +31,11 @@ export class DexieEkMaterialStore implements EkMaterialStore {
     });
   }
 
-  async list(corpusId: string, gapId?: string): Promise<EnrichmentMaterial[]> {
+  async list(corpusId?: string, gapId?: string): Promise<EnrichmentMaterial[]> {
     const rows = await getDexieDb().keyValue.toArray() as Row[];
     return rows.filter(r => r.id.startsWith(PREFIX))
       .map(r => r.value)
-      .filter(m => m.provenance.corpusId === corpusId && (!gapId || m.provenance.gapId === gapId))
+      .filter(m => (!corpusId || m.provenance.corpusId === corpusId) && (!gapId || m.provenance.gapId === gapId))
       .sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt));
   }
 }
