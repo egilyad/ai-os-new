@@ -29,7 +29,7 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                 gap: '0.75rem',
                 padding: '0.5rem 0.75rem',
                 borderRadius: 12,
-                background: 'rgba(255,255,255,0.03)',
+                background: 'var(--surface-alt)',
                 alignItems: 'flex-start',
             }}
         >
@@ -68,15 +68,15 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                     marginBottom: '0.2rem',
                 }}
             >
-                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--slate-200)' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-main)' }}>
                     {arg.agentName || arg.agentId}
                 </span>
-                <span style={{ fontSize: '0.65rem', color: 'var(--slate-500)' }}>Round {arg.round}</span>
-                <span style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Round {arg.round}</span>
+                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                     {Math.round((arg.confidence ?? 0) * 100)}%
                 </span>
                 {arg.provider && (
-                    <span style={{ fontSize: '0.62rem', color: 'var(--slate-600)' }}>
+                    <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                         {arg.provider}/{arg.model}
                     </span>
                 )}
@@ -84,7 +84,7 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
             <div
                 style={{
                     fontSize: '0.85rem',
-                    color: 'var(--slate-300)',
+                    color: 'var(--text-main)',
                     lineHeight: 1.5,
                     whiteSpace: 'pre-wrap',
                     wordBreak: 'break-word',
