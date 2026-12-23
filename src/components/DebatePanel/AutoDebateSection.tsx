@@ -64,16 +64,16 @@ const AutoDebateSection: React.FC<Props> = ({ onAutoDebate, onStressTest, onBatc
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '1rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid var(--border)', paddingBottom: '1rem' }}>
         <Zap size={22} color="#f59e0b" />
         <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>Auto-Debate</h3>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'var(--surface-alt)', padding: '2px 8px', borderRadius: 6 }}>BETA</span>
       </div>
 
       {error && (
-        <div style={{ padding: '0.5rem 1rem', background: 'var(--error-tint)', border: 'var(--1px solid var(--error-tint))', borderRadius: 10, color: '#fca5a5', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '0.5rem 1rem', background: 'var(--error-tint)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--error)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertTriangle size={14} /> {error}
-          <button onClick={() => setError(null)} style={{ cursor: 'pointer', marginLeft: 'auto', background: 'none', border: 'none', color: '#fca5a5', padding: 0 }}><X size={14} /></button>
+          <button onClick={() => setError(null)} style={{ cursor: 'pointer', marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--error)', padding: 0 }}><X size={14} /></button>
         </div>
       )}
 
@@ -93,7 +93,7 @@ const AutoDebateSection: React.FC<Props> = ({ onAutoDebate, onStressTest, onBatc
         {loading === 'single' ? <Loader2 size={20} className="spinning" /> : <Play size={20} fill="currentColor" />} Run Auto-Debate
       </button>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Stress Test</label>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -117,7 +117,7 @@ const AutoDebateSection: React.FC<Props> = ({ onAutoDebate, onStressTest, onBatc
 
       {/* Batch results */}
       {batchResult && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: 'var(--bg-panel)', borderRadius: 16, padding: '1rem', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: 'var(--bg-panel)', borderRadius: 16, padding: '1rem', border: '1px solid var(--border)' }}>
           <h4 style={{ margin: '0 0 0.75rem', fontSize: '0.9rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 8 }}>
             <BarChart3 size={16} color="#10b981" /> Batch Results: "{batchResult.topic}"
           </h4>
@@ -138,7 +138,7 @@ const AutoDebateSection: React.FC<Props> = ({ onAutoDebate, onStressTest, onBatc
 
       {/* History summary */}
       {results.length > 0 && (
-        <div style={{ background: 'var(--bg-panel)', borderRadius: 16, padding: '1rem', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <div style={{ background: 'var(--bg-panel)', borderRadius: 16, padding: '1rem', border: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
             <h4 style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-main)' }}>History ({results.length} debates)</h4>
             <button onClick={onClear} className="btn-secondary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', borderRadius: 8, color: 'var(--error)' }}>
