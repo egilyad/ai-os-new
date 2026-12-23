@@ -4,7 +4,7 @@ import { sectionVisual } from '../../navigation-visuals';
 import { useTranslation } from '../../i18n/useTranslation';
 import { t as translate } from '../../i18n/translations';
 import { loadLocale } from '../../i18n/translations/index';
-import { NAV_SECTIONS } from '../../route-registry';
+import { getNavigationSections } from '../../route-registry';
 import type { NavSection, RouteMeta } from '../../route-registry';
 
 interface DesktopProps {
@@ -44,9 +44,9 @@ function saveFavorites(list: string[]) {
     }
 }
 
-const BilingualLabel: React.FC<{ labelKey: string }> = ({ labelKey }) => {
-    const en = translate(labelKey, 'en');
-    const ru = translate(labelKey, 'ru');
+const BilingualLabel: React.FC<{ labelKey: string; label?: string }> = ({ labelKey, label }) => {
+    const en = label ?? translate(labelKey, 'en');
+    const ru = label ?? translate(labelKey, 'ru');
     return (
         <span style={{ display: 'block', textAlign: 'center', lineHeight: 1.3 }}>
             <span style={{ display: 'block', fontSize: '1.1rem', fontWeight: 800, color: 'var(--slate-50)' }}>
@@ -95,7 +95,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
 
     const folderColor = (section: NavSection) => sectionVisual(section.id).color;
 
-    const allItems = NAV_SECTIONS.flatMap((s) => s.items);
+    const navSections = getNavigationSections();
+    const allItems = navSections.flatMap((s) => s.items);
     const favoriteItems = allItems.filter((it) => favorites.includes(it.id));
 
     // ── Корневой «Рабочий стол»: папки + избранное ──
@@ -155,7 +156,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         💻 Рабочий стол — разделы
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '1.25rem' }}>
-                        {NAV_SECTIONS.map((section) => (
+                        {navSections.map((section) => (
                             <button
                                 key={section.id}
                                 onClick={() => setActiveSection(section)}
@@ -432,7 +433,7 @@ const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavo
                           })
                         : item.icon}
                 </div>
-                <BilingualLabel labelKey={labelKey} />
+                <BilingualLabel labelKey={labelKey} label={item.label} />
             </button>
         </div>
     );
