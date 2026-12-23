@@ -27,6 +27,11 @@ export class RunHistoryService implements IRunHistoryService {
     constructor(private deps: RunHistoryDeps) {}
 
     async save(record: RunHistoryRecord): Promise<void> {
+        // The index shares the same KV namespace as run records.
+        if (!record.runId || record.runId === 'index') {
+            LOGGER.error('RunHistoryService', 'Invalid run ID', { runId: record.runId });
+            return;
+        }
         const stored: RunHistoryRecord = {
             ...record,
             steps: record.steps.slice(-MAX_STEPS),
