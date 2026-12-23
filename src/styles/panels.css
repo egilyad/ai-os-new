@@ -5284,3 +5284,90 @@
   background: var(--surface-alt);
   border-top-color: var(--border);
 }
+
+
+/* Light theme: Connector panel and shared error surfaces. */
+[data-theme='light'] .error-panel-title,
+[data-theme='light'] .connector-error,
+[data-theme='light'] .connector-error-close {
+  color: var(--error, #dc2626);
+}
+
+[data-theme='light'] .error-panel-message,
+[data-theme='light'] .error-page-desc,
+[data-theme='light'] .connector-subtitle,
+[data-theme='light'] .connector-loader,
+[data-theme='light'] .connector-type,
+[data-theme='light'] .connector-desc,
+[data-theme='light'] .connector-sync-badge,
+[data-theme='light'] .connector-security-text,
+[data-theme='light'] .connector-add-label {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .error-page-detail,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .connector-input {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .connector-search-input::placeholder,
+[data-theme='light'] .connector-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+[data-theme='light'] .connector-tab-bar,
+[data-theme='light'] .connector-tab-bar[role='tablist'],
+[data-theme='light'] .connector-table th,
+[data-theme='light'] .connector-table td {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .connector-table th,
+[data-theme='light'] .connector-search-icon,
+[data-theme='light'] .connector-empty,
+[data-theme='light'] .connector-empty-state {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .connector-security-banner {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .connector-add-card {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .connector-add-card:hover {
+  background: var(--surface-alt);
+  border-color: var(--accent-color);
+}
+
+[data-theme='light'] .connector-error {
+  background: rgba(220, 38, 38, 0.06);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+[data-theme='light'] .error-reload-btn {
+  color: var(--error, #dc2626);
+  border-color: rgba(220, 38, 38, 0.2);
+  background: rgba(220, 38, 38, 0.06);
+}
+
+[data-theme='light'] .error-reload-btn:hover {
+  background: rgba(220, 38, 38, 0.12);
+}
+
+[data-theme='light'] .error-page-btn--secondary {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .error-page-btn--secondary:hover {
+  background: var(--bg-panel);
+}
