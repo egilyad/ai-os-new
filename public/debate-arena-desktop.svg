@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Debate Arena</title><desc id="desc">Friendly AI agents gathered around a round table with a glowing balance symbol.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#f2d8bd"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc477"/><stop offset="1" stop-color="#df783d"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset="1" stop-color="#f8e5d1" stop-opacity=".9"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#a75d2d" flood-opacity=".2"/></filter>
+</defs>
+<rect x="18" y="18" width="476" height="476" rx="104" fill="url(#bg)" stroke="#e9b98f" stroke-width="7"/>
+<circle cx="256" cy="230" r="174" fill="#fff8ed" stroke="#f4c99f" stroke-width="5"/>
+<path d="M82 250Q256 150 430 250" fill="none" stroke="#f3d4b5" stroke-width="4"/>
+<!-- chat bubbles -->
+<g filter="url(#shadow)"><rect x="82" y="82" width="116" height="62" rx="22" fill="#fff" stroke="#e9c5a3" stroke-width="3"/><path d="M120 143l-5 21 29-19" fill="#fff" stroke="#e9c5a3" stroke-width="3"/><rect x="314" y="82" width="116" height="62" rx="22" fill="#fff" stroke="#e9c5a3" stroke-width="3"/><path d="M389 143l7 20-29-19" fill="#fff" stroke="#e9c5a3" stroke-width="3"/></g>
+<g fill="#e98a4c"><circle cx="119" cy="113" r="6"/><circle cx="140" cy="113" r="6"/><circle cx="161" cy="113" r="6"/><circle cx="351" cy="113" r="6"/><circle cx="372" cy="113" r="6"/><circle cx="393" cy="113" r="6"/></g>
+<!-- circular table -->
+<ellipse cx="256" cy="327" rx="185" ry="77" fill="url(#orange)" opacity=".9" filter="url(#shadow)"/>
+<ellipse cx="256" cy="308" rx="183" ry="72" fill="url(#glass)" stroke="#e7a46f" stroke-width="6"/>
+<ellipse cx="256" cy="308" rx="132" ry="48" fill="#ffe3bd" stroke="#f1b477" stroke-width="4"/>
+<!-- moderator -->
+<g filter="url(#shadow)"><rect x="210" y="166" width="92" height="82" rx="34" fill="#fff" stroke="#d99a68" stroke-width="5"/><rect x="223" y="188" width="66" height="38" rx="16" fill="#28384a"/><path d="M237 208q7-13 14 0m8 0q7-13 14 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M225 174l-13-7m75 7 13-7" stroke="#e68b4b" stroke-width="9" stroke-linecap="round"/><path d="M230 246q26 18 52 0v43h-52z" fill="#fff" stroke="#d99a68" stroke-width="4"/></g>
+<!-- side agents -->
+<g filter="url(#shadow)">
+ <g transform="translate(85 205)"><rect x="0" y="0" width="78" height="67" rx="28" fill="#fff" stroke="#d99a68" stroke-width="4"/><rect x="11" y="18" width="56" height="29" rx="13" fill="#34465b"/><circle cx="29" cy="32" r="6" fill="#9bd8ff"/><circle cx="50" cy="32" r="6" fill="#9bd8ff"/><path d="M-3 18l-10-8m91 8 10-8" stroke="#e98a4c" stroke-width="8" stroke-linecap="round"/></g>
+ <g transform="translate(349 205)"><rect x="0" y="0" width="78" height="67" rx="28" fill="#fff" stroke="#d99a68" stroke-width="4"/><rect x="11" y="18" width="56" height="29" rx="13" fill="#34465b"/><path d="M24 32l7-5 7 5m9 0 7-5 7 5" fill="none" stroke="#ffd18e" stroke-width="4" stroke-linecap="round"/><path d="M-3 18l-10-8m91 8 10-8" stroke="#e98a4c" stroke-width="8" stroke-linecap="round"/></g>
+</g>
+<!-- balance emblem -->
+<g transform="translate(256 307)" stroke="#d97745" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+ <path d="M0-35v62m-36-48h72M0-35l-8-9m8 9 8-9M-25-21l-18 30h36zM25-21L7 9h36z"/><path d="M-19 9q19 15 38 0" stroke-width="5"/>
+</g>
+<!-- foreground seated agents -->
+<g filter="url(#shadow)"><g transform="translate(104 328)"><path d="M-32 45q-3-48 32-48t32 48v27h-64z" fill="#fff" stroke="#d99a68" stroke-width="4"/><circle cx="0" cy="0" r="31" fill="#fff" stroke="#d99a68" stroke-width="4"/><rect x="-20" y="-10" width="40" height="22" rx="10" fill="#34465b"/><circle cx="-8" cy="1" r="4" fill="#c6a2ff"/><circle cx="8" cy="1" r="4" fill="#c6a2ff"/><circle cx="-34" cy="-3" r="9" fill="#e98a4c"/></g><g transform="translate(408 328)"><path d="M-32 45q-3-48 32-48t32 48v27h-64z" fill="#fff" stroke="#d99a68" stroke-width="4"/><circle cx="0" cy="0" r="31" fill="#fff" stroke="#d99a68" stroke-width="4"/><rect x="-20" y="-10" width="40" height="22" rx="10" fill="#34465b"/><circle cx="-8" cy="1" r="4" fill="#8ed6ff"/><circle cx="8" cy="1" r="4" fill="#8ed6ff"/><circle cx="34" cy="-3" r="9" fill="#e98a4c"/></g></g>
+<rect x="76" y="420" width="360" height="54" rx="24" fill="#fffaf3" stroke="#e9bd98" stroke-width="3"/>
+<circle cx="113" cy="447" r="16" fill="url(#orange)"/><path d="M113 434v25m-12-19h24m-18 0-7 12h14zm12 0-7 12h14z" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+<text x="145" y="456" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="800" fill="#513c30">Debate Arena</text>
+</svg>
