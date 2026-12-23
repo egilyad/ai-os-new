@@ -90,7 +90,7 @@ const AssistantPanel: React.FC = () => {
     const [faceStyle, setFaceStyle] = useState<AssistantFaceStyle>(() => {
         try {
             const saved = localStorage.getItem('assistant.faceStyle');
-            return saved === 'robot' || saved === 'orb' ? saved : 'classic';
+            return saved === 'robot' || saved === 'orb' || saved === 'muse' || saved === 'anthropic' ? saved : 'classic';
         } catch { return 'classic'; }
     });
     useEffect(() => {
@@ -344,6 +344,8 @@ const AssistantPanel: React.FC = () => {
                             <option value="classic">Classic</option>
                             <option value="robot">Robot</option>
                             <option value="orb">Orb</option>
+                            <option value="muse">Muse</option>
+                            <option value="anthropic">Anthropic</option>
                         </select>
                     </label>
                     <button
