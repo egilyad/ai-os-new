@@ -52,24 +52,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
     // when they do not repeat an existing route or visible menu label.
     const seenNavIds = new Set<string>();
     const seenNavPaths = new Set<string>();
-    const seenNavLabels = new Set<string>();
-    const getVisibleNavLabel = (item: (typeof NAV_SECTIONS)[number]['items'][number]) =>
-        (item.label ?? (navLabelKey[item.id] ? t(navLabelKey[item.id]!) : t('nav.overview')))
-            .trim()
-            .toLocaleLowerCase();
 
+    // Labels are presentation, not identity: distinct panels may intentionally
+    // share a translated title. Deduplicate only stable ids and route paths.
     const staticNavSections = NAV_SECTIONS.map((section) => ({
         ...section,
         items: section.items.filter((item) => {
-            const label = getVisibleNavLabel(item);
             const duplicate =
                 seenNavIds.has(item.id) ||
-                (!!item.path && seenNavPaths.has(item.path)) ||
-                seenNavLabels.has(label);
+                (!!item.path && seenNavPaths.has(item.path));
             if (duplicate) return false;
             seenNavIds.add(item.id);
             if (item.path) seenNavPaths.add(item.path);
-            seenNavLabels.add(label);
             return true;
         }),
     }));
@@ -78,15 +72,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         .map((section) => ({
             ...section,
             items: section.items.filter((item) => {
-                const label = getVisibleNavLabel(item);
                 const duplicate =
                     seenNavIds.has(item.id) ||
-                    (!!item.path && seenNavPaths.has(item.path)) ||
-                    seenNavLabels.has(label);
+                    (!!item.path && seenNavPaths.has(item.path));
                 if (duplicate) return false;
                 seenNavIds.add(item.id);
                 if (item.path) seenNavPaths.add(item.path);
-                seenNavLabels.add(label);
                 return true;
             }),
         }))
@@ -245,9 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         const showItems = hasSearch || !sectionCollapsed;
                         const visibleItems = section.items.filter((item) => {
                             if (q) {
-                                const searchLabel = item.label ?? (navLabelKey[item.id]
-                                    ? t(navLabelKey[item.id]!)
-                                    : t('nav.overview'));
+                                const searchLabel = item.label ?? t(item.labelKey);
                                 if (!searchLabel.toLowerCase().includes(q)) return false;
                             }
                             return true;
@@ -364,9 +353,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                                 whiteSpace: 'nowrap',
                                                             }}
                                                         >
-                                                            {item.label ?? (navLabelKey[item.id]
-                                                                ? t(navLabelKey[item.id]!)
-                                                                : t('nav.overview'))}
+                                                            {item.label ?? t(item.labelKey)}
                                                         </span>
                                                         {isPlanned && (
                                                             <span
