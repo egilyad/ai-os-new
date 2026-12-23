@@ -1,4 +1,5 @@
 export const THEME_STORAGE_KEY = 'super-agents-theme';
+const THEME_MIGRATION_KEY = 'super-agents-theme-light-default-v1';
 
 export const VALID_THEMES = [
     'dark',
@@ -45,6 +46,24 @@ export function applyThemeToDocument(theme: Theme): void {
 export function setTheme(theme: Theme): void {
     writeStoredTheme(theme);
     applyThemeToDocument(theme);
+}
+
+export function initializeThemePreference(): Theme {
+    try {
+        if (typeof localStorage !== 'undefined' && localStorage.getItem(THEME_MIGRATION_KEY) !== '1') {
+            // One-time migration: the product's previous default was dark.
+            // Preserve future explicit choices after this migration.
+            if (readStoredTheme() === 'dark' || readStoredTheme() === null) {
+                writeStoredTheme('light');
+            }
+            localStorage.setItem(THEME_MIGRATION_KEY, '1');
+        }
+    } catch {
+        /* private mode */
+    }
+    const theme = resolveInitialTheme();
+    applyThemeToDocument(theme);
+    return theme;
 }
 
 export function resolveInitialTheme(): Theme {
