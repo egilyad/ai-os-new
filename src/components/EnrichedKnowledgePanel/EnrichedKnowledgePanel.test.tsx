@@ -4,6 +4,7 @@ import EnrichedKnowledgePanel from './EnrichedKnowledgePanel';
 
 const { list } = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock('../../kernel/instances', () => ({
+  kgdService: { listAnalyses: async () => [] },
   ekMaterialStore: { list: (...args: unknown[]) => list(...args) },
 }));
 
@@ -37,8 +38,8 @@ describe('EnrichedKnowledgePanel', () => {
     expect(screen.getByText('test query')).toBeTruthy();
   });
 
-  it('clearly keeps retrieval disabled until production adapters are registered', async () => {
+  it('explains the snippet-only retrieval boundary', async () => {
     render(<EnrichedKnowledgePanel />);
-    expect(await screen.findByText(/production search\/fetch and trust adapters/)).toBeTruthy();
+    expect(await screen.findByText(/full-page fetching and independent trust assessment are not enabled/)).toBeTruthy();
   });
 });
