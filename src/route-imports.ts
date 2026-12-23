@@ -328,6 +328,7 @@ const ConceptBlenderPanelLazy = React.lazy(
     () => import('./components/ConceptBlenderPanel/ConceptBlenderPanel'),
 );
 const KnowledgeGapDiscoveryPanelLazy = React.lazy(() => import('./components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel'));
+const EnrichedKnowledgePanelLazy = React.lazy(() => import('./components/EnrichedKnowledgePanel/EnrichedKnowledgePanel'));
 const SimilarityPanelLazy = React.lazy(
     () => import('./components/SimilarityPanel/SimilarityPanel'),
 );
@@ -405,6 +406,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'component-role-stochastic-search': RoleStochasticSearchPanelLazy,
     'component-concept-blending': ConceptBlenderPanelLazy,
     'component-knowledge-gap-discovery': KnowledgeGapDiscoveryPanelLazy,
+    'component-enriched-knowledge': EnrichedKnowledgePanelLazy,
     'component-topic-research-system': TopicResearchPanelLazy,
     'component-agent-presence-system': PresencePanelLazy,
     'component-ai-graph-builder': AIGraphBuilderPanelLazy,
