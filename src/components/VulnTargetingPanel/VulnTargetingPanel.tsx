@@ -164,7 +164,7 @@ export const VulnTargetingPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Vuln Targeting — {t('nav.vuln_targeting')}
@@ -185,9 +185,9 @@ export const VulnTargetingPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -211,7 +211,7 @@ export const VulnTargetingPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Crosshair size={22} color="#ef4444" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Vuln Targeting — {t('nav.vuln_targeting')}
                 </h2>
                 <span
@@ -238,7 +238,7 @@ export const VulnTargetingPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Uses the unified argument graph to find opponent&apos;s weakest claims — 5 scorers
                 (orphan, abandoned, overextended, weak_centrality, unchallenged) with per-claim
                 best-score dedup, top-N sorted. Initialized needs ≥4 nodes; opponent = all nodes
@@ -250,9 +250,9 @@ export const VulnTargetingPanel: React.FC = () => {
                     style={{
                         padding: 10,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 12,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -267,7 +267,7 @@ export const VulnTargetingPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(239,68,68,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -278,7 +278,7 @@ export const VulnTargetingPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Attacker
@@ -288,9 +288,9 @@ export const VulnTargetingPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -307,7 +307,7 @@ export const VulnTargetingPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -321,9 +321,9 @@ export const VulnTargetingPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -334,7 +334,7 @@ export const VulnTargetingPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Max targets
@@ -348,9 +348,9 @@ export const VulnTargetingPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -361,7 +361,7 @@ export const VulnTargetingPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Language
@@ -371,9 +371,9 @@ export const VulnTargetingPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -397,7 +397,7 @@ export const VulnTargetingPanel: React.FC = () => {
                         Load active debate ({liveArgs.length})
                     </Button>
                 </span>
-                <span style={{ fontSize: 11, color: 'var(--slate-500)', width: '100%' }}>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', width: '100%' }}>
                     nodes {stats.totalNodes} · edges {stats.totalEdges} · orphans{' '}
                     {stats.orphanNodes} · components {stats.connectedComponents}
                 </span>
@@ -417,15 +417,15 @@ export const VulnTargetingPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 8,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -448,9 +448,9 @@ export const VulnTargetingPanel: React.FC = () => {
                                         background:
                                             n.agentId === attackerId
                                                 ? 'rgba(239,68,68,0.1)'
-                                                : 'rgba(255,255,255,0.04)',
-                                        border: `1px solid ${n.agentId === attackerId ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.06)'}`,
-                                        color: 'var(--slate-300)',
+                                                : 'var(--surface-alt)',
+                                        border: `1px solid ${n.agentId === attackerId ? 'rgba(239,68,68,0.2)' : 'var(--border)'}`,
+                                        color: 'var(--text-main)',
                                     }}
                                 >
                                     {n.id} {n.agentName} r{n.round}
@@ -471,14 +471,14 @@ export const VulnTargetingPanel: React.FC = () => {
                                     key={e.id}
                                     style={{
                                         fontSize: 11,
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-muted)',
                                         display: 'flex',
                                         gap: 6,
                                         alignItems: 'center',
                                         padding: '4px 6px',
                                         borderRadius: 4,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.04)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                     }}
                                 >
                                     <span
@@ -497,7 +497,7 @@ export const VulnTargetingPanel: React.FC = () => {
                                     <span>
                                         {e.sourceId} → {e.targetId}
                                     </span>
-                                    <span style={{ marginLeft: 'auto', color: 'var(--slate-500)' }}>
+                                    <span style={{ marginLeft: 'auto', color: 'var(--text-muted)' }}>
                                         {e.method} {(e.confidence * 100).toFixed(0)}%
                                     </span>
                                 </div>
@@ -506,10 +506,10 @@ export const VulnTargetingPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         padding: 8,
                                         textAlign: 'center',
-                                        border: '1px dashed rgba(255,255,255,0.08)',
+                                        border: '1px dashed var(--border)',
                                         borderRadius: 6,
                                     }}
                                 >
@@ -525,7 +525,7 @@ export const VulnTargetingPanel: React.FC = () => {
                                     flexDirection: 'column',
                                     gap: 4,
                                     fontSize: 12,
-                                    color: 'var(--slate-300)',
+                                    color: 'var(--text-main)',
                                 }}
                             >
                                 New claim (current round, to test edge creation)
@@ -535,9 +535,9 @@ export const VulnTargetingPanel: React.FC = () => {
                                     style={{
                                         padding: '8px 10px',
                                         borderRadius: 8,
-                                        background: 'var(--slate-900)',
-                                        color: 'var(--slate-100)',
-                                        border: 'var(--1px solid var(--border-default))',
+                                        background: 'var(--bg-panel)',
+                                        color: 'var(--text-main)',
+                                        border: '1px solid var(--border)',
                                         fontSize: 12,
                                     }}
                                 />
@@ -548,9 +548,9 @@ export const VulnTargetingPanel: React.FC = () => {
                                 style={{
                                     padding: '8px 10px',
                                     borderRadius: 8,
-                                    background: 'var(--slate-900)',
-                                    color: 'var(--slate-100)',
-                                    border: 'var(--1px solid var(--border-default))',
+                                    background: 'var(--bg-panel)',
+                                    color: 'var(--text-main)',
+                                    border: '1px solid var(--border)',
                                     fontSize: 12,
                                 }}
                             >
@@ -568,7 +568,7 @@ export const VulnTargetingPanel: React.FC = () => {
                             style={{
                                 marginTop: 8,
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 6,
                                 alignItems: 'center',
@@ -588,15 +588,15 @@ export const VulnTargetingPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -611,9 +611,9 @@ export const VulnTargetingPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -667,7 +667,7 @@ export const VulnTargetingPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontSize: 12,
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                                 lineHeight: 1.4,
                                             }}
                                         >
@@ -676,7 +676,7 @@ export const VulnTargetingPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                                 marginTop: 4,
                                             }}
                                         >
@@ -707,7 +707,7 @@ export const VulnTargetingPanel: React.FC = () => {
                             style={{
                                 marginTop: 10,
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 6,
                                 alignItems: 'center',
@@ -730,8 +730,8 @@ export const VulnTargetingPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 10,
@@ -741,7 +741,7 @@ export const VulnTargetingPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -755,12 +755,12 @@ export const VulnTargetingPanel: React.FC = () => {
                                     margin: 0,
                                     padding: '10px 12px',
                                     borderRadius: 8,
-                                    background: 'var(--slate-900)',
-                                    color: 'var(--slate-300)',
+                                    background: 'var(--bg-panel)',
+                                    color: 'var(--text-main)',
                                     fontSize: 11,
                                     whiteSpace: 'pre-wrap',
                                     lineHeight: 1.4,
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    border: '1px solid var(--border)',
                                     maxHeight: 320,
                                     overflowY: 'auto',
                                 }}
@@ -772,9 +772,9 @@ export const VulnTargetingPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -782,7 +782,7 @@ export const VulnTargetingPanel: React.FC = () => {
                                 or add claim.
                             </div>
                         )}
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             Built via{' '}
                             <code style={{ color: '#f87171' }}>
                                 buildTargetingPrompt(targets, language)
@@ -799,8 +799,8 @@ export const VulnTargetingPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 8,
@@ -810,7 +810,7 @@ export const VulnTargetingPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -824,23 +824,23 @@ export const VulnTargetingPanel: React.FC = () => {
                                 gridTemplateColumns: '1fr 1fr',
                                 gap: 8,
                                 fontSize: 11,
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             <div
                                 style={{
                                     padding: '6px 8px',
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 nodes{' '}
-                                <strong style={{ color: 'var(--slate-100)' }}>
+                                <strong style={{ color: 'var(--text-main)' }}>
                                     {stats.totalNodes}
                                 </strong>{' '}
                                 · edges{' '}
-                                <strong style={{ color: 'var(--slate-100)' }}>
+                                <strong style={{ color: 'var(--text-main)' }}>
                                     {stats.totalEdges}
                                 </strong>
                             </div>
@@ -848,8 +848,8 @@ export const VulnTargetingPanel: React.FC = () => {
                                 style={{
                                     padding: '6px 8px',
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 orphans{' '}
@@ -863,8 +863,8 @@ export const VulnTargetingPanel: React.FC = () => {
                                 style={{
                                     padding: '6px 8px',
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 longestPath <strong>{stats.longestPath}</strong> · avgConf{' '}
@@ -874,8 +874,8 @@ export const VulnTargetingPanel: React.FC = () => {
                                 style={{
                                     padding: '6px 8px',
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 attack/support{' '}
@@ -890,7 +890,7 @@ export const VulnTargetingPanel: React.FC = () => {
                                     : (stats.supportRatio ?? 0).toFixed(2)}
                             </div>
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)', lineHeight: 1.4 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.4 }}>
                             Centrality = degree/(n-1) → weak if &lt;0.3. Overextended =
                             attack/support*0.3. Abandoned = roundsSince*0.1 after 3. Orphan =
                             attacked &gt;0 no defend. Unchallenged = never addressed by attacker.
