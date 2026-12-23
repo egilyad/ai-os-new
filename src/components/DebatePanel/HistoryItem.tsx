@@ -94,7 +94,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-            style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+            style={{ borderBottom: '1px solid var(--border)' }}
         >
             <div
                 onClick={onToggleExpand}
@@ -120,7 +120,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                         width: 40,
                         height: 40,
                         borderRadius: 12,
-                        background: 'rgba(59,130,246,0.15)',
+                        background: 'var(--blue-tint, rgba(59,130,246,0.12))',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -233,16 +233,16 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                             fontWeight: 700,
                             background:
                                 h.convergenceScore > 75
-                                    ? 'rgba(16,185,129,0.15)'
+                                    ? 'var(--success-tint)'
                                     : h.convergenceScore > 40
-                                      ? 'rgba(245,158,11,0.15)'
-                                      : 'rgba(239,68,68,0.15)',
+                                      ? 'var(--warning-tint)'
+                                      : 'var(--error-tint)',
                             color:
                                 h.convergenceScore > 75
-                                    ? '#10b981'
+                                    ? 'var(--success)'
                                     : h.convergenceScore > 40
-                                      ? '#f59e0b'
-                                      : '#ef4444',
+                                      ? 'var(--warning)'
+                                      : 'var(--error)',
                         }}
                     >
                         {Math.round(h.convergenceScore)}%
@@ -271,9 +271,9 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                             style={{
                                 marginBottom: '1rem',
                                 padding: '0.75rem 1rem',
-                                background: 'rgba(16,185,129,0.08)',
+                                background: 'var(--success-tint)',
                                 borderRadius: 12,
-                                border: '1px solid rgba(16,185,129,0.15)',
+                                border: '1px solid var(--success-tint)',
                             }}
                         >
                             <div
@@ -309,16 +309,16 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     fontWeight: 700,
                                     background:
                                         p.role === 'pro'
-                                            ? 'rgba(59,130,246,0.15)'
+                                            ? 'var(--blue-tint, rgba(59,130,246,0.12))'
                                             : p.role === 'con'
-                                              ? 'rgba(239,68,68,0.15)'
-                                              : 'rgba(148,163,184,0.15)',
+                                              ? 'var(--error-tint)'
+                                              : 'var(--surface-alt)',
                                     color:
                                         p.role === 'pro'
-                                            ? '#3b82f6'
+                                            ? 'var(--blue, #3b82f6)'
                                             : p.role === 'con'
-                                              ? '#ef4444'
-                                              : '#94a3b8',
+                                              ? 'var(--error)'
+                                              : 'var(--text-muted)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: 6,
