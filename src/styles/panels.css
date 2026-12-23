@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #f8fafc;
+  color: var(--text-main);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -155,7 +155,7 @@
 .debate-stat-value {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .debate-stat-value--sm {
@@ -174,7 +174,7 @@
 .debate-agent-name {
   font-size: 0.9rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .debate-secondary-text {
@@ -221,7 +221,7 @@
 .debate-topic-text {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   line-height: 1.5;
 }
 
@@ -405,7 +405,7 @@
 
 .provider-action-btn--inactive:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #fafafa;
+  color: var(--text-main);
 }
 
 .provider-action-btn--remove {
@@ -1181,7 +1181,7 @@
   font-size: 1.25rem;
   font-weight: 800;
   margin-bottom: 0.5rem;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .error-page-desc {
@@ -1444,7 +1444,7 @@
 .connector-name {
   font-size: 1.1rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   margin: 0 0 0.2rem;
 }
 
@@ -1799,7 +1799,7 @@
 .aquarium-footer-value {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   font-family: monospace;
 }
 
@@ -2090,7 +2090,7 @@
 .modal-sidebar-header-text {
   font-weight: 800;
   font-size: 0.9rem;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .modal-sidebar-footer {
@@ -2128,7 +2128,7 @@
 .modal-body-title {
   font-size: 1.2rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .modal-close-btn {
@@ -2324,7 +2324,7 @@
 .model-browser-title {
   font-size: 1.2rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   margin: 0;
   display: flex;
   align-items: center;
@@ -2427,7 +2427,7 @@
 .model-browser-item-name {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .model-browser-item-info {
@@ -2524,7 +2524,7 @@
 .vault-heading {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   margin: 0;
 }
 
@@ -2631,7 +2631,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .tasks-heading-icon {
@@ -2739,7 +2739,7 @@
 .tasks-stat-value {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .tasks-search-wrapper {
@@ -2867,7 +2867,7 @@
   font-size: 1.1rem;
   font-weight: 800;
   margin: 0;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .tasks-item-details {
@@ -3039,7 +3039,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-header-icon {
@@ -3335,7 +3335,7 @@
   font-size: 1.15rem;
   font-weight: 800;
   margin: 0 0 0.2rem 0;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-card-role {
@@ -3439,7 +3439,7 @@
   font-size: 0.9rem;
   font-weight: 700;
   font-family: monospace;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-card-stat-value--good {
@@ -3633,7 +3633,7 @@
   font-weight: 800;
   margin: 0 0 0.3rem 0;
   letter-spacing: -0.02em;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-modal-header-meta {
@@ -3949,7 +3949,7 @@
 .agents-tool-name {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-tool-name--equipped {
@@ -4005,7 +4005,7 @@
 .agents-permission-name {
   font-size: 1rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-permission-desc {
@@ -4037,7 +4037,7 @@
 .agents-infra-label {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-infra-value-badge {
@@ -4920,4 +4920,45 @@
 .presence-panel__filter:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
+}
+
+
+/* Light-theme readability fixes for controls that previously kept dark-theme
+   translucent backgrounds while forcing white text. */
+[data-theme='light'] .provider-search-input,
+[data-theme='light'] .provider-sla-select,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .connector-input,
+[data-theme='light'] .modal-input,
+[data-theme='light'] .model-browser-search-input,
+[data-theme='light'] .agents-search-input,
+[data-theme='light'] .agents-config-input,
+[data-theme='light'] .agents-config-select {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .provider-search-input::placeholder,
+[data-theme='light'] .connector-search-input::placeholder,
+[data-theme='light'] .agents-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .provider-action-btn,
+[data-theme='light'] .provider-action-btn--inactive {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .provider-action-btn:hover,
+[data-theme='light'] .provider-action-btn--inactive:hover {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .agents-config-select option {
+  background: var(--bg-panel);
+  color: var(--text-main);
 }
