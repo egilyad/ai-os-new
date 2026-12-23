@@ -36,6 +36,33 @@ function assertTimestamp(value: string, label: string): void {
   if (!Number.isFinite(Date.parse(value))) throw new Error(`Follow-up ${label} timestamp is invalid.`);
 }
 
+function parseOperationGuard(row: Row): ResearchFollowUpJournalGuard {
+  const record = row.value as Partial<ResearchFollowUpJournalGuard> & {
+    createdAt?: unknown; requestHash?: unknown;
+  } | null;
+  if (!record || typeof record !== 'object' ||
+      typeof record.idempotencyKey !== 'string' || !record.idempotencyKey.trim() ||
+      row.id !== OPERATION_PREFIX + encode(record.idempotencyKey) ||
+      typeof record.sessionId !== 'string' || !record.sessionId.trim() ||
+      !Number.isInteger(record.cycleNumber) || (record.cycleNumber as number) < 0 ||
+      typeof record.questionId !== 'string' || !record.questionId.trim() ||
+      !['running', 'result_ready', 'completed', 'failed'].includes(String(record.status)) ||
+      typeof record.ownerId !== 'string' || !record.ownerId.trim() ||
+      !Number.isInteger(record.fencingEpoch) || (record.fencingEpoch as number) < 1 ||
+      !Number.isInteger(record.attempts) || (record.attempts as number) < 1 ||
+      typeof record.createdAt !== 'string' || !Number.isFinite(Date.parse(record.createdAt)) ||
+      typeof record.updatedAt !== 'string' || !Number.isFinite(Date.parse(record.updatedAt)) ||
+      (record.retryable !== undefined && typeof record.retryable !== 'boolean')) {
+    throw new Error('Follow-up finalization found a corrupted operation journal record.');
+  }
+  return {
+    idempotencyKey: record.idempotencyKey, sessionId: record.sessionId,
+    cycleNumber: record.cycleNumber, questionId: record.questionId, status: record.status,
+    ownerId: record.ownerId, fencingEpoch: record.fencingEpoch, attempts: record.attempts,
+    updatedAt: record.updatedAt, retryable: record.retryable,
+  } as ResearchFollowUpJournalGuard;
+}
+
 function validateReview(history: ResearchFollowUpReviewHistory): void {
   if (!history.id.trim() || !history.sessionId.trim() || !history.queueId.trim() ||
       !Number.isInteger(history.sessionRevision) || history.sessionRevision < 1 ||
@@ -337,24 +364,9 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       // transaction. Journal mutations use the same Dexie keyValue table, so a stale
       // lifecycle read cannot race a concurrent operation transition.
       const operationRows = await db.keyValue.where('id').startsWith(OPERATION_PREFIX).toArray() as Row[];
-      const currentOperations = operationRows.map(row => row.value as Partial<ResearchFollowUpJournalGuard>)
+      const currentOperations = operationRows.map(parseOperationGuard)
         .filter(record => record.sessionId === finalization.sessionId
           && record.cycleNumber === finalization.cycleNumber)
-        .map(record => {
-          if (typeof record.idempotencyKey !== 'string' || typeof record.questionId !== 'string'
-              || !['running', 'result_ready', 'completed', 'failed'].includes(String(record.status))
-              || typeof record.ownerId !== 'string' || !Number.isInteger(record.fencingEpoch)
-              || !Number.isInteger(record.attempts) || typeof record.updatedAt !== 'string'
-              || (record.retryable !== undefined && typeof record.retryable !== 'boolean')) {
-            throw new Error('Follow-up finalization found a corrupted operation journal record.');
-          }
-          return {
-            idempotencyKey: record.idempotencyKey, sessionId: record.sessionId!,
-            cycleNumber: record.cycleNumber!, questionId: record.questionId!, status: record.status!,
-            ownerId: record.ownerId, fencingEpoch: record.fencingEpoch!, attempts: record.attempts!,
-            updatedAt: record.updatedAt, retryable: record.retryable,
-          } as ResearchFollowUpJournalGuard;
-        }).sort((a, b) => a.idempotencyKey.localeCompare(b.idempotencyKey));
       const expected = [...expectedOperations].sort((a, b) => a.idempotencyKey.localeCompare(b.idempotencyKey));
       if (stableJson(currentOperations) !== stableJson(expected)) {
         throw new Error('Stale follow-up finalization rejected: operation journal changed after lifecycle inspection.');
