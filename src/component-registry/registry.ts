@@ -288,7 +288,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     statuses: {
       documentation: 'draft',
       repositoryAudit: 'completed',
-      implementation: 'partially-implemented',
+      implementation: 'implemented',
       menu: 'visible',
     },
     documents: [
@@ -433,6 +433,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       },
     ],
     implementation: {
+      panelId: 'knowledge-gap-discovery',
+      panelPath: 'src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel.tsx',
       servicePaths: [
         'src/kernel/services/kgd/coverage-map-builder.ts',
         'src/kernel/services/kgd/gap-detector.ts',
@@ -466,12 +468,12 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     },
     tags: ['knowledge', 'coverage', 'gap-analysis'],
     notes: [
-      'KGD foundation implemented: deterministic CoverageMap and GapDetector, snapshot-scoped KgdService, Dexie analysis history, optimistic status updates, source-backed claim extraction with exact quote/offset validation, and model-assisted cross-check classification with explicit contradiction mapping. Extractor/verifier DI wiring, persisted assessment history, gap classification workflow, and the user-facing KGD panel remain incomplete.',
+      'Historical E0 note: the original audit predated the completed pipeline and panel. Current implementation supersedes the earlier missing-wiring and missing-panel statements.',
       'StochasticRunRecord has queued/running/completed/failed states but no accepted/rejected state. Do not call selected completed runs accepted without a separate explicit user selection/approval.',
       'Knowledge Generator is a deterministic hypothesis/evidence/peer-review/crystallization cycle, not corpus gap diagnosis. ObsGapsService measures service instrumentation coverage, not knowledge coverage.',
       'KGD must remain read-only over an immutable CorpusRef snapshot; EK owns the separate enrichment write path.',
       'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. E1 pilot is conditional on real embeddings and analyst/judge model availability.',
-      "STATUS SNAPSHOT · 2026-12-23: The KGD foundation exists (CoverageMap, GapDetector, snapshot-scoped service, Dexie history, source-backed claims and model-assisted cross-checking). This component is NOT yet complete: finish extractor/verifier DI wiring, persisted assessment history, gap-classification workflow and the dedicated user-facing panel; add and run focused tests. Continue from the existing KGD foundation rather than starting over.",
+      "STATUS SNAPSHOT · 2026-12-23 (repository recheck): KGD implementation is present end-to-end: Phase 117 registers the Dexie store, KgdService, claims extractor, cross-check verifier and KgdPipeline; the pipeline persists snapshot-scoped coverage, gaps, extracted claims and assessments; KnowledgeGapDiscoveryPanel is connected through route-imports and kernel instances. Focused service, extractor, verifier, pipeline, store and panel tests exist. Do not rebuild these parts. Remaining closure is fresh CI execution plus real-provider/browser verification and a visual light-theme pass.",
     ],
   },
 
