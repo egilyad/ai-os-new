@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ConceptBlendingSession } from '../../kernel/contracts/concept-blending-pipeline';
 
 const state = vi.hoisted(() => ({
-    sessions: [] as Array<Record<string, any>>,
+    sessions: [] as ConceptBlendingSession[],
     createSession: vi.fn(),
     runSession: vi.fn(),
     resumeSession: vi.fn(),
@@ -88,7 +88,7 @@ describe('StandaloneConceptBlendingWorkspace', () => {
     });
 
     it('renders phase output and candidate comparison and prepares Markdown export', async () => {
-        state.sessions = [completedSession as unknown as Record<string, any>];
+        state.sessions = [completedSession];
         render(<StandaloneConceptBlendingWorkspace onBack={vi.fn()} />);
         expect(await screen.findByText('Mapped the source concepts.')).toBeTruthy();
         expect(screen.getByText('Adaptive memory graph')).toBeTruthy();
