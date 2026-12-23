@@ -463,6 +463,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             {
                 id: 'plugin-sdk',
                 labelKey: 'nav.plugin_sdk',
+                label: 'Plugin SDK',
                 icon: Icons.puzzle,
                 color: '#a855f7',
                 lazy: true,
@@ -470,6 +471,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             {
                 id: 'plugins',
                 labelKey: 'nav.plugin_sdk',
+                label: 'Plugins',
                 icon: Icons.puzzle,
                 color: '#a855f7',
                 lazy: true,
@@ -477,6 +479,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             {
                 id: 'plugin-marketplace',
                 labelKey: 'nav.plugin_sdk',
+                label: 'Plugin Marketplace',
                 icon: Icons.store,
                 color: '#a855f7',
                 lazy: true,
