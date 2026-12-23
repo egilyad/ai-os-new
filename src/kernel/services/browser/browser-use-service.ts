@@ -800,39 +800,41 @@ export class BrowserUseService {
         const onAbort = () => ctl.abort();
         payload.signal?.addEventListener('abort', onAbort, { once: true });
         if (payload.signal?.aborted) ctl.abort();
-        let res: Response;
         try {
-            res = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...this.authHeaders({ token: payload.token }),
-                },
-                body: JSON.stringify(payload),
-                signal: ctl.signal,
-                redirect: 'manual',
-            });
-        } catch (e) {
-            // Транспорт упал до HTTP: sidecar не запущен/недоступен.
-            // Говорим прямо, иначе пользователь видит голый 'fetch failed'.
-            throw new Error(
-                `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
-                    `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
-                    `${e instanceof Error ? e.message : String(e)}`,
-                { cause: e },
-            );
+            let res: Response;
+            try {
+                res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...this.authHeaders({ token: payload.token }),
+                    },
+                    body: JSON.stringify(payload),
+                    signal: ctl.signal,
+                    redirect: 'manual',
+                });
+            } catch (e) {
+                // Транспорт упал до HTTP: sidecar не запущен/недоступен.
+                // Говорим прямо, иначе пользователь видит голый 'fetch failed'.
+                throw new Error(
+                    `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
+                        `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
+                        `${e instanceof Error ? e.message : String(e)}`,
+                    { cause: e },
+                );
+            }
+            // Keep timeout and Assistant cancellation linked until the response
+            // body has been consumed, not merely until response headers arrive.
+            // A stalled stream must remain cancellable.
+            const text = (await res.text()).slice(0, TRANSPORT_SLICE);
+            if (res.status >= 300 && res.status < 400)
+                throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
+            if (!res.ok) throw new Error(`sidecar HTTP ${res.status}: ${text.slice(0, 300)}`);
+            return text;
         } finally {
             clearTimeout(timer);
             payload.signal?.removeEventListener('abort', onAbort);
         }
-        // Транспортный лимит — под скриншоты (sidecar шлёт JPEG ~5-30 КБ):
-        // резать короче = рвать JSON и терять screenshot (баг: в историю
-        // падал сырой обрезанный blob вместо картинки).
-        const text = (await res.text()).slice(0, TRANSPORT_SLICE);
-        if (res.status >= 300 && res.status < 400)
-            throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
-        if (!res.ok) throw new Error(`sidecar HTTP ${res.status}: ${text.slice(0, 300)}`);
-        return text;
     }
 
     private async viaGateway(
