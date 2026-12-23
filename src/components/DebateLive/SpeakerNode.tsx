@@ -143,7 +143,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
             <div
                 style={{
                     fontSize: '0.7rem',
-                    color: isActive ? '#e2e8f0' : '#64748b',
+                    color: isActive ? '#e2e8f0' : 'var(--text-muted)',
                     fontWeight: isActive ? 700 : 400,
                     textAlign: 'center',
                     maxWidth: 110,
@@ -156,7 +156,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                 {displayName}
             </div>
 
-            <div style={{ fontSize: '0.6rem', color: 'var(--slate-600)', textTransform: 'capitalize' }}>
+            <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>
                 {node.role}
             </div>
 
@@ -174,7 +174,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                     animate={{ opacity: 1, y: 0 }}
                     style={{
                         fontSize: '0.6rem',
-                        color: isActive ? emotionColor : '#64748b',
+                        color: isActive ? emotionColor : 'var(--text-muted)',
                         maxWidth: 110,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
