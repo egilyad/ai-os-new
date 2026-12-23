@@ -337,7 +337,7 @@ const TopicResearchPanel: React.FC = () => {
                                                         <article key={cell.id} style={{ border: '1px solid var(--border-default)', borderRadius: 7, padding: 10, background: 'var(--bg-panel)' }}>
                                                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                                                                 <strong style={{ fontSize: 12 }}>{cell.dimension} · {profileNode?.title ?? cell.profileNodeId}</strong>
-                                                                <span data-coverage-state={cell.state} style={{ fontSize: 11, padding: '3px 7px', borderRadius: 999, border: '1px solid var(--border-default)', color: 'var(--slate-200)' }}>
+                                                                <span data-coverage-state={cell.state} aria-label={`Coverage state: ${cell.state.replaceAll('_', ' ')}`} style={{ fontSize: 11, padding: '3px 7px', borderRadius: 999, border: '1px solid var(--border-default)', color: 'var(--slate-200)' }}>
                                                                     {cell.state.replaceAll('_', ' ')}
                                                                 </span>
                                                             </div>
