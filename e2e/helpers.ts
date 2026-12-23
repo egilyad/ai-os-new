@@ -254,6 +254,71 @@ export async function stubOpenRouter(page: Page) {
 }
 
 /**
+ * Stub Gemini's free-tier GenerateContent API. This keeps E2E chat traffic
+ * inside the same provider allowlist as production; no external request or key
+ * is used. The model-list probe is also stubbed because Gemini validates keys
+ * asynchronously before the first generation request.
+ */
+export const GEMINI_STUB_MODEL = 'gemini-3.8-flash';
+
+export async function stubGemini(page: Page) {
+    await page.route('**/proxy/gemini/v1beta/models', (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                models: [
+                    {
+                        name: `models/${GEMINI_STUB_MODEL}`,
+                        supportedGenerationMethods: ['generateContent', 'streamGenerateContent'],
+                    },
+                ],
+            }),
+        }),
+    );
+
+    await page.route('**/proxy/gemini/v1beta/models/**', (route) => {
+        const url = route.request().url();
+        const reply = 'GEMINI-PATH-42';
+        if (url.includes(':streamGenerateContent')) {
+            return route.fulfill({
+                status: 200,
+                contentType: 'text/event-stream',
+                body: [
+                    `data: ${JSON.stringify({
+                        candidates: [
+                            {
+                                content: { parts: [{ text: reply }] },
+                                finishReason: 'STOP',
+                            },
+                        ],
+                    })}`,
+                    '',
+                    '',
+                ].join('\\n'),
+            });
+        }
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                candidates: [
+                    {
+                        content: { parts: [{ text: reply }] },
+                        finishReason: 'STOP',
+                    },
+                ],
+                usageMetadata: {
+                    promptTokenCount: 5,
+                    candidatesTokenCount: 3,
+                    totalTokenCount: 8,
+                },
+            }),
+        });
+    });
+}
+
+/**
  * A two-turn model: the first streamed answer calls one tool, the second
  * answers in plain text. This is the shortest honest proof that a streamed
  * tool call survives the adapter and that the agent actually acted.
