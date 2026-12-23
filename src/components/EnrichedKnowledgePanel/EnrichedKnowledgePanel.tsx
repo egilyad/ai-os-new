@@ -1,3 +1,4 @@
+import { EkRetrievalPanel } from './EkRetrievalPanel';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ekMaterialStore } from '../../kernel/instances';
 import type { EnrichmentMaterial } from '../../kernel/contracts/ek';
@@ -46,12 +47,12 @@ const EnrichedKnowledgePanel: React.FC = () => {
         </button>
       </header>
 
+      <div style={{ marginTop: 16 }}><EkRetrievalPanel onComplete={() => void refresh()} /></div>
       <section style={{ ...card, marginTop: 16 }}>
         <strong>Retrieval boundary</strong>
         <p style={{ ...muted, marginBottom: 0 }}>
-          Approval-gated retrieval is implemented in Phase 119, but production search/fetch and trust adapters
-          are not yet registered. This panel is therefore review-only; it does not start network retrieval or
-          bypass the explicit approval port.
+          Search uses an enabled research adapter after explicit approval. Only search-result snippets are stored;
+          full-page fetching and independent trust assessment are not enabled. Retrieval does not resolve a gap.
         </p>
       </section>
 
