@@ -101,7 +101,7 @@ const LensesPanel: React.FC = () => {
             <div
                 style={{
                     padding: '1rem 1.25rem 0.6rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--border)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -109,10 +109,10 @@ const LensesPanel: React.FC = () => {
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Layers size={18} color="#8b5cf6" />
-                    <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--slate-50)' }}>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)' }}>
                         {t('lenses.title')}
                     </span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--slate-500)' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                         {lenses.length} {t('lenses.total')}
                     </span>
                 </div>
@@ -178,7 +178,7 @@ const LensesPanel: React.FC = () => {
                             fontWeight: 700,
                             textTransform: 'uppercase',
                             letterSpacing: 0.5,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             marginBottom: '0.5rem',
                         }}
                     >
@@ -193,7 +193,7 @@ const LensesPanel: React.FC = () => {
                         width: 340,
                         overflowY: 'auto',
                         padding: '0.75rem 1rem',
-                        background: 'rgba(0,0,0,0.15)',
+                        background: 'var(--surface-alt)',
                     }}
                 >
                     <div
@@ -210,7 +210,7 @@ const LensesPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: 0.5,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             {t('lenses.active_stack')}
@@ -222,7 +222,7 @@ const LensesPanel: React.FC = () => {
                                 style={{
                                     background: 'none',
                                     border: 'none',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     cursor: 'pointer',
                                     display: 'flex',
                                     alignItems: 'center',
@@ -249,7 +249,7 @@ const LensesPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: 0.5,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             {t('lenses.context') ?? 'Контекст задачи'}
@@ -264,9 +264,9 @@ const LensesPanel: React.FC = () => {
                                 width: '100%',
                                 padding: '0.4rem 0.5rem',
                                 borderRadius: 8,
-                                border: 'var(--1px solid var(--border-default))',
-                                background: 'var(--bg-elevated)',
-                                color: 'var(--slate-200)',
+                                border: '1px solid var(--border)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
                                 fontSize: '0.75rem',
                                 resize: 'vertical',
                             }}
@@ -288,7 +288,7 @@ const LensesPanel: React.FC = () => {
                                 background: 'rgba(139,92,246,0.08)',
                                 border: '1px solid rgba(139,92,246,0.15)',
                                 fontSize: '0.7rem',
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             {t('lenses.used_in') ?? 'Применяется в:'} ассистент · чат · синтез · генератор знаний
@@ -303,7 +303,7 @@ const LensesPanel: React.FC = () => {
                                     fontWeight: 700,
                                     textTransform: 'uppercase',
                                     letterSpacing: 0.5,
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     marginBottom: '0.4rem',
                                 }}
                             >
@@ -322,7 +322,7 @@ const LensesPanel: React.FC = () => {
                                             borderRadius: 5,
                                             background: 'var(--bg-main)',
                                             fontSize: '0.72rem',
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 3,
                                         }}
                                     >
