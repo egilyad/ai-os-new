@@ -158,13 +158,14 @@ export const GeminiFactCheckTab: React.FC<Props> = ({ service, sessionId }) => {
                                         Retrieved evidence (not independently verified)
                                     </div>
                                     {a.evidence.map((source, index) => {
-                                        let safeUrl = false;
-                                        try {
-                                            const parsed = new URL(source.uri);
-                                            safeUrl = parsed.protocol === 'https:' || parsed.protocol === 'http:';
-                                        } catch {
-                                            safeUrl = false;
-                                        }
+                                        const safeUrl = (() => {
+                                            try {
+                                                const parsed = new URL(source.uri);
+                                                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+                                            } catch {
+                                                return false;
+                                            }
+                                        })();
                                         return (
                                             <div key={`${source.sourceType}-${source.uri}-${index}`} style={{ marginBottom: 8, fontSize: '0.75rem' }}>
                                                 <div style={{ color: 'var(--slate-300)', fontWeight: 600 }}>
