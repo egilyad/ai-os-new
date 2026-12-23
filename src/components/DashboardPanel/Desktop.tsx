@@ -22,7 +22,7 @@ const quickLaunchStyle = (color: string): React.CSSProperties => ({
     cursor: 'pointer',
     border: `1px solid ${color}55`,
     background: `${color}1a`,
-    color: 'var(--text-primary, #334155)',
+    color: 'var(--text-main)',
     fontWeight: 700,
     fontSize: '0.88rem',
 });
@@ -167,19 +167,19 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     gap: '0.55rem',
                                     padding: '1rem 0.5rem',
                                     borderRadius: 14,
-                                    border: '1px solid var(--border-default, #e2e8f0)',
-                                    background: 'var(--surface-card, #ffffff)',
+                                    border: '1px solid var(--border)',
+                                    background: 'var(--bg-panel)',
                                     cursor: 'pointer',
                                     transition: 'all 0.15s',
                                 }}
                                 onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = 'var(--surface-hover, #f1f5f9)';
+                                    e.currentTarget.style.background = 'var(--bg-sidebar)';
                                     e.currentTarget.style.borderColor = `${folderColor(section)}55`;
                                     e.currentTarget.style.transform = 'scale(1.04)';
                                 }}
                                 onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = 'var(--surface-card, #ffffff)';
-                                    e.currentTarget.style.borderColor = 'var(--border-default, #e2e8f0)';
+                                    e.currentTarget.style.background = 'var(--bg-panel)';
+                                    e.currentTarget.style.borderColor = 'var(--border)';
                                     e.currentTarget.style.transform = 'scale(1)';
                                 }}
                             >
@@ -233,8 +233,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         gap: 6,
                         padding: '0.5rem 0.9rem',
                         borderRadius: 10,
-                        border: '1px solid var(--border-default)',
-                        background: 'var(--border-default, #e2e8f0)',
+                        border: '1px solid var(--border)',
+                        background: 'var(--border)',
                         color: 'var(--slate-200)',
                         cursor: 'pointer',
                         fontWeight: 700,
@@ -265,7 +265,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         maxWidth: 320,
                         padding: '0.45rem 0.75rem',
                         borderRadius: 10,
-                        border: '1px solid var(--border-default)',
+                        border: '1px solid var(--border)',
                         background: 'rgba(255,255,255,0.04)',
                         color: 'var(--slate-100)',
                         fontSize: '0.85rem',
@@ -284,7 +284,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                             height: 26,
                             borderRadius: '50%',
                             border: '1px solid rgba(255,255,255,0.15)',
-                            background: 'var(--surface-hover, #f1f5f9)',
+                            background: 'var(--bg-sidebar)',
                             color: 'var(--slate-400)',
                             cursor: 'pointer',
                         }}
@@ -395,20 +395,20 @@ const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavo
                     gap: '0.55rem',
                     padding: '0.9rem 0.5rem',
                     borderRadius: 14,
-                    border: '1px solid var(--border-default, #e2e8f0)',
-                    background: 'var(--surface-card, #ffffff)',
+                    border: '1px solid var(--border)',
+                    background: 'var(--bg-panel)',
                     cursor: 'pointer',
                     width: '100%',
                     transition: 'all 0.15s',
                 }}
                 onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--surface-hover, #f1f5f9)';
+                    e.currentTarget.style.background = 'var(--bg-sidebar)';
                     e.currentTarget.style.borderColor = `${c}55`;
                     e.currentTarget.style.transform = 'scale(1.04)';
                 }}
                 onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'var(--surface-card, #ffffff)';
-                    e.currentTarget.style.borderColor = 'var(--border-default, #e2e8f0)';
+                    e.currentTarget.style.background = 'var(--bg-panel)';
+                    e.currentTarget.style.borderColor = 'var(--border)';
                     e.currentTarget.style.transform = 'scale(1)';
                 }}
             >
