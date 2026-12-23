@@ -239,9 +239,9 @@ describe('GraphBuilderService', () => {
 
     it('indexes graph nodes into Memory Mesh with graph, node and version tags', async () => {
         rows.push(sampleGraph({ sourceRef: 'https://example.com/ai-systems' }));
-        const memories: any[] = [];
+        const memories: Array<Record<string, unknown>> = [];
         const memory = {
-            storeBatch: vi.fn(async (entries: any[]) => {
+            storeBatch: vi.fn(async (entries: Array<Record<string, unknown>>) => {
                 entries.forEach((entry, index) => memories.push({ ...entry, id: 'memory-' + index }));
             }),
             getMemories: vi.fn(() => memories),
