@@ -1,6 +1,11 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap');
 
 :root {
+  --paper: #FAF9F5;
+  --cream: #F4F2EC;
+  --graphite: #141413;
+  --terracotta: #D97757;
+  --terracotta-strong: #C96442;
   --bg-main: #f8fafc;
   --bg-panel: #ffffff;
   --bg-sidebar: #f1f5f9;
