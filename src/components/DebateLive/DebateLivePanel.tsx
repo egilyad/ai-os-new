@@ -99,7 +99,7 @@ export const DebateLivePanel: React.FC = () => {
     }
 
     return (
-        <div style={containerStyle}>
+        <div className="debate-live-panel" style={containerStyle}>
             <div
                 style={{
                     position: 'absolute',
