@@ -4,6 +4,10 @@ import { PanelSkeleton } from './components/Common/Skeleton';
 import { TECHNIQUE_PANEL_COMPONENTS } from './components/TechniquePanels/technique-panels-bundle';
 
 // ── Lazy panels ───────────────────────────────────────────────────────────────
+const ComponentRegistryPageLazy = React.lazy(
+    () => import('./components/ComponentRegistry/ComponentRegistryPage'),
+);
+
 const StochasticSearchPanelLazy = React.lazy(
     () => import('./components/StochasticSearchPanel/StochasticSearchPanel'),
 );
@@ -368,6 +372,7 @@ const PluginMarketplacePanelLazy = React.lazy(() => import('./components/PluginM
 // Component map: nav id → React component (dashboard handled manually for onNavigate)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
+    'component-registry': ComponentRegistryPageLazy,
     ...TECHNIQUE_PANEL_COMPONENTS,
     analytics: AnalyticsPanelLazy,
     pricing: PricingPanel,
