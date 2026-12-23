@@ -128,7 +128,9 @@ describe('AssistantPanel', () => {
     });
     it('exposes Browser Use controls and checks the configured sidecar connection', async () => {
         renderPanel();
-        fireEvent.click(screen.getByRole('button', { name: 'Browser Use' }));
+        const browserToggle = screen.getByRole('button', { name: 'Browser Use' });
+        expect(browserToggle.textContent).toContain('Browser Use');
+        fireEvent.click(browserToggle);
         expect(screen.getByRole('region', { name: 'Управление Browser Use' })).toBeDefined();
         fireEvent.click(screen.getByRole('button', { name: 'Сохранить и проверить' }));
         await waitFor(() => expect(screen.getByText(/Подключён · sidecar/)).toBeDefined());
