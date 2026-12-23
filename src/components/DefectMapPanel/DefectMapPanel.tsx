@@ -114,11 +114,11 @@ const DefectMapPanel: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                 <Thermometer size={18} color="#f59e0b" />
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Карта дефектов</h2>
-                <span style={{ fontSize: 12, color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {findings.length} всего · {findings.filter((f) => !f.resolved).length} открыто
                 </span>
             </div>
-            <p style={{ margin: '0 0 1rem', fontSize: 13, color: 'var(--slate-400)' }}>
+            <p style={{ margin: '0 0 1rem', fontSize: 13, color: 'var(--text-muted)' }}>
                 Тепловая карта «12 классов дефектов × модули». Данные хранятся локально — добавляй
                 находки из аудитов и следи, где копятся проблемы.
             </p>
@@ -193,7 +193,7 @@ const DefectMapPanel: React.FC = () => {
                                 style={{
                                     padding: '4px 8px',
                                     textAlign: 'left',
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                 }}
                             >
                                 Класс \ Модуль
@@ -204,7 +204,7 @@ const DefectMapPanel: React.FC = () => {
                                     style={{
                                         padding: '4px 8px',
                                         minWidth: 70,
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-muted)',
                                     }}
                                     title={m}
                                 >
@@ -219,7 +219,7 @@ const DefectMapPanel: React.FC = () => {
                                 <td
                                     style={{
                                         padding: '4px 8px',
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                         whiteSpace: 'nowrap',
                                     }}
                                 >
@@ -266,7 +266,7 @@ const DefectMapPanel: React.FC = () => {
                         alignItems: 'center',
                         gap: 6,
                         fontSize: 13,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     <input
@@ -277,7 +277,7 @@ const DefectMapPanel: React.FC = () => {
                     Показывать закрытые
                 </label>
                 {visible.length > 0 && (
-                    <span style={{ fontSize: 12, color: 'var(--slate-500)' }}>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                         {visible.length} записей
                     </span>
                 )}
@@ -288,11 +288,11 @@ const DefectMapPanel: React.FC = () => {
                 {visible.length === 0 ? (
                     <div
                         style={{
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontSize: 13,
                             padding: 16,
                             textAlign: 'center',
-                            border: 'var(--1px dashed var(--border-default))',
+                            border: '1px dashed var(--border)',
                             borderRadius: 12,
                         }}
                     >
@@ -308,8 +308,8 @@ const DefectMapPanel: React.FC = () => {
                                 gap: 10,
                                 padding: '0.55rem 0.8rem',
                                 borderRadius: 10,
-                                border: '1px solid rgba(255,255,255,0.06)',
-                                background: 'rgba(0,0,0,0.16)',
+                                border: '1px solid var(--border)',
+                                background: 'var(--surface-alt)',
                                 opacity: f.resolved ? 0.55 : 1,
                             }}
                         >
@@ -327,7 +327,7 @@ const DefectMapPanel: React.FC = () => {
                                 style={{
                                     fontSize: 12,
                                     fontWeight: 700,
-                                    color: 'var(--slate-300)',
+                                    color: 'var(--text-main)',
                                     minWidth: 90,
                                 }}
                             >
@@ -340,7 +340,7 @@ const DefectMapPanel: React.FC = () => {
                                 style={{
                                     flex: 1,
                                     fontSize: 13,
-                                    color: 'var(--slate-200)',
+                                    color: 'var(--text-main)',
                                     minWidth: 0,
                                 }}
                             >
@@ -349,7 +349,7 @@ const DefectMapPanel: React.FC = () => {
                             <span
                                 style={{
                                     fontSize: 11,
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     whiteSpace: 'nowrap',
                                 }}
                             >
@@ -380,9 +380,9 @@ const DefectMapPanel: React.FC = () => {
 const ctl: React.CSSProperties = {
     padding: '0.45rem 0.6rem',
     borderRadius: 8,
-    border: 'var(--1px solid var(--border-default))',
-    background: 'var(--bg-elevated)',
-    color: 'var(--slate-200)',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-panel)',
+    color: 'var(--text-main)',
     fontSize: 13,
 };
 
@@ -403,7 +403,7 @@ const addBtn: React.CSSProperties = {
 const iconBtn: React.CSSProperties = {
     background: 'transparent',
     border: 'none',
-    color: 'var(--slate-400)',
+    color: 'var(--text-muted)',
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
