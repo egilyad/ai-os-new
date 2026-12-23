@@ -24,6 +24,7 @@ const DebateArena: React.FC = () => {
 
     return (
         <div
+            className="debate-arena-root"
             style={{
                 height: '100%',
                 display: 'flex',
