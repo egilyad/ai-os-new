@@ -143,7 +143,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
             <div
                 style={{
                     fontSize: '0.7rem',
-                    color: isActive ? '#e2e8f0' : 'var(--text-muted)',
+                    color: isActive ? 'var(--text-main)' : 'var(--text-muted)',
                     fontWeight: isActive ? 700 : 400,
                     textAlign: 'center',
                     maxWidth: 110,
