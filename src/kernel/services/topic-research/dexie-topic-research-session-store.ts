@@ -273,6 +273,8 @@ export class DexieTopicResearchSessionStore implements TopicResearchSessionStore
   async claimForRun(
     sessionId: string, startedAt: string, ownerId: string,
   ): Promise<TopicResearchSessionRecord | null> {
+    nonEmpty.parse(ownerId);
+    timestamp.parse(startedAt);
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = keyFor(sessionId);
@@ -293,6 +295,11 @@ export class DexieTopicResearchSessionStore implements TopicResearchSessionStore
   async recoverRunningSession(
     sessionId: string, expectedEpoch: number, startedAt: string, ownerId: string,
   ): Promise<TopicResearchSessionRecord | null> {
+    if (!Number.isSafeInteger(expectedEpoch) || expectedEpoch <= 0) {
+      throw new Error('Topic Research expected fencing epoch must be a positive safe integer.');
+    }
+    nonEmpty.parse(ownerId);
+    timestamp.parse(startedAt);
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = keyFor(sessionId);
