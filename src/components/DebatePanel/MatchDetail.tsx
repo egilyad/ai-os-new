@@ -24,7 +24,7 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                     padding: '0.75rem',
                     borderRadius: 10,
                     background: 'var(--bg-main)',
-                    border: '1px solid rgba(255,255,255,0.05)',
+                    border: '1px solid var(--border)',
                 }}
             >
                 <div
@@ -36,7 +36,7 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                     }}
                 >
                     <MessageSquare size={14} color="#3b82f6" />
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-50)' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
                         {match.topic}
                     </span>
                 </div>
@@ -47,14 +47,14 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                         <div
                             style={{
                                 fontSize: '0.6rem',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 textTransform: 'uppercase',
                                 marginBottom: '0.2rem',
                             }}
                         >
                             Participant A
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--slate-200)', fontWeight: 600 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-main)', fontWeight: 600 }}>
                             {match.participantA.name}
                         </div>
                         <div
@@ -70,7 +70,7 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                         <div
                             style={{
                                 fontSize: '0.6rem',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 textTransform: 'uppercase',
                                 marginBottom: '0.2rem',
                             }}
@@ -94,14 +94,14 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                         <div
                             style={{
                                 fontSize: '0.6rem',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 textTransform: 'uppercase',
                                 marginBottom: '0.2rem',
                             }}
                         >
                             Participant B
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--slate-200)', fontWeight: 600 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-main)', fontWeight: 600 }}>
                             {match.participantB.name}
                         </div>
                         <div
@@ -119,7 +119,7 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                         style={{
                             marginTop: '0.5rem',
                             paddingTop: '0.5rem',
-                            borderTop: '1px solid rgba(255,255,255,0.05)',
+                            borderTop: '1px solid var(--border)',
                             fontSize: '0.7rem',
                             color: 'var(--slate-400)',
                             lineHeight: 1.5,
