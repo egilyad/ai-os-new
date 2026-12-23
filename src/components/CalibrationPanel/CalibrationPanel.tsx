@@ -36,9 +36,9 @@ export const CalibrationPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -61,7 +61,7 @@ export const CalibrationPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Gauge size={22} color="#06b6d4" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Calibration — {t('nav.calibration')}
                 </h2>
                 <span
@@ -107,7 +107,7 @@ export const CalibrationPanel: React.FC = () => {
                     </span>
                 )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Heuristic claim-level confidence scoring + calibration enforcement. Detects
                 overconfidence (certain + no citation) and underconfidence, tracks history per
                 agent.
@@ -120,12 +120,12 @@ export const CalibrationPanel: React.FC = () => {
                     alignItems: 'center',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(6,182,214,0.15)',
                     flexWrap: 'wrap',
                 }}
             >
-                <span style={{ fontSize: 13, color: 'var(--slate-300)', fontWeight: 600 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-main)', fontWeight: 600 }}>
                     Agent:
                 </span>
                 <select
@@ -134,9 +134,9 @@ export const CalibrationPanel: React.FC = () => {
                     style={{
                         padding: '6px 10px',
                         borderRadius: 8,
-                        background: 'var(--slate-900)',
-                        color: 'var(--slate-100)',
-                        border: 'var(--1px solid var(--border-default))',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
+                        border: '1px solid var(--border)',
                         fontSize: 13,
                     }}
                 >
@@ -157,7 +157,7 @@ export const CalibrationPanel: React.FC = () => {
                 >
                     Load active debate
                 </Button>
-                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--slate-500)' }}>
+                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
                     avg heuristic {result.avgHeuristic.toFixed(2)} · {result.violations.length}{' '}
                     violations
                 </span>
@@ -176,15 +176,15 @@ export const CalibrationPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 8,
                             }}
                         >
@@ -198,9 +198,9 @@ export const CalibrationPanel: React.FC = () => {
                                 width: '100%',
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-100)',
-                                border: 'var(--1px solid var(--border-default))',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
+                                border: '1px solid var(--border)',
                                 fontSize: 13,
                                 resize: 'vertical',
                             }}
@@ -211,15 +211,15 @@ export const CalibrationPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -233,9 +233,9 @@ export const CalibrationPanel: React.FC = () => {
                                 style={{
                                     padding: 16,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 13,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -252,14 +252,14 @@ export const CalibrationPanel: React.FC = () => {
                                             background:
                                                 s.mismatch > 0.3
                                                     ? 'rgba(239,68,68,0.08)'
-                                                    : 'rgba(255,255,255,0.03)',
+                                                    : 'var(--surface-alt)',
                                             border: `1px solid ${s.mismatch > 0.3 ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.06)'}`,
                                         }}
                                     >
                                         <div
                                             style={{
                                                 fontSize: 12,
-                                                color: 'var(--slate-300)',
+                                                color: 'var(--text-main)',
                                                 lineHeight: 1.4,
                                                 marginBottom: 6,
                                             }}
@@ -272,7 +272,7 @@ export const CalibrationPanel: React.FC = () => {
                                                 gap: 8,
                                                 flexWrap: 'wrap',
                                                 fontSize: 11,
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                             }}
                                         >
                                             <span
@@ -344,15 +344,15 @@ export const CalibrationPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -398,7 +398,7 @@ export const CalibrationPanel: React.FC = () => {
                                                     : 'rgba(234,179,8,0.08)',
                                             border: `1px solid ${v.violationType === 'overconfident' ? 'rgba(239,68,68,0.2)' : 'rgba(234,179,8,0.2)'}`,
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                         }}
                                     >
                                         <span
@@ -413,7 +413,7 @@ export const CalibrationPanel: React.FC = () => {
                                             {v.violationType}
                                         </span>{' '}
                                         — {v.claimSnippet}{' '}
-                                        <span style={{ color: 'var(--slate-500)' }}>
+                                        <span style={{ color: 'var(--text-muted)' }}>
                                             (score {v.score.toFixed(2)})
                                         </span>
                                     </div>
@@ -426,15 +426,15 @@ export const CalibrationPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 8,
                             }}
                         >
@@ -446,12 +446,12 @@ export const CalibrationPanel: React.FC = () => {
                                     margin: 0,
                                     padding: '10px 12px',
                                     borderRadius: 8,
-                                    background: 'var(--slate-900)',
-                                    color: 'var(--slate-300)',
+                                    background: 'var(--bg-panel)',
+                                    color: 'var(--text-main)',
                                     fontSize: 12,
                                     whiteSpace: 'pre-wrap',
                                     lineHeight: 1.5,
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 {prompt}
@@ -461,9 +461,9 @@ export const CalibrationPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -471,7 +471,7 @@ export const CalibrationPanel: React.FC = () => {
                                 check.
                             </div>
                         )}
-                        <div style={{ marginTop: 8, fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
                             P1.3 — heuristic: citation +0.25, data +0.15, absolute −0.2, hedge −0.1;
                             mismatch &gt;0.3 → violation. See{' '}
                             <code style={{ color: '#22d3ee' }}>calibration-service.ts:52</code>.
