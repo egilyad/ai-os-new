@@ -20,6 +20,9 @@ interface RunHistoryDeps {
 }
 
 export class RunHistoryService implements IRunHistoryService {
+    // Serialize index updates so concurrent saves cannot overwrite each other's IDs.
+    private saveQueue: Promise<void> = Promise.resolve();
+
     constructor(private deps: RunHistoryDeps) {}
 
     async save(record: RunHistoryRecord): Promise<void> {
@@ -31,21 +34,26 @@ export class RunHistoryService implements IRunHistoryService {
                 content: a.content.slice(0, MAX_CONTENT),
             })),
         };
-        try {
-            await this.deps.database.setKv(`${PREFIX}${stored.runId}`, stored);
-            const index = (await this.deps.database.getKv<string[]>(INDEX_KEY)) ?? [];
-            if (!index.includes(stored.runId)) {
-                await this.deps.database.setKv(
-                    INDEX_KEY,
-                    [...index, stored.runId].slice(-MAX_RUNS),
-                );
+        const persist = async (): Promise<void> => {
+            try {
+                await this.deps.database.setKv(`${PREFIX}${stored.runId}`, stored);
+                const index = (await this.deps.database.getKv<string[]>(INDEX_KEY)) ?? [];
+                if (!index.includes(stored.runId)) {
+                    await this.deps.database.setKv(
+                        INDEX_KEY,
+                        [...index, stored.runId].slice(-MAX_RUNS),
+                    );
+                }
+            } catch (e) {
+                LOGGER.error('RunHistoryService', 'Failed to persist run', {
+                    runId: record.runId,
+                    error: e,
+                });
             }
-        } catch (e) {
-            LOGGER.error('RunHistoryService', 'Failed to persist run', {
-                runId: record.runId,
-                error: e,
-            });
-        }
+        };
+        const pending = this.saveQueue.then(persist);
+        this.saveQueue = pending.catch(() => {});
+        await pending;
     }
 
     async get(runId: string): Promise<RunHistoryRecord | null> {
