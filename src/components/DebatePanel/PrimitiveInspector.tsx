@@ -294,7 +294,7 @@ function PeerReviewEditor({
                                 alignItems: 'center',
                                 gap: 2,
                                 fontSize: 9,
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                                 cursor: 'pointer',
                             }}
                         >
