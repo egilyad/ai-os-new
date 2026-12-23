@@ -251,6 +251,32 @@ describe('DexieTopicResearchSessionStore', () => {
     await expect(store.saveCheckpoint(earlierInstant, 2)).rejects.toThrow(/version cannot move backwards/);
   });
 
+  it('enforces profile and grid snapshot identity/version rules at the storage boundary', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    await store.create(value);
+
+    await expect(store.saveCheckpoint({
+      ...value, revision: 2, updatedAt: '2026-12-21T10:01:00.000Z',
+      profile: { ...value.profile, updatedAt: '2026-12-21T10:01:00.000Z' },
+    }, 1)).rejects.toThrow(/profile\/grid version cannot move backwards/);
+
+    await expect(store.saveCheckpoint({
+      ...value, revision: 2, updatedAt: '2026-12-21T10:01:00.000Z',
+      profile: {
+        ...value.profile, version: 2, createdAt: '2026-12-21T09:00:00.000Z',
+        updatedAt: '2026-12-21T10:01:00.000Z',
+      },
+    }, 1)).rejects.toThrow(/profile\/grid version cannot move backwards/);
+
+    await expect(store.saveCheckpoint({
+      ...value, revision: 2, updatedAt: '2026-12-21T10:01:00.000Z',
+      grid: { ...value.grid, id: value.grid.id, createdAt: '2026-12-21T09:00:00.000Z',
+        updatedAt: '2026-12-21T10:01:00.000Z' },
+    }, 1)).rejects.toThrow(/profile\/grid version cannot move backwards/);
+    expect((await store.get(value.id))?.revision).toBe(1);
+  });
+
   it('claims and explicitly recovers a running session with monotonically increasing fencing epochs', async () => {
     const store = new DexieTopicResearchSessionStore();
     await store.create(session());
