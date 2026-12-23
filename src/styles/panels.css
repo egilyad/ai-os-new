@@ -5131,3 +5131,32 @@
 [data-theme='light'] .tasks-search-input {
   color: var(--text-main);
 }
+
+
+/* Remaining legacy surfaces that should follow the light palette. */
+[data-theme='light'] .error-page-detail {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .aquarium-energy-bar-bg {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .aquarium-close-btn {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .hive-core-badge {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .modal-close-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text-main);
+}
