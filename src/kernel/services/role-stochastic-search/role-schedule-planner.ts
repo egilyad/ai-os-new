@@ -84,7 +84,7 @@ function buildRoleSequence(config: RoleScheduleConfig): string[] {
         const random = seededRandom(config.randomSeed!);
         return Array.from(
             { length: totalRuns },
-            () => roleIds[Math.floor(random() * roleIds.length)],
+            () => roleIds[Math.floor(random() * roleIds.length)]!,
         );
     }
 
@@ -99,9 +99,9 @@ function buildRoleSequence(config: RoleScheduleConfig): string[] {
 
     while (sequence.length < totalRuns) {
         for (let index = 0; index < roleIds.length; index += 1) {
-            if (used[index] < quotas[index]) {
-                sequence.push(roleIds[index]);
-                used[index] += 1;
+            if (used[index]! < quotas[index]!) {
+                sequence.push(roleIds[index]!);
+                used[index] = used[index]! + 1;
             }
         }
     }
