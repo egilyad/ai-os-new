@@ -106,7 +106,7 @@ const VisGraph: React.FC<Props> = ({
                     : {}),
             }));
         },
-        [nodes, theme],
+        [nodes],
     );
 
     const netEdges = useMemo(
