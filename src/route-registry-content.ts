@@ -217,6 +217,15 @@ export const CONTENT_SECTIONS: NavSection[] = [
                 experimental: true,
             },
             {
+                id: 'concept-blender',
+                labelKey: 'nav.research_engine',
+                label: 'Concept Blending',
+                icon: Icons.sparkles,
+                color: 'var(--purple)',
+                lazy: true,
+                experimental: true,
+            },
+            {
                 id: 'research-cockpit',
                 labelKey: 'nav.research_cockpit',
                 icon: Icons.crosshair,
