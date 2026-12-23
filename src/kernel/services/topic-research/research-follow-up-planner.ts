@@ -106,7 +106,7 @@ function validateQuestionDependencies(session: TopicResearchSessionRecord): void
         || (edge.acceptNotFound !== undefined && typeof edge.acceptNotFound !== 'boolean')
         || (edge.acceptEpistemicStatuses !== undefined
           && (!Array.isArray(edge.acceptEpistemicStatuses)
-            || edge.acceptEpistemicStatuses.some(status => status !== 'complete' && status !== 'verified_multi')))) {
+            || edge.acceptEpistemicStatuses.some((status: unknown) => status !== 'complete' && status !== 'verified_multi')))) {
         throw new Error(`Question ${question.id} contains a malformed dependency edge.`);
       }
     }
@@ -220,7 +220,7 @@ export function planResearchFollowUps(input: {
       if (!blockedDependency) continue;
       blockedTasks.add(task.id);
       propagated = true;
-      const dependencyQuestionId = task.questionIds.flatMap(questionId =>
+      const dependencyQuestionId = task.questionIds.flatMap((questionId: string) =>
         (questions.get(questionId)?.dependsOn ?? [])
           .filter(edge => (tasksByQuestion.get(edge.questionId) ?? []).includes(blockedDependency))
           .map(edge => edge.questionId))[0];
