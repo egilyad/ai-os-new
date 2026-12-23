@@ -5696,3 +5696,42 @@
   background: var(--accent-color);
   border-color: var(--accent-color);
 }
+
+/* Warm light theme: debate surfaces and controls (dark theme unchanged). */
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+[data-theme='light'] .debate-input:focus,
+[data-theme='light'] .debate-inject-input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-tint);
+}
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-live-panel,
+[data-theme='light'] .debate-arena-root {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+[data-theme='light'] .debate-card--selected {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+[data-theme='light'] .debate-label,
+[data-theme='light'] .debate-sub-label,
+[data-theme='light'] .debate-secondary-text,
+[data-theme='light'] .debate-synthesizing {
+  color: var(--text-muted);
+}
+[data-theme='light'] .debate-header-label { color: var(--accent); }
+[data-theme='light'] .debate-progress-track { background: var(--border); }
