@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
     AssistantService,
     clearBrowserUncertainMarker,
@@ -12,6 +12,17 @@ import type { ILLMClientService } from '../../contracts/provider-adapter';
 import type { IToolApprovalService } from '../../contracts/tool-approval';
 import type { AgentPermissionService } from '../permissions/permission-service';
 import type { IEventBus } from '../../types/interfaces';
+
+afterEach(() => {
+    // Browser quarantine is intentionally durable across Assistant instances,
+    // but each test must start from an isolated browser profile.
+    try {
+        localStorage.removeItem('assistant.browser.uncertain.v2');
+        localStorage.removeItem('assistant.browser.uncertain.v1');
+    } catch {
+        // A test may deliberately replace storage with a read-only stub.
+    }
+});
 
 function makeBrowserMutationLock() {
     let held = false;
@@ -1573,6 +1584,9 @@ describe('AssistantService', () => {
             });
             await second.ask({ text: 'navigate again' });
             expect(secondRun).not.toHaveBeenCalled();
+            const marker = inspectBrowserUncertainMarker();
+            expect(marker?.operationId).toBe('0123456789abcdef0123456789abcdef');
+            expect(clearBrowserUncertainMarker(marker!.markerRevision)).toBe(true);
         } finally {
             vi.unstubAllGlobals();
         }
