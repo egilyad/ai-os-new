@@ -138,6 +138,7 @@ export const s = {
     primitiveLabel: { fontSize: 12, color: 'var(--text-main)' },
     inspector: {
         width: 300,
+        background: 'var(--bg-panel, #FFFFFF)',
         borderLeft: '1px solid var(--border)',
         padding: 8,
         overflowY: 'auto' as const,
