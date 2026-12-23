@@ -55,7 +55,7 @@ export const TemperatureSlider: React.FC<TemperatureSliderProps> = ({ value, onC
                 display: 'flex',
                 justifyContent: 'space-between',
                 fontSize: 11,
-                color: 'var(--slate-500)',
+                color: 'var(--text-muted)',
                 marginTop: 2,
             }}
         >
@@ -170,8 +170,8 @@ export const ParticipantSelector: React.FC<ParticipantSelectorProps> = ({
                 style={{
                     fontSize: '0.75rem',
                     padding: '0.25rem 0.75rem',
-                    color: 'var(--slate-400)',
-                    border: 'var(--1px solid var(--border-default))',
+                    color: 'var(--text-muted)',
+                    border: '1px solid var(--border)',
                     borderRadius: 6,
                     cursor: 'pointer',
                     background: 'transparent',
@@ -296,7 +296,7 @@ export const ConstraintsSection: React.FC<ConstraintsSectionProps> = ({
                                 fontSize: '0.78rem',
                             }}
                         >
-                            <span style={{ color: 'var(--slate-200)', minWidth: 140, fontWeight: 600 }}>
+                            <span style={{ color: 'var(--text-main)', minWidth: 140, fontWeight: 600 }}>
                                 {node?.label || id}
                             </span>
                             <select
@@ -306,8 +306,8 @@ export const ConstraintsSection: React.FC<ConstraintsSectionProps> = ({
                                     padding: '0.25rem 0.4rem',
                                     borderRadius: 4,
                                     border: '1px solid rgba(245,158,11,0.3)',
-                                    background: 'rgba(15,15,30,0.6)',
-                                    color: 'var(--slate-200)',
+                                    background: 'var(--surface-alt)',
+                                    color: 'var(--text-main)',
                                     fontSize: '0.7rem',
                                     outline: 'none',
                                     flex: 1,
