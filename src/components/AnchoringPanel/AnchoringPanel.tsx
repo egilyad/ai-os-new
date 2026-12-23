@@ -83,7 +83,7 @@ export const AnchoringPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Anchoring — {t('nav.anchoring')}
@@ -104,9 +104,9 @@ export const AnchoringPanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -129,7 +129,7 @@ export const AnchoringPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Anchor size={22} color="#10b981" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Anchoring — {t('nav.anchoring')}
                 </h2>
                 <span
@@ -156,7 +156,7 @@ export const AnchoringPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Extracts **anchored common ground** — claims not challenged for ≥2 rounds — and
                 builds a <code style={{ color: 'var(--success)' }}>Do NOT re-argue</code> delta
                 prompt. Focus on unresolved points.
@@ -169,7 +169,7 @@ export const AnchoringPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(16,185,129,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -180,7 +180,7 @@ export const AnchoringPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -190,9 +190,9 @@ export const AnchoringPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -209,7 +209,7 @@ export const AnchoringPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -223,9 +223,9 @@ export const AnchoringPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -236,7 +236,7 @@ export const AnchoringPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -248,9 +248,9 @@ export const AnchoringPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -283,15 +283,15 @@ export const AnchoringPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -305,9 +305,9 @@ export const AnchoringPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -329,16 +329,16 @@ export const AnchoringPanel: React.FC = () => {
                                     style={{
                                         padding: '6px 8px',
                                         borderRadius: 6,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                         fontSize: 12,
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                     }}
                                 >
-                                    <span style={{ fontWeight: 700, color: 'var(--slate-200)' }}>
+                                    <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                                         {a.agentName}
                                     </span>{' '}
-                                    <span style={{ color: 'var(--slate-500)' }}>r{a.round}</span> —{' '}
+                                    <span style={{ color: 'var(--text-muted)' }}>r{a.round}</span> —{' '}
                                     {(a.content ?? '').slice(0, 100)}
                                 </div>
                             ))}
@@ -350,8 +350,8 @@ export const AnchoringPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -361,7 +361,7 @@ export const AnchoringPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -375,9 +375,9 @@ export const AnchoringPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -395,7 +395,7 @@ export const AnchoringPanel: React.FC = () => {
                                         background: 'rgba(34,197,94,0.08)',
                                         border: 'var(--1px solid var(--success-tint))',
                                         fontSize: 12,
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                     }}
                                 >
                                     <div
@@ -413,7 +413,7 @@ export const AnchoringPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginTop: 2,
                                         }}
                                     >
@@ -429,7 +429,7 @@ export const AnchoringPanel: React.FC = () => {
                                 style={{
                                     fontWeight: 700,
                                     fontSize: 12,
-                                    color: 'var(--slate-300)',
+                                    color: 'var(--text-main)',
                                     marginBottom: 6,
                                     display: 'flex',
                                     alignItems: 'center',
@@ -444,12 +444,12 @@ export const AnchoringPanel: React.FC = () => {
                                     margin: 0,
                                     padding: '10px 12px',
                                     borderRadius: 8,
-                                    background: 'var(--slate-900)',
-                                    color: 'var(--slate-300)',
+                                    background: 'var(--bg-panel)',
+                                    color: 'var(--text-main)',
                                     fontSize: 12,
                                     whiteSpace: 'pre-wrap',
                                     lineHeight: 1.5,
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    border: '1px solid var(--border)',
                                     maxHeight: 180,
                                     overflowY: 'auto',
                                 }}
@@ -461,7 +461,7 @@ export const AnchoringPanel: React.FC = () => {
                         <div
                             style={{
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 6,
                                 alignItems: 'center',
@@ -470,7 +470,7 @@ export const AnchoringPanel: React.FC = () => {
                             <Info size={12} /> No delta prompt — need at least one anchor.
                         </div>
                     )}
-                    <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                         Heuristic: not challenged for ≥2 rounds + other agents present + ≥5 words,
                         dedup jaccard &gt;0.35. See{' '}
                         <code style={{ color: 'var(--success)' }}>
