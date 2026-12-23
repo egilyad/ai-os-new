@@ -5589,3 +5589,110 @@
   background: var(--accent-tint);
   border-color: var(--accent-color);
 }
+
+
+/* Light theme: complete the Agents detail modal, permission and loading states. */
+[data-theme='light'] .agents-modal-sidebar-btn {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-modal-sidebar-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .agents-modal-sidebar-btn--active {
+  background: var(--accent-tint);
+  color: var(--accent-color);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-config-label,
+[data-theme='light'] .agents-infra-range,
+[data-theme='light'] .agents-permission-rules li,
+[data-theme='light'] .agents-tool-desc,
+[data-theme='light'] .agents-permission-desc {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-permission-rules code {
+  color: var(--text-main);
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .agents-tool-item,
+[data-theme='light'] .agents-permission-item,
+[data-theme='light'] .agents-infra-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-tool-item:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-tool-item--equipped {
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+}
+
+[data-theme='light'] .agents-tool-name--equipped {
+  color: var(--accent-color);
+}
+
+[data-theme='light'] .agents-tool-icon {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .agents-infra-slider {
+  background: var(--border);
+}
+
+[data-theme='light'] .agents-infra-value-badge {
+  background: var(--accent-tint);
+  color: var(--accent-color);
+}
+
+[data-theme='light'] .agents-obs-panel {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: inset 0 0 12px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme='light'] .agents-obs-header {
+  color: #047857;
+}
+
+[data-theme='light'] .agents-obs-entry-time {
+  color: #1d4ed8;
+}
+
+[data-theme='light'] .agents-obs-entry-ok {
+  color: #047857;
+}
+
+[data-theme='light'] .agents-obs-entry-wait {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-skeleton-avatar,
+[data-theme='light'] .agents-skeleton-line,
+[data-theme='light'] .agents-skeleton-line--short,
+[data-theme='light'] .agents-skeleton-body-line,
+[data-theme='light'] .agents-skeleton-tag {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-toggle--checked {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
