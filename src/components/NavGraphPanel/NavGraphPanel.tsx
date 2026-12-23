@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { NAV_SECTIONS } from '../../route-registry';
+import { getNavigationSections } from '../../route-registry';
 import { useTranslation } from '../../i18n/useTranslation';
 import { sectionVisual } from '../../navigation-visuals';
 import VisGraph, { type VisGraphNode, type VisGraphEdge } from '../Common/VisGraph';
@@ -9,11 +9,11 @@ const NavGraphPanel: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
-    const { nodes, edges } = useMemo(() => {
+    const { nodes, edges } = (() => {
         const nodes: VisGraphNode[] = [];
         const edges: VisGraphEdge[] = [];
 
-        NAV_SECTIONS.forEach((section) => {
+        getNavigationSections().forEach((section) => {
             const color = sectionVisual(section.id).color;
             const sectionNodeId = `section:${section.id}`;
             nodes.push({
@@ -28,10 +28,10 @@ const NavGraphPanel: React.FC = () => {
                 const nodeId = `nav:${item.id}`;
                 nodes.push({
                     id: nodeId,
-                    label: t(item.labelKey),
+                    label: item.label ?? t(item.labelKey),
                     color,
                     size: 12,
-                    title: `${t(item.labelKey)}\nраздел: ${t(section.labelKey)}`,
+                    title: `${item.label ?? t(item.labelKey)}\nраздел: ${t(section.labelKey)}`,
                     openTarget: item.id,
                 });
                 edges.push({ id: `e:${section.id}:${item.id}`, from: nodeId, to: sectionNodeId, color, width: 1 });
@@ -40,7 +40,7 @@ const NavGraphPanel: React.FC = () => {
 
         return { nodes, edges };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [t]);
+    })();
 
     return (
         <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '0.75rem 1rem', gap: '0.5rem' }}>
