@@ -80,7 +80,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         borderRadius: 999,
                                         background: 'rgba(168,85,247,0.15)',
                                         border: '1px solid rgba(168,85,247,0.3)',
-                                        color: '#e9d5ff',
+                                        color: 'var(--accent-color)',
                                         fontSize: '0.8rem',
                                         fontWeight: 600,
                                     }}
@@ -92,7 +92,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         style={{
                                             background: 'none',
                                             border: 'none',
-                                            color: '#c4b5fd',
+                                            color: 'var(--accent-color)',
                                             cursor: 'pointer',
                                             padding: 0,
                                             display: 'flex',
@@ -118,8 +118,8 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                             padding: '10px 12px',
                             borderRadius: 10,
                             border: '1px solid rgba(100,116,139,0.25)',
-                            background: 'rgba(15,23,42,0.6)',
-                            color: 'var(--slate-200)',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
                             fontSize: '0.9rem',
                             cursor: 'pointer',
                             textAlign: 'left',
@@ -129,8 +129,8 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                             style={{
                                 color:
                                     selectedAgents.length === 0
-                                        ? 'var(--slate-400)'
-                                        : 'var(--slate-200)',
+                                        ? 'var(--text-muted)'
+                                        : 'var(--text-main)',
                             }}
                         >
                             {selectedAgents.length === 0
@@ -142,7 +142,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                             style={{
                                 transform: open ? 'rotate(180deg)' : 'none',
                                 transition: 'transform 0.15s',
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                             }}
                         />
                     </button>
@@ -154,10 +154,10 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                 top: 'calc(100% + 6px)',
                                 left: 0,
                                 right: 0,
-                                background: 'rgba(15,23,42,0.98)',
+                                background: 'var(--bg-panel)',
                                 border: '1px solid rgba(100,116,139,0.25)',
                                 borderRadius: 12,
-                                boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+                                boxShadow: '0 12px 32px rgba(15,23,42,0.12)',
                                 zIndex: 20,
                                 overflow: 'hidden',
                             }}
@@ -179,7 +179,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         borderRadius: 8,
                                         border: '1px solid rgba(100,116,139,0.2)',
                                         background: 'var(--bg-main)',
-                                        color: 'var(--slate-100)',
+                                        color: 'var(--text-main)',
                                         fontSize: '0.85rem',
                                         outline: 'none',
                                         boxSizing: 'border-box',
@@ -192,7 +192,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         style={{
                                             padding: '12px',
                                             textAlign: 'center',
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             fontSize: '0.8rem',
                                         }}
                                     >
@@ -214,7 +214,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                                 padding: '9px 12px',
                                                 border: 'none',
                                                 background: 'transparent',
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                                 fontSize: '0.85rem',
                                                 cursor: 'pointer',
                                                 display: 'flex',
@@ -223,7 +223,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                             }}
                                             onMouseEnter={(e) =>
                                                 (e.currentTarget.style.background =
-                                                    'rgba(255,255,255,0.04)')
+                                                    'var(--surface-alt)')
                                             }
                                             onMouseLeave={(e) =>
                                                 (e.currentTarget.style.background = 'transparent')
@@ -274,7 +274,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         borderRadius: 8,
                                         border: 'var(--1px solid var(--border-subtle))',
                                         background: 'transparent',
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-muted)',
                                         fontSize: '0.75rem',
                                         cursor: 'pointer',
                                     }}
@@ -287,8 +287,8 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         padding: '6px 10px',
                                         borderRadius: 8,
                                         border: 'none',
-                                        background: 'rgba(255,255,255,0.06)',
-                                        color: 'var(--slate-300)',
+                                        background: 'var(--border)',
+                                        color: 'var(--text-muted)',
                                         fontSize: '0.75rem',
                                         cursor: 'pointer',
                                     }}
