@@ -190,7 +190,8 @@ export function planResearchFollowUps(input: {
         if (!prerequisite) throw new Error(`Question ${question.id} references missing dependency ${edge.questionId}.`);
         // A satisfied prerequisite must not wait for unrelated follow-up
         // work that happens to target the same question.
-        const satisfaction = dependencySatisfaction(edge, prerequisite);\n        if (satisfaction.satisfied) continue;
+        const satisfaction = dependencySatisfaction(edge, prerequisite);
+        if (satisfaction.satisfied) continue;
         const candidates = tasksByQuestion.get(prerequisite.id) ?? [];
         if (candidates.length) {
           // Keep self-dependencies in the graph: silently dropping one would
