@@ -74,6 +74,7 @@ export class RunHistoryService implements IRunHistoryService {
     }
 
     async get(runId: string): Promise<RunHistoryRecord | null> {
+        if (!runId || runId === 'index') return null;
         try {
             return await this.deps.database.getKv<RunHistoryRecord>(`${PREFIX}${runId}`);
         } catch (e) {
