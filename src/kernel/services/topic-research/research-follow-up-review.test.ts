@@ -110,6 +110,25 @@ describe('research follow-up review', () => {
     expect(result.skippedTaskIds).toEqual(['refresh']);
   });
 
+  it('rejects malformed runtime outcomes and queue snapshots before reviewing', () => {
+    const malformedStatus = [{ taskId: 'gap', status: 'unknown' }];
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue, reviewedAt, reviewId: 'bad-status',
+      outcomes: malformedStatus as never,
+    })).toThrow(/invalid task IDs, statuses, or evidence references/);
+
+    const malformedEvidence = [{ taskId: 'gap', status: 'completed', sourceIds: [42] }];
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue, reviewedAt, reviewId: 'bad-evidence',
+      outcomes: malformedEvidence as never,
+    })).toThrow(/invalid task IDs, statuses, or evidence references/);
+
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue: { ...queue, tasks: [{ ...queue.tasks[0], kind: 'unknown' }] } as never,
+      reviewedAt, reviewId: 'bad-task-kind', outcomes: [],
+    })).toThrow(/queue snapshot is invalid/);
+  });
+
   it('preserves prior review entries and rejects stale sessions and duplicate outcomes', () => {
     const first = reviewResearchFollowUpBatch({
       session, queue, reviewedAt, reviewId: 'review-5',
