@@ -4150,8 +4150,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Матрица покрытия",
-      "bytes": 8812,
-      "hash": "8745f2f2d6f0e7f7615d3ecd8a3f97d715243eaf"
+      "bytes": 9014,
+      "hash": "9be2b5d0f6b1a0d8a42f55b6f6f2495eef9599a8"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -4223,7 +4223,7 @@
       "language": "ru",
       "title": "Проверки и показатели",
       "bytes": 4076,
-      "hash": "72809e8bfa7da8ae5301b66d05017a28a1aaa549"
+      "hash": "56788f5a38701dbe0ad0dfd21de6afafd919a6a2"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -4351,7 +4351,7 @@
       "language": "ru",
       "title": "Граф знаний",
       "bytes": 4991,
-      "hash": "fcabec8ccb60b0ab5e6f230ad1a1a1ea623ecb16"
+      "hash": "f659e275b5a887ed898bf6a447ba184a3fdcd4c3"
     },
     {
       "path": "docs/wiki/dev-history.md",
@@ -4439,7 +4439,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1884,
-      "hash": "8e9c54d7fc0153b65dba208abc8941857c2febcb"
+      "hash": "15a5c643134c69b0f3f381f74fc2d146c8ba83ec"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -4638,8 +4638,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Карта документации",
-      "bytes": 99909,
-      "hash": "347129f7bfd379da944dec28d6bb5c529d791e9f"
+      "bytes": 107443,
+      "hash": "6f1cfc61530704a15bc9d0363fc796227386863a"
     },
     {
       "path": "docs/wiki/docs-standard.md",
@@ -6414,8 +6414,8 @@
       "category": "wiki",
       "language": "ru",
       "title": "Возможности и сценарии",
-      "bytes": 10002,
-      "hash": "afbf16a8821d6b5a943e4f4e56a03e29b0745221"
+      "bytes": 9953,
+      "hash": "7e16a2548f111d33feed971d6359679c8ab6d2e7"
     },
     {
       "path": "docs/wiki/system-audit-prompt.md",
@@ -7174,16 +7174,16 @@
       "category": "repo",
       "language": "en",
       "title": "🧠 SuperAgents OS",
-      "bytes": 37362,
-      "hash": "9123477190ac89da8bf95a0423772dd2777448c8"
+      "bytes": 37830,
+      "hash": "4d4af12a2e2ab1fd2a4e098eeac4e50cac720954"
     },
     {
       "path": "README.md",
       "category": "repo",
       "language": "mixed",
       "title": "🧠 SuperAgents OS",
-      "bytes": 45640,
-      "hash": "0de7838aad922ac0ca6012d54ecc0a1bf91d230a"
+      "bytes": 46128,
+      "hash": "0cd9e58bf48d032a0695665c4b2ad70b0030294a"
     },
     {
       "path": "src/kernel/DEPENDENCY_MAP.md",
