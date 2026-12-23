@@ -189,14 +189,20 @@ export function reviewResearchFollowUpBatch(input: {
       : queue.sessionRevision !== session.revision)) {
     throw new Error('Follow-up review rejected: queue/session revision mismatch.');
   }
-  if (input.previousHistory && (input.previousHistory.sessionId !== session.id
-      || input.previousHistory.sessionRevision !== session.revision
-      || input.previousHistory.queueId !== queue.id)) {
-    throw new Error('Previous follow-up review history belongs to another session, revision or queue.');
-  }
-  if (input.previousHistory?.id === reviewId
-      || input.previousHistory?.entries.some(entry => entry.id === reviewId)) {
-    throw new Error('Duplicate follow-up review ID.');
+  if (input.previousHistory) {
+    const previous = input.previousHistory;
+    if (!nonEmpty(previous.id) || !nonEmpty(previous.sessionId) ||
+        !Number.isSafeInteger(previous.sessionRevision) || previous.sessionRevision < 1 ||
+        !nonEmpty(previous.queueId) || !Number.isFinite(Date.parse(previous.reviewedAt)) ||
+        !Array.isArray(previous.entries) || previous.entries.some(entry =>
+          !entry || typeof entry !== 'object' || !nonEmpty(entry.id) || !nonEmpty(entry.taskId))) {
+      throw new Error('Previous follow-up review history is malformed.');
+    }
+    if (previous.sessionId !== session.id || previous.sessionRevision !== session.revision ||
+        previous.queueId !== queue.id) {
+      throw new Error('Previous follow-up review history belongs to another session, revision or queue.');
+    }
+    if (previous.id === reviewId) throw new Error('Duplicate follow-up review ID.');
   }
   const tasks = new Map(queue.tasks.map(task => [task.id, task]));
   if (tasks.size !== queue.tasks.length) throw new Error('Follow-up queue contains duplicate task IDs.');
@@ -206,9 +212,12 @@ export function reviewResearchFollowUpBatch(input: {
     if (!tasks.has(outcome.taskId)) throw new Error(`Unknown follow-up task: ${outcome.taskId}.`);
     seen.add(outcome.taskId);
   }
-  const entries = outcomes.map(outcome => reviewTask(
-    tasks.get(outcome.taskId)!, outcome, session, queue, reviewedAt, `${reviewId}:${outcome.taskId}`,
-  ));
+  const previousEntryIds = new Set((input.previousHistory?.entries ?? []).map(entry => entry.id));
+  const entries = outcomes.map(outcome => {
+    const id = `${reviewId}:${outcome.taskId}`;
+    if (previousEntryIds.has(id)) throw new Error(`Duplicate follow-up review entry ID: ${id}.`);
+    return reviewTask(tasks.get(outcome.taskId)!, outcome, session, queue, reviewedAt, id);
+  });
   const history: ResearchFollowUpReviewHistory = {
     id: reviewId, sessionId: session.id, sessionRevision: session.revision,
     queueId: queue.id, reviewedAt,
