@@ -649,6 +649,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/contracts/knowledge-crystal.ts',
       ],
       testPaths: [
+        'src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.test.tsx',
         'src/kernel/services/ek/kgd-enrichment-coordinator.test.ts',
         'src/kernel/services/ek/ek-workflow.test.ts',
         'src/kernel/services/wiki-brain/wiki-query.service.test.ts',
