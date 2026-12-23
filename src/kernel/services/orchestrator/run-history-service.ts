@@ -16,6 +16,7 @@ interface RunHistoryDeps {
     database: {
         getKv<T>(id: string): Promise<T | null>;
         setKv<T>(id: string, value: T): Promise<void>;
+        deleteKv?(id: string): Promise<void>;
     };
 }
 
@@ -39,10 +40,21 @@ export class RunHistoryService implements IRunHistoryService {
                 await this.deps.database.setKv(`${PREFIX}${stored.runId}`, stored);
                 const index = (await this.deps.database.getKv<string[]>(INDEX_KEY)) ?? [];
                 if (!index.includes(stored.runId)) {
-                    await this.deps.database.setKv(
-                        INDEX_KEY,
-                        [...index, stored.runId].slice(-MAX_RUNS),
-                    );
+                    const updated = [...index, stored.runId];
+                    const retained = updated.slice(-MAX_RUNS);
+                    await this.deps.database.setKv(INDEX_KEY, retained);
+                    // Only remove records after the new index is durable.
+                    // A cleanup failure must not turn a successful save into a failure.
+                    if (this.deps.database.deleteKv) {
+                        for (const id of new Set(updated.slice(0, -MAX_RUNS))) {
+                            if (retained.includes(id) || id === 'index') continue;
+                            try {
+                                await this.deps.database.deleteKv(`${PREFIX}${id}`);
+                            } catch (e) {
+                                LOGGER.error('RunHistoryService', 'Failed to prune run', { runId: id, error: e });
+                            }
+                        }
+                    }
                 }
             } catch (e) {
                 LOGGER.error('RunHistoryService', 'Failed to persist run', {
