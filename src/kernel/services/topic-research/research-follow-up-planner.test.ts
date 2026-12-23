@@ -39,6 +39,25 @@ describe('research follow-up planner', () => {
     expect(plan.deferredTaskIds).toEqual(['task-q2', 'task-q4']);
     expect(plan.waves.flatMap(wave => wave.taskIds)).toEqual(['task-q3']);
   });
+  it('does not make dependents wait for unrelated work on an already-satisfied prerequisite', () => {
+    const satisfiedSession = {
+      ...session,
+      grid: {
+        nodes: session.grid.nodes.map(question => question.id === 'q1'
+          ? { ...question, epistemicStatus: 'complete' }
+          : question),
+      },
+    } as unknown as TopicResearchSessionRecord;
+    const plan = planResearchFollowUps({
+      session: satisfiedSession,
+      queue: { ...queue, tasks: [task('extra-q1-work', 'q1', 0.7), task('dependent-q2', 'q2', 0.9)] },
+      calculatedAt: '2026-12-21T01:00:00Z',
+    });
+    expect(plan.dependencies.find(item => item.taskId === 'dependent-q2')?.dependsOnTaskIds).toEqual([]);
+    expect(plan.waves).toHaveLength(1);
+    expect(plan.waves[0].taskIds).toEqual(['dependent-q2', 'extra-q1-work']);
+  });
+
   it('detects a task that depends on its own question instead of treating it as ready', () => {
     const selfDependentSession = {
       ...session,
