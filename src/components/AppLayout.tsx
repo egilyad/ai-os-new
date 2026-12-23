@@ -182,8 +182,8 @@ export const AppLayout: React.FC = () => {
                     top: 0,
                     zIndex: 9999,
                     padding: '0.5rem 1rem',
-                    background: 'var(--bg-primary)',
-                    color: 'var(--text-primary)',
+                    background: 'var(--bg-panel)',
+                    color: 'var(--text-main)',
                     textDecoration: 'none',
                     fontSize: '0.875rem',
                 }}
@@ -220,7 +220,7 @@ export const AppLayout: React.FC = () => {
                                     style={{
                                         background: 'none',
                                         border: 'none',
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-muted)',
                                         cursor: 'pointer',
                                         padding: '0.25rem',
                                         marginRight: '0.5rem',
@@ -236,8 +236,8 @@ export const AppLayout: React.FC = () => {
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '0.5rem',
-                                    background: 'rgba(255,255,255,0.05)',
-                                    border: 'var(--1px solid var(--border-default))',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border-default)',
                                     borderRadius: 8,
                                     padding: '0.4rem 0.875rem',
                                     cursor: 'pointer',
@@ -253,8 +253,8 @@ export const AppLayout: React.FC = () => {
                                 <kbd
                                     style={{
                                         padding: '0.1rem 0.35rem',
-                                        background: 'rgba(255,255,255,0.06)',
-                                        border: '1px solid rgba(255,255,255,0.12)',
+                                        background: 'var(--bg-panel)',
+                                        border: '1px solid var(--border-default)',
                                         borderRadius: 4,
                                         fontSize: '0.68rem',
                                         fontFamily: 'monospace',
@@ -281,9 +281,9 @@ export const AppLayout: React.FC = () => {
                                     value={currentTheme}
                                     onChange={(e) => handleThemeChange(e.target.value)}
                                     style={{
-                                        background: 'rgba(255,255,255,0.05)',
-                                        border: 'var(--1px solid var(--border-default))',
-                                        color: 'var(--slate-400)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border-default)',
+                                        color: 'var(--text-muted)',
                                         borderRadius: 6,
                                         padding: '0.25rem 0.5rem',
                                         fontSize: '0.75rem',
@@ -305,7 +305,7 @@ export const AppLayout: React.FC = () => {
                                     style={{
                                         background: 'none',
                                         border: 'none',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         cursor: 'pointer',
                                         padding: '0.25rem 0.5rem',
                                         fontSize: '0.85rem',
