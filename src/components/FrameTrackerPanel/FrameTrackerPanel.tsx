@@ -333,7 +333,7 @@ export const FrameTrackerPanel: React.FC = () => {
                                         style={{
                                             fontSize: 11,
                                             fontWeight: 700,
-                                            color: '#fff',
+                                            color: ['opportunity', 'economic', 'scientific', 'efficiency', 'risk', 'global', 'local'].includes(frame) ? '#0f172a' : '#fff',
                                             background: FRAME_COLOR[frame] ?? '#64748b',
                                             borderRadius: 4,
                                             padding: '2px 6px',
