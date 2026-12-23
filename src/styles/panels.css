@@ -5735,3 +5735,144 @@
 }
 [data-theme='light'] .debate-header-label { color: var(--accent); }
 [data-theme='light'] .debate-progress-track { background: var(--border); }
+
+
+/* ============================================================
+   Warm paper theme compatibility layer
+   Legacy panel classes with hard-coded dark surfaces must still
+   honor the global cream/terracotta light theme.
+   Intentional modal backdrops, terminal/log consoles and cinema
+   surfaces remain dark overlays by design.
+   ============================================================ */
+:root[data-theme='light'] .debate-input,
+:root[data-theme='light'] .debate-inject-input,
+:root[data-theme='light'] .connector-search-input,
+:root[data-theme='light'] .connector-input,
+:root[data-theme='light'] .modal-input,
+:root[data-theme='light'] .model-browser-search-input,
+:root[data-theme='light'] .tasks-search-input,
+:root[data-theme='light'] .agents-search-input,
+:root[data-theme='light'] .agents-config-input,
+:root[data-theme='light'] .agents-config-textarea {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-default) !important;
+  box-shadow: none;
+}
+:root[data-theme='light'] .debate-input::placeholder,
+:root[data-theme='light'] .debate-inject-input::placeholder,
+:root[data-theme='light'] .connector-search-input::placeholder,
+:root[data-theme='light'] .connector-input::placeholder,
+:root[data-theme='light'] .modal-input::placeholder,
+:root[data-theme='light'] .model-browser-search-input::placeholder,
+:root[data-theme='light'] .tasks-search-input::placeholder,
+:root[data-theme='light'] .agents-search-input::placeholder,
+:root[data-theme='light'] .agents-config-input::placeholder,
+:root[data-theme='light'] .agents-config-textarea::placeholder {
+  color: var(--text-muted);
+}
+:root[data-theme='light'] .debate-card,
+:root[data-theme='light'] .debate-participant,
+:root[data-theme='light'] .hive-inspector,
+:root[data-theme='light'] .hive-core-badge,
+:root[data-theme='light'] .agents-tool-item,
+:root[data-theme='light'] .agents-permission-item,
+:root[data-theme='light'] .agents-infra-panel,
+:root[data-theme='light'] .agents-skeleton-card {
+  background: var(--surface) !important;
+  color: var(--text-main);
+  border-color: var(--border-default) !important;
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme='light'] .debate-stat,
+:root[data-theme='light'] .debate-badge,
+:root[data-theme='light'] .debate-status-badge,
+:root[data-theme='light'] .debate-active-thesis,
+:root[data-theme='light'] .debate-inject-bar,
+:root[data-theme='light'] .provider-table-wrapper,
+:root[data-theme='light'] .provider-modal-footer,
+:root[data-theme='light'] .provider-card-metric-grid,
+:root[data-theme='light'] .provider-browse-feature,
+:root[data-theme='light'] .connector-table th,
+:root[data-theme='light'] .connector-add-card,
+:root[data-theme='light'] .modal-sidebar,
+:root[data-theme='light'] .model-browser-header,
+:root[data-theme='light'] .tasks-controls,
+:root[data-theme='light'] .tasks-item-steps,
+:root[data-theme='light'] .agents-view-toggle,
+:root[data-theme='light'] .agents-card-toggle-btn,
+:root[data-theme='light'] .agents-modal-header,
+:root[data-theme='light']'] .agents-modal-sidebar {
+  background: var(--surface-alt) !important;
+  color: var(--text-main);
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .provider-action-btn--inactive,
+:root[data-theme='light'] .error-page-btn--secondary,
+:root[data-theme='light'] .modal-close-btn,
+:root[data-theme='light'] .aquarium-close-btn,
+:root[data-theme='light'] .model-browser-filter-pill,
+:root[data-theme='light'] .tasks-filter-btn,
+:root[data-theme='light'] .agents-filter-btn,
+:root[data-theme='light'] .agents-card-toggle-btn {
+  background: var(--surface-alt) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .debate-badge,
+:root[data-theme='light'] .provider-action-btn--inactive,
+:root[data-theme='light'] .model-browser-filter-pill,
+:root[data-theme='light'] .agents-filter-btn,
+:root[data-theme='light'] .tasks-filter-btn {
+  color: var(--text-muted) !important;
+}
+:root[data-theme='light'] .provider-view-toggle--active,
+:root[data-theme='light'] .provider-browse-category--active,
+:root[data-theme='light'] .model-browser-filter-pill--active,
+:root[data-theme='light'] .error-page-btn,
+:root[data-theme='light'] .aquarium-feed-btn,
+:root[data-theme='light'] .vault-submit-btn {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+:root[data-theme='light'] .provider-card-metric-cell--bordered,
+:root[data-theme='light'] .provider-table tbody tr,
+:root[data-theme='light'] .connector-tab-bar,
+:root[data-theme='light'] .connector-tab-bar[role='tablist'],
+:root[data-theme='light'] .connector-table td,
+:root[data-theme='light'] .provider-modal-footer,
+:root[data-theme='light'] .agents-header,
+:root[data-theme='light'] .agents-card-footer,
+:root[data-theme='light'] .agents-modal-sidebar {
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .error-page-detail,
+:root[data-theme='light'] .aquarium-energy-bar-bg {
+  background: var(--surface-alt) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .error-panel-title,
+:root[data-theme='light'] .error-reload-btn,
+:root[data-theme='light'] .connector-error,
+:root[data-theme='light'] .connector-error-close,
+:root[data-theme='light'] .tasks-error,
+:root[data-theme='light'] .tasks-error-close,
+:root[data-theme='light'] .agents-error,
+:root[data-theme='light'] .agents-error-close {
+  color: var(--error) !important;
+}
+:root[data-theme='light'] .tasks-item-detail strong,
+:root[data-theme='light'] .tasks-item-step-label--done,
+:root[data-theme='light'] .tasks-item-step-label--active,
+:root[data-theme='light'] .agents-card-engine-value,
+:root[data-theme='light'] .agents-permission-rules code,
+:root[data-theme='light'] .agents-modal-sidebar-btn:hover {
+  color: var(--text-main) !important;
+}
+:root[data-theme='light'] .agents-infra-slider::-webkit-slider-thumb {
+  background: var(--accent) !important;
+  border-color: var(--surface) !important;
+}
