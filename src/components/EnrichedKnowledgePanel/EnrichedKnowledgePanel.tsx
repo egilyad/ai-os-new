@@ -18,7 +18,7 @@ const EnrichedKnowledgePanel: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const records = await ekMaterialStore.list('wiki-brain');
+      const records = await ekMaterialStore.list();
       setMaterials(records);
       setSelectedId((current) => records.some((item) => item.materialId === current)
         ? current : records[0]?.materialId ?? '');
@@ -60,7 +60,7 @@ const EnrichedKnowledgePanel: React.FC = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, .8fr) minmax(0, 2fr)', gap: 16, marginTop: 16 }}>
           <section style={card} aria-label="Persisted enrichment materials">
             <strong>Materials · {materials.length}</strong>
-            {materials.length === 0 ? <p style={muted}>No enrichment materials have been persisted for the Wiki Brain corpus yet.</p> : materials.map((item) => (
+            {materials.length === 0 ? <p style={muted}>No enrichment materials have been persisted yet.</p> : materials.map((item) => (
               <button key={item.materialId} type="button" onClick={() => setSelectedId(item.materialId)}
                 aria-pressed={selectedId === item.materialId}
                 style={{ display: 'block', width: '100%', textAlign: 'left', marginTop: 8, padding: 10, borderRadius: 8,
