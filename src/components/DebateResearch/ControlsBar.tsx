@@ -25,7 +25,7 @@ const ControlsBar: React.FC<ControlsBarProps> = ({
             display: 'flex',
             gap: 8,
             alignItems: 'center',
-            borderBottom: '1px solid rgba(255,255,255,0.03)',
+            borderBottom: '1px solid var(--border)',
         }}
     >
         <button
@@ -53,9 +53,9 @@ const ControlsBar: React.FC<ControlsBarProps> = ({
             style={{
                 padding: '0.55rem 0.9rem',
                 borderRadius: 7,
-                border: 'var(--1px solid var(--border-subtle))',
+                border: '1px solid var(--border)',
                 background: 'transparent',
-                color: 'var(--slate-400)',
+                color: 'var(--text-muted)',
                 cursor: 'pointer',
                 fontWeight: 600,
                 fontSize: '0.72rem',
@@ -85,7 +85,7 @@ const ControlsBar: React.FC<ControlsBarProps> = ({
                     background: 'none',
                     border: 'none',
                     outline: 'none',
-                    color: 'var(--slate-200)',
+                    color: 'var(--text-main)',
                     fontSize: '0.72rem',
                 }}
             />
@@ -95,7 +95,7 @@ const ControlsBar: React.FC<ControlsBarProps> = ({
                     style={{
                         background: 'none',
                         border: 'none',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         cursor: 'pointer',
                         padding: 0,
                     }}
