@@ -4439,7 +4439,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1927,
-      "hash": "cd9e374b989fadecd21486521de29d02d316faa1"
+      "hash": "0cefbc91612bc05ce7b5465ddb4fc809606d5d80"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -4951,7 +4951,7 @@
       "language": "mixed",
       "title": "Инструменты анализа дебатов",
       "bytes": 7341,
-      "hash": "a670a7383a616b4dccd9043b9c818a87340b7b29"
+      "hash": "fbc63fe3f0a8fe04c13f706de74a32aa5c3acc03"
     },
     {
       "path": "docs/wiki/panel-debate-tournament.md",
