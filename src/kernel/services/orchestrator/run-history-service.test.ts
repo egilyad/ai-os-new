@@ -107,6 +107,15 @@ describe('RunHistoryService', () => {
         expect((await service.list()).map((r) => r.runId)).toEqual(['run-3', 'run-2', 'run-1']);
     });
 
+    it('защищает индекс от зарезервированного runId', async () => {
+        const db = fakeDatabase();
+        const service = new RunHistoryService({ database: db });
+        await service.save(record('valid', 100));
+        await service.save(record('index', 200));
+        expect(db.store.get('run-history:index')).toEqual(['valid']);
+        expect((await service.list()).map((r) => r.runId)).toEqual(['valid']);
+    });
+
     it('удаляет вытесненные записи после обновления индекса', async () => {
         const db = fakeDatabase();
         const service = new RunHistoryService({ database: db });
