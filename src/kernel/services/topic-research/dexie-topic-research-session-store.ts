@@ -163,13 +163,26 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
   if (sourceIds.size !== session.sources.length) throw new Error('Topic Research source IDs must be unique.');
   const answerIds = new Set<string>();
   const revisionsByQuestion = new Map<string, Set<number>>();
+  const knownContradictionIds = new Set<string>();
+  const knownClaimIds = new Set<string>();
   for (const answer of session.answerRevisions) {
     const claimIds = new Set(answer.claimIds);
+    const answerSourceIds = new Set(answer.sourceRefIds);
     if (!gridNodeIds.has(answer.questionId) || answerIds.has(answer.id) ||
+        claimIds.size !== answer.claimIds.length ||
+        answerSourceIds.size !== answer.sourceRefIds.length ||
         answer.sourceRefIds.some((id) => !sourceIds.has(id)) ||
-        answer.claimSourceLinks.some((link) => !claimIds.has(link.claimId) || !answer.sourceRefIds.includes(link.sourceRefId))) {
-      throw new Error('Topic Research answer revision has duplicate identity or an unknown source reference.');
+        answer.claimSourceLinks.some((link) => !claimIds.has(link.claimId) || !answerSourceIds.has(link.sourceRefId)) ||
+        answer.quoteEvidence?.some((item) => !claimIds.has(item.claimId) || !answerSourceIds.has(item.sourceRefId)) ||
+        answer.evidenceVerifications?.some((verification) =>
+          !claimIds.has(verification.claimId) || verification.assessments.some((item) =>
+            item.claimId !== verification.claimId || !answerSourceIds.has(item.sourceRefId))) ||
+        answer.contradictions?.some((item) =>
+          !claimIds.has(item.claimId) || item.supporting.concat(item.opposing).some((ref) => !answerSourceIds.has(ref.sourceRefId)))) {
+      throw new Error('Topic Research answer revision has duplicate identity or an unknown claim/source reference.');
     }
+    answer.claimIds.forEach((id) => knownClaimIds.add(id));
+    answer.contradictions?.forEach((item) => knownContradictionIds.add(item.id));
     answerIds.add(answer.id);
     const revisions = revisionsByQuestion.get(answer.questionId) ?? new Set<number>();
     if (revisions.has(answer.revision)) throw new Error('Topic Research answer revision number is duplicated.');
@@ -184,8 +197,10 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
   }
   const resolutionIds = new Set<string>();
   for (const entry of session.resolutionHistory ?? []) {
-    if (resolutionIds.has(entry.id) || entry.evidenceRefs.some((ref) => !sourceIds.has(ref.sourceRefId))) {
-      throw new Error('Topic Research resolution history contains duplicate IDs or unknown source references.');
+    if (resolutionIds.has(entry.id) || !knownContradictionIds.has(entry.contradictionId) ||
+        (entry.followUpClaimId !== undefined && !knownClaimIds.has(entry.followUpClaimId)) ||
+        entry.evidenceRefs.some((ref) => !sourceIds.has(ref.sourceRefId))) {
+      throw new Error('Topic Research resolution history contains duplicate IDs or unknown contradiction, claim, or source references.');
     }
     resolutionIds.add(entry.id);
   }
