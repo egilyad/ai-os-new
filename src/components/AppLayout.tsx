@@ -121,7 +121,10 @@ export const AppLayout: React.FC = () => {
 
     useEffect(() => {
         const unsub = eventBus.on(EVENTS.NAVIGATE, (target: string) => {
-            navigate(`/${target}`);
+            // Event payloads may already be absolute app paths (e.g. /components).
+            // Prefixing those with another slash creates a protocol-relative URL
+            // (//components), which the desktop/webview host correctly rejects.
+            navigate(`/${target.replace(/^\\/+/, '')}`);
         });
         return () => {
             unsub();
@@ -166,7 +169,9 @@ export const AppLayout: React.FC = () => {
 
     const handleNavigate = useCallback(
         (path: string) => {
-            navigate(`/${path}`);
+            // Sidebar items may provide either `components` or `/components`.
+            // Normalize to exactly one leading slash so navigation stays in-app.
+            navigate(`/${path.replace(/^\\/+/, '')}`);
         },
         [navigate],
     );
