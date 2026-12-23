@@ -11,16 +11,37 @@ const FINALIZATION_HEAD_PREFIX = 'topic-research:follow-up:finalization-head:';
 const keyFor = (key: string) => PREFIX + encodeURIComponent(key);
 type JournalRow = { id: string; value: unknown; version?: number };
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isTimestamp(value: unknown): value is string {
+  return isNonEmptyString(value) && Number.isFinite(Date.parse(value));
+}
+
+function assertAcquireInput(input: {
+  idempotencyKey: string; sessionId: string; cycleNumber: number; questionId: string;
+  requestHash: string; ownerId: string; at: string; staleBefore: string;
+}): void {
+  if (!isNonEmptyString(input.idempotencyKey) || !isNonEmptyString(input.sessionId) ||
+      !Number.isInteger(input.cycleNumber) || input.cycleNumber < 0 ||
+      !isNonEmptyString(input.questionId) || !isNonEmptyString(input.requestHash) ||
+      !isNonEmptyString(input.ownerId) || !isTimestamp(input.at) || !isTimestamp(input.staleBefore)) {
+    throw new Error('Topic Research operation acquisition input is invalid.');
+  }
+}
+
 function parseRecord(row: JournalRow): TopicResearchOperationRecord {
   const value = row.value as Partial<TopicResearchOperationRecord> | null;
-  if (!value || typeof value !== 'object' || typeof value.idempotencyKey !== 'string' ||
-      row.id !== keyFor(value.idempotencyKey) || typeof value.sessionId !== 'string' ||
-      !Number.isInteger(value.cycleNumber) || typeof value.questionId !== 'string' ||
-      typeof value.requestHash !== 'string' ||
+  if (!value || typeof value !== 'object' || !isNonEmptyString(value.idempotencyKey) ||
+      row.id !== keyFor(value.idempotencyKey) || !isNonEmptyString(value.sessionId) ||
+      !Number.isInteger(value.cycleNumber) || (value.cycleNumber as number) < 0 ||
+      !isNonEmptyString(value.questionId) || !isNonEmptyString(value.requestHash) ||
       !['running', 'result_ready', 'completed', 'failed'].includes(String(value.status)) ||
-      typeof value.ownerId !== 'string' || !Number.isInteger(value.fencingEpoch) ||
-      !Number.isInteger(value.attempts) || typeof value.createdAt !== 'string' ||
-      typeof value.updatedAt !== 'string' ||
+      !isNonEmptyString(value.ownerId) || !Number.isInteger(value.fencingEpoch) ||
+      (value.fencingEpoch as number) < 1 || !Number.isInteger(value.attempts) ||
+      (value.attempts as number) < 1 || !isTimestamp(value.createdAt) ||
+      !isTimestamp(value.updatedAt) ||
       (value.retryable !== undefined && typeof value.retryable !== 'boolean')) {
     throw new Error('Topic Research operation journal record is corrupted or incompatible.');
   }
@@ -39,6 +60,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
     idempotencyKey: string; sessionId: string; cycleNumber: number; questionId: string;
     requestHash: string; ownerId: string; at: string; staleBefore: string;
   }): Promise<TopicResearchOperationAcquireResult<TResult>> {
+    assertAcquireInput(input);
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const assertCycleNotFinalized = async () => {
@@ -112,7 +134,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
       }
       if (current.status === 'completed') return { kind: 'completed', record: current };
       if (current.status === 'failed' && !current.retryable) return { kind: 'failed', record: current };
-      if (current.status === 'running' && current.updatedAt >= input.staleBefore) {
+      if (current.status === 'running' && Date.parse(current.updatedAt) >= Date.parse(input.staleBefore)) {
         return { kind: 'busy', record: current };
       }
 
