@@ -199,6 +199,16 @@ describe('DexieTopicResearchSessionStore', () => {
     expect(await store.recoverRunningSession('trs-1', 1, now, 'worker-c')).toBeNull();
   });
 
+  it('rejects invalid run lease inputs before touching persisted sessions', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    await store.create(session());
+    await expect(store.claimForRun('trs-1', 'not-a-date', 'worker-a')).rejects.toThrow();
+    await expect(store.claimForRun('trs-1', now, '   ')).rejects.toThrow();
+    await expect(store.recoverRunningSession('trs-1', 0, now, 'worker-b')).rejects.toThrow(/positive safe integer/);
+    await expect(store.recoverRunningSession('trs-1', 1, 'not-a-date', 'worker-b')).rejects.toThrow();
+    expect((await store.get('trs-1'))?.revision).toBe(1);
+  });
+
   it('fences stale workers and persists only the current owner checkpoint', async () => {
     const store = new DexieTopicResearchSessionStore();
     await store.create(session());
