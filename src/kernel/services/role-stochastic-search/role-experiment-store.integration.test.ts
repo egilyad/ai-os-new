@@ -1,14 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoleExperimentRecord, RoleRunRecord } from '../../contracts/role-stochastic-search';
 import type { RoleRunLeaseProof } from '../../contracts/role-experiment-store';
-import type { SuperAgentsDB } from '../dexie-schema';
-
-const state = vi.hoisted(() => ({ db: null as unknown as SuperAgentsDB }));
+const state = vi.hoisted(() => ({ db: null as SuperAgentsDB | null }));
 
 vi.mock('../database-service', () => ({
     getDexieDb: () => {
-        if (!state.db) throw new Error('Test database is not initialized.');
-        return state.db;
+        const db = state.db;
+        if (!db) throw new Error('Test database is not initialized.');
+        return db;
     },
 }));
 
