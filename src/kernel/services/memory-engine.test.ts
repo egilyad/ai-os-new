@@ -215,12 +215,13 @@ describe('MemoryService provider embeddings', () => {
         const initial = await service.backfillProviderEmbeddings();
         expect(initial.embedded).toBe(1);
 
+        const callsBeforeModelChange = embedder.embed.mock.calls.length;
         activeModel = 'gemini-embedding-2';
         const result = await service.backfillProviderEmbeddings();
 
         expect(result.failed).toBe(false);
         expect(result.embedded).toBe(1);
-        expect(embedder.embed).toHaveBeenCalledTimes(2);
+        expect(embedder.embed).toHaveBeenCalledTimes(callsBeforeModelChange + 1);
         service.destroy();
     });
 
