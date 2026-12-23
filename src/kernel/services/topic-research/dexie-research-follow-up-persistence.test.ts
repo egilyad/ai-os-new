@@ -288,6 +288,23 @@ describe('DexieResearchFollowUpPersistence', () => {
     expect(await store.listFinalizations(sessionId)).toHaveLength(0);
   });
 
+  it('fails closed on malformed journal identity before filtering by cycle', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendCycle(cycle(), 0);
+    mocks.rows.set('topic-research:operation:malformed-cycle', {
+      id: 'topic-research:operation:malformed-cycle',
+      value: {
+        idempotencyKey: 'malformed-cycle', sessionId, cycleNumber: '2',
+        questionId: 'task-1', requestHash: 'hash', status: 'completed',
+        ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+        createdAt: at, updatedAt: at,
+      },
+    });
+    await expect(store.appendFinalization(finalization(), 0, []))
+      .rejects.toThrow(/corrupted operation journal record/);
+    expect(await store.listFinalizations(sessionId)).toHaveLength(0);
+  });
+
   it('rejects a malformed retryable flag in the persisted operation journal', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await store.appendCycle(cycle(), 0);
