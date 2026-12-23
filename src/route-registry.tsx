@@ -5,6 +5,7 @@ import { Puzzle } from 'lucide-react';
 import type { RouteMeta, NavSection } from './types/routing';
 import { pluginHost } from './kernel/instances';
 import { pluginPanelPath } from './plugin-panels';
+import { normalizeAppRoute } from './shared/utils/normalize-app-route';
 
 export type { RouteMeta, NavSection };
 
@@ -71,4 +72,20 @@ if (import.meta.env?.DEV) {
             seen.set(item.id, section.id);
         }
     }
+}
+
+/** Canonical navigation shared by sidebar, desktop and navigation graph. */
+export function getNavigationSections(): NavSection[] {
+    const ids = new Set<string>();
+    const paths = new Set<string>();
+    return [...NAV_SECTIONS, ...getPluginNavSections()].map((section) => ({
+        ...section,
+        items: section.items.filter((item) => {
+            const path = normalizeAppRoute(item.path ?? item.id);
+            if (ids.has(item.id) || paths.has(path)) return false;
+            ids.add(item.id);
+            paths.add(path);
+            return true;
+        }),
+    })).filter((section) => section.items.length > 0);
 }
