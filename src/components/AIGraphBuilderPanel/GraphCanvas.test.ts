@@ -90,7 +90,7 @@ describe('buildGraphCanvasElements', () => {
         expect(root?.position).toEqual({ x: 0, y: 0 });
         expect(child?.position.x).toBeCloseTo(250);
         expect(child?.position.y).toBeCloseTo(0);
-        expect(child?.style?.background).toBe('var(--bg-secondary)');
+        expect(child?.style?.background).toBe('var(--surface-alt)');
         expect(child?.style?.boxShadow).toContain('rgba');
         const detached = result.nodes.find((node) => node.id === 'detached');
         expect(detached?.position.x).toBeCloseTo(160);
