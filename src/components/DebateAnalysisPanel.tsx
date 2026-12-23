@@ -96,12 +96,12 @@ const DebateAnalysisPanel: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: 12,
-                        color: 'var(--slate-50)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     <Brain size={26} color="#a855f7" /> {t('debate_analysis.title')}
                 </h2>
-                <p style={{ color: 'var(--slate-400)' }}>{t('debate_analysis.no_sessions')}</p>
+                <p style={{ color: 'var(--text-secondary)' }}>{t('debate_analysis.no_sessions')}</p>
             </div>
         );
     }
@@ -119,7 +119,7 @@ const DebateAnalysisPanel: React.FC = () => {
         >
             <div
                 style={{
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--border)',
                     paddingBottom: '1rem',
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -137,12 +137,12 @@ const DebateAnalysisPanel: React.FC = () => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 12,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         <Brain size={26} color="#a855f7" /> {t('debate_analysis.title')}
                     </h2>
-                    <p style={{ color: 'var(--slate-400)', margin: 0, fontSize: '0.85rem' }}>
+                    <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.85rem' }}>
                         {t('debate_analysis.subtitle')}
                     </p>
                 </div>
@@ -152,9 +152,9 @@ const DebateAnalysisPanel: React.FC = () => {
                     style={{
                         padding: '0.5rem 0.75rem',
                         borderRadius: 8,
-                        border: 'var(--1px solid var(--border-default))',
+                        border: '1px solid var(--border)',
                         background: 'var(--bg-elevated)',
-                        color: 'var(--slate-200)',
+                        color: 'var(--text-main)',
                         fontSize: '0.8rem',
                         minWidth: 240,
                     }}
