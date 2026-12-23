@@ -352,14 +352,14 @@ describe('AssistantService', () => {
             events,
             agentId: 'assistant',
             vetoGate: {
-                check: (output: string, surface: string) =>
+                check: (output: string, surface?: string) =>
                     output.includes('Гарантирую') && surface === 'assistant'
                         ? [
                               {
                                   templateId: 'exc-1',
                                   name: 'No promises',
                                   text: 'Гарантирую',
-                                  matchMode: 'contains',
+                                  matchMode: 'contains' as const,
                               },
                           ]
                         : [],
@@ -1010,7 +1010,7 @@ describe('AssistantService', () => {
             { content: 'Done.' },
         ]);
         const request = vi.fn(async () => { order.push('approval'); return 'allow' as const; });
-        const append = vi.fn(async () => { order.push('audit'); return {}; });
+        const append = vi.fn(async (_a: unknown, _b: unknown) => { order.push('audit'); return {}; });
         const service = new AssistantService({
             llm: llm.service,
             actions: registry,
@@ -1277,7 +1277,7 @@ describe('AssistantService', () => {
         };
         vi.stubGlobal('localStorage', storage);
         try {
-            const makeBrowserRegistry = (run: ReturnType<typeof vi.fn>) => {
+            const makeBrowserRegistry = (run: import('../../contracts/assistant').AssistantAction['run']) => {
                 const registry = new AssistantActionRegistry();
                 registry.register({
                     id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
@@ -1367,7 +1367,7 @@ describe('AssistantService', () => {
         const firstRun = vi.fn(() => new Promise<{ ok: boolean; detail: string }>((resolve) => {
             finishFirst = resolve;
         }));
-        const makeBrowserRegistry = (run: ReturnType<typeof vi.fn>) => {
+        const makeBrowserRegistry = (run: import('../../contracts/assistant').AssistantAction['run']) => {
             const registry = new AssistantActionRegistry();
             registry.register({
                 id: 'assistant.browser.navigate', group: 'work', description: 'navigate',
@@ -1387,7 +1387,7 @@ describe('AssistantService', () => {
             { content: '', toolCalls: [{ id: 'second-concurrent', type: 'function', function: { name: 'assistant.browser.navigate', arguments: '{}' } }] },
             { content: 'Second finished.' },
         ]);
-        const makeService = (llm: ReturnType<typeof llmStub>, run: ReturnType<typeof vi.fn>, approval: ReturnType<typeof vi.fn>) =>
+        const makeService = (llm: ReturnType<typeof llmStub>, run: import('../../contracts/assistant').AssistantAction['run'], approval: ReturnType<typeof vi.fn>) =>
             new AssistantService({
                 llm: llm.service, actions: makeBrowserRegistry(run), knowledge: makeKnowledge(),
                 events: makeEvents(), agentId: 'assistant', browserMutationLock: sharedLock as never,
