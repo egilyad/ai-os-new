@@ -70,29 +70,29 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         {/* 1. Debate name */}
                         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-300)' }}>1. {t('debate.thesis')}</span>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>1. {t('debate.thesis')}</span>
                             <textarea
                                 rows={2}
                                 placeholder={t('debate.thesis_placeholder')}
                                 value={topic}
                                 onChange={e => onTopicChange(e.target.value)}
-                                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(100,116,139,0.25)', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-100)', fontSize: '0.9rem', outline: 'none', resize: 'vertical', boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(100,116,139,0.25)', background: 'var(--bg-panel)', color: 'var(--text-main)', fontSize: '0.9rem', outline: 'none', resize: 'vertical', boxSizing: 'border-box' }}
                             />
                         </label>
 
                         {/* 2. Strategy */}
                         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-300)' }}>2. {t('debate.strategy')}</span>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>2. {t('debate.strategy')}</span>
                             <StrategySelector value={strategy} onChange={onStrategyChange} t={t} />
                         </label>
 
                         {/* 3. Agents dropdown + chips */}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-300)' }}>3. {t('debate.participants')} — {selectedAgents.length} {t('debate.selected')}</span>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>3. {t('debate.participants')} — {selectedAgents.length} {t('debate.selected')}</span>
                             <select
                                 value=""
                                 onChange={(e) => { if (e.target.value) onToggleAgent(e.target.value); }}
-                                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(100,116,139,0.25)', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-100)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(100,116,139,0.25)', background: 'var(--bg-panel)', color: 'var(--text-main)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
                             >
                                 <option value="">Select agent…</option>
                                 {availableAgents.map(agent => (
@@ -105,14 +105,14 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                                     return (
                                         <span
                                             key={id}
-                                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, border: '1px solid rgba(168,85,247,0.4)', background: 'rgba(168,85,247,0.12)', color: '#e9d5ff', fontSize: '0.8rem', fontWeight: 600 }}
+                                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, border: '1px solid rgba(168,85,247,0.4)', background: 'var(--purple-tint)', color: 'var(--purple)', fontSize: '0.8rem', fontWeight: 600 }}
                                         >
                                             {agent ? agent.label : id}
                                             <button
                                                 type="button"
                                                 onClick={() => onToggleAgent(id)}
                                                 aria-label={`Remove ${agent ? agent.label : id}`}
-                                                style={{ border: 'none', background: 'transparent', color: '#e9d5ff', cursor: 'pointer', fontSize: '0.9rem', padding: 0, lineHeight: 1 }}
+                                                style={{ border: 'none', background: 'transparent', color: 'var(--purple)', cursor: 'pointer', fontSize: '0.9rem', padding: 0, lineHeight: 1 }}
                                             >✕</button>
                                         </span>
                                     );
@@ -123,7 +123,7 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                                 <button
                                     type="button"
                                     onClick={onOpenHistoricalFigures}
-                                    style={{ marginTop: 4, alignSelf: 'flex-start', padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(168,85,247,0.4)', background: 'transparent', color: '#e9d5ff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                                    style={{ marginTop: 4, alignSelf: 'flex-start', padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(168,85,247,0.4)', background: 'transparent', color: 'var(--purple)', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
                                 >
                                     Historical figures{(selectedHistoricalCount ?? 0) > 0 ? ` (${selectedHistoricalCount})` : ''}
                                 </button>
@@ -133,7 +133,7 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                         {/* 3.5 Mode */}
                         {onModeChange && (
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-300)' }}>
+                                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                                     Mode
                                 </span>
                                 <select
@@ -146,8 +146,8 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                                         padding: '10px 12px',
                                         borderRadius: 10,
                                         border: '1px solid rgba(100,116,139,0.25)',
-                                        background: 'rgba(15,23,42,0.6)',
-                                        color: 'var(--slate-100)',
+                                        background: 'var(--bg-panel)',
+                                        color: 'var(--text-main)',
                                         fontSize: '0.9rem',
                                         outline: 'none',
                                         boxSizing: 'border-box',
@@ -161,14 +161,14 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
 
                         {/* 4. Rounds */}
                         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-300)' }}>4. {t('debate.max_rounds')}</span>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>4. {t('debate.max_rounds')}</span>
                             <input
                                 type="number"
                                 min={2}
                                 max={50}
                                 value={maxRounds}
                                 onChange={e => onMaxRoundsChange(parseInt(e.target.value) || 10)}
-                                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(100,116,139,0.25)', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-100)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(100,116,139,0.25)', background: 'var(--bg-panel)', color: 'var(--text-main)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
                             />
                         </label>
 
