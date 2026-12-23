@@ -94,6 +94,18 @@ describe('RunHistoryService', () => {
         expect((await service.listFailures('timeout')).map((f) => f.runId)).toEqual(['run-1']);
     });
 
+    it('сохраняет индекс при параллельных запусках', async () => {
+        const db = fakeDatabase();
+        const service = new RunHistoryService({ database: db });
+        await Promise.all([
+            service.save(record('run-1', 100)),
+            service.save(record('run-2', 200)),
+            service.save(record('run-3', 300)),
+        ]);
+        expect(db.store.get('run-history:index')).toEqual(['run-1', 'run-2', 'run-3']);
+        expect((await service.list()).map((r) => r.runId)).toEqual(['run-3', 'run-2', 'run-1']);
+    });
+
     it('не ломается при ошибке хранилища', async () => {
         const db = fakeDatabase();
         db.setKv.mockRejectedValueOnce(new Error('indexeddb down'));
