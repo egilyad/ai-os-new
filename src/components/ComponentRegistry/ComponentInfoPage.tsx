@@ -31,13 +31,13 @@ function StatusList({ statuses }: { statuses: ComponentStatusSet }) {
                         padding: '0.85rem 1rem',
                         border: '1px solid var(--border-subtle)',
                         borderRadius: 10,
-                        background: 'var(--surface-secondary, rgba(255,255,255,0.025))',
+                        background: 'var(--surface-secondary, var(--bg-card))',
                     }}
                 >
-                    <div style={{ color: 'var(--slate-500)', fontSize: '0.75rem', marginBottom: 6 }}>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: 6 }}>
                         {STATUS_LABELS[key]}
                     </div>
-                    <div style={{ color: 'var(--slate-100)', fontWeight: 650, fontSize: '0.9rem' }}>
+                    <div style={{ color: 'var(--text-main)', fontWeight: 650, fontSize: '0.9rem' }}>
                         {statuses[key].replaceAll('-', ' ')}
                     </div>
                 </div>
@@ -58,7 +58,7 @@ function Section({
             <h2
                 style={{
                     margin: '0 0 0.75rem',
-                    color: 'var(--slate-200)',
+                    color: 'var(--text-main)',
                     fontSize: '1rem',
                     fontWeight: 700,
                 }}
@@ -75,15 +75,15 @@ function ImplementationReferences({ passport }: { passport: ComponentPassport })
         Array.isArray(value) ? value.length > 0 : Boolean(value),
     );
 
-    if (entries.length === 0) return <p style={{ color: 'var(--slate-500)' }}>Подтверждённые ссылки на реализацию пока не зарегистрированы.</p>;
+    if (entries.length === 0) return <p style={{ color: 'var(--text-muted)' }}>Подтверждённые ссылки на реализацию пока не зарегистрированы.</p>;
 
     return (
-        <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--slate-300)' }}>
+        <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--text-main)' }}>
             {entries.flatMap(([key, value]) => {
                 const values = Array.isArray(value) ? value : [value];
                 return values.map((entry, index) => (
                     <li key={`${key}-${index}`} style={{ margin: '0.35rem 0' }}>
-                        <span style={{ color: 'var(--slate-500)' }}>{key}: </span>
+                        <span style={{ color: 'var(--text-muted)' }}>{key}: </span>
                         <code>{String(entry)}</code>
                     </li>
                 ));
@@ -98,7 +98,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
     if (!passport) {
         return (
-            <main style={{ color: 'var(--slate-300)' }}>
+            <main style={{ color: 'var(--text-main)' }}>
                 <h1 style={{ marginTop: 0, fontSize: '1.25rem' }}>Паспорт компонента не найден</h1>
                 <p>Компонент с ID <code>{componentId}</code>.</p>
             </main>
@@ -113,7 +113,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                 maxWidth: 1040,
                 margin: '0 auto',
                 padding: 0,
-                color: 'var(--slate-200)',
+                color: 'var(--text-main)',
             }}
         >
             <header>
@@ -124,7 +124,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                         alignItems: 'center',
                         gap: '0.5rem',
                         marginBottom: '0.5rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontSize: '0.75rem',
                     }}
                 >
@@ -132,16 +132,16 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                     <span aria-hidden="true">·</span>
                     <span>{passport.lifecycle}</span>
                 </div>
-                <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.6rem', color: 'var(--slate-50)' }}>
+                <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.6rem', color: 'var(--text-main)' }}>
                     {passport.name}
                 </h1>
-                <p style={{ margin: 0, color: 'var(--slate-400)', lineHeight: 1.6 }}>
+                <p style={{ margin: 0, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                     {passport.summary}
                 </p>
             </header>
 
             <Section title="Назначение компонента">
-                <p style={{ margin: 0, lineHeight: 1.7, color: 'var(--slate-300)' }}>
+                <p style={{ margin: 0, lineHeight: 1.7, color: 'var(--text-main)' }}>
                     {passport.purpose}
                 </p>
             </Section>
@@ -152,7 +152,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
             <Section title="Материалы компонента">
                 {passport.documents.length === 0 ? (
-                    <p style={{ color: 'var(--slate-500)' }}>Материалы пока не зарегистрированы.</p>
+                    <p style={{ color: 'var(--text-muted)' }}>Материалы пока не зарегистрированы.</p>
                 ) : (() => {
                     const groups: Array<{ title: string; kinds: string[] }> = [
                         { title: 'Исследование', kinds: ['research'] },
@@ -179,25 +179,25 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
                     return visibleGroups.map((group) => (
                         <div key={group.title} style={{ marginTop: '1rem' }}>
-                            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--slate-300)', fontSize: '0.9rem' }}>
+                            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--text-main)', fontSize: '0.9rem' }}>
                                 {group.title}
                             </h3>
                             {group.documents.length === 0 ? (
-                                <p style={{ margin: 0, color: 'var(--slate-500)', fontSize: '0.82rem' }}>
+                                <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                                     Материалы этого раздела пока не зарегистрированы.
                                 </p>
                             ) : (
                                 <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                                     {group.documents.map((document) => (
                                         <li key={document.id} style={{ margin: '0.65rem 0' }}>
-                                            <div style={{ color: 'var(--slate-200)', fontWeight: 600 }}>
+                                            <div style={{ color: 'var(--text-main)', fontWeight: 600 }}>
                                                 {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug) ? (
                                                     <Link to={resolveWikiArticleHref(document.wikiSlug)!}>{document.title}</Link>
                                                 ) : document.externalUrl ? (
                                                     <a href={document.externalUrl} target="_blank" rel="noreferrer">{document.title}</a>
                                                 ) : document.title}
                                             </div>
-                                            <div style={{ color: 'var(--slate-500)', fontSize: '0.8rem', marginTop: 3 }}>
+                                            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: 3 }}>
                                                 {document.kind.replaceAll('-', ' ')} · {document.status}
                                                 {document.version ? ` · ${document.version}` : ''}
                                                 {document.wikiSlug && resolveWikiArticleHref(document.wikiSlug)
@@ -205,12 +205,12 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                                                     : ' · Wiki-ссылка не подтверждена'}
                                             </div>
                                             {!document.wikiSlug && !document.externalUrl && (
-                                                <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-500)', fontSize: '0.78rem' }}>
+                                                <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
                                                     Ссылка на первоисточник пока не зарегистрирована.
                                                 </p>
                                             )}
                                             {document.notes && (
-                                                <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-400)', fontSize: '0.85rem' }}>
+                                                <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                                                     {document.notes}
                                                 </p>
                                             )}
@@ -225,7 +225,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
             <Section title="Связи с компонентами">
                 {passport.relations.length === 0 ? (
-                    <p style={{ color: 'var(--slate-500)' }}>Связи с другими компонентами пока не зарегистрированы.</p>
+                    <p style={{ color: 'var(--text-muted)' }}>Связи с другими компонентами пока не зарегистрированы.</p>
                 ) : (
                     <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                         {passport.relations.map((relation, index) => {
@@ -233,8 +233,8 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                             return (
                                 <li key={`${relation.targetId}-${index}`} style={{ margin: '0.4rem 0' }}>
                                     <strong>{target?.name ?? relation.targetId}</strong>
-                                    <span style={{ color: 'var(--slate-500)' }}> — {relation.kind}</span>
-                                    {relation.reason && <div style={{ color: 'var(--slate-400)', fontSize: '0.85rem' }}>{relation.reason}</div>}
+                                    <span style={{ color: 'var(--text-muted)' }}> — {relation.kind}</span>
+                                    {relation.reason && <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{relation.reason}</div>}
                                 </li>
                             );
                         })}
@@ -248,7 +248,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
             {passport.notes && passport.notes.length > 0 && (
                 <Section title="Примечания">
-                    <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--slate-400)' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--text-muted)' }}>
                         {passport.notes.map((note, index) => (
                             <li key={index} style={{ margin: '0.4rem 0', lineHeight: 1.5 }}>{note}</li>
                         ))}
