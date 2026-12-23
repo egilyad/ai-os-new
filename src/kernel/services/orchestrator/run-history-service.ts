@@ -10,6 +10,7 @@ const PREFIX = 'run-history:';
 const INDEX_KEY = 'run-history:index';
 const MAX_RUNS = 200;
 const MAX_STEPS = 200;
+const MAX_ARTIFACTS = 200;
 const MAX_CONTENT = 2000;
 
 interface RunHistoryDeps {
@@ -35,7 +36,7 @@ export class RunHistoryService implements IRunHistoryService {
         const stored: RunHistoryRecord = {
             ...record,
             steps: record.steps.slice(-MAX_STEPS),
-            artifacts: record.artifacts.map((a) => ({
+            artifacts: record.artifacts.slice(-MAX_ARTIFACTS).map((a) => ({
                 ...a,
                 content: a.content.slice(0, MAX_CONTENT),
             })),
