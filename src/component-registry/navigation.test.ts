@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NAV_SECTIONS } from '../route-registry';
+import { NAV_SECTIONS, getNavigationSections } from '../route-registry';
 import { listComponentPassports } from './selectors';
 import { normalizeAppRoute } from '../shared/utils/normalize-app-route';
 import { PANEL_COMPONENTS } from '../route-imports';
@@ -133,5 +133,23 @@ describe('normalizeAppRoute', () => {
     it('normalizes the default route and trims whitespace', () => {
         expect(normalizeAppRoute('  /  ')).toBe('/');
         expect(normalizeAppRoute('  assistant  ')).toBe('/assistant');
+    });
+});
+
+// All navigation surfaces consume this same projection, including plugin panels.
+describe('Shared navigation projection', () => {
+    it('keeps every passport reachable exactly once after deduplication', () => {
+        const items = getNavigationSections().flatMap((section) => section.items);
+        for (const passport of listComponentPassports()) {
+            expect(items.filter((item) => item.componentId === passport.id), passport.id).toHaveLength(1);
+        }
+    });
+
+    it('has unique ids and normalized paths in the shared projection', () => {
+        const items = getNavigationSections().flatMap((section) => section.items);
+        const ids = items.map((item) => item.id);
+        const paths = items.map((item) => normalizeAppRoute(item.path ?? item.id));
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(new Set(paths).size).toBe(paths.length);
     });
 });
