@@ -378,7 +378,7 @@ const PoolStatusPanel: React.FC = () => {
                                                     gap: '0.5rem',
                                                     padding: '0.4rem 0.6rem',
                                                     borderRadius: 8,
-                                                    background: 'rgba(0,0,0,0.15)',
+                                                    background: 'var(--surface-alt)',
                                                 }}
                                             >
                                                 <ProviderIcon provider={k.provider} size={12} />
