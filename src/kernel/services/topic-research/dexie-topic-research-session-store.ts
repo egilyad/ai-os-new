@@ -282,8 +282,10 @@ export class DexieTopicResearchSessionStore implements TopicResearchSessionStore
       if (current.revision !== expectedRevision) {
         throw new Error('Topic Research checkpoint changed in another tab; stale write refused.');
       }
-      assertCheckpoint(current, session);
+      // Compare canonical parsed snapshots: callers may supply equivalent objects
+      // with a different property insertion order than the persisted Zod output.
       const validated = parseSession({ id, value: session }, session.id);
+      assertCheckpoint(current, validated);
       await db.keyValue.put({ ...row, value: validated, version: (row.version ?? 0) + 1 });
     });
   }
