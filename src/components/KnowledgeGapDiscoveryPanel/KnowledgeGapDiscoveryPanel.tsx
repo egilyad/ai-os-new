@@ -8,11 +8,11 @@ type CorpusItem = { source: KgdSourceDocument; title: string; kind: 'page' | 'so
 const inputStyle: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', padding: '9px 11px',
   border: '1px solid var(--border-default)', borderRadius: 8,
-  background: 'var(--surface)', color: 'var(--text-primary)',
+  background: 'var(--surface)', color: 'var(--text-main)',
 };
 const buttonStyle: React.CSSProperties = {
   border: '1px solid var(--border-default)', borderRadius: 8, padding: '8px 12px',
-  background: 'var(--surface)', color: 'var(--text-primary)', cursor: 'pointer', fontWeight: 600,
+  background: 'var(--surface)', color: 'var(--text-main)', cursor: 'pointer', fontWeight: 600,
 };
 const cardStyle: React.CSSProperties = {
   border: '1px solid var(--border-default)', borderRadius: 10, padding: 14, background: 'var(--surface)',
@@ -180,7 +180,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
   );
 
   return (
-    <div style={{ maxWidth: 1320, margin: '0 auto', padding: 20, display: 'grid', gap: 14, color: 'var(--text-primary)' }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', padding: 20, display: 'grid', gap: 14, color: 'var(--text-main)' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 21 }}>Knowledge Gap Discovery</h2>
@@ -208,7 +208,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
             </div>
             <div style={{ maxHeight: 220, overflow: 'auto', display: 'grid', gap: 5 }}>
               {items.map((item) => (
-                <label key={item.source.sourceId} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 7px', borderRadius: 6, background: selectedIds.includes(item.source.sourceId) ? 'var(--surface-hover)' : 'transparent' }}>
+                <label key={item.source.sourceId} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 7px', borderRadius: 6, background: selectedIds.includes(item.source.sourceId) ? 'var(--surface-alt)' : 'transparent' }}>
                   <input type="checkbox" checked={selectedIds.includes(item.source.sourceId)} onChange={() => toggleSource(item.source.sourceId)} />
                   <span style={{ fontSize: 13 }}>{item.title}</span>
                   <small style={{ marginLeft: 'auto', color: 'var(--text-secondary)' }}>{item.kind}</small>
@@ -269,7 +269,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
                       <th style={{ textAlign: 'left', padding: 8 }}>{topicId}</th>
                       {selectedAnalysis.coverageMap.dimensions.map((dimension) => {
                         const cell = selectedAnalysis.coverageMap.cells.find((value) => value.topicId === topicId && value.dimension === dimension);
-                        const tone = cell?.status === 'covered' ? '#15803d' : cell?.status === 'contradictory' ? '#b45309' : cell?.status === 'thin' ? '#a16207' : 'var(--surface-hover)';
+                        const tone = cell?.status === 'covered' ? '#15803d' : cell?.status === 'contradictory' ? '#b45309' : cell?.status === 'thin' ? '#a16207' : 'var(--surface-alt)';
                         return <td key={dimension} title={cell ? `${cell.status}; ${cell.claimCount} claims; ${cell.uniqueSourceCount} sources` : 'No data'} style={{ padding: 8, textAlign: 'center', background: tone, color: cell?.status === 'missing' ? 'var(--text-secondary)' : '#fff', border: '2px solid var(--surface)' }}>
                           {cell?.status ?? '—'}<br />{cell?.claimCount ?? 0} claims
                         </td>;
@@ -299,7 +299,7 @@ const KnowledgeGapDiscoveryPanel: React.FC = () => {
                 <h4 style={{ margin: '6px 0 0' }}>Evidence and cross-check assessments</h4>
                 <div style={{ display: 'grid', gap: 8 }}>
                   {(selectedAnalysis.evidence?.claims.claims ?? []).map((claim) => (
-                    <article key={claim.claimId} style={{ padding: 10, borderRadius: 8, background: 'var(--surface-hover)' }}>
+                    <article key={claim.claimId} style={{ padding: 10, borderRadius: 8, background: 'var(--surface-alt)' }}>
                       <b>{claim.category} · {claim.topicId} / {claim.dimension}</b>
                       <p style={{ margin: '5px 0', fontSize: 13 }}>{claim.text}</p>
                       <blockquote style={{ margin: 0, paddingLeft: 10, borderLeft: '2px solid var(--border-default)', fontSize: 12 }}>{claim.evidence.quote}</blockquote>
