@@ -5932,3 +5932,15 @@
 :root[data-theme='light'] .agents-obs-entry-time {
   color: var(--accent) !important;
 }
+
+
+:root[data-theme='light'] .water-ripple {
+  border-color: var(--terracotta);
+}
+:root[data-theme='light'] .tasks-item-step-icon--dot {
+  border-color: var(--border-strong) !important;
+}
+:root[data-theme='light'] .provider-action-btn--remove:hover,
+:root[data-theme='light'] .provider-action-btn--danger {
+  color: var(--error) !important;
+}
