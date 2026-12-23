@@ -496,7 +496,7 @@
   --bg-sidebar: var(--cream);
   --surface: var(--paper);
   --surface-alt: var(--cream);
-  --bg-elevated: #FFFFFF;
+  --bg-elevated: var(--paper);
   --text-main: var(--graphite);
   --text-secondary: #45443F;
   --text-muted: #66645E;
