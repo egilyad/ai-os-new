@@ -121,6 +121,12 @@ describe('research follow-up review', () => {
       outcomes: [],
     })).toThrow(/Previous follow-up review history is malformed/);
 
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue, reviewedAt, reviewId: 'review-7-duplicate-ids',
+      previousHistory: { ...first, entries: [first.entries[0], first.entries[0]] },
+      outcomes: [],
+    })).toThrow(/Previous follow-up review history is malformed/);
+
     const previous = reviewResearchFollowUpBatch({
       session, queue, reviewedAt, reviewId: 'review-6',
       outcomes: [{ taskId: 'gap', status: 'partial' }],
