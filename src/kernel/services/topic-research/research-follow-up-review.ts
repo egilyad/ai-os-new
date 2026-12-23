@@ -195,7 +195,8 @@ export function reviewResearchFollowUpBatch(input: {
         !Number.isSafeInteger(previous.sessionRevision) || previous.sessionRevision < 1 ||
         !nonEmpty(previous.queueId) || !Number.isFinite(Date.parse(previous.reviewedAt)) ||
         !Array.isArray(previous.entries) || previous.entries.some(entry =>
-          !entry || typeof entry !== 'object' || !nonEmpty(entry.id) || !nonEmpty(entry.taskId))) {
+          !entry || typeof entry !== 'object' || !nonEmpty(entry.id) || !nonEmpty(entry.taskId)) ||
+        new Set(previous.entries.map(entry => entry.id)).size !== previous.entries.length) {
       throw new Error('Previous follow-up review history is malformed.');
     }
     if (previous.sessionId !== session.id || previous.sessionRevision !== session.revision ||
