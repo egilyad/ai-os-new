@@ -482,23 +482,30 @@
   --info-tint: rgba(96, 165, 250, 0.25);
 }
 
-/* Warm paper palette: default and light theme only. High contrast remains independent. */
-:root, [data-theme='light']:not([data-high-contrast='true']) {
-  --bg-main: #FAF9F5;
-  --bg-panel: #FAF9F5;
-  --bg-sidebar: #F4F2EC;
-  --surface: #FAF9F5;
-  --surface-alt: #F4F2EC;
+/* Warm paper palette: the default before theme hydration and the explicit light theme.
+   Keep dark, cyberpunk, nature, ocean, sunset and high-contrast palettes isolated. */
+:root:not([data-theme]):not([data-high-contrast='true']),
+[data-theme='light']:not([data-high-contrast='true']) {
+  --paper: #FAF9F5;
+  --cream: #F4F2EC;
+  --graphite: #141413;
+  --terracotta: #D97757;
+  --terracotta-strong: #C96442;
+  --bg-main: var(--paper);
+  --bg-panel: var(--paper);
+  --bg-sidebar: var(--cream);
+  --surface: var(--paper);
+  --surface-alt: var(--cream);
   --bg-elevated: #FFFFFF;
-  --text-main: #141413;
+  --text-main: var(--graphite);
   --text-secondary: #45443F;
   --text-muted: #66645E;
   --border: #E5E2DA;
   --border-default: #E5E2DA;
   --border-subtle: #EEECE6;
   --border-strong: #B9B5AC;
-  --accent: #C96442;
-  --accent-color: #C96442;
+  --accent: var(--terracotta-strong);
+  --accent-color: var(--terracotta-strong);
   --accent-hover: #AE4E30;
   --accent-glow: rgba(201, 100, 66, 0.25);
   --accent-tint: rgba(217, 119, 87, 0.14);
