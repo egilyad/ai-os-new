@@ -91,7 +91,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
         );
     };
 
-    const openApp = (item: RouteMeta) => onNavigate(item.id);
+    const openApp = (item: RouteMeta) => onNavigate(item.path ?? item.id);
 
     const folderColor = (section: NavSection) => sectionVisual(section.id).color;
 
