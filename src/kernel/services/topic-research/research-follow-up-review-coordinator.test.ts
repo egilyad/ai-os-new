@@ -22,7 +22,7 @@ const session = {
     id: 'source-1', uri: 'https://example.test/source', title: 'Source',
     originClusterId: 'origin-1', retrievedAt: at,
   }],
-  coverageSnapshots: [], resolutionHistory: [], cycles: [], revision: 5, createdAt: at, updatedAt: at,
+  coverageSnapshots: [], resolutionHistory: [], cycles: [], createdAt: at, updatedAt: at,
 } as unknown as TopicResearchSessionRecord;
 const queue: ResearchFollowUpQueue = {
   id: 'queue-1', sessionId: 'session-1', sessionRevision: 4, calculatedAt: '2026-12-21T17:00:00.000Z',
@@ -40,6 +40,8 @@ function setup() {
     listReviewHistories: vi.fn(async () => histories),
     appendCycle: vi.fn(),
     listCycles: vi.fn(async () => []),
+    appendFinalization: vi.fn(),
+    listFinalizations: vi.fn(async () => []),
   };
   return { coordinator: new ResearchFollowUpReviewCoordinator(sessions, persistence), persistence };
 }
