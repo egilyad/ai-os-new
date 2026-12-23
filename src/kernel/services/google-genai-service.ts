@@ -185,7 +185,7 @@ export class GoogleGenAIService {
 
     async generateContent(
         messages: ChatMessage[],
-        model = GEMINI_MODEL_CONFIG.chat,
+        model: string = GEMINI_MODEL_CONFIG.chat,
         options?: SendMessageOptions,
         signal?: AbortSignal,
     ): Promise<ProviderResponse> {
@@ -235,7 +235,7 @@ export class GoogleGenAIService {
     async streamContent(
         messages: ChatMessage[],
         onChunk: (text: string) => void,
-        model = GEMINI_MODEL_CONFIG.chat,
+        model: string = GEMINI_MODEL_CONFIG.chat,
         options?: SendMessageOptions,
         signal?: AbortSignal,
     ): Promise<ProviderResponse> {
@@ -288,7 +288,7 @@ export class GoogleGenAIService {
         }
     }
 
-    async countTokens(text: string, model = GEMINI_MODEL_CONFIG.chat): Promise<number> {
+    async countTokens(text: string, model: string = GEMINI_MODEL_CONFIG.chat): Promise<number> {
         await this.ensureConfigured();
         try {
             const m = this.#model(model);
