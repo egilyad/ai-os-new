@@ -30,6 +30,20 @@ describe('Component Registry navigation integration', () => {
         }
     });
 
+
+    it('exposes Concept Blending as its own Research panel without duplicating the passport entry', () => {
+        const section = NAV_SECTIONS.find((item) => item.id === 'section-research');
+        const item = section?.items.find((entry) => entry.id === 'concept-blender');
+
+        expect(item).toMatchObject({
+            id: 'concept-blender',
+            label: 'Concept Blending',
+            lazy: true,
+            experimental: true,
+        });
+        expect(NAV_SECTIONS.flatMap((item) => item.items).filter((entry) => entry.id === 'concept-blender')).toHaveLength(1);
+    });
+
     it('does not collide with any existing sidebar route or navigation ID', () => {
         const allItems = NAV_SECTIONS.flatMap((section) => section.items);
         const ids = allItems.map((item) => item.id);
