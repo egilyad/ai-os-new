@@ -106,6 +106,18 @@ describe('RunHistoryService', () => {
         expect((await service.list()).map((r) => r.runId)).toEqual(['run-3', 'run-2', 'run-1']);
     });
 
+    it('продолжает сохранения после ошибки хранилища', async () => {
+        const db = fakeDatabase();
+        db.setKv.mockRejectedValueOnce(new Error('indexeddb down'));
+        const service = new RunHistoryService({ database: db });
+        await Promise.all([
+            service.save(record('failed-save', 100)),
+            service.save(record('next-save', 200)),
+        ]);
+        expect(await service.get('failed-save')).toBeNull();
+        expect((await service.list()).map((r) => r.runId)).toEqual(['next-save']);
+    });
+
     it('не ломается при ошибке хранилища', async () => {
         const db = fakeDatabase();
         db.setKv.mockRejectedValueOnce(new Error('indexeddb down'));
