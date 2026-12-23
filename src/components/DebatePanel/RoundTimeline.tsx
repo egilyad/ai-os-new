@@ -72,7 +72,7 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                                     <div
                                         style={{
                                             fontSize: '0.6rem',
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             whiteSpace: 'nowrap',
                                         }}
                                     >
@@ -85,7 +85,7 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                                             flex: 1,
                                             height: 4,
                                             borderRadius: 2,
-                                            background: 'rgba(255,255,255,0.04)',
+                                            background: 'var(--surface-alt)',
                                             overflow: 'hidden',
                                         }}
                                     >
@@ -108,7 +108,7 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                                 <div
                                     style={{
                                         fontSize: '0.58rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         marginTop: '0.1rem',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',
@@ -127,7 +127,7 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                             <div
                                 style={{
                                     fontSize: '0.6rem',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     flexShrink: 0,
                                     textAlign: 'right',
                                 }}
