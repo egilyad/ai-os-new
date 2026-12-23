@@ -155,13 +155,13 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                             onClick={() => onNavigate('agent-tasks')}
                             style={quickLaunchStyle('#0284c7')}
                         >
-                            <Globe size={18} /> Компьютер и браузер (Agent Tasks)
+                            {SemanticDesktopGlyph({ id: 'agent-tasks', size: 20 })} Компьютер и браузер (Agent Tasks)
                         </button>
                         <button
                             onClick={() => onNavigate('knowledge')}
                             style={quickLaunchStyle('#059669')}
                         >
-                            <BookOpen size={18} /> База знаний
+                            {SemanticDesktopGlyph({ id: 'knowledge', size: 20 })} База знаний
                         </button>
                     </div>
                 </div>
@@ -461,6 +461,9 @@ const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) =
             return <svg {...common}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>;
         case 'gemini-live':
             return <svg {...common}><rect x="8" y="3" width="8" height="13" rx="4" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" /></svg>;
+        case 'agent-tasks':
+        case 'browser':
+            return <svg {...common}><rect x="3" y="4" width="18" height="15" rx="2" /><path d="M3 8h18M6 6h.1M9 6h.1M12 6h.1" /><path d="M10 11l5 3-2.2.7-.8 2.3z" /></svg>;
         case 'analytics':
         case 'key-usage-analytics':
             return <svg {...common}><path d="M4 20V4M4 20h17M7 16l4-5 3 2 5-7" /><path d="M16 6h3v3" /></svg>;
