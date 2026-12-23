@@ -20,7 +20,7 @@ export function GoogleChatTab({ model }: GoogleChatTabProps) {
     const [streaming, setStreaming] = useState(false);
     const [loading, setLoading] = useState(false);
     const [thinkingEnabled, setThinkingEnabled] = useState(false);
-    const [groundingEnabled, setGroundingEnabled] = useState(false);
+    const groundingEnabled = false;
     const [imageBase64, setImageBase64] = useState('');
     const [imageMime, setImageMime] = useState('');
     const [error, setError] = useState<string | null>(null);
