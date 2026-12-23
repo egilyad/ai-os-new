@@ -120,7 +120,7 @@ export class GoogleGenAIService {
         this.#lastKeyFetch = Date.now();
     }
 
-    #model(modelName = GEMINI_MODEL_CONFIG.chat, options?: SendMessageOptions): GenerativeModel {
+    #model(modelName: string = GEMINI_MODEL_CONFIG.chat, options?: SendMessageOptions): GenerativeModel {
         if (!this.#client) throw new Error('GoogleGenAI not configured — call setApiKey() first');
         const generationConfig: Record<string, unknown> = {};
         if (options?.temperature !== undefined) generationConfig.temperature = options.temperature;
