@@ -56,3 +56,4 @@ jobs:
           src/kernel/services/ek/dexie-ek-material-store.test.ts
           src/kernel/services/ek/ek-workflow.test.ts
           src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.test.tsx
+          src/kernel/services/ek/ek-snippet-source.test.ts
