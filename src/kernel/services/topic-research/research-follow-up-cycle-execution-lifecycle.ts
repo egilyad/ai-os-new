@@ -187,7 +187,7 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     const queueCalculatedAt = Date.parse(input.queue.calculatedAt);
     const matchingHistories = (histories as readonly ResearchFollowUpReviewHistory[])
       .filter(history => history.queueId === input.queue.id || Date.parse(history.reviewedAt) <= queueCalculatedAt)
-      .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
+      .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt));
     const entries = new Map<string, ResearchFollowUpReviewHistory['entries'][number]>();
     for (const history of matchingHistories) {
       for (const entry of history.entries) entries.set(entry.taskId, entry);
