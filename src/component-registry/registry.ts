@@ -74,6 +74,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
         'src/kernel/service-registration/phase112-stochastic-search.ts',
       ],
       panelId: 'stochastic-exclusion-search',
+      panelPath: 'src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx',
       storeId: 'ses-session',
       testPaths: [
         'src/kernel/services/ses/ses-loop-engine.test.ts',
