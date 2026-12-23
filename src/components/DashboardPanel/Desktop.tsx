@@ -20,8 +20,9 @@ const quickLaunchStyle = (color: string): React.CSSProperties => ({
     padding: '0.7rem 1.1rem',
     borderRadius: 12,
     cursor: 'pointer',
-    border: `1px solid ${color}55`,
-    background: `${color}1a`,
+    border: `1px solid ${color}44`,
+    background: 'linear-gradient(145deg, #fffefa 0%, #f4ece2 100%)',
+    boxShadow: '0 3px 12px rgba(91, 67, 48, 0.06)',
     color: 'var(--text-main)',
     fontWeight: 700,
     fontSize: '0.88rem',
@@ -151,13 +152,13 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         </button>
                         <button
                             onClick={() => onNavigate('agent-tasks')}
-                            style={quickLaunchStyle('#0284c7')}
+                            style={quickLaunchStyle('#A85F43')}
                         >
                             {SemanticDesktopGlyph({ id: 'agent-tasks', size: 20 })} Компьютер и браузер (Agent Tasks)
                         </button>
                         <button
                             onClick={() => onNavigate('knowledge')}
-                            style={quickLaunchStyle('#059669')}
+                            style={quickLaunchStyle('#A85F43')}
                         >
                             {SemanticDesktopGlyph({ id: 'knowledge', size: 20 })} База знаний
                         </button>
