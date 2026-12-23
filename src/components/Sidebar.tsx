@@ -13,6 +13,7 @@ import {
 import { QuickAccess } from './Sidebar/QuickAccess';
 import { NavBadge } from './Sidebar/NavBadge';
 import { useNavBadgeSubscriptions } from './Sidebar/useNavBadgeSubscriptions';
+import { normalizeAppRoute } from '../shared/utils/normalize-app-route';
 
 interface SidebarProps {
     isCollapsed: boolean;
@@ -58,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const staticNavSections = NAV_SECTIONS.map((section) => ({
         ...section,
         items: section.items.filter((item) => {
-            const routePath = item.path ?? `/${item.id}`;
+            const routePath = normalizeAppRoute(item.path ?? item.id);
             const duplicate = seenNavIds.has(item.id) || seenNavPaths.has(routePath);
             if (duplicate) return false;
             seenNavIds.add(item.id);
@@ -71,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         .map((section) => ({
             ...section,
             items: section.items.filter((item) => {
-                const routePath = item.path ?? `/${item.id}`;
+                const routePath = normalizeAppRoute(item.path ?? item.id);
                 const duplicate = seenNavIds.has(item.id) || seenNavPaths.has(routePath);
                 if (duplicate) return false;
                 seenNavIds.add(item.id);
