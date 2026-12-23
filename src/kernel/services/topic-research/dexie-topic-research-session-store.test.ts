@@ -150,6 +150,39 @@ describe('DexieTopicResearchSessionStore', () => {
     await expect(store.saveCheckpoint(mutatedHistory, 3)).rejects.toThrow(/append-only/);
   });
 
+  it('round-trips resolution history and prevents rewriting prior decisions', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    const source = {
+      id: 'source-1', uri: 'https://example.test/source', title: 'Primary source',
+      retrievedAt: now,
+    };
+    const entry = {
+      id: 'resolution-1', contradictionId: 'conflict-1', action: 'review' as const,
+      outcome: 'unresolved' as const, reason: 'Evidence remains inconclusive.',
+      reviewedBy: 'researcher', at: now,
+      evidenceRefs: [{ sourceRefId: 'source-1', start: 3, end: 12 }],
+    };
+    const persisted = { ...value, sources: [source], resolutionHistory: [entry] };
+    await store.create(persisted);
+    await expect(store.get(value.id)).resolves.toEqual(persisted);
+
+    const appended = {
+      ...persisted, revision: 2, updatedAt: '2026-12-21T10:01:00.000Z',
+      resolutionHistory: [...persisted.resolutionHistory, {
+        ...entry, id: 'resolution-2', action: 'reopen' as const,
+        outcome: 'scope_difference' as const, at: '2026-12-21T10:01:00.000Z',
+      }],
+    };
+    await store.saveCheckpoint(appended, 1);
+    const rewritten = {
+      ...appended, revision: 3,
+      resolutionHistory: appended.resolutionHistory.map((item, index) =>
+        index === 0 ? { ...item, reason: 'Overwritten decision.' } : item),
+    };
+    await expect(store.saveCheckpoint(rewritten, 2)).rejects.toThrow(/resolution history.*append-only/);
+  });
+
   it('claims and explicitly recovers a running session with monotonically increasing fencing epochs', async () => {
     const store = new DexieTopicResearchSessionStore();
     await store.create(session());
