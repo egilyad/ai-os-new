@@ -58,11 +58,13 @@ export function applyResearchFollowUpFeedback(input: {
   const historyIds = new Set<string>();
   const entryIds = new Set<string>();
   for (const history of reviewHistories) {
-    if (!history || !nonEmpty(history.id) || historyIds.has(history.id)
-        || !nonEmpty(history.sessionId) || !nonEmpty(history.queueId)
+    if (!history || !nonEmpty(history.id) || !nonEmpty(history.sessionId) || !nonEmpty(history.queueId)
         || !Number.isSafeInteger(history.sessionRevision) || history.sessionRevision < 0
         || !Array.isArray(history.entries)) {
-      throw new Error('Review history is malformed or has a duplicate ID.');
+      throw new Error('Review history is malformed.');
+    }
+    if (historyIds.has(history.id)) {
+      throw new Error(`Duplicate review history ID: ${history.id}.`);
     }
     historyIds.add(history.id);
     if (history.sessionId !== freshQueue.sessionId || history.sessionRevision > freshQueue.sessionRevision) {
@@ -78,6 +80,13 @@ export function applyResearchFollowUpFeedback(input: {
           || !stringList(entry.resolutionHistoryEntryIds) || !nonEmpty(entry.detail)
           || !Number.isFinite(Date.parse(entry.reviewedAt))) {
         throw new Error('Review history contains an invalid or duplicate entry.');
+      }
+      if ((entry.executionStatus === 'failed' && entry.disposition !== 'rejected')
+          || (entry.executionStatus === 'blocked' && entry.disposition !== 'blocked')
+          || (entry.executionStatus === 'skipped' && entry.disposition !== 'skipped')
+          || (entry.executionStatus === 'partial' && entry.disposition !== 'needs_review')
+          || (entry.disposition === 'accepted' && entry.missingCriteria.length > 0)) {
+        throw new Error('Review disposition does not match execution status or criteria.');
       }
       entryIds.add(entry.id);
       latest.set(entry.taskId, entry);
