@@ -224,13 +224,13 @@ export const SchedulerPanel: React.FC = () => {
                     padding: '20px 24px',
                     borderRadius: 16,
                     marginBottom: 20,
-                    background: 'rgba(15,23,42,0.7)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(148,163,184,0.1)',
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                     <Calendar size={22} color="var(--accent-color)" />
-                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--slate-200)' }}>
+                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--text-main)' }}>
                         {lang === 'ru' ? TECHNIQUE.nameRu : TECHNIQUE.name}
                     </h2>
                     <span
@@ -247,11 +247,11 @@ export const SchedulerPanel: React.FC = () => {
                     </span>
                     <div style={{ flex: 1 }} />
                     <Toggle checked={enabled} onChange={handleToggle} />
-                    <span style={{ fontSize: 13, color: enabled ? 'var(--success)' : 'var(--slate-500)', fontWeight: 500 }}>
+                    <span style={{ fontSize: 13, color: enabled ? 'var(--success)' : 'var(--text-muted)', fontWeight: 500 }}>
                         {enabled ? t('scheduler.active') : t('scheduler.disabled')}
                     </span>
                 </div>
-                <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+                <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                     {lang === 'ru' ? TECHNIQUE.descriptionRu : TECHNIQUE.description}
                 </p>
             </div>
@@ -262,13 +262,13 @@ export const SchedulerPanel: React.FC = () => {
                     padding: '20px 24px',
                     borderRadius: 16,
                     marginBottom: 20,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(59,130,246,0.15)',
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                     <Plus size={18} color="var(--accent-color)" />
-                    <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--slate-200)' }}>
+                    <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--text-main)' }}>
                         {t('scheduler.create_title') ?? 'Create schedule'}
                     </h3>
                 </div>
@@ -278,12 +278,12 @@ export const SchedulerPanel: React.FC = () => {
                         placeholder={t('scheduler.namePlaceholder') ?? 'Schedule name'}
                         value={name}
                         onChange={e => setName(e.target.value)}
-                        style={{ padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-200)' }}
+                        style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-panel)', color: 'var(--text-main)' }}
                     />
                     <select
                         value={agentId}
                         onChange={e => setAgentId(e.target.value)}
-                        style={{ padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-200)' }}
+                        style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-panel)', color: 'var(--text-main)' }}
                     >
                         <option value="">{t('scheduler.selectAgent') ?? 'Select agent'}</option>
                         {agents.map(a => (
@@ -293,7 +293,7 @@ export const SchedulerPanel: React.FC = () => {
                     <select
                         value={frequency}
                         onChange={e => setFrequency(e.target.value as ScheduleFrequency)}
-                        style={{ padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-200)' }}
+                        style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-panel)', color: 'var(--text-main)' }}
                     >
                         <option value="hourly">hourly — 0 * * * *</option>
                         <option value="daily">daily — 0 9 * * *</option>
@@ -306,7 +306,7 @@ export const SchedulerPanel: React.FC = () => {
                         value={cronExpression}
                         onChange={e => setCronExpression(e.target.value)}
                         disabled={frequency !== 'custom'}
-                        style={{ padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: frequency !== 'custom' ? 'rgba(15,23,42,0.3)' : 'rgba(15,23,42,0.6)', color: 'var(--slate-200)' }}
+                        style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: frequency !== 'custom' ? 'var(--surface-alt)' : 'var(--bg-panel)', color: 'var(--text-main)' }}
                     />
                 </div>
                 <textarea
@@ -314,7 +314,7 @@ export const SchedulerPanel: React.FC = () => {
                     value={taskPrompt}
                     onChange={e => setTaskPrompt(e.target.value)}
                     rows={3}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-200)', resize: 'vertical', marginBottom: 10 }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-panel)', color: 'var(--text-main)', resize: 'vertical', marginBottom: 10 }}
                 />
                 <button
                     onClick={() => void handleCreate()}
@@ -335,13 +335,13 @@ export const SchedulerPanel: React.FC = () => {
                     padding: '20px 24px',
                     borderRadius: 16,
                     marginBottom: 20,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(59,130,246,0.15)',
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
                     <Clock size={18} color="var(--accent-color)" />
-                    <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--slate-200)' }}>
+                    <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--text-main)' }}>
                         {t('scheduler.list_title') ?? 'Schedules'}
                     </h3>
                     <div style={{ flex: 1 }} />
@@ -356,7 +356,7 @@ export const SchedulerPanel: React.FC = () => {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t('scheduler.search_placeholder') ?? 'Search schedules…'}
                             aria-label={t('scheduler.search_placeholder') ?? 'Search schedules'}
-                            style={{ padding: '6px 10px 6px 28px', borderRadius: 8, border: 'var(--1px solid var(--border-default))', background: 'rgba(15,23,42,0.6)', color: 'var(--slate-200)', fontSize: 12, width: 180 }}
+                            style={{ padding: '6px 10px 6px 28px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-panel)', color: 'var(--text-main)', fontSize: 12, width: 180 }}
                         />
                     </div>
                     <button
@@ -364,7 +364,7 @@ export const SchedulerPanel: React.FC = () => {
                         disabled={seedingDemo}
                         title={t('scheduler.seed_demo') ?? 'Load demo schedules'}
                         aria-label={t('scheduler.seed_demo') ?? 'Load demo schedules'}
-                        style={{ padding: 6, borderRadius: 6, border: 'var(--1px solid var(--border-default))', background: 'transparent', cursor: 'pointer', color: 'var(--slate-400)' }}
+                        style={{ padding: 6, borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)' }}
                     >
                         ☕
                     </button>
@@ -372,41 +372,41 @@ export const SchedulerPanel: React.FC = () => {
                         onClick={() => void load()}
                         title={t('scheduler.refresh') ?? 'Refresh'}
                         aria-label={t('scheduler.refresh') ?? 'Refresh'}
-                        style={{ padding: 6, borderRadius: 6, border: 'var(--1px solid var(--border-default))', background: 'transparent', cursor: 'pointer', color: 'var(--slate-400)', display: 'inline-flex' }}
+                        style={{ padding: 6, borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', display: 'inline-flex' }}
                     >
                         <RefreshCw size={14} />
                     </button>
                 </div>
 
                 {loading ? (
-                    <div style={{ color: 'var(--slate-500)', fontSize: 13, textAlign: 'center', padding: 16 }}>Loading…</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: 16 }}>Loading…</div>
                 ) : schedules.length === 0 ? (
-                    <div style={{ padding: 16, textAlign: 'center', color: 'var(--slate-500)', fontSize: 13, border: '1px dashed rgba(255,255,255,0.08)', borderRadius: 8, marginBottom: 12 }}>
+                    <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13, border: '1px dashed var(--border)', borderRadius: 8, marginBottom: 12 }}>
                         {t('scheduler.no_schedules')}
                     </div>
                 ) : filteredSchedules.length === 0 ? (
-                    <div style={{ padding: 16, textAlign: 'center', color: 'var(--slate-500)', fontSize: 13, border: '1px dashed rgba(255,255,255,0.08)', borderRadius: 8, marginBottom: 12 }}>
+                    <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13, border: '1px dashed var(--border)', borderRadius: 8, marginBottom: 12 }}>
                         {t('scheduler.no_search_results') ?? 'Ничего не найдено по запросу'}
                     </div>
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
                         {filteredSchedules.map(s => (
-                            <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8, background: 'rgba(15,23,42,0.4)', border: '1px solid rgba(59,130,246,0.12)' }}>
+                            <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--bg-panel)', border: '1px solid rgba(59,130,246,0.12)' }}>
                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--slate-200)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
-                                    <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
+                                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         {s.agentName ?? s.agentId} — {s.cronExpression} — {s.enabled ? 'enabled' : 'disabled'} — runs {s.runCount} — next {s.nextRun ? new Date(s.nextRun).toLocaleString() : '—'}
                                     </div>
-                                    {s.taskParams?.prompt && <div style={{ fontSize: 11, color: 'var(--slate-400)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.taskParams.prompt}</div>}
+                                    {s.taskParams?.prompt && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.taskParams.prompt}</div>}
                                 </div>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--slate-400)' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text-muted)' }}>
                                     <input type="checkbox" checked={s.enabled} onChange={e => void handleToggleSchedule(s.id, e.target.checked)} />
                                     enabled
                                 </label>
                                 <button onClick={() => void handleTrigger(s.id)} disabled={busy} title={t('scheduler.trigger_now') ?? 'Trigger now'} aria-label={t('scheduler.trigger_now') ?? 'Trigger now'} style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid rgba(59,130,246,0.2)', background: 'rgba(59,130,246,0.12)', color: 'var(--accent-color)', cursor: 'pointer', display: 'inline-flex' }}>
                                     <Play size={12} />
                                 </button>
-                                <button onClick={() => void handleDelete(s.id)} title={t('scheduler.delete') ?? 'Delete'} aria-label={t('scheduler.delete') ?? 'Delete'} style={{ padding: '6px 8px', borderRadius: 6, border: 'var(--1px solid var(--error-tint))', background: 'rgba(239,68,68,0.12)', color: 'var(--error)', cursor: 'pointer', display: 'inline-flex' }}>
+                                <button onClick={() => void handleDelete(s.id)} title={t('scheduler.delete') ?? 'Delete'} aria-label={t('scheduler.delete') ?? 'Delete'} style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--error-tint)', background: 'rgba(239,68,68,0.12)', color: 'var(--error)', cursor: 'pointer', display: 'inline-flex' }}>
                                     <Trash2 size={12} />
                                 </button>
                             </div>
@@ -414,15 +414,15 @@ export const SchedulerPanel: React.FC = () => {
                     </div>
                 )}
 
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--slate-300)', marginBottom: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-main)', marginBottom: 8 }}>
                     {t('scheduler.available_agents')}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {agents.map(a => (
-                        <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, background: 'rgba(15,23,42,0.4)', border: '1px solid rgba(59,130,246,0.12)' }}>
-                            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--slate-200)' }}>{a.name}</span>
-                            <span style={{ fontSize: 10, color: 'var(--slate-500)' }}>id: {a.id}</span>
-                            <span style={{ fontSize: 11, color: 'var(--slate-400)', marginLeft: 'auto' }}>{a.role}</span>
+                        <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, background: 'var(--bg-panel)', border: '1px solid rgba(59,130,246,0.12)' }}>
+                            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-main)' }}>{a.name}</span>
+                            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>id: {a.id}</span>
+                            <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 'auto' }}>{a.role}</span>
                         </div>
                     ))}
                 </div>
