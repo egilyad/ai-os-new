@@ -21,7 +21,7 @@ function readText(p) {
 }
 
 function countTsFiles() {
-    const files = walk(SRC).filter((p) => /\.tsx?$/.test(p) && !p.startsWith(join(SRC, 'generated') + '/'));
+    const files = walk(SRC).filter((p) => /\.tsx?$/.test(p) && !p.startsWith(join(SRC, 'generated') + (process.platform === 'win32' ? '\\' : '/')));
     const tests = files.filter((p) => /\.(test|spec)\.tsx?$/.test(p));
     const app = files.filter((p) => !/\.(test|spec)\.tsx?$/.test(p));
     let loc = 0;
