@@ -103,7 +103,7 @@ const QualityCard: React.FC<{
                         style={{
                             fontWeight: 600,
                             fontSize: 14,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         {technique.nameRu}
@@ -111,7 +111,7 @@ const QualityCard: React.FC<{
                     <span
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontStyle: 'italic',
                         }}
                     >
@@ -122,7 +122,7 @@ const QualityCard: React.FC<{
                     style={{
                         margin: '0 0 6px 0',
                         fontSize: 12,
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         lineHeight: 1.4,
                     }}
                 >
@@ -155,7 +155,7 @@ const QualityCard: React.FC<{
                         >
                             {metrics.confidence}
                         </span>
-                        <span style={{ fontSize: 10, color: 'var(--slate-500)' }}>
+                        <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                             n={metrics.totalActivations}
                         </span>
                         <span style={{ fontSize: 10, color: 'var(--slate-600)' }}>
@@ -260,17 +260,17 @@ export const DebateQualityPanel: React.FC = () => {
                     padding: '20px 24px',
                     borderRadius: 16,
                     marginBottom: 20,
-                    background: 'rgba(15,23,42,0.7)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(148,163,184,0.1)',
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                     <Sliders size={22} color="#a855f7" />
-                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--slate-200)' }}>
+                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--text-main)' }}>
                         {t('quality.nav_title', { defaultValue: 'Качество дебатов' })}
                     </h2>
                 </div>
-                <p style={{ margin: '0 0 16px 0', fontSize: 13, color: 'var(--slate-400)' }}>
+                <p style={{ margin: '0 0 16px 0', fontSize: 13, color: 'var(--text-muted)' }}>
                     {t('quality.description', {
                         defaultValue:
                             'Включай и отключай 56 техник улучшения качества дебатов. P0 — базовые, P1 — продвинутые, P2 — экспериментальные.',
@@ -279,7 +279,7 @@ export const DebateQualityPanel: React.FC = () => {
 
                 {/* Stats + actions */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 13, color: 'var(--slate-400)' }}>
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                         {enabledCount}/{totalCount} {t('quality.active', { defaultValue: 'активно' })}
                     </span>
                     <div style={{ flex: 1 }} />
@@ -333,7 +333,7 @@ export const DebateQualityPanel: React.FC = () => {
                             borderRadius: 8,
                             border: '1px solid rgba(148,163,184,0.3)',
                             background: 'rgba(148,163,184,0.1)',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-muted)',
                             fontSize: 12,
                             cursor: 'pointer',
                         }}
@@ -358,7 +358,7 @@ export const DebateQualityPanel: React.FC = () => {
                             borderRadius: 16,
                             marginBottom: 16,
                             overflow: 'hidden',
-                            background: 'rgba(15,23,42,0.5)',
+                            background: 'var(--bg-panel)',
                             border: `1px solid ${color}20`,
                         }}
                     >
@@ -399,11 +399,11 @@ export const DebateQualityPanel: React.FC = () => {
                                 <ChevronDown size={18} color={color} />
                             )}
                             <span
-                                style={{ fontWeight: 700, fontSize: 15, color: 'var(--slate-200)', flex: 1 }}
+                                style={{ fontWeight: 700, fontSize: 15, color: 'var(--text-main)', flex: 1 }}
                             >
                                 {t(`quality.category.${category}`)}
                             </span>
-                            <span style={{ fontSize: 12, color: 'var(--slate-500)', marginRight: 12 }}>
+                            <span style={{ fontSize: 12, color: 'var(--text-muted)', marginRight: 12 }}>
                                 {catEnabled}/{items.length}
                             </span>
                             <div style={{ display: 'flex', gap: 6 }}>
@@ -491,7 +491,7 @@ export const DebateQualityPanel: React.FC = () => {
                     background: 'rgba(168,85,247,0.06)',
                     border: '1px solid rgba(168,85,247,0.15)',
                     fontSize: 12,
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-muted)',
                     textAlign: 'center',
                 }}
             >
