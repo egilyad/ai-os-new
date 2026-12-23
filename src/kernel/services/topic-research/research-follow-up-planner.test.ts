@@ -74,6 +74,20 @@ describe('research follow-up planner', () => {
     })).toThrow(/Cycle detected/);
   });
 
+  it('rejects malformed dependency edge acceptance rules', () => {
+    const malformedSession = {
+      ...session,
+      grid: {
+        nodes: session.grid.nodes.map(question => question.id === 'q2'
+          ? { ...question, dependsOn: [{ questionId: 'q1', kind: 'answer_dependency', acceptEpistemicStatuses: 'complete' }] }
+          : question),
+      },
+    } as unknown as TopicResearchSessionRecord;
+    expect(() => planResearchFollowUps({
+      session: malformedSession, queue, calculatedAt: '2026-12-21T01:00:00Z',
+    })).toThrow(/malformed dependency edge/);
+  });
+
   it('rejects malformed task snapshots before building dependency maps', () => {
     const malformedTasks = [
       { ...task('missing-questions', 'q1', 0.5), questionIds: undefined },
