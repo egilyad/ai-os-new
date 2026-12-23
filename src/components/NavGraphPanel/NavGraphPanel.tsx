@@ -32,7 +32,7 @@ const NavGraphPanel: React.FC = () => {
                     color,
                     size: 12,
                     title: `${item.label ?? t(item.labelKey)}\nраздел: ${t(section.labelKey)}`,
-                    openTarget: item.id,
+                    openTarget: item.path ?? item.id,
                 });
                 edges.push({ id: `e:${section.id}:${item.id}`, from: nodeId, to: sectionNodeId, color, width: 1 });
             }
@@ -56,7 +56,7 @@ const NavGraphPanel: React.FC = () => {
                     edges={edges}
                     onClickNode={(n) => {
                         const target = n.openTarget as string | undefined;
-                        if (target) navigate(`/${target}`);
+                        if (target) navigate(target.startsWith('/') ? target : `/${target}`);
                     }}
                     height={640}
                 />
