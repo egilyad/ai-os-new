@@ -189,13 +189,13 @@ const TopicResearchPanel: React.FC = () => {
     };
 
     return (
-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '1.5rem', color: 'var(--slate-200)' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '1.5rem', color: 'var(--text-main)' }}>
             <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 20 }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: '1.2rem', fontWeight: 750 }}>
                         <Layers size={21} color="#8b5cf6" /> Topic Research System
                     </div>
-                    <div style={{ color: 'var(--slate-500)', fontSize: '0.82rem', marginTop: 5 }}>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 5 }}>
                         Persistent research sessions, question grids, evidence and coverage history.
                     </div>
                 </div>
@@ -206,7 +206,7 @@ const TopicResearchPanel: React.FC = () => {
                     </button>
                     <button type="button" onClick={() => void refresh()} disabled={loading || commandBusy}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 8,
-                            border: '1px solid var(--border-default)', background: 'var(--surface-alt)', color: 'var(--slate-300)', cursor: 'pointer' }}>
+                            border: '1px solid var(--border-default)', background: 'var(--surface-alt)', color: 'var(--text-main)', cursor: 'pointer' }}>
                         <RefreshCw size={14} /> Refresh
                     </button>
                 </div>
@@ -218,35 +218,35 @@ const TopicResearchPanel: React.FC = () => {
                 <button type="button" onClick={() => void handleCreateSession()} disabled={commandBusy || !newTitle.trim() || !newTopic.trim()}>Create session</button>
             </section>}
             {error && <div role="alert" style={{ padding: 12, marginBottom: 14, borderRadius: 8, color: '#fca5a5', background: 'rgba(239,68,68,.08)' }}>{error}</div>}
-            {loading ? <div style={{ color: 'var(--slate-500)', padding: 24 }}>Loading persisted sessions…</div> : (
+            {loading ? <div style={{ color: 'var(--text-muted)', padding: 24 }}>Loading persisted sessions…</div> : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(230px, 0.8fr) minmax(0, 2fr)', gap: 16 }}>
                     <aside style={{ border: '1px solid var(--border-default)', borderRadius: 10, padding: 12, minHeight: 220 }}>
-                        <div style={{ fontSize: 12, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 10 }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 10 }}>
                             Sessions · {sessions.length}
                         </div>
-                        {sessions.length === 0 ? <div style={{ color: 'var(--slate-500)', fontSize: 13 }}>No persisted research sessions yet.</div> : sessions.map((session) => (
+                        {sessions.length === 0 ? <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>No persisted research sessions yet.</div> : sessions.map((session) => (
                             <button key={session.id} type="button" onClick={() => setSelectedId(session.id)}
                                 aria-pressed={selectedId === session.id}
                                 style={{ width: '100%', textAlign: 'left', display: 'block', padding: 10, marginBottom: 6, borderRadius: 8,
                                     border: selectedId === session.id ? '1px solid var(--accent)' : '1px solid transparent',
                                     background: selectedId === session.id ? 'var(--accent-tint)' : 'transparent',
-                                    color: 'var(--slate-200)', cursor: 'pointer' }}>
+                                    color: 'var(--text-main)', cursor: 'pointer' }}>
                                 <div style={{ fontSize: 13, fontWeight: 650 }}>{session.title}</div>
-                                <div style={{ fontSize: 11, color: 'var(--slate-500)', marginTop: 4 }}>{session.status} · rev {session.revision}</div>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{session.status} · rev {session.revision}</div>
                             </button>
                         ))}
                     </aside>
                     <main style={{ border: '1px solid var(--border-default)', borderRadius: 10, padding: 16, minWidth: 0 }}>
-                        {!selected ? <div style={{ color: 'var(--slate-500)' }}>Select a session to inspect its persisted research state.</div> : (
+                        {!selected ? <div style={{ color: 'var(--text-muted)' }}>Select a session to inspect its persisted research state.</div> : (
                             <>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                                     <div>
                                         <h2 style={{ margin: 0, fontSize: '1.05rem' }}>{selected.title}</h2>
-                                        <div style={{ color: 'var(--slate-500)', fontSize: 12, marginTop: 5 }}>{selected.id} · {selected.status} · revision {selected.revision}</div>
+                                        <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 5 }}>{selected.id} · {selected.status} · revision {selected.revision}</div>
                                     </div>
                                     <button type="button" onClick={handleExport}
                                         style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 8,
-                                            border: '1px solid var(--border-default)', background: 'var(--surface-alt)', color: 'var(--slate-200)', cursor: 'pointer' }}>
+                                            border: '1px solid var(--border-default)', background: 'var(--surface-alt)', color: 'var(--text-main)', cursor: 'pointer' }}>
                                         <Download size={14} /> Export Markdown
                                     </button>
                                 </div>
@@ -260,7 +260,7 @@ const TopicResearchPanel: React.FC = () => {
                                         ['Cycles', selected.cycles.length],
                                     ].map(([label, value]) => (
                                         <div key={label} style={{ padding: 11, borderRadius: 8, background: 'var(--surface-alt)' }}>
-                                            <div style={{ color: 'var(--slate-500)', fontSize: 11 }}>{label}</div>
+                                            <div style={{ color: 'var(--text-muted)', fontSize: 11 }}>{label}</div>
                                             <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{value}</div>
                                         </div>
                                     ))}
@@ -285,7 +285,7 @@ const TopicResearchPanel: React.FC = () => {
                                     <input aria-label="Question dimension" placeholder="Dimension" value={questionDimension} onChange={(event) => setQuestionDimension(event.target.value)} />
                                     <button type="button" onClick={() => void handleAddQuestion()} disabled={commandBusy || !questionText.trim() || !questionDimension.trim()}>Add question</button>
                                 </div>
-                                {selected.grid.nodes.length === 0 ? <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>No questions recorded.</div> : (
+                                {selected.grid.nodes.length === 0 ? <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>No questions recorded.</div> : (
                                     <div style={{ display: 'grid', gap: 7 }}>
                                         {selected.grid.nodes.map((question) => (
                                             <div key={question.id} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
@@ -313,7 +313,7 @@ const TopicResearchPanel: React.FC = () => {
                                                         </div>;
                                                     })}
                                                 </details>
-                                                <div style={{ color: 'var(--slate-500)', fontSize: 11, marginTop: 5 }}>
+                                                <div style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 5 }}>
                                                     {question.dimension} · {question.epistemicStatus} · {question.executionState} · {question.disposition}
                                                 </div>
                                             </div>
@@ -328,35 +328,35 @@ const TopicResearchPanel: React.FC = () => {
                                 <section aria-label="Coverage Matrix details" style={{ marginTop: 22 }}>
                                     <h3 style={{ fontSize: 13, margin: '0 0 10px' }}>Coverage Matrix · detailed cells</h3>
                                     {selected.coverageSnapshots.length === 0 ? (
-                                        <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>No coverage snapshots recorded.</div>
+                                        <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>No coverage snapshots recorded.</div>
                                     ) : selected.coverageSnapshots.map((snapshot) => (
                                         <div key={snapshot.id} style={{ padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)', marginBottom: 12, background: 'var(--surface-alt)' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 12, fontWeight: 650 }}>
                                                 <span>Cycle {snapshot.cycleNumber} · {snapshot.cells.length} cells</span>
-                                                <span style={{ color: 'var(--slate-500)', fontWeight: 400 }}>{snapshot.calculatedAt} · {snapshot.knownUnknowns.length} known unknowns</span>
+                                                <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{snapshot.calculatedAt} · {snapshot.knownUnknowns.length} known unknowns</span>
                                             </div>
                                             <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
                                                 {snapshot.cells.length === 0 ? (
-                                                    <div style={{ color: 'var(--slate-500)', fontSize: 12 }}>This snapshot contains no assessed cells.</div>
+                                                    <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>This snapshot contains no assessed cells.</div>
                                                 ) : snapshot.cells.map((cell) => {
                                                     const profileNode = selected.profile.nodes.find((node) => node.id === cell.profileNodeId);
                                                     return (
                                                         <article key={cell.id} style={{ border: '1px solid var(--border-default)', borderRadius: 7, padding: 10, background: 'var(--bg-panel)' }}>
                                                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                                                                 <strong style={{ fontSize: 12 }}>{cell.dimension} · {profileNode?.title ?? cell.profileNodeId}</strong>
-                                                                <span data-coverage-state={cell.state} aria-label={`Coverage state: ${cell.state.replaceAll('_', ' ')}`} style={{ fontSize: 11, padding: '3px 7px', borderRadius: 999, border: '1px solid var(--border-default)', color: 'var(--slate-200)' }}>
+                                                                <span data-coverage-state={cell.state} aria-label={`Coverage state: ${cell.state.replaceAll('_', ' ')}`} style={{ fontSize: 11, padding: '3px 7px', borderRadius: 999, border: '1px solid var(--border-default)', color: 'var(--text-main)' }}>
                                                                     {cell.state.replaceAll('_', ' ')}
                                                                 </span>
                                                             </div>
-                                                            <p style={{ fontSize: 12, lineHeight: 1.5, margin: '7px 0', color: 'var(--slate-300)' }}>{cell.explanation || 'No explanation recorded.'}</p>
-                                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, color: 'var(--slate-500)', fontSize: 11 }}>
+                                                            <p style={{ fontSize: 12, lineHeight: 1.5, margin: '7px 0', color: 'var(--text-main)' }}>{cell.explanation || 'No explanation recorded.'}</p>
+                                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, color: 'var(--text-muted)', fontSize: 11 }}>
                                                                 <span>Questions: {cell.questionIds.length ? cell.questionIds.join(', ') : '—'}</span>
                                                                 <span>Claims: {cell.claimIds.length ? cell.claimIds.join(', ') : '—'}</span>
                                                                 <span>Sources: {cell.sourceRefIds.length ? cell.sourceRefIds.join(', ') : '—'}</span>
                                                                 <span>Answer revisions: {cell.answerRevisionIds.length ? cell.answerRevisionIds.join(', ') : '—'}</span>
                                                             </div>
                                                             {cell.knownUnknowns.length > 0 && (
-                                                                <ul style={{ margin: '7px 0 0', paddingLeft: 18, color: 'var(--slate-300)', fontSize: 11 }}>
+                                                                <ul style={{ margin: '7px 0 0', paddingLeft: 18, color: 'var(--text-main)', fontSize: 11 }}>
                                                                     {cell.knownUnknowns.map((item, index) => <li key={index}>{item}</li>)}
                                                                 </ul>
                                                             )}
@@ -367,7 +367,7 @@ const TopicResearchPanel: React.FC = () => {
                                             {snapshot.knownUnknowns.length > 0 && (
                                                 <div style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid var(--border-default)' }}>
                                                     <strong style={{ fontSize: 11 }}>Snapshot known unknowns</strong>
-                                                    <ul style={{ margin: '5px 0 0', paddingLeft: 18, color: 'var(--slate-300)', fontSize: 11 }}>
+                                                    <ul style={{ margin: '5px 0 0', paddingLeft: 18, color: 'var(--text-main)', fontSize: 11 }}>
                                                         {snapshot.knownUnknowns.map((item, index) => <li key={index}>{item}</li>)}
                                                     </ul>
                                                 </div>
