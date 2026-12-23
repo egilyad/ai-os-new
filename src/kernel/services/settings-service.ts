@@ -3,7 +3,7 @@ import { rootLogger } from './logger-service';
 import { safeJsonParse } from '../../kernel/utils/safe-json';
 import { GEMINI_MODEL_CONFIG, PROVIDER_DEFAULT_MODELS } from '../../kernel/utils/provider-default-models';
 import { withTransaction } from '../utils/with-transaction';
-import { isTheme, setTheme } from '../utils/theme-preference';
+import { isTheme, readStoredTheme, setTheme } from '../utils/theme-preference';
 import type {
     ThemeConfig,
     NotificationPreferences,
@@ -272,7 +272,10 @@ export class SettingsService implements ISettingsService {
             const saved = await this.deps.database.getKv<SystemSettings>(SETTINGS_KEY);
             if (saved) {
                 this.settings = this.deepMergeSettings(DEFAULTS, saved);
-                if (saved.theme) this.applySettings({ theme: saved.theme });
+                // The browser preference is canonical; stale IndexedDB defaults must not
+                // overwrite the one-time migrated light theme during startup.
+                const preferredTheme = readStoredTheme() ?? saved.theme;
+                if (preferredTheme) this.applySettings({ theme: preferredTheme });
             }
         } catch (e) {
             LOGGER.error('SettingsService', 'Failed to load settings', { error: e });
