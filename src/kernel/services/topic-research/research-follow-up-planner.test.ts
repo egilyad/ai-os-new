@@ -39,6 +39,22 @@ describe('research follow-up planner', () => {
     expect(plan.deferredTaskIds).toEqual(['task-q2', 'task-q4']);
     expect(plan.waves.flatMap(wave => wave.taskIds)).toEqual(['task-q3']);
   });
+  it('detects a task that depends on its own question instead of treating it as ready', () => {
+    const selfDependentSession = {
+      ...session,
+      grid: {
+        nodes: session.grid.nodes.map(question => question.id === 'q1'
+          ? { ...question, dependsOn: [{ questionId: 'q1', kind: 'answer_dependency' }] }
+          : question),
+      },
+    } as unknown as TopicResearchSessionRecord;
+    expect(() => planResearchFollowUps({
+      session: selfDependentSession,
+      queue: { ...queue, tasks: [task('self-dependent', 'q1', 0.9)] },
+      calculatedAt: '2026-12-21T01:00:00Z',
+    })).toThrow(/Cycle detected/);
+  });
+
   it('rejects a queue from an older session revision', () => {
     expect(() => planResearchFollowUps({
       session, queue: { ...queue, sessionRevision: 4 }, calculatedAt: '2026-12-21T01:00:00Z',
