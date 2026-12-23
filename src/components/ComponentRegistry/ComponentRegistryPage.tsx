@@ -50,7 +50,7 @@ export const ComponentRegistryPage: React.FC = () => {
                             padding: '1rem',
                             border: '1px solid var(--border-subtle)',
                             borderRadius: 10,
-                            background: 'var(--surface-secondary, var(--bg-card))',
+                            background: 'var(--bg-panel)',
                             color: 'inherit',
                             textDecoration: 'none',
                         }}
