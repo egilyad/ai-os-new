@@ -202,9 +202,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         const showItems = hasSearch || !sectionCollapsed;
                         const visibleItems = section.items.filter((item) => {
                             if (q) {
-                                const searchLabel = navLabelKey[item.id]
+                                const searchLabel = item.label ?? (navLabelKey[item.id]
                                     ? t(navLabelKey[item.id]!)
-                                    : (item.label ?? item.id);
+                                    : item.id);
                                 if (!searchLabel.toLowerCase().includes(q)) return false;
                             }
                             return true;
@@ -325,9 +325,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                                 whiteSpace: 'nowrap',
                                                             }}
                                                         >
-                                                            {navLabelKey[item.id]
+                                                            {item.label ?? (navLabelKey[item.id]
                                                                 ? t(navLabelKey[item.id]!)
-                                                                : (item.label ?? t('nav.overview'))}
+                                                                : t('nav.overview'))}
                                                         </span>
                                                         {isPlanned && (
                                                             <span
