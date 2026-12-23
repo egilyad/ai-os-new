@@ -30,20 +30,58 @@ export function applyResearchFollowUpFeedback(input: {
   readonly reviewHistories: readonly ResearchFollowUpReviewHistory[];
 }): ResearchFollowUpFeedbackResult {
   const { freshQueue, reviewHistories } = input;
-  if (!freshQueue.sessionId.trim() || !freshQueue.id.trim()
-      || !Number.isInteger(freshQueue.sessionRevision) || freshQueue.sessionRevision < 0) {
+  const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+  const stringList = (value: unknown): value is readonly string[] =>
+    Array.isArray(value) && value.every(nonEmpty);
+  const dispositions: readonly string[] = ['accepted', 'needs_review', 'rejected', 'blocked', 'skipped'];
+  const executionStatuses: readonly string[] = ['completed', 'partial', 'failed', 'blocked', 'skipped'];
+  const taskKinds: readonly string[] = ['resolve_contradiction', 'fill_coverage_gap',
+    'refresh_stale_sources', 'improve_source_independence', 'investigate_known_unknown'];
+  if (!freshQueue || !nonEmpty(freshQueue.sessionId) || !nonEmpty(freshQueue.id)
+      || !Number.isSafeInteger(freshQueue.sessionRevision) || freshQueue.sessionRevision < 0
+      || !Number.isFinite(Date.parse(freshQueue.calculatedAt)) || !Array.isArray(freshQueue.tasks)
+      || !Array.isArray(reviewHistories)) {
     throw new Error('Feedback requires a valid fresh queue.');
+  }
+  const queueTaskIds = new Set<string>();
+  for (const task of freshQueue.tasks) {
+    if (!task || !nonEmpty(task.id) || queueTaskIds.has(task.id) || !taskKinds.includes(task.kind)
+        || !Number.isFinite(task.priority) || task.priority < 0 || task.priority > 1
+        || !stringList(task.questionIds) || !stringList(task.contradictionIds)
+        || !stringList(task.sourceIds) || !Array.isArray(task.dimensions)
+        || !nonEmpty(task.profileNodeId) || !nonEmpty(task.explanation) || !stringList(task.signals)) {
+      throw new Error('Fresh queue contains an invalid task or duplicate task ID.');
+    }
+    queueTaskIds.add(task.id);
   }
   const latest = new Map<string, ResearchFollowUpReviewEntry>();
   const historyIds = new Set<string>();
+  const entryIds = new Set<string>();
   for (const history of reviewHistories) {
-    if (historyIds.has(history.id)) throw new Error(`Duplicate review history ID: ${history.id}.`);
+    if (!history || !nonEmpty(history.id) || historyIds.has(history.id)
+        || !nonEmpty(history.sessionId) || !nonEmpty(history.queueId)
+        || !Number.isSafeInteger(history.sessionRevision) || history.sessionRevision < 0
+        || !Array.isArray(history.entries)) {
+      throw new Error('Review history is malformed or has a duplicate ID.');
+    }
     historyIds.add(history.id);
     if (history.sessionId !== freshQueue.sessionId || history.sessionRevision > freshQueue.sessionRevision) {
       throw new Error('Review history belongs to another session or a future session revision.');
     }
     if (!Number.isFinite(Date.parse(history.reviewedAt))) throw new Error('Review history has an invalid timestamp.');
-    for (const entry of history.entries) latest.set(entry.taskId, entry);
+    for (const entry of history.entries) {
+      if (!entry || !nonEmpty(entry.id) || entryIds.has(entry.id) || !nonEmpty(entry.taskId)
+          || !taskKinds.includes(entry.kind) || !dispositions.includes(entry.disposition)
+          || !executionStatuses.includes(entry.executionStatus)
+          || !stringList(entry.acceptedCriteria) || !stringList(entry.missingCriteria)
+          || !stringList(entry.answerRevisionIds) || !stringList(entry.sourceIds)
+          || !stringList(entry.resolutionHistoryEntryIds) || !nonEmpty(entry.detail)
+          || !Number.isFinite(Date.parse(entry.reviewedAt))) {
+        throw new Error('Review history contains an invalid or duplicate entry.');
+      }
+      entryIds.add(entry.id);
+      latest.set(entry.taskId, entry);
+    }
   }
 
   const seen = new Set<string>();
