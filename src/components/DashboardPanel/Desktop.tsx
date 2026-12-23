@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Folder, Search, Star, X } from 'lucide-react';
+import { ArrowLeft, Folder, Search, Star, X, LayoutDashboard, MessageSquare, Scale, ChessKnight, Bot, Brain, FlaskConical, Plug, Wallet, Shield, Cable, Workflow, Satellite, Microscope, Stethoscope, BookOpen, Settings, Globe, Dices } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { t as translate } from '../../i18n/translations';
 import { loadLocale } from '../../i18n/translations/index';
@@ -10,28 +10,31 @@ interface DesktopProps {
     onNavigate: (page: string) => void;
 }
 
-const SECTION_EMOJI: Record<string, string> = {
-    'section-dashboard': '🏠',
-    'section-chat': '💬',
-    'section-debates': '⚖️',
-    'section-debate-strategy': '♟️',
-    'section-agents': '🤖',
-    'section-memory': '🧠',
-    'section-research': '🔬',
-    'section-ai-providers': '🔌',
-    'section-budget': '💰',
-    'section-security': '🛡️',
-    'section-integrations': '🔗',
-    'section-techniques': '🧪',
-    'section-fleet': '🛰️',
-    'section-lab': '🧬',
-    'section-diagnostics': '🩺',
-    'section-wiki': '📖',
-    'section-system': '⚙️',
-    'section-google': '🌐',
-    'section-other': '🗂️',
-    'section-randoms': '🎲',
+// Stable section identity: do not derive a folder's appearance from its first app.
+const SECTION_VISUALS: Record<string, { icon: React.ElementType; color: string }> = {
+    'section-dashboard': { icon: LayoutDashboard, color: '#64748b' },
+    'section-chat': { icon: MessageSquare, color: '#0284c7' },
+    'section-debates': { icon: Scale, color: '#7c3aed' },
+    'section-debate-strategy': { icon: ChessKnight, color: '#7c3aed' },
+    'section-agents': { icon: Bot, color: '#c96442' },
+    'section-memory': { icon: Brain, color: '#059669' },
+    'section-research': { icon: Microscope, color: '#059669' },
+    'section-ai-providers': { icon: Plug, color: '#0284c7' },
+    'section-budget': { icon: Wallet, color: '#d97706' },
+    'section-security': { icon: Shield, color: '#64748b' },
+    'section-integrations': { icon: Cable, color: '#0284c7' },
+    'section-techniques': { icon: FlaskConical, color: '#d97706' },
+    'section-fleet': { icon: Satellite, color: '#c96442' },
+    'section-lab': { icon: Microscope, color: '#d97706' },
+    'section-diagnostics': { icon: Stethoscope, color: '#64748b' },
+    'section-wiki': { icon: BookOpen, color: '#059669' },
+    'section-system': { icon: Settings, color: '#64748b' },
+    'section-google': { icon: Globe, color: '#0284c7' },
+    'section-other': { icon: Folder, color: '#64748b' },
+    'section-randoms': { icon: Dices, color: '#d97706' },
+    'section-component-passports': { icon: Workflow, color: '#64748b' },
 };
+const sectionVisual = (id: string) => SECTION_VISUALS[id] ?? { icon: Folder, color: '#64748b' };
 
 const FAVORITES_KEY = 'desktop:favorites';
 
@@ -115,7 +118,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
 
     const openApp = (item: RouteMeta) => onNavigate(item.id);
 
-    const folderColor = (section: NavSection) => section.items[0]?.color ?? '#3b82f6';
+    const folderColor = (section: NavSection) => sectionVisual(section.id).color;
 
     const allItems = NAV_SECTIONS.flatMap((s) => s.items);
     const favoriteItems = allItems.filter((it) => favorites.includes(it.id));
@@ -161,6 +164,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                 <AppTile
                                     key={item.id}
                                     item={item}
+                                    isFavorite={true}
+                                    onToggleFavorite={() => toggleFavorite(item.id)}
                                     color={item.color ?? '#3b82f6'}
                                     labelKey={item.labelKey}
                                     onOpen={() => openApp(item)}
@@ -187,19 +192,19 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     gap: '0.55rem',
                                     padding: '1rem 0.5rem',
                                     borderRadius: 14,
-                                    border: '1px solid rgba(255,255,255,0.05)',
-                                    background: 'rgba(255,255,255,0.02)',
+                                    border: '1px solid var(--border-default, #e2e8f0)',
+                                    background: 'var(--surface-card, #ffffff)',
                                     cursor: 'pointer',
                                     transition: 'all 0.15s',
                                 }}
                                 onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+                                    e.currentTarget.style.background = 'var(--surface-hover, #f1f5f9)';
                                     e.currentTarget.style.borderColor = `${folderColor(section)}55`;
                                     e.currentTarget.style.transform = 'scale(1.04)';
                                 }}
                                 onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
-                                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
+                                    e.currentTarget.style.background = 'var(--surface-card, #ffffff)';
+                                    e.currentTarget.style.borderColor = 'var(--border-default, #e2e8f0)';
                                     e.currentTarget.style.transform = 'scale(1)';
                                 }}
                             >
@@ -207,7 +212,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     style={{
                                         width: 76,
                                         height: 76,
-                                        borderRadius: 16,
+                                        borderRadius: 22,
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -215,11 +220,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                         boxShadow: `0 6px 20px ${folderColor(section)}44`,
                                     }}
                                 >
-                                    {SECTION_EMOJI[section.id] ? (
-                                        <span style={{ fontSize: 34 }}>{SECTION_EMOJI[section.id]}</span>
-                                    ) : (
-                                        <Folder size={34} color="white" />
-                                    )}
+                                    {React.createElement(sectionVisual(section.id).icon, { size: 34, color: 'white', strokeWidth: 1.8 })}
                                 </div>
                                 <BilingualLabel labelKey={section.labelKey} />
                                 <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
@@ -257,8 +258,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         gap: 6,
                         padding: '0.5rem 0.9rem',
                         borderRadius: 10,
-                        border: 'var(--1px solid var(--border-default))',
-                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid var(--border-default)',
+                        background: 'var(--border-default, #e2e8f0)',
                         color: 'var(--slate-200)',
                         cursor: 'pointer',
                         fontWeight: 700,
@@ -289,7 +290,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         maxWidth: 320,
                         padding: '0.45rem 0.75rem',
                         borderRadius: 10,
-                        border: 'var(--1px solid var(--border-default))',
+                        border: '1px solid var(--border-default)',
                         background: 'rgba(255,255,255,0.04)',
                         color: 'var(--slate-100)',
                         fontSize: '0.85rem',
@@ -308,7 +309,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                             height: 26,
                             borderRadius: '50%',
                             border: '1px solid rgba(255,255,255,0.15)',
-                            background: 'rgba(255,255,255,0.06)',
+                            background: 'var(--surface-hover, #f1f5f9)',
                             color: 'var(--slate-400)',
                             cursor: 'pointer',
                         }}
@@ -419,20 +420,20 @@ const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavo
                     gap: '0.55rem',
                     padding: '0.9rem 0.5rem',
                     borderRadius: 14,
-                    border: '1px solid rgba(255,255,255,0.05)',
-                    background: 'rgba(255,255,255,0.02)',
+                    border: '1px solid var(--border-default, #e2e8f0)',
+                    background: 'var(--surface-card, #ffffff)',
                     cursor: 'pointer',
                     width: '100%',
                     transition: 'all 0.15s',
                 }}
                 onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+                    e.currentTarget.style.background = 'var(--surface-hover, #f1f5f9)';
                     e.currentTarget.style.borderColor = `${c}55`;
                     e.currentTarget.style.transform = 'scale(1.04)';
                 }}
                 onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
+                    e.currentTarget.style.background = 'var(--surface-card, #ffffff)';
+                    e.currentTarget.style.borderColor = 'var(--border-default, #e2e8f0)';
                     e.currentTarget.style.transform = 'scale(1)';
                 }}
             >
