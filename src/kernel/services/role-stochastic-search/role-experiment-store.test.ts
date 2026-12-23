@@ -2,18 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { db } = vi.hoisted(() => {
     const makeTable = () => {
-        const rows = new Map<string, any>();
+        const rows = new Map<string, Record<string, unknown>>();
         return {
             rows,
-            put: vi.fn(async (record: any) => { rows.set(record.id, structuredClone(record)); }),
+            put: vi.fn(async (record: Record<string, unknown>) => { rows.set(record.id, structuredClone(record)); }),
             add: vi.fn(async (record: any) => {
-                const key = record.attemptId ?? record.runId ?? record.experimentId;
+                const key = String(record.attemptId ?? record.runId ?? record.experimentId);
                 if (rows.has(key)) throw new Error('ConstraintError');
                 rows.set(key, structuredClone(record));
             }),
-            bulkAdd: vi.fn(async (records: any[]) => {
+            bulkAdd: vi.fn(async (records: Array<Record<string, unknown>>) => {
                 for (const record of records) {
-                    const key = record.runId;
+                    const key = String(record.runId);
                     if (rows.has(key)) throw new Error('ConstraintError');
                     rows.set(key, structuredClone(record));
                 }
@@ -38,7 +38,7 @@ const { db } = vi.hoisted(() => {
                     sortBy: async (sortField: string) =>
                         [...rows.values()]
                             .filter((row) => row[field] === value)
-                            .sort((a, b) => a[sortField] - b[sortField]),
+                            .sort((a, b) => Number(a[sortField]) - Number(b[sortField])),
                 }),
             })),
         };
@@ -49,8 +49,9 @@ const { db } = vi.hoisted(() => {
             roleRuns: makeTable(),
             roleRunAttempts: makeTable(),
             keyValue: makeTable(),
-            transaction: vi.fn(async (_mode: string, ...args: any[]) => {
+            transaction: vi.fn(async (_mode: string, ...args: unknown[]) => {
                 const callback = args[args.length - 1];
+                if (typeof callback !== 'function') throw new Error('Transaction callback is required.');
                 return callback();
             }),
         },
