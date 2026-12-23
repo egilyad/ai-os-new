@@ -202,16 +202,16 @@ describe('ResearchFollowUpExecutionDispatcher', () => {
       idempotencyKey: 'older-attempt', sessionId: 'session-1', cycleNumber: 2,
       questionId: 'task-a', requestHash: 'older', status: 'failed',
       ownerId: 'worker', fencingEpoch: 1, attempts: 1,
-      createdAt: '2026-12-21T12:00:00.000Z',
-      updatedAt: '2026-12-21T14:00:00.000+02:00',
+      createdAt: '2026-12-21T09:00:00.000Z',
+      updatedAt: '2026-12-21T13:00:00.000+02:00',
       error: 'Older retryable failure', retryable: true,
     });
     journal.records.set('newer-attempt', {
       idempotencyKey: 'newer-attempt', sessionId: 'session-1', cycleNumber: 2,
       questionId: 'task-a', requestHash: 'newer', status: 'failed',
       ownerId: 'worker', fencingEpoch: 2, attempts: 1,
-      createdAt: '2026-12-21T12:30:00.000Z',
-      updatedAt: '2026-12-21T12:30:00.000Z',
+      createdAt: '2026-12-21T10:30:00.000Z',
+      updatedAt: '2026-12-21T11:30:00.000Z',
       error: 'Latest non-retryable failure', retryable: false,
     });
     const execute = vi.fn(async (item: ResearchFollowUpTask) => outcome(item.id));
