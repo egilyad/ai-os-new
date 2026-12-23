@@ -5944,3 +5944,7 @@
 :root[data-theme='light'] .provider-action-btn--danger {
   color: var(--error) !important;
 }
+
+:root[data-theme='light'] .modal-error {
+  color: var(--error) !important;
+}
