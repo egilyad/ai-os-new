@@ -371,7 +371,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--slate-500)', marginBottom: '0.55rem' }}>
                         🚧 В разработке
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '1rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 116px), 1fr))', gap: 'clamp(0.55rem, 2vw, 0.9rem)' }}>
                         {inDev.map((item) => (
                             <AppTile
                                 key={item.id}
