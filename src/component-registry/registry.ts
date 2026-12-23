@@ -623,7 +623,10 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       },
     ],
     implementation: {
+      panelId: 'component-enriched-knowledge',
+      panelPath: 'src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.tsx',
       servicePaths: [
+        'src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.tsx',
         'src/kernel/services/ek/enrichment-service.ts',
         'src/kernel/services/ek/syndication-cluster.ts',
         'src/kernel/services/ek/kgd-enrichment-coordinator.ts',
@@ -658,10 +661,10 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     notes: [
       'Phase 119 registers EkWorkflow and DexieEkMaterialStore. The workflow consumes the existing KGD analysis/gap, calls an explicit approval port before source search, retrieves HTTPS sources, enforces same-origin fetch redirects, optionally attaches trust dossiers, clusters syndicated material, and persists approved materials append-only.',
       'The earlier E0 note claiming no approval-gated retrieval, five-category enrichment, trust dossier, syndication clustering or provenance material store existed is stale; those mechanisms are now implemented in enrichment-service.ts, syndication-cluster.ts, kgd-enrichment-coordinator.ts, ek-workflow.ts and dexie-ek-material-store.ts.',
-      'Current ports are injected per run. A concrete production source/search+fetch adapter and trust provider are not established by Phase 119; the approval boundary exists, but the UI does not yet provide a dedicated review/approval workflow.',
+      'Current ports are injected per run. A concrete production source/search+fetch adapter and trust provider are not established by Phase 119. The dedicated panel now provides persisted evidence review and provenance inspection, while retrieval remains disabled until production adapters and explicit approval workflow are registered.',
       'The material contract retains corpus→gap→query→material provenance, source trust metadata and immutable retrieval records. Retrieval does not resolve KGD gaps and does not auto-write into Wiki Brain.',
       'Knowledge Generator and Crystal Vault remain adjacent systems, not substitutes for EK.',
-      'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. Add a distinct Knowledge Enrichment panel later; keep KnowledgePanel and KnowledgeGenPanel intact.',
+      'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. The dedicated Enriched Knowledge review panel is now registered separately; KnowledgePanel and KnowledgeGenPanel remain intact.',
       "STATUS SNAPSHOT · 2026-12-23: Core KGD-directed enrichment, explicit query approval gate, HTTPS source retrieval port, same-origin redirect check, optional trust dossier, five enrichment categories, syndication clustering, provenance chain, Phase 119 DI registration, append-only Dexie material persistence, coordinator/workflow tests and material-store building blocks exist. Enriched Knowledge remains partially implemented: concrete production search/fetch and trust adapters, dedicated panel for approval/review/material inspection, broader security/integration tests and real-provider/browser verification remain to be completed. Preserve existing Phase 119 work; do not scaffold a duplicate workflow.",
     ],
   },
