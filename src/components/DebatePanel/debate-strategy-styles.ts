@@ -62,9 +62,10 @@ export const s = {
         alignItems: 'center',
         gap: 4,
     },
-    main: { display: 'flex', flex: 1, minHeight: 0, overflow: 'auto', background: 'var(--surface)', color: 'var(--text-main)' },
+    main: { display: 'flex', flex: 1, minHeight: 0, overflow: 'auto', background: 'var(--bg-main, #FAF9F5)', color: 'var(--text-main, #24211E)' },
     palette: {
         width: 160,
+        background: 'var(--bg-panel, #FFFFFF)',
         borderRight: '1px solid var(--border)',
         padding: 8,
         overflowY: 'auto' as const,
@@ -154,6 +155,7 @@ export const s = {
     },
     preview: {
         width: 260,
+        background: 'var(--bg-panel, #FFFFFF)',
         borderLeft: '1px solid var(--border)',
         padding: 8,
         overflowY: 'auto' as const,
@@ -172,7 +174,7 @@ export const s = {
     json: {
         fontFamily: 'monospace',
         fontSize: 9,
-        color: 'var(--text-muted)',
+        color: 'var(--text-main, #24211E)',
         whiteSpace: 'pre-wrap' as const,
         wordBreak: 'break-all' as const,
         background: 'var(--bg-elevated, var(--surface))',
