@@ -132,7 +132,7 @@ export const DebateSessionHeader: React.FC<DebateSessionHeaderProps> = ({
                     {t('debate.round')
                         .replace('{0}', String(session.currentRound))
                         .replace('{1}', String(session.maxRounds))}
-                    <span style={{ color: 'var(--slate-500)', fontSize: '0.75rem' }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                         {' | '}
                         {session.arguments?.filter((a) => a.round === session.currentRound)
                             .length ?? 0}{' '}
@@ -153,7 +153,7 @@ export const DebateSessionHeader: React.FC<DebateSessionHeaderProps> = ({
                             return (
                                 <span
                                     style={{
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         fontSize: '0.7rem',
                                         fontFamily: 'monospace',
                                         marginLeft: 6,
@@ -248,8 +248,8 @@ export const DebateSessionHeader: React.FC<DebateSessionHeaderProps> = ({
                             padding: '4px 8px',
                             borderRadius: 6,
                             fontSize: '0.75rem',
-                            background: 'rgba(30,30,50,0.8)',
-                            color: 'var(--slate-200)',
+                            background: 'var(--surface-alt)',
+                            color: 'var(--text-main)',
                             border: '1px solid rgba(100,116,139,0.3)',
                             cursor: 'pointer',
                         }}
