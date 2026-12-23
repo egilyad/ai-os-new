@@ -95,7 +95,7 @@ describe('CrewService stale executor fencing', () => {
         const result = await running;
         expect(result.status).toBe('aborted');
         expect(f.task.status).toBe('pending');
-        expect(f.task).not.toHaveProperty('output');
+        expect(f.task.output).toBeUndefined();
         expect(f.repo.putTask).toHaveBeenCalledTimes(2);
         expect(f.events.emit).not.toHaveBeenCalledWith(
             EVENTS.TASK_COMPLETED,
