@@ -4,7 +4,7 @@
 
 > Раздел: **Руководство** · Статус: verified · Теги: wiki, ссылки, навигация, граф знаний
 
-Источники: `src/components/WikiPanel/wiki-link-resolver.ts`, `src/components/WikiPanel/wiki-articles.ts`
+Источники: `src/component-registry/wiki-link-resolver.ts`, `src/components/WikiPanel/wiki-articles.ts`
 
 ## Что такое Wiki-ссылки
 

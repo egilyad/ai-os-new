@@ -3,12 +3,12 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1944,
-    "edges": 3671,
+    "nodes": 1945,
+    "edges": 3672,
     "byType": {
       "audit": 25,
       "code": 885,
-      "test": 265,
+      "test": 266,
       "panel": 280,
       "article": 489
     },
@@ -16,7 +16,7 @@
       "audit_test": 26,
       "audit_mention": 64,
       "documents": 267,
-      "test": 387,
+      "test": 388,
       "source": 1305,
       "related": 1622
     }
@@ -1101,6 +1101,16 @@
       "id": "file:src/",
       "type": "code",
       "label": "src/"
+    },
+    {
+      "id": "file:src/component-registry/wiki-link-resolver.test.ts",
+      "type": "test",
+      "label": "src/component-registry/wiki-link-resolver.test.ts"
+    },
+    {
+      "id": "file:src/component-registry/wiki-link-resolver.ts",
+      "type": "code",
+      "label": "src/component-registry/wiki-link-resolver.ts"
     },
     {
       "id": "file:src/components",
@@ -2586,11 +2596,6 @@
       "id": "file:src/components/WikiPanel/wiki-articles.ts",
       "type": "code",
       "label": "src/components/WikiPanel/wiki-articles.ts"
-    },
-    {
-      "id": "file:src/components/WikiPanel/wiki-link-resolver.ts",
-      "type": "code",
-      "label": "src/components/WikiPanel/wiki-link-resolver.ts"
     },
     {
       "id": "file:src/components/WikiPanel/wiki-skillevaluator.ts",
@@ -29534,12 +29539,17 @@
     },
     {
       "from": "wiki:wikilinks",
-      "to": "file:src/components/WikiPanel/wiki-articles.ts",
+      "to": "file:src/component-registry/wiki-link-resolver.test.ts",
+      "kind": "test"
+    },
+    {
+      "from": "wiki:wikilinks",
+      "to": "file:src/component-registry/wiki-link-resolver.ts",
       "kind": "source"
     },
     {
       "from": "wiki:wikilinks",
-      "to": "file:src/components/WikiPanel/wiki-link-resolver.ts",
+      "to": "file:src/components/WikiPanel/wiki-articles.ts",
       "kind": "source"
     },
     {

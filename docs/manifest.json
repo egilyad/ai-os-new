@@ -3838,7 +3838,7 @@
         "граф знаний"
       ],
       "sources": [
-        "src/components/WikiPanel/wiki-link-resolver.ts",
+        "src/component-registry/wiki-link-resolver.ts",
         "src/components/WikiPanel/wiki-articles.ts"
       ],
       "related": [
@@ -3847,7 +3847,9 @@
         "architecture"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/component-registry/wiki-link-resolver.test.ts"
+      ]
     },
     {
       "id": "wiki:theme-warm-paper",
