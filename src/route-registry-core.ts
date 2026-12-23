@@ -34,6 +34,7 @@ export const CORE_SECTIONS: NavSection[] = [
             },
             {
                 id: 'ai-graph-builder',
+                componentId: 'ai-graph-builder',
                 labelKey: 'nav.ai_graph_builder',
                 icon: Icons.gitBranch,
                 color: 'var(--purple)',
