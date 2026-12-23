@@ -60,6 +60,22 @@ describe('Component Registry navigation integration', () => {
         }
     });
 
+    it('routes every implemented passport menu entry to its real panel', () => {
+        const navItems = NAV_SECTIONS.flatMap((section) => section.items);
+
+        for (const passport of listComponentPassports()) {
+            const navItem = navItems.find((item) => item.componentId === passport.id);
+            expect(navItem, `Missing menu entry for ${passport.id}`).toBeDefined();
+
+            if (passport.implementation.panelId) {
+                expect(
+                    PANEL_COMPONENTS[navItem!.id],
+                    `Menu route ${navItem!.id} for ${passport.id} must open its panel, not only the passport page`,
+                ).toBeDefined();
+            }
+        }
+    });
+
     it('keeps a stable detail route for every passport, including planned components', () => {
         const passports = listComponentPassports();
         const detailPaths = passports.map((passport) => `/components/${passport.id}`);
