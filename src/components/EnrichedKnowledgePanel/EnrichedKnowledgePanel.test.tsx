@@ -1,9 +1,8 @@
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import EnrichedKnowledgePanel from './EnrichedKnowledgePanel';
 
-const list = vi.fn();
+const { list } = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock('../../kernel/instances', () => ({
   ekMaterialStore: { list: (...args: unknown[]) => list(...args) },
 }));
