@@ -55,11 +55,11 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  background: linear-gradient(135deg, var(--terracotta, #D97757) 0%, var(--accent) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 15px var(--accent-glow);
 }
 
 .logo-core {
@@ -197,7 +197,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--accent-tint);
   color: var(--accent);
   padding: 0.4rem 0.8rem;
   border-radius: 8px;
@@ -218,7 +218,7 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, var(--terracotta, #D97757) 0%, var(--accent) 100%);
 }
 
 .content-viewport {
