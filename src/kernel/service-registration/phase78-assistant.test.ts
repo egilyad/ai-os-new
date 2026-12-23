@@ -255,7 +255,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.approvalService.request).toHaveBeenCalledTimes(1);
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.lock.acquire).not.toHaveBeenCalled();
-        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only; no release intent
+        expect(h.audit.append).not.toHaveBeenCalled(); // cancelled before execution; no release intent
     });
 
 
