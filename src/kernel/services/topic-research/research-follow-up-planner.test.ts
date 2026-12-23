@@ -74,6 +74,20 @@ describe('research follow-up planner', () => {
     })).toThrow(/Cycle detected/);
   });
 
+  it('rejects malformed task snapshots before building dependency maps', () => {
+    const malformedTasks = [
+      { ...task('missing-questions', 'q1', 0.5), questionIds: undefined },
+      { ...task('invalid-priority', 'q1', 0.5), priority: Number.NaN },
+      { ...task('invalid-dimension', 'q1', 0.5), dimensions: ['unknown'] },
+    ];
+    for (const malformed of malformedTasks) {
+      expect(() => planResearchFollowUps({
+        session, queue: { ...queue, tasks: [malformed] as unknown as ResearchFollowUpTask[] },
+        calculatedAt: '2026-12-21T01:00:00Z',
+      })).toThrow(/malformed|scope arrays|priority/i);
+    }
+  });
+
   it('rejects a queue from an older session revision', () => {
     expect(() => planResearchFollowUps({
       session, queue: { ...queue, sessionRevision: 4 }, calculatedAt: '2026-12-21T01:00:00Z',
