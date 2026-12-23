@@ -5449,3 +5449,64 @@
   color: var(--on-accent, #ffffff);
 }
 
+
+
+/* Light theme: Aquarium and Hive overlays stay readable without recoloring
+   their canvas/tank visualizations. */
+[data-theme='light'] .aquarium-subtitle,
+[data-theme='light'] .aquarium-fish-label,
+[data-theme='light'] .aquarium-legend-item,
+[data-theme='light'] .aquarium-legend-title,
+[data-theme='light'] .aquarium-hint,
+[data-theme='light'] .aquarium-footer-label,
+[data-theme='light'] .hive-subtitle,
+[data-theme='light'] .hive-loading-text,
+[data-theme='light'] .hive-empty-title,
+[data-theme='light'] .hive-empty-desc,
+[data-theme='light'] .hive-core-text {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .aquarium-speech-bubble,
+[data-theme='light'] .aquarium-info-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme='light'] .aquarium-energy-bar-bg {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .aquarium-footer-card,
+[data-theme='light'] .hive-core-badge,
+[data-theme='light'] .hive-inspector {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .aquarium-close-btn {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .aquarium-error-banner,
+[data-theme='light'] .hive-error-banner {
+  color: var(--error, #b91c1c);
+  background: rgba(220, 38, 38, 0.06);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+[data-theme='light'] .aquarium-error-close,
+[data-theme='light'] .hive-error-close {
+  color: var(--error, #b91c1c);
+}
+
+[data-theme='light'] .hive-status-badge {
+  color: var(--text-main);
+}
