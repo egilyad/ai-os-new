@@ -15164,6 +15164,16 @@
       "status": "live"
     },
     {
+      "id": "panel:component-enriched-knowledge",
+      "type": "panel",
+      "panelId": "component-enriched-knowledge",
+      "section": "research",
+      "route": "/component-enriched-knowledge",
+      "component": null,
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:topic-research",
       "type": "panel",
       "panelId": "topic-research",
