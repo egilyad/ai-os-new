@@ -727,4 +727,41 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('keeps Assistant cancellation active while reading the sidecar response body', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        let markBodyStarted!: () => void;
+        const bodyStarted = new Promise<void>(resolve => { markBodyStarted = resolve; });
+        const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => ({
+            ok: true,
+            status: 200,
+            text: () => {
+                requestSignal = init?.signal as AbortSignal;
+                markBodyStarted();
+                return new Promise<string>((_resolve, reject) => {
+                    requestSignal?.addEventListener(
+                        'abort',
+                        () => reject(new DOMException('aborted', 'AbortError')),
+                        { once: true },
+                    );
+                });
+            },
+        } as unknown as Response));
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+
+        const pending = svc.execute('open https://example.com', { signal: controller.signal });
+        await bodyStarted;
+        controller.abort();
+
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+
 });
