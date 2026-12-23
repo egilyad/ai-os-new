@@ -18,6 +18,13 @@ test.describe('AI-OS Data Fleet', () => {
         await dismissWizard(page);
 
         await page.getByRole('button', { name: 'Load demo' }).click();
+        // The panel auto-clears transient errors; capture the actionable cause
+        // before the message disappears instead of waiting only for the seed.
+        await page.waitForTimeout(500);
+        const seedError = page.getByRole('alert');
+        if (await seedError.isVisible().catch(() => false)) {
+            throw new Error(`Crew demo seed failed: ${await seedError.innerText()}`);
+        }
 
         try {
             await expect(page.getByText('Демо: утренняя газета').first()).toBeVisible({ timeout: 20000 });
