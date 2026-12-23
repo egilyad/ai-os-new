@@ -5371,3 +5371,81 @@
 [data-theme='light'] .error-page-btn--secondary:hover {
   background: var(--bg-panel);
 }
+
+
+/* Light theme: shared dialogs and provider modals use readable semantic surfaces. */
+[data-theme='light'] .modal-panel,
+[data-theme='light'] .provider-modal-panel,
+[data-theme='light'] .connector-modal-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme='light'] .modal-sidebar,
+[data-theme='light'] .provider-modal-footer {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .modal-sidebar-footer-text,
+[data-theme='light'] .modal-step-label,
+[data-theme='light'] .connector-webhooks-subtitle {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .modal-close-btn,
+[data-theme='light'] .provider-modal-close-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .modal-close-btn:hover,
+[data-theme='light'] .provider-modal-close-btn:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .provider-modal-header,
+[data-theme='light'] .provider-modal-footer {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .provider-modal-header h2,
+[data-theme='light'] .modal-sidebar-header-text,
+[data-theme='light'] .modal-body-title,
+[data-theme='light'] .connector-modal-title,
+[data-theme='light'] .connector-webhooks-title {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .provider-modal-sub,
+[data-theme='light'] .modal-field-label {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .provider-modal-backdrop,
+[data-theme='light'] .modal-overlay {
+  background: rgba(15, 23, 42, 0.38);
+}
+
+[data-theme='light'] .provider-table-wrapper {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .provider-browse-category--inactive:hover,
+[data-theme='light'] .provider-browse-feature {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .provider-browse-category--active {
+  color: var(--on-accent, #ffffff);
+}
+
