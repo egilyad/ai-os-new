@@ -1,4 +1,4 @@
-import { applyThemeToDocument, resolveInitialTheme } from './kernel/utils/theme-preference';
+import { initializeThemePreference } from './kernel/utils/theme-preference';
 
-// Default to light on first launch; preserve the user's explicit choice thereafter.
-applyThemeToDocument(resolveInitialTheme());
+// Migrate the former dark default once, then respect explicit theme choices.
+initializeThemePreference();
