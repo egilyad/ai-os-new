@@ -1,5 +1,4 @@
 import type {
-  TopicResearchSessionRecord,
   TopicResearchSessionStore,
 } from '../../contracts/topic-research-persistence';
 import type { ResearchFollowUpPersistence } from '../../contracts/topic-research-follow-up-persistence';
