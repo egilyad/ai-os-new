@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import type { TranslationKey } from '../i18n/translations';
 import { sectionVisual } from '../navigation-visuals';
-import { NAV_SECTIONS, getPluginNavSections } from '../route-registry';
+import { getNavigationSections } from '../route-registry';
 import {
     getPinned,
     savePinned,
@@ -14,7 +14,6 @@ import {
 import { QuickAccess } from './Sidebar/QuickAccess';
 import { NavBadge } from './Sidebar/NavBadge';
 import { useNavBadgeSubscriptions } from './Sidebar/useNavBadgeSubscriptions';
-import { normalizeAppRoute } from '../shared/utils/normalize-app-route';
 
 interface SidebarProps {
     isCollapsed: boolean;
@@ -50,40 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     useNavBadgeSubscriptions();
 
-    // Static routes are canonical. Plugin-contributed entries are appended only
-    // when they do not repeat an existing route or visible menu label.
-    const seenNavIds = new Set<string>();
-    const seenNavPaths = new Set<string>();
-
-    // Labels are presentation, not identity: distinct panels may intentionally
-    // share a translated title. Deduplicate only stable ids and route paths.
-    const staticNavSections = NAV_SECTIONS.map((section) => ({
-        ...section,
-        items: section.items.filter((item) => {
-            const routePath = normalizeAppRoute(item.path ?? item.id);
-            const duplicate = seenNavIds.has(item.id) || seenNavPaths.has(routePath);
-            if (duplicate) return false;
-            seenNavIds.add(item.id);
-            seenNavPaths.add(routePath);
-            return true;
-        }),
-    }));
-
-    const pluginNavSections = getPluginNavSections()
-        .map((section) => ({
-            ...section,
-            items: section.items.filter((item) => {
-                const routePath = normalizeAppRoute(item.path ?? item.id);
-                const duplicate = seenNavIds.has(item.id) || seenNavPaths.has(routePath);
-                if (duplicate) return false;
-                seenNavIds.add(item.id);
-                seenNavPaths.add(routePath);
-                return true;
-            }),
-        }))
-        .filter((section) => section.items.length > 0);
-
-    const navSections = [...staticNavSections, ...pluginNavSections];
+    const navSections = getNavigationSections();
 
     const toggleSection = (sectionId: string) => {
         setCollapsedSections((prev) => {
