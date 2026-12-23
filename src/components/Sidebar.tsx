@@ -54,7 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const seenNavPaths = new Set<string>();
     const seenNavLabels = new Set<string>();
     const getVisibleNavLabel = (item: (typeof NAV_SECTIONS)[number]['items'][number]) =>
-        (item.label ?? (navLabelKey[item.id] ? t(navLabelKey[item.id]!) : item.id))
+        (item.label ?? (navLabelKey[item.id] ? t(navLabelKey[item.id]!) : t('nav.overview')))
             .trim()
             .toLocaleLowerCase();
 
@@ -247,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             if (q) {
                                 const searchLabel = item.label ?? (navLabelKey[item.id]
                                     ? t(navLabelKey[item.id]!)
-                                    : item.id);
+                                    : t('nav.overview'));
                                 if (!searchLabel.toLowerCase().includes(q)) return false;
                             }
                             return true;
@@ -282,11 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         aria-expanded={!sectionCollapsed}
                                     >
                                         <span>
-                                            {navLabelKey[section.id]
-                                                ? t(navLabelKey[section.id]!)
-                                                : (section.labelKey === 'nav.section_plugins'
-                                                      ? 'Плагины'
-                                                      : t('nav.overview'))}
+                                            {t(section.labelKey)}
                                         </span>
                                         <ChevronDown
                                             size={14}
