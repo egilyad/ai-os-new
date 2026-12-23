@@ -671,11 +671,23 @@ describe('BrowserUseService (phase70)', () => {
                 requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
             });
         }) as unknown as typeof fetch);
+        const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+            requestSignal = init?.signal as AbortSignal;
+            return new Promise((_resolve, reject) => {
+                if (requestSignal?.aborted) {
+                    reject(new DOMException('aborted', 'AbortError'));
+                    return;
+                }
+                requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock as unknown as typeof fetch);
         const svc = new BrowserUseService({
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
         const pending = svc.act('goto', { url: 'https://example.com' }, { signal: controller.signal });
+        await vi.waitFor(() => expect(requestSignal).toBeDefined());
         controller.abort();
         await expect(pending).rejects.toThrow(/aborted/i);
         expect(requestSignal?.aborted).toBe(true);
