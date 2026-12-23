@@ -4382,7 +4382,7 @@
   min-width: 0;
   padding: 0.3rem 0.5rem;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--bg-panel);
   border: 1px solid var(--border);
   color: var(--text-main);
   font-size: 0.78rem;
@@ -4395,6 +4395,8 @@
   padding: 0 0.65rem;
   gap: 0.4rem;
   white-space: nowrap;
+  background: var(--surface-alt);
+  color: var(--text-main);
   font-size: 0.75rem;
   font-weight: 650;
 }
