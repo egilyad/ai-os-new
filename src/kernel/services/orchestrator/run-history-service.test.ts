@@ -6,6 +6,7 @@ function fakeDatabase() {
     const store = new Map<string, unknown>();
     return {
         store,
+        deleteKv: vi.fn(async (id: string): Promise<void> => { store.delete(id); }),
         getKv: async <T>(id: string): Promise<T | null> => (store.get(id) as T) ?? null,
         setKv: vi.fn(async <T>(id: string, value: T): Promise<void> => {
             store.set(id, value);
@@ -104,6 +105,18 @@ describe('RunHistoryService', () => {
         ]);
         expect(db.store.get('run-history:index')).toEqual(['run-1', 'run-2', 'run-3']);
         expect((await service.list()).map((r) => r.runId)).toEqual(['run-3', 'run-2', 'run-1']);
+    });
+
+    it('удаляет вытесненные записи после обновления индекса', async () => {
+        const db = fakeDatabase();
+        const service = new RunHistoryService({ database: db });
+        for (let i = 0; i <= 200; i++) {
+            await service.save(record(`run-${i}`, i));
+        }
+        expect(await service.get('run-0')).toBeNull();
+        expect(await service.get('run-1')).not.toBeNull();
+        expect(await service.list()).toHaveLength(200);
+        expect(db.deleteKv).toHaveBeenCalledWith('run-history:run-0');
     });
 
     it('продолжает сохранения после ошибки хранилища', async () => {
