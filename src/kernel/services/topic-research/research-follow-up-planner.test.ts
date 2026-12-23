@@ -39,6 +39,33 @@ describe('research follow-up planner', () => {
     expect(plan.deferredTaskIds).toEqual(['task-q2', 'task-q4']);
     expect(plan.waves.flatMap(wave => wave.taskIds)).toEqual(['task-q3']);
   });
+  it('matches Question Grid execution semantics for terminal dispositions and execution states', () => {
+    const cases = [
+      { executionState: 'failed', epistemicStatus: 'complete', disposition: 'none', reason: 'dependency_failed' },
+      { executionState: 'running', epistemicStatus: 'complete', disposition: 'none', reason: 'dependency_not_satisfied' },
+      { executionState: 'pending', epistemicStatus: 'answered_unverified', disposition: 'out_of_scope', reason: 'dependency_not_satisfied' },
+      { executionState: 'pending', epistemicStatus: 'answered_unverified', disposition: 'dismissed', reason: 'dependency_not_satisfied' },
+    ] as const;
+    for (const scenario of cases) {
+      const scenarioSession = {
+        ...session,
+        grid: {
+          nodes: session.grid.nodes.map(question => question.id === 'q1'
+            ? { ...question, ...scenario }
+            : question),
+        },
+      } as unknown as TopicResearchSessionRecord;
+      const plan = planResearchFollowUps({
+        session: scenarioSession,
+        queue: { ...queue, tasks: [task('dependent-q2', 'q2', 0.9)] },
+        calculatedAt: '2026-12-21T01:00:00Z',
+      });
+      expect(plan.blocked).toEqual([
+        expect.objectContaining({ taskId: 'dependent-q2', dependencyQuestionId: 'q1', reason: scenario.reason }),
+      ]);
+    }
+  });
+
   it('does not make dependents wait for unrelated work on an already-satisfied prerequisite', () => {
     const satisfiedSession = {
       ...session,
