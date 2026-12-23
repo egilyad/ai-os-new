@@ -32,7 +32,7 @@ describe('EnrichedKnowledgePanel', () => {
     render(<EnrichedKnowledgePanel />);
     expect(await screen.findAllByText('Evidence source')).toHaveLength(2);
     expect(screen.getByText('A persisted evidence excerpt.')).toBeTruthy();
-    await waitFor(() => expect(list).toHaveBeenCalledWith('wiki-brain'));
+    await waitFor(() => expect(list).toHaveBeenCalledWith());
     expect(screen.getByText('gap-1')).toBeTruthy();
     expect(screen.getByText('test query')).toBeTruthy();
   });
