@@ -112,7 +112,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                         padding: '2px 8px',
                         borderRadius: 6,
                         background: 'rgba(168,85,247,0.15)',
-                        color: '#c4b5fd',
+                        color: 'var(--text-main)',
                         fontWeight: 600,
                     }}
                 >
@@ -304,7 +304,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                                 padding: '10px 12px',
                                 borderRadius: 8,
                                 background: 'rgba(239,68,68,0.08)',
-                                border: 'var(--1px solid var(--error-tint))',
+                                border: '1px solid var(--error-tint)',
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: 6,
@@ -365,7 +365,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                     <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)' }}>
                         Triggers: `you're ignoring` / `as I already said` / `circular` /
                         `irreconcilable` + intensity = hits/6. See{' '}
-                        <code style={{ color: '#c4b5fd' }}>concept-blender.ts:8</code>.
+                        <code style={{ color: 'var(--text-main)' }}>concept-blender.ts:8</code>.
                     </div>
                 </div>
 
@@ -411,7 +411,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                                     padding: '10px 12px',
                                     borderRadius: 8,
                                     background: 'rgba(34,197,94,0.08)',
-                                    border: 'var(--1px solid var(--success-tint))',
+                                    border: '1px solid var(--success-tint)',
                                     fontSize: 12,
                                     color: 'var(--text-main)',
                                     lineHeight: 1.5,
