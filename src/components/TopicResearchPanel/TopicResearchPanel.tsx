@@ -200,7 +200,7 @@ const TopicResearchPanel: React.FC = () => {
                     </button>
                     <button type="button" onClick={() => void refresh()} disabled={loading || commandBusy}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 8,
-                            border: '1px solid var(--border-default)', background: 'var(--surface-secondary)', color: 'var(--slate-300)', cursor: 'pointer' }}>
+                            border: '1px solid var(--border-default)', background: 'var(--surface-alt)', color: 'var(--slate-300)', cursor: 'pointer' }}>
                         <RefreshCw size={14} /> Refresh
                     </button>
                 </div>
@@ -240,7 +240,7 @@ const TopicResearchPanel: React.FC = () => {
                                     </div>
                                     <button type="button" onClick={handleExport}
                                         style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 8,
-                                            border: '1px solid var(--border-default)', background: 'var(--surface-secondary)', color: 'var(--slate-200)', cursor: 'pointer' }}>
+                                            border: '1px solid var(--border-default)', background: 'var(--surface-alt)', color: 'var(--slate-200)', cursor: 'pointer' }}>
                                         <Download size={14} /> Export Markdown
                                     </button>
                                 </div>
@@ -253,7 +253,7 @@ const TopicResearchPanel: React.FC = () => {
                                         ['Coverage snapshots', selected.coverageSnapshots.length],
                                         ['Cycles', selected.cycles.length],
                                     ].map(([label, value]) => (
-                                        <div key={label} style={{ padding: 11, borderRadius: 8, background: 'var(--surface-secondary)' }}>
+                                        <div key={label} style={{ padding: 11, borderRadius: 8, background: 'var(--surface-alt)' }}>
                                             <div style={{ color: 'var(--slate-500)', fontSize: 11 }}>{label}</div>
                                             <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{value}</div>
                                         </div>
