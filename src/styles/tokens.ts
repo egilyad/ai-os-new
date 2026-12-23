@@ -19,6 +19,11 @@ export function cssVar(name: string): string {
 
 /** Pre-resolved `var(--token)` strings for use inside TS-composed style objects. */
 export const tokens = {
+    paper: cssVar('paper'),
+    cream: cssVar('cream'),
+    graphite: cssVar('graphite'),
+    terracotta: cssVar('terracotta'),
+    terracottaStrong: cssVar('terracotta-strong'),
     slate: {
         50: cssVar('slate-50'),
         100: cssVar('slate-100'),
