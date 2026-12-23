@@ -32,7 +32,7 @@ const RecommendationsPanel: React.FC<Props> = ({ recommendations }) => (
                 margin: 0,
                 paddingLeft: '1rem',
                 fontSize: '0.7rem',
-                color: 'var(--slate-400)',
+                color: 'var(--text-secondary)',
                 lineHeight: 1.6,
             }}
         >
