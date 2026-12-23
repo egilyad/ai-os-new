@@ -764,4 +764,19 @@ describe('BrowserUseService (phase70)', () => {
     });
 
 
+    it('health checks the sidecar root when config contains the legacy /execute endpoint', async () => {
+        const fetchMock = vi.fn(async (url: string) => {
+            expect(url).toBe('http://localhost:3100/health');
+            return jsonResponse({ ok: true });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.health()).resolves.toMatchObject({ ok: true, via: 'sidecar', detail: 'ready' });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
 });
