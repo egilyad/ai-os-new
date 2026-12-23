@@ -71,6 +71,47 @@ describe('DexieTopicResearchSessionStore', () => {
     }));
   });
 
+  it('round-trips exact quotes, provisional verifications, and contradiction records', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    const source = {
+      id: 'source-1', uri: 'https://example.test/source', title: 'Primary source',
+      retrievedAt: now,
+    };
+    const answer = {
+      id: 'answer-r1', questionId: 'q1', revision: 1, epistemicStatus: 'answered_unverified' as const,
+      content: 'A provisional answer.', claimIds: ['claim-1'],
+      claimSourceLinks: [{ claimId: 'claim-1', sourceRefId: 'source-1' }],
+      sourceRefIds: ['source-1'],
+      quoteEvidence: [{
+        claimId: 'claim-1', sourceRefId: 'source-1', quote: 'Exact passage',
+        status: 'exact_match' as const, start: 4, end: 18,
+        uri: source.uri, retrievedAt: now,
+      }],
+      evidenceVerifications: [{
+        claimId: 'claim-1', status: 'conflicting' as const,
+        assessments: [
+          { claimId: 'claim-1', sourceRefId: 'source-1', start: 4, end: 18,
+            relation: 'supports' as const, rationale: 'The passage supports the claim.' },
+          { claimId: 'claim-1', sourceRefId: 'source-1', start: 20, end: 31,
+            relation: 'contradicts' as const, rationale: 'A second passage conflicts.' },
+        ],
+      }],
+      contradictions: [{
+        id: 'conflict:claim-1', claimId: 'claim-1', status: 'open' as const,
+        supporting: [{ sourceRefId: 'source-1', start: 4, end: 18 }],
+        opposing: [{ sourceRefId: 'source-1', start: 20, end: 31 }],
+        followUpQuestion: 'Which evidence resolves the conflict?',
+      }],
+      depthLevel: 1 as const, perspectiveTags: [], implementationEvidenceIds: [],
+      unresolvedContradictionIds: ['conflict:claim-1'], crossCheckRecorded: false,
+      knownUnknowns: [], createdAt: now, createdBy: 'researcher',
+    };
+    const persisted = { ...value, sources: [source], answerRevisions: [answer] };
+    await store.create(persisted);
+    await expect(store.get(value.id)).resolves.toEqual(persisted);
+  });
+
   it('rejects duplicate sessions and corrupted or mismatched stored records', async () => {
     const store = new DexieTopicResearchSessionStore();
     const value = session();
