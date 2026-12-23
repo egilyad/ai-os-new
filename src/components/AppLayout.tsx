@@ -124,7 +124,7 @@ export const AppLayout: React.FC = () => {
             // Event payloads may already be absolute app paths (e.g. /components).
             // Prefixing those with another slash creates a protocol-relative URL
             // (//components), which the desktop/webview host correctly rejects.
-            navigate(`/${target.replace(/^\\/+/, '')}`);
+            navigate(`/${target.replace(/^\/+/, '')}`);
         });
         return () => {
             unsub();
@@ -171,7 +171,7 @@ export const AppLayout: React.FC = () => {
         (path: string) => {
             // Sidebar items may provide either `components` or `/components`.
             // Normalize to exactly one leading slash so navigation stays in-app.
-            navigate(`/${path.replace(/^\\/+/, '')}`);
+            navigate(`/${path.replace(/^\/+/, '')}`);
         },
         [navigate],
     );
