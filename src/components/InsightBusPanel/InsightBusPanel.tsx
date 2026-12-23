@@ -61,10 +61,10 @@ export const InsightBusPanel: React.FC = () => {
     if (agents.length === 0) {
         return (
             <div style={{ padding: 20, maxWidth: 1100, margin: '0 auto' }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Insight Bus — {t('nav.insight_bus')}
                 </h2>
-                <div style={{ marginTop: 16, padding: 16, color: 'var(--slate-400)' }}>
+                <div style={{ marginTop: 16, padding: 16, color: 'var(--text-muted)' }}>
                     No agents available
                 </div>
             </div>
@@ -84,7 +84,7 @@ export const InsightBusPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Lightbulb size={22} color="#eab308" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Insight Bus — {t('nav.insight_bus')}
                 </h2>
                 <span
@@ -111,7 +111,7 @@ export const InsightBusPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Cross-round insight accumulation: extracts contradictions (contrast words + topic
                 overlap), surprising arguments (lexical novelty), and foundational premises after
                 each round, then re-injects them into prompts.
@@ -124,7 +124,7 @@ export const InsightBusPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(234,179,8,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -135,7 +135,7 @@ export const InsightBusPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -147,14 +147,14 @@ export const InsightBusPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
                 </label>
-                <span style={{ fontSize: 13, color: 'var(--slate-300)', fontWeight: 600 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-main)', fontWeight: 600 }}>
                     Round
                 </span>
                 <input
@@ -167,9 +167,9 @@ export const InsightBusPanel: React.FC = () => {
                         width: 70,
                         padding: '6px 8px',
                         borderRadius: 8,
-                        background: 'var(--slate-900)',
-                        color: 'var(--slate-100)',
-                        border: 'var(--1px solid var(--border-default))',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
+                        border: '1px solid var(--border)',
                         fontSize: 13,
                     }}
                 />
@@ -193,7 +193,7 @@ export const InsightBusPanel: React.FC = () => {
                 >
                     <RefreshCw size={14} /> Clear
                 </Button>
-                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--slate-500)' }}>
+                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
                     {insights.length} insights · last {Math.min(3, round - 1)} rounds retained
                 </span>
             </div>
@@ -203,9 +203,9 @@ export const InsightBusPanel: React.FC = () => {
                     style={{
                         padding: 12,
                         fontSize: 13,
-                        color: 'var(--slate-400)',
-                        background: 'rgba(15,23,42,0.5)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        color: 'var(--text-muted)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -226,15 +226,15 @@ export const InsightBusPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -248,9 +248,9 @@ export const InsightBusPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -265,7 +265,7 @@ export const InsightBusPanel: React.FC = () => {
                                     style={{
                                         padding: '8px 10px',
                                         borderRadius: 8,
-                                        background: 'rgba(255,255,255,0.03)',
+                                        background: 'var(--surface-alt)',
                                         border: `1px solid ${TYPE_COLOR[ins.type] ?? '#64748b'}33`,
                                         borderLeft: `3px solid ${TYPE_COLOR[ins.type] ?? '#64748b'}`,
                                     }}
@@ -288,7 +288,7 @@ export const InsightBusPanel: React.FC = () => {
                                         >
                                             {TYPE_ICON[ins.type] ?? '•'} {ins.type}
                                         </span>
-                                        <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             r{ins.round} · sig {(ins.significance * 100).toFixed(0)}
                                             %
                                         </span>
@@ -296,7 +296,7 @@ export const InsightBusPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                         }}
                                     >
@@ -305,7 +305,7 @@ export const InsightBusPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginTop: 4,
                                             display: 'flex',
                                             gap: 6,
@@ -341,8 +341,8 @@ export const InsightBusPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -352,7 +352,7 @@ export const InsightBusPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -366,12 +366,12 @@ export const InsightBusPanel: React.FC = () => {
                                 margin: 0,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-300)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
                                 fontSize: 12,
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.5,
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                border: '1px solid var(--border)',
                                 maxHeight: 300,
                                 overflowY: 'auto',
                             }}
@@ -383,9 +383,9 @@ export const InsightBusPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -395,7 +395,7 @@ export const InsightBusPanel: React.FC = () => {
                     <div
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
