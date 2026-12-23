@@ -54,7 +54,7 @@ describe('CrewService stale executor fencing', () => {
             roles: [{ id: 'role-race', name: 'Worker', role: 'worker', goal: '', backstory: '', createdAt: 1, updatedAt: 1 }],
             taskIds: ['task-race'], status: 'ready', createdAt: 1, updatedAt: 1,
         };
-        const task = {
+        const task: { id: string; crewId: string; description: string; expectedOutput: string; assigneeId: string; status: string; createdAt: number; updatedAt: number; output?: string } = {
             id: 'task-race', crewId: 'crew-race', description: 'work',
             expectedOutput: 'result', assigneeId: 'role-race',
             status: 'pending', createdAt: 1, updatedAt: 1,
