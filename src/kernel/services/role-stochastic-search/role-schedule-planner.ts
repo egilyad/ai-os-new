@@ -76,7 +76,7 @@ function buildRoleSequence(config: RoleScheduleConfig): string[] {
 
     if (scheduleMode === 'sequential') {
         return roleIds.flatMap((roleId, index) =>
-            Array.from({ length: config.repeatsPerRole![index] }, () => roleId),
+            Array.from({ length: config.repeatsPerRole![index]! }, () => roleId),
         );
     }
 
