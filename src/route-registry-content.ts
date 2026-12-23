@@ -192,7 +192,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             },
             {
                 id: 'role-stochastic-search',
-                labelKey: 'nav.stochastic_search',
+                labelKey: 'nav.role_stochastic_search',
                 label: 'Role Stochastic Search',
                 icon: Icons.users,
                 color: 'var(--purple)',
@@ -209,7 +209,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             },
             {
                 id: 'topic-research',
-                labelKey: 'nav.research_engine',
+                labelKey: 'nav.topic_research',
                 label: 'Topic Research System',
                 icon: Icons.layers,
                 color: 'var(--purple)',
