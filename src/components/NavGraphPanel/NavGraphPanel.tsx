@@ -2,24 +2,8 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NAV_SECTIONS } from '../../route-registry';
 import { useTranslation } from '../../i18n/useTranslation';
+import { sectionVisual } from '../../navigation-visuals';
 import VisGraph, { type VisGraphNode, type VisGraphEdge } from '../Common/VisGraph';
-
-const SECTION_COLORS: string[] = [
-    '#8b5cf6',
-    '#3b82f6',
-    '#10b981',
-    '#f59e0b',
-    '#ef4444',
-    '#06b6d4',
-    '#ec4899',
-    '#84cc16',
-    '#f97316',
-    '#14b8a6',
-    '#6366f1',
-    '#a855f7',
-    '#f87171',
-    '#38bdf8',
-];
 
 const NavGraphPanel: React.FC = () => {
     const { t } = useTranslation();
@@ -29,8 +13,8 @@ const NavGraphPanel: React.FC = () => {
         const nodes: VisGraphNode[] = [];
         const edges: VisGraphEdge[] = [];
 
-        NAV_SECTIONS.forEach((section, si) => {
-            const color = SECTION_COLORS[si % SECTION_COLORS.length]!;
+        NAV_SECTIONS.forEach((section) => {
+            const color = sectionVisual(section.id).color;
             const sectionNodeId = `section:${section.id}`;
             nodes.push({
                 id: sectionNodeId,
