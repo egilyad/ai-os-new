@@ -585,13 +585,6 @@ export const CORE_SECTIONS: NavSection[] = [
                 lazy: true,
             },
             {
-                id: 'concept-blender',
-                labelKey: 'nav.concept_blender',
-                icon: Icons.flaskConical,
-                color: '#a855f7',
-                lazy: true,
-            },
-            {
                 id: 'belief-mining',
                 labelKey: 'nav.belief_mining',
                 icon: Icons.search,
