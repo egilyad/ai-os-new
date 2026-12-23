@@ -10,14 +10,14 @@ const StrategyDistribution: React.FC<Props> = ({ strategyCounts, agentsCount }) 
     <div
         style={{
             padding: '0.6rem 1.25rem',
-            borderBottom: '1px solid rgba(255,255,255,0.03)',
+            borderBottom: '1px solid var(--border)',
         }}
     >
         <div
             style={{
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                color: 'var(--slate-500)',
+                color: 'var(--text-muted)',
                 marginBottom: '0.35rem',
                 display: 'flex',
                 alignItems: 'center',
