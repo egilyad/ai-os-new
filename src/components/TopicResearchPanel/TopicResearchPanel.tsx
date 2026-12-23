@@ -74,7 +74,7 @@ const TopicResearchPanel: React.FC = () => {
     };
 
     const updateGrid = async (nodes: readonly QuestionNode[]) => {
-        if (!selected) return;
+        if (!selected) return false;
         setCommandBusy(true);
         setError(null);
         try {
@@ -86,8 +86,10 @@ const TopicResearchPanel: React.FC = () => {
                 grid: { ...selected.grid, nodes, updatedAt: at },
             });
             await refresh();
+            return true;
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Unable to update Question Grid.');
+            return false;
         } finally {
             setCommandBusy(false);
         }
@@ -112,15 +114,15 @@ const TopicResearchPanel: React.FC = () => {
             disposition: 'none',
             priority: 0.5,
         };
-        await updateGrid([...selected.grid.nodes, node]);
-        setQuestionText('');
+        if (await updateGrid([...selected.grid.nodes, node])) setQuestionText('');
     };
 
     const handleSaveQuestion = async (question: QuestionNode) => {
         const text = editedQuestions[question.id]?.trim();
         if (!text || text === question.text) return;
-        await updateGrid(selected!.grid.nodes.map((node) => node.id === question.id
+        const saved = await updateGrid(selected!.grid.nodes.map((node) => node.id === question.id
             ? { ...node, text } : node));
+        if (!saved) return;
         setEditedQuestions((current) => {
             const next = { ...current };
             delete next[question.id];
