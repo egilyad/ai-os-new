@@ -95,7 +95,9 @@ export function planResearchFollowUps(input: {
         if (!prerequisite) throw new Error(`Question ${question.id} references missing dependency ${edge.questionId}.`);
         const candidates = tasksByQuestion.get(prerequisite.id) ?? [];
         if (candidates.length) {
-          for (const candidate of candidates) if (candidate !== task.id) deps.add(candidate);
+          // Keep self-dependencies in the graph: silently dropping one would
+          // make a cyclic task look ready and allow it into an execution wave.
+          for (const candidate of candidates) deps.add(candidate);
           continue;
         }
         const reason = blockReason(prerequisite, edge);
