@@ -86,7 +86,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                         >
                             {t('debate.all_agents_failed')}
                         </div>
-                        <div style={{ fontSize: '0.85rem', color: 'var(--slate-400)' }}>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                             {t('debate.agent_errors', { count: errors.length })}
                         </div>
                     </motion.div>
@@ -432,7 +432,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                             style={{
                                                 fontWeight: 700,
                                                 fontSize: '0.85rem',
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                                 marginBottom: '0.25rem',
                                             }}
                                         >
@@ -460,7 +460,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                         <div
                                             style={{
                                                 fontSize: '0.8rem',
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 fontFamily: 'monospace',
                                                 wordBreak: 'break-word',
                                             }}
