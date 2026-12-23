@@ -150,9 +150,40 @@ export function reviewResearchFollowUpBatch(input: {
   /** Allows a newer session revision only when a caller has checkpointed task outcomes first. */
   readonly allowSessionRevisionAdvance?: boolean;
 }): ResearchFollowUpReviewResult {
+  if (!input || typeof input !== 'object') throw new Error('Follow-up review input is invalid.');
   const { session, queue, outcomes, reviewedAt, reviewId } = input;
+  const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+  const stringList = (value: unknown): value is readonly string[] =>
+    Array.isArray(value) && value.every(nonEmpty);
+  const taskKinds = ['resolve_contradiction', 'fill_coverage_gap', 'refresh_stale_sources',
+    'improve_source_independence', 'investigate_known_unknown'];
+  const statuses = ['completed', 'partial', 'failed', 'blocked', 'skipped'];
+  if (!session || typeof session !== 'object' || !nonEmpty(session.id) ||
+      !Number.isSafeInteger(session.revision) || session.revision < 1 ||
+      !Array.isArray(session.answerRevisions) || !Array.isArray(session.sources) ||
+      (session.resolutionHistory !== undefined && !Array.isArray(session.resolutionHistory))) {
+    throw new Error('Follow-up review session snapshot is invalid.');
+  }
+  if (!queue || typeof queue !== 'object' || !nonEmpty(queue.id) ||
+      !nonEmpty(queue.sessionId) || !Number.isSafeInteger(queue.sessionRevision) ||
+      queue.sessionRevision < 1 || !Number.isFinite(Date.parse(queue.calculatedAt)) ||
+      !Array.isArray(queue.tasks) || queue.tasks.some(task => !task || typeof task !== 'object' ||
+        !nonEmpty(task.id) || !taskKinds.includes(task.kind))) {
+    throw new Error('Follow-up review queue snapshot is invalid.');
+  }
+  if (!Array.isArray(outcomes) || outcomes.some(outcome => !outcome || typeof outcome !== 'object' ||
+      !nonEmpty(outcome.taskId) || !statuses.includes(outcome.status) ||
+      (outcome.answerRevisionIds !== undefined && !stringList(outcome.answerRevisionIds)) ||
+      (outcome.sourceIds !== undefined && !stringList(outcome.sourceIds)) ||
+      (outcome.resolutionHistoryEntryIds !== undefined && !stringList(outcome.resolutionHistoryEntryIds)) ||
+      (outcome.detail !== undefined && typeof outcome.detail !== 'string'))) {
+    throw new Error('Follow-up review outcomes contain invalid task IDs, statuses, or evidence references.');
+  }
   if (!Number.isFinite(Date.parse(reviewedAt))) throw new Error('Follow-up review requires a valid timestamp.');
-  if (!reviewId.trim()) throw new Error('Follow-up review ID must be non-empty.');
+  if (!nonEmpty(reviewId)) throw new Error('Follow-up review ID must be non-empty.');
+  if (input.allowSessionRevisionAdvance !== undefined && typeof input.allowSessionRevisionAdvance !== 'boolean') {
+    throw new Error('Follow-up review revision-advance flag must be boolean.');
+  }
   if (queue.sessionId !== session.id || (input.allowSessionRevisionAdvance
       ? queue.sessionRevision > session.revision
       : queue.sessionRevision !== session.revision)) {
