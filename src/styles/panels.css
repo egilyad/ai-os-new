@@ -5876,3 +5876,59 @@
   background: var(--accent) !important;
   border-color: var(--surface) !important;
 }
+
+
+/* Additional warm-theme refinements for legacy controls and floating panels. */
+:root[data-theme='light'] .aquarium-speech-bubble,
+:root[data-theme='light'] .aquarium-info-panel {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+:root[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt) !important;
+  border-color: var(--border-strong) !important;
+}
+:root[data-theme='light'] .agents-toggle--checked {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme='light'] .agents-toggle-knob {
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.18);
+}
+:root[data-theme='light'] .tasks-filter-btn--active,
+:root[data-theme='light'] .tasks-filter-btn--active:hover {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+:root[data-theme='light'] .agents-card-avatar--paused {
+  background: var(--surface-alt) !important;
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .agents-modal-header-status--paused,
+:root[data-theme='light'] .agents-permission-effect--ask,
+:root[data-theme='light'] .agents-card-stat-value--warn {
+  color: var(--warning) !important;
+}
+:root[data-theme='light'] .agents-permission-effect--deny {
+  color: var(--error) !important;
+}
+:root[data-theme='light'] .agents-modal-sidebar-btn:hover {
+  background: var(--accent-tint) !important;
+}
+:root[data-theme='light'] .agents-toggle:focus-visible,
+:root[data-theme='light'] .provider-search-input:focus {
+  outline-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme='light'] .provider-tab-btn--active {
+  border-bottom-color: var(--accent) !important;
+}
+:root[data-theme='light'] .provider-rep-bar {
+  background: var(--surface-alt);
+}
+:root[data-theme='light'] .agents-obs-entry-time {
+  color: var(--accent) !important;
+}
