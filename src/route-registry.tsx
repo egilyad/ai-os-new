@@ -44,8 +44,8 @@ export function getPluginNavSections(): NavSection[] {
     const items: RouteMeta[] = panels.map((p) => ({
         id: `plugin:${p.id}`,
         path: pluginPanelPath(p.id),
-        labelKey: 'nav.plugin_panel' as RouteMeta['labelKey'],
-        label: p.titleKey ?? p.id,
+        labelKey: (p.titleKey ?? 'nav.plugin_panel') as RouteMeta['labelKey'],
+        ...(p.titleKey ? {} : { label: p.id }),
         icon: <Puzzle size={16} />,
         color: 'var(--accent)',
         lazy: true,
