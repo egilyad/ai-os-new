@@ -13,7 +13,7 @@ const queue: ResearchFollowUpQueue = {
   id: 'queue-1', sessionId: 'session-1', sessionRevision: 4, calculatedAt: at,
   tasks: [
     { id: 'task-a', kind: 'fill_coverage_gap', profileNodeId: 'p1', questionIds: ['q1'], contradictionIds: [], sourceIds: [], dimensions: ['evidence'], priority: 0.9, explanation: 'Fill gap', signals: [] },
-    { id: 'task-b', kind: 'refresh_stale_sources', profileNodeId: 'p1', questionIds: ['q2'], contradictionIds: [], sourceIds: [], dimensions: ['freshness'], priority: 0.7, explanation: 'Refresh', signals: [] },
+    { id: 'task-b', kind: 'refresh_stale_sources', profileNodeId: 'p1', questionIds: ['q2'], contradictionIds: [], sourceIds: [], dimensions: ['temporal'], priority: 0.7, explanation: 'Refresh', signals: [] },
   ],
 };
 const plan: ResearchFollowUpPlan = {
