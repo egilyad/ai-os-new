@@ -22,14 +22,14 @@ export const ComponentRegistryPage: React.FC = () => {
                 maxWidth: 1120,
                 margin: '0 auto',
                 padding: '0.5rem 0 2rem',
-                color: 'var(--slate-200)',
+                color: 'var(--text-main)',
             }}
         >
             <header style={{ marginBottom: '1.25rem' }}>
-                <h1 style={{ margin: '0 0 0.5rem', color: 'var(--slate-50)', fontSize: '1.6rem' }}>
+                <h1 style={{ margin: '0 0 0.5rem', color: 'var(--text-main)', fontSize: '1.6rem' }}>
                     Реестр компонентов
                 </h1>
-                <p style={{ margin: 0, color: 'var(--slate-400)', lineHeight: 1.6 }}>
+                <p style={{ margin: 0, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                     Единый каталог паспортов, документации, состояния реализации и точек интеграции.
                 </p>
             </header>
@@ -55,17 +55,17 @@ export const ComponentRegistryPage: React.FC = () => {
                             textDecoration: 'none',
                         }}
                     >
-                        <div style={{ color: 'var(--slate-500)', fontSize: '0.72rem', marginBottom: 6 }}>
+                        <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginBottom: 6 }}>
                             {passport.category.replaceAll('-', ' ')}
                         </div>
-                        <h2 style={{ margin: '0 0 0.45rem', fontSize: '1rem', color: 'var(--slate-100)' }}>
+                        <h2 style={{ margin: '0 0 0.45rem', fontSize: '1rem', color: 'var(--text-main)' }}>
                             {passport.name}
                         </h2>
                         <p style={{ margin: '0 0 0.85rem', color: 'var(--slate-400)', fontSize: '0.84rem', lineHeight: 1.5 }}>
                             {passport.summary}
                         </p>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', fontSize: '0.72rem' }}>
-                            <span style={{ color: 'var(--slate-300)' }}>
+                            <span style={{ color: 'var(--text-main)' }}>
                                 Реализация: {STATUS_LABELS[passport.statuses.implementation] ?? passport.statuses.implementation}
                             </span>
                             <span style={{ color: 'var(--slate-500)' }}>·</span>
