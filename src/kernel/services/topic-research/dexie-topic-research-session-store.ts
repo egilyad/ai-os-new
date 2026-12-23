@@ -222,7 +222,8 @@ function assertCheckpoint(current: TopicResearchSessionRecord, next: TopicResear
       (profileChanged && next.profile.version !== current.profile.version + 1) ||
       (!profileChanged && next.profile.version !== current.profile.version) ||
       next.grid.id !== current.grid.id || next.grid.updatedAt < current.grid.updatedAt ||
-      (JSON.stringify(next.grid) !== JSON.stringify(current.grid) && next.grid.updatedAt <= current.grid.updatedAt)) {
+      (JSON.stringify(next.grid) !== JSON.stringify(current.grid) &&
+        Date.parse(next.grid.updatedAt) <= Date.parse(current.grid.updatedAt))) {
     throw new Error('Topic Research profile/grid version cannot move backwards, mutate without a version, or change identity.');
   }
   assertAppendOnly(current.answerRevisions, next.answerRevisions, 'answer revision');
