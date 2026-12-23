@@ -134,7 +134,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                         style={{
                             fontSize: '0.95rem',
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                             marginBottom: '0.25rem',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
@@ -148,7 +148,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                             display: 'flex',
                             gap: '1rem',
                             fontSize: '0.8rem',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                         }}
                     >
                         <span>
@@ -262,7 +262,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                     style={{
-                        borderTop: '1px solid rgba(255,255,255,0.05)',
+                        borderTop: '1px solid var(--border)',
                         padding: '1rem 1.25rem',
                     }}
                 >
@@ -286,7 +286,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                             >
                                 {t('debate.consensus')}
                             </div>
-                            <div style={{ fontSize: '0.9rem', color: 'var(--slate-200)', lineHeight: 1.5 }}>
+                            <div style={{ fontSize: '0.9rem', color: 'var(--text-main)', lineHeight: 1.5 }}>
                                 {h.consensus}
                             </div>
                         </div>
@@ -351,7 +351,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     borderRadius: 6,
                                     border: '1px solid var(--border)',
                                     background: 'var(--bg-elevated)',
-                                    color: 'var(--slate-200)',
+                                    color: 'var(--text-main)',
                                     fontSize: '0.7rem',
                                     outline: 'none',
                                 }}
@@ -364,7 +364,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     </option>
                                 ))}
                             </select>
-                            <span style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
+                            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                                 {filteredArguments.length}/{h.arguments?.length ?? 0}{' '}
                                 {t('debate.arguments')}
                             </span>
@@ -388,7 +388,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                 border: '1px solid var(--border)',
                                 borderRadius: 8,
                                 padding: '0.35rem 1rem',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: '0.75rem',
                                 cursor: 'pointer',
                                 width: '100%',
@@ -405,7 +405,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                 marginTop: '0.75rem',
                                 background: 'none',
                                 border: 'none',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: '0.7rem',
                                 cursor: 'pointer',
                                 width: '100%',
