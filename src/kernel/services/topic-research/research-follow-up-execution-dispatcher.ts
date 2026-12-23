@@ -112,7 +112,8 @@ export class ResearchFollowUpExecutionDispatcher {
     for (const task of waveTasks) {
       const priorTaskRecords = records.filter(record => record.cycleNumber === cycleNumber && record.questionId === task.id);
       const priorAttempts = priorTaskRecords.reduce((total, record) => total + record.attempts, 0);
-      const latestPrior = [...priorTaskRecords].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+      const latestPrior = [...priorTaskRecords].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
+        || b.idempotencyKey.localeCompare(a.idempotencyKey))[0];
       const key = this.operationKey(sessionId, cycleNumber, input.plan.id, task.id);
       if (priorAttempts >= maxAttempts) {
         items.push({ taskId: task.id, status: 'blocked', operationKey: key,
