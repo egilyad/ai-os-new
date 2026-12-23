@@ -24,7 +24,7 @@ function assertAcquireInput(input: {
   requestHash: string; ownerId: string; at: string; staleBefore: string;
 }): void {
   if (!isNonEmptyString(input.idempotencyKey) || !isNonEmptyString(input.sessionId) ||
-      !Number.isInteger(input.cycleNumber) || input.cycleNumber < 0 ||
+      !Number.isSafeInteger(input.cycleNumber) || input.cycleNumber < 0 ||
       !isNonEmptyString(input.questionId) || !isNonEmptyString(input.requestHash) ||
       !isNonEmptyString(input.ownerId) || !isTimestamp(input.at) || !isTimestamp(input.staleBefore)) {
     throw new Error('Topic Research operation acquisition input is invalid.');
@@ -35,17 +35,32 @@ function parseRecord(row: JournalRow): TopicResearchOperationRecord {
   const value = row.value as Partial<TopicResearchOperationRecord> | null;
   if (!value || typeof value !== 'object' || !isNonEmptyString(value.idempotencyKey) ||
       row.id !== keyFor(value.idempotencyKey) || !isNonEmptyString(value.sessionId) ||
-      !Number.isInteger(value.cycleNumber) || (value.cycleNumber as number) < 0 ||
+      !Number.isSafeInteger(value.cycleNumber) || (value.cycleNumber as number) < 0 ||
       !isNonEmptyString(value.questionId) || !isNonEmptyString(value.requestHash) ||
       !['running', 'result_ready', 'completed', 'failed'].includes(String(value.status)) ||
-      !isNonEmptyString(value.ownerId) || !Number.isInteger(value.fencingEpoch) ||
-      (value.fencingEpoch as number) < 1 || !Number.isInteger(value.attempts) ||
+      !isNonEmptyString(value.ownerId) || !Number.isSafeInteger(value.fencingEpoch) ||
+      (value.fencingEpoch as number) < 1 || !Number.isSafeInteger(value.attempts) ||
       (value.attempts as number) < 1 || !isTimestamp(value.createdAt) ||
       !isTimestamp(value.updatedAt) ||
       (value.retryable !== undefined && typeof value.retryable !== 'boolean')) {
     throw new Error('Topic Research operation journal record is corrupted or incompatible.');
   }
   return value as TopicResearchOperationRecord;
+}
+
+function assertMutationInput(
+  idempotencyKey: string, ownerId: string, fencingEpoch: number, at: string,
+): void {
+  if (!isNonEmptyString(idempotencyKey) || !isNonEmptyString(ownerId) ||
+      !Number.isSafeInteger(fencingEpoch) || fencingEpoch < 1 || !isTimestamp(at)) {
+    throw new Error('Topic Research operation mutation input is invalid.');
+  }
+}
+
+function assertIncrementable(record: TopicResearchOperationRecord): void {
+  if (record.fencingEpoch >= Number.MAX_SAFE_INTEGER || record.attempts >= Number.MAX_SAFE_INTEGER) {
+    throw new Error('Topic Research operation fencing epoch or attempt counter is exhausted.');
+  }
 }
 
 function owned(
@@ -139,6 +154,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
       }
 
       await assertCycleNotFinalized();
+      assertIncrementable(current);
       const reclaimed: TopicResearchOperationRecord<TResult> = {
         ...current,
         status: current.status === 'result_ready' ? 'result_ready' : 'running',
@@ -156,6 +172,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
   async saveResult<TResult>(
     idempotencyKey: string, ownerId: string, fencingEpoch: number, result: TResult, at: string,
   ): Promise<boolean> {
+    assertMutationInput(idempotencyKey, ownerId, fencingEpoch, at);
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = keyFor(idempotencyKey);
@@ -174,6 +191,8 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
   async complete(
     idempotencyKey: string, ownerId: string, fencingEpoch: number, resultRef: string, at: string,
   ): Promise<boolean> {
+    assertMutationInput(idempotencyKey, ownerId, fencingEpoch, at);
+    if (!isNonEmptyString(resultRef)) throw new Error('Topic Research result reference must be non-empty.');
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = keyFor(idempotencyKey);
@@ -191,6 +210,10 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
     idempotencyKey: string, ownerId: string, fencingEpoch: number,
     error: string, retryable: boolean, at: string,
   ): Promise<boolean> {
+    assertMutationInput(idempotencyKey, ownerId, fencingEpoch, at);
+    if (!isNonEmptyString(error) || typeof retryable !== 'boolean') {
+      throw new Error('Topic Research operation failure details are invalid.');
+    }
     const db = getDexieDb();
     return db.transaction('rw', db.keyValue, async () => {
       const id = keyFor(idempotencyKey);
