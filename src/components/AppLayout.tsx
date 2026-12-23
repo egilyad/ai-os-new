@@ -53,9 +53,11 @@ export const AppLayout: React.FC = () => {
     const [runtimeStatus, setRuntimeStatus] = useState<'online' | 'degraded' | 'offline'>('online');
     const { isOpen: isPaletteOpen, open: openPalette, close: closePalette } = useCommandPalette();
     const { isDesktop, isMobile } = useResponsive();
-    const { theme: storedTheme, setTheme } = useUiPreferences();
+    const { setTheme } = useUiPreferences();
+    // theme-init runs before React mounts; never fall back to a stale persisted
+    // Zustand value or the former dark default if the document attribute is absent.
     const [currentTheme, setCurrentTheme] = useState(
-        () => document.documentElement.getAttribute('data-theme') || storedTheme || 'dark',
+        () => document.documentElement.getAttribute('data-theme') || 'light',
     );
     const handleThemeChange = useCallback(
         (newTheme: string) => {
@@ -128,6 +130,7 @@ export const AppLayout: React.FC = () => {
 
     useEffect(() => {
         const s = settingsService.getSettings();
+        setCurrentTheme(s.theme);
         document.documentElement.dataset.theme = s.theme;
         document.documentElement.dataset.highContrast = s.themeConfig?.highContrast
             ? 'true'
@@ -136,6 +139,7 @@ export const AppLayout: React.FC = () => {
         setLanguage(s.language === 'ru' ? 'ru' : 'en');
 
         const unsub = settingsService.subscribe((settings) => {
+            setCurrentTheme(settings.theme);
             document.documentElement.dataset.theme = settings.theme;
             document.documentElement.dataset.highContrast = settings.themeConfig?.highContrast
                 ? 'true'
