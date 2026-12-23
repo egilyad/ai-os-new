@@ -61,9 +61,9 @@ describe('ConfigService', () => {
     });
 
     it('defaults optional provider embeddings to Gemini while keeping them disabled', () => {
-        expect(CONFIG.services.memory.providerEmbeddings.enabled).toBe(false);
-        expect(CONFIG.services.memory.providerEmbeddings.provider).toBe('gemini');
-        expect(CONFIG.services.memory.providerEmbeddings.model).toBe(GEMINI_MODEL_CONFIG.embedding);
+        expect(CONFIG.services.memory.providerEmbeddings?.enabled).toBe(false);
+        expect(CONFIG.services.memory.providerEmbeddings?.provider).toBe('gemini');
+        expect(CONFIG.services.memory.providerEmbeddings?.model).toBe(GEMINI_MODEL_CONFIG.embedding);
     });
 
     it('routes all complexity classes to the configured Gemini chat model', () => {
