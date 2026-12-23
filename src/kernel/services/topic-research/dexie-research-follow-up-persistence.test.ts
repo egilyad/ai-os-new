@@ -74,6 +74,14 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/cannot be overwritten/);
   });
 
+  it('preserves append order when review batches share the same timestamp', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await store.appendReviewHistory(review('z-appended-first'));
+    await store.appendReviewHistory(review('a-appended-second'));
+    const histories = await store.listReviewHistories(sessionId);
+    expect(histories.map(item => item.id)).toEqual(['z-appended-first', 'a-appended-second']);
+  });
+
   it('rejects malformed review entry enums, duplicate entry IDs, and inconsistent dispositions', async () => {
     const store = new DexieResearchFollowUpPersistence();
     const valid = review();
