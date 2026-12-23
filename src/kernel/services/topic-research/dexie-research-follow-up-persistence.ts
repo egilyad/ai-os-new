@@ -64,17 +64,47 @@ function parseOperationGuard(row: Row): ResearchFollowUpJournalGuard {
 }
 
 function validateReview(history: ResearchFollowUpReviewHistory): void {
-  if (!history.id.trim() || !history.sessionId.trim() || !history.queueId.trim() ||
+  const nonEmptyString = (value: unknown): value is string =>
+    typeof value === 'string' && value.trim().length > 0;
+  const stringArray = (value: unknown): value is readonly string[] =>
+    Array.isArray(value) && value.every(nonEmptyString);
+  if (!history || typeof history !== 'object' ||
+      !nonEmptyString(history.id) || !nonEmptyString(history.sessionId) ||
+      !nonEmptyString(history.queueId) ||
       !Number.isSafeInteger(history.sessionRevision) || history.sessionRevision < 1 ||
-      !Array.isArray(history.entries)) throw new Error('Follow-up review history is invalid.');
+      !Array.isArray(history.entries)) {
+    throw new Error('Follow-up review history is invalid.');
+  }
   assertTimestamp(history.reviewedAt, 'review');
   const ids = new Set<string>();
+  const taskIds = new Set<string>();
+  const kinds = ['resolve_contradiction', 'fill_coverage_gap', 'refresh_stale_sources',
+    'improve_source_independence', 'investigate_known_unknown'];
+  const dispositions = ['accepted', 'needs_review', 'rejected', 'blocked', 'skipped'];
+  const executionStatuses = ['completed', 'partial', 'failed', 'blocked', 'skipped'];
   for (const entry of history.entries) {
-    if (!entry.id.trim() || !entry.taskId.trim() || ids.has(entry.id)) {
-      throw new Error('Follow-up review history contains empty or duplicate entry IDs.');
+    if (!entry || typeof entry !== 'object' ||
+        !nonEmptyString(entry.id) || !nonEmptyString(entry.taskId) ||
+        !kinds.includes(entry.kind) || !dispositions.includes(entry.disposition) ||
+        !executionStatuses.includes(entry.executionStatus) ||
+        !stringArray(entry.acceptedCriteria) || !stringArray(entry.missingCriteria) ||
+        !stringArray(entry.answerRevisionIds) || !stringArray(entry.sourceIds) ||
+        !stringArray(entry.resolutionHistoryEntryIds) || !nonEmptyString(entry.detail) ||
+        ids.has(entry.id) || taskIds.has(entry.taskId)) {
+      throw new Error('Follow-up review history contains invalid, empty, or duplicate entry data.');
     }
     ids.add(entry.id);
-    if (!entry.id.startsWith(history.id + ':')) throw new Error('Follow-up review entry ID is outside its history batch.');
+    taskIds.add(entry.taskId);
+    if (!entry.id.startsWith(history.id + ':')) {
+      throw new Error('Follow-up review entry ID is outside its history batch.');
+    }
+    if ((entry.executionStatus === 'failed' && entry.disposition !== 'rejected') ||
+        (entry.executionStatus === 'blocked' && entry.disposition !== 'blocked') ||
+        (entry.executionStatus === 'skipped' && entry.disposition !== 'skipped') ||
+        (entry.executionStatus === 'partial' && entry.disposition !== 'needs_review') ||
+        (entry.disposition === 'accepted' && entry.missingCriteria.length > 0)) {
+      throw new Error('Follow-up review disposition does not match its execution status or criteria.');
+    }
     assertTimestamp(entry.reviewedAt, 'review entry');
   }
   stableJson(history);
