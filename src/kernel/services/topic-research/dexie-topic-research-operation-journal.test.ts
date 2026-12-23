@@ -134,6 +134,35 @@ describe('DexieTopicResearchOperationJournal', () => {
     await expect(journal.acquire(base)).rejects.toThrow(/history is corrupted or incomplete/);
   });
 
+  it('compares stale leases by instant rather than timestamp string ordering', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const acquired = await journal.acquire({
+      ...base, at: '2026-12-21T09:00:00+02:00',
+      staleBefore: '2026-12-21T06:00:00Z',
+    });
+    expect(acquired.kind).toBe('acquired');
+
+    const reclaimed = await journal.acquire({
+      ...base, ownerId: 'worker-b', at: '2026-12-21T08:05:00Z',
+      staleBefore: '2026-12-21T08:00:00Z',
+    });
+    expect(reclaimed.kind).toBe('acquired');
+    if (reclaimed.kind === 'acquired') {
+      expect(reclaimed.record.fencingEpoch).toBe(2);
+    }
+  });
+
+  it('rejects invalid acquisition identity, cycle numbers, and timestamps before writing', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    await expect(journal.acquire({ ...base, cycleNumber: -1 }))
+      .rejects.toThrow(/acquisition input is invalid/);
+    await expect(journal.acquire({ ...base, at: 'not-a-date' }))
+      .rejects.toThrow(/acquisition input is invalid/);
+    await expect(journal.acquire({ ...base, ownerId: '  ' }))
+      .rejects.toThrow(/acquisition input is invalid/);
+    expect(mocks.add).not.toHaveBeenCalled();
+  });
+
   it('rejects operation records with a malformed retryable flag', async () => {
     const journal = new DexieTopicResearchOperationJournal();
     const id = 'topic-research:operation:' + encodeURIComponent(base.idempotencyKey);
