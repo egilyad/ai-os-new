@@ -9,6 +9,26 @@ import { TopicResearchOrchestrator } from './topic-research-orchestrator';
 
 /** Explicit per-run model configuration; no implicit provider or paid fallback. */
 export class TopicResearchRunService {
+  private readonly pendingSleeps = new Map<ReturnType<typeof setTimeout>, () => void>();
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.pendingSleeps.delete(timer);
+        resolve();
+      }, ms);
+      this.pendingSleeps.set(timer, () => {
+        clearTimeout(timer);
+        this.pendingSleeps.delete(timer);
+        resolve();
+      });
+    });
+  }
+
+  destroy(): void {
+    for (const finish of [...this.pendingSleeps.values()]) finish();
+  }
+
   constructor(
     private readonly sessions: TopicResearchSessionStore,
     private readonly journal: TopicResearchOperationJournal,
@@ -30,7 +50,7 @@ export class TopicResearchRunService {
         {
           maxAttempts: 3, initialDelayMs: 500, maxDelayMs: 10000,
           classify: classifyResearchProviderFailure,
-          sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+          sleep: (ms) => this.sleep(ms),
         },
       ),
       { freshnessWindowDays: 30 },
