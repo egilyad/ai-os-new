@@ -30,6 +30,7 @@ describe('SettingsService theme bootstrap', () => {
         await service.init();
 
         expect(service.getSettings().theme).toBe('light');
+        expect(service.getSettings().themeConfig.mode).toBe('light');
         expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     });
 
