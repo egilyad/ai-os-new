@@ -55,6 +55,30 @@ const COVERAGE_DIMENSIONS = new Set([
   'temporal', 'implementation', 'uncertainty',
 ]);
 
+function validateQuestionDependencies(session: TopicResearchSessionRecord): void {
+  if (!session || typeof session.id !== 'string' || !session.id.trim()
+    || !Number.isSafeInteger(session.revision) || session.revision < 0
+    || !session.grid || !Array.isArray(session.grid.nodes)) {
+    throw new Error('Question Grid session metadata or nodes are malformed.');
+  }
+  for (const question of session.grid.nodes) {
+    if (!question || typeof question.id !== 'string' || !question.id.trim()
+      || !Array.isArray(question.dependsOn)) {
+      throw new Error('Question Grid contains a malformed question or dependency list.');
+    }
+    for (const edge of question.dependsOn) {
+      if (!edge || typeof edge.questionId !== 'string' || !edge.questionId.trim()
+        || (edge.kind !== 'answer_dependency' && edge.kind !== 'context_dependency')
+        || (edge.acceptNotFound !== undefined && typeof edge.acceptNotFound !== 'boolean')
+        || (edge.acceptEpistemicStatuses !== undefined
+          && (!Array.isArray(edge.acceptEpistemicStatuses)
+            || edge.acceptEpistemicStatuses.some(status => status !== 'complete' && status !== 'verified_multi')))) {
+        throw new Error(`Question ${question.id} contains a malformed dependency edge.`);
+      }
+    }
+  }
+}
+
 function validateTask(task: ResearchFollowUpTask): void {
   if (!task || typeof task !== 'object' || typeof task.id !== 'string' || !task.id.trim()
     || typeof task.profileNodeId !== 'string' || !task.profileNodeId.trim()
@@ -91,6 +115,7 @@ export function planResearchFollowUps(input: {
   if (!Number.isInteger(maxTasksPerWave) || maxTasksPerWave < 1 || maxTasksPerWave > 100) {
     throw new Error('maxTasksPerWave must be an integer between 1 and 100.');
   }
+  validateQuestionDependencies(session);
   if (!queue || typeof queue.id !== 'string' || !queue.id.trim()
     || !Array.isArray(queue.tasks)
     || !Number.isSafeInteger(queue.sessionRevision) || queue.sessionRevision < 0
