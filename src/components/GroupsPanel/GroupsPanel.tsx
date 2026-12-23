@@ -11,7 +11,7 @@ import type { KeyGroup } from '../../kernel/contracts/group-manager';
 import GroupDetail from './GroupDetail';
 
 const CARD: React.CSSProperties = {
-    background: 'rgba(15,23,42,0.6)',
+    background: 'var(--bg-panel)',
     border: '1px solid rgba(148,163,184,0.1)',
     borderRadius: 12,
     padding: '1rem',
@@ -122,7 +122,7 @@ const GroupsPanel: React.FC = () => {
 
     if (groups.length === 0) {
     return (
-        <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto', color: 'var(--slate-200)' }}>
+        <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto', color: 'var(--text-main)' }}>
             <CrossPanelLinks
                 panelId="groups"
                 items={navItems}
@@ -139,7 +139,7 @@ const GroupsPanel: React.FC = () => {
                 </div>
                 <div style={{ ...CARD, textAlign: 'center', padding: 40 }}>
                     <Users size={40} color="#64748b" style={{ marginBottom: 12 }} />
-                    <div style={{ color: 'var(--slate-400)', marginBottom: 16 }}>{t('groups.empty')}</div>
+                    <div style={{ color: 'var(--text-muted)', marginBottom: 16 }}>{t('groups.empty')}</div>
                     <button
                         onClick={() => setCreateOpen(true)}
                         style={{
@@ -177,7 +177,7 @@ const GroupsPanel: React.FC = () => {
                 padding: 24,
                 maxWidth: 1200,
                 margin: '0 auto',
-                color: 'var(--slate-200)',
+                color: 'var(--text-main)',
                 display: 'flex',
                 gap: 20,
                 height: 'calc(100vh - 120px)',
@@ -278,7 +278,7 @@ const GroupsPanel: React.FC = () => {
                                 <span
                                     style={{
                                         fontSize: '0.7rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         background: 'rgba(148,163,184,0.1)',
                                         borderRadius: 10,
                                         padding: '0.1rem 0.45rem',
@@ -299,11 +299,11 @@ const GroupsPanel: React.FC = () => {
                             onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
                             style={{
                                 width: '100%',
-                                background: 'var(--bg-elevated)',
+                                background: 'var(--bg-panel)',
                                 border: '1px solid rgba(148,163,184,0.2)',
                                 borderRadius: 6,
                                 padding: '0.4rem 0.6rem',
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 fontSize: '0.8rem',
                                 outline: 'none',
                                 marginBottom: 6,
@@ -331,7 +331,7 @@ const GroupsPanel: React.FC = () => {
                                 }}
                                 style={{
                                     background: 'transparent',
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     border: 'none',
                                     padding: '0.3rem 0.5rem',
                                     cursor: 'pointer',
@@ -360,7 +360,7 @@ const GroupsPanel: React.FC = () => {
                 ) : (
                     <div style={{ ...CARD, textAlign: 'center', padding: 60 }}>
                         <FolderTree size={48} color="#64748b" style={{ marginBottom: 12 }} />
-                        <div style={{ color: 'var(--slate-400)', fontSize: '0.9rem' }}>
+                        <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                             {t('groups.select_hint')}
                         </div>
                     </div>
@@ -407,11 +407,11 @@ const CreateGroupForm: React.FC<{
                 onKeyDown={(e) => e.key === 'Enter' && onSave()}
                 style={{
                     width: '100%',
-                    background: 'var(--bg-elevated)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(148,163,184,0.2)',
                     borderRadius: 8,
                     padding: '0.5rem 0.75rem',
-                    color: 'var(--slate-200)',
+                    color: 'var(--text-main)',
                     fontSize: '0.85rem',
                     outline: 'none',
                     marginBottom: 8,
@@ -436,7 +436,7 @@ const CreateGroupForm: React.FC<{
                     onClick={onCancel}
                     style={{
                         background: 'transparent',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         border: 'none',
                         padding: '0.4rem 1rem',
                         cursor: 'pointer',
