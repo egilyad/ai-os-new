@@ -106,11 +106,19 @@ function validateReview(history: ResearchFollowUpReviewHistory): void {
 }
 
 function validateCycle(cycle: ResearchFollowUpCycle): void {
-  if (!cycle.id.trim() || !cycle.sessionId.trim() || !Number.isSafeInteger(cycle.sessionRevision) ||
-      cycle.sessionRevision < 1 || cycle.plan.sessionId !== cycle.sessionId ||
+  const nonEmptyString = (value: unknown): value is string =>
+    typeof value === 'string' && value.trim().length > 0;
+  if (!cycle || typeof cycle !== 'object' ||
+      !nonEmptyString(cycle.id) || !nonEmptyString(cycle.sessionId) ||
+      !Number.isSafeInteger(cycle.sessionRevision) || cycle.sessionRevision < 1 ||
+      !cycle.plan || typeof cycle.plan !== 'object' ||
+      !nonEmptyString(cycle.plan.id) || cycle.plan.sessionId !== cycle.sessionId ||
       cycle.plan.sessionRevision !== cycle.sessionRevision ||
+      !cycle.freshQueue || typeof cycle.freshQueue !== 'object' ||
+      !nonEmptyString(cycle.freshQueue.id) || !Array.isArray(cycle.freshQueue.tasks) ||
       cycle.freshQueue.sessionId !== cycle.sessionId ||
-      cycle.freshQueue.sessionRevision !== cycle.sessionRevision) {
+      cycle.freshQueue.sessionRevision !== cycle.sessionRevision ||
+      !cycle.feedback || typeof cycle.feedback !== 'object') {
     throw new Error('Follow-up cycle identity or revision is invalid.');
   }
   assertTimestamp(cycle.calculatedAt, 'cycle');
@@ -127,19 +135,23 @@ function parseReview(row: Row, sessionId: string): ResearchFollowUpReviewHistory
 }
 
 function validateFinalization(value: ResearchFollowUpFinalization): void {
-  if (!value.id.trim() || !value.sessionId.trim() || !value.cycleId.trim() || !value.planId.trim() || !value.queueId.trim()
-      || !Number.isSafeInteger(value.cycleNumber) || value.cycleNumber < 0
+  const nonEmptyString = (item: unknown): item is string =>
+    typeof item === 'string' && item.trim().length > 0;
+  if (!value || typeof value !== 'object' ||
+      !nonEmptyString(value.id) || !nonEmptyString(value.sessionId) ||
+      !nonEmptyString(value.cycleId) || !nonEmptyString(value.planId) ||
+      !nonEmptyString(value.queueId) ||
+      !Number.isSafeInteger(value.cycleNumber) || value.cycleNumber < 0
       || !Number.isSafeInteger(value.sessionRevision) || value.sessionRevision < 1
       || !Number.isSafeInteger(value.planSessionRevision) || value.planSessionRevision < 1
       || value.planSessionRevision > value.sessionRevision
       || !['completed', 'needs_review', 'blocked', 'failed'].includes(value.status)
-      || !Array.isArray(value.taskIds) || !Array.isArray(value.reasons)) {
+      || !Array.isArray(value.taskIds) || !value.taskIds.every(nonEmptyString)
+      || !Array.isArray(value.reasons) || !value.reasons.every(item => typeof item === 'string')
+      || !value.taskCounts || typeof value.taskCounts !== 'object') {
     throw new Error('Follow-up finalization identity or status is invalid.');
   }
   assertTimestamp(value.finalizedAt, 'finalization');
-  if (value.taskIds.some(id => !id.trim())) {
-    throw new Error('Follow-up finalization task IDs must be non-empty.');
-  }
   const counts = value.taskCounts;
   const countValues = [counts.total, counts.accepted, counts.skipped, counts.needsReview,
     counts.rejected, counts.blocked, counts.failed];
