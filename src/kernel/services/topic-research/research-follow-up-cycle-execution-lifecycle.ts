@@ -201,7 +201,8 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     const tasks = input.queue.tasks.map(task => {
       const taskRecords = cycleRecords.filter(record => record.questionId === task.id);
       const operation = [...taskRecords]
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.idempotencyKey.localeCompare(a.idempotencyKey))[0];
+        .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
+          || b.idempotencyKey.localeCompare(a.idempotencyKey))[0];
       const review = entries.get(task.id);
       let status: ResearchFollowUpTaskLifecycleStatus;
       if (review) status = dispositionStatus(review.disposition);
