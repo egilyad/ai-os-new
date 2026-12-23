@@ -132,16 +132,16 @@ const CausalAnalysisSection: React.FC<CausalAnalysisSectionProps> = ({ args, par
                     gap: '0.5rem',
                     marginTop: '0.5rem',
                     fontSize: '0.7rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                 }}
             >
                 <span>
                     {metrics.loopCount + metrics.cascadeCount} systemic (
                     {Math.round(metrics.loopRatio * 100)}%)
                 </span>
-                <span style={{ color: 'var(--slate-600)' }}>|</span>
+                <span style={{ color: 'var(--text-muted)' }}>|</span>
                 <span>{metrics.cascadeCount} cascades</span>
-                <span style={{ color: 'var(--slate-600)' }}>|</span>
+                <span style={{ color: 'var(--text-muted)' }}>|</span>
                 <span>
                     {metrics.coveredDimensions.length}/{DIMENSION_REGEX.length} dimensions
                 </span>
@@ -157,7 +157,7 @@ const CausalAnalysisSection: React.FC<CausalAnalysisSectionProps> = ({ args, par
                         fontSize: '0.7rem',
                     }}
                 >
-                    <span style={{ color: 'var(--slate-500)', marginRight: '0.25rem' }}>Missing:</span>
+                    <span style={{ color: 'var(--text-muted)', marginRight: '0.25rem' }}>Missing:</span>
                     {metrics.missingDimensions.map((d) => (
                         <span key={d} style={badgeAmber}>
                             {d}
@@ -186,13 +186,13 @@ const CausalAnalysisSection: React.FC<CausalAnalysisSectionProps> = ({ args, par
                     style={{
                         marginTop: '0.75rem',
                         paddingTop: '0.75rem',
-                        borderTop: '1px solid rgba(255,255,255,0.05)',
+                        borderTop: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontSize: '0.7rem',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             marginBottom: '0.5rem',
                             fontWeight: 600,
                         }}
@@ -221,7 +221,7 @@ const CausalAnalysisSection: React.FC<CausalAnalysisSectionProps> = ({ args, par
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             fontSize: '0.7rem',
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                         }}
                                     >
                                         <span>{label}</span>
