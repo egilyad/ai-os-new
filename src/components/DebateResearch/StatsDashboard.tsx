@@ -31,7 +31,7 @@ const StatCard: React.FC<{
             <div
                 style={{
                     fontSize: '0.65rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                 }}
@@ -54,7 +54,7 @@ const StatsDashboard: React.FC<StatsDashboardProps> = ({
             padding: '0.75rem 1.25rem',
             display: 'flex',
             gap: 8,
-            borderBottom: '1px solid rgba(255,255,255,0.03)',
+            borderBottom: '1px solid var(--border)',
         }}
     >
         <StatCard
@@ -92,7 +92,7 @@ const StatsDashboard: React.FC<StatsDashboardProps> = ({
                 <div
                     style={{
                         fontSize: '0.65rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
                     }}
