@@ -50,11 +50,11 @@ const BilingualLabel: React.FC<{ labelKey: string; label?: string }> = ({ labelK
     const ru = label ?? translate(labelKey, 'ru');
     return (
         <span style={{ display: 'block', textAlign: 'center', lineHeight: 1.3 }}>
-            <span style={{ display: 'block', fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)' }}>
+            <span style={{ display: 'block', fontSize: 'clamp(0.82rem, 2.6vw, 1rem)', fontWeight: 800, color: 'var(--text-main)' }}>
                 {en}
             </span>
             {ru !== en && (
-                <span style={{ display: 'block', fontSize: '1rem', color: 'var(--text-main)', fontWeight: 700, marginTop: 3 }}>
+                <span style={{ display: 'block', fontSize: 'clamp(0.78rem, 2.4vw, 0.92rem)', color: 'var(--text-main)', fontWeight: 700, marginTop: 3 }}>
                     {ru}
                 </span>
             )}
@@ -115,8 +115,10 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '1rem',
-                                padding: '0.65rem 1rem 0.65rem 0.65rem',
-                                minWidth: 250,
+                                padding: '0.55rem 0.85rem 0.55rem 0.55rem',
+                                flex: '1 1 220px',
+                                minWidth: 0,
+                                maxWidth: 420,
                                 borderRadius: 20,
                                 cursor: 'pointer',
                                 border: '1px solid rgba(217,119,69,0.34)',
@@ -132,8 +134,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                 width={88}
                                 height={88}
                                 style={{
-                                    width: 88,
-                                    height: 88,
+                                    width: 72,
+                                    height: 72,
                                     objectFit: 'cover',
                                     borderRadius: 22,
                                     flexShrink: 0,
@@ -170,7 +172,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--slate-400)', marginBottom: '0.6rem' }}>
                             ⭐ Избранное
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '1rem' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 116px), 1fr))', gap: 'clamp(0.55rem, 2vw, 0.9rem)' }}>
                             {favoriteItems.map((item) => (
                                 <AppTile
                                     key={item.id}
@@ -190,7 +192,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                     <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--slate-400)', marginBottom: '0.6rem' }}>
                         💻 Рабочий стол — разделы
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '1.25rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 124px), 1fr))', gap: 'clamp(0.65rem, 2.5vw, 1.1rem)' }}>
                         {navSections.map((section) => (
                             <button
                                 key={section.id}
@@ -200,8 +202,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
-                                    gap: '0.55rem',
-                                    padding: '1rem 0.5rem',
+                                    gap: '0.5rem',
+                                    padding: '0.75rem 0.35rem',
                                     borderRadius: 20,
                                     border: '1px solid rgba(125, 91, 68, 0.14)',
                                     background: 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)',
@@ -224,8 +226,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                             >
                                 <div
                                     style={{
-                                        width: 76,
-                                        height: 76,
+                                        width: 64,
+                                        height: 64,
                                         borderRadius: 25,
                                         display: 'flex',
                                         alignItems: 'center',
@@ -555,15 +557,15 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: '0.55rem',
-                    padding: '0.9rem 0.5rem',
+                    gap: '0.5rem',
+                    padding: '0.75rem 0.35rem',
                     borderRadius: 20,
                     border: '1px solid rgba(125, 91, 68, 0.14)',
                     background: 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)',
                     boxShadow: '0 3px 12px rgba(91, 67, 48, 0.055)',
                     cursor: 'pointer',
                     width: '100%',
-                    minHeight: 142,
+                    minHeight: 126,
                     transition: 'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
                 }}
                 onMouseEnter={(e) => {
@@ -581,8 +583,8 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
             >
                 <div
                     style={{
-                        width: 76,
-                        height: 76,
+                        width: 64,
+                        height: 64,
                         borderRadius: 25,
                         display: 'flex',
                         alignItems: 'center',
