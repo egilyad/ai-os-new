@@ -172,8 +172,11 @@ export class ResearchFollowUpCycleExecutionLifecycle {
     readonly maxAttempts?: number;
   }): Promise<ResearchFollowUpCycleLifecycleSnapshot> {
     if (input.queue.sessionId !== input.sessionId || input.plan.sessionId !== input.sessionId
-        || input.plan.queueId !== input.queue.id) {
-      throw new Error('Follow-up lifecycle inspection rejected mismatched session, queue or plan identity.');
+        || input.plan.queueId !== input.queue.id
+        || !Number.isSafeInteger(input.queue.sessionRevision) || input.queue.sessionRevision < 0
+        || !Number.isSafeInteger(input.plan.sessionRevision) || input.plan.sessionRevision < 0
+        || input.plan.sessionRevision !== input.queue.sessionRevision) {
+      throw new Error('Follow-up lifecycle inspection rejected mismatched session, queue or plan identity or revision.');
     }
     if (!Number.isFinite(Date.parse(input.updatedAt))) throw new Error('Follow-up lifecycle requires a valid timestamp.');
     const [records, histories, session] = await Promise.all([
