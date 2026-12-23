@@ -66,6 +66,7 @@ const RoleStochasticSearchPanel: React.FC = () => {
 
     useEffect(() => {
         let cancelled = false;
+        const controllersToAbort = controllers.current;
         void (async () => {
             try {
                 await roleService.whenReady();
@@ -87,8 +88,8 @@ const RoleStochasticSearchPanel: React.FC = () => {
         })();
         return () => {
             cancelled = true;
-            for (const controller of controllers.current.values()) controller.abort();
-            controllers.current.clear();
+            for (const controller of controllersToAbort.values()) controller.abort();
+            controllersToAbort.clear();
         };
     }, [refresh]);
 
