@@ -384,13 +384,14 @@ const AssistantPanel: React.FC = () => {
                         <History size={18} />
                     </button>
                     <button
-                        className="assistant-icon-btn"
+                        className="assistant-icon-btn assistant-browser-toggle"
                         onClick={() => setShowBrowserControls((value) => !value)}
                         aria-label="Browser Use"
                         aria-expanded={showBrowserControls}
                         title={browserHealth?.ok ? 'Browser Use подключён' : 'Открыть управление Browser Use'}
                     >
                         <Globe size={18} />
+                        <span>Browser Use</span>
                     </button>
                     <button
                         className="assistant-icon-btn"
