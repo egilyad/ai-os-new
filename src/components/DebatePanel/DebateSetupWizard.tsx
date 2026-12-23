@@ -118,7 +118,7 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                                     );
                                 })}
                             </div>
-                            {selectedAgents.length === 0 && availableAgents.length === 0 && <div style={{ fontSize: '0.8rem', color: 'var(--slate-500)' }}>{t('debate.no_agents')}</div>}
+                            {selectedAgents.length === 0 && availableAgents.length === 0 && <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('debate.no_agents')}</div>}
                             {onOpenHistoricalFigures && (
                                 <button
                                     type="button"
@@ -186,7 +186,7 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                         >
                             {actionLoading === 'start' ? 'Starting...' : `5. ${t('debate.initialize')}`}
                         </button>
-                        {!canStart && <div style={{ fontSize: '0.75rem', color: 'var(--slate-500)', textAlign: 'center' }}>{!topic.trim() ? 'Enter topic' : totalParticipants < 2 ? 'Select at least 2 agents' : ''}</div>}
+                        {!canStart && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center' }}>{!topic.trim() ? 'Enter topic' : totalParticipants < 2 ? 'Select at least 2 agents' : ''}</div>}
                     </div>
                 </div>
             </div>
