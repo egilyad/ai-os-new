@@ -107,6 +107,21 @@ describe('RunHistoryService', () => {
         expect((await service.list()).map((r) => r.runId)).toEqual(['run-3', 'run-2', 'run-1']);
     });
 
+    it('откатывает новую запись при ошибке индекса', async () => {
+        const db = fakeDatabase();
+        const service = new RunHistoryService({ database: db });
+        await service.save(record('existing', 100));
+        const original = db.setKv.getMockImplementation()!;
+        db.setKv.mockImplementation(async (id, value) => {
+            if (id === 'run-history:index') throw new Error('index write failed');
+            await original(id, value);
+        });
+        await service.save(record('new', 200));
+        expect(await service.get('new')).toBeNull();
+        expect((await service.list()).map((r) => r.runId)).toEqual(['existing']);
+        expect(db.deleteKv).toHaveBeenCalledWith('run-history:new');
+    });
+
     it('защищает индекс от зарезервированного runId', async () => {
         const db = fakeDatabase();
         const service = new RunHistoryService({ database: db });
