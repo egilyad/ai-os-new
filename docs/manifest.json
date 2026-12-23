@@ -15169,7 +15169,7 @@
       "panelId": "component-enriched-knowledge",
       "section": "research",
       "route": "/component-enriched-knowledge",
-      "component": null,
+      "component": "src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel",
       "article": null,
       "status": "live"
     },
