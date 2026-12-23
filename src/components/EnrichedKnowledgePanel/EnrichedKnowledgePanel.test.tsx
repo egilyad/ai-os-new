@@ -30,7 +30,7 @@ describe('EnrichedKnowledgePanel', () => {
 
   it('loads persisted materials and exposes their provenance', async () => {
     render(<EnrichedKnowledgePanel />);
-    expect(await screen.findByText('Evidence source')).toBeTruthy();
+    expect(await screen.findAllByText('Evidence source')).toHaveLength(2);
     expect(screen.getByText('A persisted evidence excerpt.')).toBeTruthy();
     await waitFor(() => expect(list).toHaveBeenCalledWith('wiki-brain'));
     expect(screen.getByText('gap-1')).toBeTruthy();
