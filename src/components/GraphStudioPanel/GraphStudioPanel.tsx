@@ -324,7 +324,7 @@ const GraphStudioPanel: React.FC = () => {
                     flexDirection: 'column',
                     gap: 14,
                     overflowY: 'auto',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    border: '1px solid var(--border-default)',
                     borderRadius: 12,
                     padding: '0.9rem',
                     background: 'var(--bg-elevated)',
@@ -348,9 +348,9 @@ const GraphStudioPanel: React.FC = () => {
                             style={{
                                 padding: '3px 8px',
                                 borderRadius: 6,
-                                border: '1px solid rgba(255,255,255,0.08)',
+                                border: '1px solid var(--border-default)',
                                 background: 'transparent',
-                                color: 'var(--slate-300)',
+                                color: 'var(--text-main)',
                                 fontSize: 10,
                                 cursor: 'pointer',
                             }}
@@ -543,8 +543,8 @@ const GraphStudioPanel: React.FC = () => {
                 </div>
 
                 {error && <div style={{ fontSize: 11, color: 'var(--error)' }}>{error}</div>}
-                {loading && <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>Loading…</div>}
-                <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                {loading && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Loading…</div>}
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                     {visibleNodes.length} nodes · {visibleEdges.length} edges
                 </div>
             </div>
@@ -602,7 +602,7 @@ const GraphStudioPanel: React.FC = () => {
                                 style={{
                                     border: 'none',
                                     background: 'transparent',
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     cursor: 'pointer',
                                     fontSize: 12,
                                 }}
@@ -618,7 +618,7 @@ const GraphStudioPanel: React.FC = () => {
                                 overflow: 'auto',
                                 fontSize: 12,
                                 lineHeight: 1.5,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 whiteSpace: 'pre-wrap',
                                 wordBreak: 'break-word',
                             }}
@@ -647,14 +647,14 @@ const labelStyle: React.CSSProperties = {
     flexDirection: 'column',
     gap: 4,
     fontSize: 11,
-    color: 'var(--slate-400)',
+    color: 'var(--text-muted)',
 };
 
 const groupStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
     gap: 8,
-    borderTop: '1px solid rgba(255,255,255,0.05)',
+    borderTop: '1px solid var(--border-default)',
     paddingTop: 10,
 };
 
@@ -663,7 +663,7 @@ const groupTitleStyle: React.CSSProperties = {
     fontSize: 11,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: 'var(--slate-500)',
+    color: 'var(--text-muted)',
 };
 
 const buttonStyle: React.CSSProperties = {
