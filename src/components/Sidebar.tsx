@@ -3,6 +3,7 @@ import { Search, X, PanelRightOpen, PanelRightClose, ChevronDown } from 'lucide-
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import type { TranslationKey } from '../i18n/translations';
+import { sectionVisual } from '../navigation-visuals';
 import { NAV_SECTIONS, getPluginNavSections } from '../route-registry';
 import {
     getPinned,
@@ -269,7 +270,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         }
                                         aria-expanded={!sectionCollapsed}
                                     >
-                                        <span>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                                            {React.createElement(sectionVisual(section.id).icon, { size: 18, color: sectionVisual(section.id).color, strokeWidth: 1.8 })}
                                             {t(section.labelKey)}
                                         </span>
                                         <ChevronDown
