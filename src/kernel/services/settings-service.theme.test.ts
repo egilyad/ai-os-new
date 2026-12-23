@@ -23,6 +23,15 @@ describe('SettingsService theme bootstrap', () => {
         document.documentElement.removeAttribute('data-theme');
     });
 
+    it('uses the warm paper palette as the default appearance preset', async () => {
+        const service = createService(null);
+        await service.init();
+
+        expect(service.getSettings().theme).toBe('light');
+        expect(service.getSettings().themeConfig.primaryColor).toBe('#C96442');
+        expect(service.getSettings().themeConfig.accentColor).toBe('#D97757');
+    });
+
     it('uses the browser theme over a stale IndexedDB theme', async () => {
         setTheme('light');
         const service = createService({ theme: 'dark' });
