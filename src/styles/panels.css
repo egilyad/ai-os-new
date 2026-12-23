@@ -4383,7 +4383,7 @@
   font-size: 0.78rem;
 }
 
-.assistant-browser-toggle {
+.assistant-icon-btn.assistant-browser-toggle {
   width: auto;
   min-width: 36px;
   height: 36px;
