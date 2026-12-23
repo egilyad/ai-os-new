@@ -32,12 +32,13 @@ export function EkRetrievalPanel({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
     let live = true;
     setMaterials([]); setMaterialError('');
-    if (gapId) {
-      ekMaterialStore.list(undefined, gapId).then(rows => { if (live) setMaterials(rows); })
+    const corpusId = analyses.find(a => a.analysisId === analysisId)?.corpus.corpusId;
+    if (gapId && corpusId) {
+      ekMaterialStore.list(corpusId, gapId).then(rows => { if (live) setMaterials(rows); })
         .catch(e => { if (live) setMaterialError(String(e)); });
     }
     return () => { live = false; };
-  }, [gapId, message]);
+  }, [analysisId, analyses, gapId, message]);
   const analysis = analyses.find(a => a.analysisId === analysisId);
   const gaps = analysis?.gaps.filter(g => g.status === 'open' || g.status === 'queued_for_enrichment') ?? [];
   const gap = gaps.find(g => g.gapId === gapId);
