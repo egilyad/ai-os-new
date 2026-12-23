@@ -39,4 +39,20 @@ describe('EK workflow', () => {
     const second = await workflow.run(input, { source, approval });
     expect(first.materials[0]?.materialId).not.toBe(second.materials[0]?.materialId);
   });
+
+  it('does not persist evidence when a source redirects to another origin', async () => {
+    const { workflow, source, approval, store } = setup();
+    source.fetch.mockResolvedValue({ url: 'https://other.example/a', title: 'A', text: 'Evidence' });
+    await expect(workflow.run(input, { source, approval })).rejects.toThrow('outside the approved source origin');
+    expect(store.putBatch).not.toHaveBeenCalled();
+  });
+  it('does not search or persist when already aborted', async () => {
+    const { workflow, source, approval, store } = setup();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(workflow.run({ ...input, signal: controller.signal }, { source, approval }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+    expect(source.search).not.toHaveBeenCalled();
+    expect(store.putBatch).not.toHaveBeenCalled();
+  });
 });
