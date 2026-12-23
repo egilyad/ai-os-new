@@ -105,7 +105,7 @@ const cycleSchema = z.object({
   completedAt: timestamp.optional(), checkpoint: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 const leaseSchema = z.object({
-  ownerId: nonEmpty, fencingEpoch: z.number().int().positive(), acquiredAt: timestamp,
+  ownerId: nonEmpty, fencingEpoch: z.number().int().positive().refine(Number.isSafeInteger), acquiredAt: timestamp,
 }).strict();
 const sessionSchema = z.object({
   id: nonEmpty, title: nonEmpty,
@@ -298,6 +298,9 @@ export class DexieTopicResearchSessionStore implements TopicResearchSessionStore
       if (!row) return null;
       const current = parseSession(row, sessionId);
       if (current.status === 'running' || current.status === 'completed') return null;
+      if ((current.runLease?.fencingEpoch ?? 0) >= Number.MAX_SAFE_INTEGER) {
+        throw new Error('Topic Research run fencing epoch is exhausted.');
+      }
       const claimed: TopicResearchSessionRecord = {
         ...current, status: 'running',
         runLease: { ownerId, fencingEpoch: (current.runLease?.fencingEpoch ?? 0) + 1, acquiredAt: startedAt },
@@ -323,6 +326,9 @@ export class DexieTopicResearchSessionStore implements TopicResearchSessionStore
       if (!row) return null;
       const current = parseSession(row, sessionId);
       if (current.status !== 'running' || current.runLease?.fencingEpoch !== expectedEpoch) return null;
+      if (expectedEpoch >= Number.MAX_SAFE_INTEGER) {
+        throw new Error('Topic Research run fencing epoch is exhausted.');
+      }
       const recovered: TopicResearchSessionRecord = {
         ...current, runLease: { ownerId, fencingEpoch: expectedEpoch + 1, acquiredAt: startedAt },
         revision: current.revision + 1, updatedAt: startedAt, errorMessage: undefined,
