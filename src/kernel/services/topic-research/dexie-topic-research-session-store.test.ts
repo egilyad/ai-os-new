@@ -95,7 +95,7 @@ describe('DexieTopicResearchSessionStore', () => {
       ...next, revision: 3,
       answerRevisions: [{
         id: 'answer-r1', questionId: 'q1', revision: 1, epistemicStatus: 'complete' as const,
-        content: 'Answer', claimIds: [], claimSourceLinks: [], sourceRefIds: [], depthLevel: 0,
+        content: 'Answer', claimIds: [], claimSourceLinks: [], sourceRefIds: [], depthLevel: 0 as const,
         perspectiveTags: [], implementationEvidenceIds: [], unresolvedContradictionIds: [],
         crossCheckRecorded: false, knownUnknowns: [],
         createdAt: now, createdBy: 'researcher',
