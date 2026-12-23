@@ -262,7 +262,7 @@ const ModelExplorerContent: React.FC = () => {
                                             : '1px solid var(--border)',
                                         background: active
                                             ? 'rgba(167,139,250,0.10)'
-                                            : 'rgba(0,0,0,0.20)',
+                                            : 'var(--surface-alt)',
                                         color: 'var(--text-main)',
                                         cursor: 'pointer',
                                         fontSize: '0.8rem',
@@ -330,7 +330,7 @@ const ModelExplorerContent: React.FC = () => {
                                     padding: '0.7rem 0.9rem',
                                     borderRadius: 10,
                                     border: '1px solid var(--border)',
-                                    background: 'rgba(0,0,0,0.20)',
+                                    background: 'var(--surface-alt)',
                                     color: 'var(--text-main)',
                                     cursor: 'pointer',
                                     fontSize: '0.8rem',
