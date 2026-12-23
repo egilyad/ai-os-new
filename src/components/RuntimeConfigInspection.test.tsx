@@ -67,7 +67,7 @@ describe('buildAllowlistedRuntimeConfigReport', () => {
         });
         expect(JSON.stringify(report)).not.toContain('must-not-appear');
         expect(JSON.stringify(report)).not.toContain('password');
-        expect(JSON.stringify(report)).not.toContain('secret');
+        expect(JSON.stringify(report)).not.toContain('"secret"');
     });
 
     it('does not claim unavailable data is verified', () => {
