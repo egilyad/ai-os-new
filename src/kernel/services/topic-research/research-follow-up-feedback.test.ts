@@ -86,7 +86,7 @@ describe('research follow-up feedback', () => {
     })).toThrow(/Duplicate review history ID/);
     expect(() => applyResearchFollowUpFeedback({
       freshQueue: { ...queue, tasks: [task('dup'), task('dup')] }, reviewHistories: [],
-    })).toThrow(/duplicate task IDs/);
+    })).toThrow(/invalid task or duplicate task ID/);
   });
 
   it('rejects malformed persisted review entries and unsafe revisions before projection', () => {
@@ -104,7 +104,7 @@ describe('research follow-up feedback', () => {
     expect(() => applyResearchFollowUpFeedback({
       freshQueue: queue,
       reviewHistories: [{ ...history('unsafe-revision', []), sessionRevision: Number.MAX_SAFE_INTEGER + 1 }],
-    })).toThrow(/malformed or has a duplicate ID/);
+    })).toThrow(/Review history is malformed/);
 
     expect(() => applyResearchFollowUpFeedback({
       freshQueue: { ...queue, sessionRevision: Number.MAX_SAFE_INTEGER + 1 },
