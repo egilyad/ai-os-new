@@ -5,8 +5,8 @@ const { db } = vi.hoisted(() => {
         const rows = new Map<string, Record<string, unknown>>();
         return {
             rows,
-            put: vi.fn(async (record: Record<string, unknown>) => { rows.set(record.id, structuredClone(record)); }),
-            add: vi.fn(async (record: any) => {
+            put: vi.fn(async (record: Record<string, unknown>) => { rows.set(String(record.id), structuredClone(record)); }),
+            add: vi.fn(async (record: Record<string, unknown>) => {
                 const key = String(record.attemptId ?? record.runId ?? record.experimentId);
                 if (rows.has(key)) throw new Error('ConstraintError');
                 rows.set(key, structuredClone(record));
