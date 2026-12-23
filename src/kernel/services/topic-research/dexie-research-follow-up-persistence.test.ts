@@ -421,6 +421,24 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/sequence must be a non-negative integer/);
   });
 
+  it('rejects malformed cycle and finalization nested structures without runtime type errors', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    await expect(store.appendCycle(null as never, 0))
+      .rejects.toThrow(/identity or revision is invalid/);
+
+    await expect(store.appendFinalization({
+      ...finalization(), taskIds: [42],
+    } as never, 0, [])).rejects.toThrow(/identity or status is invalid/);
+
+    await expect(store.appendFinalization({
+      ...finalization(), reasons: [null],
+    } as never, 0, [])).rejects.toThrow(/identity or status is invalid/);
+
+    await expect(store.appendFinalization({
+      ...finalization(), taskCounts: null,
+    } as never, 0, [])).rejects.toThrow(/identity or status is invalid/);
+  });
+
   it('rejects cycles calculated against an outdated session revision', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await expect(store.appendCycle(cycle('stale', 2), 0)).rejects.toThrow(/Stale follow-up cycle/);
