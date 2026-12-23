@@ -9,9 +9,13 @@ on:
       - main
     paths:
       - "src/kernel/contracts/kgd.ts"
+      - "src/kernel/contracts/ek.ts"
       - "src/kernel/services/kgd/**"
+      - "src/kernel/services/ek/**"
       - "src/kernel/service-registration/phase117-kgd.ts"
+      - "src/kernel/service-registration/phase119-ek.ts"
       - "src/components/KnowledgeGapDiscoveryPanel/**"
+      - "src/components/EnrichedKnowledgePanel/**"
       - "src/route-imports.ts"
       - "src/route-registry-content.ts"
       - "package.json"
@@ -49,3 +53,6 @@ jobs:
           src/kernel/services/kgd/kgd-cross-check-verifier.test.ts
           src/kernel/services/kgd/kgd-pipeline.test.ts
           src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel.test.tsx
+          src/kernel/services/ek/dexie-ek-material-store.test.ts
+          src/kernel/services/ek/ek-workflow.test.ts
+          src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.test.tsx
