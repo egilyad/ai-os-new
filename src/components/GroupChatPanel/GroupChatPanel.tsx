@@ -222,8 +222,8 @@ export default function GroupChatPanel() {
             style={{
                 display: 'flex',
                 height: '100%',
-                background: 'var(--slate-900)',
-                color: 'var(--slate-200)',
+                background: 'var(--bg-panel)',
+                color: 'var(--text-main)',
             }}
         >
             {/* Sidebar */}
@@ -233,7 +233,7 @@ export default function GroupChatPanel() {
                     minWidth: 340,
                     display: 'flex',
                     flexDirection: 'column',
-                    borderRight: 'var(--1px solid var(--border-subtle))',
+                    borderRight: '1px solid var(--border)',
                     overflow: 'hidden',
                 }}
             >
@@ -244,7 +244,7 @@ export default function GroupChatPanel() {
                     }}
                 >
                     <div style={{ fontSize: 16, fontWeight: 800 }}>{t('groupChat.title')}</div>
-                    <div style={{ fontSize: 12, color: 'var(--slate-500)', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                         {t('groupChat.subtitle')}
                     </div>
                     {error && (
@@ -253,7 +253,7 @@ export default function GroupChatPanel() {
                         </div>
                     )}
                     {notice && (
-                        <div style={{ marginTop: 8, color: 'var(--slate-400)', fontSize: 12 }}>
+                        <div style={{ marginTop: 8, color: 'var(--text-muted)', fontSize: 12 }}>
                             {notice}
                         </div>
                     )}
@@ -268,8 +268,8 @@ export default function GroupChatPanel() {
                             flex: 1,
                             padding: '7px 10px',
                             borderRadius: 8,
-                            border: 'var(--1px solid var(--border-default))',
-                            background: 'rgba(255,255,255,0.05)',
+                            border: '1px solid var(--border)',
+                            background: 'var(--surface-alt)',
                             color: 'inherit',
                             fontSize: 12,
                         }}
@@ -294,7 +294,7 @@ export default function GroupChatPanel() {
                         style={{
                             padding: '10px 14px',
                             borderBottom: '1px solid rgba(255,255,255,0.06)',
-                            background: 'rgba(255,255,255,0.02)',
+                            background: 'var(--surface-alt)',
                         }}
                     >
                         <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
@@ -308,7 +308,7 @@ export default function GroupChatPanel() {
                                 width: '100%',
                                 padding: '7px 10px',
                                 borderRadius: 8,
-                                border: 'var(--1px solid var(--border-default))',
+                                border: '1px solid var(--border)',
                                 background: 'var(--bg-main)',
                                 color: 'inherit',
                                 fontSize: 12,
@@ -332,8 +332,8 @@ export default function GroupChatPanel() {
                                                 : '1px solid rgba(255,255,255,0.1)',
                                             background: sel
                                                 ? 'rgba(59,130,246,0.15)'
-                                                : 'rgba(255,255,255,0.05)',
-                                            color: sel ? '#60a5fa' : 'var(--slate-400)',
+                                                : 'var(--surface-alt)',
+                                            color: sel ? '#60a5fa' : 'var(--text-muted)',
                                             cursor: 'pointer',
                                         }}
                                     >
@@ -387,7 +387,7 @@ export default function GroupChatPanel() {
                                     flex: 1,
                                     padding: '6px 8px',
                                     borderRadius: 8,
-                                    border: 'var(--1px solid var(--border-default))',
+                                    border: '1px solid var(--border)',
                                     background: 'var(--bg-main)',
                                     color: 'inherit',
                                     fontSize: 11,
@@ -405,8 +405,8 @@ export default function GroupChatPanel() {
                                     flex: 1,
                                     padding: '6px 8px',
                                     borderRadius: 8,
-                                    border: 'var(--1px solid var(--border-default))',
-                                    background: 'var(--bg-elevated)',
+                                    border: '1px solid var(--border)',
+                                    background: 'var(--bg-panel)',
                                     color: 'inherit',
                                     fontSize: 11,
                                 }}
@@ -426,14 +426,14 @@ export default function GroupChatPanel() {
                                     width: 70,
                                     padding: '6px 8px',
                                     borderRadius: 8,
-                                    border: 'var(--1px solid var(--border-default))',
+                                    border: '1px solid var(--border)',
                                     background: 'var(--bg-main)',
                                     color: 'inherit',
                                     fontSize: 11,
                                 }}
                             />
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)', marginBottom: 8 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>
                             {memberIds.length}/12 members · {t(`groupChat.selection.${selection}`)}{' '}
                             · {maxRounds} rounds
                         </div>
@@ -454,7 +454,7 @@ export default function GroupChatPanel() {
                             style={{
                                 textAlign: 'center',
                                 padding: 24,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
                             }}
                         >
@@ -477,7 +477,7 @@ export default function GroupChatPanel() {
                                     background:
                                         c.id === activeId
                                             ? 'rgba(59,130,246,0.12)'
-                                            : 'rgba(255,255,255,0.03)',
+                                            : 'var(--surface-alt)',
                                     borderLeft:
                                         c.id === activeId
                                             ? '3px solid #3b82f6'
@@ -509,7 +509,7 @@ export default function GroupChatPanel() {
                                         status={c.status}
                                         label={t(`groupChat.status.${c.status}`) ?? c.status}
                                     />
-                                    <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         {(c.members ?? []).length} members ·{' '}
                                         {(c.turns ?? []).length} turns · R
                                         {Math.floor(
@@ -522,7 +522,7 @@ export default function GroupChatPanel() {
                                 <div
                                     style={{
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         marginTop: 4,
                                         whiteSpace: 'nowrap',
                                         overflow: 'hidden',
@@ -555,7 +555,7 @@ export default function GroupChatPanel() {
                             flex: 1,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            border: 'var(--1px solid var(--border-default))',
+                            border: '1px solid var(--border)',
                             background: 'var(--bg-main)',
                             color: 'inherit',
                             fontSize: 11,
@@ -579,7 +579,7 @@ export default function GroupChatPanel() {
                     display: 'flex',
                     flexDirection: 'column',
                     overflow: 'hidden',
-                    background: 'var(--slate-900)',
+                    background: 'var(--bg-panel)',
                 }}
             >
                 {!active ? (
@@ -590,7 +590,7 @@ export default function GroupChatPanel() {
                             flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             gap: 12,
                         }}
                     >
@@ -608,7 +608,7 @@ export default function GroupChatPanel() {
                             style={{
                                 padding: '12px 16px',
                                 borderBottom: '1px solid rgba(255,255,255,0.06)',
-                                background: 'rgba(255,255,255,0.02)',
+                                background: 'var(--surface-alt)',
                             }}
                         >
                             <div
@@ -624,7 +624,7 @@ export default function GroupChatPanel() {
                                     status={active.status}
                                     label={t(`groupChat.status.${active.status}`)}
                                 />
-                                <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                     R
                                     {Math.floor(
                                         (active.turns ?? []).length /
@@ -669,7 +669,7 @@ export default function GroupChatPanel() {
                                     style={{
                                         textAlign: 'center',
                                         padding: 24,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         fontSize: 12,
                                         border: '1px dashed rgba(255,255,255,0.08)',
                                         borderRadius: 12,
@@ -690,7 +690,7 @@ export default function GroupChatPanel() {
                                                 borderRadius: 12,
                                                 background: isSystem
                                                     ? 'rgba(245,158,11,0.08)'
-                                                    : 'rgba(255,255,255,0.03)',
+                                                    : 'var(--surface-alt)',
                                                 border: '1px solid rgba(255,255,255,0.06)',
                                                 alignItems: 'flex-start',
                                             }}
@@ -734,7 +734,7 @@ export default function GroupChatPanel() {
                                                             fontSize: 12,
                                                             color: isSystem
                                                                 ? '#f59e0b'
-                                                                : 'var(--slate-200)',
+                                                                : 'var(--text-main)',
                                                         }}
                                                     >
                                                         {turn.speaker}
@@ -744,8 +744,8 @@ export default function GroupChatPanel() {
                                                             fontSize: 10,
                                                             padding: '2px 6px',
                                                             borderRadius: 6,
-                                                            background: 'rgba(255,255,255,0.06)',
-                                                            color: 'var(--slate-400)',
+                                                            background: 'var(--border)',
+                                                            color: 'var(--text-muted)',
                                                         }}
                                                     >
                                                         R{turn.round}
@@ -753,7 +753,7 @@ export default function GroupChatPanel() {
                                                     <span
                                                         style={{
                                                             fontSize: 10,
-                                                            color: 'var(--slate-500)',
+                                                            color: 'var(--text-muted)',
                                                         }}
                                                     >
                                                         {turn.createdAt
@@ -769,7 +769,7 @@ export default function GroupChatPanel() {
                                                         lineHeight: 1.5,
                                                         whiteSpace: 'pre-wrap',
                                                         wordBreak: 'break-word',
-                                                        color: 'var(--slate-300)',
+                                                        color: 'var(--text-main)',
                                                     }}
                                                 >
                                                     {turn.text}
@@ -801,7 +801,7 @@ export default function GroupChatPanel() {
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             whiteSpace: 'pre-wrap',
                                         }}
                                     >
@@ -815,7 +815,7 @@ export default function GroupChatPanel() {
                             style={{
                                 padding: '12px 16px',
                                 borderTop: '1px solid rgba(255,255,255,0.06)',
-                                background: 'rgba(0,0,0,0.15)',
+                                background: 'var(--surface-alt)',
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: 10,
@@ -835,8 +835,8 @@ export default function GroupChatPanel() {
                                     style={{
                                         padding: '7px 8px',
                                         borderRadius: 8,
-                                        border: 'var(--1px solid var(--border-default))',
-                                        background: 'var(--bg-elevated)',
+                                        border: '1px solid var(--border)',
+                                        background: 'var(--bg-panel)',
                                         color: 'inherit',
                                         fontSize: 11,
                                         minWidth: 140,
@@ -874,7 +874,7 @@ export default function GroupChatPanel() {
                                 >
                                     {t('groupChat.summarize')}
                                 </Button>
-                                <span style={{ fontSize: 10, color: 'var(--slate-500)' }}>
+                                <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                                     {(active.turns ?? []).length} turns
                                 </span>
                             </div>
@@ -886,8 +886,8 @@ export default function GroupChatPanel() {
                                     style={{
                                         padding: '7px 8px',
                                         borderRadius: 8,
-                                        border: 'var(--1px solid var(--border-default))',
-                                        background: 'var(--bg-elevated)',
+                                        border: '1px solid var(--border)',
+                                        background: 'var(--bg-panel)',
                                         color: 'inherit',
                                         fontSize: 11,
                                         minWidth: 120,
@@ -923,8 +923,8 @@ export default function GroupChatPanel() {
                                         flex: 1,
                                         padding: '7px 10px',
                                         borderRadius: 8,
-                                        border: 'var(--1px solid var(--border-default))',
-                                        background: 'rgba(255,255,255,0.05)',
+                                        border: '1px solid var(--border)',
+                                        background: 'var(--surface-alt)',
                                         color: 'inherit',
                                         fontSize: 12,
                                     }}
@@ -968,8 +968,8 @@ export default function GroupChatPanel() {
                                         flex: 1,
                                         padding: '7px 10px',
                                         borderRadius: 8,
-                                        border: 'var(--1px solid var(--border-default))',
-                                        background: 'rgba(255,255,255,0.05)',
+                                        border: '1px solid var(--border)',
+                                        background: 'var(--surface-alt)',
                                         color: 'inherit',
                                         fontSize: 12,
                                     }}
