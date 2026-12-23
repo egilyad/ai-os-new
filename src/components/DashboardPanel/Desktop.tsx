@@ -392,7 +392,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
 
 type SemanticGlyphProps = { id: string; size?: number };
 
-const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) => {
+function SemanticDesktopGlyph({ id, size = 32 }: SemanticGlyphProps): React.ReactElement | null {
     const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
     switch (id) {
         case 'debate':
@@ -487,9 +487,9 @@ const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) =
         default:
             return null;
     }
-};
+}
 
-const SemanticSectionGlyph: React.FC<{ sectionId: string; size?: number }> = ({ sectionId, size = 36 }) => {
+function SemanticSectionGlyph({ sectionId, size = 36 }: { sectionId: string; size?: number }): React.ReactElement | null {
     const semanticId: Record<string, string> = {
         'section-debates': 'debate',
         'section-agents': 'assistant',
@@ -510,7 +510,7 @@ const SemanticSectionGlyph: React.FC<{ sectionId: string; size?: number }> = ({ 
     };
     const id = semanticId[sectionId];
     return id ? <SemanticDesktopGlyph id={id} size={size} /> : null;
-};
+}
 
 interface AppTileProps {
     item: RouteMeta;
@@ -539,7 +539,6 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
                         width: 26,
                         height: 26,
                         borderRadius: '50%',
-                        border: '1px solid rgba(255,255,255,0.25)',
                         background: isFavorite ? '#F4D7A5' : '#fffefa',
                         color: isFavorite ? '#8B552F' : '#9A8B7D',
                         border: '1px solid rgba(125, 91, 68, 0.18)',
@@ -602,7 +601,7 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
                               size: 32,
                               color: '#fff',
                           })
-                        : item.icon)}
+                        : null)}
                 </div>
                 <BilingualLabel labelKey={labelKey} label={item.label} />
             </button>
