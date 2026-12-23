@@ -69,7 +69,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
 
         records.forEach((record, index) => {
           if (record.sequence !== index + 1
-              || (index > 0 && record.cycleNumber <= records[index - 1].cycleNumber)) {
+              || (index > 0 && record.cycleNumber <= records[index - 1]!.cycleNumber)) {
             throw new Error('Topic Research follow-up finalization history is corrupted or incomplete.');
           }
         });
@@ -83,7 +83,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
           }
         } else if (!headRow || !head || head.sessionId !== input.sessionId
             || head.sequence !== records.length
-            || head.updatedAt !== records[records.length - 1].finalizedAt) {
+            || head.updatedAt !== records[records.length - 1]!.finalizedAt) {
           throw new Error('Topic Research follow-up finalization head does not match its history.');
         }
 
