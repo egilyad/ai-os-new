@@ -110,6 +110,30 @@ describe('research follow-up review', () => {
     expect(result.skippedTaskIds).toEqual(['refresh']);
   });
 
+  it('rejects malformed prior history and generated entry ID collisions', () => {
+    const first = reviewResearchFollowUpBatch({
+      session, queue, reviewedAt, reviewId: 'review-5',
+      outcomes: [{ taskId: 'gap', status: 'partial' }],
+    }).history;
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue, reviewedAt, reviewId: 'review-7',
+      previousHistory: { ...first, entries: [null] } as never,
+      outcomes: [],
+    })).toThrow(/Previous follow-up review history is malformed/);
+
+    const previous = reviewResearchFollowUpBatch({
+      session, queue, reviewedAt, reviewId: 'review-6',
+      outcomes: [{ taskId: 'gap', status: 'partial' }],
+    }).history;
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue, reviewedAt: '2026-12-21T06:00:00Z', reviewId: 'review-6-next',
+      previousHistory: { ...previous, entries: [
+        ...previous.entries, { ...previous.entries[0], id: 'review-6-next:gap' },
+      ] },
+      outcomes: [{ taskId: 'gap', status: 'completed' }],
+    })).toThrow(/Duplicate follow-up review entry ID/);
+  });
+
   it('rejects malformed runtime outcomes and queue snapshots before reviewing', () => {
     const malformedStatus = [{ taskId: 'gap', status: 'unknown' }];
     expect(() => reviewResearchFollowUpBatch({
