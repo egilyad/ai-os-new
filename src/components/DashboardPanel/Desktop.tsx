@@ -232,7 +232,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                         boxShadow: `0 6px 20px ${folderColor(section)}44`,
                                     }}
                                 >
-                                    {React.createElement(sectionVisual(section.id).icon, { size: 34, color: 'white', strokeWidth: 1.8 })}
+                                    {SemanticSectionGlyph({ sectionId: section.id, size: 36 }) ?? React.createElement(sectionVisual(section.id).icon, { size: 34, color: 'white', strokeWidth: 1.8 })}
                                 </div>
                                 <BilingualLabel labelKey={section.labelKey} />
                                 <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
@@ -426,6 +426,22 @@ const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) =
         default:
             return null;
     }
+};
+
+const SemanticSectionGlyph: React.FC<{ sectionId: string; size?: number }> = ({ sectionId, size = 36 }) => {
+    const semanticId: Record<string, string> = {
+        'section-debates': 'debate',
+        'section-agents': 'assistant',
+        'section-memory': 'memory-center',
+        'section-research': 'topic-research',
+        'section-wiki': 'wiki',
+        'section-component-passports': 'component-registry',
+        'section-integrations': 'connectors',
+        'section-system': 'keys',
+        'section-google': 'research-gemini',
+    };
+    const id = semanticId[sectionId];
+    return id ? <SemanticDesktopGlyph id={id} size={size} /> : null;
 };
 
 interface AppTileProps {
