@@ -141,6 +141,13 @@ describe('ResearchFollowUpCycleExecutionLifecycle', () => {
     })).rejects.toThrow(/identity/);
   });
 
+  it('rejects a plan built from a different queue revision', async () => {
+    const { lifecycle } = setup();
+    await expect(lifecycle.inspect({
+      sessionId: 'session-1', queue, plan: { ...plan, sessionRevision: 3 }, updatedAt: at,
+    })).rejects.toThrow(/revision/);
+  });
+
   it('runs only the explicitly requested wave and returns a reconstructed lifecycle snapshot', async () => {
     const { lifecycle, dispatcher } = setup();
     const result = await lifecycle.runWave({
