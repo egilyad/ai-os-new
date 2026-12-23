@@ -127,9 +127,9 @@ export const DriftDetectorPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -152,7 +152,7 @@ export const DriftDetectorPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Thermometer size={22} color="#ef4444" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Drift Detector — {t('nav.drift_detector')}
                 </h2>
                 <span
@@ -179,7 +179,7 @@ export const DriftDetectorPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Persona consistency monitor — heuristic persona drift: role markers{' '}
                 <code style={{ color: '#f87171' }}>0.4</code> + persona keywords{' '}
                 <code style={{ color: '#f87171' }}>0.3</code> + historical Jaccard{' '}
@@ -198,7 +198,7 @@ export const DriftDetectorPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(239,68,68,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -209,7 +209,7 @@ export const DriftDetectorPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -219,9 +219,9 @@ export const DriftDetectorPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -238,7 +238,7 @@ export const DriftDetectorPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -252,9 +252,9 @@ export const DriftDetectorPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -265,7 +265,7 @@ export const DriftDetectorPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -278,9 +278,9 @@ export const DriftDetectorPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -299,7 +299,7 @@ export const DriftDetectorPanel: React.FC = () => {
                 >
                     Load active debate ({liveArgs.length})
                 </Button>
-                <span style={{ fontSize: 12, color: 'var(--slate-500)', marginLeft: 'auto' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto' }}>
                     {totalForAgent} turns ·{' '}
                     <strong style={{ color: driftCount ? '#f87171' : '#22c55e' }}>
                         {driftCount} drifting
@@ -321,15 +321,15 @@ export const DriftDetectorPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -342,7 +342,7 @@ export const DriftDetectorPanel: React.FC = () => {
                             style={{
                                 marginLeft: 'auto',
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontWeight: 400,
                             }}
                         >
@@ -354,9 +354,9 @@ export const DriftDetectorPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -424,7 +424,7 @@ export const DriftDetectorPanel: React.FC = () => {
                                                 <span
                                                     style={{
                                                         fontSize: 11,
-                                                        color: 'var(--slate-500)',
+                                                        color: 'var(--text-muted)',
                                                     }}
                                                 >
                                                     {h.agentName} · r{h.round}
@@ -445,7 +445,7 @@ export const DriftDetectorPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
@@ -481,7 +481,7 @@ export const DriftDetectorPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -499,8 +499,8 @@ export const DriftDetectorPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 10,
@@ -510,7 +510,7 @@ export const DriftDetectorPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -524,9 +524,9 @@ export const DriftDetectorPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -581,7 +581,7 @@ export const DriftDetectorPanel: React.FC = () => {
                                         <span
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                                 minWidth: 60,
                                             }}
                                         >
@@ -607,7 +607,7 @@ export const DriftDetectorPanel: React.FC = () => {
                                             />
                                         </div>
                                     </div>
-                                    <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         agent {last.agentId} · round {last.round} · stored as{' '}
                                         <code style={{ color: 'var(--purple-muted)' }}>
                                             {last.agentId}:{last.round}
@@ -622,11 +622,11 @@ export const DriftDetectorPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                                 padding: '6px 8px',
                                                 borderRadius: 6,
-                                                background: 'rgba(255,255,255,0.03)',
-                                                border: '1px solid rgba(255,255,255,0.06)',
+                                                background: 'var(--surface-alt)',
+                                                border: '1px solid var(--border)',
                                             }}
                                         >
                                             getDrift({last.agentId}, {last.round}) → score{' '}
@@ -643,8 +643,8 @@ export const DriftDetectorPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 8,
@@ -654,7 +654,7 @@ export const DriftDetectorPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -665,7 +665,7 @@ export const DriftDetectorPanel: React.FC = () => {
                         <div
                             style={{
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 6,
                                 flexWrap: 'wrap',
@@ -687,7 +687,7 @@ export const DriftDetectorPanel: React.FC = () => {
                                     padding: '2px 6px',
                                     borderRadius: 4,
                                     background: 'rgba(255,255,255,0.04)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 keywords from prompt (≈
@@ -702,10 +702,10 @@ export const DriftDetectorPanel: React.FC = () => {
                             style={{
                                 padding: '8px 10px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                background: 'var(--bg-panel)',
+                                border: '1px solid var(--border)',
                                 fontSize: 11,
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                                 lineHeight: 1.4,
                                 maxHeight: 90,
                                 overflowY: 'auto',
@@ -713,7 +713,7 @@ export const DriftDetectorPanel: React.FC = () => {
                         >
                             {agentMeta.systemPrompt}
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             Registered via{' '}
                             <code style={{ color: '#f87171' }}>
                                 registerPersona(id, role, prompt)
@@ -726,14 +726,14 @@ export const DriftDetectorPanel: React.FC = () => {
                         style={{
                             padding: 12,
                             borderRadius: 10,
-                            background: 'rgba(15,23,42,0.4)',
+                            background: 'var(--bg-panel)',
                             border: '1px solid rgba(255,255,255,0.04)',
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             lineHeight: 1.5,
                         }}
                     >
-                        <strong style={{ color: 'var(--slate-300)' }}>
+                        <strong style={{ color: 'var(--text-main)' }}>
                             How drift is computed:
                         </strong>
                         <br />• <strong>Role</strong> — fraction of role-specific markers present
