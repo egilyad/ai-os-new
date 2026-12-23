@@ -1408,6 +1408,7 @@ describe('AssistantService', () => {
                 events: makeEvents(), agentId: 'assistant', browserMutationLock: sharedLock as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
                 approvalService: { request: approval } as unknown as IToolApprovalService,
+                audit: { append: vi.fn(async () => ({})) } as never,
             });
         const first = makeService(firstLlm, firstRun, firstApproval);
         const second = makeService(secondLlm, secondRun, secondApproval);
