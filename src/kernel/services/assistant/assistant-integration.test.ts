@@ -13,6 +13,7 @@ import { EventBus } from '../../events/event-bus';
 import { registerServices } from '../../service-registration/index';
 import { createDexieStorage } from '../storage/dexie-storage';
 import { db as coreDatabase } from '../database-service';
+import { DataAccessLayerImpl } from '../../dal/data-access-layer';
 import { LoggerService } from '../logger-service';
 import type { AssistantActionRegistry } from './assistant-action-registry';
 import type { CapabilityTrustService } from '../capability-trust/capability-trust-service';
@@ -32,6 +33,7 @@ beforeAll(() => {
     // phases run.
     container.register('logger', new LoggerService('Bootstrap'));
     container.register('database', coreDatabase);
+    container.register('dal', new DataAccessLayerImpl(coreDatabase));
     container.register('eventBus', eventBus);
     container.register('storageLayer', createDexieStorage());
     registerServices(container, eventBus, () => {
