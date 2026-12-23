@@ -165,7 +165,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                             <div
                                 style={{
                                     padding: 8,
-                                    borderBottom: '1px solid rgba(255,255,255,0.06)',
+                                    borderBottom: '1px solid var(--border)',
                                 }}
                             >
                                 <input
@@ -248,7 +248,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                     display: 'flex',
                                     gap: 6,
                                     padding: 8,
-                                    borderTop: '1px solid rgba(255,255,255,0.06)',
+                                    borderTop: '1px solid var(--border)',
                                 }}
                             >
                                 <button
@@ -272,7 +272,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         flex: 1,
                                         padding: '6px',
                                         borderRadius: 8,
-                                        border: 'var(--1px solid var(--border-subtle))',
+                                        border: '1px solid var(--border)',
                                         background: 'transparent',
                                         color: 'var(--text-muted)',
                                         fontSize: '0.75rem',
