@@ -157,6 +157,11 @@ describe('research follow-up review', () => {
       session, queue: { ...queue, tasks: [{ ...queue.tasks[0], kind: 'unknown' }] } as never,
       reviewedAt, reviewId: 'bad-task-kind', outcomes: [],
     })).toThrow(/queue snapshot is invalid/);
+
+    expect(() => reviewResearchFollowUpBatch({
+      session, queue: { ...queue, tasks: [{ ...queue.tasks[0], questionIds: undefined }] } as never,
+      reviewedAt, reviewId: 'bad-task-fields', outcomes: [],
+    })).toThrow(/queue snapshot is invalid/);
   });
 
   it('preserves prior review entries and rejects stale sessions and duplicate outcomes', () => {
