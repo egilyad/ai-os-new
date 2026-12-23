@@ -36,7 +36,15 @@ export const NAV_SECTIONS: NavSection[] = [
  * Читается из PluginHost; без зарегистрированных панелей возвращает [].
  */
 export function getPluginNavSections(): NavSection[] {
-    const panels = pluginHost?.listPanels?.() ?? [];
+    let panels: ReturnType<typeof pluginHost.listPanels>;
+    try {
+        panels = pluginHost?.listPanels?.() ?? [];
+    } catch (error) {
+        // The kernel may not have registered PluginHost yet (early boot and isolated tests).
+        // Plugin navigation is additive, so an unavailable host means no plugin section.
+        if (error instanceof Error && error.message.startsWith('ServiceNotRegisteredError: pluginHost')) return [];
+        throw error;
+    }
     if (panels.length === 0) return [];
     const items: RouteMeta[] = panels.map((p) => ({
         id: `plugin:${p.id}`,

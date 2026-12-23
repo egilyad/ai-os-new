@@ -15,7 +15,7 @@ describe('component-registry selectors', () => {
 
   it('lists all initial passports in registry declaration order', () => {
     const passports = listComponentPassports();
-    expect(passports.length).toBe(7);
+    expect(passports.length).toBe(8);
     expect(passports[0]?.id).toBe('stochastic-exclusion-search');
     expect(passports.map((passport) => passport.id)).toContain('agent-presence-system');
   });
@@ -25,12 +25,21 @@ describe('component-registry selectors', () => {
     expect(knowledgeComponents.map((passport) => passport.id)).toEqual([
       'knowledge-gap-discovery',
       'enriched-knowledge',
+      'ai-graph-builder',
     ]);
   });
 
   it('filters passports by implementation status', () => {
     const partial = listComponentsByImplementationStatus('partially-implemented');
-    expect(partial.map((passport) => passport.id)).toEqual(['concept-blending']);
+    expect(partial.map((passport) => passport.id)).toEqual([
+      'stochastic-exclusion-search',
+      'role-stochastic-search',
+      'concept-blending',
+      'knowledge-gap-discovery',
+      'enriched-knowledge',
+      'topic-research-system',
+      'agent-presence-system',
+    ]);
     expect(listComponentsByImplementationStatus('verified')).toEqual([]);
   });
 

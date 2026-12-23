@@ -28,7 +28,7 @@ describe('DebateStrategyBuilder Deploy (Zone 2)', () => {
         const { container } = render(<DebateStrategyBuilder />);
         const root = container.querySelector('.debate-strategy-builder');
         expect(root).not.toBeNull();
-        expect((root as HTMLElement).style.background).toBe('var(--bg-main)');
+        expect((root as HTMLElement).style.background).toBe('var(--bg-main, #FAF9F5)');
     });
 
     it('registers the strategy instead of only toasting', () => {

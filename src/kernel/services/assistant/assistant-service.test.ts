@@ -1365,6 +1365,7 @@ describe('AssistantService', () => {
                 browserMutationLock: makeBrowserMutationLock() as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
                 approvalService: { request: approval } as unknown as IToolApprovalService,
+                audit: { append: vi.fn(async () => ({})) } as never,
             });
             await service.ask({ text: 'navigate' });
             expect(run).not.toHaveBeenCalled();
@@ -1563,6 +1564,7 @@ describe('AssistantService', () => {
                 agentId: 'assistant', browserMutationLock: makeBrowserMutationLock() as never,
                 permissionService: { evaluate: vi.fn(async () => ({ effect: 'allow', reason: 'allowed' })) } as unknown as AgentPermissionService,
                 approvalService: { request: vi.fn(async () => 'allow' as const) } as unknown as IToolApprovalService,
+                audit: { append: vi.fn(async () => ({})) } as never,
             });
             await service.ask({ text: 'navigate' });
             expect(inspectBrowserUncertainMarker()).toMatchObject({

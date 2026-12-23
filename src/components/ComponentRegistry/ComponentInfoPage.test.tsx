@@ -1,11 +1,15 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import ComponentInfoPage from './ComponentInfoPage';
 import { listComponentPassports } from '../../component-registry/selectors';
 
+const renderPage = (componentId: string) =>
+    render(<MemoryRouter><ComponentInfoPage componentId={componentId} /></MemoryRouter>);
+
 describe('ComponentInfoPage', () => {
     it('renders the passport identity, purpose, independent statuses, and documents', () => {
-        render(<ComponentInfoPage componentId="knowledge-gap-discovery" />);
+        renderPage('knowledge-gap-discovery');
 
         expect(screen.getByRole('heading', { name: 'Knowledge Gap Discovery (KGD)' })).toBeTruthy();
         expect(screen.getByText('Назначение компонента')).toBeTruthy();
@@ -29,7 +33,7 @@ describe('ComponentInfoPage', () => {
 
 
     it('shows the full planned material structure even when a component has missing documents', () => {
-        render(<ComponentInfoPage componentId="stochastic-exclusion-search" />);
+        renderPage('stochastic-exclusion-search');
 
         for (const heading of [
             'Исследование',
@@ -46,7 +50,7 @@ describe('ComponentInfoPage', () => {
     });
 
     it('shows a safe not-found state for an unknown component ID', () => {
-        render(<ComponentInfoPage componentId="unknown-component" />);
+        renderPage('unknown-component');
 
         expect(screen.getByRole('heading', { name: 'Паспорт компонента не найден' })).toBeTruthy();
         expect(screen.getByText(/unknown-component/)).toBeTruthy();
@@ -56,7 +60,7 @@ describe('ComponentInfoPage', () => {
 
   it('opens a distinct passport workspace for every registered component', () => {
     for (const passport of listComponentPassports()) {
-      const { container, unmount } = render(<ComponentInfoPage componentId={passport.id} />);
+      const { container, unmount } = renderPage(passport.id);
       const page = container.querySelector('[data-testid="component-info-page"]');
 
       expect(page?.getAttribute('data-component-id')).toBe(passport.id);

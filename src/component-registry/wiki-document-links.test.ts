@@ -53,7 +53,7 @@ describe('Component Registry Wiki document links', () => {
 
 
 describe('Component Registry source attachment inventory', () => {
-  it('catalogues all 20 unique source attachments from the verified Gmail package', () => {
+  it('catalogues all 23 unique source attachments from the verified Gmail package', () => {
     const expected = [
       'STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md',
       'ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md',
@@ -75,6 +75,9 @@ describe('Component Registry source attachment inventory', () => {
       'TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md',
       'QUESTION_GRID_COVERAGE_RESEARCH_RU.md',
       'AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md',
+      'AI Graph Builder для SuperAgents OS — ТЗ v1.1',
+      'AI Graph Builder: пользовательские knowledge-графы',
+      'SES + Role Stochastic Search — repository integration audit (R0)',
     ];
     const catalogued = new Set(
       listComponentPassports().flatMap((passport) => passport.documents.map((document) => document.title)),
