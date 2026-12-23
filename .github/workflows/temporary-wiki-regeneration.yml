@@ -1,0 +1,48 @@
+name: Temporary Wiki Regeneration
+on:
+  push:
+    branches: [feat/component-registry-core]
+    paths:
+      - '.github/workflows/temporary-wiki-regeneration.yml'
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/component-registry-core
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Regenerate committed wiki artifacts
+        run: |
+          npm run gen:wiki-libraries
+          npm run gen:wiki-docs
+          npm run gen:wiki-manifest
+          npm run gen:wiki-connections
+          npm run gen:wiki-docs-health
+          npm run gen:docs-inventory
+          npm run gen:wiki-docs-standard
+          npm run gen:wiki-docs-index
+          npm run gen:wiki-system-map
+          npm run gen:wiki-history
+          npm run gen:wiki-capabilities
+          npm run gen:docs-graph
+          npm run gen:wiki-checks
+          npm run gen:wiki-coverage
+      - name: Commit generated artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/wiki docs/inventory.json docs/graph.json docs/entity-model.json docs/manifest.json src/generated
+          if git diff --cached --quiet; then
+            echo "Generated wiki artifacts are already current."
+          else
+            git commit -m "docs(wiki): synchronize generated artifacts"
+            git push origin HEAD:feat/component-registry-core
+          fi
