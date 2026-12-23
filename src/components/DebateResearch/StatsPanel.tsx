@@ -16,7 +16,7 @@ const StatsPanel: React.FC<Props> = ({ stats }) => (
     <div
         style={{
             padding: '0.5rem 1rem',
-            borderBottom: '1px solid rgba(255,255,255,0.03)',
+            borderBottom: '1px solid var(--border)',
             background: 'var(--surface-alt)',
             display: 'flex',
             gap: 14,
