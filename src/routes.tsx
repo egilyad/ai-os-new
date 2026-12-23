@@ -8,6 +8,7 @@ import { NAV_SECTIONS } from './route-registry';
 import { PANEL_COMPONENTS, PanelLoader } from './route-imports';
 import { getPluginPanelRoutes, PluginPanelRouteElement } from './plugin-panels';
 import ComponentInfoPage from './components/ComponentRegistry/ComponentInfoPage';
+import { listComponentPassports } from './component-registry/selectors';
 const DashboardPanel = React.lazy(() => import('./components/DashboardPanel/DashboardPanel'));
 const ProviderManager = React.lazy(() => import('./components/ProviderManager/ProviderManager'));
 const GroupsPanel = React.lazy(() => import('./components/GroupsPanel/GroupsPanel'));
@@ -256,6 +257,17 @@ export const AppRoutes: React.FC = () => {
                         );
                     }),
             )}
+
+            {/* Component passport details remain addressable from the unified registry. */}
+            {listComponentPassports()
+                .filter((passport) => passport.statuses.menu !== 'hidden')
+                .map((passport) => (
+                    <Route
+                        key={`component-passport-${passport.id}`}
+                        path={`/components/${passport.id}`}
+                        element={<ComponentInfoPage componentId={passport.id} />}
+                    />
+                ))}
 
             {/* ── Plugin contributed panels (SPEC_06 §5) ── */}
             {getPluginPanelRoutes().map((r) => (
