@@ -283,7 +283,7 @@ export const BeliefMiningPanel: React.FC = () => {
                                                 style={{
                                                     fontSize: 10,
                                                     fontWeight: 700,
-                                                    color: '#fff',
+                                                    color: ['causal_assumption', 'epistemic_stance', 'deontic_claim', 'ontological_frame'].includes(b.type) ? '#0f172a' : '#fff',
                                                     background: TYPE_COLOR[b.type] ?? '#64748b',
                                                     borderRadius: 3,
                                                     padding: '1px 5px',
@@ -382,7 +382,7 @@ export const BeliefMiningPanel: React.FC = () => {
                                             style={{
                                                 fontSize: 11,
                                                 fontWeight: 800,
-                                                color: '#fff',
+                                                color: ['causal_contradiction', 'epistemic_divergence'].includes(c.type) ? '#0f172a' : '#fff',
                                                 background: CONFLICT_COLOR[c.type] ?? '#64748b',
                                                 borderRadius: 4,
                                                 padding: '2px 8px',
