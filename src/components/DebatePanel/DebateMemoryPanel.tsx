@@ -95,7 +95,7 @@ export const DebateMemoryPanel: React.FC<DebateMemoryPanelProps> = ({ onSelectSe
                 flex: 1,
                 overflow: 'auto',
                 padding: '1rem',
-                background: 'rgba(0,0,0,0.15)',
+                background: 'var(--surface-alt)',
                 borderRadius: 12,
                 border: '1px solid var(--border)',
             }}
@@ -144,7 +144,7 @@ export const DebateMemoryPanel: React.FC<DebateMemoryPanelProps> = ({ onSelectSe
                             borderRadius: 8,
                             boxSizing: 'border-box',
                             border: '1px solid var(--border)',
-                            background: 'rgba(255,255,255,0.04)',
+                            background: 'var(--bg-panel)',
                             color: 'var(--text-main)',
                             fontSize: '0.8rem',
                             outline: 'none',
@@ -158,7 +158,7 @@ export const DebateMemoryPanel: React.FC<DebateMemoryPanelProps> = ({ onSelectSe
                         padding: '6px 8px',
                         borderRadius: 8,
                         border: '1px solid var(--border)',
-                        background: 'rgba(255,255,255,0.04)',
+                        background: 'var(--bg-panel)',
                         color: 'var(--text-main)',
                         fontSize: '0.75rem',
                     }}
