@@ -194,12 +194,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     transform: 'translateY(-50%)',
                                     fontSize: '0.65rem',
                                     color: 'var(--slate-500)',
-                                    border: '1px solid rgba(148,163,184,0.2)',
+                                    border: '1px solid var(--border-default)',
                                     borderRadius: 4,
                                     padding: '1px 5px',
                                     lineHeight: 1.2,
                                     pointerEvents: 'none',
-                                    background: 'rgba(255,255,255,0.04)',
+                                    background: 'var(--bg-panel)',
                                 }}
                             >
                                 ⌘K
@@ -429,10 +429,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             Press{' '}
                             <span
                                 style={{
-                                    border: '1px solid rgba(148,163,184,0.2)',
+                                    border: '1px solid var(--border-default)',
                                     borderRadius: 3,
                                     padding: '0 4px',
-                                    background: 'rgba(255,255,255,0.04)',
+                                    background: 'var(--bg-panel)',
                                 }}
                             >
                                 ⌘K
