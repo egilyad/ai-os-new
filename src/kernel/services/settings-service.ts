@@ -277,7 +277,8 @@ export class SettingsService implements ISettingsService {
             // app shell reads getSettings(), otherwise a stale persisted value can
             // overwrite the theme selected by theme-init during the first render.
             const storedTheme = readStoredTheme();
-            const preferredTheme = storedTheme ?? (isTheme(this.settings.theme) ? this.settings.theme : DEFAULTS.theme);
+            const preferredTheme =
+                storedTheme ?? (isTheme(this.settings.theme) ? this.settings.theme : DEFAULTS.theme);
             this.settings = { ...this.settings, theme: preferredTheme };
             this.applySettings({ theme: preferredTheme });
             this.listeners.forEach((listener) => listener({ ...this.settings }));
