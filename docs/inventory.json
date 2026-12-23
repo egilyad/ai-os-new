@@ -4151,7 +4151,7 @@
       "language": "mixed",
       "title": "Матрица покрытия",
       "bytes": 9058,
-      "hash": "c5abb481fb0aa651f37dda08f260b18604ec8c30"
+      "hash": "abbbea6cae8c4fc64cb63680a75c0d13cca2bbdf"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -4439,7 +4439,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1927,
-      "hash": "5c912e8fdc462f08c751d2064b75299db30690bf"
+      "hash": "1690ece4b59833e7bf2cb5b0d912265264fd0911"
     },
     {
       "path": "docs/wiki/dev-routing.md",
