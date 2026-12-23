@@ -4,7 +4,6 @@ import { computeCoverageMatrix } from './coverage-matrix';
 import type { QuestionNode } from '../../contracts/topic-research-system';
 
 const question = (overrides: Partial<QuestionNode> & Pick<QuestionNode, 'id'>): QuestionNode => ({
-  id: overrides.id,
   topicId: 'topic-1',
   dimension: 'architecture',
   text: `Question ${overrides.id}?`,
