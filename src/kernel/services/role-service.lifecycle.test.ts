@@ -13,7 +13,7 @@ function deferred<T>() {
 
 function createDeps(count: () => Promise<number>) {
     const unsubscribe = vi.fn();
-    const on = vi.fn(() => unsubscribe());
+    const on = vi.fn(() => unsubscribe);
     const get = vi.fn(async () => undefined);
     const deps = {
         eventBus: {
