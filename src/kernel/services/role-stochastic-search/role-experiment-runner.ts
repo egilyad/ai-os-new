@@ -233,7 +233,7 @@ export class RoleExperimentRunner {
                     const index = cursor++;
                     if (index >= runs.length) return;
                     const run = runs[index];
-                    if (run.status !== 'planned') continue;
+                    if (!run || run.status !== 'planned') continue;
 
                     const renewed = await this.deps.leaseCoordinator.renew(
                         experimentId, this.ownerId, lease.fencingEpoch,
