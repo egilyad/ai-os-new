@@ -82,7 +82,7 @@ describe('Component Registry navigation integration', () => {
 
         expect(new Set(detailPaths).size).toBe(passports.length);
         for (const path of detailPaths) {
-            expect(path).toMatch(/^\\/components\\/[a-z0-9-]+$/);
+            expect(path).toMatch(/^\/components\/[a-z0-9-]+$/);
         }
     });
 
