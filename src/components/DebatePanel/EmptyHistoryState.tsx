@@ -39,14 +39,14 @@ const EmptyHistoryState: React.FC<EmptyHistoryStateProps> = ({ t }) => (
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--slate-500)',
+                color: 'var(--text-muted)',
                 gap: '1rem',
                 padding: '4rem',
             }}
         >
             <Clock size={48} opacity={0.3} />
             <span style={textWeight600}>{t('debate.empty_history')}</span>
-            <span style={{ fontSize: '0.85rem', color: 'var(--slate-600)' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                 {t('debate.empty_history_desc')}
             </span>
         </div>
