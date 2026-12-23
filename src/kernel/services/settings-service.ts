@@ -279,7 +279,11 @@ export class SettingsService implements ISettingsService {
             const storedTheme = readStoredTheme();
             const preferredTheme =
                 storedTheme ?? (isTheme(this.settings.theme) ? this.settings.theme : DEFAULTS.theme);
-            this.settings = { ...this.settings, theme: preferredTheme };
+            this.settings = {
+                ...this.settings,
+                theme: preferredTheme,
+                themeConfig: { ...this.settings.themeConfig, mode: preferredTheme },
+            };
             this.applySettings({ theme: preferredTheme });
             this.listeners.forEach((listener) => listener({ ...this.settings }));
         } catch (e) {
@@ -325,6 +329,16 @@ export class SettingsService implements ISettingsService {
 
     async updateSettings(updates: Partial<SystemSettings>) {
         const validated = validateSettings(updates);
+        // Keep the public theme and the nested theme configuration canonical.
+        if (validated.theme !== undefined) {
+            validated.themeConfig = {
+                ...this.settings.themeConfig,
+                ...validated.themeConfig,
+                mode: validated.theme,
+            };
+        } else if (validated.themeConfig !== undefined) {
+            validated.theme = validated.themeConfig.mode;
+        }
         LOGGER.info('SettingsService', 'Settings updated', { changedKeys: Object.keys(validated) });
         const snapshot = { ...this.settings };
         this.settings = this.deepMergeSettings(this.settings, validated);
