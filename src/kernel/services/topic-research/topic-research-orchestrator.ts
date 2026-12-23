@@ -195,7 +195,7 @@ export class TopicResearchOrchestrator {
         current = running;
 
         let result: TopicResearchQuestionResult;
-        let journalEpoch = acquired.record.fencingEpoch;
+        const journalEpoch = acquired.record.fencingEpoch;
         try {
           if (acquired.kind === 'result_ready') {
             result = acquired.record.result as TopicResearchQuestionResult;

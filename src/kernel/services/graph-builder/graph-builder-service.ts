@@ -168,7 +168,7 @@ export class GraphBuilderService implements IGraphBuilderService {
             let sourceText = '';
             let sourcePages: GraphPdfPageText[] | undefined;
             let inlineData: Array<{ mimeType: string; data: string }> | undefined;
-            let title = input.title?.trim() || sourceRef;
+            const title = input.title?.trim() || sourceRef;
             const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 
             if (input.kind === 'url' || input.kind === 'youtube') {
@@ -267,8 +267,15 @@ export class GraphBuilderService implements IGraphBuilderService {
                         }];
                     }
                 }
-                const { evidenceQuote: _untrustedEvidenceQuote, ...nodeData } = node;
-                const { evidence: _untrustedNodeEvidence, sourceIds: _untrustedSourceIds, ...safeNodeMetadata } = node.metadata && typeof node.metadata === 'object' ? node.metadata as Record<string, unknown> : {};
+                const nodeData = Object.fromEntries(
+                    Object.entries(node).filter(([key]) => key !== 'evidenceQuote'),
+                );
+                const nodeMetadata = node.metadata && typeof node.metadata === 'object'
+                    ? node.metadata as Record<string, unknown>
+                    : {};
+                const safeNodeMetadata = Object.fromEntries(
+                    Object.entries(nodeMetadata).filter(([key]) => key !== 'evidence' && key !== 'sourceIds'),
+                );
                 return [
                 id,
                 {

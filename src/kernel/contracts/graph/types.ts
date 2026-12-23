@@ -185,13 +185,14 @@ export const KnowledgeGraphSchema = KnowledgeGraphBaseSchema.superRefine((graph,
                     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location'], message: 'YouTube timestamps must reference a YouTube source.' });
                 }
                 if (location.kind === 'web_selector') {
-                    let sameOrigin = false;
-                    try {
-                        sameOrigin = source.kind === 'url' &&
-                            new URL(location.url).origin === new URL(source.sourceRef).origin;
-                    } catch {
-                        sameOrigin = false;
-                    }
+                    const sameOrigin = (() => {
+                        try {
+                            return source.kind === 'url' &&
+                                new URL(location.url).origin === new URL(source.sourceRef).origin;
+                        } catch {
+                            return false;
+                        }
+                    })();
                     if (!sameOrigin) {
                         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nodes', nodeId, 'metadata', 'evidence', evidenceIndex, 'location', 'url'], message: 'Web selector citation must remain on the source URL origin.' });
                     }

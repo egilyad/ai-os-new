@@ -129,7 +129,9 @@ export class ResearchFollowUpCycleFinalizationCoordinator {
     }
     const existing = finalizations.find(item => item.id === finalization.id);
     if (existing) {
-      const { sequence: _sequence, ...stored } = existing;
+      const stored = Object.fromEntries(
+        Object.entries(existing).filter(([key]) => key !== 'sequence'),
+      );
       if (JSON.stringify(stored) !== JSON.stringify(finalization)) {
         throw new Error('Follow-up finalization retry conflicts with the immutable prior result.');
       }

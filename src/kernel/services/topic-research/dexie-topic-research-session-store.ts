@@ -157,7 +157,10 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
   try {
     buildExecutionPlan(session.grid.nodes);
   } catch (error) {
-    throw new Error('Topic Research Question Grid is invalid: ' + (error instanceof Error ? error.message : String(error)));
+    throw new Error(
+      'Topic Research Question Grid is invalid: ' + (error instanceof Error ? error.message : String(error)),
+      { cause: error },
+    );
   }
   const sourceIds = new Set(session.sources.map((source) => source.id));
   if (sourceIds.size !== session.sources.length) throw new Error('Topic Research source IDs must be unique.');
