@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NAV_SECTIONS } from '../route-registry';
 import { listComponentPassports } from './selectors';
+import { normalizeAppRoute } from '../shared/utils/normalize-app-route';
 
 describe('Component Registry navigation integration', () => {
     it('exposes one registry entry instead of duplicating every passport in the sidebar', () => {
@@ -64,5 +65,19 @@ describe('AI Graph Builder Knowledge navigation', () => {
             labelKey: 'nav.ai_graph_builder',
             lazy: true,
         });
+    });
+});
+
+
+describe('normalizeAppRoute', () => {
+    it('maps relative and absolute forms to the same in-app route', () => {
+        expect(normalizeAppRoute('components')).toBe('/components');
+        expect(normalizeAppRoute('/components')).toBe('/components');
+        expect(normalizeAppRoute('///components')).toBe('/components');
+    });
+
+    it('normalizes the default route and trims whitespace', () => {
+        expect(normalizeAppRoute('  /  ')).toBe('/');
+        expect(normalizeAppRoute('  assistant  ')).toBe('/assistant');
     });
 });
