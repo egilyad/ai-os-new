@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createAssistantActions, type AssistantActionDeps } from './assistant-actions';
+import { createAssistantActions, createAssistantUiActions, type AssistantActionDeps } from './assistant-actions';
 
 function actions(extra: Partial<AssistantActionDeps> = {}) {
-    return createAssistantActions({
+    const deps: AssistantActionDeps = {
         knowledge: {} as AssistantActionDeps['knowledge'],
         navigation: {} as AssistantActionDeps['navigation'],
         ...extra,
-    });
+    };
+    return [...createAssistantActions(deps), ...createAssistantUiActions(deps)];
 }
 function find(extra: Partial<AssistantActionDeps>, id: string) {
     const action = actions(extra).find(a => a.id === id);
