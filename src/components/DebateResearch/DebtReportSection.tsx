@@ -32,7 +32,7 @@ const DebtReportSection: React.FC<DebtReportSectionProps> = ({
     onNavigateFile,
     onCreateHypothesis,
 }) => (
-    <div style={{ padding: '0.5rem 1.25rem', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+    <div style={{ padding: '0.5rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
         <div
             style={{
                 marginBottom: '0.5rem',
@@ -74,7 +74,7 @@ const DebtReportSection: React.FC<DebtReportSectionProps> = ({
                 >
                     Debt Report
                 </span>
-                <span style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                     {debtItems.filter((d) => d.status === 'open').length} open
                 </span>
                 <span style={{ marginLeft: 'auto', display: 'flex', gap: 3 }}>
@@ -90,7 +90,7 @@ const DebtReportSection: React.FC<DebtReportSectionProps> = ({
                         key={d.id}
                         style={{
                             padding: '0.5rem 0.85rem',
-                            borderTop: '1px solid rgba(255,255,255,0.03)',
+                            borderTop: '1px solid var(--border)',
                             display: 'flex',
                             alignItems: 'flex-start',
                             gap: 7,
@@ -99,7 +99,7 @@ const DebtReportSection: React.FC<DebtReportSectionProps> = ({
                         <span
                             style={{
                                 fontSize: '0.6rem',
-                                color: 'var(--slate-600)',
+                                color: 'var(--text-muted)',
                                 marginTop: 2,
                                 minWidth: 20,
                             }}
@@ -131,13 +131,13 @@ const DebtReportSection: React.FC<DebtReportSectionProps> = ({
                                     style={{
                                         fontSize: '0.72rem',
                                         fontWeight: 600,
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                     }}
                                 >
                                     {d.id}: {d.title}
                                 </span>
                                 {d.effort && (
-                                    <span style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>
+                                    <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                                         ({d.effort})
                                     </span>
                                 )}
@@ -169,7 +169,7 @@ const DebtReportSection: React.FC<DebtReportSectionProps> = ({
                                 <div
                                     style={{
                                         fontSize: '0.68rem',
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-secondary)',
                                         marginBottom: 3,
                                     }}
                                 >
