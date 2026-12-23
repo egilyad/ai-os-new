@@ -56,7 +56,7 @@ describe('StandaloneConceptBlendingWorkspace', () => {
         vi.clearAllMocks();
         state.listSessions.mockImplementation(async () => state.sessions);
         state.createSession.mockImplementation(async (input: Record<string, unknown>) => {
-            const created = {
+            const created: ConceptBlendingSession = {
                 ...completedSession, ...input, id: 'cb-created', status: 'draft',
                 currentPhaseIndex: 0, phaseOutputs: [], candidates: [], selectedCandidateId: undefined,
             };
