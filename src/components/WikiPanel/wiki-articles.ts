@@ -5010,7 +5010,7 @@ Wiki-ссылка — это внутренняя ссылка на статью
         section: 'guide',
         tags: ['дизайн-система', 'светлая тема', 'цвета', 'CSS-токены'],
         freshness: 'verified',
-        sources: ['docs/wiki/theme-warm-paper.md', 'src/styles/variables.css', 'src/styles/tokens.ts'],
+        sources: ['src/styles/variables.css', 'src/styles/tokens.ts', 'src/styles/panels.css'],
         related: ['wikilinks', 'panel-settings'],
         body: `## Основная палитра
 
