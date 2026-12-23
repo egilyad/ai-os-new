@@ -27,6 +27,28 @@ const sourceSchema = z.object({
   retrievedAt: timestamp, contentHash: nonEmpty.optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 }).strict();
+const evidenceAssessmentSchema = z.object({
+  claimId: nonEmpty, sourceRefId: nonEmpty, start: z.number().int().nonnegative(),
+  end: z.number().int().nonnegative(), relation: z.enum(['supports', 'contradicts', 'insufficient']),
+  rationale: z.string().refine(value => value.trim().length > 0),
+}).strict().refine(value => value.end >= value.start);
+const quoteEvidenceSchema = z.object({
+  claimId: nonEmpty, sourceRefId: nonEmpty, quote: z.string().refine(value => value.trim().length > 0),
+  status: z.literal('exact_match'), start: z.number().int().nonnegative(),
+  end: z.number().int().nonnegative(), uri: nonEmpty, retrievedAt: timestamp,
+}).strict().refine(value => value.end >= value.start);
+const claimVerificationSchema = z.object({
+  claimId: nonEmpty, status: z.enum(['supported', 'contradicted', 'conflicting', 'insufficient']),
+  assessments: z.array(evidenceAssessmentSchema),
+}).strict();
+const contradictionEvidenceSchema = z.object({
+  sourceRefId: nonEmpty, start: z.number().int().nonnegative(), end: z.number().int().nonnegative(),
+}).strict().refine(value => value.end >= value.start);
+const contradictionSchema = z.object({
+  id: nonEmpty, claimId: nonEmpty, status: z.literal('open'),
+  supporting: z.array(contradictionEvidenceSchema), opposing: z.array(contradictionEvidenceSchema),
+  followUpQuestion: nonEmpty,
+}).strict();
 const answerSchema = z.object({
   id: nonEmpty, questionId: nonEmpty, revision: z.number().int().positive(),
   epistemicStatus: z.enum([
@@ -35,7 +57,10 @@ const answerSchema = z.object({
   ]),
   content: z.string(), claimIds: stringList,
   claimSourceLinks: z.array(z.object({ claimId: nonEmpty, sourceRefId: nonEmpty }).strict()),
-  sourceRefIds: stringList, depthLevel: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  sourceRefIds: stringList, quoteEvidence: z.array(quoteEvidenceSchema).optional(),
+  evidenceVerifications: z.array(claimVerificationSchema).optional(),
+  contradictions: z.array(contradictionSchema).optional(),
+  depthLevel: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   perspectiveTags: stringList, implementationEvidenceIds: stringList,
   unresolvedContradictionIds: stringList, crossCheckRecorded: z.boolean(),
   knownUnknowns: stringList, createdAt: timestamp, createdBy: nonEmpty,
