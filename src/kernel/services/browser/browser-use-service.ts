@@ -223,9 +223,11 @@ export class BrowserUseService {
     async health(): Promise<{ ok: boolean; via: string; detail?: string }> {
         const c = this.config();
         if (c.sidecarUrl) {
-            const url = c.sidecarUrl.replace(/\/$/, '');
+            // Config commonly stores the legacy task endpoint (/execute), while
+            // health and semantic browser APIs live at the sidecar root.
+            const base = c.sidecarUrl.replace(/\/+$/, '').replace(/\/execute$/i, '');
             try {
-                const res = await fetch(`${url}/health`, {
+                const res = await fetch(`${base}/health`, {
                     signal: AbortSignal.timeout(4000),
                     headers: this.authHeaders(c),
                 });
