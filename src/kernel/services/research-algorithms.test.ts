@@ -298,6 +298,8 @@ describe('computeSummary evidence ranking', () => {
                 keyFindings: [finding],
                 confidence: 0.8,
                 gaps: [],
+                newQuestions: [],
+                timestamp: 1,
             },
             status: 'complete',
             startedAt: 1,
