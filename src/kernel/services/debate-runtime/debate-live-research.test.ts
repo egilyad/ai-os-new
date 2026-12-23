@@ -57,7 +57,9 @@ describe('getLiveResearchText (live web research per round)', () => {
         const search = vi.fn(async (query: string) => ({
             query,
             answer: 'a',
-            sources: [{ title: 't', uri: 'https://x.example/a', snippet: 's', relevanceScore: 1 }],
+            evidenceMode: 'retrieved_context' as const,
+            tensions: [],
+            sources: [{ title: 't', uri: 'https://x.example/a', snippet: 's', relevanceScore: 1, sourceType: 'web', retrievedAt: 1, corroboration: 'not_independently_verified' as const }],
             confidence: 1,
             latency: 1,
         }));
@@ -82,6 +84,8 @@ describe('getLiveResearchText (live web research per round)', () => {
             enhancedSearch: async (query: string) => ({
                 query,
                 answer: 'nothing',
+                evidenceMode: 'model_knowledge_only' as const,
+                tensions: [],
                 sources: [],
                 confidence: 0,
                 latency: 1,
