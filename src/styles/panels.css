@@ -5988,3 +5988,7 @@
   background: linear-gradient(135deg, var(--success-tint), var(--accent-tint)) !important;
   border-color: var(--border-default) !important;
 }
+
+:root[data-theme='light'] .agents-tool-item--equipped {
+  color: var(--text-main) !important;
+}
