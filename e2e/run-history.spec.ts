@@ -53,9 +53,15 @@ test.describe('AI-OS two-agent run history', () => {
         await expect(start).toBeHidden({ timeout: 60000 });
         await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 240000 });
 
+        // A streamed answer is not the same as a completed/persisted debate.
+        // Wait for the terminal state before testing history across a reload.
+        await expect(page.getByText('COMPLETED', { exact: true })).toBeVisible({ timeout: 120000 });
+
         await page.reload();
         await boot(page);
-        await page.goto('/debate');
+        // History is a dedicated route; /debate opens the setup wizard when no
+        // live session exists and therefore cannot display the history list.
+        await page.goto('/debates/history');
         await dismissWizard(page);
         await expect(page.getByText('e2e run history topic 42').first()).toBeVisible({
             timeout: 60000,
