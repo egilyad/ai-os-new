@@ -178,7 +178,7 @@ export const GeminiEvidenceIntegrityTab: React.FC<Props> = ({ service, sessionId
                                 <select
                                     aria-label="Filter graph node type"
                                     value={graphType}
-                                    onChange={(event) => setGraphType(event.target.value)}
+                                    onChange={(event) => setGraphType(event.target.value as GeminiEvidenceGraphNodeType | 'all')}
                                     style={{ flex: '0 1 190px', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--surface-secondary)', color: 'var(--slate-200)' }}
                                 >
                                     <option value="all">All node types</option>
