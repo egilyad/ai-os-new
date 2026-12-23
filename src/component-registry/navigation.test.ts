@@ -3,54 +3,42 @@ import { NAV_SECTIONS } from '../route-registry';
 import { listComponentPassports } from './selectors';
 
 describe('Component Registry navigation integration', () => {
-    it('creates one navigation entry per registered passport', () => {
+    it('exposes one registry entry instead of duplicating every passport in the sidebar', () => {
         const section = NAV_SECTIONS.find((item) => item.id === 'section-component-passports');
 
         expect(section).toBeDefined();
-        expect(section?.items).toHaveLength(8);
-        expect(section?.items.every((item) => item.status === 'live')).toBe(true);
-        expect(section?.items.map((item) => item.componentId)).toEqual([
-            'stochastic-exclusion-search',
-            'role-stochastic-search',
-            'concept-blending',
-            'knowledge-gap-discovery',
-            'enriched-knowledge',
-            'topic-research-system',
-            'agent-presence-system',
-            'ai-graph-builder',
-        ]);
+        expect(section?.items).toHaveLength(1);
+        expect(section?.items[0]).toMatchObject({
+            id: 'component-registry',
+            path: '/components',
+            labelKey: 'nav.component_registry',
+            lazy: true,
+        });
     });
 
-    it('gives each passport a unique route and preserves the source component ID', () => {
-        const items = NAV_SECTIONS.find((item) => item.id === 'section-component-passports')?.items ?? [];
-        const paths = items.map((item) => item.path);
+    it('keeps all registered passports available for the registry and detail routes', () => {
+        const passports = listComponentPassports();
 
-        expect(new Set(paths).size).toBe(items.length);
-        for (const item of items) {
-            expect(item.componentId).toBeTruthy();
-            expect(item.path).toBe(`/components/${item.componentId}`);
+        expect(passports).toHaveLength(8);
+        expect(new Set(passports.map((passport) => passport.id)).size).toBe(passports.length);
+
+        for (const passport of passports) {
+            expect(passport.id).toBeTruthy();
+            expect(passport.name).toBeTruthy();
+            expect(passport.statuses.menu).not.toBe('hidden');
+            expect(`/components/${passport.id}`).toMatch(/^\/components\/[a-z0-9-]+$/);
         }
     });
+
+    it('does not collide with any existing sidebar route or navigation ID', () => {
+        const allItems = NAV_SECTIONS.flatMap((section) => section.items);
+        const ids = allItems.map((item) => item.id);
+        const paths = allItems.map((item) => item.path ?? `/${item.id}`);
+
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(new Set(paths).size).toBe(paths.length);
+    });
 });
-
-
-  it('uses each passport name as its visible sidebar label', () => {
-    const section = NAV_SECTIONS.find((item) => item.id === 'section-component-passports');
-    const passports = listComponentPassports();
-
-    expect(section?.items.map((item) => item.label)).toEqual(passports.map((passport) => passport.name));
-    expect(section?.items.every((item) => item.lazy === true)).toBe(true);
-  });
-
-  it('does not collide with any existing sidebar route or navigation ID', () => {
-    const allItems = NAV_SECTIONS.flatMap((section) => section.items);
-    const ids = allItems.map((item) => item.id);
-    const paths = allItems.map((item) => item.path ?? `/${item.id}`);
-
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(new Set(paths).size).toBe(paths.length);
-  });
-
 
 describe('AI Graph Builder Knowledge navigation', () => {
     it('exposes the real graph builder panel beside Knowledge in the primary navigation', () => {
