@@ -232,11 +232,13 @@ function assertCheckpoint(current: TopicResearchSessionRecord, next: TopicResear
   if (next.revision !== current.revision + 1) {
     throw new Error('Topic Research checkpoint revision must increment exactly once.');
   }
-  const profileChanged = JSON.stringify(next.profile.nodes) !== JSON.stringify(current.profile.nodes);
-  if (next.profile.version < current.profile.version ||
-      (profileChanged && next.profile.version !== current.profile.version + 1) ||
+  const profileChanged = JSON.stringify(next.profile) !== JSON.stringify(current.profile);
+  if (next.profile.createdAt !== current.profile.createdAt ||
+      (profileChanged && (next.profile.version !== current.profile.version + 1 ||
+        Date.parse(next.profile.updatedAt) <= Date.parse(current.profile.updatedAt))) ||
       (!profileChanged && next.profile.version !== current.profile.version) ||
-      next.grid.id !== current.grid.id || Date.parse(next.grid.updatedAt) < Date.parse(current.grid.updatedAt) ||
+      next.grid.id !== current.grid.id || next.grid.createdAt !== current.grid.createdAt ||
+      Date.parse(next.grid.updatedAt) < Date.parse(current.grid.updatedAt) ||
       (JSON.stringify(next.grid) !== JSON.stringify(current.grid) &&
         Date.parse(next.grid.updatedAt) <= Date.parse(current.grid.updatedAt))) {
     throw new Error('Topic Research profile/grid version cannot move backwards, mutate without a version, or change identity.');
