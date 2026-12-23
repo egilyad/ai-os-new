@@ -72,10 +72,10 @@ export const FrameTrackerPanel: React.FC = () => {
     if (agents.length === 0) {
         return (
             <div style={{ padding: 20, maxWidth: 1100, margin: '0 auto' }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Frame Tracker — {t('nav.frame_tracker')}
                 </h2>
-                <div style={{ marginTop: 16, padding: 16, color: 'var(--slate-400)' }}>
+                <div style={{ marginTop: 16, padding: 16, color: 'var(--text-muted)' }}>
                     No agents available
                 </div>
             </div>
@@ -95,7 +95,7 @@ export const FrameTrackerPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Layers size={22} color="#8b5cf6" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Frame Tracker — {t('nav.frame_tracker')}
                 </h2>
                 <span
@@ -122,7 +122,7 @@ export const FrameTrackerPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Tracks how the topic is framed (crisis/opportunity/moral/economic/scientific… 15
                 frames) via keyword heuristics. Shows dominant frame and lets agents reinforce or
                 challenge it.
@@ -135,7 +135,7 @@ export const FrameTrackerPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(139,92,246,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -146,7 +146,7 @@ export const FrameTrackerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -156,9 +156,9 @@ export const FrameTrackerPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -175,7 +175,7 @@ export const FrameTrackerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -189,9 +189,9 @@ export const FrameTrackerPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -202,7 +202,7 @@ export const FrameTrackerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -215,9 +215,9 @@ export const FrameTrackerPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -249,8 +249,8 @@ export const FrameTrackerPanel: React.FC = () => {
                     style={{
                         padding: 12,
                         fontSize: 13,
-                        color: 'var(--slate-400)',
-                        background: 'rgba(15,23,42,0.5)',
+                        color: 'var(--text-muted)',
+                        background: 'var(--bg-panel)',
                         border: '1px solid rgba(255,255,255,0.06)',
                         borderRadius: 8,
                     }}
@@ -272,7 +272,7 @@ export const FrameTrackerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
+                        background: 'var(--bg-panel)',
                         border: '1px solid rgba(255,255,255,0.06)',
                     }}
                 >
@@ -280,7 +280,7 @@ export const FrameTrackerPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -293,7 +293,7 @@ export const FrameTrackerPanel: React.FC = () => {
                                 style={{
                                     marginLeft: 'auto',
                                     fontSize: 11,
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontWeight: 400,
                                 }}
                             >
@@ -306,7 +306,7 @@ export const FrameTrackerPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
                                 border: '1px dashed rgba(255,255,255,0.08)',
                                 borderRadius: 8,
@@ -325,7 +325,7 @@ export const FrameTrackerPanel: React.FC = () => {
                                         gap: 10,
                                         padding: '6px 8px',
                                         borderRadius: 8,
-                                        background: 'rgba(255,255,255,0.03)',
+                                        background: 'var(--surface-alt)',
                                         border: '1px solid rgba(255,255,255,0.06)',
                                     }}
                                 >
@@ -364,7 +364,7 @@ export const FrameTrackerPanel: React.FC = () => {
                                         style={{
                                             fontSize: 12,
                                             fontWeight: 700,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             minWidth: 24,
                                             textAlign: 'right',
                                         }}
@@ -393,10 +393,10 @@ export const FrameTrackerPanel: React.FC = () => {
                                     key={i}
                                     style={{
                                         fontSize: 11,
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-muted)',
                                         padding: '6px 8px',
                                         borderRadius: 6,
-                                        background: 'rgba(255,255,255,0.03)',
+                                        background: 'var(--surface-alt)',
                                         border: '1px solid rgba(255,255,255,0.04)',
                                     }}
                                 >
@@ -409,7 +409,7 @@ export const FrameTrackerPanel: React.FC = () => {
                                         {e.frame}
                                     </span>{' '}
                                     · {e.agentName} r{e.round} ·{' '}
-                                    <span style={{ color: 'var(--slate-300)' }}>
+                                    <span style={{ color: 'var(--text-main)' }}>
                                         {e.reasoning.slice(0, 80)}
                                     </span>
                                 </div>
@@ -421,7 +421,7 @@ export const FrameTrackerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
+                        background: 'var(--bg-panel)',
                         border: '1px solid rgba(255,255,255,0.06)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -432,7 +432,7 @@ export const FrameTrackerPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -446,8 +446,8 @@ export const FrameTrackerPanel: React.FC = () => {
                                 margin: 0,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-300)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
                                 fontSize: 12,
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.5,
@@ -461,7 +461,7 @@ export const FrameTrackerPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
                                 border: '1px dashed rgba(255,255,255,0.08)',
                                 borderRadius: 8,
@@ -473,7 +473,7 @@ export const FrameTrackerPanel: React.FC = () => {
                     <div
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -490,7 +490,7 @@ export const FrameTrackerPanel: React.FC = () => {
                                 background: 'rgba(139,92,246,0.08)',
                                 border: '1px solid rgba(139,92,246,0.2)',
                                 fontSize: 12,
-                                color: 'var(--slate-300)',
+                                color: 'var(--text-main)',
                             }}
                         >
                             Dominant:{' '}
