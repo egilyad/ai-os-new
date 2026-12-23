@@ -13844,16 +13844,6 @@
       "status": "live"
     },
     {
-      "id": "panel:concept-blender",
-      "type": "panel",
-      "panelId": "concept-blender",
-      "section": "techniques",
-      "route": "/concept-blender",
-      "component": "src/components/ConceptBlenderPanel/ConceptBlenderPanel",
-      "article": "panel-debate-toolkit",
-      "status": "live"
-    },
-    {
       "id": "panel:belief-mining",
       "type": "panel",
       "panelId": "belief-mining",
@@ -15181,6 +15171,16 @@
       "route": "/topic-research",
       "component": "src/components/TopicResearchPanel/TopicResearchPanel",
       "article": null,
+      "status": "live"
+    },
+    {
+      "id": "panel:concept-blender",
+      "type": "panel",
+      "panelId": "concept-blender",
+      "section": "research",
+      "route": "/concept-blender",
+      "component": "src/components/ConceptBlenderPanel/ConceptBlenderPanel",
+      "article": "panel-debate-toolkit",
       "status": "live"
     },
     {
