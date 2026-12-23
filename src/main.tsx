@@ -156,6 +156,15 @@ root.render(
     </React.StrictMode>,
 );
 
+// Installable PWA support. The worker caches only the static shell and JS/CSS assets;
+// IndexedDB, provider traffic, credentials and user data remain browser-local and uncached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const appBasePath = import.meta.env.BASE_URL;
+    void navigator.serviceWorker
+        .register(`${appBasePath}sw.js`, { scope: appBasePath })
+        .catch((error: unknown) => console.warn('[PWA] Service worker registration failed:', error));
+}
+
 if (import.meta.hot) {
     import.meta.hot.dispose(() => {
         window.removeEventListener('unhandledrejection', unhandledRejectionHandler);
