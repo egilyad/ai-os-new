@@ -28,10 +28,10 @@
 | &nbsp;&nbsp;авто-панели техник | 84 | покрыты статьёй [Каталог панелей: раздел → маршрут → компонент → статья](./panels-catalog.md), пробелом не считаются |
 | Проблемы манифеста | 0 | ссылки в `docs/manifest.json` резолвятся |
 | Проблемы модели сущности | 0 | `docs/entity-model.json` разбирается и соответствует [Стандарт документации](./docs-standard.md) |
-| README → вики | 27 (RU) / 27 (EN) | ссылки README.md и README_EN.md в `docs/wiki/*.md` резолвятся |
+| README → вики | 33 (RU) / 33 (EN) | ссылки README.md и README_EN.md в `docs/wiki/*.md` резолвятся |
 | README RU/EN расхождение | 0 | разница наборов статей между README.md и README_EN.md |
-| Статьи вне README | 461 | не залинкованные напрямую из README.md |
-| Статьи недостижимые по ссылкам | 8 | нет пути от README через внутренние ссылки (каталоги, индексы) |
+| Статьи вне README | 455 | не залинкованные напрямую из README.md |
+| Статьи недостижимые по ссылкам | 1 | нет пути от README через внутренние ссылки (каталоги, индексы) |
 
 Итог: **здорово** — hard-ошибок нет.
 
@@ -55,15 +55,8 @@
 - audit-index
 - audit-methodology
 
-Недостижимы от README по ссылкам (8):
-- component-spec-agent-presence
-- component-spec-concept-blending
-- component-spec-kgd-ek
-- component-spec-role-stochastic-search
-- component-spec-ses
-- component-spec-topic-research-system
+Недостижимы от README по ссылкам (1):
 - dev-reality-map
-- panel-ai-graph-builder
 
 ## Как это проверяется
 
