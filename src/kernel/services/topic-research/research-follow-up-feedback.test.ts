@@ -21,7 +21,10 @@ const entry = (
   detail = `Review ${taskId}`, missingCriteria: readonly string[] = [],
 ): ResearchFollowUpReviewHistory['entries'][number] => ({
   id: `review:${taskId}`, taskId, kind: 'fill_coverage_gap', disposition,
-  executionStatus: disposition === 'rejected' ? 'failed' : 'partial',
+  executionStatus: disposition === 'accepted' ? 'completed'
+    : disposition === 'rejected' ? 'failed'
+      : disposition === 'blocked' ? 'blocked'
+        : disposition === 'skipped' ? 'skipped' : 'partial',
   acceptedCriteria: [], missingCriteria, answerRevisionIds: [], sourceIds: [],
   resolutionHistoryEntryIds: [], detail, reviewedAt: '2026-12-21T05:00:00Z',
 });
@@ -62,7 +65,7 @@ describe('research follow-up feedback', () => {
       freshQueue: queue,
       reviewHistories: [
         history('h1', [entry('accepted', 'accepted')]),
-        { ...history('h2', [entry('accepted', 'needs_review', 'New evidence invalidated prior acceptance')]), reviewedAt: '2026-12-21T06:01:00Z' },
+        { ...history('h2', [{ ...entry('accepted', 'needs_review', 'New evidence invalidated prior acceptance'), id: 'review:accepted:reopened' }]), reviewedAt: '2026-12-21T06:01:00Z' },
       ],
     });
     expect(result.acceptedTaskIds).toEqual([]);
