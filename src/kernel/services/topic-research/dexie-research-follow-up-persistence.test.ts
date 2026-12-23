@@ -359,6 +359,29 @@ describe('DexieResearchFollowUpPersistence', () => {
     }, 0, [])).rejects.toThrow(/status does not match persisted task counts/);
   });
 
+  it('rejects unsafe integer revisions, sequences, and task counters', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const unsafe = Number.MAX_SAFE_INTEGER + 1;
+
+    await expect(store.appendReviewHistory({
+      ...review(), sessionRevision: unsafe,
+    })).rejects.toThrow(/review history is invalid/);
+
+    await expect(store.appendCycle(cycle('unsafe-revision', unsafe), 0))
+      .rejects.toThrow(/identity or revision is invalid/);
+
+    await expect(store.appendCycle(cycle('unsafe-sequence'), unsafe))
+      .rejects.toThrow(/sequence must be a non-negative integer/);
+
+    await expect(store.appendFinalization({
+      ...finalization(),
+      taskCounts: { ...finalization().taskCounts, total: unsafe },
+    }, 0, [])).rejects.toThrow(/task counts are inconsistent/);
+
+    await expect(store.appendFinalization(finalization(), unsafe, []))
+      .rejects.toThrow(/sequence must be a non-negative integer/);
+  });
+
   it('rejects cycles calculated against an outdated session revision', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await expect(store.appendCycle(cycle('stale', 2), 0)).rejects.toThrow(/Stale follow-up cycle/);
