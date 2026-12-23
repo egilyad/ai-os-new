@@ -4151,7 +4151,7 @@
       "language": "mixed",
       "title": "Матрица покрытия",
       "bytes": 9014,
-      "hash": "9be2b5d0f6b1a0d8a42f55b6f6f2495eef9599a8"
+      "hash": "25e9e98c67cde4cf29363734501555eadca296da"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -6415,7 +6415,7 @@
       "language": "ru",
       "title": "Возможности и сценарии",
       "bytes": 9953,
-      "hash": "7e16a2548f111d33feed971d6359679c8ab6d2e7"
+      "hash": "bf8e05dcd5e448764e55e6615910a094e27b6b59"
     },
     {
       "path": "docs/wiki/system-audit-prompt.md",
