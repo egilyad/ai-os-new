@@ -148,7 +148,7 @@ const DebateWorkspacePanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <MessageCircle size={24} color="#a855f7" />
-                <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: 'var(--slate-100)' }}>
+                <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)' }}>
                     Debate Rooms
                 </h2>
             </div>
@@ -166,8 +166,8 @@ const DebateWorkspacePanel: React.FC = () => {
                         padding: '0.5rem 0.75rem',
                         borderRadius: 8,
                         border: '1px solid rgba(100,116,139,0.3)',
-                        background: 'rgba(15,23,42,0.6)',
-                        color: 'var(--slate-200)',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
                         fontSize: '0.85rem',
                         outline: 'none',
                     }}
@@ -180,7 +180,7 @@ const DebateWorkspacePanel: React.FC = () => {
                         borderRadius: 8,
                         border: 'none',
                         background: hasText && !isCreating ? '#a855f7' : '#334155',
-                        color: '#fff',
+                        color: 'var(--on-accent)',
                         cursor: hasText && !isCreating ? 'pointer' : 'not-allowed',
                         display: 'flex',
                         alignItems: 'center',
@@ -202,7 +202,7 @@ const DebateWorkspacePanel: React.FC = () => {
                         borderRadius: 8,
                         background: 'var(--error-tint)',
                         border: 'var(--1px solid var(--error-tint))',
-                        color: '#fca5a5',
+                        color: 'var(--error)',
                         fontSize: '0.8rem',
                     }}
                 >
@@ -226,7 +226,7 @@ const DebateWorkspacePanel: React.FC = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontSize: '0.9rem',
                             flexDirection: 'column',
                             gap: 8,
@@ -245,7 +245,7 @@ const DebateWorkspacePanel: React.FC = () => {
                                 gap: 12,
                                 padding: '0.75rem 1rem',
                                 borderRadius: 10,
-                                background: 'rgba(30,41,59,0.6)',
+                                background: 'var(--surface-alt)',
                                 border: '1px solid rgba(100,116,139,0.15)',
                                 transition: 'all 0.2s',
                             }}
@@ -264,7 +264,7 @@ const DebateWorkspacePanel: React.FC = () => {
                                     style={{
                                         fontSize: '0.9rem',
                                         fontWeight: 600,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         marginBottom: 2,
                                     }}
                                 >
@@ -275,7 +275,7 @@ const DebateWorkspacePanel: React.FC = () => {
                                         display: 'flex',
                                         gap: 12,
                                         fontSize: '0.75rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                     }}
                                 >
                                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -311,7 +311,7 @@ const DebateWorkspacePanel: React.FC = () => {
                                     borderRadius: 6,
                                     border: 'none',
                                     background: 'transparent',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     cursor: 'pointer',
                                     display: 'flex',
                                     alignItems: 'center',
