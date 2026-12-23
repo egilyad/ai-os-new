@@ -9,6 +9,7 @@ import { PANEL_COMPONENTS, PanelLoader } from './route-imports';
 import { getPluginPanelRoutes, PluginPanelRouteElement } from './plugin-panels';
 import ComponentInfoPage from './components/ComponentRegistry/ComponentInfoPage';
 import { listComponentPassports } from './component-registry/selectors';
+import { normalizeAppRoute } from './shared/utils/normalize-app-route';
 const DashboardPanel = React.lazy(() => import('./components/DashboardPanel/DashboardPanel'));
 const ProviderManager = React.lazy(() => import('./components/ProviderManager/ProviderManager'));
 const GroupsPanel = React.lazy(() => import('./components/GroupsPanel/GroupsPanel'));
@@ -224,7 +225,7 @@ export const AppRoutes: React.FC = () => {
                     .map((item) => {
                         const Component = PANEL_COMPONENTS[item.id];
                         if (!Component && !item.componentId) return null;
-                        const routePath = item.path ?? `/${item.id}`;
+                        const routePath = normalizeAppRoute(item.path ?? item.id);
                         const badge = item.experimental ? <ExperimentalBadge /> : null;
                         const wrapped = Component ? (item.lazy ? (
                             <PanelLoader name={item.id}>
