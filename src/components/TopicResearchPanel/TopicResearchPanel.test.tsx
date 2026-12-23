@@ -43,7 +43,29 @@ const makeSession = (): TopicResearchSessionRecord => ({
   },
   answerRevisions: [],
   sources: [],
-  coverageSnapshots: [],
+  coverageSnapshots: [{
+    id: 'coverage-1',
+    sessionId: 'session-1',
+    cycleNumber: 1,
+    profileVersion: 1,
+    gridVersion: 1,
+    calculationVersion: 1,
+    calculatedAt: '2026-12-21T11:00:00.000Z',
+    dimensions: ['question', 'evidence'],
+    cells: [{
+      id: 'cell-1',
+      profileNodeId: 'profile-1',
+      dimension: 'evidence',
+      state: 'supported',
+      questionIds: ['q1'],
+      answerRevisionIds: ['answer-1'],
+      claimIds: ['claim-1'],
+      sourceRefIds: ['source-1'],
+      explanation: 'Evidence is supported by an independently cross-checked source.',
+      knownUnknowns: ['Implementation detail remains unverified.'],
+    }],
+    knownUnknowns: ['Long-term maintenance data is missing.'],
+  }],
   cycles: [],
   revision: 1,
   createdAt: '2026-12-21T10:00:00.000Z',
@@ -138,6 +160,19 @@ describe('TopicResearchPanel', () => {
     await waitFor(() => expect(mocks.updateQuestionGrid).toHaveBeenCalledTimes(1));
     expect(mocks.updateQuestionGrid.mock.calls[0]?.[0].grid.nodes[1]?.dependsOn[0]?.questionId).toBe('q1');
     expect(await screen.findByText(/q2: Dependency q1/)).toBeDefined();
+  });
+
+  it('renders the multidimensional Coverage Matrix cells and their evidence links', async () => {
+    mocks.records = [makeSession()];
+    const { default: Panel } = await import('./TopicResearchPanel');
+    render(<Panel />);
+    expect(await screen.findByRole('region', { name: 'Coverage Matrix details' })).toBeDefined();
+    expect(screen.getByText('evidence · Local-first systems')).toBeDefined();
+    expect(screen.getByText('supported')).toBeDefined();
+    expect(screen.getByText(/Questions: q1/)).toBeDefined();
+    expect(screen.getByText(/Sources: source-1/)).toBeDefined();
+    expect(screen.getByText('Implementation detail remains unverified.')).toBeDefined();
+    expect(screen.getByText('Long-term maintenance data is missing.')).toBeDefined();
   });
 
   it('runs a cycle only with explicit model configuration', async () => {
