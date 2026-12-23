@@ -46,6 +46,35 @@ function unique(values: readonly string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
+const FOLLOW_UP_KINDS = new Set<ResearchFollowUpTask['kind']>([
+  'resolve_contradiction', 'fill_coverage_gap', 'refresh_stale_sources',
+  'improve_source_independence', 'investigate_known_unknown',
+]);
+const COVERAGE_DIMENSIONS = new Set([
+  'topic', 'question', 'evidence', 'source', 'depth', 'perspective',
+  'temporal', 'implementation', 'uncertainty',
+]);
+
+function validateTask(task: ResearchFollowUpTask): void {
+  if (!task || typeof task !== 'object' || typeof task.id !== 'string' || !task.id.trim()
+    || typeof task.profileNodeId !== 'string' || !task.profileNodeId.trim()
+    || !FOLLOW_UP_KINDS.has(task.kind)
+    || typeof task.explanation !== 'string' || !task.explanation.trim()
+    || !Number.isFinite(task.priority) || task.priority < 0 || task.priority > 1) {
+    throw new Error('Follow-up queue contains a malformed task identity, kind, explanation or priority.');
+  }
+  const stringArrays: readonly (readonly string[] | undefined)[] = [
+    task.questionIds, task.contradictionIds, task.sourceIds, task.signals,
+  ];
+  if (stringArrays.some(values => !Array.isArray(values)
+    || values.some(value => typeof value !== 'string' || !value.trim()))
+    || !Array.isArray(task.dimensions)
+    || task.dimensions.some(dimension => !COVERAGE_DIMENSIONS.has(dimension))
+    || (task.knownUnknown !== undefined && typeof task.knownUnknown !== 'string')) {
+    throw new Error(`Follow-up task ${task.id} contains malformed scope arrays or dimensions.`);
+  }
+}
+
 /**
  * Converts a prioritized queue into deterministic dependency-aware waves.
  * It only plans proposed tasks: it does not execute them or mutate the Grid.
@@ -62,6 +91,12 @@ export function planResearchFollowUps(input: {
   if (!Number.isInteger(maxTasksPerWave) || maxTasksPerWave < 1 || maxTasksPerWave > 100) {
     throw new Error('maxTasksPerWave must be an integer between 1 and 100.');
   }
+  if (!queue || typeof queue.id !== 'string' || !queue.id.trim()
+    || !Array.isArray(queue.tasks)
+    || !Number.isSafeInteger(queue.sessionRevision) || queue.sessionRevision < 0
+    || !Number.isFinite(Date.parse(queue.calculatedAt))) {
+    throw new Error('Follow-up queue metadata or task list is malformed.');
+  }
   if (queue.sessionId !== session.id || queue.sessionRevision !== session.revision) {
     throw new Error('Follow-up queue is stale or belongs to another session.');
   }
@@ -70,7 +105,8 @@ export function planResearchFollowUps(input: {
   if (questions.size !== session.grid.nodes.length) throw new Error('Question Grid contains duplicate question IDs.');
   const tasks = new Map<string, ResearchFollowUpTask>();
   for (const task of queue.tasks) {
-    if (!task.id.trim() || tasks.has(task.id)) throw new Error('Follow-up queue contains empty or duplicate task IDs.');
+    validateTask(task);
+    if (tasks.has(task.id)) throw new Error('Follow-up queue contains duplicate task IDs.');
     tasks.set(task.id, task);
   }
   const tasksByQuestion = new Map<string, string[]>();
