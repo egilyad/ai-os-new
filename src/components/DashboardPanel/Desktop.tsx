@@ -203,33 +203,38 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     alignItems: 'center',
                                     gap: '0.55rem',
                                     padding: '1rem 0.5rem',
-                                    borderRadius: 14,
-                                    border: '1px solid var(--border)',
-                                    background: 'var(--bg-panel)',
+                                    borderRadius: 20,
+                                    border: '1px solid rgba(125, 91, 68, 0.14)',
+                                    background: 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)',
+                                    boxShadow: '0 3px 12px rgba(91, 67, 48, 0.055)',
                                     cursor: 'pointer',
-                                    transition: 'all 0.15s',
+                                    transition: 'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
                                 }}
                                 onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = 'var(--bg-sidebar)';
-                                    e.currentTarget.style.borderColor = `${folderColor(section)}55`;
-                                    e.currentTarget.style.transform = 'scale(1.04)';
+                                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f5eee4 100%)';
+                                    e.currentTarget.style.borderColor = 'rgba(168, 95, 67, 0.34)';
+                                    e.currentTarget.style.transform = 'translateY(-2px)';
+                                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(118, 78, 53, 0.10)';
                                 }}
                                 onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = 'var(--bg-panel)';
-                                    e.currentTarget.style.borderColor = 'var(--border)';
-                                    e.currentTarget.style.transform = 'scale(1)';
+                                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)';
+                                    e.currentTarget.style.borderColor = 'rgba(125, 91, 68, 0.14)';
+                                    e.currentTarget.style.transform = 'translateY(0)';
+                                    e.currentTarget.style.boxShadow = '0 3px 12px rgba(91, 67, 48, 0.055)';
                                 }}
                             >
                                 <div
                                     style={{
                                         width: 76,
                                         height: 76,
-                                        borderRadius: 22,
+                                        borderRadius: 25,
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        background: `linear-gradient(135deg, ${folderColor(section)}, ${folderColor(section)}99)`,
-                                        boxShadow: `0 6px 20px ${folderColor(section)}44`,
+                                        color: '#A85F43',
+                                        background: 'linear-gradient(145deg, #fffefa 0%, #f1e8dc 100%)',
+                                        border: '1px solid rgba(168, 95, 67, 0.16)',
+                                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 5px 14px rgba(118, 78, 53, 0.10)',
                                     }}
                                 >
                                     {SemanticSectionGlyph({ sectionId: section.id, size: 36 }) ?? React.createElement(sectionVisual(section.id).icon, { size: 34, color: 'white', strokeWidth: 1.8 })}
@@ -533,8 +538,9 @@ const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavo
                         height: 26,
                         borderRadius: '50%',
                         border: '1px solid rgba(255,255,255,0.25)',
-                        background: isFavorite ? '#facc15' : 'rgba(0,0,0,0.45)',
-                        color: isFavorite ? '#1a1a1a' : '#fff',
+                        background: isFavorite ? '#F4D7A5' : '#fffefa',
+                        color: isFavorite ? '#8B552F' : '#9A8B7D',
+                        border: '1px solid rgba(125, 91, 68, 0.18)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -553,35 +559,40 @@ const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavo
                     alignItems: 'center',
                     gap: '0.55rem',
                     padding: '0.9rem 0.5rem',
-                    borderRadius: 14,
-                    border: '1px solid var(--border)',
-                    background: 'var(--bg-panel)',
+                    borderRadius: 20,
+                    border: '1px solid rgba(125, 91, 68, 0.14)',
+                    background: 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)',
+                    boxShadow: '0 3px 12px rgba(91, 67, 48, 0.055)',
                     cursor: 'pointer',
                     width: '100%',
-                    transition: 'all 0.15s',
+                    minHeight: 142,
+                    transition: 'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
                 }}
                 onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--bg-sidebar)';
-                    e.currentTarget.style.borderColor = `${c}55`;
-                    e.currentTarget.style.transform = 'scale(1.04)';
+                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f5eee4 100%)';
+                    e.currentTarget.style.borderColor = 'rgba(168, 95, 67, 0.34)';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(118, 78, 53, 0.10)';
                 }}
                 onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'var(--bg-panel)';
-                    e.currentTarget.style.borderColor = 'var(--border)';
-                    e.currentTarget.style.transform = 'scale(1)';
+                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)';
+                    e.currentTarget.style.borderColor = 'rgba(125, 91, 68, 0.14)';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 3px 12px rgba(91, 67, 48, 0.055)';
                 }}
             >
                 <div
                     style={{
                         width: 76,
                         height: 76,
-                        borderRadius: 16,
+                        borderRadius: 25,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#fff',
-                        background: `linear-gradient(135deg, ${c}, ${c}99)`,
-                        boxShadow: `0 6px 20px ${c}44`,
+                        color: '#A85F43',
+                        background: 'linear-gradient(145deg, #fffefa 0%, #f1e8dc 100%)',
+                        border: '1px solid rgba(168, 95, 67, 0.16)',
+                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 5px 14px rgba(118, 78, 53, 0.10)',
                     }}
                 >
                     {SemanticDesktopGlyph({ id: item.id, size: 34 }) ?? (React.isValidElement(item.icon)
