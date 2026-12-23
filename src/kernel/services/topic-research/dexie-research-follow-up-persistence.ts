@@ -128,7 +128,7 @@ function parseFinalizations(rows: readonly Row[], sessionId: string, headRow?: R
       throw new Error('Stored follow-up finalization sequence contains a gap or duplicate.');
     }
     if (cycleNumbers.has(record.cycleNumber)
-        || (index > 0 && record.cycleNumber <= records[index - 1].cycleNumber)) {
+        || (index > 0 && record.cycleNumber <= records[index - 1]!.cycleNumber)) {
       throw new Error('Stored follow-up finalization cycle chronology is corrupted.');
     }
     cycleNumbers.add(record.cycleNumber);
@@ -139,7 +139,7 @@ function parseFinalizations(rows: readonly Row[], sessionId: string, headRow?: R
     if (headRow) throw new Error('Stored follow-up finalization head exists without history.');
   } else if (!headRow || !head || head.sessionId !== sessionId
       || head.sequence !== records.length
-      || head.updatedAt !== records[records.length - 1].finalizedAt) {
+      || head.updatedAt !== records[records.length - 1]!.finalizedAt) {
     throw new Error('Stored follow-up finalization head does not match its append-only history.');
   }
   return records;
@@ -172,7 +172,7 @@ function parseCycles(rows: readonly Row[], sessionId: string, headRow?: Row): Re
     if (headRow) throw new Error('Stored follow-up cycle head exists without history.');
   } else if (!headRow || !head || head.sessionId !== sessionId
       || head.sequence !== records.length
-      || head.updatedAt !== records[records.length - 1].calculatedAt) {
+      || head.updatedAt !== records[records.length - 1]!.calculatedAt) {
     throw new Error('Stored follow-up cycle head does not match its append-only history.');
   }
   return records;
@@ -190,7 +190,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
     await db.transaction('rw', db.keyValue, async () => {
       const sessionRow = await db.keyValue.get(SESSION_PREFIX + history.sessionId) as Row | undefined;
       if (!sessionRow) throw new Error('Cannot persist follow-up review: Topic Research session does not exist.');
-      const session = sessionRow.value as { id?: string; revision?: number };
+      const session = sessionRow.value as import('../../contracts/topic-research-persistence').TopicResearchSessionRecord;
       if (session.id !== history.sessionId || !Number.isInteger(session.revision) ||
           history.sessionRevision > (session.revision as number)) {
         throw new Error('Follow-up review references an invalid or future session revision.');
@@ -223,7 +223,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
     return db.transaction('rw', db.keyValue, async () => {
       const sessionRow = await db.keyValue.get(SESSION_PREFIX + cycle.sessionId) as Row | undefined;
       if (!sessionRow) throw new Error('Cannot persist follow-up cycle: Topic Research session does not exist.');
-      const session = sessionRow.value as { id?: string; revision?: number };
+      const session = sessionRow.value as import('../../contracts/topic-research-persistence').TopicResearchSessionRecord;
       if (session.id !== cycle.sessionId || session.revision !== cycle.sessionRevision) {
         throw new Error('Stale follow-up cycle rejected: session revision changed before persistence.');
       }
