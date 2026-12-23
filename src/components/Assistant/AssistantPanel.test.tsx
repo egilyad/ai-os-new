@@ -2,12 +2,15 @@
 import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const { handlers, ask, confirmNav, presenceSnapshots } = vi.hoisted(() => ({
+const { handlers, ask, confirmNav, browserHealth, presenceSnapshots } = vi.hoisted(() => ({
     handlers: new Map<string, (payload: unknown) => void>(),
     ask: vi.fn(),
     confirmNav: vi.fn(),
+    browserHealth: vi.fn(async () => ({ ok: true, via: 'sidecar', detail: 'ready' })),
     presenceSnapshots: [] as Array<{ agentId: string; state: string }>,
 }));
+
+vi.mock('../../kernel/instances/services-extras', () => ({ browserUseService: { health: (...args: unknown[]) => browserHealth(...args) } }));
 
 vi.mock('../../kernel/instances/services-core', () => ({
     projectAssistantService: {
@@ -69,6 +72,9 @@ describe('AssistantPanel', () => {
         ask.mockReset();
         ask.mockResolvedValue({ content: 'Панель памяти — /memory.', toolCalls: [], rounds: 1 });
         confirmNav.mockClear();
+        browserHealth.mockReset();
+        browserHealth.mockResolvedValue({ ok: true, via: 'sidecar', detail: 'ready' });
+        localStorage.removeItem('browserUse.sidecarUrl');
         useAssistantStore.setState({ messages: [], busy: false, error: null });
     });
 
@@ -120,4 +126,15 @@ describe('AssistantPanel', () => {
         });
         expect(confirmNav).toHaveBeenCalledWith('nav-1');
     });
+    it('exposes Browser Use controls and checks the configured sidecar connection', async () => {
+        renderPanel();
+        fireEvent.click(screen.getByRole('button', { name: 'Browser Use' }));
+        expect(screen.getByRole('region', { name: 'Управление Browser Use' })).toBeDefined();
+        fireEvent.click(screen.getByRole('button', { name: 'Сохранить и проверить' }));
+        await waitFor(() => expect(screen.getByText(/Подключён · sidecar/)).toBeDefined());
+        expect(localStorage.getItem('browserUse.sidecarUrl')).toBe('http://localhost:3100/execute');
+        expect(browserHealth).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('button', { name: 'Прочитать текущую страницу' })).not.toBeDisabled();
+    });
+
 });
