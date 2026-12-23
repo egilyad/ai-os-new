@@ -19,7 +19,7 @@ const ExperimentHistoryPanel: React.FC<Props> = ({
     <div
         style={{
             padding: '0.6rem 1.25rem',
-            borderBottom: '1px solid rgba(255,255,255,0.05)',
+            borderBottom: '1px solid var(--border)',
             maxHeight: 180,
             overflowY: 'auto',
         }}
@@ -28,7 +28,7 @@ const ExperimentHistoryPanel: React.FC<Props> = ({
             style={{
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                color: 'var(--slate-500)',
+                color: 'var(--text-muted)',
                 marginBottom: '0.4rem',
             }}
         >
@@ -55,12 +55,12 @@ const ExperimentHistoryPanel: React.FC<Props> = ({
                 tabIndex={0}
             >
                 <BarChart3 size={12} color="#f59e0b" />
-                <span style={{ fontSize: '0.68rem', color: 'var(--slate-400)' }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                     {new Date(h.timestamp).toLocaleString()}
                 </span>
-                <span style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>{h.totalRuns} runs</span>
+                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{h.totalRuns} runs</span>
                 {h.realMode && <Cpu size={10} color="#a855f7" />}
-                <span style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                     ${h.estimatedCost.toFixed(2)}
                 </span>
                 <button
