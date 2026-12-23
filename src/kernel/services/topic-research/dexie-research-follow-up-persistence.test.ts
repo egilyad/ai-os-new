@@ -74,6 +74,31 @@ describe('DexieResearchFollowUpPersistence', () => {
       .rejects.toThrow(/cannot be overwritten/);
   });
 
+  it('rejects malformed review entry enums, duplicate tasks, and inconsistent dispositions', async () => {
+    const store = new DexieResearchFollowUpPersistence();
+    const valid = review();
+
+    await expect(store.appendReviewHistory({
+      ...valid,
+      entries: [{ ...valid.entries[0], kind: 'unknown_task' }],
+    } as unknown as ResearchFollowUpReviewHistory)).rejects.toThrow(/invalid, empty, or duplicate/);
+
+    await expect(store.appendReviewHistory({
+      ...valid,
+      entries: [valid.entries[0], { ...valid.entries[0], id: valid.id + ':task-2' }],
+    })).rejects.toThrow(/invalid, empty, or duplicate/);
+
+    await expect(store.appendReviewHistory({
+      ...valid,
+      entries: [{ ...valid.entries[0], executionStatus: 'failed', disposition: 'accepted' }],
+    } as unknown as ResearchFollowUpReviewHistory)).rejects.toThrow(/does not match/);
+
+    await expect(store.appendReviewHistory({
+      ...valid,
+      sessionRevision: Number.MAX_SAFE_INTEGER + 1,
+    })).rejects.toThrow(/history is invalid/);
+  });
+
   it('rejects foreign, future, and stale-session review history', async () => {
     const store = new DexieResearchFollowUpPersistence();
     await expect(store.appendReviewHistory({ ...review(), sessionId: 'other' })).rejects.toThrow(/session/);
