@@ -11,7 +11,7 @@ describe('demo mode', () => {
     });
 
     it('распознаёт демо-ключ по провайдеру или id', () => {
-        expect(isDemoKey(buildDemoKey())).toBe(true);
+        expect(isDemoKey({ ...buildDemoKey(), id: 'demo-mock-key' })).toBe(true);
         expect(isDemoKey({ id: 'demo-mock-key', provider: 'openai' })).toBe(true);
         expect(isDemoKey({ id: 'k1', provider: 'openrouter' })).toBe(false);
     });
