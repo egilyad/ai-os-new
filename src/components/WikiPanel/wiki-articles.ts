@@ -4983,7 +4983,7 @@ Health-панели провайдеров, трейсы и timeline, DLQ (dead-
         section: 'guide',
         tags: ['wiki', 'ссылки', 'навигация', 'граф знаний'],
         freshness: 'verified',
-        sources: ['src/components/WikiPanel/wiki-link-resolver.ts', 'src/components/WikiPanel/wiki-articles.ts'],
+        sources: ['src/component-registry/wiki-link-resolver.ts', 'src/components/WikiPanel/wiki-articles.ts'],
         related: ['panel-wiki', 'panel-wiki-brain', 'architecture'],
         body: `## Что такое Wiki-ссылки
 
