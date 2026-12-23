@@ -438,7 +438,7 @@ const AssistantPanel: React.FC = () => {
                 <section
                     className="assistant-browser-controls"
                     aria-label="Управление Browser Use"
-                    style={{ padding: 12, margin: '8px 0', border: '1px solid var(--border-color, #888)', borderRadius: 10, background: 'var(--surface-secondary, var(--panel-bg, transparent))' }}
+                    style={{ padding: 12, margin: '8px 0', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg-panel)' }}
                 >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                         <strong style={{ display: 'flex', alignItems: 'center', gap: 7 }}><Globe size={16} /> Browser Use</strong>
@@ -453,7 +453,7 @@ const AssistantPanel: React.FC = () => {
                         onChange={(event) => { setBrowserSidecarUrl(event.target.value); setBrowserHealth(null); }}
                         placeholder="http://localhost:3100/execute"
                         spellCheck={false}
-                        style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, padding: '9px 10px', border: '1px solid var(--border-color, #888)', borderRadius: 7, background: 'var(--input-bg, var(--panel-bg, transparent))', color: 'var(--text-main, inherit)' }}
+                        style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, padding: '9px 10px', border: '1px solid var(--border)', borderRadius: 7, background: 'var(--bg-panel)', color: 'var(--text-main)' }}
                     />
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                         <button type="button" className="assistant-icon-btn" onClick={() => void checkBrowserConnection()} disabled={browserChecking} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 'auto', padding: '7px 10px' }}>
