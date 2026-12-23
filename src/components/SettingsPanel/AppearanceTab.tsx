@@ -56,8 +56,8 @@ const TokenEditor: React.FC<TokenEditorProps> = ({ name, value, onChange }) => {
                 gap: '0.75rem',
                 padding: '0.5rem 0.75rem',
                 borderRadius: 10,
-                background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.05)',
+                background: 'var(--surface-alt)',
+                border: '1px solid var(--border-default)',
             }}
         >
             <div
@@ -68,7 +68,7 @@ const TokenEditor: React.FC<TokenEditorProps> = ({ name, value, onChange }) => {
             {isColor && (
                 <input
                     type="color"
-                    value={localVal.startsWith('#') ? localVal : '#3b82f6'}
+                    value={localVal.startsWith('#') ? localVal : '#C96442'}
                     onChange={(e) => handleChange(e.target.value)}
                     style={{
                         width: 32,
@@ -91,8 +91,8 @@ const TokenEditor: React.FC<TokenEditorProps> = ({ name, value, onChange }) => {
                     padding: '0.3rem 0.5rem',
                     borderRadius: 6,
                     background: 'var(--bg-elevated)',
-                    border: 'var(--1px solid var(--border-subtle))',
-                    color: 'var(--slate-200)',
+                    border: '1px solid var(--border-subtle)',
+                    color: 'var(--text-main)',
                     fontSize: '0.75rem',
                     fontFamily: 'monospace',
                     outline: 'none',
@@ -104,8 +104,8 @@ const TokenEditor: React.FC<TokenEditorProps> = ({ name, value, onChange }) => {
                     width: 24,
                     height: 24,
                     borderRadius: 6,
-                    background: isColor ? localVal : 'rgba(255,255,255,0.05)',
-                    border: 'var(--1px solid var(--border-default))',
+                    background: isColor ? localVal : 'var(--surface-alt)',
+                    border: '1px solid var(--border-default)',
                     flexShrink: 0,
                 }}
             />
@@ -170,7 +170,7 @@ const AppearanceTab: React.FC = () => {
             root.style.removeProperty(name);
         }
         // Reload theme by re-applying data-theme attribute
-        const theme = root.getAttribute('data-theme') || 'dark';
+        const theme = root.getAttribute('data-theme') || 'light';
         root.setAttribute('data-theme', theme);
         window.location.reload();
     };
@@ -235,8 +235,8 @@ const AppearanceTab: React.FC = () => {
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Palette size={22} color="#a855f7" />
-                    <span style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--slate-200)' }}>
+                    <Palette size={22} color="var(--accent)" />
+                    <span style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--text-main)' }}>
                         Design Tokens LIVE
                     </span>
                 </div>
@@ -246,9 +246,9 @@ const AppearanceTab: React.FC = () => {
                         style={{
                             padding: '0.4rem 0.8rem',
                             borderRadius: 8,
-                            background: 'rgba(239,68,68,0.15)',
-                            border: '1px solid rgba(239,68,68,0.3)',
-                            color: '#f87171',
+                            background: 'var(--error-tint)',
+                            border: '1px solid var(--error)',
+                            color: 'var(--error)',
                             cursor: 'pointer',
                             fontSize: '0.75rem',
                             fontWeight: 600,
@@ -265,12 +265,12 @@ const AppearanceTab: React.FC = () => {
                             padding: '0.4rem 0.8rem',
                             borderRadius: 8,
                             background: copyFeedback
-                                ? 'rgba(16,185,129,0.2)'
-                                : 'rgba(59,130,246,0.15)',
+                                ? 'var(--success-tint)'
+                                : 'var(--accent-tint)',
                             border: `1px solid ${
-                                copyFeedback ? 'rgba(16,185,129,0.4)' : 'rgba(59,130,246,0.3)'
+                                copyFeedback ? 'var(--success)' : 'var(--accent)'
                             }`,
-                            color: copyFeedback ? '#34d399' : '#60a5fa',
+                            color: copyFeedback ? 'var(--success)' : 'var(--accent)',
                             cursor: 'pointer',
                             fontSize: '0.75rem',
                             fontWeight: 600,
@@ -325,9 +325,9 @@ const AppearanceTab: React.FC = () => {
                     fontSize: '0.82rem',
                     color: 'var(--slate-400)',
                     padding: '0.75rem 1rem',
-                    background: 'rgba(168,85,247,0.06)',
+                    background: 'var(--accent-tint)',
                     borderRadius: 12,
-                    border: '1px solid rgba(168,85,247,0.12)',
+                    border: '1px solid var(--border-default)',
                 }}
             >
                 Edit design tokens in real-time. Changes are applied immediately. Use{' '}
@@ -344,7 +344,7 @@ const AppearanceTab: React.FC = () => {
                             key={group}
                             style={{
                                 borderRadius: 12,
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                border: '1px solid var(--border-default)',
                                 overflow: 'hidden',
                             }}
                         >
@@ -353,13 +353,13 @@ const AppearanceTab: React.FC = () => {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem 1rem',
-                                    background: 'rgba(255,255,255,0.02)',
+                                    background: 'var(--surface-alt)',
                                     border: 'none',
                                     cursor: 'pointer',
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '0.5rem',
-                                    color: 'var(--slate-200)',
+                                    color: 'var(--text-main)',
                                     fontWeight: 700,
                                     fontSize: '0.85rem',
                                     textAlign: 'left',
