@@ -21,7 +21,7 @@ function readText(p) {
 }
 
 function countTsFiles() {
-    const files = walk(SRC).filter((p) => /\.tsx?$/.test(p) && !p.startsWith(join(SRC, 'generated') + (process.platform === 'win32' ? '\\' : '/')));
+    const files = walk(SRC).filter((p) => /\.tsx?$/.test(p));
     const tests = files.filter((p) => /\.(test|spec)\.tsx?$/.test(p));
     const app = files.filter((p) => !/\.(test|spec)\.tsx?$/.test(p));
     let loc = 0;
@@ -91,7 +91,7 @@ parts.push('');
 parts.push('# Карта реальности проекта');
 parts.push('');
 parts.push(
-    '> Раздел: **Разработчикам** · Свежесть: verified · Метрики без src/generated/',
+    '> Раздел: **Разработчикам** · Свежесть: verified · Метрики исходников и сгенерированных файлов',
 );
 parts.push('');
 parts.push(
