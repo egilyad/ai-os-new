@@ -215,9 +215,9 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                 border: '1px solid rgba(139,92,246,0.25)',
                                 background:
                                     presetApplied === preset.id
-                                        ? 'rgba(16,185,129,0.15)'
-                                        : 'rgba(139,92,246,0.08)',
-                                color: presetApplied === preset.id ? '#10b981' : '#a78bfa',
+                                        ? 'var(--success-tint, rgba(16,185,129,0.12))'
+                                        : 'var(--purple-tint)',
+                                color: presetApplied === preset.id ? 'var(--success)' : 'var(--purple)',
                                 cursor: 'pointer',
                                 fontSize: '0.72rem',
                                 fontWeight: 600,
@@ -254,7 +254,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                 borderRadius: 10,
                                 background: isPaused
                                     ? 'rgba(100,116,139,0.06)'
-                                    : 'rgba(255,255,255,0.03)',
+                                    : 'var(--bg-panel)',
                                 border: `1px solid ${isPaused ? 'rgba(100,116,139,0.15)' : 'var(--border)'}`,
                                 opacity: isPaused ? 0.6 : 1,
                             }}
