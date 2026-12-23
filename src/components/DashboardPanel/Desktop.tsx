@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Search, Star, X, Globe, BookOpen } from 'lucide-react';
+import { ArrowLeft, Search, Star, X } from 'lucide-react';
 import { sectionVisual } from '../../navigation-visuals';
 import { useTranslation } from '../../i18n/useTranslation';
 import { t as translate } from '../../i18n/translations';
