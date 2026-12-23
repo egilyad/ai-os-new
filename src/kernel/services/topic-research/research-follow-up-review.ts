@@ -157,7 +157,20 @@ export function reviewResearchFollowUpBatch(input: {
     Array.isArray(value) && value.every(nonEmpty);
   const taskKinds = ['resolve_contradiction', 'fill_coverage_gap', 'refresh_stale_sources',
     'improve_source_independence', 'investigate_known_unknown'];
+  const dimensions = ['topic', 'question', 'evidence', 'source', 'depth',
+    'perspective', 'temporal', 'implementation', 'uncertainty'];
   const statuses = ['completed', 'partial', 'failed', 'blocked', 'skipped'];
+  const validTask = (task: unknown): boolean => {
+    if (!task || typeof task !== 'object') return false;
+    const item = task as ResearchFollowUpTask;
+    return nonEmpty(item.id) && taskKinds.includes(item.kind) &&
+      nonEmpty(item.profileNodeId) && stringList(item.questionIds) &&
+      stringList(item.contradictionIds) && stringList(item.sourceIds) &&
+      Array.isArray(item.dimensions) && item.dimensions.every(dimension => dimensions.includes(dimension)) &&
+      Number.isFinite(item.priority) && item.priority >= 0 && item.priority <= 1 &&
+      nonEmpty(item.explanation) && stringList(item.signals) &&
+      (item.knownUnknown === undefined || typeof item.knownUnknown === 'string');
+  };
   if (!session || typeof session !== 'object' || !nonEmpty(session.id) ||
       !Number.isSafeInteger(session.revision) || session.revision < 1 ||
       !Array.isArray(session.answerRevisions) || !Array.isArray(session.sources) ||
@@ -167,8 +180,7 @@ export function reviewResearchFollowUpBatch(input: {
   if (!queue || typeof queue !== 'object' || !nonEmpty(queue.id) ||
       !nonEmpty(queue.sessionId) || !Number.isSafeInteger(queue.sessionRevision) ||
       queue.sessionRevision < 1 || !Number.isFinite(Date.parse(queue.calculatedAt)) ||
-      !Array.isArray(queue.tasks) || queue.tasks.some(task => !task || typeof task !== 'object' ||
-        !nonEmpty(task.id) || !taskKinds.includes(task.kind))) {
+      !Array.isArray(queue.tasks) || queue.tasks.some(task => !validTask(task))) {
     throw new Error('Follow-up review queue snapshot is invalid.');
   }
   if (!Array.isArray(outcomes) || outcomes.some(outcome => !outcome || typeof outcome !== 'object' ||
