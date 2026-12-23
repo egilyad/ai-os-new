@@ -163,6 +163,44 @@ describe('DexieTopicResearchOperationJournal', () => {
     expect(mocks.add).not.toHaveBeenCalled();
   });
 
+  it('validates mutation timestamps and result/failure details before writing', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const acquired = await journal.acquire(base);
+    if (acquired.kind !== 'acquired') throw new Error('expected acquisition');
+
+    await expect(journal.saveResult(base.idempotencyKey, 'worker-a', 1, { answer: 'x' }, 'bad-date'))
+      .rejects.toThrow(/mutation input is invalid/);
+    await expect(journal.complete(base.idempotencyKey, 'worker-a', 1, '  ', base.at))
+      .rejects.toThrow(/result reference must be non-empty/);
+    await expect(journal.fail(base.idempotencyKey, 'worker-a', 1, '  ', true, base.at))
+      .rejects.toThrow(/failure details are invalid/);
+    await expect(journal.fail(base.idempotencyKey, 'worker-a', 1, 'error', 'yes' as unknown as boolean, base.at))
+      .rejects.toThrow(/failure details are invalid/);
+
+    const persisted = await journal.listBySession(base.sessionId);
+    expect(persisted[0]?.status).toBe('running');
+    expect(persisted[0]?.updatedAt).toBe(base.at);
+  });
+
+  it('refuses to reclaim an operation when fencing or attempt counters are exhausted', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const id = 'topic-research:operation:' + encodeURIComponent(base.idempotencyKey);
+    mocks.rows.set(id, {
+      id,
+      value: {
+        ...base, status: 'running', fencingEpoch: Number.MAX_SAFE_INTEGER,
+        attempts: 1, createdAt: base.at, updatedAt: '2026-12-21T09:00:00.000Z',
+      },
+    });
+    await expect(journal.acquire({
+      ...base, ownerId: 'worker-b', at: '2026-12-21T10:02:00.000Z',
+      staleBefore: '2026-12-21T10:01:00.000Z',
+    })).rejects.toThrow(/counter is exhausted/);
+    expect(mocks.rows.get(id)?.value).toMatchObject({
+      fencingEpoch: Number.MAX_SAFE_INTEGER, attempts: 1, ownerId: base.ownerId,
+    });
+  });
+
   it('rejects operation records with a malformed retryable flag', async () => {
     const journal = new DexieTopicResearchOperationJournal();
     const id = 'topic-research:operation:' + encodeURIComponent(base.idempotencyKey);
