@@ -163,7 +163,23 @@ describe('DexieTopicResearchSessionStore', () => {
       reviewedBy: 'researcher', at: now,
       evidenceRefs: [{ sourceRefId: 'source-1', start: 3, end: 12 }],
     };
-    const persisted = { ...value, sources: [source], resolutionHistory: [entry] };
+    const answer = {
+      id: 'answer-r1', questionId: 'q1', revision: 1, epistemicStatus: 'contradicted' as const,
+      content: 'Conflicting evidence.', claimIds: ['claim-1'],
+      claimSourceLinks: [{ claimId: 'claim-1', sourceRefId: 'source-1' }],
+      sourceRefIds: ['source-1'], depthLevel: 1 as const, perspectiveTags: [],
+      implementationEvidenceIds: [], unresolvedContradictionIds: ['conflict-1'],
+      crossCheckRecorded: true, knownUnknowns: [], createdAt: now, createdBy: 'researcher',
+      contradictions: [{
+        id: 'conflict-1', claimId: 'claim-1', status: 'open' as const,
+        supporting: [{ sourceRefId: 'source-1', start: 3, end: 8 }],
+        opposing: [{ sourceRefId: 'source-1', start: 9, end: 12 }],
+        followUpQuestion: 'Which passage is more reliable?',
+      }],
+    };
+    const persisted = {
+      ...value, sources: [source], answerRevisions: [answer], resolutionHistory: [entry],
+    };
     await store.create(persisted);
     await expect(store.get(value.id)).resolves.toEqual(persisted);
 
@@ -181,6 +197,38 @@ describe('DexieTopicResearchSessionStore', () => {
         index === 0 ? { ...item, reason: 'Overwritten decision.' } : item),
     };
     await expect(store.saveCheckpoint(rewritten, 2)).rejects.toThrow(/resolution history.*append-only/);
+  });
+
+  it('rejects evidence and resolution records with dangling claim, contradiction, or source references', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const value = session();
+    const source = {
+      id: 'source-1', uri: 'https://example.test/source', title: 'Primary source',
+      retrievedAt: now,
+    };
+    const baseAnswer = {
+      id: 'answer-r1', questionId: 'q1', revision: 1, epistemicStatus: 'answered_unverified' as const,
+      content: 'Answer', claimIds: ['claim-1'],
+      claimSourceLinks: [{ claimId: 'claim-1', sourceRefId: 'source-1' }],
+      sourceRefIds: ['source-1'], depthLevel: 1 as const, perspectiveTags: [],
+      implementationEvidenceIds: [], unresolvedContradictionIds: [],
+      crossCheckRecorded: false, knownUnknowns: [], createdAt: now, createdBy: 'researcher',
+    };
+    await expect(store.create({
+      ...value, sources: [source],
+      answerRevisions: [{ ...baseAnswer, quoteEvidence: [{
+        claimId: 'claim-1', sourceRefId: 'missing-source', quote: 'Text',
+        status: 'exact_match' as const, start: 0, end: 4, uri: source.uri, retrievedAt: now,
+      }] }],
+    })).rejects.toThrow(/unknown claim\/source reference/);
+
+    await expect(store.create({
+      ...value, sources: [source], resolutionHistory: [{
+        id: 'resolution-1', contradictionId: 'missing-conflict', action: 'review' as const,
+        outcome: 'unresolved' as const, reason: 'Still unclear.', reviewedBy: 'researcher',
+        at: now, evidenceRefs: [{ sourceRefId: 'source-1', start: 0, end: 4 }],
+      }],
+    })).rejects.toThrow(/unknown contradiction, claim, or source references/);
   });
 
   it('compares Question Grid timestamps by instant rather than timezone string order', async () => {
