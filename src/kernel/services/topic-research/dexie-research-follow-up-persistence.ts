@@ -77,7 +77,6 @@ function validateReview(history: ResearchFollowUpReviewHistory): void {
   }
   assertTimestamp(history.reviewedAt, 'review');
   const ids = new Set<string>();
-  const taskIds = new Set<string>();
   const kinds = ['resolve_contradiction', 'fill_coverage_gap', 'refresh_stale_sources',
     'improve_source_independence', 'investigate_known_unknown'];
   const dispositions = ['accepted', 'needs_review', 'rejected', 'blocked', 'skipped'];
@@ -90,14 +89,10 @@ function validateReview(history: ResearchFollowUpReviewHistory): void {
         !stringArray(entry.acceptedCriteria) || !stringArray(entry.missingCriteria) ||
         !stringArray(entry.answerRevisionIds) || !stringArray(entry.sourceIds) ||
         !stringArray(entry.resolutionHistoryEntryIds) || !nonEmptyString(entry.detail) ||
-        ids.has(entry.id) || taskIds.has(entry.taskId)) {
+        ids.has(entry.id)) {
       throw new Error('Follow-up review history contains invalid, empty, or duplicate entry data.');
     }
     ids.add(entry.id);
-    taskIds.add(entry.taskId);
-    if (!entry.id.startsWith(history.id + ':')) {
-      throw new Error('Follow-up review entry ID is outside its history batch.');
-    }
     if ((entry.executionStatus === 'failed' && entry.disposition !== 'rejected') ||
         (entry.executionStatus === 'blocked' && entry.disposition !== 'blocked') ||
         (entry.executionStatus === 'skipped' && entry.disposition !== 'skipped') ||
