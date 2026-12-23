@@ -5208,3 +5208,11 @@
   border-color: var(--border);
   box-shadow: none;
 }
+
+
+/* Light-theme pass: history strip should not retain its legacy dark tint. */
+[data-theme='light'] .assistant-history {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
