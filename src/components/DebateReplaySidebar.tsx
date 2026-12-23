@@ -16,7 +16,7 @@ const DebateReplaySidebar: React.FC<Props> = ({ sessions, selectedId, selectSess
             flexDirection: 'column',
             gap: '0.5rem',
             overflow: 'auto',
-            borderRight: '1px solid rgba(255,255,255,0.05)',
+            borderRight: '1px solid var(--border)',
             paddingRight: '0.75rem',
         }}
     >
