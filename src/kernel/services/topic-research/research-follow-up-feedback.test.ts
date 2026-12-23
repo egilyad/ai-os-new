@@ -86,6 +86,29 @@ describe('research follow-up feedback', () => {
     })).toThrow(/duplicate task IDs/);
   });
 
+  it('rejects malformed persisted review entries and unsafe revisions before projection', () => {
+    const valid = entry('retry', 'needs_review');
+    expect(() => applyResearchFollowUpFeedback({
+      freshQueue: queue,
+      reviewHistories: [history('bad-entry', [{ ...valid, disposition: 'unknown' } as never])],
+    })).toThrow(/invalid or duplicate entry/);
+
+    expect(() => applyResearchFollowUpFeedback({
+      freshQueue: queue,
+      reviewHistories: [history('duplicate-entries', [valid, valid])],
+    })).toThrow(/invalid or duplicate entry/);
+
+    expect(() => applyResearchFollowUpFeedback({
+      freshQueue: queue,
+      reviewHistories: [{ ...history('unsafe-revision', []), sessionRevision: Number.MAX_SAFE_INTEGER + 1 }],
+    })).toThrow(/malformed or has a duplicate ID/);
+
+    expect(() => applyResearchFollowUpFeedback({
+      freshQueue: { ...queue, sessionRevision: Number.MAX_SAFE_INTEGER + 1 },
+      reviewHistories: [],
+    })).toThrow(/valid fresh queue/);
+  });
+
   it('does not mutate the input queue or review history', () => {
     const histories = [history('h1', [entry('retry', 'needs_review')])];
     const beforeQueue = JSON.stringify(queue);
