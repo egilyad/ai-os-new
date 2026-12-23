@@ -22,7 +22,7 @@ const { db } = vi.hoisted(() => {
                 const value = rows.get(key);
                 return value ? structuredClone(value) : undefined;
             }),
-            update: vi.fn(async (key: string, changes: any) => {
+            update: vi.fn(async (key: string, changes: Record<string, unknown>) => {
                 const value = rows.get(key);
                 if (!value) return 0;
                 rows.set(key, { ...value, ...structuredClone(changes) });
