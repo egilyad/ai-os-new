@@ -414,12 +414,12 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         gap: 4,
                         padding: '6px 14px',
                         borderRadius: 8,
-                        border: `1px solid ${userVote === 'agree' ? '#10b981' : 'var(--border)'}`,
+                        border: `1px solid ${userVote === 'agree' ? 'var(--success)' : 'var(--border)'}`,
                         background:
                             userVote === 'agree'
-                                ? 'rgba(16,185,129,0.15)'
+                                ? 'var(--success-tint)'
                                 : 'var(--surface-alt)',
-                        color: userVote === 'agree' ? '#10b981' : 'var(--text-muted)',
+                        color: userVote === 'agree' ? 'var(--success)' : 'var(--text-muted)',
                         cursor: 'pointer',
                         fontSize: '0.8rem',
                         fontWeight: 600,
@@ -436,12 +436,12 @@ export const DebateVerdictPanel: React.FC<DebateVerdictPanelProps> = ({
                         gap: 4,
                         padding: '6px 14px',
                         borderRadius: 8,
-                        border: `1px solid ${userVote === 'disagree' ? '#ef4444' : 'var(--border)'}`,
+                        border: `1px solid ${userVote === 'disagree' ? 'var(--error)' : 'var(--border)'}`,
                         background:
                             userVote === 'disagree'
-                                ? 'rgba(239,68,68,0.15)'
+                                ? 'var(--error-tint)'
                                 : 'var(--surface-alt)',
-                        color: userVote === 'disagree' ? '#ef4444' : 'var(--text-muted)',
+                        color: userVote === 'disagree' ? 'var(--error)' : 'var(--text-muted)',
                         cursor: 'pointer',
                         fontSize: '0.8rem',
                         fontWeight: 600,
