@@ -44,12 +44,12 @@ function parseOperationGuard(row: Row): ResearchFollowUpJournalGuard {
       typeof record.idempotencyKey !== 'string' || !record.idempotencyKey.trim() ||
       row.id !== OPERATION_PREFIX + encode(record.idempotencyKey) ||
       typeof record.sessionId !== 'string' || !record.sessionId.trim() ||
-      !Number.isInteger(record.cycleNumber) || (record.cycleNumber as number) < 0 ||
+      !Number.isSafeInteger(record.cycleNumber) || (record.cycleNumber as number) < 0 ||
       typeof record.questionId !== 'string' || !record.questionId.trim() ||
       !['running', 'result_ready', 'completed', 'failed'].includes(String(record.status)) ||
       typeof record.ownerId !== 'string' || !record.ownerId.trim() ||
-      !Number.isInteger(record.fencingEpoch) || (record.fencingEpoch as number) < 1 ||
-      !Number.isInteger(record.attempts) || (record.attempts as number) < 1 ||
+      !Number.isSafeInteger(record.fencingEpoch) || (record.fencingEpoch as number) < 1 ||
+      !Number.isSafeInteger(record.attempts) || (record.attempts as number) < 1 ||
       typeof record.createdAt !== 'string' || !Number.isFinite(Date.parse(record.createdAt)) ||
       typeof record.updatedAt !== 'string' || !Number.isFinite(Date.parse(record.updatedAt)) ||
       (record.retryable !== undefined && typeof record.retryable !== 'boolean')) {
@@ -65,7 +65,7 @@ function parseOperationGuard(row: Row): ResearchFollowUpJournalGuard {
 
 function validateReview(history: ResearchFollowUpReviewHistory): void {
   if (!history.id.trim() || !history.sessionId.trim() || !history.queueId.trim() ||
-      !Number.isInteger(history.sessionRevision) || history.sessionRevision < 1 ||
+      !Number.isSafeInteger(history.sessionRevision) || history.sessionRevision < 1 ||
       !Array.isArray(history.entries)) throw new Error('Follow-up review history is invalid.');
   assertTimestamp(history.reviewedAt, 'review');
   const ids = new Set<string>();
@@ -81,7 +81,7 @@ function validateReview(history: ResearchFollowUpReviewHistory): void {
 }
 
 function validateCycle(cycle: ResearchFollowUpCycle): void {
-  if (!cycle.id.trim() || !cycle.sessionId.trim() || !Number.isInteger(cycle.sessionRevision) ||
+  if (!cycle.id.trim() || !cycle.sessionId.trim() || !Number.isSafeInteger(cycle.sessionRevision) ||
       cycle.sessionRevision < 1 || cycle.plan.sessionId !== cycle.sessionId ||
       cycle.plan.sessionRevision !== cycle.sessionRevision ||
       cycle.freshQueue.sessionId !== cycle.sessionId ||
@@ -103,9 +103,9 @@ function parseReview(row: Row, sessionId: string): ResearchFollowUpReviewHistory
 
 function validateFinalization(value: ResearchFollowUpFinalization): void {
   if (!value.id.trim() || !value.sessionId.trim() || !value.cycleId.trim() || !value.planId.trim() || !value.queueId.trim()
-      || !Number.isInteger(value.cycleNumber) || value.cycleNumber < 0
-      || !Number.isInteger(value.sessionRevision) || value.sessionRevision < 1
-      || !Number.isInteger(value.planSessionRevision) || value.planSessionRevision < 1
+      || !Number.isSafeInteger(value.cycleNumber) || value.cycleNumber < 0
+      || !Number.isSafeInteger(value.sessionRevision) || value.sessionRevision < 1
+      || !Number.isSafeInteger(value.planSessionRevision) || value.planSessionRevision < 1
       || value.planSessionRevision > value.sessionRevision
       || !['completed', 'needs_review', 'blocked', 'failed'].includes(value.status)
       || !Array.isArray(value.taskIds) || !Array.isArray(value.reasons)) {
@@ -118,7 +118,7 @@ function validateFinalization(value: ResearchFollowUpFinalization): void {
   const counts = value.taskCounts;
   const countValues = [counts.total, counts.accepted, counts.skipped, counts.needsReview,
     counts.rejected, counts.blocked, counts.failed];
-  if (countValues.some(count => !Number.isInteger(count) || count < 0)
+  if (countValues.some(count => !Number.isSafeInteger(count) || count < 0)
       || counts.total !== value.taskIds.length
       || counts.total !== counts.accepted + counts.skipped + counts.needsReview
         + counts.rejected + counts.blocked + counts.failed
@@ -143,7 +143,7 @@ function parseFinalizations(rows: readonly Row[], sessionId: string, headRow?: R
     const value = row.value as ResearchFollowUpFinalizationRecord;
     validateFinalization(value);
     if (row.id !== finalizationKey(sessionId, value.id) || value.sessionId !== sessionId
-        || !Number.isInteger(value.sequence) || value.sequence < 1) {
+        || !Number.isSafeInteger(value.sequence) || value.sequence < 1) {
       throw new Error('Stored follow-up finalization is corrupted or belongs to another session.');
     }
     return value;
@@ -175,7 +175,7 @@ function parseFinalizations(rows: readonly Row[], sessionId: string, headRow?: R
 function parseCycle(row: Row, sessionId: string): ResearchFollowUpCycleRecord {
   const value = row.value as ResearchFollowUpCycleRecord;
   if (!value || typeof value !== 'object' || row.id !== cycleKey(sessionId, value.id) ||
-      value.sessionId !== sessionId || !Number.isInteger(value.sequence) || value.sequence < 1) {
+      value.sessionId !== sessionId || !Number.isSafeInteger(value.sequence) || value.sequence < 1) {
     throw new Error('Stored follow-up cycle is corrupted or belongs to another session.');
   }
   validateCycle(value.cycle);
@@ -218,7 +218,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       const sessionRow = await db.keyValue.get(SESSION_PREFIX + history.sessionId) as Row | undefined;
       if (!sessionRow) throw new Error('Cannot persist follow-up review: Topic Research session does not exist.');
       const session = sessionRow.value as import('../../contracts/topic-research-persistence').TopicResearchSessionRecord;
-      if (session.id !== history.sessionId || !Number.isInteger(session.revision) ||
+      if (session.id !== history.sessionId || !Number.isSafeInteger(session.revision) ||
           history.sessionRevision > (session.revision as number)) {
         throw new Error('Follow-up review references an invalid or future session revision.');
       }
@@ -243,7 +243,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
 
   async appendCycle(cycle: ResearchFollowUpCycle, expectedSequence: number): Promise<ResearchFollowUpCycleRecord> {
     validateCycle(cycle);
-    if (!Number.isInteger(expectedSequence) || expectedSequence < 0) {
+    if (!Number.isSafeInteger(expectedSequence) || expectedSequence < 0) {
       throw new Error('Expected follow-up cycle sequence must be a non-negative integer.');
     }
     const db = getDexieDb();
@@ -259,7 +259,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
       // keyValue read-write transaction, so a finalization cannot race past this guard.
       const sessionCycles = session.cycles ?? [];
       const activeCycleNumber = sessionCycles.at(-1)?.cycleNumber ?? 0;
-      if (!Number.isInteger(activeCycleNumber) || activeCycleNumber < 0) {
+      if (!Number.isSafeInteger(activeCycleNumber) || activeCycleNumber < 0) {
         throw new Error('Follow-up cycle rejected: active Topic Research cycle number is invalid.');
       }
       const cycleRows = await db.keyValue.where('id')
@@ -314,7 +314,7 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
     if (!Array.isArray(expectedOperations)) {
       throw new Error('Follow-up finalization requires an operation journal guard.');
     }
-    if (!Number.isInteger(expectedSequence) || expectedSequence < 0) {
+    if (!Number.isSafeInteger(expectedSequence) || expectedSequence < 0) {
       throw new Error('Expected follow-up finalization sequence must be a non-negative integer.');
     }
     const db = getDexieDb();
