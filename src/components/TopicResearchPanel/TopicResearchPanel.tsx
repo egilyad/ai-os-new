@@ -143,6 +143,10 @@ const TopicResearchPanel: React.FC = () => {
 
     const handleRemoveQuestion = async (questionId: string) => {
         if (!selected) return;
+        if (selected.grid.nodes.some(node => node.dependsOn.some(edge => edge.questionId === questionId))) {
+            setError('Remove dependent question links before deleting this question.');
+            return;
+        }
         await updateGrid(selected.grid.nodes.filter((node) => node.id !== questionId));
     };
 
@@ -291,7 +295,8 @@ const TopicResearchPanel: React.FC = () => {
                                                     <button type="button" onClick={() => void handleSaveQuestion(question)}
                                                         disabled={commandBusy || !editedQuestions[question.id]?.trim() || editedQuestions[question.id]?.trim() === question.text}>Save</button>
                                                     <button type="button" onClick={() => void handleRemoveQuestion(question.id)}
-                                                        disabled={commandBusy || selected.answerRevisions.some((answer) => answer.questionId === question.id)}>Remove</button>
+                                                        disabled={commandBusy || selected.answerRevisions.some((answer) => answer.questionId === question.id) || selected.grid.nodes.some(node => node.dependsOn.some(edge => edge.questionId === question.id))}
+                                                        title={selected.grid.nodes.some(node => node.dependsOn.some(edge => edge.questionId === question.id)) ? 'Remove dependent links first' : 'Remove question'}>Remove</button>
                                                 </div>
                                                 <details style={{ marginTop: 8, fontSize: 12 }}>
                                                     <summary>Dependencies ({question.dependsOn.length})</summary>
