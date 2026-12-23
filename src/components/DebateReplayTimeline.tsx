@@ -64,21 +64,21 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                             }}
                         >
                             <div
-                                style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.06)' }}
+                                style={{ flex: 1, height: 1, background: 'var(--border)' }}
                             />
                             <span
                                 style={{
                                     fontSize: '0.65rem',
                                     color: 'var(--text-muted)',
                                     padding: '0.1rem 0.5rem',
-                                    background: 'rgba(255,255,255,0.03)',
+                                    background: 'var(--surface-alt)',
                                     borderRadius: '4px',
                                 }}
                             >
                                 {e.content}
                             </span>
                             <div
-                                style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.06)' }}
+                                style={{ flex: 1, height: 1, background: 'var(--border)' }}
                             />
                         </div>
                     ) : e.type === 'error' ? (
@@ -103,7 +103,7 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                             <div
                                 style={{
                                     fontSize: '0.7rem',
-                                    color: '#fca5a5',
+                                    color: 'var(--error)',
                                     lineHeight: 1.4,
                                     whiteSpace: 'pre-wrap',
                                 }}
