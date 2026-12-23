@@ -13,6 +13,8 @@ import {
     BookOpen,
     History,
     Plus,
+    Globe,
+    RefreshCw,
 } from 'lucide-react';
 import { useAssistantStore, type AssistantMessage } from '../../stores/assistant-store';
 import { useKeyStore } from '../../stores/useKeyStore';
@@ -32,6 +34,7 @@ import { useSpeech } from './use-speech';
 import PresenceAvatarRenderer from './PresenceAvatarRenderer';
 import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
 import type { PresenceState } from '../../kernel/contracts/presence';
+import { browserUseService } from '../../kernel/instances/services-extras';
 
 type FaceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 
@@ -84,6 +87,13 @@ const AssistantPanel: React.FC = () => {
     const newSession = useAssistantStore((s) => s.newSession);
     const deleteSession = useAssistantStore((s) => s.deleteSession);
     const [showHistory, setShowHistory] = useState(false);
+    const [showBrowserControls, setShowBrowserControls] = useState(false);
+    const [browserSidecarUrl, setBrowserSidecarUrl] = useState(() => {
+        try { return localStorage.getItem('browserUse.sidecarUrl') || 'http://localhost:3100/execute'; }
+        catch { return 'http://localhost:3100/execute'; }
+    });
+    const [browserHealth, setBrowserHealth] = useState<{ ok: boolean; via: string; detail?: string } | null>(null);
+    const [browserChecking, setBrowserChecking] = useState(false);
     const keys = useKeyStore((s) => s.keys);
     const [input, setInput] = useState('');
     const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
@@ -192,6 +202,34 @@ const AssistantPanel: React.FC = () => {
     useEffect(() => {
         submitRef.current = submit;
     }, [submit]);
+
+    const checkBrowserConnection = useCallback(async () => {
+        const candidate = browserSidecarUrl.trim();
+        let parsed: URL;
+        try { parsed = new URL(candidate); }
+        catch { setBrowserHealth({ ok: false, via: 'sidecar', detail: 'Укажи корректный адрес sidecar.' }); return; }
+        if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password || parsed.search || parsed.hash) {
+            setBrowserHealth({ ok: false, via: 'sidecar', detail: 'Нужен HTTP(S)-адрес без логина, пароля, query и fragment.' });
+            return;
+        }
+        setBrowserChecking(true);
+        try {
+            localStorage.setItem('browserUse.sidecarUrl', candidate);
+            const health = await browserUseService.health();
+            setBrowserHealth(health);
+        } catch (cause) {
+            setBrowserHealth({ ok: false, via: 'sidecar', detail: cause instanceof Error ? cause.message : String(cause) });
+        } finally {
+            setBrowserChecking(false);
+        }
+    }, [browserSidecarUrl]);
+
+    const readCurrentBrowserPage = useCallback(() => {
+        setShowBrowserControls(false);
+        submit('Прочитай текущую страницу в Browser Use. Используй только read-only чтение и кратко сообщи, какая страница открыта и что на ней видно.');
+    }, [submit]);
+
+
 
     const lastAssistant = useMemo(
         () => [...messages].reverse().find((m) => m.role === 'assistant' && !m.pending),
@@ -347,6 +385,15 @@ const AssistantPanel: React.FC = () => {
                     </button>
                     <button
                         className="assistant-icon-btn"
+                        onClick={() => setShowBrowserControls((value) => !value)}
+                        aria-label="Browser Use"
+                        aria-expanded={showBrowserControls}
+                        title={browserHealth?.ok ? 'Browser Use подключён' : 'Открыть управление Browser Use'}
+                    >
+                        <Globe size={18} />
+                    </button>
+                    <button
+                        className="assistant-icon-btn"
                         onClick={() => void newSession()}
                         aria-label="Новый диалог"
                         title="Новый диалог"
@@ -364,6 +411,41 @@ const AssistantPanel: React.FC = () => {
                     </button>
                 </div>
             </header>
+
+            {showBrowserControls && (
+                <section
+                    className="assistant-browser-controls"
+                    aria-label="Управление Browser Use"
+                    style={{ padding: 12, margin: '8px 0', border: '1px solid var(--border-color, #888)', borderRadius: 10, background: 'var(--surface-secondary, var(--panel-bg, transparent))' }}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                        <strong style={{ display: 'flex', alignItems: 'center', gap: 7 }}><Globe size={16} /> Browser Use</strong>
+                        <span role="status" aria-live="polite" style={{ fontSize: 12, color: browserHealth?.ok ? 'var(--success, #16803c)' : 'var(--text-muted, #777)' }}>
+                            {browserChecking ? 'Проверка…' : browserHealth?.ok ? 'Подключён · ' + browserHealth.via : browserHealth ? 'Нет соединения · ' + (browserHealth.detail || 'ошибка') : 'Не проверено'}
+                        </span>
+                    </div>
+                    <label style={{ display: 'block', marginTop: 10, fontSize: 12, color: 'var(--text-muted, #777)' }} htmlFor="assistant-browser-sidecar-url">Адрес Browser Use sidecar</label>
+                    <input
+                        id="assistant-browser-sidecar-url"
+                        value={browserSidecarUrl}
+                        onChange={(event) => { setBrowserSidecarUrl(event.target.value); setBrowserHealth(null); }}
+                        placeholder="http://localhost:3100/execute"
+                        spellCheck={false}
+                        style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, padding: '9px 10px', border: '1px solid var(--border-color, #888)', borderRadius: 7, background: 'var(--input-bg, var(--panel-bg, transparent))', color: 'var(--text-main, inherit)' }}
+                    />
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                        <button type="button" className="assistant-icon-btn" onClick={() => void checkBrowserConnection()} disabled={browserChecking} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 'auto', padding: '7px 10px' }}>
+                            <RefreshCw size={14} /> {browserChecking ? 'Проверяю…' : 'Сохранить и проверить'}
+                        </button>
+                        <button type="button" className="assistant-icon-btn" onClick={readCurrentBrowserPage} disabled={!browserHealth?.ok || busy} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 'auto', padding: '7px 10px' }}>
+                            <Globe size={14} /> Прочитать текущую страницу
+                        </button>
+                    </div>
+                    <p style={{ margin: '9px 0 0', fontSize: 12, color: 'var(--text-muted, #777)' }}>
+                        Чтение страницы не меняет её. Переходы по ссылкам и заполнение полей выполняются Assistant отдельно и требуют подтверждения каждого действия.
+                    </p>
+                </section>
+            )}
 
             {showHistory && (
                 <div className="assistant-history">
