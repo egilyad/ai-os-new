@@ -5089,3 +5089,43 @@
 [data-theme='light'] .debate-inject-bar {
   border-color: var(--border);
 }
+
+
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-progress-track,
+[data-theme='light'] .tasks-filter-btn,
+[data-theme='light'] .modal-close-btn,
+[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .tasks-filter-btn--active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--on-accent);
+}
+
+[data-theme='light'] .tasks-filter-btn--active:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+[data-theme='light'] .agents-modal-sidebar-btn:hover,
+[data-theme='light'] .agents-card-toggle-btn:hover {
+  background: var(--accent-tint);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input,
+[data-theme='light'] .connector-input,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .modal-input,
+[data-theme='light'] .model-browser-search-input,
+[data-theme='light'] .agents-search-input,
+[data-theme='light'] .agents-config-input,
+[data-theme='light'] .agents-config-textarea,
+[data-theme='light'] .tasks-search-input {
+  color: var(--text-main);
+}
