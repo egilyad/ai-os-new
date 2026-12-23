@@ -99,19 +99,20 @@ export const AIGraphBuilderPanel: React.FC = () => {
         setDraftContent(selectedNode?.content ?? '');
     }, [selectedNodeId, graph?.id, selectedNode?.title, selectedNode?.content]);
 
+    const graphIdForVersions = graph?.id;
     useEffect(() => {
-        if (!graph) {
+        if (!graphIdForVersions) {
             setGraphVersions([]);
             return;
         }
         let active = true;
-        void graphBuilderService.listVersions(graph.id).then((versions) => {
+        void graphBuilderService.listVersions(graphIdForVersions).then((versions) => {
             if (active) setGraphVersions(versions);
         }).catch((cause) => {
             if (active) setError(cause instanceof Error ? cause.message : String(cause));
         });
         return () => { active = false; };
-    }, [graph?.id, graph?.version]);
+    }, [graphIdForVersions, graph?.version]);
 
     const persistNodes = useCallback(async (nodes: Record<string, GraphNode>) => {
         if (!graph) return;
