@@ -34,6 +34,7 @@ const nav: Record<string, string> = {
     'nav.section_fleet': 'FLEET',
     'nav.section_research': 'RESEARCH',
     'nav.section_components': 'COMPONENTS',
+    'nav.component_registry': 'Component Registry',
     'nav.stochastic_search': 'Stochastic Search',
     'nav.stochastic_exclusion_search': 'Stochastic Exclusion Search',
     'nav.section_patterns': 'PATTERNS',
