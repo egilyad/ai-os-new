@@ -196,6 +196,35 @@ describe('ResearchFollowUpExecutionDispatcher', () => {
     expect(execute).toHaveBeenCalledWith(expect.objectContaining({ id: 'task-b' }), expect.any(String));
   });
 
+  it('uses absolute timestamps when deciding whether the latest failure is retryable', async () => {
+    const { dispatcher, journal } = setup();
+    journal.records.set('older-attempt', {
+      idempotencyKey: 'older-attempt', sessionId: 'session-1', cycleNumber: 2,
+      questionId: 'task-a', requestHash: 'older', status: 'failed',
+      ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+      createdAt: '2026-12-21T12:00:00.000Z',
+      updatedAt: '2026-12-21T14:00:00.000+02:00',
+      error: 'Older retryable failure', retryable: true,
+    });
+    journal.records.set('newer-attempt', {
+      idempotencyKey: 'newer-attempt', sessionId: 'session-1', cycleNumber: 2,
+      questionId: 'task-a', requestHash: 'newer', status: 'failed',
+      ownerId: 'worker', fencingEpoch: 2, attempts: 1,
+      createdAt: '2026-12-21T12:30:00.000Z',
+      updatedAt: '2026-12-21T12:30:00.000Z',
+      error: 'Latest non-retryable failure', retryable: false,
+    });
+    const execute = vi.fn(async (item: ResearchFollowUpTask) => outcome(item.id));
+    const result = await dispatcher.dispatchWave({
+      sessionId: 'session-1', ownerId: 'worker-2', at,
+      staleBefore: '2026-12-21T11:00:00.000Z', queue, plan, waveIndex: 0,
+      execute,
+    });
+    expect(result.items[0]?.status).toBe('blocked');
+    expect(result.items[0]?.detail).toMatch(/latest journal failure is not explicitly retryable/i);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it('blocks dispatch when the current-cycle attempt limit has been reached', async () => {
     const { dispatcher, journal } = setup();
     journal.records.set('trs:follow-up:v1:session-1:c2:pold-plan:ttask-a', {
