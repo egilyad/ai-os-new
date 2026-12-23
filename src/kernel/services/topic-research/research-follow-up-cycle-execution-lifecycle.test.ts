@@ -134,6 +134,30 @@ describe('ResearchFollowUpCycleExecutionLifecycle', () => {
     ]);
   });
 
+  it('selects the latest operation by absolute time across timezone offsets', async () => {
+    const older: TopicResearchOperationRecord = {
+      idempotencyKey: 'operation-older', sessionId: 'session-1', cycleNumber: 2,
+      questionId: 'task-a', requestHash: 'hash-older', status: 'completed',
+      ownerId: 'worker', fencingEpoch: 1, attempts: 1,
+      createdAt: '2026-12-21T19:00:00.000Z',
+      updatedAt: '2026-12-21T20:00:00.000+02:00',
+      result: { taskId: 'task-a', status: 'completed' }, resultRef: 'checkpoint:older',
+    };
+    const newer: TopicResearchOperationRecord = {
+      idempotencyKey: 'operation-newer', sessionId: 'session-1', cycleNumber: 2,
+      questionId: 'task-a', requestHash: 'hash-newer', status: 'failed',
+      ownerId: 'worker', fencingEpoch: 2, attempts: 1,
+      createdAt: '2026-12-21T18:30:00.000Z',
+      updatedAt: '2026-12-21T18:30:00.000Z',
+      error: 'Latest attempt failed', retryable: true,
+    };
+    const { lifecycle } = setup([older, newer]);
+    const snapshot = await lifecycle.inspect({ sessionId: 'session-1', queue, plan, updatedAt: at });
+    expect(snapshot.tasks[0]?.operationKey).toBe('operation-newer');
+    expect(snapshot.tasks[0]?.status).toBe('failed');
+    expect(snapshot.tasks[0]?.retryAssessment.decision).toBe('retry_eligible');
+  });
+
   it('rejects mismatched plan and queue identities', async () => {
     const { lifecycle } = setup();
     await expect(lifecycle.inspect({
