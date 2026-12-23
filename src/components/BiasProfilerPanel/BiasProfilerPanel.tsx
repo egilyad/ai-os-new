@@ -23,6 +23,17 @@ const BIAS_COLOR: Record<string, string> = {
     unknown: '#64748b',
 };
 
+// Keep badge text readable on the lighter semantic colors.
+const BIAS_TEXT_COLOR: Record<string, string> = {
+    anchoring: '#0f172a',
+    dunning_kruger: '#0f172a',
+    availability_heuristic: '#0f172a',
+    slippery_slope: '#0f172a',
+    strawman: '#0f172a',
+    bandwagon: '#0f172a',
+    optimism_bias: '#0f172a',
+};
+
 export const BiasProfilerPanel: React.FC = () => {
     const { t } = useTranslation();
     const profiler = useMemo(() => new BiasProfiler(), []);
@@ -362,7 +373,7 @@ export const BiasProfilerPanel: React.FC = () => {
                                     style={{
                                         fontSize: 11,
                                         fontWeight: 800,
-                                        color: '#fff',
+                                        color: BIAS_TEXT_COLOR[profile.dominantBias] ?? '#fff',
                                         background: BIAS_COLOR[profile.dominantBias] ?? '#64748b',
                                         borderRadius: 4,
                                         padding: '2px 8px',
@@ -400,7 +411,7 @@ export const BiasProfilerPanel: React.FC = () => {
                                         style={{
                                             fontSize: 10,
                                             fontWeight: 700,
-                                            color: '#fff',
+                                            color: BIAS_TEXT_COLOR[b.type] ?? '#fff',
                                             background: BIAS_COLOR[b.type] ?? '#64748b',
                                             borderRadius: 3,
                                             padding: '2px 6px',
