@@ -8,10 +8,10 @@ function createService(savedSettings: Record<string, unknown> | null) {
         routerService: { setStrategy: vi.fn() },
         kernel: { setExplorationFactor: vi.fn(), setSLAMode: vi.fn() },
         database: {
-            getKv: vi.fn(async <T>(key: string): Promise<T | null> =>
-                key === 'super_agents_os_settings' ? (savedSettings as T | null) : null,
-            ),
-            setKv: vi.fn(async () => undefined),
+            getKv: async <T>(key: string): Promise<T | null> => {
+                return key === 'super_agents_os_settings' ? (savedSettings as T | null) : null;
+            },
+            setKv: async <T>(_key: string, _value: T): Promise<void> => undefined,
         },
     };
     return new SettingsService(deps);
