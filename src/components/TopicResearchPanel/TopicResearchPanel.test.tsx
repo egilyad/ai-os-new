@@ -168,7 +168,7 @@ describe('TopicResearchPanel', () => {
     render(<Panel />);
     expect(await screen.findByRole('region', { name: 'Coverage Matrix details' })).toBeDefined();
     expect(screen.getByText('evidence · Local-first systems')).toBeDefined();
-    expect(screen.getByText('supported')).toBeDefined();
+    expect(screen.getByLabelText('Coverage state: supported')).toBeDefined();
     expect(screen.getByText(/Questions: q1/)).toBeDefined();
     expect(screen.getByText(/Sources: source-1/)).toBeDefined();
     expect(screen.getByText('Implementation detail remains unverified.')).toBeDefined();
