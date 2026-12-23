@@ -126,7 +126,7 @@ export function buildGeminiEvidenceIntegrityReport(
             }
         }).filter(Boolean)).size;
         const freshnessValues = sources.map((source) => source.freshness);
-        const freshness = freshnessValues.includes('fresh') ? 'fresh'
+        const freshness: GeminiEvidenceIntegrityReport['claims'][number]['evidenceContext']['freshness'] = freshnessValues.includes('fresh') ? 'fresh'
             : freshnessValues.includes('recent') ? 'recent'
                 : freshnessValues.length > 0 && freshnessValues.every((value) => value === 'stale') ? 'stale'
                     : 'unknown';
