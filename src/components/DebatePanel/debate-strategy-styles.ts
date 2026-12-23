@@ -116,7 +116,7 @@ export const s = {
         padding: '8px 10px',
         borderRadius: 6,
         border: selected ? `1px solid ${color}` : '1px solid rgba(100,116,139,0.25)',
-        background: selected ? `rgba(${hexToRgb(color)},0.08)` : 'rgba(30,41,59,0.5)',
+        background: selected ? `rgba(${hexToRgb(color)},0.08)` : 'var(--surface-alt)',
         cursor: 'pointer',
         transition: 'all 0.12s',
     }),
