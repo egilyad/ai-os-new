@@ -325,7 +325,7 @@ export const AppLayout: React.FC = () => {
                             </div>
                         </header>
 
-                        <section className="content-viewport" style={isMobile ? { paddingBottom: 64 } : undefined}>
+                        <section className="content-viewport" style={isMobile ? { paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' } : undefined}>
                             <div
                                 style={{
                                     position: 'absolute',
