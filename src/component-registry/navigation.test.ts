@@ -48,7 +48,7 @@ describe('Component Registry navigation integration', () => {
     it('does not collide with any existing sidebar route or navigation ID', () => {
         const allItems = NAV_SECTIONS.flatMap((section) => section.items);
         const ids = allItems.map((item) => item.id);
-        const paths = allItems.map((item) => item.path ?? `/${item.id}`);
+        const paths = allItems.map((item) => normalizeAppRoute(item.path ?? item.id));
 
         expect(new Set(ids).size).toBe(ids.length);
         expect(new Set(paths).size).toBe(paths.length);
