@@ -58,12 +58,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const staticNavSections = NAV_SECTIONS.map((section) => ({
         ...section,
         items: section.items.filter((item) => {
-            const duplicate =
-                seenNavIds.has(item.id) ||
-                (!!item.path && seenNavPaths.has(item.path));
+            const routePath = item.path ?? `/${item.id}`;
+            const duplicate = seenNavIds.has(item.id) || seenNavPaths.has(routePath);
             if (duplicate) return false;
             seenNavIds.add(item.id);
-            if (item.path) seenNavPaths.add(item.path);
+            seenNavPaths.add(routePath);
             return true;
         }),
     }));
@@ -72,12 +71,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         .map((section) => ({
             ...section,
             items: section.items.filter((item) => {
-                const duplicate =
-                    seenNavIds.has(item.id) ||
-                    (!!item.path && seenNavPaths.has(item.path));
+                const routePath = item.path ?? `/${item.id}`;
+                const duplicate = seenNavIds.has(item.id) || seenNavPaths.has(routePath);
                 if (duplicate) return false;
                 seenNavIds.add(item.id);
-                if (item.path) seenNavPaths.add(item.path);
+                seenNavPaths.add(routePath);
                 return true;
             }),
         }))
