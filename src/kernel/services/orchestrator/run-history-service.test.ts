@@ -66,6 +66,26 @@ describe('RunHistoryService', () => {
         expect((await service.list()).map((r) => r.runId)).toEqual(['run-2', 'run-1']);
     });
 
+
+    it('ограничивает количество артефактов на запуск', async () => {
+        const db = fakeDatabase();
+        const service = new RunHistoryService({ database: db });
+        const base = record('many-artifacts', 100);
+        await service.save({
+            ...base,
+            artifacts: Array.from({ length: 205 }, (_, index) => ({
+                nodeId: `node-${index}`,
+                type: 'report',
+                content: `artifact-${index}`,
+                createdAt: index,
+            })),
+        });
+        const loaded = await service.get('many-artifacts');
+        expect(loaded?.artifacts).toHaveLength(200);
+        expect(loaded?.artifacts[0]?.nodeId).toBe('node-5');
+        expect(loaded?.artifacts.at(-1)?.nodeId).toBe('node-204');
+    });
+
     it('находит неудачные шаги с фильтром по причине', async () => {
         const db = fakeDatabase();
         const service = new RunHistoryService({ database: db });
