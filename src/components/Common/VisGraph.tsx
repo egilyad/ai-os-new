@@ -79,10 +79,11 @@ const VisGraph: React.FC<Props> = ({
         () => {
             const css = typeof window !== 'undefined' ? getComputedStyle(document.documentElement) : null;
             const token = (name: string, fallback: string) => css?.getPropertyValue(name).trim() || fallback;
-            const accent = token('--accent', '#2563eb');
-            const accentTint = token('--accent-tint', 'rgba(37, 99, 235, 0.1)');
-            const border = token('--border-strong', '#cbd5e1');
-            const text = token('--text-main', '#0f172a');
+            const darkTheme = theme === 'dark';
+            const accent = token('--accent', darkTheme ? '#60a5fa' : '#2563eb');
+            const accentTint = token('--accent-tint', darkTheme ? 'rgba(96, 165, 250, 0.16)' : 'rgba(37, 99, 235, 0.1)');
+            const border = token('--border-strong', darkTheme ? '#475569' : '#cbd5e1');
+            const text = token('--text-main', darkTheme ? '#f8fafc' : '#0f172a');
             return nodes.map((n) => ({
                 id: n.id,
                 label: n.label,
