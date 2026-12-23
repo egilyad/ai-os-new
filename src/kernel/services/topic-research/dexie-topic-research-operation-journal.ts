@@ -92,8 +92,8 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
           } | null;
           if (!finalization || typeof finalization.id !== 'string'
               || finalization.sessionId !== input.sessionId
-              || !Number.isInteger(finalization.cycleNumber) || (finalization.cycleNumber as number) < 0
-              || !Number.isInteger(finalization.sequence) || (finalization.sequence as number) < 1
+              || !Number.isSafeInteger(finalization.cycleNumber) || (finalization.cycleNumber as number) < 0
+              || !Number.isSafeInteger(finalization.sequence) || (finalization.sequence as number) < 1
               || typeof finalization.finalizedAt !== 'string'
               || !Number.isFinite(Date.parse(finalization.finalizedAt))
               || finalizationRow.id !== finalizationPrefix + encodeURIComponent(finalization.id)) {
