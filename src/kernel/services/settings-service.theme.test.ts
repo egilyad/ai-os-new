@@ -1,0 +1,56 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SettingsService, type SettingsServiceDeps } from './settings-service';
+import { setTheme } from '../utils/theme-preference';
+
+function createService(savedSettings: Record<string, unknown> | null) {
+    const deps: SettingsServiceDeps = {
+        eventBus: { emit: vi.fn() },
+        routerService: { setStrategy: vi.fn() },
+        kernel: { setExplorationFactor: vi.fn(), setSLAMode: vi.fn() },
+        database: {
+            getKv: vi.fn(async (key: string) =>
+                key === 'super_agents_os_settings' ? savedSettings : null,
+            ),
+            setKv: vi.fn(async () => undefined),
+        },
+    };
+    return new SettingsService(deps);
+}
+
+describe('SettingsService theme bootstrap', () => {
+    beforeEach(() => {
+        localStorage.clear();
+        document.documentElement.removeAttribute('data-theme');
+    });
+
+    it('uses the browser theme over a stale IndexedDB theme', async () => {
+        setTheme('light');
+        const service = createService({ theme: 'dark' });
+
+        await service.init();
+
+        expect(service.getSettings().theme).toBe('light');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    });
+
+    it('honors an explicit browser theme when no IndexedDB settings exist', async () => {
+        setTheme('dark');
+        const service = createService(null);
+
+        await service.init();
+
+        expect(service.getSettings().theme).toBe('dark');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    });
+
+    it('notifies listeners with the canonical theme after loading', async () => {
+        setTheme('light');
+        const service = createService({ theme: 'dark' });
+        const listener = vi.fn();
+        service.subscribe(listener);
+
+        await service.init();
+
+        expect(listener).toHaveBeenCalledWith(expect.objectContaining({ theme: 'light' }));
+    });
+});
