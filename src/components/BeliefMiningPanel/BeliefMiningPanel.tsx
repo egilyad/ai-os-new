@@ -87,7 +87,7 @@ export const BeliefMiningPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Belief Mining — {t('nav.belief_mining')}
@@ -108,9 +108,9 @@ export const BeliefMiningPanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -133,7 +133,7 @@ export const BeliefMiningPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Brain size={22} color="#a855f7" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Belief Mining — {t('nav.belief_mining')}
                 </h2>
                 <span
@@ -160,7 +160,7 @@ export const BeliefMiningPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Extracts implicit beliefs (value judgments, causal assumptions, epistemic stances,
                 deontic claims, ontological frames) via heuristic patterns, then detects cross-agent
                 conflicts by type and severity.
@@ -171,9 +171,9 @@ export const BeliefMiningPanel: React.FC = () => {
                     style={{
                         padding: 12,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -188,11 +188,11 @@ export const BeliefMiningPanel: React.FC = () => {
                     alignItems: 'center',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(168,85,247,0.15)',
                 }}
             >
-                <span style={{ fontSize: 12, color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {beliefs.length} beliefs from {args.length} args · {conflicts.length} conflicts
                 </span>
                 <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
@@ -226,15 +226,15 @@ export const BeliefMiningPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -250,15 +250,15 @@ export const BeliefMiningPanel: React.FC = () => {
                                 style={{
                                     padding: '8px 10px',
                                     borderRadius: 8,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 <div
                                     style={{
                                         fontSize: 12,
                                         fontWeight: 700,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         marginBottom: 6,
                                     }}
                                 >
@@ -275,7 +275,7 @@ export const BeliefMiningPanel: React.FC = () => {
                                                 fontSize: 11,
                                                 padding: '4px 6px',
                                                 borderRadius: 6,
-                                                background: 'rgba(255,255,255,0.03)',
+                                                background: 'var(--surface-alt)',
                                                 border: `1px solid ${TYPE_COLOR[b.type] ?? '#64748b'}33`,
                                             }}
                                         >
@@ -296,7 +296,7 @@ export const BeliefMiningPanel: React.FC = () => {
                                             <span
                                                 style={{
                                                     flex: 1,
-                                                    color: 'var(--slate-300)',
+                                                    color: 'var(--text-main)',
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
@@ -305,7 +305,7 @@ export const BeliefMiningPanel: React.FC = () => {
                                                 {b.premise.slice(0, 80)}
                                             </span>
                                             <span
-                                                style={{ fontSize: 10, color: 'var(--slate-500)' }}
+                                                style={{ fontSize: 10, color: 'var(--text-muted)' }}
                                             >
                                                 {Math.round(b.confidence * 100)}% · r{b.round}
                                             </span>
@@ -321,8 +321,8 @@ export const BeliefMiningPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -332,7 +332,7 @@ export const BeliefMiningPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -366,7 +366,7 @@ export const BeliefMiningPanel: React.FC = () => {
                                         borderRadius: 8,
                                         background: CONFLICT_COLOR[c.type]
                                             ? `${CONFLICT_COLOR[c.type]}14`
-                                            : 'rgba(255,255,255,0.03)',
+                                            : 'var(--surface-alt)',
                                         border: `1px solid ${CONFLICT_COLOR[c.type] ?? '#64748b'}33`,
                                     }}
                                 >
@@ -391,14 +391,14 @@ export const BeliefMiningPanel: React.FC = () => {
                                         >
                                             {c.type.replace('_', ' ')}
                                         </span>
-                                        <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             sev {(c.severity * 100).toFixed(0)}% · r{c.round}
                                         </span>
                                     </div>
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                             marginBottom: 4,
                                         }}
@@ -408,20 +408,20 @@ export const BeliefMiningPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             display: 'flex',
                                             flexDirection: 'column',
                                             gap: 2,
                                         }}
                                     >
                                         <span>
-                                            <strong style={{ color: 'var(--slate-400)' }}>
+                                            <strong style={{ color: 'var(--text-muted)' }}>
                                                 {c.agentA}:
                                             </strong>{' '}
                                             {c.beliefA.slice(0, 70)}
                                         </span>
                                         <span>
-                                            <strong style={{ color: 'var(--slate-400)' }}>
+                                            <strong style={{ color: 'var(--text-muted)' }}>
                                                 {c.agentB}:
                                             </strong>{' '}
                                             {c.beliefB.slice(0, 70)}
@@ -451,7 +451,7 @@ export const BeliefMiningPanel: React.FC = () => {
                     <div
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -476,7 +476,7 @@ export const BeliefMiningPanel: React.FC = () => {
                     gap: 8,
                     flexWrap: 'wrap',
                     fontSize: 11,
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-muted)',
                 }}
             >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
