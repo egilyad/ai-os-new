@@ -27,7 +27,7 @@ const ScenarioResultCard: React.FC<Props> = ({ result }) => {
                 }}
             >
                 {iconForResult(outcome)}
-                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--slate-200)' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-main)' }}>
                     {scenario.name}
                 </span>
                 <span
@@ -46,7 +46,7 @@ const ScenarioResultCard: React.FC<Props> = ({ result }) => {
                 style={{
                     margin: 0,
                     fontSize: '0.7rem',
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-secondary)',
                     lineHeight: 1.4,
                 }}
             >
@@ -81,7 +81,7 @@ const ScenarioResultCard: React.FC<Props> = ({ result }) => {
                 style={{
                     marginTop: 4,
                     fontSize: '0.65rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     fontStyle: 'italic',
                 }}
             >
