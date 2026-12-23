@@ -39,8 +39,8 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
     return (
         <div
             style={{
-                background: 'rgba(15, 23, 42, 0.6)',
-                border: 'var(--1px solid var(--border-subtle))',
+                background: 'var(--bg-panel)',
+                border: '1px solid var(--border)',
                 borderRadius: 12,
                 padding: '1rem',
                 display: 'flex',
@@ -67,7 +67,7 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
                     style={{
                         background: 'none',
                         border: 'none',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         cursor: 'pointer',
                         padding: 4,
                     }}
@@ -81,7 +81,7 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
                 </button>
             </div>
             {flows.length === 0 ? (
-                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--slate-500)', textAlign: 'center' }}>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center' }}>
                     No saved workflows. Use the AI generator or save from the canvas.
                 </p>
             ) : (
@@ -104,7 +104,7 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
                                 padding: '0.5rem 0.75rem',
                                 background: 'var(--bg-main)',
                                 borderRadius: 8,
-                                border: '1px solid rgba(255,255,255,0.05)',
+                                border: '1px solid var(--border)',
                             }}
                         >
                             <div
@@ -122,7 +122,7 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
                                         style={{
                                             fontSize: '0.8rem',
                                             fontWeight: 600,
-                                            color: 'var(--slate-200)',
+                                            color: 'var(--text-main)',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             whiteSpace: 'nowrap',
@@ -130,7 +130,7 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
                                     >
                                         {flow.title}
                                     </div>
-                                    <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
+                                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                                         {flow.nodes.length} nodes ·{' '}
                                         <span style={{ color: STATUS_COLORS[flow.status] }}>
                                             {flow.status}
@@ -143,8 +143,8 @@ const WorkflowListPanel: React.FC<WorkflowListPanelProps> = ({ onLoadManifest, o
                                     onClick={() => onLoadManifest(flow)}
                                     style={{
                                         background: 'none',
-                                        border: 'var(--1px solid var(--border-default))',
-                                        color: 'var(--slate-400)',
+                                        border: '1px solid var(--border)',
+                                        color: 'var(--text-muted)',
                                         cursor: 'pointer',
                                         padding: '2px 6px',
                                         borderRadius: 4,
