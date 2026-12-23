@@ -270,13 +270,17 @@ export class SettingsService implements ISettingsService {
     private async load() {
         try {
             const saved = await this.deps.database.getKv<SystemSettings>(SETTINGS_KEY);
-            if (saved) {
-                this.settings = this.deepMergeSettings(DEFAULTS, saved);
-                // The browser preference is canonical; stale IndexedDB defaults must not
-                // overwrite the one-time migrated light theme during startup.
-                const preferredTheme = readStoredTheme() ?? saved.theme;
-                if (preferredTheme) this.applySettings({ theme: preferredTheme });
-            }
+            if (saved) this.settings = this.deepMergeSettings(DEFAULTS, saved);
+
+            // The browser preference is canonical even when IndexedDB has no settings
+            // record. Keep the service snapshot and document theme in sync before the
+            // app shell reads getSettings(), otherwise a stale persisted value can
+            // overwrite the theme selected by theme-init during the first render.
+            const storedTheme = readStoredTheme();
+            const preferredTheme = storedTheme ?? (isTheme(this.settings.theme) ? this.settings.theme : DEFAULTS.theme);
+            this.settings = { ...this.settings, theme: preferredTheme };
+            this.applySettings({ theme: preferredTheme });
+            this.listeners.forEach((listener) => listener({ ...this.settings }));
         } catch (e) {
             LOGGER.error('SettingsService', 'Failed to load settings', { error: e });
         }
