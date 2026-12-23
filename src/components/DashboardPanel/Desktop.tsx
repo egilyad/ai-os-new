@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Folder, Search, Star, X, LayoutDashboard, MessageSquare, Scale, ChessKnight, Bot, Brain, FlaskConical, Plug, Wallet, Shield, Cable, Workflow, Satellite, Microscope, Stethoscope, BookOpen, Settings, Globe, Dices } from 'lucide-react';
+import { ArrowLeft, Folder, Search, Star, X, LayoutDashboard, MessageSquare, Scale, Crown, Bot, Brain, FlaskConical, Plug, Wallet, Shield, Cable, Workflow, Satellite, Microscope, Stethoscope, BookOpen, Settings, Globe, Dices } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { t as translate } from '../../i18n/translations';
 import { loadLocale } from '../../i18n/translations/index';
@@ -15,7 +15,7 @@ const SECTION_VISUALS: Record<string, { icon: React.ElementType; color: string }
     'section-dashboard': { icon: LayoutDashboard, color: '#64748b' },
     'section-chat': { icon: MessageSquare, color: '#0284c7' },
     'section-debates': { icon: Scale, color: '#7c3aed' },
-    'section-debate-strategy': { icon: ChessKnight, color: '#7c3aed' },
+    'section-debate-strategy': { icon: Crown, color: '#7c3aed' },
     'section-agents': { icon: Bot, color: '#c96442' },
     'section-memory': { icon: Brain, color: '#059669' },
     'section-research': { icon: Microscope, color: '#059669' },
