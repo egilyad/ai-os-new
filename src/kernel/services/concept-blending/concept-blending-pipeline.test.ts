@@ -54,4 +54,17 @@ describe('ConceptBlendingPipeline', () => {
     const session = pipeline.createSession({ id: 'cb-3', goal: 'test', inputConcepts: ['A', 'B'] });
     await expect(pipeline.runFromCheckpoint({ ...session, currentPhaseIndex: 1 })).rejects.toThrow('checkpoint outputs');
   });
+
+  it('propagates checkpoint persistence errors without corrupting phase state', async () => {
+    const pipeline = new ConceptBlendingPipeline({ async runPhase({ phase }) { return { content: phase }; } });
+    const session = pipeline.createSession({ id: 'cb-4', goal: 'test', inputConcepts: ['A', 'B'] });
+    const checkpoints: number[] = [];
+    await expect(pipeline.runFromCheckpoint(session, {
+      onCheckpoint(checkpoint) {
+        checkpoints.push(checkpoint.currentPhaseIndex);
+        throw new Error('storage unavailable');
+      },
+    })).rejects.toThrow('storage unavailable');
+    expect(checkpoints).toEqual([1]);
+  });
 });
