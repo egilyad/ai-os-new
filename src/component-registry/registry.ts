@@ -716,6 +716,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
+      panelId: 'topic-research',
+      panelPath: 'src/components/TopicResearchPanel/TopicResearchPanel.tsx',
       servicePaths: [
         'src/kernel/services/topic-research/topic-research-run-service.ts',
         'src/kernel/services/topic-research/topic-research-session-service.ts',
@@ -792,6 +794,8 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
+      panelId: 'presence',
+      panelPath: 'src/components/PresencePanel/PresencePanel.tsx',
       servicePaths: [
         'src/kernel/services/presence/presence-state-machine.ts',
         'src/kernel/services/presence/presence-event-adapter.ts',
