@@ -1,7 +1,15 @@
 import type { ComponentPassport } from './types';
 
 /**
- * Canonical list of component passports.
+ * Canonical list of component passports and the source of truth for their current state.
+ *
+ * MAINTENANCE RULE (2026-12-23): These eight components are established project
+ * work, not a fresh implementation backlog. Preserve and extend the existing
+ * contracts, services, stores, DI registrations, panels and tests. Do not restart,
+ * scaffold duplicates, or replace existing implementations. A partially-implemented
+ * status means there is a specific closure item recorded in the latest passport note;
+ * complete that item in place, then update the status and evidence. A verified/ready
+ * status must only be assigned after the relevant checks have actually passed.
  *
  * Keep this registry limited to component identity, relationships, evidence
  * references, and lifecycle statuses. Route metadata remains in route-registry;
@@ -85,6 +93,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'The SES panel now provides session creation, provider/model selection, optional reference-dataset selection, run/pause/resume controls, accepted/attempt history, and read-only dataset preview. Reference datasets are snapshotted at session creation and passed to the executor as untrusted context, separate from accepted history.',
       'SES now supports explicit stale-running-session takeover after app reload. Dexie atomically increments a fencingEpoch on recovery; checkpoints and finalization are accepted only from the current owner, so a previous tab cannot overwrite the recovered run. The panel exposes a guarded recovery action and focused service/panel tests cover the takeover path. SES remains partially implemented pending real multi-tab browser verification and broader end-to-end coverage.',
       'Verification: SES Component Tests workflow #50833818502 passed 8 suites / 36 tests. The repository-wide typecheck continues to report an unrelated TS1127/TS1434 syntax error in GeminiResearch/GeminiEvidenceIntegrityTab.tsx; no SES-focused tests failed.',
+      "STATUS SNAPSHOT · 2026-12-23: Core SES engine, durable session workflow, shared executor, AnalysisDatasetPort, panel and focused tests are implemented. Do not rebuild these foundations. Remaining closure: real-browser multi-tab takeover/recovery verification and broader end-to-end coverage; then update this passport with the run and evidence.",
     ],
   },
 
@@ -184,6 +193,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'RoleBudgetTracker reserves estimated prompt tokens plus max output tokens before provider execution, settles actual prompt/completion usage when the provider exposes it (otherwise retaining the conservative reservation estimate), and persists a budget snapshot. maxRuns, maxInputTokens, maxOutputTokens and maxTotalTokens are enforced; cost limits are deferred because StochasticRunExecutor does not yet expose priced usage.',
       'The shared AnalysisDatasetPort already reads Role Experiment records through DexieStochasticAnalysisSourceReader, so SES can consume them as external reference data without synthetic Stochastic Search rows. The separate RoleExperimentAnalysisReader remains an alternate adapter and is not on the canonical registered path.',
       'The dedicated RoleStochasticSearchPanel is registered in Research navigation and route imports. It supports experiment creation, role selection, run/stop/resume, explicit failed-slot retry, abandoned-run recovery confirmation, and budget/status visibility. RSS remains partially implemented pending real-browser multi-tab and end-to-end UI verification; current coverage includes runner-level cross-tab ownership simulation, Dexie lease atomicity/fencing tests, and a Dexie store integration test.',
+      "STATUS SNAPSHOT · 2026-12-23: The experiment runner, immutable role snapshots, Dexie persistence, durable lease/fencing, budget tracking, DI registration, panel and focused tests are implemented. Preserve this implementation. Remaining closure: real-browser multi-tab lease/recovery verification and end-to-end UI coverage; then record evidence here.",
     ],
   },
 
@@ -263,6 +273,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'The existing debate helper remains intact. A separate Standalone six-phase workspace is now available from the same panel: direct goal + multi-concept input, explicit provider/model, persisted sessions, run/pause/resume/recovery, six phase outputs, candidate comparison/selection, and Markdown/JSON export previews.',
       'The attached repository-audit document is a historical pre-access report; this current audit supersedes its "source unavailable" limitation without rewriting the original attachment.',
       'Preserve the existing debate helper and panel. The separate standalone workspace now uses the six-phase pipeline, structured LLM adapter, Dexie keyValue session store, optimistic checkpoint compare-and-swap, and Phase 116 DI registration. It delegates generation through the shared StochasticRunExecutor and requires an explicit provider/model. Recovery preserves the last committed phase and may repeat an interrupted provider call. An atomic compare-and-swap on the initial running transition and every checkpoint prevents two tabs from claiming or overwriting the same session. There is no lease expiry; a session left running after a crash requires explicit recovery. Browser-level end-to-end validation remains outstanding.',
+      "STATUS SNAPSHOT · 2026-12-23: The standalone six-phase Concept Blending workspace, LLM adapter, persisted sessions, checkpoint compare-and-swap, DI registration, panel and focused tests are implemented alongside the original debate helper. Do not recreate either path. Remaining closure: browser-level end-to-end validation and any issues found there.",
     ],
   },
 
@@ -460,6 +471,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'Knowledge Generator is a deterministic hypothesis/evidence/peer-review/crystallization cycle, not corpus gap diagnosis. ObsGapsService measures service instrumentation coverage, not knowledge coverage.',
       'KGD must remain read-only over an immutable CorpusRef snapshot; EK owns the separate enrichment write path.',
       'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. E1 pilot is conditional on real embeddings and analyst/judge model availability.',
+      "STATUS SNAPSHOT · 2026-12-23: The KGD foundation exists (CoverageMap, GapDetector, snapshot-scoped service, Dexie history, source-backed claims and model-assisted cross-checking). This component is NOT yet complete: finish extractor/verifier DI wiring, persisted assessment history, gap-classification workflow and the dedicated user-facing panel; add and run focused tests. Continue from the existing KGD foundation rather than starting over.",
     ],
   },
 
@@ -647,6 +659,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'Knowledge Generator and Crystal Vault are not EK: the former uses deterministic placeholder evidence/reviews; the latter stores versioned crystals, not EK findings/materials.',
       'Preserve source approval, immutable originals, append-only findings and full corpus→gap→query→material→finding provenance. Never auto-write enrichment into Wiki Brain.',
       'E0 report: docs/knowledge-enrichment/E0_AUDIT_REPORT.md. Add a distinct Knowledge Enrichment panel later; keep KnowledgePanel and KnowledgeGenPanel intact.',
+      "STATUS SNAPSHOT · 2026-12-23: The Phase 119 KGD-to-EK workflow registration and append-only evidence store exist, but Enriched Knowledge is NOT complete. Finish real source/retrieval adapters, approval-gated enrichment flow, provenance chain, DI integration, dedicated panel and focused tests. Preserve immutable originals and append-only findings; do not write into Wiki Brain automatically. Continue from Phase 119 and the existing contracts/building blocks.",
     ],
   },
 
@@ -744,6 +757,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'Keep TopicGraphPanel and ResearchEnginePanel/menu entries intact. TRS is a separate workflow and will need its own panel/menu entry after engineering specification and implementation gates.',
       'Source documents remain PRE-SPEC/research, not an approved engineering spec. Convert PRE-SPEC to an engineering specification before R1 code.',
       'R0 report: docs/topic-research-system/R0_AUDIT_REPORT.md.',
+      "STATUS SNAPSHOT · 2026-12-23: Topic Research session/execution/follow-up persistence and the panel foundation exist. This component is NOT yet complete: reconcile the current code with the TP → Question Grid Runner → Coverage Matrix specification, finish any missing typed workflow stages/contracts and DI/UI integration, then run real-provider, browser and end-to-end verification. Preserve TopicGraph and ResearchEngine as adjacent systems; do not treat either as the complete TRS.",
     ],
   },
 
@@ -818,6 +832,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'Current main Dexie schema is v45; do not copy the older research proposal’s v47 number. v1 should use SVG/CSS/framer-motion; defer 3D/VRM and lip-sync.',
       'R0 report: docs/agent-presence-system/R0_AUDIT_REPORT.md.',
       'R1 baseline added: canonical 16-state Presence contracts and a pure per-agent state machine with explicit start/end/pulse/replace signals, priority arbitration, min-hold, TTL expiry, stale/duplicate suppression and isolated snapshots. Read-only EventBus adapter maps verified task/HITL, approval, lifecycle/restart and debate events. Adapter startup is now lifecycle-managed (`init`/`destroy`) and eagerly resolved during bootstrap, so it runs independently of UI mounting; hydration uses AgentService.getAgents() after its shared init promise. PresenceStore publishes immutable snapshots. Added SVG PresenceAvatarRenderer with reduced-motion support and integrated AssistantFace with the shared store while retaining local voice and assistant controls. Added a separate PresencePanel route and sidebar entry (`presence`); Agents and Assistant remain separate. Panel reads shared PresenceStore snapshots, displays agent state/reason/last update and active count; component tests cover empty and populated states. Appearance persistence and AgentIdentity display metadata remain unimplemented; current CI verification is pending.',
+      "STATUS SNAPSHOT · 2026-12-23: Presence contracts, state machine, read-only EventBus adapter, lifecycle-managed startup, PresenceStore, Assistant integration, avatar renderer, dedicated panel and focused tests are implemented. Preserve these foundations. Remaining closure: appearance-profile persistence and AgentIdentity display metadata, plus current CI/browser verification. The earlier R0 notes describe the pre-R1 baseline and are historical, not the current implementation state.",
     ],
   },
 
@@ -874,6 +889,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
       'The existing GraphRepository and graphs table belong to workflow/topology runtime and must remain separate.',
       'P5 adds URL/YouTube ingestion through Browser Use and PDF/image ingestion through the configured Gemini multimodal adapter. Graph-level and node-level source references preserve provenance; file ingestion is limited to 20 MB.',
       'P6 adds persisted Classic/Outline/Sticky/Editorial styles, Hierarchical/Radial/Force/Manual layouts, JSON/Markdown/PNG exports with source provenance, explicit Memory Mesh indexing through the existing IMemoryEngine, and a transactional 20-snapshot graph history with restore; graph records and snapshots are included in DatabaseService backup/import. P7c3 completes conservative source merging into existing graphs and rich citation locations. Matching requires content/evidence support in addition to normalized title equality; cross-parent matches require exact content or a long exact quote, and alternate parents become reference edges. Rich locations are validated against the canonical quote and source snapshot. Current ingestion materializes verified PDF page and text-offset locations; YouTube timestamps, CSS selectors, OCR regions and image coordinates await extractor support. The initial P3 tool set is deliberately bounded and does not mutate workflow GraphService records.',
+      "STATUS SNAPSHOT · 2026-12-23: AI Graph Builder is implemented through the graph repository/service, local persistence, chat/tools, bounded auto-expand, source ingestion, provenance, history, panel and focused tests. Preserve the existing implementation; do not recreate it. Its focused suites previously passed 89/89. Remaining closure is the unrelated repository-wide TypeScript syntax error in GeminiResearch/GeminiEvidenceIntegrityTab.tsx and a fresh verification run after that repair.",
     ],
   },
 };
