@@ -609,7 +609,7 @@ export default function NvidiaEnterprisePanel() {
                                     <div
                                         style={{
                                             height: 8,
-                                            background: 'rgba(0,0,0,0.04)',
+                                            background: 'var(--surface-alt)',
                                             borderRadius: 4,
                                             overflow: 'hidden',
                                         }}
@@ -674,7 +674,7 @@ const inputStyle: React.CSSProperties = {
     borderRadius: 6,
     padding: '6px 10px',
     fontSize: '0.85rem',
-    background: 'rgba(0,0,0,0.02)',
+    background: 'var(--surface-alt)',
     color: 'inherit',
     width: '100%',
     marginTop: 4,
