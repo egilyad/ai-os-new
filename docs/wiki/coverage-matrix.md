@@ -33,10 +33,10 @@
 | source-checked (есть источники) | 444 |
 | test-backed (есть co-located тесты) | 151 |
 | manual-verified (reviewed) | 3 |
-| Панелей (обычных) | 196 |
+| Панелей (обычных) | 197 |
 | Панелей с компонентом | 195 |
 | Панелей с тестами у компонента | 81 |
-| Панелей без статьи | 12 |
+| Панелей без статьи | 13 |
 | Авто-панелей техник | 83 (покрыты [Каталог панелей: раздел → маршрут → компонент → статья](./panels-catalog.md)) |
 
 ## По разделам
@@ -80,7 +80,7 @@
 | Внешние библиотеки | — | [Внешние библиотеки](./dev-libraries.md) | `scripts/gen-wiki-libraries.mjs` |
 | Архитектурные решения | — | [Реестр архитектурных решений (ADR)](./dev-adr.md) | `docs/001-event-driven-architecture.md` |
 | Аудиты | 25 | [История разработки](./dev-history.md) | `docs/audits/` |
-| Панели | 196 | [Каталог панелей: раздел → маршрут → компонент → статья](./panels-catalog.md) | `src/route-registry-*.ts` |
+| Панели | 197 | [Каталог панелей: раздел → маршрут → компонент → статья](./panels-catalog.md) | `src/route-registry-*.ts` |
 
 ## Что не подтверждено тестами
 
@@ -122,6 +122,7 @@
 - `stochastic-search` (research)
 - `stochastic-exclusion-search` (research)
 - `role-stochastic-search` (research)
+- `component-enriched-knowledge` (research)
 - `topic-research` (research)
 - `model-explorer` (ai-providers)
 
