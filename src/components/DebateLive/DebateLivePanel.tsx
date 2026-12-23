@@ -118,9 +118,9 @@ export const DebateLivePanel: React.FC = () => {
                     style={{
                         padding: '6px 12px',
                         borderRadius: 8,
-                        background: 'rgba(0,0,0,0.4)',
-                        border: 'var(--1px solid var(--border-default))',
-                        color: 'var(--slate-200)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
+                        color: 'var(--text-main)',
                         fontSize: '0.85rem',
                     }}
                 >
@@ -140,9 +140,9 @@ export const DebateLivePanel: React.FC = () => {
                     style={{
                         padding: '6px 12px',
                         borderRadius: 8,
-                        background: 'rgba(0,0,0,0.4)',
-                        border: 'var(--1px solid var(--border-default))',
-                        color: 'var(--slate-200)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
+                        color: 'var(--text-main)',
                         fontSize: '0.85rem',
                     }}
                 >
@@ -157,10 +157,10 @@ export const DebateLivePanel: React.FC = () => {
                     <span
                         style={{
                             fontSize: '0.75rem',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             padding: '4px 10px',
                             borderRadius: 6,
-                            background: 'var(--bg-elevated)',
+                            background: 'var(--bg-panel)',
                         }}
                         aria-live="polite"
                         role="status"
@@ -215,7 +215,7 @@ export const DebateLivePanel: React.FC = () => {
                     <SocratesMascot />
                 </>
             ) : (
-                <div style={{ color: 'var(--slate-500)', fontSize: '0.9rem', textAlign: 'center' }}>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', textAlign: 'center' }}>
                     {t('debate_live.empty')}
                 </div>
             )}
