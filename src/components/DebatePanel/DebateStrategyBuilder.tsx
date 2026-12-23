@@ -253,7 +253,7 @@ const DebateStrategyBuilder: React.FC = () => {
                         {validation.valid ? '✓ Valid' : `✗ ${validation.errors.length} error(s)`}
                     </span>
                 )}
-                <span style={{ fontSize: 10, color: 'var(--slate-500)', marginLeft: 'auto' }}>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 'auto' }}>
                     {primitives.length} primitive{primitives.length !== 1 ? 's' : ''}
                 </span>
             </div>
@@ -272,7 +272,7 @@ const DebateStrategyBuilder: React.FC = () => {
                 <span
                     style={{
                         fontSize: 9,
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         marginRight: 4,
@@ -342,7 +342,7 @@ const DebateStrategyBuilder: React.FC = () => {
                 {/* Inspector */}
                 <div style={s.inspector}>
                     {!selectedPrimitive ? (
-                        <div style={{ fontSize: 10, color: 'var(--slate-500)', fontStyle: 'italic' }}>
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)', fontStyle: 'italic' }}>
                             Click a primitive to edit its properties
                         </div>
                     ) : (
@@ -377,7 +377,7 @@ const DebateStrategyBuilder: React.FC = () => {
                             )}
                         </>
                     ) : (
-                        <div style={{ fontSize: 10, color: 'var(--slate-500)', fontStyle: 'italic' }}>
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)', fontStyle: 'italic' }}>
                             Click <strong>Export</strong> to generate the strategy JSON
                         </div>
                     )}
