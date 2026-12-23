@@ -90,7 +90,7 @@ export const StanceDriftPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Stance Drift — {t('nav.stance_drift')}
@@ -111,9 +111,9 @@ export const StanceDriftPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -137,7 +137,7 @@ export const StanceDriftPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Activity size={22} color="#ef4444" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Stance Drift — {t('nav.stance_drift')}
                 </h2>
                 <span
@@ -164,7 +164,7 @@ export const StanceDriftPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Tracks per-agent stance vectors (prescription/certainty/urgency/scope/activism) via
                 keyword heuristics. Classifies shifts as{' '}
                 <code style={{ color: 'var(--success)' }}>legitimate_evolution</code> /{' '}
@@ -179,7 +179,7 @@ export const StanceDriftPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(239,68,68,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -190,7 +190,7 @@ export const StanceDriftPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -200,9 +200,9 @@ export const StanceDriftPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -219,7 +219,7 @@ export const StanceDriftPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -233,9 +233,9 @@ export const StanceDriftPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -246,7 +246,7 @@ export const StanceDriftPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -258,9 +258,9 @@ export const StanceDriftPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -288,7 +288,7 @@ export const StanceDriftPanel: React.FC = () => {
                 >
                     <RefreshCw size={14} /> Reset
                 </Button>
-                <span style={{ fontSize: 12, color: 'var(--slate-500)', marginLeft: 'auto' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto' }}>
                     Penalty:{' '}
                     <strong style={{ color: penalty < 1 ? '#ef4444' : '#22c55e' }}>
                         {penalty.toFixed(2)}×
@@ -301,9 +301,9 @@ export const StanceDriftPanel: React.FC = () => {
                     style={{
                         padding: 10,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 12,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -323,15 +323,15 @@ export const StanceDriftPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -394,7 +394,7 @@ export const StanceDriftPanel: React.FC = () => {
                                         >
                                             {e.driftType.replace('_', ' ')}
                                         </span>
-                                        <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             r{e.fromRound} → r{e.round} · sim{' '}
                                             {(e.cosineSimilarity * 100).toFixed(0)}%
                                         </span>
@@ -405,7 +405,7 @@ export const StanceDriftPanel: React.FC = () => {
                                             gridTemplateColumns: '1fr 1fr',
                                             gap: 6,
                                             fontSize: 11,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                         }}
                                     >
                                         {DIMENSIONS.map((d) => (
@@ -418,7 +418,7 @@ export const StanceDriftPanel: React.FC = () => {
                                                 }}
                                             >
                                                 <span
-                                                    style={{ width: 70, color: 'var(--slate-500)' }}
+                                                    style={{ width: 70, color: 'var(--text-muted)' }}
                                                 >
                                                     {d}
                                                 </span>
@@ -440,7 +440,7 @@ export const StanceDriftPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -456,8 +456,8 @@ export const StanceDriftPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -467,7 +467,7 @@ export const StanceDriftPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -480,10 +480,10 @@ export const StanceDriftPanel: React.FC = () => {
                             style={{
                                 padding: '8px 10px',
                                 borderRadius: 8,
-                                background: 'rgba(255,255,255,0.03)',
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                background: 'var(--surface-alt)',
+                                border: '1px solid var(--border)',
                                 fontSize: 12,
-                                color: 'var(--slate-300)',
+                                color: 'var(--text-main)',
                             }}
                         >
                             {summary}
@@ -493,9 +493,9 @@ export const StanceDriftPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -517,11 +517,11 @@ export const StanceDriftPanel: React.FC = () => {
                             {callout}
                         </div>
                     ) : (
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             No goalpost callout — need a recent goalpost_shift for this agent.
                         </div>
                     )}
-                    <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                         Penalty map: legitimate 1.0×, pivot 0.85×, goalpost 0.7×.
                     </div>
                 </div>
