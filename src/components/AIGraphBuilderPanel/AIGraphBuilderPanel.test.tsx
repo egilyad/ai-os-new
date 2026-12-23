@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { graphBuilderService } from '../../kernel/instances/services-extras';
+import type { AutoExpandPreview, GraphSourceInput } from '../../kernel/contracts/graph-builder';
+import type { CreateKnowledgeGraphInput, KnowledgeGraph, KnowledgeGraphVersion } from '../../kernel/contracts/graph/types';
 
-const { state } = vi.hoisted(() => ({ state: { graphs: [] as any[] } }));
+const { state } = vi.hoisted(() => ({ state: { graphs: [] as KnowledgeGraph[] } }));
 
 vi.mock('../../kernel/instances/services-extras', () => ({
     graphBuilderService: {
@@ -16,7 +18,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
                 proposals: [{ parentNodeId: rootId, parentTitle: graph?.nodes[rootId]?.title ?? 'New knowledge graph', rationale: 'test', children: [{ title: 'Planning' }, { title: 'Evaluation' }] }],
             };
         }),
-        acceptAutoExpand: vi.fn(async (preview: any) => {
+        acceptAutoExpand: vi.fn(async (preview: AutoExpandPreview) => {
             const graph = state.graphs.find((item) => item.id === preview.graphId);
             const updated = {
                 ...graph,
@@ -43,7 +45,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
             state.graphs[0] = updated;
             return updated;
         }),
-        create: vi.fn(async (input: any) => {
+        create: vi.fn(async (input: CreateKnowledgeGraphInput) => {
             const timestamp = Date.now();
             const graph = {
                 ...input,
@@ -71,7 +73,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
             state.graphs[0] = updated;
             return updated;
         }),
-        generateFromSource: vi.fn(async (input: any) => {
+        generateFromSource: vi.fn(async (input: GraphSourceInput) => {
             const timestamp = Date.now();
             const rootId = 'source-root';
             const graph = {
@@ -91,7 +93,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
             state.graphs.push(graph);
             return graph;
         }),
-        update: vi.fn(async (id: string, changes: any) => {
+        update: vi.fn(async (id: string, changes: Partial<KnowledgeGraph>) => {
             const index = state.graphs.findIndex((item) => item.id === id);
             if (index < 0) return undefined;
             state.graphs[index] = {
@@ -284,7 +286,7 @@ describe('AIGraphBuilderPanel', () => {
         vi.mocked(graphBuilderService.listVersions).mockResolvedValueOnce([
             { id: 'history-graph::v2', graphId: 'history-graph', version: 2, snapshot: current, createdAt: 2 },
             { id: 'history-graph::v1', graphId: 'history-graph', version: 1, snapshot: { ...current, version: 1, title: 'Original graph' }, createdAt: 1 },
-        ] as any);
+        ] as unknown as KnowledgeGraphVersion[]);
         render(<AIGraphBuilderPanel />);
         fireEvent.click(await screen.findByText(/Version history/));
         expect(await screen.findByText(/Original graph/)).toBeTruthy();
