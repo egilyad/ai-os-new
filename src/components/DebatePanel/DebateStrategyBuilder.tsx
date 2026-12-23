@@ -219,7 +219,7 @@ const DebateStrategyBuilder: React.FC = () => {
     const selectedPrimitive = selectedIndex !== null ? primitives[selectedIndex] : null;
 
     return (
-        <div style={s.panel}>
+        <div className="debate-strategy-builder" style={s.panel}>
             <div style={s.toolbar}>
                 <input
                     value={strategyName}
@@ -265,8 +265,8 @@ const DebateStrategyBuilder: React.FC = () => {
                     alignItems: 'center',
                     gap: 4,
                     padding: '4px 12px',
-                    borderBottom: '1px solid rgba(100,116,139,0.1)',
-                    background: 'rgba(0,0,0,0.15)',
+                    borderBottom: '1px solid var(--border)',
+                    background: 'var(--surface-alt)',
                 }}
             >
                 <span
@@ -288,9 +288,9 @@ const DebateStrategyBuilder: React.FC = () => {
                         style={{
                             padding: '2px 8px',
                             borderRadius: 3,
-                            border: '1px solid rgba(100,116,139,0.2)',
-                            background: 'rgba(30,41,59,0.6)',
-                            color: 'var(--slate-400)',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
                             cursor: 'pointer',
                             fontSize: 10,
                         }}
