@@ -195,7 +195,7 @@ function CrewsTab() {
 
     return (
         <div>
-            {error && <p style={{ color: 'var(--error)' }}>{error}</p>}
+            {error && <p role="alert" style={{ color: 'var(--error)' }}>{error}</p>}
             <Section title={t('fleet.forge_title')}>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <input
