@@ -268,14 +268,27 @@ export class DexieResearchFollowUpPersistence implements ResearchFollowUpPersist
         }
         return;
       }
-      await db.keyValue.add({ id, value: history, createdAt: Date.parse(history.reviewedAt), version: 1 });
+      const priorRows = await db.keyValue.where('id')
+        .startsWith(REVIEW_PREFIX + encode(history.sessionId) + ':').toArray() as Row[];
+      const latestCreatedAt = priorRows.reduce((latest, row) =>
+        Number.isFinite(row.createdAt) ? Math.max(latest, row.createdAt as number) : latest, 0);
+      const reviewedAt = Date.parse(history.reviewedAt);
+      const createdAt = Math.max(reviewedAt, latestCreatedAt + 1);
+      if (!Number.isSafeInteger(createdAt)) {
+        throw new Error('Follow-up review append sequence exceeded the safe timestamp range.');
+      }
+      await db.keyValue.add({ id, value: history, createdAt, version: 1 });
     });
   }
 
   async listReviewHistories(sessionId: string): Promise<readonly ResearchFollowUpReviewHistory[]> {
     const rows = await getDexieDb().keyValue.where('id').startsWith(REVIEW_PREFIX + encode(sessionId) + ':').toArray() as Row[];
-    return rows.map(row => parseReview(row, sessionId))
-      .sort((a, b) => Date.parse(a.reviewedAt) - Date.parse(b.reviewedAt) || a.id.localeCompare(b.id));
+    return rows
+      .sort((a, b) => Date.parse((a.value as ResearchFollowUpReviewHistory).reviewedAt)
+        - Date.parse((b.value as ResearchFollowUpReviewHistory).reviewedAt)
+        || (a.createdAt ?? 0) - (b.createdAt ?? 0)
+        || a.id.localeCompare(b.id))
+      .map(row => parseReview(row, sessionId));
   }
 
   async appendCycle(cycle: ResearchFollowUpCycle, expectedSequence: number): Promise<ResearchFollowUpCycleRecord> {
