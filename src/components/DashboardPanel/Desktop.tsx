@@ -387,6 +387,8 @@ type SemanticGlyphProps = { id: string; size?: number };
 const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) => {
     const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
     switch (id) {
+        case 'debate':
+            return <svg {...common}><circle cx="12" cy="12" r="4.8" /><circle cx="12" cy="3.2" r="1.45" /><circle cx="20.2" cy="12" r="1.45" /><circle cx="12" cy="20.8" r="1.45" /><circle cx="3.8" cy="12" r="1.45" /><path d="M12 7.2v-2.5M16.8 12h2M12 16.8v2.5M7.2 12h-2" /></svg>;
         case 'assistant':
             return <svg {...common}><circle cx="12" cy="12" r="7.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" /><circle cx="9.5" cy="10" r=".8" fill="currentColor" /><circle cx="14.5" cy="10" r=".8" fill="currentColor" /><path d="M9 14c1.8 1.7 4.2 1.7 6 0" /><path d="M17.5 4.5l.8-1.8.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8z" /></svg>;
         case 'presence':
