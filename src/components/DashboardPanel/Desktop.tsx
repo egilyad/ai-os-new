@@ -49,11 +49,11 @@ const BilingualLabel: React.FC<{ labelKey: string; label?: string }> = ({ labelK
     const ru = label ?? translate(labelKey, 'ru');
     return (
         <span style={{ display: 'block', textAlign: 'center', lineHeight: 1.3 }}>
-            <span style={{ display: 'block', fontSize: '1.1rem', fontWeight: 800, color: 'var(--slate-50)' }}>
+            <span style={{ display: 'block', fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)' }}>
                 {en}
             </span>
             {ru !== en && (
-                <span style={{ display: 'block', fontSize: '1rem', color: 'var(--slate-200)', fontWeight: 700, marginTop: 3 }}>
+                <span style={{ display: 'block', fontSize: '1rem', color: 'var(--text-main)', fontWeight: 700, marginTop: 3 }}>
                     {ru}
                 </span>
             )}
@@ -136,7 +136,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     width: 88,
                                     height: 88,
                                     objectFit: 'cover',
-                                    borderRadius: 16,
+                                    borderRadius: 22,
                                     flexShrink: 0,
                                     boxShadow: '0 4px 12px rgba(180,93,40,0.18)',
                                 }}
@@ -272,7 +272,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         borderRadius: 10,
                         border: '1px solid var(--border)',
                         background: 'var(--border)',
-                        color: 'var(--slate-200)',
+                        color: 'var(--text-main)',
                         cursor: 'pointer',
                         fontWeight: 700,
                         fontSize: '0.82rem',
@@ -282,7 +282,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                 </button>
                 <div style={{ fontSize: '0.85rem', color: 'var(--slate-500)' }}>
                     /{' '}
-                    <span style={{ color: 'var(--slate-200)', fontWeight: 700 }}>
+                    <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>
                         <BilingualLabel labelKey={section.labelKey} />
                     </span>
                 </div>
@@ -303,8 +303,8 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         padding: '0.45rem 0.75rem',
                         borderRadius: 10,
                         border: '1px solid var(--border)',
-                        background: 'rgba(255,255,255,0.04)',
-                        color: 'var(--slate-100)',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
                         fontSize: '0.85rem',
                         outline: 'none',
                     }}
