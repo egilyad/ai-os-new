@@ -49,6 +49,16 @@ const contradictionSchema = z.object({
   supporting: z.array(contradictionEvidenceSchema), opposing: z.array(contradictionEvidenceSchema),
   followUpQuestion: nonEmpty,
 }).strict();
+const resolutionHistorySchema = z.object({
+  id: nonEmpty, contradictionId: nonEmpty,
+  action: z.enum(['review', 'reopen']),
+  outcome: z.enum(['unresolved', 'scope_difference', 'resolved']),
+  reason: nonEmpty, reviewedBy: nonEmpty, at: timestamp,
+  followUpClaimId: nonEmpty.optional(),
+  evidenceRefs: z.array(z.object({
+    sourceRefId: nonEmpty, start: z.number().int().nonnegative(), end: z.number().int().nonnegative(),
+  }).strict().refine(value => value.end >= value.start)),
+}).strict();
 const answerSchema = z.object({
   id: nonEmpty, questionId: nonEmpty, revision: z.number().int().positive(),
   epistemicStatus: z.enum([
@@ -105,6 +115,7 @@ const sessionSchema = z.object({
     dimensions: stringList, createdAt: timestamp, updatedAt: timestamp,
   }).strict(),
   answerRevisions: z.array(answerSchema), sources: z.array(sourceSchema),
+  resolutionHistory: z.array(resolutionHistorySchema).optional(),
   coverageSnapshots: z.array(z.object({
     id: nonEmpty, sessionId: nonEmpty, cycleNumber: z.number().int().nonnegative(),
     profileVersion: z.number().int().positive(), gridVersion: z.number().int().positive(),
@@ -171,6 +182,13 @@ function parseSession(row: SessionRow, expectedId?: string): TopicResearchSessio
       throw new Error(`Topic Research answer revisions for ${questionId} must be contiguous from 1.`);
     }
   }
+  const resolutionIds = new Set<string>();
+  for (const entry of session.resolutionHistory ?? []) {
+    if (resolutionIds.has(entry.id) || entry.evidenceRefs.some((ref) => !sourceIds.has(ref.sourceRefId))) {
+      throw new Error('Topic Research resolution history contains duplicate IDs or unknown source references.');
+    }
+    resolutionIds.add(entry.id);
+  }
   const snapshotIds = new Set(session.coverageSnapshots.map((snapshot) => snapshot.id));
   if (snapshotIds.size !== session.coverageSnapshots.length) throw new Error('Topic Research Coverage Matrix snapshot IDs must be unique.');
   for (const snapshot of session.coverageSnapshots) {
@@ -210,6 +228,7 @@ function assertCheckpoint(current: TopicResearchSessionRecord, next: TopicResear
   assertAppendOnly(current.answerRevisions, next.answerRevisions, 'answer revision');
   assertAppendOnly(current.sources, next.sources, 'source reference');
   assertAppendOnly(current.coverageSnapshots, next.coverageSnapshots, 'coverage snapshot');
+  assertAppendOnly(current.resolutionHistory ?? [], next.resolutionHistory ?? [], 'resolution history');
   assertAppendOnly(current.cycles, next.cycles, 'cycle');
 }
 
