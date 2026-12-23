@@ -20,15 +20,15 @@ export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
                 scale: isEvaluating ? 1.1 : 1,
                 boxShadow: isEvaluating
                     ? '0 0 30px rgba(251,191,36,0.5), 0 0 60px rgba(251,191,36,0.2)'
-                    : '0 0 10px rgba(255,255,255,0.1)',
+                    : '0 0 10px rgba(15,23,42,0.08)',
             }}
             transition={{ type: 'spring', damping: 15, stiffness: 150 }}
             style={{
                 width: 80,
                 height: 100,
                 borderRadius: 16,
-                background: 'linear-gradient(135deg, #1e1b4b, #312e81)',
-                border: '1px solid rgba(251,191,36,0.3)',
+                background: 'linear-gradient(135deg, var(--surface-alt), var(--surface))',
+                border: '1px solid var(--border)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
