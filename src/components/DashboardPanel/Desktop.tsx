@@ -93,8 +93,6 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
 
     const openApp = (item: RouteMeta) => onNavigate(item.path ?? item.id);
 
-    const folderColor = (section: NavSection) => sectionVisual(section.id).color;
-
     const navSections = getNavigationSections();
     const allItems = navSections.flatMap((s) => s.items);
     const favoriteItems = allItems.filter((it) => favorites.includes(it.id));
@@ -518,8 +516,7 @@ interface AppTileProps {
     onToggleFavorite?: () => void;
 }
 
-const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavorite, onToggleFavorite }) => {
-    const c = color ?? item.color ?? '#3b82f6';
+const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, onToggleFavorite }) => {
     return (
         <div style={{ position: 'relative' }}>
             {onToggleFavorite && (
