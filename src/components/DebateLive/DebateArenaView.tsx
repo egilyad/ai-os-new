@@ -68,7 +68,7 @@ export const DebateArenaView: React.FC<DebateArenaViewProps> = ({
                     <div
                         style={{
                             fontSize: '0.75rem',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             padding: '4px 10px',
                             borderRadius: 6,
                             background: 'var(--bg-elevated)',
@@ -92,7 +92,7 @@ export const DebateArenaView: React.FC<DebateArenaViewProps> = ({
                     <SocratesMascot />
                 </>
             ) : (
-                <div style={{ color: 'var(--slate-500)', fontSize: '0.9rem', textAlign: 'center' }}>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', textAlign: 'center' }}>
                     {t('debate_live.empty')}
                 </div>
             )}
