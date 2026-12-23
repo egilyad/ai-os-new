@@ -370,5 +370,6 @@ const nav: Record<string, string> = {
     'nav.skip_to_content': 'Skip To Content',
     'nav.start_debate': 'Start Debate',
     'nav.assistant': 'Assistant',
+    'nav.component_registry': 'Component Registry',
 };
 export { nav };

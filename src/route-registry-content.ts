@@ -405,6 +405,13 @@ export const CONTENT_SECTIONS: NavSection[] = [
                 lazy: true,
             },
             {
+                id: 'component-registry',
+                labelKey: 'nav.component_registry',
+                icon: Icons.box,
+                color: 'var(--purple)',
+                lazy: true,
+            },
+            {
                 id: 'topology-templates',
                 labelKey: 'nav.topology_templates',
                 icon: Icons.grid3X3,

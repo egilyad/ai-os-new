@@ -1,0 +1,2 @@
+import type {Phase} from './helpers';import {ComponentRegistryService} from '../services/component-registry/component-registry-service';import type {IEventBus} from '../types/interfaces';
+export const registerPhase113:Phase=({register})=>{register('componentRegistryService',c=>new ComponentRegistryService(c.get<IEventBus>('eventBus')))};
