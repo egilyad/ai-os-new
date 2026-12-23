@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ekWorkflow, kgdService } from '../../kernel/instances';
+import { ekWorkflow, ekMaterialStore, kgdService } from '../../kernel/instances';
 import type { KgdAnalysisRecord } from '../../kernel/contracts/kgd';
-import type { EnrichmentCategory } from '../../kernel/contracts/ek';
+import type { EnrichmentMaterial, EnrichmentCategory } from '../../kernel/contracts/ek';
 import type { SourceType } from '../../kernel/contracts/research-engine';
 import { SourceAdapterRegistry } from '../../kernel/services/research-adapters/source-adapter-registry';
 import { createEkSnippetSource } from '../../kernel/services/ek/ek-snippet-source';
@@ -17,6 +17,8 @@ export function EkRetrievalPanel({ onComplete }: { onComplete: () => void }) {
   const [gapId, setGapId] = useState('');
   const [category, setCategory] = useState<EnrichmentCategory>('primary_evidence');
   const [source, setSource] = useState<SourceType>('openalex');
+  const [materials, setMaterials] = useState<EnrichmentMaterial[]>([]);
+  const [materialError, setMaterialError] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -27,6 +29,15 @@ export function EkRetrievalPanel({ onComplete }: { onComplete: () => void }) {
       .catch(e => { if (live) setError(String(e)); });
     return () => { live = false; controller.current?.abort(); };
   }, []);
+  useEffect(() => {
+    let live = true;
+    setMaterials([]); setMaterialError('');
+    if (gapId) {
+      ekMaterialStore.list(undefined, gapId).then(rows => { if (live) setMaterials(rows); })
+        .catch(e => { if (live) setMaterialError(String(e)); });
+    }
+    return () => { live = false; };
+  }, [gapId, message]);
   const analysis = analyses.find(a => a.analysisId === analysisId);
   const gaps = analysis?.gaps.filter(g => g.status === 'open' || g.status === 'queued_for_enrichment') ?? [];
   const gap = gaps.find(g => g.gapId === gapId);
@@ -70,6 +81,12 @@ export function EkRetrievalPanel({ onComplete }: { onComplete: () => void }) {
       {busy && <button type="button" style={button} onClick={() => controller.current?.abort()}>Cancel</button>}
     </div>
     {message && <p role="status">{message}</p>}
+    {materialError && <p role="alert">{materialError}</p>}
+    {materials.length > 0 && <details><summary>Saved evidence ({materials.length})</summary>
+      {materials.map(m => <article key={m.materialId} style={{ borderTop: "1px solid var(--border-default)", padding: 8, overflowWrap: "anywhere" }}>
+        <strong>{m.title}</strong><p>{m.excerpt}</p><small>{m.domain} · {m.category} · {m.fetchedAt} · {m.trustDossier ? "Trust dossier available" : "Trust unassessed"}</small>
+      </article>)}
+    </details>}
     {error && <p role="alert" style={{ color: 'var(--danger, #b91c1c)' }}>{error}</p>}
   </section>;
 }
