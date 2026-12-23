@@ -38,6 +38,7 @@ export const tokens = {
         950: cssVar('slate-950'),
     },
     accent: cssVar('accent'),
+    onAccent: cssVar('on-accent'),
     accentGlow: cssVar('accent-glow'),
     success: cssVar('success'),
     error: cssVar('error'),
