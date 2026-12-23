@@ -86,11 +86,11 @@ const ExceptionsPanel: React.FC = () => {
             >
                 <ShieldOff size={18} color="#ef4444" />
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Исключения (вето)</h2>
-                <span style={{ fontSize: '0.75rem', color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     {templates.length} шаблонов · {activeCount} активных
                 </span>
             </div>
-            <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--slate-400)' }}>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Каждый шаблон — это текст ответа, который агент НЕ должен давать. Активные шаблоны
                 (scope «везде»/«глобально») автоматически добавляются в инструкции ассистента и чата
                 перед ответом.
@@ -186,9 +186,9 @@ const ExceptionsPanel: React.FC = () => {
                         style={{
                             padding: '1.5rem',
                             textAlign: 'center',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontSize: '0.85rem',
-                            border: 'var(--1px dashed var(--border-default))',
+                            border: '1px dashed var(--border)',
                             borderRadius: 12,
                         }}
                     >
@@ -204,8 +204,8 @@ const ExceptionsPanel: React.FC = () => {
                                 gap: 10,
                                 padding: '0.7rem 0.9rem',
                                 borderRadius: 10,
-                                border: '1px solid rgba(255,255,255,0.07)',
-                                background: 'rgba(0,0,0,0.18)',
+                                border: '1px solid var(--border)',
+                                background: 'var(--surface-alt)',
                                 opacity: t.enabled ? 1 : 0.55,
                             }}
                         >
@@ -217,7 +217,7 @@ const ExceptionsPanel: React.FC = () => {
                                             style={{
                                                 marginLeft: 6,
                                                 fontSize: '0.65rem',
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                             }}
                                         >
                                             (выключена)
@@ -227,7 +227,7 @@ const ExceptionsPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: '0.8rem',
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                         marginTop: 2,
                                     }}
                                 >
@@ -282,18 +282,18 @@ const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '0.45rem 0.6rem',
     borderRadius: 8,
-    border: 'var(--1px solid var(--border-default))',
-    background: 'var(--bg-elevated)',
-    color: 'var(--slate-200)',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-panel)',
+    color: 'var(--text-main)',
     fontSize: '0.8rem',
 };
 
 const selectStyle: React.CSSProperties = {
     padding: '0.4rem 0.6rem',
     borderRadius: 8,
-    border: 'var(--1px solid var(--border-default))',
-    background: 'var(--bg-elevated)',
-    color: 'var(--slate-200)',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-panel)',
+    color: 'var(--text-main)',
     fontSize: '0.75rem',
 };
 
