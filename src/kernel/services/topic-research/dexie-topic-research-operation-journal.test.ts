@@ -105,6 +105,54 @@ describe('DexieTopicResearchOperationJournal', () => {
     })).rejects.toThrow(/cycle is finalized/);
   });
 
+  it('rejects late result, completion, and failure mutations after cycle finalization', async () => {
+    const journal = new DexieTopicResearchOperationJournal();
+    const operations = await Promise.all([
+      journal.acquire({ ...base, idempotencyKey: base.idempotencyKey + ':save', questionId: 'q-save' }),
+      journal.acquire({ ...base, idempotencyKey: base.idempotencyKey + ':complete', questionId: 'q-complete' }),
+      journal.acquire({ ...base, idempotencyKey: base.idempotencyKey + ':fail', questionId: 'q-fail' }),
+    ]);
+    for (const operation of operations) {
+      if (operation.kind !== 'acquired') throw new Error('expected initial acquisition');
+    }
+    const save = operations[0]!;
+    const complete = operations[1]!;
+    const fail = operations[2]!;
+    if (save.kind !== 'acquired' || complete.kind !== 'acquired' || fail.kind !== 'acquired') return;
+    expect(await journal.saveResult(
+      complete.record.idempotencyKey, complete.record.ownerId, complete.record.fencingEpoch,
+      { answer: 'ready' }, base.at,
+    )).toBe(true);
+
+    const finalizationId = 'finalized-cycle-1';
+    const prefix = 'topic-research:follow-up:finalization:' + encodeURIComponent(base.sessionId) + ':';
+    const finalizationKey = prefix + encodeURIComponent(finalizationId);
+    const headKey = 'topic-research:follow-up:finalization-head:' + encodeURIComponent(base.sessionId);
+    mocks.rows.set(finalizationKey, {
+      id: finalizationKey,
+      value: {
+        id: finalizationId, sessionId: base.sessionId, cycleNumber: base.cycleNumber,
+        sequence: 1, finalizedAt: base.at,
+      },
+    });
+    mocks.rows.set(headKey, {
+      id: headKey, value: { sessionId: base.sessionId, sequence: 1, updatedAt: base.at },
+    });
+
+    await expect(journal.saveResult(
+      save.record.idempotencyKey, save.record.ownerId, save.record.fencingEpoch,
+      { answer: 'late' }, base.at,
+    )).rejects.toThrow(/cycle is finalized/);
+    await expect(journal.complete(
+      complete.record.idempotencyKey, complete.record.ownerId, complete.record.fencingEpoch,
+      'answer-r1', base.at,
+    )).rejects.toThrow(/cycle is finalized/);
+    await expect(journal.fail(
+      fail.record.idempotencyKey, fail.record.ownerId, fail.record.fencingEpoch,
+      'late failure', true, base.at,
+    )).rejects.toThrow(/cycle is finalized/);
+  });
+
   it('fails closed when finalization history or its head is incomplete or corrupted', async () => {
     const journal = new DexieTopicResearchOperationJournal();
     const finalizationId = 'finalized-cycle-1';
