@@ -27,8 +27,9 @@ export async function appendResolutionHistory(
   if (!conflict) throw new Error('Unknown contradiction.');
   let entry: TopicResolutionHistoryEntry;
   if (input.action === 'reopen') {
-    if (!history.some(e => e.contradictionId === conflict.id && e.action === 'review'))
-      throw new Error('No prior review to reopen.');
+    const latest = [...history].reverse().find(e => e.contradictionId === conflict.id);
+    if (!latest || latest.action !== 'review' || latest.outcome === 'unresolved')
+      throw new Error('Only a currently reviewed resolution can be reopened.');
     entry = { id: input.id, contradictionId: conflict.id, action: 'reopen', outcome: 'unresolved',
       reason: input.reason, reviewedBy: input.reviewedBy, at: input.at, evidenceRefs: [] };
   } else {
