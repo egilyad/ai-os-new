@@ -15,8 +15,11 @@ import type { IEventBus } from '../../types/interfaces';
 
 afterEach(() => {
     // Browser quarantine is intentionally durable across Assistant instances,
-    // but each test must start from an isolated browser profile.
+    // but each test must start from an isolated browser profile. Clear an exact
+    // in-memory fallback too, otherwise a failed-storage test contaminates later tests.
     try {
+        const marker = inspectBrowserUncertainMarker();
+        if (marker?.operationId) clearBrowserUncertainMarker(marker.markerRevision);
         localStorage.removeItem('assistant.browser.uncertain.v2');
         localStorage.removeItem('assistant.browser.uncertain.v1');
     } catch {

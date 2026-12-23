@@ -255,7 +255,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.approvalService.request).toHaveBeenCalledTimes(1);
         expect(h.values.has(MARKER_KEY)).toBe(true);
         expect(h.lock.acquire).not.toHaveBeenCalled();
-        expect(h.audit.append).not.toHaveBeenCalled(); // cancelled before execution; no release intent
+        expect(h.audit.append).toHaveBeenCalledTimes(1); // read-only inspection trace; no release intent
     });
 
 
@@ -421,7 +421,7 @@ describe('phase78-assistant browser recovery', () => {
         expect(h.approvalService.request).not.toHaveBeenCalled();
         expect(h.lock.acquire).not.toHaveBeenCalled();
         expect(h.values.has(MARKER_KEY)).toBe(true);
-        expect(h.audit.append).toHaveBeenCalledTimes(1); // inspection trace only
+        expect(h.audit.append).not.toHaveBeenCalled(); // cancelled before tool execution
     });
 
     it('does not execute or acquire a browser lock when approval resolves after turn cancellation', async () => {

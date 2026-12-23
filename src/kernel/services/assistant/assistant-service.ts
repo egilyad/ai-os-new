@@ -149,10 +149,23 @@ export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | nu
 /** Clear only the exact inspected v2 marker; legacy, corrupt, or ID-less markers cannot be released. */
 export function clearBrowserUncertainMarker(expectedRevision: string): boolean {
     try {
-        if (typeof localStorage === 'undefined') return false;
-        if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) return false;
         const marker = readBrowserUncertainMarker();
         if (!marker?.operationId || browserMarkerRevision(marker) !== expectedRevision) return false;
+        if (typeof localStorage === 'undefined') {
+            // A failed durable write leaves an exact in-memory quarantine marker.
+            // It may be cleared only by the same revision-bound recovery flow.
+            if (!inMemoryBrowserUncertainMarker ||
+                browserMarkerRevision(inMemoryBrowserUncertainMarker) !== expectedRevision) return false;
+            inMemoryBrowserUncertainMarker = null;
+            return true;
+        }
+        if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) return false;
+        const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (!raw && inMemoryBrowserUncertainMarker &&
+            browserMarkerRevision(inMemoryBrowserUncertainMarker) === expectedRevision) {
+            inMemoryBrowserUncertainMarker = null;
+            return true;
+        }
         localStorage.removeItem(BROWSER_UNCERTAIN_STORAGE_KEY);
         if (localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY) !== null) return false;
         inMemoryBrowserUncertainMarker = null;
