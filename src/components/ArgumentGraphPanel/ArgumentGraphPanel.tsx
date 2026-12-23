@@ -157,8 +157,8 @@ const ArgumentGraphPanel: React.FC = () => {
 
     if (!govState || Object.keys(govState.graph.claims).length === 0) {
         return (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--slate-900)', color: 'var(--slate-100)' }}>
-                <div style={{ ...flexBetween, ...panel, margin: '0.75rem', borderRadius: 8, background: 'var(--slate-800)' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--bg-panel)', color: 'var(--text-main)' }}>
+                <div style={{ ...flexBetween, ...panel, margin: '0.75rem', borderRadius: 8, background: 'var(--surface-alt)' }}>
                     <span style={{ ...label }}>Argument Graph</span>
                     <span style={{ ...textMutedXs }}>
                         {govState ? 'No claims yet' : 'No active debate'}
@@ -182,8 +182,8 @@ const ArgumentGraphPanel: React.FC = () => {
     const neutralCount = allClaims.filter((c) => c.role === 'neutral').length;
 
     return (
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--slate-900)', color: 'var(--slate-100)', position: 'relative' }}>
-            <div style={{ ...flexBetween, ...panel, margin: '0.75rem 0.75rem 0', borderRadius: 8, background: 'var(--slate-800)' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--bg-panel)', color: 'var(--text-main)', position: 'relative' }}>
+            <div style={{ ...flexBetween, ...panel, margin: '0.75rem 0.75rem 0', borderRadius: 8, background: 'var(--surface-alt)' }}>
                 <div style={flexCenterGap12}>
                     <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>◈ Argument Graph</span>
                     <span style={{ ...textMutedXs }}>
@@ -204,7 +204,7 @@ const ArgumentGraphPanel: React.FC = () => {
                     <Button variant="ghost" size="sm" onClick={() => setShowResolved((v) => !v)} style={{ fontSize: 10, background: showResolved ? 'rgba(16,185,129,0.1)' : undefined }}>
                         {showResolved ? 'Hide' : 'Show'} resolved
                     </Button>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--slate-500)' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>
                         convergence {Math.round(govState.convergenceScore)}%
                     </span>
                 </div>
@@ -220,7 +220,7 @@ const ArgumentGraphPanel: React.FC = () => {
                         background: 'rgba(15,23,42,0.85)',
                         padding: '6px 10px',
                         borderRadius: 8,
-                        border: 'var(--1px solid var(--border-subtle))',
+                        border: '1px solid var(--border)',
                         fontSize: 10,
                         display: 'flex',
                         gap: 10,
@@ -230,7 +230,7 @@ const ArgumentGraphPanel: React.FC = () => {
                     <span style={{ color: 'var(--accent)' }}>● pro</span>
                     <span style={{ color: 'var(--error)' }}>● con</span>
                     <span style={{ color: 'var(--success)' }}>● neutral</span>
-                    <span style={{ color: 'var(--slate-500)' }}>|</span>
+                    <span style={{ color: 'var(--text-muted)' }}>|</span>
                     <span style={{ color: 'var(--success)' }}>━ supports</span>
                     <span style={{ color: 'var(--error)' }}>━ challenges</span>
                     <span style={{ color: 'var(--accent)' }}>┅ refines</span>
@@ -243,7 +243,7 @@ const ArgumentGraphPanel: React.FC = () => {
                     style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}
                     onClick={() => setShowDetail(false)}
                 >
-                    <div style={{ ...panel, maxWidth: 560, width: '90%', background: 'var(--slate-800)' }} onClick={(e) => e.stopPropagation()}>
+                    <div style={{ ...panel, maxWidth: 560, width: '90%', background: 'var(--surface-alt)' }} onClick={(e) => e.stopPropagation()}>
                         <div style={{ ...flexBetween, marginBottom: 12 }}>
                             <div style={flexCenterGap8}>
                                 <span style={{ width: 10, height: 10, borderRadius: '50%', background: STATUS_COLORS[selectedClaim.status ?? ''] ?? '#64748b' }} />
@@ -255,12 +255,12 @@ const ArgumentGraphPanel: React.FC = () => {
                                     {selectedClaim.status}
                                 </span>
                             </div>
-                            <button onClick={() => setShowDetail(false)} style={{ ...iconBtn, color: 'var(--slate-400)' }}>✕</button>
+                            <button onClick={() => setShowDetail(false)} style={{ ...iconBtn, color: 'var(--text-muted)' }}>✕</button>
                         </div>
-                        <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--slate-200)', marginBottom: 12 }}>
+                        <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--text-main)', marginBottom: 12 }}>
                             {selectedClaim.text}
                         </div>
-                        <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text-muted)' }}>
                             <span>supports {selectedClaim.supportCount}</span>
                             <span>challenges {selectedClaim.challengeCount}</span>
                             <span>ID: {selectedClaim.id}</span>
