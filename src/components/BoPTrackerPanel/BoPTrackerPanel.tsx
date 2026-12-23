@@ -72,9 +72,9 @@ export const BoPTrackerPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -97,7 +97,7 @@ export const BoPTrackerPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Scale size={22} color="#f59e0b" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     BoP Tracker — {t('nav.bop_tracker')}
                 </h2>
                 <span
@@ -124,7 +124,7 @@ export const BoPTrackerPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Tracks burden of proof — every new claim auto-assigns burden to its author. Tracks{' '}
                 <code style={{ color: 'var(--warning)' }}>assigned → met / unmet</code>. Consensus
                 Engine penalizes unmet burdens. Met ratio = met/total.
@@ -137,7 +137,7 @@ export const BoPTrackerPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(245,158,11,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -148,7 +148,7 @@ export const BoPTrackerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -158,9 +158,9 @@ export const BoPTrackerPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -177,7 +177,7 @@ export const BoPTrackerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -191,9 +191,9 @@ export const BoPTrackerPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -204,7 +204,7 @@ export const BoPTrackerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -216,9 +216,9 @@ export const BoPTrackerPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -257,15 +257,15 @@ export const BoPTrackerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -309,13 +309,13 @@ export const BoPTrackerPanel: React.FC = () => {
                                     }}
                                 >
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             {u.agentName} · r{u.round} · {u.claimId.slice(0, 8)}
                                         </div>
                                         <div
                                             style={{
                                                 fontSize: 12,
-                                                color: 'var(--slate-300)',
+                                                color: 'var(--text-main)',
                                                 lineHeight: 1.4,
                                                 marginTop: 2,
                                             }}
@@ -338,7 +338,7 @@ export const BoPTrackerPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -355,15 +355,15 @@ export const BoPTrackerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -382,15 +382,15 @@ export const BoPTrackerPanel: React.FC = () => {
                                     gap: 10,
                                     padding: '8px 10px',
                                     borderRadius: 8,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 <span
                                     style={{
                                         fontSize: 12,
                                         fontWeight: 700,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         minWidth: 50,
                                     }}
                                 >
@@ -437,7 +437,7 @@ export const BoPTrackerPanel: React.FC = () => {
                                 <span
                                     style={{
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         minWidth: 60,
                                         textAlign: 'right',
                                     }}
@@ -447,11 +447,11 @@ export const BoPTrackerPanel: React.FC = () => {
                             </div>
                         ))}
                     </div>
-                    <div style={{ marginTop: 10, fontSize: 11, color: 'var(--slate-500)' }}>
+                    <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)' }}>
                         Met ratio = met/total, no claims = 1.0 (no penalty). Consensus Engine
                         penalizes low ratio.
                     </div>
-                    <div style={{ marginTop: 8, fontSize: 11, color: 'var(--slate-500)' }}>
+                    <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
                         All claims ({allUnmet.length} total):
                     </div>
                     <div
@@ -469,7 +469,7 @@ export const BoPTrackerPanel: React.FC = () => {
                                 key={c.claimId}
                                 style={{
                                     fontSize: 11,
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     padding: '4px 6px',
                                     borderRadius: 4,
                                     background:
