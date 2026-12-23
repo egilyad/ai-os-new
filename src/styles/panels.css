@@ -364,9 +364,9 @@
 .provider-action-btn {
   padding: 0.4rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: white;
+   background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-main);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -374,7 +374,8 @@
 }
 
 .provider-action-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+   background: var(--accent-tint);
+  border-color: var(--accent-color);
 }
 
 .provider-action-btn--sandbox {
@@ -493,12 +494,16 @@
 .provider-search-input {
   width: 100%;
   padding: 0.8rem 1rem 0.8rem 3rem;
-  background: rgba(255, 255, 255, 0.03);
+   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  color: white;
+  color: var(--text-main);
   font-size: 0.95rem;
   outline: none;
+}
+
+.provider-search-input::placeholder {
+  color: var(--text-muted);
 }
 
 .provider-search-input:focus {
@@ -779,8 +784,8 @@
   padding: 0.6rem;
   background: var(--bg-panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  color: white;
+   border-radius: 8px;
+  color: var(--text-main);
 }
 
 .provider-sla-fallback {
@@ -3806,10 +3811,10 @@
 .agents-config-select {
   width: 100%;
   padding: 0.75rem 1rem;
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+   background: var(--surface-alt);
+  border: 1px solid var(--border);
   border-radius: 10px;
-  color: white;
+  color: var(--text-main);
   outline: none;
   font-size: 0.95rem;
   cursor: pointer;
@@ -3817,8 +3822,8 @@
 }
 
 .agents-config-select option {
-  background: #1e293b;
-  color: white;
+  background: var(--bg-panel);
+  color: var(--text-main);
 }
 
 .agents-permissions-panel {
