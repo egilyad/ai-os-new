@@ -1,5 +1,8 @@
 import type { WikiArticle } from './wiki-types';
 
+// `sources` contains repository-resolvable evidence only. Original Gmail attachments
+// remain authoritative and are linked from article bodies, not declared as local paths.
+
 /**
  * Index cards for the VisualMind / Component Registry source pack.
  * The original Markdown attachments remain the authoritative documents in Gmail.
