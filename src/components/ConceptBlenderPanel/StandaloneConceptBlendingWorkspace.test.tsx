@@ -84,7 +84,7 @@ describe('StandaloneConceptBlendingWorkspace', () => {
             providerId: 'gemini',
             modelId: 'gemini-test',
         }));
-        expect(await screen.findByText(/cb-created|Build a self-evolving/)).toBeTruthy();
+        expect((await screen.findAllByText(/cb-created|Build a self-evolving/)).length).toBeGreaterThan(0);
     });
 
     it('renders phase output and candidate comparison and prepares Markdown export', async () => {
