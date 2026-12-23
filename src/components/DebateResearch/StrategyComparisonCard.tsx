@@ -14,14 +14,14 @@ const StrategyComparisonCard: React.FC<Props> = ({ comparison }) => {
         <div
             style={{
                 padding: '0.6rem 1.25rem',
-                borderBottom: '1px solid rgba(255,255,255,0.03)',
+                borderBottom: '1px solid var(--border)',
             }}
         >
             <div
                 style={{
                     fontSize: '0.7rem',
                     fontWeight: 700,
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     marginBottom: '0.4rem',
                     display: 'flex',
                     alignItems: 'center',
@@ -75,8 +75,8 @@ const StrategyComparisonCard: React.FC<Props> = ({ comparison }) => {
                                 padding: '0.5rem 0.65rem',
                                 borderRadius: 8,
                                 background:
-                                    score >= 2 ? 'rgba(16,185,129,0.08)' : 'rgba(0,0,0,0.2)',
-                                border: `1px solid ${score >= 2 ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.04)'}`,
+                                    score >= 2 ? 'rgba(16,185,129,0.08)' : 'var(--surface-alt)',
+                                border: `1px solid ${score >= 2 ? 'rgba(16,185,129,0.2)' : 'var(--border)'}`,
                             }}
                         >
                             <div
