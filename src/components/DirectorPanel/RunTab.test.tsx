@@ -16,7 +16,7 @@ const { controlsStub } = vi.hoisted(() => ({
         loadHistory: vi.fn(),
         getSession: vi.fn((): unknown => undefined),
         checkpoint: vi.fn(() => 'cp1'),
-        getCheckpoints: vi.fn(() => []),
+        getCheckpoints: vi.fn((): Array<Record<string, unknown>> => []),
         restoreCheckpoint: vi.fn(() => true),
     },
 }));
