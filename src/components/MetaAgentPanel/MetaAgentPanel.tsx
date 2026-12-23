@@ -99,7 +99,7 @@ export const MetaAgentPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Bot size={22} color="#8b5cf6" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Meta Agent — {t('nav.meta_agent')}
                 </h2>
                 <span
@@ -126,7 +126,7 @@ export const MetaAgentPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Per-round tactical role assignment via graph stats: own arg count, avg centrality,
                 attacked opponents, support ratio. Roles:{' '}
                 <code style={{ color: 'var(--purple-muted)' }}>
@@ -158,7 +158,7 @@ export const MetaAgentPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(139,92,246,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -169,7 +169,7 @@ export const MetaAgentPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -179,9 +179,9 @@ export const MetaAgentPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -198,7 +198,7 @@ export const MetaAgentPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -212,9 +212,9 @@ export const MetaAgentPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -233,7 +233,7 @@ export const MetaAgentPanel: React.FC = () => {
                 <Button variant="ghost" onClick={() => setDirective(null)}>
                     <RefreshCw size={14} /> Clear
                 </Button>
-                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--slate-500)' }}>
+                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)' }}>
                     {argList.length} args · graph {graph ? 'ready' : 'no graph'}
                 </span>
             </div>
@@ -250,15 +250,15 @@ export const MetaAgentPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -273,9 +273,9 @@ export const MetaAgentPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -311,7 +311,7 @@ export const MetaAgentPanel: React.FC = () => {
                                 >
                                     {ROLE_LABEL[directive.role] ?? directive.role}
                                 </span>
-                                <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                     {directive.role}
                                 </span>
                             </div>
@@ -326,7 +326,7 @@ export const MetaAgentPanel: React.FC = () => {
                                 {directive.emphasis}
                             </div>
                             <div
-                                style={{ fontSize: 13, color: 'var(--slate-300)', lineHeight: 1.5 }}
+                                style={{ fontSize: 13, color: 'var(--text-main)', lineHeight: 1.5 }}
                             >
                                 {directive.instruction}
                             </div>
@@ -336,7 +336,7 @@ export const MetaAgentPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -356,15 +356,15 @@ export const MetaAgentPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -385,7 +385,7 @@ export const MetaAgentPanel: React.FC = () => {
                                     borderRadius: 8,
                                     background: d
                                         ? 'rgba(139,92,246,0.08)'
-                                        : 'rgba(255,255,255,0.03)',
+                                        : 'var(--surface-alt)',
                                     border: `1px solid ${d ? (ROLE_COLOR[d.role] ?? '#8b5cf6') + '40' : 'rgba(255,255,255,0.06)'}`,
                                 }}
                             >
@@ -393,7 +393,7 @@ export const MetaAgentPanel: React.FC = () => {
                                     style={{
                                         fontSize: 12,
                                         fontWeight: 700,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         minWidth: 90,
                                     }}
                                 >
@@ -416,7 +416,7 @@ export const MetaAgentPanel: React.FC = () => {
                                         <span
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 flex: 1,
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
@@ -427,7 +427,7 @@ export const MetaAgentPanel: React.FC = () => {
                                         </span>
                                     </>
                                 ) : (
-                                    <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         — no directive (standard)
                                     </span>
                                 )}
