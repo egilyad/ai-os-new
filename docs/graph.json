@@ -3,13 +3,13 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1935,
+    "nodes": 1936,
     "edges": 3659,
     "byType": {
       "audit": 25,
       "code": 881,
       "test": 263,
-      "panel": 279,
+      "panel": 280,
       "article": 487
     },
     "byKind": {
@@ -6266,6 +6266,13 @@
       "label": "companies",
       "section": "fleet",
       "route": "/companies"
+    },
+    {
+      "id": "panel:component-enriched-knowledge",
+      "type": "panel",
+      "label": "component-enriched-knowledge",
+      "section": "research",
+      "route": "/component-enriched-knowledge"
     },
     {
       "id": "panel:concept-blender",
