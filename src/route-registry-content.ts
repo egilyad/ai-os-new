@@ -24,6 +24,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             },
             {
                 id: 'knowledge-gap-discovery',
+                componentId: 'knowledge-gap-discovery',
                 labelKey: 'nav.wiki_brain',
                 label: 'Knowledge Gap Discovery',
                 icon: Icons.search,
@@ -184,6 +185,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             },
             {
                 id: 'stochastic-exclusion-search',
+                componentId: 'stochastic-exclusion-search',
                 labelKey: 'nav.stochastic_exclusion_search',
                 icon: Icons.sparkles,
                 color: 'var(--purple)',
@@ -192,6 +194,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             },
             {
                 id: 'role-stochastic-search',
+                componentId: 'role-stochastic-search',
                 labelKey: 'nav.role_stochastic_search',
                 label: 'Role Stochastic Search',
                 icon: Icons.users,
@@ -208,7 +211,18 @@ export const CONTENT_SECTIONS: NavSection[] = [
                 experimental: true,
             },
             {
+                id: 'component-enriched-knowledge',
+                componentId: 'enriched-knowledge',
+                labelKey: 'nav.research_engine',
+                label: 'Enriched Knowledge',
+                icon: Icons.bookOpen,
+                color: 'var(--success)',
+                lazy: true,
+                experimental: true,
+            },
+            {
                 id: 'topic-research',
+                componentId: 'topic-research-system',
                 labelKey: 'nav.topic_research',
                 label: 'Topic Research System',
                 icon: Icons.layers,
@@ -218,6 +232,7 @@ export const CONTENT_SECTIONS: NavSection[] = [
             },
             {
                 id: 'concept-blender',
+                componentId: 'concept-blending',
                 labelKey: 'nav.research_engine',
                 label: 'Concept Blending',
                 icon: Icons.sparkles,
