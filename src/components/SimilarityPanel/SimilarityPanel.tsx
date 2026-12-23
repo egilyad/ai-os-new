@@ -80,7 +80,7 @@ export const SimilarityPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Similarity — {t('nav.similarity')}
@@ -101,9 +101,9 @@ export const SimilarityPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -127,7 +127,7 @@ export const SimilarityPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Copy size={22} color="#7c3aed" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Similarity — {t('nav.similarity')}
                 </h2>
                 <span
@@ -154,7 +154,7 @@ export const SimilarityPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Echo Chamber / Redundancy Monitor — Jaccard token overlap (≥2 chars, sliding window
                 3, threshold 0.65). Flags redundant turns for forced-novelty prompt.
             </p>
@@ -166,7 +166,7 @@ export const SimilarityPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(124,58,237,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -177,7 +177,7 @@ export const SimilarityPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -187,9 +187,9 @@ export const SimilarityPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -206,7 +206,7 @@ export const SimilarityPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -220,9 +220,9 @@ export const SimilarityPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -233,7 +233,7 @@ export const SimilarityPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -245,9 +245,9 @@ export const SimilarityPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -288,15 +288,15 @@ export const SimilarityPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -311,9 +311,9 @@ export const SimilarityPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -352,14 +352,14 @@ export const SimilarityPanel: React.FC = () => {
                                     style={{
                                         marginLeft: 'auto',
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                     }}
                                 >
                                     threshold 0.65
                                 </span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span style={{ fontSize: 12, color: 'var(--slate-400)' }}>
+                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                                     Similarity
                                 </span>
                                 <div
@@ -391,7 +391,7 @@ export const SimilarityPanel: React.FC = () => {
                                     {(last.similarityScore * 100).toFixed(1)}%
                                 </span>
                             </div>
-                            <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                 comparedWith:{' '}
                                 {last.comparedWith ? last.comparedWith.slice(0, 12) : '—'} (hash) ·
                                 window 3 · min 30 chars
@@ -402,7 +402,7 @@ export const SimilarityPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -421,15 +421,15 @@ export const SimilarityPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                         }}
                     >
@@ -440,9 +440,9 @@ export const SimilarityPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -473,7 +473,7 @@ export const SimilarityPanel: React.FC = () => {
                                             borderRadius: 6,
                                             background: h.record.isRedundant
                                                 ? 'rgba(239,68,68,0.06)'
-                                                : 'rgba(255,255,255,0.03)',
+                                                : 'var(--surface-alt)',
                                             border: `1px solid ${h.record.isRedundant ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.06)'}`,
                                         }}
                                     >
@@ -481,7 +481,7 @@ export const SimilarityPanel: React.FC = () => {
                                             style={{
                                                 fontSize: 11,
                                                 fontWeight: 700,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                             }}
                                         >
                                             {h.agentId} r{h.round}
@@ -490,7 +490,7 @@ export const SimilarityPanel: React.FC = () => {
                                             style={{
                                                 flex: 1,
                                                 fontSize: 11,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
