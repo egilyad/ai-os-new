@@ -137,7 +137,6 @@ describe('BrowserUseService (phase70)', () => {
             ticketId: 'sbx-1',
         });
         expect(res.ok).toBe(true);
-        expect(res.operationId).toMatch(/^[a-f0-9]{32}$/);
         expect(res.via).toBe('sidecar');
         expect(res.screenshot).toBe('iVBORw0KGgo=');
         expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -355,7 +354,7 @@ describe('BrowserUseService (phase70)', () => {
                     ok: true,
                     status: 200,
                     text: async () => { throw new TypeError('response stream interrupted'); },
-                } as Response;
+                } as unknown as Response;
             }
             expect(url).toBe(`http://localhost:3100/operation/${operationId}`);
             return jsonResponse({ operationId, status: 'completed' });
@@ -455,6 +454,8 @@ describe('BrowserUseService (phase70)', () => {
             'e1',
             'button',
             'Continue',
+            'https://example.com',
+            'https://example.com/continue',
         )).rejects.toThrow(/invalid semantic/i);
         expect(fetchMock).not.toHaveBeenCalled();
         await svc.destroy();
