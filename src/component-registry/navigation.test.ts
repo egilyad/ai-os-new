@@ -18,6 +18,18 @@ describe('Component Registry navigation integration', () => {
         });
     });
 
+    it('exposes every component passport exactly once in the sidebar', () => {
+        const navItems = NAV_SECTIONS.flatMap((section) => section.items);
+
+        for (const passport of listComponentPassports()) {
+            const entries = navItems.filter((item) => item.componentId === passport.id);
+            expect(
+                entries,
+                `Expected exactly one sidebar entry for component passport ${passport.id}`,
+            ).toHaveLength(1);
+        }
+    });
+
     it('keeps all registered passports available for the registry and detail routes', () => {
         const passports = listComponentPassports();
 
