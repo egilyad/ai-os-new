@@ -423,6 +423,56 @@ const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) =
         case 'keys':
         case 'google-studio':
             return <svg {...common}><path d="M12 3l8 3v5.5c0 4.7-3.2 7.8-8 9.5-4.8-1.7-8-4.8-8-9.5V6z" /><circle cx="11" cy="11" r="2.2" /><path d="M13 12.5l3.5 3.5M15 15l1.5-1.5" /></svg>;
+        case 'debate-live':
+            return <svg {...common}><path d="M3 12h3l2-5 3.5 10 2.5-7 1.5 2H21" /><circle cx="12" cy="12" r="10" strokeDasharray="2 3" /></svg>;
+        case 'debate-replay':
+        case 'debate-history':
+            return <svg {...common}><path d="M4 7v5h5M4.8 12a7.5 7.5 0 1 0 2-5.1L4 9" /><path d="M12 7v5l3 2" /></svg>;
+        case 'debate-tournament':
+            return <svg {...common}><path d="M8 4h8v4a4 4 0 0 1-8 0zM12 12v5M8 21h8M9 17h6" /><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4" /></svg>;
+        case 'audience':
+        case 'group-chat':
+        case 'fleet-crews':
+            return <svg {...common}><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.3" /><path d="M3.5 19c.4-3.1 2.3-4.8 5.5-4.8s5.1 1.7 5.5 4.8M15 14.5c2.8-.4 4.8 1.2 5.3 3.8" /></svg>;
+        case 'strategy-builder':
+        case 'debate-workspace':
+        case 'argument-graph':
+            return <svg {...common}><rect x="2.8" y="3" width="6" height="5" rx="1.2" /><rect x="15.2" y="3" width="6" height="5" rx="1.2" /><rect x="9" y="16" width="6" height="5" rx="1.2" /><path d="M5.8 8v3h12.4V8M12 11v5" /></svg>;
+        case 'debate-analysis':
+        case 'hypothesis-gen':
+            return <svg {...common}><path d="M9 18h6M10 21h4M8.5 14.5a7 7 0 1 1 7 0c-.8.6-1.2 1.4-1.3 2.5H9.8c-.1-1.1-.5-1.9-1.3-2.5z" /><path d="M12 4v2M5.5 7l1.5 1M18.5 7L17 8" /></svg>;
+        case 'debate-templates':
+        case 'research-reports':
+        case 'tutorials':
+            return <svg {...common}><path d="M5 3.5h10l4 4V21H5zM15 3.5V8h4M8 12h8M8 15h8M8 18h5" /></svg>;
+        case 'debate-quality':
+        case 'quality-impact':
+            return <svg {...common}><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="9" cy="6" r="2" fill="currentColor" fillOpacity=".2" /><circle cx="15" cy="12" r="2" fill="currentColor" fillOpacity=".2" /><circle cx="7" cy="18" r="2" fill="currentColor" fillOpacity=".2" /></svg>;
+        case 'scratchpad':
+        case 'key-notes':
+            return <svg {...common}><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4" /></svg>;
+        case 'fleet':
+        case 'fleet-frontier':
+            return <svg {...common}><path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4-2.4 6.1-2.4-6.1-6.1-2.4 6.1-2.4z" /><circle cx="12" cy="12" r="2" /><path d="M18 18l3 3M3 3l3 3" /></svg>;
+        case 'provenance':
+        case 'fleet-graphs':
+            return <svg {...common}><circle cx="5" cy="5" r="2" /><circle cx="19" cy="7" r="2" /><circle cx="12" cy="19" r="2" /><path d="M7 5.5l10 1M6 7l5 10M18 9l-5 8" /></svg>;
+        case 'google-cache':
+            return <svg {...common}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>;
+        case 'gemini-live':
+            return <svg {...common}><rect x="8" y="3" width="8" height="13" rx="4" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" /></svg>;
+        case 'analytics':
+        case 'key-usage-analytics':
+            return <svg {...common}><path d="M4 20V4M4 20h17M7 16l4-5 3 2 5-7" /><path d="M16 6h3v3" /></svg>;
+        case 'projects':
+        case 'chat-sessions':
+            return <svg {...common}><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2" /><path d="M7 12h10M7 15h7" /></svg>;
+        case 'provider-dashboard':
+        case 'diagnostics':
+            return <svg {...common}><path d="M12 3a9 9 0 1 0 9 9" /><path d="M12 7v5l4 2M16 3h5v5" /></svg>;
+        case 'autonomy':
+        case 'run-queue':
+            return <svg {...common}><path d="M5 5h14M5 12h14M5 19h14" /><circle cx="8" cy="5" r="1.5" fill="currentColor" /><circle cx="16" cy="12" r="1.5" fill="currentColor" /><circle cx="11" cy="19" r="1.5" fill="currentColor" /></svg>;
         default:
             return null;
     }
@@ -439,6 +489,13 @@ const SemanticSectionGlyph: React.FC<{ sectionId: string; size?: number }> = ({ 
         'section-integrations': 'connectors',
         'section-system': 'keys',
         'section-google': 'research-gemini',
+        'section-chat': 'group-chat',
+        'section-budget': 'analytics',
+        'section-fleet': 'fleet',
+        'section-ai-providers': 'keys',
+        'section-diagnostics': 'diagnostics',
+        'section-lab': 'hypothesis-gen',
+        'section-dashboard': 'assistant',
     };
     const id = semanticId[sectionId];
     return id ? <SemanticDesktopGlyph id={id} size={size} /> : null;
