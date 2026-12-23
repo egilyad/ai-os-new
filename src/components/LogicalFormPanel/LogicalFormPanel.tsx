@@ -110,7 +110,7 @@ export const LogicalFormPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Terminal size={22} color="#06b6d4" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Logical Form — {t('nav.logical_form')}
                 </h2>
                 <span
@@ -137,7 +137,7 @@ export const LogicalFormPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Heuristic logical form extraction — detects{' '}
                 <code style={{ color: '#22d3ee' }}>type</code> via patterns (if→then, either/or,
                 all/every, like/similar, because/therefore, according to). Extracts{' '}
@@ -155,7 +155,7 @@ export const LogicalFormPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(6,182,214,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -166,7 +166,7 @@ export const LogicalFormPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -176,9 +176,9 @@ export const LogicalFormPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -195,7 +195,7 @@ export const LogicalFormPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -209,9 +209,9 @@ export const LogicalFormPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -232,7 +232,7 @@ export const LogicalFormPanel: React.FC = () => {
                         Load active debate ({liveArgs.length})
                     </Button>
                 </span>
-                <span style={{ fontSize: 11, color: 'var(--slate-500)', width: '100%' }}>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', width: '100%' }}>
                     split by <code>.!?</code> → &gt;10 chars sentences → detect type → extract
                     conclusion (therefore/thus) vs premises (because/since). Last sentence fallback
                     if no markers.
@@ -245,7 +245,7 @@ export const LogicalFormPanel: React.FC = () => {
                         padding: 10,
                         borderRadius: 8,
                         background: 'rgba(239,68,68,0.08)',
-                        border: 'var(--1px solid var(--error-tint))',
+                        border: '1px solid var(--error-tint)',
                         fontSize: 13,
                         color: '#f87171',
                     }}
@@ -258,15 +258,15 @@ export const LogicalFormPanel: React.FC = () => {
                 style={{
                     padding: 14,
                     borderRadius: 12,
-                    background: 'rgba(15,23,42,0.6)',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    background: 'var(--bg-panel)',
+                    border: '1px solid var(--border)',
                 }}
             >
                 <div
                     style={{
                         fontWeight: 700,
                         fontSize: 13,
-                        color: 'var(--slate-200)',
+                        color: 'var(--text-main)',
                         marginBottom: 8,
                     }}
                 >
@@ -280,8 +280,8 @@ export const LogicalFormPanel: React.FC = () => {
                         width: '100%',
                         padding: '10px 12px',
                         borderRadius: 8,
-                        background: 'var(--slate-900)',
-                        color: 'var(--slate-100)',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
                         border: `1px solid ${text.length < 50 ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.1)'}`,
                         fontSize: 13,
                         resize: 'vertical',
@@ -308,15 +308,15 @@ export const LogicalFormPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -350,9 +350,9 @@ export const LogicalFormPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -365,7 +365,7 @@ export const LogicalFormPanel: React.FC = () => {
                                 textAlign: 'center',
                                 color: '#f87171',
                                 fontSize: 12,
-                                border: 'var(--1px solid var(--error-tint))',
+                                border: '1px solid var(--error-tint)',
                                 borderRadius: 8,
                                 background: 'rgba(239,68,68,0.06)',
                             }}
@@ -383,7 +383,7 @@ export const LogicalFormPanel: React.FC = () => {
                                     flexWrap: 'wrap',
                                 }}
                             >
-                                <span style={{ fontSize: 12, color: 'var(--slate-400)' }}>
+                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                                     type
                                 </span>
                                 <span
@@ -402,7 +402,7 @@ export const LogicalFormPanel: React.FC = () => {
                                     style={{
                                         marginLeft: 'auto',
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                     }}
                                 >
                                     {history[history.length - 1]?.agentId} r
@@ -460,7 +460,7 @@ export const LogicalFormPanel: React.FC = () => {
                                             style={{
                                                 marginLeft: 'auto',
                                                 fontSize: 11,
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                             }}
                                         >
                                             {(row.p.confidence * 100).toFixed(0)}% conf
@@ -469,7 +469,7 @@ export const LogicalFormPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-200)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                         }}
                                     >
@@ -502,7 +502,7 @@ export const LogicalFormPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: 13,
-                                        color: 'var(--slate-100)',
+                                        color: 'var(--text-main)',
                                         lineHeight: 1.5,
                                     }}
                                 >
@@ -515,11 +515,11 @@ export const LogicalFormPanel: React.FC = () => {
                                     display: 'flex',
                                     gap: 8,
                                     fontSize: 11,
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     padding: '6px 8px',
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -553,7 +553,7 @@ export const LogicalFormPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -571,8 +571,8 @@ export const LogicalFormPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 8,
@@ -582,7 +582,7 @@ export const LogicalFormPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -596,9 +596,9 @@ export const LogicalFormPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -627,20 +627,20 @@ export const LogicalFormPanel: React.FC = () => {
                                         Hidden #{i + 1} — {t.agentId} r{t.round} ·{' '}
                                         {(t.confidence * 100).toFixed(0)}%
                                     </div>
-                                    <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         claim
                                     </div>
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                             marginBottom: 6,
                                         }}
                                     >
                                         {t.originalClaim}
                                     </div>
-                                    <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         reconstructed hidden premise
                                     </div>
                                     <div
@@ -657,7 +657,7 @@ export const LogicalFormPanel: React.FC = () => {
                                     margin: 0,
                                     padding: '10px 12px',
                                     borderRadius: 8,
-                                    background: 'var(--slate-900)',
+                                    background: 'var(--bg-panel)',
                                     color: '#fde68a',
                                     fontSize: 11,
                                     whiteSpace: 'pre-wrap',
@@ -670,7 +670,7 @@ export const LogicalFormPanel: React.FC = () => {
                                 {formatted}
                             </pre>
                         )}
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             Formatted via{' '}
                             <code style={{ color: 'var(--warning)' }}>
                                 getFormattedTargets(agent, round, lang)
@@ -683,15 +683,15 @@ export const LogicalFormPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -705,9 +705,9 @@ export const LogicalFormPanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -737,7 +737,7 @@ export const LogicalFormPanel: React.FC = () => {
                                                 background:
                                                     form === h.form
                                                         ? 'rgba(6,182,214,0.12)'
-                                                        : 'rgba(255,255,255,0.03)',
+                                                        : 'var(--surface-alt)',
                                                 border: `1px solid ${form === h.form ? 'rgba(6,182,214,0.3)' : 'rgba(255,255,255,0.06)'}`,
                                                 cursor: 'pointer',
                                                 display: 'flex',
@@ -746,7 +746,7 @@ export const LogicalFormPanel: React.FC = () => {
                                             }}
                                         >
                                             <span
-                                                style={{ fontSize: 11, color: 'var(--slate-400)' }}
+                                                style={{ fontSize: 11, color: 'var(--text-muted)' }}
                                             >
                                                 {h.agentId} r{h.round}
                                             </span>
@@ -766,7 +766,7 @@ export const LogicalFormPanel: React.FC = () => {
                                                 style={{
                                                     flex: 1,
                                                     fontSize: 11,
-                                                    color: 'var(--slate-500)',
+                                                    color: 'var(--text-muted)',
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
