@@ -20,26 +20,28 @@ vi.mock('../../kernel/instances/services-extras', () => ({
         }),
         acceptAutoExpand: vi.fn(async (preview: AutoExpandPreview) => {
             const graph = state.graphs.find((item) => item.id === preview.graphId);
-            const updated = {
+            if (!graph) throw new Error('Graph not found for auto-expand.');
+            const updated: KnowledgeGraph = {
                 ...graph,
                 version: graph.version + 1,
                 nodes: {
                     ...graph.nodes,
-                    [graph.rootId]: { ...graph.nodes[graph.rootId], children: ['auto-1', 'auto-2'] },
-                    'auto-1': { id: 'auto-1', parentId: 'root', title: 'Planning', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
-                    'auto-2': { id: 'auto-2', parentId: 'root', title: 'Evaluation', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
+                    [graph.rootId]: { ...graph.nodes[graph.rootId]!, children: ['auto-1', 'auto-2'] },
+                    'auto-1': { id: 'auto-1', parentId: graph.rootId, title: 'Planning', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
+                    'auto-2': { id: 'auto-2', parentId: graph.rootId, title: 'Evaluation', children: [], metadata: { source: 'auto', createdBy: 'ai' } },
                 },
-                edges: [{ id: 'edge-1', source: 'root', target: 'auto-1', type: 'hierarchy' }, { id: 'edge-2', source: 'root', target: 'auto-2', type: 'hierarchy' }],
+                edges: [{ id: 'edge-1', source: graph.rootId, target: 'auto-1', type: 'hierarchy' }, { id: 'edge-2', source: graph.rootId, target: 'auto-2', type: 'hierarchy' }],
             };
             state.graphs[0] = updated;
             return { graph: updated, undoToken: 'undo-1', nodesAdded: 2 };
         }),
         undoAutoExpand: vi.fn(async (id: string) => {
             const graph = state.graphs.find((item) => item.id === id);
-            const updated = {
+            if (!graph) throw new Error('Graph not found for undo.');
+            const updated: KnowledgeGraph = {
                 ...graph,
                 version: graph.version + 1,
-                nodes: { [graph.rootId]: { ...graph.nodes[graph.rootId], children: [] } },
+                nodes: { [graph.rootId]: { ...graph.nodes[graph.rootId]!, children: [] } },
                 edges: [],
             };
             state.graphs[0] = updated;
@@ -47,7 +49,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
         }),
         create: vi.fn(async (input: CreateKnowledgeGraphInput) => {
             const timestamp = Date.now();
-            const graph = {
+            const graph: KnowledgeGraph = {
                 ...input,
                 id: 'graph-test',
                 version: 1,
@@ -76,7 +78,7 @@ vi.mock('../../kernel/instances/services-extras', () => ({
         generateFromSource: vi.fn(async (input: GraphSourceInput) => {
             const timestamp = Date.now();
             const rootId = 'source-root';
-            const graph = {
+            const graph: KnowledgeGraph = {
                 id: 'source-graph',
                 title: input.title ?? 'Imported source graph',
                 rootId,
@@ -193,7 +195,7 @@ describe('AIGraphBuilderPanel', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Build graph' }));
         await waitFor(() => expect(graphBuilderService.generateFromSource).toHaveBeenCalledOnce());
         const input = vi.mocked(graphBuilderService.generateFromSource).mock.calls[0][0];
-        expect(input).toMatchObject({ kind: 'pdf', sourceRef: 'research.pdf', mimeType: 'application/pdf' });
+        expect(input).toMatchObject({ kind: 'pdf' as const, sourceRef: 'research.pdf', mimeType: 'application/pdf' });
         expect(input.dataB64).toBeTruthy();
         expect(screen.getAllByText('Imported source graph').length).toBeGreaterThan(0);
     });
@@ -230,10 +232,10 @@ describe('AIGraphBuilderPanel', () => {
         expect(state.graphs[0].nodes[Object.keys(state.graphs[0].nodes)[1]].content).toBe('A note about this branch.');
     });
     it('shows exact source evidence in the selected node inspector', async () => {
-        const graph = {
+        const graph: KnowledgeGraph = {
             id: 'evidence-graph', title: 'Evidence graph', rootId: 'root',
-            nodes: { root: { id: 'root', parentId: null, title: 'Evidence graph', children: [], metadata: { source: 'url', sourceRef: 'https://example.com/evidence', evidence: [{ id: 'ev-1', sourceId: 'source-1', sourceRef: 'https://example.com/evidence', quote: 'A directly supported statement.', locator: { kind: 'text', startOffset: 0, endOffset: 31 } }] } } },
-            edges: [], sources: [{ id: 'source-1', kind: 'url', sourceRef: 'https://example.com/evidence', capturedAt: 1, extractedText: 'A directly supported statement.' }],
+            nodes: { root: { id: 'root', parentId: null, title: 'Evidence graph', children: [], metadata: { source: 'url' as const, sourceRef: 'https://example.com/evidence', evidence: [{ id: 'ev-1', sourceId: 'source-1', sourceRef: 'https://example.com/evidence', quote: 'A directly supported statement.', locator: { kind: 'text', startOffset: 0, endOffset: 31 } }] } } },
+            edges: [], sources: [{ id: 'source-1', kind: 'url' as const, sourceRef: 'https://example.com/evidence', capturedAt: 1, extractedText: 'A directly supported statement.' }],
             style: 'classic', layout: 'hierarchical', sourceType: 'url', version: 1, createdAt: 1, updatedAt: 1,
         };
         state.graphs = [graph];
@@ -248,13 +250,13 @@ describe('AIGraphBuilderPanel', () => {
         const quote = 'Verified PDF sentence.';
         const pageText = 'Intro. ' + quote + ' Closing.';
         const startOffset = pageText.indexOf(quote);
-        const graph = {
+        const graph: KnowledgeGraph = {
             id: 'pdf-evidence-graph', title: 'PDF evidence graph', rootId: 'root',
             nodes: {
                 root: {
                     id: 'root', parentId: null, title: 'PDF evidence graph', children: [],
                     metadata: {
-                        source: 'pdf', sourceRef: 'research.pdf',
+                        source: 'pdf' as const, sourceRef: 'research.pdf',
                         evidence: [{
                             id: 'pdf-ev-1', sourceId: 'pdf-source-1', sourceRef: 'research.pdf', quote,
                             locator: { kind: 'pdf_page', pageNumber: 4, startOffset, endOffset: startOffset + quote.length },
@@ -276,7 +278,7 @@ describe('AIGraphBuilderPanel', () => {
     });
 
     it('shows saved graph versions and restores an earlier snapshot', async () => {
-        const current = {
+        const current: KnowledgeGraph = {
             id: 'history-graph', title: 'Current graph', rootId: 'root',
             nodes: { root: { id: 'root', parentId: null, title: 'Current graph', children: [] } },
             edges: [], style: 'classic', layout: 'hierarchical', sourceType: 'prompt',
