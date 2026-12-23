@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Search, Star, X, Scale, Globe, BookOpen } from 'lucide-react';
+import { ArrowLeft, Search, Star, X, Globe, BookOpen } from 'lucide-react';
 import { sectionVisual } from '../../navigation-visuals';
 import { useTranslation } from '../../i18n/useTranslation';
 import { t as translate } from '../../i18n/translations';
@@ -111,9 +111,45 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                         <button
                             onClick={() => onNavigate('debate')}
-                            style={quickLaunchStyle('#7c3aed')}
+                            aria-label="Открыть Debate Arena"
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '1rem',
+                                padding: '0.65rem 1rem 0.65rem 0.65rem',
+                                minWidth: 250,
+                                borderRadius: 20,
+                                cursor: 'pointer',
+                                border: '1px solid rgba(217,119,69,0.34)',
+                                background: 'linear-gradient(135deg, #fffdf8, #f8eadc)',
+                                color: '#49352b',
+                                boxShadow: '0 8px 24px rgba(160,94,54,0.12)',
+                                textAlign: 'left',
+                            }}
                         >
-                            <Scale size={18} /> Дебаты
+                            <img
+                                src="/debate-arena-desktop.svg"
+                                alt="AI agents gathered around a round debate table"
+                                width={88}
+                                height={88}
+                                style={{
+                                    width: 88,
+                                    height: 88,
+                                    objectFit: 'cover',
+                                    borderRadius: 16,
+                                    flexShrink: 0,
+                                    boxShadow: '0 4px 12px rgba(180,93,40,0.18)',
+                                }}
+                            />
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                                <span style={{ fontSize: '1rem', fontWeight: 800 }}>Дебаты</span>
+                                <span style={{ fontSize: '0.76rem', fontWeight: 600, color: '#8b6048' }}>
+                                    Debate Arena · Совет агентов
+                                </span>
+                                <span style={{ fontSize: '0.72rem', color: '#a56b47' }}>
+                                    Открыть арену →
+                                </span>
+                            </span>
                         </button>
                         <button
                             onClick={() => onNavigate('agent-tasks')}
