@@ -4983,3 +4983,109 @@
   background: var(--bg-panel);
   color: var(--text-main);
 }
+
+
+/* Light theme: replace legacy dark-only panel surfaces while preserving
+   the dark theme's original appearance and semantic accent colors. */
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .connector-input,
+[data-theme='light'] .modal-input,
+[data-theme='light'] .model-browser-search-input,
+[data-theme='light'] .agents-search-input,
+[data-theme='light'] .agents-config-input,
+[data-theme='light'] .agents-config-textarea,
+[data-theme='light'] .tasks-search-input,
+[data-theme='light'] .assistant-history select {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-inject-bar,
+[data-theme='light'] .provider-table-wrapper,
+[data-theme='light'] .provider-modal-footer,
+[data-theme='light'] .provider-card-metric-grid,
+[data-theme='light'] .modal-sidebar,
+[data-theme='light'] .model-browser-header,
+[data-theme='light'] .tasks-controls,
+[data-theme='light'] .tasks-item-steps,
+[data-theme='light'] .agents-modal-header,
+[data-theme='light'] .agents-modal-sidebar,
+[data-theme='light'] .agents-tool-item,
+[data-theme='light'] .agents-permission-item,
+[data-theme='light'] .agents-infra-panel,
+[data-theme='light'] .agents-obs-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+[data-theme='light'] .debate-card,
+[data-theme='light'] .provider-sla-fallback,
+[data-theme='light'] .provider-sla-item,
+[data-theme='light'] .provider-table thead tr,
+[data-theme='light'] .provider-table tbody tr,
+[data-theme='light'] .provider-view-toggle,
+[data-theme='light'] .provider-browse-feature,
+[data-theme='light'] .model-browser-item,
+[data-theme='light'] .tasks-filter-btn,
+[data-theme='light'] .agents-card,
+[data-theme='light'] .agents-card-toggle-btn,
+[data-theme='light'] .agents-filter-btn,
+[data-theme='light'] .agents-view-toggle,
+[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .debate-label,
+[data-theme='light'] .debate-sub-label,
+[data-theme='light'] .debate-secondary-text,
+[data-theme='light'] .debate-synthesizing,
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .provider-action-btn--inactive,
+[data-theme='light'] .modal-close-btn,
+[data-theme='light'] .agents-filter-btn,
+[data-theme='light'] .tasks-search-input {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-progress-track,
+[data-theme='light'] .provider-card-metric-grid,
+[data-theme='light'] .agents-obs-panel {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-obs-panel {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .debate-inject-input::placeholder,
+[data-theme='light'] .debate-input::placeholder,
+[data-theme='light'] .connector-input::placeholder,
+[data-theme='light'] .connector-search-input::placeholder,
+[data-theme='light'] .modal-input::placeholder,
+[data-theme='light'] .model-browser-search-input::placeholder,
+[data-theme='light'] .agents-config-input::placeholder,
+[data-theme='light'] .agents-config-textarea::placeholder,
+[data-theme='light'] .tasks-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-inject-bar {
+  border-color: var(--border);
+}
