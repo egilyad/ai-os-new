@@ -198,7 +198,7 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 
 ## Результат E0-аудита репозитория (2026-12-20)
 
-**E0 завершён. KGD/EK как самостоятельная система пока не реализованы.** Найдены только смежные строительные блоки:
+**Исторический срез E0 (2026-12-20).** На момент аудита были найдены следующие смежные строительные блоки:
 
 - **KGD:** Stochastic FindingExtractor сохраняет verbatim/normalized finding и source offsets; Debate Governor извлекает claims и проверяет противоречия в debate ClaimGraph; EmbeddingService предоставляет provider-backed embeddings; ObsGapsService измеряет instrumentation coverage сервисов, а не полноту знаний.
 - **EK:** Research SourceAdapterRegistry содержит внешние поисковые адаптеры; WikiQueryService и WikiResearchService дают внутренний Wiki search/synthesis; Crystal Vault хранит версионируемые knowledge crystals.
@@ -216,9 +216,16 @@ Execution gap: в проверенном пути AgentService.resolveAgent чи
 
 Полный отчёт с точными путями, строками, AU-Q и Go/No-Go: \`docs/knowledge-enrichment/E0_AUDIT_REPORT.md\`.
 
+## Текущее состояние реализации
+
+- **KGD:** реализованы pipeline, извлечение claims, cross-check, хранение snapshots и gaps, DI Phase 117 и панель Knowledge Gap Discovery. Паспорт: \`knowledge-gap-discovery\`.
+- **EK:** Phase 119 содержит workflow с явным approval port, retrieval, provenance, trust dossier и clustering; материалы сохраняются append-only. Отдельная панель \`src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.tsx\` показывает сохранённые материалы всех корпусов и их provenance.
+- **Осталось для EK:** production search/fetch и trust adapters, полноценный UI подтверждения и запусков, интеграционная и браузерная проверка. Панель пока только для просмотра, сетевой поиск не запускает. Статус паспорта — partially-implemented.
+- **Проверки:** \`kgd-focused-tests.yml\` включает тесты KGD, EK workflow, EK store и панели. Результаты конкретного запуска проверяются в CI; статус не заменяет проверку реальных провайдеров.
+
 ## Последовательность
 
-Соблюдать исходный execution plan: E0 → E1 → E2 → E3 → E4 → E5. До реализации требуется E0-аудит репозитория и разбор AU-Q. Эта Wiki-страница не заменяет ни один из 12 файлов и не меняет их статусы.`,
+Исходный execution plan: E0 → E1 → E2 → E3 → E4 → E5. Исторические выводы E0 выше не являются текущим статусом реализации. Эта Wiki-страница не заменяет исходные 12 файлов.`,
   },
   {
     slug: 'component-spec-topic-research-system',
