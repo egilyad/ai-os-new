@@ -14,7 +14,9 @@ export const SYSTEM_SECTIONS: NavSection[] = [
             },
             {
                 id: 'presence',
+                componentId: 'agent-presence-system',
                 labelKey: 'nav.presence',
+                label: 'Agent Presence System',
                 icon: Icons.activity,
                 color: 'var(--success)',
                 lazy: true,
