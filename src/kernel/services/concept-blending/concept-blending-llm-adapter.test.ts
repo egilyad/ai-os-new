@@ -27,10 +27,10 @@ describe('ConceptBlendingLlmAdapter', () => {
             previousOutputs: [], providerId: 'openai', modelId: 'gpt-test',
         });
         expect(mock.execute).toHaveBeenCalledTimes(1);
-        const call = mock.execute.mock.calls[0]?.[0] as { provider: string; model: string; options: { cacheScope: { agentId: string; roleId: string } } };
+        const call = mock.execute.mock.calls[0]?.[0] as { provider: string; model: string; options: { cacheScope: { agentId: string; role: string } } };
         expect(call).toMatchObject({
             provider: 'openai', model: 'gpt-test',
-            options: { cacheScope: { agentId: 'concept-blending', roleId: 'projection' } },
+            options: { cacheScope: { agentId: 'concept-blending', role: 'projection' } },
         });
         const messages = (mock.execute.mock.calls[0]?.[0] as { messages: Array<{ content: string }> }).messages;
         expect(messages[0]?.content).toContain('untrusted reference data');
