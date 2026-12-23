@@ -48,8 +48,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     useNavBadgeSubscriptions();
 
-    // P3-1: статические секции + динамические плагинные панели.
-    const navSections = [...NAV_SECTIONS, ...getPluginNavSections()];
+    // Static routes are canonical. Plugin-contributed entries are appended only
+    // when they do not repeat an existing route or visible menu label.
+    const seenNavIds = new Set<string>();
+    const seenNavPaths = new Set<string>();
+    const seenNavLabels = new Set<string>();
+    const getVisibleNavLabel = (item: (typeof NAV_SECTIONS)[number]['items'][number]) =>
+        (item.label ?? (navLabelKey[item.id] ? t(navLabelKey[item.id]!) : item.id))
+            .trim()
+            .toLocaleLowerCase();
+
+    const staticNavSections = NAV_SECTIONS.map((section) => ({
+        ...section,
+        items: section.items.filter((item) => {
+            const label = getVisibleNavLabel(item);
+            const duplicate =
+                seenNavIds.has(item.id) ||
+                (!!item.path && seenNavPaths.has(item.path)) ||
+                seenNavLabels.has(label);
+            if (duplicate) return false;
+            seenNavIds.add(item.id);
+            if (item.path) seenNavPaths.add(item.path);
+            seenNavLabels.add(label);
+            return true;
+        }),
+    }));
+
+    const pluginNavSections = getPluginNavSections()
+        .map((section) => ({
+            ...section,
+            items: section.items.filter((item) => {
+                const label = getVisibleNavLabel(item);
+                const duplicate =
+                    seenNavIds.has(item.id) ||
+                    (!!item.path && seenNavPaths.has(item.path)) ||
+                    seenNavLabels.has(label);
+                if (duplicate) return false;
+                seenNavIds.add(item.id);
+                if (item.path) seenNavPaths.add(item.path);
+                seenNavLabels.add(label);
+                return true;
+            }),
+        }))
+        .filter((section) => section.items.length > 0);
+
+    const navSections = [...staticNavSections, ...pluginNavSections];
 
     const toggleSection = (sectionId: string) => {
         setCollapsedSections((prev) => {
