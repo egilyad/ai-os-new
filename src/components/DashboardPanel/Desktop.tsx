@@ -382,6 +382,50 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
     );
 };
 
+type SemanticGlyphProps = { id: string; size?: number };
+
+const SemanticDesktopGlyph: React.FC<SemanticGlyphProps> = ({ id, size = 32 }) => {
+    const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
+    switch (id) {
+        case 'assistant':
+            return <svg {...common}><circle cx="12" cy="12" r="7.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" /><circle cx="9.5" cy="10" r=".8" fill="currentColor" /><circle cx="14.5" cy="10" r=".8" fill="currentColor" /><path d="M9 14c1.8 1.7 4.2 1.7 6 0" /><path d="M17.5 4.5l.8-1.8.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8z" /></svg>;
+        case 'presence':
+            return <svg {...common}><circle cx="12" cy="12" r="2" /><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4" /><path d="M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>;
+        case 'knowledge':
+        case 'wiki':
+        case 'wiki-brain':
+            return <svg {...common}><path d="M3 5.5c3.2-1.2 6.2-.8 9 1.2v13c-2.8-2-5.8-2.4-9-1.2zM21 5.5c-3.2-1.2-6.2-.8-9 1.2v13c2.8-2 5.8-2.4 9-1.2z" /><path d="M7 9h2.5M7 12h2.5M15 9h2M15 12h2" /><circle cx="12" cy="4" r="1.4" fill="currentColor" /></svg>;
+        case 'memory-center':
+            return <svg {...common}><path d="M4 5h16v14H4zM7 8h10M7 11h6" /><path d="M7 16c1.5-2 2.5 1.5 4 0s2.5-1.5 4-1 1.5 1 2 0" /><path d="M6 3v2M18 3v2" /></svg>;
+        case 'ai-graph-builder':
+        case 'topic-graph':
+        case 'nav-graph':
+        case 'universal-graph':
+            return <svg {...common}><path d="M6 6l6 6 6-6M12 12v6" /><circle cx="6" cy="6" r="2.2" fill="currentColor" fillOpacity=".12" /><circle cx="18" cy="6" r="2.2" fill="currentColor" fillOpacity=".12" /><circle cx="12" cy="12" r="2.2" fill="currentColor" fillOpacity=".12" /><circle cx="12" cy="19" r="2.2" fill="currentColor" fillOpacity=".12" /></svg>;
+        case 'concept-blender':
+            return <svg {...common}><circle cx="9" cy="12" r="6.5" /><circle cx="15" cy="12" r="6.5" /><path d="M12 6.2a6.5 6.5 0 0 1 0 11.6" strokeDasharray="2 2" /></svg>;
+        case 'topic-research':
+        case 'research-gemini':
+        case 'research-engine':
+            return <svg {...common}><circle cx="10" cy="10" r="6.2" /><path d="M14.5 14.5L21 21M10 6.5v7M6.5 10h7" /><path d="M16.5 4.5l1-2 1 2 2 1-2 1-1 2-1-2-2-1z" /></svg>;
+        case 'component-registry':
+        case 'knowledge-gap-discovery':
+            return <svg {...common}><path d="M5 3.5h10l4 4V20H5z" /><path d="M15 3.5V8h4M8 12h8M8 15h5" /><circle cx="17.5" cy="17.5" r="3" fill="currentColor" fillOpacity=".12" /><path d="M17.5 16v3M16 17.5h3" /></svg>;
+        case 'tools':
+        case 'connectors':
+        case 'workflows':
+            return <svg {...common}><path d="M8 4v5M6 4v3a3 3 0 0 0 6 0V4M9 10v10M16 4v4a3 3 0 0 0 3 3h1v9" /><path d="M16 4h4" /></svg>;
+        case 'scheduler':
+        case 'planner':
+            return <svg {...common}><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2M8 2.5v2M16 2.5v2" /><path d="M5 19l-1.5 2M19 19l1.5 2" /></svg>;
+        case 'keys':
+        case 'google-studio':
+            return <svg {...common}><path d="M12 3l8 3v5.5c0 4.7-3.2 7.8-8 9.5-4.8-1.7-8-4.8-8-9.5V6z" /><circle cx="11" cy="11" r="2.2" /><path d="M13 12.5l3.5 3.5M15 15l1.5-1.5" /></svg>;
+        default:
+            return null;
+    }
+};
+
 interface AppTileProps {
     item: RouteMeta;
     color?: string;
@@ -462,12 +506,12 @@ const AppTile: React.FC<AppTileProps> = ({ item, color, labelKey, onOpen, isFavo
                         boxShadow: `0 6px 20px ${c}44`,
                     }}
                 >
-                    {React.isValidElement(item.icon)
+                    {SemanticDesktopGlyph({ id: item.id, size: 34 }) ?? (React.isValidElement(item.icon)
                         ? React.cloneElement(item.icon as React.ReactElement<{ size?: number; color?: string }>, {
                               size: 32,
                               color: '#fff',
                           })
-                        : item.icon}
+                        : item.icon)}
                 </div>
                 <BilingualLabel labelKey={labelKey} label={item.label} />
             </button>
