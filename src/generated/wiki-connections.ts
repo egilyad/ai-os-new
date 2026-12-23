@@ -605,14 +605,6 @@ export const WIKI_CONNECTIONS: Record<string, WikiConnection[]> = {
             ]
         },
         {
-            "panelId": "concept-blender",
-            "route": "/concept-blender",
-            "component": "src/components/ConceptBlenderPanel/ConceptBlenderPanel",
-            "tests": [
-                "src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx"
-            ]
-        },
-        {
             "panelId": "belief-mining",
             "route": "/belief-mining",
             "component": "src/components/BeliefMiningPanel/BeliefMiningPanel",
@@ -698,6 +690,14 @@ export const WIKI_CONNECTIONS: Record<string, WikiConnection[]> = {
             "component": "src/components/LogicalFormPanel/LogicalFormPanel",
             "tests": [
                 "src/components/LogicalFormPanel/LogicalFormPanel.test.tsx"
+            ]
+        },
+        {
+            "panelId": "concept-blender",
+            "route": "/concept-blender",
+            "component": "src/components/ConceptBlenderPanel/ConceptBlenderPanel",
+            "tests": [
+                "src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx"
             ]
         }
     ],
