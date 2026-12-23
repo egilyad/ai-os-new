@@ -282,7 +282,13 @@ export class SettingsService implements ISettingsService {
             this.settings = {
                 ...this.settings,
                 theme: preferredTheme,
-                themeConfig: { ...this.settings.themeConfig, mode: preferredTheme },
+                themeConfig: {
+                    ...this.settings.themeConfig,
+                    mode:
+                        preferredTheme === 'dark' || preferredTheme === 'light'
+                            ? preferredTheme
+                            : this.settings.themeConfig.mode,
+                },
             };
             this.applySettings({ theme: preferredTheme });
             this.listeners.forEach((listener) => listener({ ...this.settings }));
@@ -331,11 +337,15 @@ export class SettingsService implements ISettingsService {
         const validated = validateSettings(updates);
         // Keep the public theme and the nested theme configuration canonical.
         if (validated.theme !== undefined) {
-            validated.themeConfig = {
-                ...this.settings.themeConfig,
-                ...validated.themeConfig,
-                mode: validated.theme,
-            };
+            // Theme presets such as cyberpunk/nature/ocean are distinct from
+            // the binary light/dark mode stored in ThemeConfig.
+            if (validated.theme === 'dark' || validated.theme === 'light') {
+                validated.themeConfig = {
+                    ...this.settings.themeConfig,
+                    ...validated.themeConfig,
+                    mode: validated.theme,
+                };
+            }
         } else if (validated.themeConfig !== undefined) {
             validated.theme = validated.themeConfig.mode;
         }
