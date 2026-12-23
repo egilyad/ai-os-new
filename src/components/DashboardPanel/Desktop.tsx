@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Search, Star, X } from 'lucide-react';
+import { ArrowLeft, Search, Star, X, Scale, Globe, BookOpen } from 'lucide-react';
 import { sectionVisual } from '../../navigation-visuals';
 import { useTranslation } from '../../i18n/useTranslation';
 import { t as translate } from '../../i18n/translations';
@@ -22,7 +22,7 @@ const quickLaunchStyle = (color: string): React.CSSProperties => ({
     cursor: 'pointer',
     border: `1px solid ${color}55`,
     background: `${color}1a`,
-    color: 'var(--slate-100)',
+    color: 'var(--text-primary, #334155)',
     fontWeight: 700,
     fontSize: '0.88rem',
 });
@@ -110,21 +110,21 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                         <button
                             onClick={() => onNavigate('debate')}
-                            style={quickLaunchStyle('#8b5cf6')}
+                            style={quickLaunchStyle('#7c3aed')}
                         >
-                            ⚖️ Дебаты
+                            <Scale size={18} /> Дебаты
                         </button>
                         <button
                             onClick={() => onNavigate('agent-tasks')}
-                            style={quickLaunchStyle('#06b6d4')}
+                            style={quickLaunchStyle('#0284c7')}
                         >
-                            🌐 Компьютер и браузер (Agent Tasks)
+                            <Globe size={18} /> Компьютер и браузер (Agent Tasks)
                         </button>
                         <button
                             onClick={() => onNavigate('knowledge')}
-                            style={quickLaunchStyle('#a855f7')}
+                            style={quickLaunchStyle('#059669')}
                         >
-                            📚 База знаний
+                            <BookOpen size={18} /> База знаний
                         </button>
                     </div>
                 </div>
