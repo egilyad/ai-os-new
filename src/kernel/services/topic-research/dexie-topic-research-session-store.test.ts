@@ -267,6 +267,28 @@ describe('DexieTopicResearchSessionStore', () => {
     expect(await store.recoverRunningSession('trs-1', 1, now, 'worker-c')).toBeNull();
   });
 
+  it('refuses to overflow persisted run fencing epochs', async () => {
+    const store = new DexieTopicResearchSessionStore();
+    const exhausted = {
+      ...session(), status: 'paused' as const,
+      runLease: { ownerId: 'worker-old', fencingEpoch: Number.MAX_SAFE_INTEGER, acquiredAt: now },
+    };
+    await store.create(exhausted);
+    await expect(store.claimForRun('trs-1', '2026-12-21T10:05:00.000Z', 'worker-new'))
+      .rejects.toThrow(/fencing epoch is exhausted/);
+
+    const running = {
+      ...exhausted, status: 'running' as const,
+    };
+    mocks.rows.set('topic-research:session:trs-1', {
+      id: 'topic-research:session:trs-1', value: running,
+    });
+    await expect(store.recoverRunningSession(
+      'trs-1', Number.MAX_SAFE_INTEGER, '2026-12-21T10:06:00.000Z', 'worker-next',
+    )).rejects.toThrow(/fencing epoch is exhausted/);
+    expect((await store.get('trs-1'))?.runLease?.fencingEpoch).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('rejects invalid run lease inputs before touching persisted sessions', async () => {
     const store = new DexieTopicResearchSessionStore();
     await store.create(session());
