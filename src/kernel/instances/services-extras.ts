@@ -803,3 +803,5 @@ export {
     resetAllSettings,
     getTechniques,
 } from '../services/debate-runtime/quality-settings-store';
+
+export const ekWorkflow = lazyService<import('../services/ek/ek-workflow').EkWorkflow>('ekWorkflow');
