@@ -156,7 +156,7 @@ export class DexieTopicResearchOperationJournal implements TopicResearchOperatio
         return { kind: 'busy', record: current };
       }
 
-      await assertCycleNotFinalized();
+      await assertCycleNotFinalized(db, input.sessionId, input.cycleNumber);
       assertIncrementable(current);
       const reclaimed: TopicResearchOperationRecord<TResult> = {
         ...current,
