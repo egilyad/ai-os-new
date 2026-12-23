@@ -1,4 +1,4 @@
-name: Temporary Wiki Regeneration
+name: One-time Wiki Regeneration
 
 on:
   push:
