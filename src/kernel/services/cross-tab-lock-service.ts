@@ -163,7 +163,7 @@ export class DistributedLockService implements IDistributedLock {
 
     private async _readLock(
         resourceId: LockResource,
-    ): Promise<{ ownerId: string; acquiredAt: number; ttl: number; heartbeatAt: number } | null> {
+    ): Promise<LockRecord | null> {
         const raw = await getDexieDb().keyValue.get(lockKey(resourceId));
         return parseLockRecord(raw?.value);
     }
