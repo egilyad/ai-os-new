@@ -544,3 +544,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Statistics aggregation, agent IDs, sorting, metrics and chart values are unchanged.
 - Implementation commit: `4a87c3b7f258ef3204bb5b57c6e55016c95e6786`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Shared avatar, display and Council identity safety (2026-12-24)
+
+- `src/components/AgentsPanel/AgentAvatar.tsx`: avatar `alt`/`title` labels no longer fall back to the internal agent ID; missing names use `Unknown Agent`. Stable IDs remain inputs for deterministic avatar selection.
+- `src/components/Common/AgentDisplay.tsx`: normalizes empty/whitespace identity names to the shared `UNKNOWN_AGENT_LABEL` constant.
+- `src/components/CouncilPanel/CouncilPanel.tsx`: unresolved topology entries use their human-readable node label when present, otherwise `UNKNOWN_AGENT_LABEL`; the stable node ID remains the assignment value and persisted `agentId`.
+- GroupChat review: current participant resolution accepts stable IDs, topology labels and canonical names to read legacy sessions. Its creation UI still uses a mixed legacy member string contract; changing that requires a service/schema migration review, so no speculative rewrite was made in this pass.
+- Implementation commits: `17bab97ae379da64a922d26ace064d491e9a83d7`, `ab2085f87ed567c07aafa617acb60cf3880d1d6d`, `01d53877570e0ab5996c872f331cf30573e972e1`.
+- Validation remains deferred until the implementation batch is complete.
