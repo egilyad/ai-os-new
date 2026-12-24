@@ -84,7 +84,7 @@ export function SessionOverviewTab({
                             {t('debate_runtime.thinking', {
                                 agent: thinkingAgentName === UNKNOWN_AGENT_LABEL
                                     ? UNKNOWN_AGENT_LABEL
-                                    : thinkingAgentName,
+                                    : thinkingAgentName ?? UNKNOWN_AGENT_LABEL,
                             })}
                         </motion.span>
                     )}
