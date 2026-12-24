@@ -75,29 +75,29 @@ export interface ICrewTaskExecutor {
  * wiring is a later wave).
  */
 export interface ICrewService extends ILifecycle {
-    createCrew(input: CreateCrewInput): Promise<Crew>;
+    createCrew(input: CreateCrewInput, callerId?: string): Promise<Crew>;
     getCrew(id: string): Promise<Crew | null>;
     listCrews(): Promise<Crew[]>;
-    deleteCrew(id: string): Promise<void>;
+    deleteCrew(id: string, callerId?: string): Promise<void>;
 
-    addRole(crewId: string, input: CreateRoleInput): Promise<AgentRole>;
-    removeRole(crewId: string, roleId: string): Promise<void>;
+    addRole(crewId: string, input: CreateRoleInput, callerId?: string): Promise<AgentRole>;
+    removeRole(crewId: string, roleId: string, callerId?: string): Promise<void>;
 
-    addTask(crewId: string, input: CreateTaskInput): Promise<CrewTask>;
+    addTask(crewId: string, input: CreateTaskInput, callerId?: string): Promise<CrewTask>;
     listTasks(crewId: string): Promise<CrewTask[]>;
     getTask(taskId: string): Promise<CrewTask | null>;
 
     /** Sequential / hierarchical / consensual run over the crew's tasks. */
-    startCrew(crewId: string): Promise<CrewRunResult>;
-    abortCrew(crewId: string): Promise<void>;
+    startCrew(crewId: string, callerId?: string): Promise<CrewRunResult>;
+    abortCrew(crewId: string, callerId?: string): Promise<void>;
 
     // ── GAP E.3: human-in-task, replay, test ──
     /** Human submits the output for an `awaiting_human` task, then the crew resumes. */
-    submitHumanTask(crewId: string, taskId: string, output: string): Promise<CrewRunResult>;
+    submitHumanTask(crewId: string, taskId: string, output: string, callerId?: string): Promise<CrewRunResult>;
     /** Resume a paused crew (all human inputs already submitted). */
-    resumeCrew(crewId: string): Promise<CrewRunResult>;
+    resumeCrew(crewId: string, callerId?: string): Promise<CrewRunResult>;
     /** Reset task states to pending (optionally from one task onward) for replay/test. */
-    resetTasks(crewId: string, fromTaskId?: string): Promise<void>;
+    resetTasks(crewId: string, fromTaskId?: string, callerId?: string): Promise<void>;
 
     // ── Agent Card / Identity (Wave 1.2) ──
     cardFromRole(role: AgentRole): AgentCard;
@@ -107,7 +107,7 @@ export interface ICrewService extends ILifecycle {
     validateCard(card: unknown): card is AgentCard;
 
     // ── High-level API (Wave 1.4) ──
-    createCrewFromTemplate(templateId: string, overrides?: Partial<CreateCrewInput>): Promise<Crew>;
+    createCrewFromTemplate(templateId: string, overrides?: Partial<CreateCrewInput>, callerId?: string): Promise<Crew>;
     listTemplates(): Array<{ id: string; name: string; description: string }>;
 }
 
