@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 885,
+    "documents": 887,
     "byCategory": {
       "repo": 40,
       "top": 333,
-      "audits": 25,
-      "wiki": 487
+      "audits": 26,
+      "wiki": 488
     },
     "byLanguage": {
-      "en": 135,
+      "en": 136,
       "mixed": 268,
-      "ru": 482
+      "ru": 483
     }
   },
   "duplicates": {
@@ -1256,6 +1256,14 @@
       "title": "Muse Browser Control — Comparative Audit",
       "bytes": 34910,
       "hash": "5e244b143e80ec92bb0452b6642269944957ddd1"
+    },
+    {
+      "path": "docs/audits/PR57-DEBATE-IDENTITY-FIXES.md",
+      "category": "audits",
+      "language": "en",
+      "title": "PR #57 — Debate identity test corrections",
+      "bytes": 2730,
+      "hash": "1669fa3f131f86fc4383161bf1eaaea2397e648a"
     },
     {
       "path": "docs/audits/waves/card-11-security-trust.md",
@@ -4167,7 +4175,7 @@
       "language": "mixed",
       "title": "Матрица покрытия",
       "bytes": 9058,
-      "hash": "3049c5fcd4306e77f5b23ed1361e170cba0afe7a"
+      "hash": "b4178210208a2ef9ff81229c4d46ff01b9b83554"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -4359,15 +4367,15 @@
       "language": "ru",
       "title": "Граф знаний",
       "bytes": 4991,
-      "hash": "6f68ab4500fd65563466f62108038e412f3f8630"
+      "hash": "923ed74f1b21d74023b518fb1877b0adc95eb24f"
     },
     {
       "path": "docs/wiki/dev-history.md",
       "category": "wiki",
       "language": "ru",
       "title": "История разработки",
-      "bytes": 5188,
-      "hash": "39d82b50c0de1548faba797613528c6f73dce1ed"
+      "bytes": 5326,
+      "hash": "f5169de97fc8f622fdae7637d629b520c51e858c"
     },
     {
       "path": "docs/wiki/dev-i18n-catalog.md",
@@ -6944,6 +6952,14 @@
       "title": "Статистика тестов",
       "bytes": 1926,
       "hash": "89ccb3e2963f0223be92de0f54e930c44f5e2626"
+    },
+    {
+      "path": "docs/wiki/theme-warm-paper.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Единая палитра Warm Paper",
+      "bytes": 2528,
+      "hash": "a037a49b3ea59ffcc7e4f9551f6deffb006088dc"
     },
     {
       "path": "docs/wiki/weekly-commits.md",

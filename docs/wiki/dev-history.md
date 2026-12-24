@@ -22,13 +22,14 @@
 
 Каждая зона — отчёт о проделанном на тот момент. Не выдаётся за текущее состояние.
 
-## Аудиты (25)
+## Аудиты (26)
 
 Отчёты проверок сохраняются как есть:
 
+- [PR #57 — Debate identity test corrections](https://github.com/egilyad/ai-os-new/blob/main/docs/audits/PR57-DEBATE-IDENTITY-FIXES.md)
 - папка [`docs/audits/waves/`](https://github.com/egilyad/ai-os-new/tree/main/docs/audits/waves/) — 25
 
-Всего отчётов: **25** (в корне — 0).
+Всего отчётов: **26** (в корне — 1).
 
 ## Архив решений и планов (0)
 

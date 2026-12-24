@@ -16014,6 +16014,18 @@
   ],
   "audits": [
     {
+      "id": "audit:PR57-DEBATE-IDENTITY-FIXES",
+      "type": "audit",
+      "path": "docs/audits/PR57-DEBATE-IDENTITY-FIXES.md",
+      "title": "PR #57 — Debate identity test corrections",
+      "date": null,
+      "mentions": [
+        "src/components/DebateLive/DebateLive.comprehensive.test.tsx",
+        "src/components/DebateRuntimePanel/DebateRuntimePanel.comprehensive.test.tsx"
+      ],
+      "tests": []
+    },
+    {
       "id": "audit:waves--card-11-security-trust",
       "type": "audit",
       "path": "docs/audits/waves/card-11-security-trust.md",
