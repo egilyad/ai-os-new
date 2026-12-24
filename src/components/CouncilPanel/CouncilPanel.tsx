@@ -14,9 +14,20 @@ import { lazyService } from '../../kernel/service-helper';
 import { invalidateLazyServiceNotFound } from '../../kernel/service-helper';
 import type { ICouncilService } from '../../kernel/contracts/council';
 import { seedCouncilDemo } from '../../kernel/services/council/council-demo-seed';
-import type { CouncilSession } from '../../kernel/types/council-types';
+import type { CouncilSession, CouncilRoleKind } from '../../kernel/types/council-types';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
+import { RoleCharacter } from '../Common/RoleCharacter';
 
 const councilService = lazyService<ICouncilService>('councilService');
+
+const COUNCIL_ROLE_VISUAL: Record<CouncilRoleKind, RoleVisualKind> = {
+    proponent: 'creative',
+    opponent: 'analysis',
+    researcher: 'research',
+    fact_checker: 'chemistry',
+    judge: 'management',
+    moderator: 'general',
+};
 
 const btn: React.CSSProperties = {
     padding: '0.4rem 0.8rem',
@@ -264,14 +275,36 @@ export const CouncilPanel: React.FC = () => {
                                 {detail.phase} · {detail.status} · aliases:{' '}
                                 {detail.aliases ? Object.values(detail.aliases).join(', ') : '—'}
                             </div>
-                            <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
-                                Participants:{' '}
-                                {(detail.participants ?? [])
-                                    .map(
-                                        (p) =>
-                                            `${p.name}(${p.kind}${p.lensId ? `:${p.lensId}` : ''})`,
-                                    )
-                                    .join(', ') || '—'}
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.55rem' }}>
+                                <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>Participants:</span>
+                                {(detail.participants ?? []).length === 0 && (
+                                    <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>—</span>
+                                )}
+                                {(detail.participants ?? []).map((participant) => (
+                                    <div
+                                        key={participant.id}
+                                        title={`${participant.kind}${participant.lensId ? ` · ${participant.lensId}` : ''}`}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '0.35rem',
+                                            padding: '0.2rem 0.45rem 0.2rem 0.2rem',
+                                            border: '1px solid var(--border-default)',
+                                            borderRadius: 999,
+                                            background: 'var(--surface-alt)',
+                                            fontSize: '0.75rem',
+                                        }}
+                                    >
+                                        <RoleCharacter
+                                            seed={participant.id}
+                                            kind={COUNCIL_ROLE_VISUAL[participant.kind]}
+                                            size={30}
+                                            label={participant.name}
+                                        />
+                                        <span style={{ fontWeight: 600 }}>{participant.name}</span>
+                                        <span style={{ opacity: 0.6 }}>{participant.kind.replace('_', ' ')}</span>
+                                    </div>
+                                ))}
                             </div>
                             <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
                                 Judges:{' '}
