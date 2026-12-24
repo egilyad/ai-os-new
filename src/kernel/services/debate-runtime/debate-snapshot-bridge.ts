@@ -47,7 +47,11 @@ export function snapshotToSession(
     snapshot: DebateSessionSnapshot,
     ctx: SnapshotBridgeContext,
 ): DebateSessionInterface {
-    const participants = Array.isArray(ctx.participants) ? ctx.participants : [];
+    const participants = Array.isArray(snapshot.participants)
+        ? [...snapshot.participants]
+        : Array.isArray(ctx.participants)
+          ? ctx.participants
+          : [];
     const args = ctx.timeline ? timelineToArguments(ctx.timeline, participants) : [];
     const round = Math.max(1, snapshot.round);
     const socraticQuestioner =
@@ -64,8 +68,9 @@ export function snapshotToSession(
         participants: participants.map(
             (p) =>
                 ({
-                    id: p.agentId,
-                    name: p.agentId,
+                    id: p.nodeId,
+                    agentId: p.agentId,
+                    name: p.role || p.nodeId,
                     role: p.role || 'proponent',
                     provider: p.provider,
                     modelId: p.modelId,
