@@ -4167,7 +4167,7 @@
       "language": "mixed",
       "title": "Матрица покрытия",
       "bytes": 9058,
-      "hash": "8752b823459bccab903f8f75ff228bc1a1f48d24"
+      "hash": "3049c5fcd4306e77f5b23ed1361e170cba0afe7a"
     },
     {
       "path": "docs/wiki/debate-strategies-cheatsheet.md",
@@ -4239,7 +4239,7 @@
       "language": "ru",
       "title": "Проверки и показатели",
       "bytes": 4076,
-      "hash": "3f22c68b9384e187baca1ef205abe982077c6742"
+      "hash": "9b65265021a6c2d0d0aab19829b537b4a1b8a9a2"
     },
     {
       "path": "docs/wiki/dev-ci.md",
@@ -4367,7 +4367,7 @@
       "language": "ru",
       "title": "Граф знаний",
       "bytes": 4991,
-      "hash": "f4ee9a6f952974ce2834852941c8fb69d057cb08"
+      "hash": "6f68ab4500fd65563466f62108038e412f3f8630"
     },
     {
       "path": "docs/wiki/dev-history.md",
@@ -4455,7 +4455,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1927,
-      "hash": "33adff2ac751c554c70f565fbd3689f2b9cdff69"
+      "hash": "ab9dbcdb063091361eb08075aea08b0b14019b04"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -4654,8 +4654,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Карта документации",
-      "bytes": 107715,
-      "hash": "c4438767a615a146550d557adc379a4a190d3b61"
+      "bytes": 108088,
+      "hash": "580177e4c911c8831e08d4f9d6042561c076fe36"
     },
     {
       "path": "docs/wiki/docs-standard.md",
