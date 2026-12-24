@@ -213,7 +213,7 @@ const AgentComparisonPanelContent: React.FC = () => {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                     <AgentAvatar
                                         agentId={agent.id}
-                                        name={agent.name}
+                                        name={identity.displayName || agent.name}
                                         size={18}
                                         visualKind={identity.avatar.visualKind}
                                         emoji={identity.avatar.emoji}
@@ -223,7 +223,7 @@ const AgentComparisonPanelContent: React.FC = () => {
                                     <span
                                         style={{ fontWeight: 700, fontSize: 14, color: 'var(--slate-200)' }}
                                     >
-                                        {agent.name}
+                                        {identity.displayName || agent.name}
                                     </span>
                                 </div>
                                 <div
