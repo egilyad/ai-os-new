@@ -587,3 +587,16 @@ The exact failure output was read from job log `159568168908`. No test or produc
 - Root cause of both failing tests is localized to PR changes in `SpeakerNode.tsx` and `SessionOverviewTab.tsx`, paired with outdated identity mocks/assertions.
 - PR-head CI has broad success across build, typecheck/lint, security and sidecar jobs, but is not green because the component test shard fails.
 - The workflow-level failure of run 3565 despite all 30 returned jobs succeeding remains an observability inconsistency; do not treat it as a confirmed test failure.
+
+
+## Isolated merge-tree execution attempt — stage 12
+
+A temporary workflow `.github/workflows/pr57-merge-tree-audit.yml` was added to `audit/pr57-merge-trial` to run Git 2.x `git merge-tree --write-tree --messages refs/remotes/origin/main f7a9f29850056dc2c20938f10d67b0d8ac140d4e` in a GitHub-hosted runner. The workflow was intended to produce the exact three-way merge result without changing either source branch or creating a merge commit.
+
+The workflow file commit was `89358dd2a10075c2c3f7b535d8c475a78435231a`. No workflow run was returned for that commit by the available GitHub Actions run lookup (push, default event or workflow_dispatch). The temporary workflow was therefore removed rather than leaving an unverified CI entry in the audit branch. Removal commit: `159df64f5d80622b148da576b91770635f7397fb`.
+
+**Result:** the runner did not execute through the available integration, so no merge-tree output or authoritative conflict list was obtained. The temporary workflow file is absent from the branch now. No source branch, PR head, main ref or merge state was changed.
+
+### Updated readiness conclusion
+
+The path-level review and PR-head CI failure diagnosis are complete. A real Git merge-tree remains the outstanding technical prerequisite; the GitHub file/commit connector alone does not provide a local Git process, and the attempted Actions handoff did not start. Do not infer conflict paths from the 52 shared pathnames or from `mergeable: false`.
