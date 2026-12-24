@@ -200,3 +200,59 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 ### Проверка совпадения публикационных страниц между конечными ветками
 
 Сравнены blob SHA для 10 из 12 общих HTML-путей `website/publications/**/index.html` на `main` и PR head. Все 10 проверенных файлов имеют одинаковый SHA в обеих ветках (включая общий индекс публикаций). Это не требует ручного разрешения содержимого для этих файлов. Проверку оставшихся двух файлов и всех остальных общих путей SHA продолжить отдельным этапом. Сами страницы присутствуют в обоих конечных деревьях, поэтому вывод patch относительно merge-base («добавлены в PR») не означает, что их нужно копировать поверх main.
+
+
+## Трёхсторонняя сверка общих путей — этап 2: тесты и панели (2026-12-24)
+
+Проверены оставшиеся содержательные patch-фрагменты общих путей.
+
+### Assistant browser safety tests
+
+`src/kernel/services/assistant/assistant-service.test.ts` добавляет крупный набор тестов, в том числе:
+- v2 quarantine metadata и fail-closed обработка legacy marker;
+- защита от очистки более новой revision quarantine marker;
+- сериализация recovery и distributed fencing lease;
+- отказ при истечении lease или недоступном distributed lock;
+- сохранение browser page content за системной trust boundary;
+- передача abort signal;
+- отдельное явное approval для browser mutations, независимо от permission profile;
+- обязательный persisted audit intent до dispatch;
+- безопасное отображение target summary и отдельное подтверждение точного значения поля;
+- screenshot event без помещения image data в model transcript;
+- блокировка повторной мутации при неопределённом результате;
+- cross-tab serialization и durable one-use approval claim без сохранения field contents.
+
+Это критически важный защитный контур Assistant Browser Operator. Все эти тесты и соответствующую реализацию PR необходимо сохранить. Статический patch содержит около 1,164 добавленных строк в тесте; тесты не запускались в этой среде, поэтому фактический pass/fail неизвестен.
+
+### Run history tests
+
+`src/kernel/services/orchestrator/run-history-service.test.ts` добавляет проверки:
+- лимита артефактов на запуск;
+- параллельного сохранения и целостности индекса;
+- rollback новой записи при ошибке индекса;
+- восстановления существующей записи;
+- защиты от зарезервированного runId;
+- удаления вытесненных записей;
+- продолжения сохранений после ошибки хранилища.
+
+Сохранить. После merge выполнить эти тесты вместе с тестами самого RunHistoryService.
+
+### Остальные тестовые и панельные изменения
+
+- `src/components/AlertsTab.test.tsx`: меняет тестовый provider с `generic` на `slack`; сверить с текущими допустимыми provider values в AlertsTab и webhook contract.
+- `src/components/DirectorPanel/RunTab.test.tsx`: типизирует `getCheckpoints` как `SessionCheckpoint[]`; корректное усиление тестового контракта.
+- `src/components/MemoryPanel/MemoryPanel.tsx`: нормализует импортируемый `metadata.source` в string до merge. Сохранить, но проверить, что значение undefined/null допустимо и не превращается в нежелательную строку `"undefined"`/ `"null"`.
+- `src/components/RolesPanel/PermissionMatrix.tsx`: сериализует неизвестный error через `String(e)` перед LOGGER.warn; безопаснее, чем передача произвольного объекта.
+- `src/kernel/services/notification-inbox-service.test.ts`: fake DB заменяет mock-wrapped getKv/setKv на прямые async methods. Изменение тестовой реализации, не production API; сохранить только если fake соответствует контракту реальной БД.
+- `src/kernel/services/orchestrator/mission-run.integration.test.ts`: добавляет `listFailures` в history stub; сохранить при соответствии интерфейсу RunHistoryService.
+- `src/kernel/services/project-graph/run-provenance-link-service.test.ts`: добавляет cast через `unknown` к constructor deps. Это ослабляет compile-time проверку тестового double; отдельно проверить фактическую форму зависимостей, предпочтительно типизировать fake без двойного cast.
+- `src/kernel/utils/demo-mode.ts`: `isDemoKey` теперь принимает `provider` и необязательный `id`; это расширение API для неполных ключей. Проверить call sites и тесты.
+- `src/kernel/workers/memory.worker.ts`: `Promise.resolve(oramaRemove(...)).catch(...)` обрабатывает как синхронный throw, так и Promise rejection. Сохранить.
+
+### Дополнительная проверка публикаций
+
+Оставшиеся два файла из 12 `website/publications/**/index.html` ещё не были проверены по SHA. Для 10 ранее проверенных SHA совпадают между main и PR. До полного завершения инвентаря не делать вывод о всех 12.
+
+### Статус
+
+В этом этапе выполнено чтение patch и классификация изменений. Тесты, typecheck, build и Git merge-tree по-прежнему не запускались. Ветка audit — единственная изменённая ветка.
