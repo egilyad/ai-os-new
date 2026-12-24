@@ -26,7 +26,7 @@ function trackedFiles() {
 }
 
 // Pages that are produced *from* the inventory/tests — never counted (self-reference).
-const SELF_REPORTS = new Set(['docs-health', 'docs-inventory']);
+const SELF_REPORTS = new Set(['docs-health', 'docs-inventory', 'dev-reality-map']);
 
 const CATEGORIES = ['wiki', 'audits', 'history', 'roadmap', 'reference', 'superseded', 'active', 'new'];
 
@@ -160,7 +160,7 @@ md.push(
     `Это Этап 1 программы документации: полный учёт существующих Markdown-файлов. Всего: **${items.length}** документов (только отслеживаемые git): \`docs/**\` плюс корневые \`*.md\`, \`.superagents/**\` и \`src/kernel/DEPENDENCY_MAP.md\`.`,
 );
 md.push(
-    'Две генерируемые страницы-самоотчёта (`docs-health`, `docs-inventory`) исключены, чтобы числа не зависели от самих отчётов.',
+    'Три генерируемые страницы-самоотчёта (`docs-health`, `docs-inventory`, `dev-reality-map`) исключены, чтобы числа не зависели от самих отчётов.',
 );
 md.push('');
 md.push('## По категориям');
