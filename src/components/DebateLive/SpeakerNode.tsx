@@ -8,9 +8,23 @@ import type { TopologyNode } from '../../kernel/contracts/debate-runtime';
 import type { Avatar } from '../../kernel/services/agent-avatar-service';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { CountdownRing } from './CountdownRing';
 import { ThoughtBubble } from './ThoughtBubble';
 import { MemoryBubble } from './MemoryBubble';
+
+const DEBATE_ROLE_VISUAL: Record<string, RoleVisualKind> = {
+    pro: 'analysis',
+    con: 'analysis',
+    neutral: 'research',
+    judge: 'management',
+    attacker: 'coding',
+    defender: 'management',
+    analyst: 'analysis',
+    researcher: 'research',
+    structuredWriter: 'creative',
+    devilAdvocate: 'creative',
+};
 
 const EMOTION_ICONS: Record<string, string> = {
     joy: '😊',
@@ -37,6 +51,7 @@ interface Props {
 
 export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive, sessionId }) => {
     const identity = resolveAgentIdentity(node.id);
+    const visualKind = identity.avatar.visualKind ?? DEBATE_ROLE_VISUAL[node.role] ?? 'general';
     const displayName =
         node.label ||
         (node as { name?: string }).name ||
@@ -91,9 +106,9 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                         position: 'relative',
                     }}
                 >
-                    {identity.avatar.visualKind || identity.avatar.url ? (
+                    {identity.avatar.url || visualKind ? (
                         <AgentAvatar agentId={node.id} name={displayName} size={isActive ? 56 : 44}
-                            visualKind={identity.avatar.visualKind} url={identity.avatar.url}
+                            visualKind={identity.avatar.url ? undefined : visualKind} url={identity.avatar.url}
                             color={identity.avatar.color} emoji={identity.avatar.emoji} />
                     ) : avatar.emoji}
                 </motion.div>
