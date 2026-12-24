@@ -31,3 +31,8 @@ No merge has been performed by this audit. Do not treat the compare file list as
 ## Research integration — SpannerCG and StarNet
 
 Imported both research notes from main into docs/wiki and WikiPanel, registering both articles in WIKI_ARTICLES. Research remains preliminary (needs-check). Main unchanged. CI verification pending.
+
+
+## Publication discovery
+
+Commit d1a02f2 imported root robots.txt, sitemap.xml and website/publications/index.html from main. Individual publication pages and sitemap coverage remain to be reconciled; do not assume deployment is complete. The write-enabled one-off sync workflow was not imported. CI verification pending.
