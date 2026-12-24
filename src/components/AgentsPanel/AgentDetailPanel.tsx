@@ -95,7 +95,7 @@ export const AgentDetailPanel: React.FC<AgentDetailPanelProps> = ({
                                 {
                                     id: agent.id,
                                     type: 'agent',
-                                    label: agent.name,
+                                    label: displayName,
                                     config: {
                                         prompt: agent.systemPrompt,
                                         tools: agent.tools,
@@ -122,7 +122,7 @@ export const AgentDetailPanel: React.FC<AgentDetailPanelProps> = ({
                         <RefreshCw size={16} /> Reset Stats
                     </button>
                     <button
-                        onClick={() => onDeleteRequest({ id: agent.id, name: agent.name })}
+                        onClick={() => onDeleteRequest({ id: agent.id, name: displayName })}
                         className="agents-modal-header-action-btn btn-secondary"
                         title={agent.system ? 'Built-in agent' : 'Delete Agent'}
                         aria-label="Delete agent"
@@ -246,7 +246,7 @@ export const AgentDetailPanel: React.FC<AgentDetailPanelProps> = ({
                             )}
                             {activeTab === 'memory' && <MemoryTab agentId={agent.id} />}
                             {activeTab === 'hierarchy' && (
-                                <HierarchyTab agentId={agent.id} agentName={agent.name} />
+                                <HierarchyTab agentId={agent.id} agentName={displayName} />
                             )}
                             {activeTab === 'approvals' && <ApprovalsTab agentId={agent.id} />}
                             {activeTab === 'responsibilities' && (
@@ -255,7 +255,7 @@ export const AgentDetailPanel: React.FC<AgentDetailPanelProps> = ({
                             {activeTab === 'budget' && <BudgetTab agentId={agent.id} />}
                             {activeTab === 'repository' && <RepositoryTab agentId={agent.id} />}
                             {activeTab === 'chat' && (
-                                <ChatTab agentId={agent.id} agentName={agent.name} />
+                                <ChatTab agentId={agent.id} agentName={displayName} />
                             )}
                         </motion.div>
                     </AnimatePresence>
