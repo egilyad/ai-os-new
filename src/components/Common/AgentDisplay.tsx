@@ -1,5 +1,5 @@
 import React from 'react';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 export interface AgentDisplayProps {
@@ -26,7 +26,7 @@ export const AgentDisplay: React.FC<AgentDisplayProps> = ({
     showProvider = true,
 }) => {
     const identity = resolveAgentIdentity(agentId);
-    const name = identity.displayName || 'Unknown Agent';
+    const name = identity.displayName?.trim() || UNKNOWN_AGENT_LABEL;
     const role = identity.baseRole;
     const model = identity.model;
     const provider = identity.providerName;
