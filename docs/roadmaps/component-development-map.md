@@ -772,3 +772,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commit:** `36edbf8b5b20ee5a82b5fa53bd8ff4923e80258a`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+### Debate participant selection (2026-12-24)
+
+- `src/components/DebatePanel/AgentsStep.tsx`: prefer canonical identity, accept only a nonempty distinct source label, and use the shared unknown label for unresolved selections. Missing selection records no longer expose raw IDs as names, including remove-button labels. Selection IDs remain unchanged.
+- Reviewed `AgentEditor.tsx`: graph node IDs and editable labels are strategy configuration, not topology identity; preserve them.
+
+**Commit:** `560d9d52ce03c550577887731cb3c35c84ffcde7`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
