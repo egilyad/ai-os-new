@@ -153,3 +153,45 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 - `website/publications/task-handoff/index.html`
 
 Важно: 52 общих пути — это пересечение имён, а не 52 подтверждённых конфликтов. GitHub API сообщает mergeable=false; точный список конфликтных участков ещё требует merge-tree / локального git merge. Все 23 main-only пути должны остаться в итоговом дереве; это не означает, что нужно вручную копировать их в PR.
+
+
+## Трёхсторонняя сверка общих путей — этап 1 (2026-12-24)
+
+Сверены PR head `f7a9f29` с актуальными файлами `main`, а не только patch PR относительно merge-base.
+
+### Уточнение по cross-tab-state.ts
+
+Предварительное чтение patch относительно merge-base создавало впечатление, что PR удаляет `getRateLimit()`. Это неверно для конечных веток: blob SHA файла в `main` и PR head совпадает (`6dfc882ce2d98d23129ffe51dc774649e755ad4a`), метод присутствует в обеих версиях. Считать этот участок конфликтом или удалением API нельзя.
+
+### Runtime / tests
+
+- `src/kernel/services/cross-tab-lock-service.ts`: PR хранит в `_heldLocks` `resourceId`, `ttl`, `fencingToken`; main и PR имеют одинаковую реализацию `_releaseAllOwned()`, которая проверяет только `ownerId`. Рекомендация по сравнению owner + fencing token остаётся отдельным hardening-пунктом.
+- `src/kernel/services/tool-pipeline/permission-middleware.ts`: подтверждено отличие PR `ctx.agentId ?? 'system'` от main `ctx.agentId`; нужна проверка поведения permission service для субъекта system.
+- `src/kernel/services/assistant/assistant-service.test.ts`: PR добавляет большой набор тестов browser quarantine, revision-safe clear, fencing lease и сериализации browser mutations. Изменения следует сохранить и проверить на объединённом дереве.
+- `src/kernel/services/orchestrator/run-history-service.test.ts`: PR добавляет тесты лимита артефактов (200), конкурентных сохранений, отката записи при ошибке индекса, восстановления существующей записи, защиты зарезервированного runId и удаления вытесненных записей.
+- `src/kernel/utils/demo-mode.ts`: PR расширяет тип аргумента `isDemoKey`, позволяя передавать объект без id; логика распознавания demo provider сохраняется.
+- `src/kernel/workers/memory.worker.ts`: PR оборачивает `oramaRemove` в `Promise.resolve(...).catch`, чтобы обрабатывать синхронный и асинхронный отказ одинаково.
+- `src/components/MemoryPanel/MemoryPanel.tsx`: PR нормализует `metadata.source` к string перед merge импортируемых MemoryEntry; сохранить.
+- `src/components/RolesPanel/PermissionMatrix.tsx`: PR безопасно сериализует неизвестное значение ошибки в лог; сохранить.
+- `src/kernel/services/notification-inbox-service.test.ts`: PR заменяет mock-функции `getKv/setKv` на async methods; проверить совместимость с используемым fake database contract.
+- `src/kernel/services/orchestrator/mission-run.integration.test.ts`: PR добавляет `listFailures` в тестовый history stub; сохранить, если интерфейс сервиса требует этот метод.
+- `src/kernel/services/project-graph/run-provenance-link-service.test.ts`: PR приводит fake deps к типу конструктора через explicit cast; это маскирует структурное несоответствие в тестовом double и заслуживает отдельной проверки.
+- `src/kernel/workers/memory.worker.ts` и тестовые файлы не были запущены в этой среде; это статический просмотр patch, не результат тестирования.
+
+### Wiki и generated artifacts
+
+- `src/components/WikiPanel/wiki-articles.ts`: PR добавляет `SPANNERCG_ARTICLE`, `STARNET_ARTICLE`, `AI_GRAPH_BUILDER_ARTICLE`, `COMPONENT_SPEC_ARTICLES` и новые статьи. В итоговом списке нужно сохранить также все массивы статей из обеих веток; не заменять весь corpus.
+- `src/components/WikiPanel/wiki-component-specs.ts`, `wiki-research-spannercg.ts`, `wiki-research-starnet.ts`: новые/расширенные Wiki-материалы PR; сохранить их и проверить генерацию Wiki.
+- `docs/manifest.json`, `docs/inventory.json`, `docs/graph.json`, `docs/wiki/README.md`, `dev-checks.md`, `dev-reality-map.md`, `docs-health.md`, `docs-inventory.md` и `src/generated/wiki-*.ts`: PR содержит новые показатели и записи Wiki. Эти файлы являются производными; после объединения следует запустить штатные генераторы из объединённого исходного корпуса, а не вручную выбирать одну из двух версий метрик.
+- `src/generated/wiki-docs-index.ts`: PR patch не содержит изменений; не перезаписывать без необходимости.
+
+### Website и зависимости
+
+- 12 путей `website/publications/**/index.html` в PR представлены добавлением страниц публикаций. Сохранить страницы и проверить, что `website/index.html`, sitemap и workflow публикации ссылаются на корректные адреса.
+- `index.html`: PR добавляет viewport-fit, theme-color и метаданные мобильного web app. Объединять с изменениями main без потери ни одной группы meta-тегов.
+- `package-lock.json`: PR обновляет версии `dompurify` и `react-router-dom`, а также lock metadata. После разрешения всех изменений выполнить штатную установку в чистом окружении и проверить согласованность с `package.json`; lockfile не редактировать вручную.
+- `scripts/gen-wiki-site.mjs`: вывод из предыдущего раздела подтверждён: сохранить SEO/JSON-LD из main и share assets/sitemap behavior из PR.
+
+### Статус этапа
+
+Проверены содержательные patch-участки общих путей, но не выполнено Git merge-tree и не получен реальный список конфликтных файлов. GitHub по-прежнему сообщает `mergeable=false`; тесты и сборка объединённого дерева не запускались. Изменения внесены только в audit branch.
