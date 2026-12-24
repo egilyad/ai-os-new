@@ -541,3 +541,49 @@ No merge, rebase, cherry-pick, force-push, PR update, npm install, build, typech
 7. Run dependency install, typecheck, targeted tests, full test suites as practical, Wiki integrity/health checks, and production build on the merged tree.
 
 **Conclusion:** path-level review is complete; merge readiness is not. Do not merge PR #57 based solely on this audit. Keep main and PR head unchanged until the actual merge-tree and merged-tree validation are available.
+
+
+## PR-head CI failure investigation — stage 11
+
+### Workflow evidence
+
+Fetched workflow runs for PR head `f7a9f29850056dc2c20938f10d67b0d8ac140d4e`:
+- CI run `51623947680` (run 3566): completed with failure.
+- CI run `51623964955` (run 3567): cancelled.
+- CI run `51614050034` (run 3565): reported failure at workflow level, but all 30 returned jobs have conclusion `success`; this inconsistency is unresolved.
+- KGD Focused Tests run `51614049857` (run 1740): success.
+
+In run 3566, type-check/lint, build, security audit, browser sidecar unit tests, presence tests, dependency graph check, circular dependency check, test coverage and multiple unit-test shards succeeded. One shard failed:
+- job: `Full Unit Tests (components-a)`
+- job id: `159568168908`
+- result: 95 test files passed, 2 failed; 535 tests passed, 2 failed (537 total).
+
+### Two failing tests and their cause
+
+1. `src/components/DebateLive/DebateLive.comprehensive.test.tsx` — `SpeakerNode > renders agent name and role`.
+   - Fixture: `node.id = 'agent-1'`, `node.label = 'Agent A'`.
+   - Assertion expects `Agent A`.
+   - PR changed `SpeakerNode` to prefer `resolveAgentIdentity(node.id).displayName` whenever it is not `UNKNOWN_AGENT_LABEL`, rather than preferring the explicit topology label.
+   - PR also changed the test's agent-identity mock to provide `UNKNOWN_AGENT_LABEL`, but its resolver still derives `Agent 1` from the id. The new component therefore renders `Agent 1`, and the old assertion fails.
+   - This is a genuine test/behavior contract mismatch introduced by the PR's identity-precedence change. Decide the intended contract: preserve explicit `node.label` when supplied, or update the fixture/mock and expected result to the canonical identity name. Do not merely suppress the assertion.
+
+2. `src/components/DebateRuntimePanel/DebateRuntimePanel.comprehensive.test.tsx` — `SessionOverviewTab > renders topology and agent states`.
+   - Fixture includes agent IDs `a1` and `a2`; test expects `screen.getByText('a1')`.
+   - PR changed the panel to render the resolved display name in the agent-state list and also resolves the thinking-agent label. The test mock returns the raw id as displayName, so `a1` now appears in more than one UI location; Testing Library correctly rejects the non-unique `getByText` query.
+   - This is a stale selector after a deliberate rendering change. Prefer asserting the intended human-readable identity using a realistic resolver mock, or scope the assertion to the agent-state list / use an appropriate all-elements query if duplicate visible text is intentional.
+
+### Recommended correction
+
+Treat these two tests as PR-introduced regressions in the validation suite, not as merge conflicts:
+- Clarify the product contract for topology `node.label` versus canonical agent identity before changing `SpeakerNode`.
+- Make the identity mocks return realistic canonical labels for `agent-1`, `a1` and `a2`.
+- Assert labels within the correct UI region so the same identity appearing in a thinking indicator and state list does not create a false failure.
+- Rerun the two comprehensive test files, then the `components-a` shard and full CI.
+
+The exact failure output was read from job log `159568168908`. No test or product source was modified as part of this investigation.
+
+### Stage 11 outcome
+
+- Root cause of both failing tests is localized to PR changes in `SpeakerNode.tsx` and `SessionOverviewTab.tsx`, paired with outdated identity mocks/assertions.
+- PR-head CI has broad success across build, typecheck/lint, security and sidecar jobs, but is not green because the component test shard fails.
+- The workflow-level failure of run 3565 despite all 30 returned jobs succeeding remains an observability inconsistency; do not treat it as a confirmed test failure.
