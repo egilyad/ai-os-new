@@ -11,6 +11,7 @@ import type { ProjectGraphNode, ProjectGraphEdge } from '../../kernel/types/proj
 import VisGraph from '../Common/VisGraph';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { roleCharacterImage } from '../Common/role-character-image';
 import {
     GRAPH_STUDIO_PRESETS,
     loadGraphStudioConfig,
@@ -231,11 +232,16 @@ const GraphStudioPanel: React.FC = () => {
                 : isCenter
                   ? palette[3]!
                   : (palette[KIND_KEY[n.kind] ?? 7] ?? palette[7]!);
+            const identity = n.kind === 'agent' && n.refType === 'agent' && n.refId
+                ? resolveAgentIdentity(n.refId) : null;
+            const image = identity?.avatar.url || (identity?.avatar.visualKind
+                ? roleCharacterImage(identity.id, identity.avatar.visualKind) : undefined);
             return {
                 id: n.id,
-                label: n.label,
+                label: identity?.displayName && identity.displayName !== 'Unknown Agent' ? identity.displayName : n.label,
                 color,
-                size,
+                size: image ? Math.max(22, size) : size,
+                ...(image ? { image } : {}),
                 ...(isCenter ? { x: 0, y: 0 } : {}),
             };
         });
