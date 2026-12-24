@@ -580,7 +580,7 @@ console.log(`wiki site: ${articles.length} articles + index -> wiki-site/ (searc
 const sitemapPath = resolve(root, 'sitemap.xml');
 if (existsSync(sitemapPath)) {
     let sitemap = readFileSync(sitemapPath, 'utf8');
-    const known = new Set([...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1]));
+    const known = new Set([...sitemap.matchAll(new RegExp('<loc>(.*?)</loc>', 'g'))].map((match) => match[1]));
     const generatedUrls = [
         ...articles.map((article) => `${WIKI_BASE}${article.slug}.html`),
         `${WIKI_BASE}architecture-graph.html`,
