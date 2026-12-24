@@ -35,7 +35,24 @@ import type { StorageLayer } from '../contracts/storage/storage-layer';
 export const registerPhase82: Phase = (helpers, ctx) => {
     const { register } = helpers;
 
-    register('authorizationService', () => new AuthorizationService());
+    register('authorizationService', () => new AuthorizationService([
+        {
+            id: 'system:crew-demo-seed:create',
+            subject: 'service:crew-demo-seed',
+            action: 'crew:create',
+            resource: 'crew',
+            effect: 'allow',
+            priority: 100,
+        },
+        {
+            id: 'system:agent-forge:create',
+            subject: 'service:agent-forge',
+            action: 'crew:create',
+            resource: 'crew',
+            effect: 'allow',
+            priority: 100,
+        },
+    ]));
 
     register('realtimeMetricsService', () => new MetricsService(new DexieMetricsStorage()));
 
