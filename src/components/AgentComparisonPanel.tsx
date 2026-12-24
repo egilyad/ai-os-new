@@ -44,7 +44,9 @@ const AgentComparisonPanelContent: React.FC = () => {
                     const identity = resolveAgentIdentity(a.id);
                     return {
                         id: a.id,
-                        name: identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : a.name,
+                        name: identity.displayName !== UNKNOWN_AGENT_LABEL
+                            ? identity.displayName
+                            : a.name && a.name !== a.id ? a.name : UNKNOWN_AGENT_LABEL,
                         role: a.role || 'General',
                         status: a.status || 'ready',
                         model: '—',
