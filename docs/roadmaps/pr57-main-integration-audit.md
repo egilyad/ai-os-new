@@ -205,3 +205,14 @@ This was a source-level comparison and documentation checkpoint only. No runtime
 - Source-level inspection only. No homepage or generator files were modified, no generated site was built, and no browser/SEO validation was run.
 
 Next implementation slice: create a CSP-compatible shared external share asset, integrate it into the homepage and Wiki generator, then run generator and validate generated links plus sitemap idempotence before committing.
+
+
+## CSP-compatible Share integration — implementation checkpoint — 2026-12-24
+
+- Added reusable source assets: public/share.js and public/share.css. The script creates the share control at runtime, supports native Web Share, WhatsApp, Telegram, Facebook and copy-link fallback, and uses no inline script or inline style.
+- Integrated the assets into the application homepage through relative ./share.js and ./share.css references. Relative paths preserve the GitHub Pages repository subpath deployment; Vite's default public directory copies these assets to the build root.
+- Integrated the same assets into generated Wiki pages: the page shell loads ./assets/share.js and ./assets/share.css, and the generator copies both from public/ into wiki-site/assets/.
+- Restored the Wiki sitemap extension independently: the generator now adds missing article and architecture-graph URLs under the canonical /wiki/ base, preserves existing sitemap entries, and is idempotent by checking existing loc values before appending. The parser uses RegExp construction to avoid slash-escaping ambiguity in the generator source.
+- Commits in this implementation slice: e02fe6b (share JS), 1dc59fa (share CSS), b784ad1 (homepage), 9836f97 (Wiki page shell), 896e39e (asset copy + sitemap), 5979a4c (sitemap parser correction).
+- GitHub Actions were queued/pending for the updated branch at the last check: CI run 51576571004 and KGD Focused Tests run 51576570953. No successful result has been confirmed yet.
+- Remaining validation: run the Wiki generator and inspect generated HTML/assets; run it twice and verify sitemap does not grow on the second pass; verify homepage and Wiki paths under the GitHub Pages base path; inspect CSP headers and browser console. No merge/rebase performed; PR #57 remains Draft and mergeable=false.
