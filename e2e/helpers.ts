@@ -298,7 +298,7 @@ export async function stubGemini(page: Page) {
         const request = route.request();
         const url = request.url();
         const isStream = url.includes(':streamGenerateContent');
-        const model = url.match(/\\/models\\/([^/:?]+)/)?.[1] ?? 'unknown';
+        const model = url.match(/\/models\/([^/:?]+)/)?.[1] ?? 'unknown';
         const reply = 'GEMINI-PATH-42';
         if (isStream) {
             await route.fulfill({
