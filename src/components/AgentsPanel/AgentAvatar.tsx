@@ -72,7 +72,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     const px = typeof size === 'string' ? SIZE_MAP[size] ?? 40 : size;
     const fallback = getAgentAvatar(agentId || 'unknown');
     const resolvedColor = color ?? fallback.color;
-    const tip = name || agentId;
+    const tip = name?.trim() || 'Unknown Agent';
     const dotColor = status === 'active' ? 'var(--success)' : status === 'paused' ? 'var(--warning)' : status === 'error' ? 'var(--error)' : null;
 
     if (url) {
