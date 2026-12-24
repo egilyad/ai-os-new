@@ -7,6 +7,7 @@ import {
 import type { TopologyNode } from '../../kernel/contracts/debate-runtime';
 import type { Avatar } from '../../kernel/services/agent-avatar-service';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { CountdownRing } from './CountdownRing';
 import { ThoughtBubble } from './ThoughtBubble';
 import { MemoryBubble } from './MemoryBubble';
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive, sessionId }) => {
+    const identity = resolveAgentIdentity(node.id);
     const displayName =
         node.label ||
         (node as { name?: string }).name ||
@@ -89,7 +91,11 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                         position: 'relative',
                     }}
                 >
-                    {avatar.emoji}
+                    {identity.avatar.visualKind || identity.avatar.url ? (
+                        <AgentAvatar agentId={node.id} name={displayName} size={isActive ? 56 : 44}
+                            visualKind={identity.avatar.visualKind} url={identity.avatar.url}
+                            color={identity.avatar.color} emoji={identity.avatar.emoji} />
+                    ) : avatar.emoji}
                 </motion.div>
 
                 {countdown && (
