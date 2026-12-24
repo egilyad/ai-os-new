@@ -5,7 +5,7 @@ import type { DebateArgument } from '../../kernel/instances';
 import { flexCenterGap6px, textMutedSm } from '../../styles/common';
 import { FactCheckBadge } from './FactCheckBadge';
 import { MarkdownRenderer } from '../ChatPanel/MarkdownRenderer';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface AgentErrorEntry {
@@ -30,6 +30,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
     t,
     streamingArgIds,
     agentErrors,
+    agentLabel,
 }) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const lastArgId = args.length > 0 ? args[args.length - 1]!.id : undefined;
@@ -111,6 +112,11 @@ const DebateChat: React.FC<DebateChatProps> = ({
                     const positionLabel = isPro ? 'PRO' : isCon ? 'CON' : 'NEU';
                     const color = isUser ? '#10b981' : positionColor;
                     const identity = resolveAgentIdentity(arg.agentId);
+                    const displayName = isUser
+                        ? 'You'
+                        : identity.displayName !== UNKNOWN_AGENT_LABEL
+                          ? identity.displayName
+                          : agentLabel?.(arg.agentId) || identity.displayName;
 
                     const bg = isUser
                         ? 'linear-gradient(145deg, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.05) 100%)'
@@ -157,7 +163,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                             ) : (
                                 <AgentAvatar
                                     agentId={arg.agentId}
-                                    name={identity.displayName}
+                                    name={displayName}
                                     size={44}
                                     visualKind={identity.avatar.visualKind}
                                     color={identity.avatar.color}
@@ -437,7 +443,12 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                                 marginBottom: '0.25rem',
                                             }}
                                         >
-                                            {resolveAgentIdentity(err.agentId).displayName}
+                                            {(() => {
+                                                const errorIdentity = resolveAgentIdentity(err.agentId);
+                                                return errorIdentity.displayName !== UNKNOWN_AGENT_LABEL
+                                                    ? errorIdentity.displayName
+                                                    : agentLabel?.(err.agentId) || errorIdentity.displayName;
+                                            })()}
                                             <span
                                                 style={{
                                                     marginLeft: '0.5rem',
