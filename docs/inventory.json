@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 887,
+    "documents": 885,
     "byCategory": {
       "repo": 40,
       "top": 333,
       "audits": 25,
-      "wiki": 489
+      "wiki": 487
     },
     "byLanguage": {
       "en": 135,
-      "mixed": 269,
-      "ru": 483
+      "mixed": 268,
+      "ru": 482
     }
   },
   "duplicates": {
@@ -4234,14 +4234,6 @@
       "hash": "0cdc8bcb6928ead07c5e3f0d168756ac779eb773"
     },
     {
-      "path": "docs/wiki/dev-checks.md",
-      "category": "wiki",
-      "language": "ru",
-      "title": "Проверки и показатели",
-      "bytes": 4076,
-      "hash": "9b65265021a6c2d0d0aab19829b537b4a1b8a9a2"
-    },
-    {
       "path": "docs/wiki/dev-ci.md",
       "category": "wiki",
       "language": "mixed",
@@ -4640,14 +4632,6 @@
       "title": "Диагностика и известные проблемы",
       "bytes": 4663,
       "hash": "687997e747c25b544aeb117a30afb732e9b0b223"
-    },
-    {
-      "path": "docs/wiki/docs-index.md",
-      "category": "wiki",
-      "language": "mixed",
-      "title": "Карта документации",
-      "bytes": 108088,
-      "hash": "580177e4c911c8831e08d4f9d6042561c076fe36"
     },
     {
       "path": "docs/wiki/docs-standard.md",
