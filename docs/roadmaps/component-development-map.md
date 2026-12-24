@@ -390,3 +390,10 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Dashboard Agent Live Board already derives its visible name and avatar metadata from `resolveAgentIdentity`; no duplicate change was needed.
 - Commits: `850dfee67edc5f7e2be3e815d0d8ae4e043f5164` and `72b4731b4ef9b75d24961015082bede6ee44edad`.
 - Verification remains deferred until the implementation batch is complete.
+
+### Agent Cards canonical identity (2026-12-24)
+
+- `AgentsPanel/AgentCard` already resolved `AgentIdentity` for avatar metadata but still displayed topology `agent.name` in the card title and accessible/action labels.
+- Card title, avatar label, accessible name, pause/resume labels and delete callback display label now consistently prefer `identity.displayName` with the topology name as fallback. Stable `agent.id` remains the operational identifier.
+- Commit: `4cc4316a25555dfd136bb9bc07d7b5e8804918ac`.
+- Verification remains deferred until the implementation batch is complete.
