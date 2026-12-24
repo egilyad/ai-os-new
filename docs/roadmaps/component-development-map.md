@@ -639,3 +639,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Role/persona/session identifiers remain outside `AgentIdentity` unless a topology agent ID is explicitly available.
 
 - `DebateRuntimePanel/AgentControlPanel` now checks `UNKNOWN_AGENT_LABEL` explicitly before falling back to the configured agent name. This prevents the unresolved-identity sentinel from appearing as a visible agent label; control actions continue to use the stable agent ID.
+
+
+### Debate history participant identity boundary (2026-12-24)
+
+- `src/components/DebatePanel/HistoryItem.tsx` now resolves canonical identity only through the explicit `participant.agentId` field. The debate-local `participant.id` is no longer assumed to be a topology agent ID; legacy entries without `agentId` use their persisted participant name, role label, or a neutral `Participant` fallback.
+- Legacy participant avatar rendering no longer requests canonical avatar metadata using the debate-local participant ID. Stable participant IDs, session history, filtering, restore behavior and stored snapshots are unchanged.
+- `src/components/DebateRuntimePanel/AgentControlPanel.tsx` now uses the canonical agent name for injected-argument attribution, then the configured source name, and finally `UNKNOWN_AGENT_LABEL`; unresolved agent IDs are not emitted as display names.
+- CouncilPanel selectors were reviewed and already resolve topology IDs to canonical labels while preserving IDs as option values; no additional change was needed.
+- Validation remains deferred until the implementation batch is complete.
