@@ -116,7 +116,9 @@ const DebateChat: React.FC<DebateChatProps> = ({
                         ? 'You'
                         : identity.displayName !== UNKNOWN_AGENT_LABEL
                           ? identity.displayName
-                          : agentLabel?.(arg.agentId) || identity.displayName;
+                          : (agentLabel?.(arg.agentId)?.trim() && agentLabel?.(arg.agentId)?.trim() !== arg.agentId
+                              ? agentLabel?.(arg.agentId)
+                              : UNKNOWN_AGENT_LABEL);
 
                     const bg = isUser
                         ? 'linear-gradient(145deg, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.05) 100%)'
@@ -447,7 +449,9 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                                 const errorIdentity = resolveAgentIdentity(err.agentId);
                                                 return errorIdentity.displayName !== UNKNOWN_AGENT_LABEL
                                                     ? errorIdentity.displayName
-                                                    : agentLabel?.(err.agentId) || errorIdentity.displayName;
+                                                    : (agentLabel?.(err.agentId)?.trim() && agentLabel?.(err.agentId)?.trim() !== err.agentId
+                                                      ? agentLabel?.(err.agentId)
+                                                      : UNKNOWN_AGENT_LABEL);
                                             })()}
                                             <span
                                                 style={{
