@@ -1,0 +1,19 @@
+# PR #57: merge preparation audit
+
+## Snapshot
+- PR head: `f7a9f29850056dc2c20938f10d67b0d8ac140d4e`
+- main: `632d98d8669b0d0ebc67152c8b8364f602954980`
+- merge base: `d0c323fcf4c7022e1f3ec844232b5173e255bfe4`
+- GitHub reports mergeable=false, mergeable_state=dirty.
+- PR ahead 3593, behind 125. Main changed 75 files; 52 paths overlap with PR changes. Overlap is not a count of conflicts.
+- Backup: `backup/pr57-pre-merge-f7a9f29`; trial: `audit/pr57-merge-trial`.
+- Existing green CI applies to the PR head, not a merged tree.
+
+## Preliminary inspection
+- `src/kernel/services/cross-tab-lock-service.ts`: main stores LockAcquisition in _heldLocks and updates heartbeatAt; PR stores resourceId, ttl and fencingToken explicitly. Reconcile heartbeat and acquisition semantics, including takeover and stale owner fencing; preserve both requirements.
+- `src/components/BatchProcessingPanel.tsx`: both changed handleCancel; inspect cancellation behavior before resolution.
+- `scripts/gen-wiki-site.mjs`: both introduce WIKI_BASE; check canonical URLs and sitemap after merge.
+- `src/kernel/services/tool-pipeline/permission-middleware.ts`: preliminary changes appear separate; verify with actual merge.
+
+## Status
+No trial merge performed yet. Actual conflict list remains unverified. No changes to main or PR head. Do not merge PR until a real merge against current main, conflict resolution, typecheck, tests and CI have been completed. Record results and commits here.
