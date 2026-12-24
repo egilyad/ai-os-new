@@ -45,3 +45,7 @@ A GitHub Actions CI run was automatically created for the isolated branch:
 
 - `4e5c8763497c8ed25860c5efe29cdbe1444e9f09` — SpeakerNode fallback fixture
 - `0f6a33b9c0aca0885ed2b40add8d6fe8be85b29d` — canonical identity fixtures and assertions
+
+## Dedicated CI attempt
+
+A fresh push was issued after the previous run was cancelled. No further commits are planned on this branch while this CI attempt runs, to avoid triggering the workflow's `cancel-in-progress` concurrency behavior.
