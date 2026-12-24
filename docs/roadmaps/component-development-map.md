@@ -519,3 +519,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `src/components/AgentsPanel/AgentGroupsSection.tsx` now uses canonical identity names in the agent multi-select, preserving the source agent name as fallback. Selected values and group membership continue to use stable IDs.
 - Implementation commits: `59aee62e959c7ab6714ddbdc25b6707ec9805022` and `9065591a7e08f6495b4475cbbe8487ed20621825`.
 - Handoff records, event payloads, filtering, routing and persistence remain unchanged. Validation remains deferred until the implementation batch is complete.
+
+
+### Agent observability identity label (2026-12-24)
+
+- `src/components/AgentsPanel/AgentObservabilityTab.tsx` now renders the canonical display name in the router telemetry entry and retains the stable agent ID in brackets as diagnostic metadata.
+- Metrics lookup and routing remain keyed by the original agent ID; no telemetry payload or persistence schema changed.
+- Implementation commit: `4cd220f4aba68eb31a41d9f34883767dc14c501f`.
+- Validation remains deferred until the implementation batch is complete.
