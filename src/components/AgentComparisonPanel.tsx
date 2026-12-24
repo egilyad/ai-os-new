@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart3, Search, Users, Activity, Zap, Clock, AlertCircle, Loader2 } from 'lucide-react';
 import PanelLoader from './PanelLoader';
 import { AgentComparison } from './AgentsPanel/AgentComparison';
-import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../kernel/services/agent-identity';
 import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 interface AgentEntry {
@@ -187,6 +187,9 @@ const AgentComparisonPanelContent: React.FC = () => {
                 {filtered.map((agent) => {
                     const isSelected = selected.includes(agent.id);
                     const identity = resolveAgentIdentity(agent.id);
+                            const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+                                ? identity.displayName
+                                : agent.name;
                     return (
                         <div
                             key={agent.id}
@@ -213,7 +216,7 @@ const AgentComparisonPanelContent: React.FC = () => {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                     <AgentAvatar
                                         agentId={agent.id}
-                                        name={identity.displayName || agent.name}
+                                        name={displayName}
                                         size={18}
                                         visualKind={identity.avatar.visualKind}
                                         emoji={identity.avatar.emoji}
@@ -223,7 +226,7 @@ const AgentComparisonPanelContent: React.FC = () => {
                                     <span
                                         style={{ fontWeight: 700, fontSize: 14, color: 'var(--slate-200)' }}
                                     >
-                                        {identity.displayName || agent.name}
+                                        {displayName}
                                     </span>
                                 </div>
                                 <div
