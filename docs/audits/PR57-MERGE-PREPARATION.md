@@ -46,3 +46,10 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 - Сохранить из PR: подключение общих `public/share.js` и `public/share.css` как файлов в `wiki-site/assets`, удаление встроенного дублирующего SHARE_WIDGET, а также расширение sitemap URL-ами сгенерированных Wiki-страниц с проверкой уже существующих URL.
 - PR дополнительно делает отсутствие обязательного share asset явной ошибкой сборки. Перед принятием проверить наличие обоих файлов в исходной ветке и выполнить генератор на объединённом дереве.
 - Рекомендация: ручное трёхстороннее объединение этих независимых возможностей, не замена файла целиком одной из веток. Сборка/генерация на объединённом дереве ещё не запускалась.
+
+
+## Cross-tab lock: дополнительная проверка unload cleanup
+
+В обеих версиях `src/kernel/services/cross-tab-lock-service.ts` метод `_releaseAllOwned()` удаляет запись из IndexedDB при совпадении только `ownerId`. При этом записи и локальная информация уже содержат `fencingToken`, а обычные `release()` и `heartbeat()` сверяют и ownerId, и fencingToken.
+
+Рекомендация для итоговой объединённой версии: в `_releaseAllOwned()` удалять запись только при совпадении обоих значений: `existing.ownerId === this._ownerId && existing.fencingToken === info.fencingToken`. Это дополнительное усиление, общее для main и PR, не исправление, уже присутствующее в PR. Сохранить PR-структуру `_heldLocks` с явными `resourceId`, `ttl` и `fencingToken`; после изменения добавить тест, где token локально устарел, а IndexedDB содержит более новый token того же owner.
