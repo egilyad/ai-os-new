@@ -101,6 +101,7 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
         return (
             <div style={{ position: 'relative', width: px, height: px, flexShrink: 0 }}>
                 <RoleCharacter seed={agentId} kind={visualKind} size={px} label={tip} />
+                {ring && <span aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `2px solid ${resolvedColor}`, pointerEvents: 'none', boxSizing: 'border-box' }} />}
                 {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: '2px solid var(--surface)' }} />}
             </div>
         );
