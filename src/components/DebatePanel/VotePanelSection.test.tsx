@@ -12,6 +12,7 @@ vi.mock('../../kernel/instances', () => {
 });
 
 vi.mock('../../kernel/services/agent-identity', () => ({
+    UNKNOWN_AGENT_LABEL: 'Unknown Agent',
     resolveAgentIdentity: (id: string) => ({ displayName: id }),
 }));
 
