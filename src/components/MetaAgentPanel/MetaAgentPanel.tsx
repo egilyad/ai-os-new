@@ -4,7 +4,7 @@ import { MetaAgentController } from '../../kernel/services/debate-runtime/debate
 import { ArgumentGraphService } from '../../kernel/services/debate-runtime/debate-argument-graph-service';
 import { useTranslation } from '../../i18n/useTranslation';
 import ModuleInfo from '../ModuleInfo';
-import { Button } from '../Common';
+import { Button, AgentDisplay } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
 import { useDebateArguments } from '../../hooks/useDebateArguments';
 
@@ -389,16 +389,14 @@ export const MetaAgentPanel: React.FC = () => {
                                     border: `1px solid ${d ? (ROLE_COLOR[d.role] ?? '#8b5cf6') + '40' : 'rgba(255,255,255,0.06)'}`,
                                 }}
                             >
-                                <span
-                                    style={{
-                                        fontSize: 12,
-                                        fontWeight: 700,
-                                        color: 'var(--text-main)',
-                                        minWidth: 90,
-                                    }}
-                                >
-                                    {agentName}
-                                </span>
+                                <div style={{ minWidth: 120, flexShrink: 0 }}>
+                                    <AgentDisplay
+                                        agentId={id}
+                                        variant="compact"
+                                        size={26}
+                                        showModel={false}
+                                    />
+                                </div>
                                 {d ? (
                                     <>
                                         <span
