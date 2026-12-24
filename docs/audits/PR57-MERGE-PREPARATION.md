@@ -23,3 +23,9 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 - cross-tab-lock-service.ts: both versions validate owner and fencing token in heartbeat and release; main additionally updates the in-memory heartbeatAt. PR tracks fencingToken explicitly. Review stale release and takeover behavior in tests before choosing representation.
 - scripts/gen-wiki-site.mjs: both define WIKI_BASE; main also uses it for canonical URLs. Preserve canonical and sitemap behavior.
 - GitHub connector provides Git object creation but no automatic merge operation for branches. A true trial merge still needs a Git-capable environment; do not mark conflicts resolved or CI passed without it.
+
+## Detailed reconciliation notes
+- Lock service: main's heartbeat refreshes the cached LockAcquisition after a successful beat. PR uses a smaller cache with fencingToken. If retaining the PR cache, do not blindly paste the main heartbeatAt update: the types differ. Check release-all and stale-token behavior as well.
+- Batch panel: PR's early return preserves state when runningJobId is absent; main clears runningJobId unconditionally. Both use cancelJob(runningJobId) when present. No actual merge conflict has been confirmed for this file.
+- Wiki generator: main generates canonical URLs and structured data in page(); PR's page() at the inspected location uses a simpler HTML head. Both include WIKI_BASE in sitemap generation. Reconcile SEO metadata with PR's share.js and generated assets; do not select either entire file without review.
+- Trial branch contains audit documentation only. No merge commit, conflict resolution, or CI run has been performed. The actual conflict list is still unknown. A Git-capable environment is required to run a real merge and validate it.
