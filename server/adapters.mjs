@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dns from 'node:dns';
@@ -356,7 +357,7 @@ const browserUseAdapter = {
         try {
             const res = await fetch(sidecarUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-Browser-Operation-Id': operationId },
                 body: JSON.stringify(payload),
                 signal: ctl.signal,
                 // Не следуем редиректам автоматически: sidecar не должен
@@ -511,6 +512,8 @@ const computerActAdapter = {
             ticketId: typeof input.ticketId === 'string' ? input.ticketId.slice(0, 120) : undefined,
             allowedDomains: Array.isArray(cfg?.allowedDomains) ? cfg.allowedDomains : undefined,
         };
+        // Sidecar requires a unique 32-character operation ID for every mutation.
+        const operationId = randomUUID().replaceAll('-', '');
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), timeoutMs);
         try {
