@@ -77,10 +77,10 @@ describe('computer-act adapter (loop gateway mode)', () => {
                 arrayBuffer: async () => Buffer.from(JSON.stringify({ screenshot: 'shot', output: 'clicked' })),
             };
         };
-        const out = await a.execute(
+        const out = await withEnv({ BROWSER_USE_TOKEN: 'sidecar-secret' }, async () => a.execute(
             { input: { action: 'left_click', coordinate: [10, 20], ticketId: 'sbx-1' }, run: {} },
             { sidecarUrl: 'http://localhost:3100/act' },
-        );
+        ))();
         assert.ok(out.stdout.includes('clicked'));
         assert.equal(seen.url, 'http://localhost:3100/act');
         const body = JSON.parse(seen.init.body);
@@ -88,6 +88,7 @@ describe('computer-act adapter (loop gateway mode)', () => {
         assert.deepEqual(body.coordinate, [10, 20]);
         assert.equal(body.ticketId, 'sbx-1');
         assert.match(seen.init.headers['X-Browser-Operation-Id'], /^[a-f0-9]{32}$/);
+        assert.equal(seen.init.headers.Authorization, 'Bearer sidecar-secret');
         assert.equal(seen.init.redirect, 'manual');
     });
 
