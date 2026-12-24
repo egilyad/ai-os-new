@@ -415,3 +415,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `src/components/DebateResearch/AgentAuditCard.tsx` receives an `AuditedAgentPrompt` without a canonical agent ID, so its `agent.name` is retained as source data rather than guessed to be an identity.
 - Implementation commits: `52a7859d6a3c6b7640b5cc8fa668b0d04911c71f`, `1adaa14557a90015a8c469ae4bed9640803377da`.
 - Validation remains deferred with the PR #57 implementation batch.
+
+### Group Chat topology refresh subscription (2026-12-24)
+
+- `src/components/GroupChatPanel/GroupChatPanel.tsx` now subscribes to the existing `EVENTS.SYSTEM_TOPOLOGY_MOUNTED` event through the shared `eventBus`.
+- A topology mount triggers a local render, after which the panel reads the latest active topology for its agent selector and legacy-member resolution.
+- The subscription returns the EventBus unsubscribe callback from the React effect; no new event name or service API was introduced.
+- This covers topology remounts. It does not claim to observe arbitrary in-place mutations that do not emit the mounted event.
+- Implementation commit: `80f21b1b3203aade6ef513756a3671957b1c2247`.
+- Validation remains deferred with the PR #57 implementation batch.
