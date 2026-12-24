@@ -61,6 +61,7 @@ export const JournalEntryCard: React.FC<JournalEntryCardProps> = memo(
                             agentId={entry.agentId}
                             name={identity.displayName}
                             size={20}
+                            visualKind={identity.avatar.visualKind}
                             emoji={identity.avatar.emoji}
                             color={identity.avatar.color}
                             url={identity.avatar.url}
