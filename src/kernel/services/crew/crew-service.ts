@@ -8,7 +8,7 @@
  *   Real LLM wiring comes in later waves; the service never imports LLM code.
  */
 import type { IEventBus } from '../../types/interfaces';
-import type { IAuthorizationService } from '../../contracts/authorization';
+import type { AuthzActorContext, IAuthorizationService } from '../../contracts/authorization';
 import type { CrewRepository } from '../../dal/crew-repository';
 import type {
     AgentCard,
@@ -116,20 +116,20 @@ export class CrewService implements ICrewService {
     private async assertMutationAllowed(
         action: string,
         resource: string,
-        callerId?: string,
+        actor?: string,
     ): Promise<void> {
         if (!this.authorization) return;
         await this.authorization.assertAllowed({
-            actor: callerId ?? 'anonymous',
-            actorType: callerId?.startsWith('service:') ? 'service' : 'user',
+            actor: actor?.id ?? 'anonymous',
+            actorType: actor?.type ?? 'user',
             action,
             resource,
         });
     }
 
     // ── CRUD ──
-    async createCrew(input: CreateCrewInput, callerId?: string): Promise<Crew> {
-        await this.assertMutationAllowed('crew:create', 'crew', callerId);
+    async createCrew(input: CreateCrewInput, actor?: string): Promise<Crew> {
+        await this.assertMutationAllowed('crew:create', 'crew', actor);
         const t = now();
         const crewId = genId('crew');
         const roles: AgentRole[] = (input.roles ?? []).map((r) => ({
@@ -206,16 +206,16 @@ export class CrewService implements ICrewService {
         return this.repo.listCrews();
     }
 
-    async deleteCrew(id: string, callerId?: string): Promise<void> {
-        await this.assertMutationAllowed('crew:delete', id, callerId);
+    async deleteCrew(id: string, actor?: string): Promise<void> {
+        await this.assertMutationAllowed('crew:delete', id, actor);
         this.nextRunVersion(id);
         this.aborted.add(id);
         await this.repo.deleteCrew(id);
         this.events.emit(EVENTS.CREW_DELETED, { crewId: id });
     }
 
-    async addRole(crewId: string, input: CreateRoleInput, callerId?: string): Promise<AgentRole> {
-        await this.assertMutationAllowed('crew:addRole', crewId, callerId);
+    async addRole(crewId: string, input: CreateRoleInput, actor?: string): Promise<AgentRole> {
+        await this.assertMutationAllowed('crew:addRole', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
         const t = now();
@@ -239,8 +239,8 @@ export class CrewService implements ICrewService {
         return role;
     }
 
-    async removeRole(crewId: string, roleId: string, callerId?: string): Promise<void> {
-        await this.assertMutationAllowed('crew:removeRole', crewId, callerId);
+    async removeRole(crewId: string, roleId: string, actor?: string): Promise<void> {
+        await this.assertMutationAllowed('crew:removeRole', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
         crew.roles = crew.roles.filter((r) => r.id !== roleId);
@@ -249,8 +249,8 @@ export class CrewService implements ICrewService {
         this.events.emit(EVENTS.ROLES_UPDATED, { crewId });
     }
 
-    async addTask(crewId: string, input: CreateTaskInput, callerId?: string): Promise<CrewTask> {
-        await this.assertMutationAllowed('crew:addTask', crewId, callerId);
+    async addTask(crewId: string, input: CreateTaskInput, actor?: string): Promise<CrewTask> {
+        await this.assertMutationAllowed('crew:addTask', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
         const t = now();
@@ -285,8 +285,8 @@ export class CrewService implements ICrewService {
     }
 
     // ── Run ──
-    async startCrew(crewId: string, callerId?: string): Promise<CrewRunResult> {
-        await this.assertMutationAllowed('crew:start', crewId, callerId);
+    async startCrew(crewId: string, actor?: string): Promise<CrewRunResult> {
+        await this.assertMutationAllowed('crew:start', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
         const tasks = await this.repo.listTasks(crewId);
@@ -306,8 +306,8 @@ export class CrewService implements ICrewService {
     }
 
     /** GAP E.3 — resume a paused crew (human inputs submitted). */
-    async resumeCrew(crewId: string, callerId?: string): Promise<CrewRunResult> {
-        await this.assertMutationAllowed('crew:resume', crewId, callerId);
+    async resumeCrew(crewId: string, actor?: string): Promise<CrewRunResult> {
+        await this.assertMutationAllowed('crew:resume', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
         if (crew.status !== 'paused')
@@ -334,8 +334,8 @@ export class CrewService implements ICrewService {
     }
 
     /** GAP E.3 — human submits the output for an `awaiting_human` task. */
-    async submitHumanTask(crewId: string, taskId: string, output: string, callerId?: string): Promise<CrewRunResult> {
-        await this.assertMutationAllowed('crew:submit-human-task', crewId, callerId);
+    async submitHumanTask(crewId: string, taskId: string, output: string, actor?: string): Promise<CrewRunResult> {
+        await this.assertMutationAllowed('crew:submit-human-task', crewId, actor);
         const task = await this.repo.getTask(taskId);
         if (!task || task.crewId !== crewId) throw new Error(`Task not found: ${taskId}`);
         if (task.status !== 'awaiting_human')
@@ -346,12 +346,12 @@ export class CrewService implements ICrewService {
         task.updatedAt = now();
         await this.repo.putTask(task);
         this.events.emit(EVENTS.TASK_COMPLETED, { crewId, taskId: task.id });
-        return this.resumeCrew(crewId, callerId);
+        return this.resumeCrew(crewId, actor);
     }
 
     /** GAP E.3 — reset tasks for replay/test (CrewAI `replay` analogue). */
-    async resetTasks(crewId: string, fromTaskId?: string, callerId?: string): Promise<void> {
-        await this.assertMutationAllowed('crew:reset-tasks', crewId, callerId);
+    async resetTasks(crewId: string, fromTaskId?: string, actor?: string): Promise<void> {
+        await this.assertMutationAllowed('crew:reset-tasks', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
         // Fence the active executor before the first asynchronous reset write.
@@ -603,8 +603,8 @@ export class CrewService implements ICrewService {
         return parts.length > 0 ? parts.join('\n') + '\n' : '';
     }
 
-    async abortCrew(crewId: string, callerId?: string): Promise<void> {
-        await this.assertMutationAllowed('crew:abort', crewId, callerId);
+    async abortCrew(crewId: string, actor?: string): Promise<void> {
+        await this.assertMutationAllowed('crew:abort', crewId, actor);
         this.aborted.add(crewId);
         this.nextRunVersion(crewId);
         const crew = await this.repo.getCrew(crewId);
@@ -715,7 +715,7 @@ export class CrewService implements ICrewService {
     async createCrewFromTemplate(
         templateId: string,
         overrides?: Partial<CreateCrewInput>,
-        callerId?: string,
+        actor?: string,
     ): Promise<Crew> {
         const tpl = getCrewTemplate(templateId);
         if (!tpl) throw new Error(`Crew template not found: ${templateId}`);
@@ -727,6 +727,6 @@ export class CrewService implements ICrewService {
             managerId: overrides?.managerId ?? base.managerId,
             roles: overrides?.roles ?? base.roles,
             tasks: overrides?.tasks ?? base.tasks,
-        }, callerId);
+        }, actor);
     }
 }
