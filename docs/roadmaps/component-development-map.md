@@ -563,3 +563,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - The demo seed's three named participants remain external/custom participants because it has no verified topology-agent mapping.
 - Implementation commit: `88bb8b09982266e5eefb28a4a7248b5abe61d5aa` (`fix(group-chat): persist selected agent ids`).
 - Validation remains deferred until the implementation batch is complete.
+
+### Director participant picker identity labels (2026-12-24)
+
+- `src/components/DirectorPanel/ParticipantsField.tsx` now labels available-agent options with canonical `AgentIdentity.displayName`, falling back to the agent service's source name when identity resolution is unavailable.
+- Participant values remain stable `agent.id`; per-conversation `role` remains distinct from the agent's base role. Scenario contracts and runtime orchestration are unchanged.
+- Nearby review confirmed `AgentIdentityChip` already handles selected participants and `RunTab` already renders the current participant through `AgentDisplay`; no changes were needed there. Role-based `TeamChat` remains role-oriented and was intentionally left untouched.
+- Implementation commit: `206998fd7c4c4e09f4421fd639466a1e457ab1e4`.
+- Validation remains deferred until the implementation batch is complete.
