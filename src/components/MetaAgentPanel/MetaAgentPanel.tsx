@@ -7,7 +7,7 @@ import ModuleInfo from '../ModuleInfo';
 import { Button, AgentDisplay } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
 import { useDebateArguments } from '../../hooks/useDebateArguments';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 type Arg = { id: string; agentId: string; agentName: string; content: string; round: number };
 
@@ -76,15 +76,22 @@ export const MetaAgentPanel: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sessionId]);
 
+    const getAgentDisplayName = (agent: (typeof agents)[number]): string => {
+        const canonicalName = resolveAgentIdentity(agent.id).displayName;
+        return canonicalName !== UNKNOWN_AGENT_LABEL
+            ? canonicalName
+            : agent.name?.trim() || UNKNOWN_AGENT_LABEL;
+    };
+
     const handleGet = () => {
         const selectedAgent = agents.find((a) => a.id === agentId);
-        const name = selectedAgent ? resolveAgentIdentity(selectedAgent.id).displayName : agentId;
+        const name = selectedAgent ? getAgentDisplayName(selectedAgent) : UNKNOWN_AGENT_LABEL;
         const d = controller.getDirective(graphSession, agentId, name, argList, round);
         setDirective(d);
     };
 
     const allDirectives = agents.map((a) => {
-        const agentName = resolveAgentIdentity(a.id).displayName;
+        const agentName = getAgentDisplayName(a);
         const d = controller.getDirective(graphSession, a.id, agentName, argList, round);
         return { agentId: a.id, agentName, directive: d };
     });
@@ -190,7 +197,7 @@ export const MetaAgentPanel: React.FC = () => {
                     >
                         {agents.map((a) => (
                             <option key={a.id} value={a.id}>
-                                {resolveAgentIdentity(a.id).displayName}
+                                {getAgentDisplayName(a)}
                             </option>
                         ))}
                     </select>
@@ -269,7 +276,9 @@ export const MetaAgentPanel: React.FC = () => {
                         }}
                     >
                         <Zap size={16} color="#8b5cf6" /> Directive —{' '}
-                        {agentId ? resolveAgentIdentity(agentId).displayName : ''} r{round}
+                        {agents.find((agent) => agent.id === agentId)
+                            ? getAgentDisplayName(agents.find((agent) => agent.id === agentId)!)
+                            : UNKNOWN_AGENT_LABEL} r{round}
                     </div>
                     {!directive ? (
                         <div
