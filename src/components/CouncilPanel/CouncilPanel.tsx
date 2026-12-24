@@ -24,7 +24,7 @@ import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 const councilService = lazyService<ICouncilService>('councilService');
 
 const COUNCIL_ASSIGNABLE_ROLES: CouncilRoleKind[] = ['proponent', 'opponent', 'researcher', 'fact_checker'];
-const COUNCIL_ROLE_DEFAULT_NAMES: Record<(typeof COUNCIL_ASSIGNABLE_ROLES)[number], string> = {
+const COUNCIL_ROLE_DEFAULT_NAMES: Partial<Record<CouncilRoleKind, string>> = {
     proponent: 'Proponent',
     opponent: 'Opponent',
     researcher: 'Researcher',
