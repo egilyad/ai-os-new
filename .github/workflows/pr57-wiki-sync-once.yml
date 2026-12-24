@@ -37,6 +37,8 @@ jobs:
       - name: Run the exact CI Wiki generator sequence
         run: |
           npm run gen:wiki-libraries
+          # Export the current corpus first so inventory and every derived report see the same file set.
+          npm run gen:wiki-docs
           npm run gen:docs-inventory
           npm run gen:wiki-manifest
           npm run gen:wiki-connections
@@ -49,10 +51,14 @@ jobs:
           npm run gen:docs-graph
           npm run gen:wiki-checks
           npm run gen:wiki-coverage
-          npm run gen:wiki-docs
+          # Resolve article links against the materialized corpus, then refresh dependent reports.
           npm run gen:wiki-docs-health
           npm run gen:wiki-checks
+          npm run gen:wiki-docs-index
+          # Re-export after all derived sources are refreshed.
           npm run gen:wiki-docs
+          # gen:wiki-docs re-creates docs/wiki; restore the generated live reality map last.
+          npm run gen:reality-map
 
       - name: Commit only CI-checked generated outputs
         shell: bash

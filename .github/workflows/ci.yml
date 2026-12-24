@@ -70,6 +70,8 @@ jobs:
               # either is stale relative to the source.
               run: |
                   npm run gen:wiki-libraries
+                  # Export the current corpus first so inventory and every derived report see the same file set.
+                  npm run gen:wiki-docs
                   npm run gen:docs-inventory
                   npm run gen:wiki-manifest
                   npm run gen:wiki-connections
@@ -82,13 +84,14 @@ jobs:
                   npm run gen:docs-graph
                   npm run gen:wiki-checks
                   npm run gen:wiki-coverage
-                  # Materialize the current Wiki corpus before health checks resolve article links.
-                  npm run gen:wiki-docs
+                  # Resolve article links against the materialized corpus, then refresh dependent reports.
                   npm run gen:wiki-docs-health
                   npm run gen:wiki-checks
-                  # Re-export after health/checks generators refresh their article sources.
+                  npm run gen:wiki-docs-index
+                  # Re-export after all derived sources are refreshed.
                   npm run gen:wiki-docs
-                  # gen:wiki-docs also rebuilds the live reality map from current artifacts.
+                  # gen:wiki-docs re-creates docs/wiki; restore the generated live reality map last.
+                  npm run gen:reality-map
                   git diff --exit-code -- docs/wiki docs/inventory.json docs/graph.json docs/entity-model.json docs/manifest.json src/generated
 
             - name: Documentation health
