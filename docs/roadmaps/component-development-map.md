@@ -800,3 +800,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commit:** `91abe8020e186ccc6d21506f172e3fc5ef8eee5e`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+
+### Agent identity — Debate setup and review
+
+- `DebateSetupWizard.tsx`: canonical identity first; meaningful source label only when distinct from ID; otherwise Unknown Agent, including removed/unavailable selections.
+- `ReviewStep.tsx`, `DebateSetupFormSections.tsx`: same fallback for review, participant cards and constraint selectors. Stable selection IDs unchanged.
+- Historical figures, archetype names and human collaborators remain separate identity domains; no changes to persisted session snapshots or runtime participant naming.
+- Commits: dce4049431ddd21376dabb27dc6182908d3107ce, 5488514e6229e21001fa578983b35898b5a77033, 5437b6bd4f372817fc6f09acac12f90deefd871f.
+- Validation: deferred to package-wide verification; no tests/build/CI run in this batch.
