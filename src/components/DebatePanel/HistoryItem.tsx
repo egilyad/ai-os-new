@@ -88,7 +88,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                 const canonicalName = resolveAgentIdentity(arg.agentId).displayName;
                 return acc.set(
                     arg.agentId,
-                    canonicalName !== 'Unknown Agent' ? canonicalName : arg.agentName || arg.agentId,
+                    canonicalName !== 'Unknown Agent' ? canonicalName : arg.agentName?.trim() || 'Unknown Agent',
                 );
             },
             new Map<string, string>(),
