@@ -24,6 +24,12 @@ import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 const councilService = lazyService<ICouncilService>('councilService');
 
 const COUNCIL_ASSIGNABLE_ROLES: CouncilRoleKind[] = ['proponent', 'opponent', 'researcher', 'fact_checker'];
+const COUNCIL_ROLE_DEFAULT_NAMES: Record<(typeof COUNCIL_ASSIGNABLE_ROLES)[number], string> = {
+    proponent: 'Proponent',
+    opponent: 'Opponent',
+    researcher: 'Researcher',
+    fact_checker: 'Fact Checker',
+};
 
 const COUNCIL_ROLE_VISUAL: Record<CouncilRoleKind, RoleVisualKind> = {
     proponent: 'creative',
@@ -141,12 +147,17 @@ export const CouncilPanel: React.FC = () => {
     const create = async () => {
         if (!topic.trim()) return;
         await run(async () => {
-            const participants = COUNCIL_ASSIGNABLE_ROLES.flatMap((kind) => {
-                const agentId = agentByRole[kind];
-                if (!agentId) return [];
-                const agent = availableAgents.find((candidate) => candidate.id === agentId);
-                return agent ? [{ name: agent.name, agentId: agent.id, kind }] : [];
-            });
+            const hasAgentAssignments = COUNCIL_ASSIGNABLE_ROLES.some((kind) => Boolean(agentByRole[kind]));
+            const participants = hasAgentAssignments
+                ? COUNCIL_ASSIGNABLE_ROLES.map((kind) => {
+                      const agent = availableAgents.find((candidate) => candidate.id === agentByRole[kind]);
+                      return {
+                          name: agent?.name ?? COUNCIL_ROLE_DEFAULT_NAMES[kind],
+                          ...(agent ? { agentId: agent.id } : {}),
+                          kind,
+                      };
+                  })
+                : [];
             const s = await councilService.createSession({
                 topic: topic.trim(),
                 participants,
