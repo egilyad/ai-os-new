@@ -50,3 +50,11 @@ Imported all 10 missing individual `website/publications/*/index.html` pages lis
 - Cross-tab state and memory worker match between branches. Kept feature implementations of cross-tab lock, notification inbox, overview hub and permission middleware; import paths and lock lifecycle differ and need targeted tests before any further changes.
 - Batch cancel handler is functionally equivalent; retained feature version. Test differences remain to be reconciled, especially assistant browser quarantine and run history mocks.
 - No full merge commit yet. Generated Wiki artifacts must be regenerated against the combined tree; CI and deployment validation pending.
+
+
+## Checkpoint reconciliation — 2026-12-24 (RunTab test contract)
+- Refreshed GitHub comparison: `main` is 125 commits ahead of the feature branch; the feature branch is 3,495 commits ahead of `main`; merge base remains `d0c323fcf4c7022e1f3ec844232b5173e255bfe4`.
+- `src/components/DirectorPanel/RunTab.tsx`, `src/stores/directorController.ts`, and `src/kernel/contracts/conversation/session.ts` have identical blob content on both branches.
+- `RunTab.test.tsx` differed only in the checkpoint mock typing: main used the canonical `SessionCheckpoint[]`, while the feature branch used `Array<Record<string, unknown>>`. Updated the feature test to import and use `SessionCheckpoint[]` (commit `8f310a998de3a58411a80759b33ba8d4d8960694`). This aligns the test double with the actual controller contract without changing runtime behavior.
+- `AlertsTab.test.tsx` is byte-identical across both branches. No change needed.
+- Validation status: source-level comparison completed; no local test or CI result is claimed by this reconciliation. RunTab-focused tests and full CI remain pending.
