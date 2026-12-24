@@ -20,7 +20,7 @@ import {
 } from '../../kernel/instances/services-extras';
 import { agentService, keyService } from '../../kernel/instances/services-core';
 import type { ComputerUseProvider } from '../../kernel/services/computer/computer-use-loop-service';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 const PROVIDER_LABEL: Record<ComputerUseProvider, string> = {
@@ -102,6 +102,10 @@ const AgentTasksPanel: React.FC = () => {
     const selectedAgentIdentity = availableAgents.some((agent) => agent.id === agentId)
         ? resolveAgentIdentity(agentId)
         : null;
+    const selectedAgentName =
+        selectedAgentIdentity && selectedAgentIdentity.displayName !== UNKNOWN_AGENT_LABEL
+            ? selectedAgentIdentity.displayName
+            : availableAgents.find((agent) => agent.id === agentId)?.name || agentId;
 
     // UX: подсказать реальных агентов для «от чьего имени».
     useEffect(() => {
@@ -552,10 +556,15 @@ const AgentTasksPanel: React.FC = () => {
                             }}
                             title="Выбрать агента (или впиши свой id)"
                         >
-                            <option value="">— агент: {selectedAgentIdentity?.displayName ?? agentId} —</option>
+                            <option value="">— агент: {selectedAgentName} —</option>
                             {availableAgents.map((a) => (
                                 <option key={a.id} value={a.id}>
-                                    {resolveAgentIdentity(a.id).displayName}
+                                    {(() => {
+                                const identity = resolveAgentIdentity(a.id);
+                                return identity.displayName !== UNKNOWN_AGENT_LABEL
+                                    ? identity.displayName
+                                    : a.name;
+                            })()}
                                 </option>
                             ))}
                         </select>
@@ -566,7 +575,7 @@ const AgentTasksPanel: React.FC = () => {
                         placeholder={t('tasks.agent_ph')}
                         style={{ width: 140 }}
                     />
-                    {selectedAgentIdentity && (
+                    {selectedAgentIdentity && selectedAgentIdentity.displayName !== UNKNOWN_AGENT_LABEL && (
                         <span
                             style={{
                                 display: 'inline-flex',
