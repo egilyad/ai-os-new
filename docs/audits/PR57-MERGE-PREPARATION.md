@@ -374,3 +374,25 @@ No content-level resolution is needed for these files.
 - Identical final content: `robots.txt`, `sitemap.xml`, `MemoryPanel.tsx`.
 - Retain PR source changes: PermissionMatrix logging, demo-mode input widening, memory worker rejection handling, subject to merged-tree tests.
 - No merged-tree build, npm install, typecheck, or test run has been performed. The actual Git merge conflict list remains unverified.
+
+
+## Three-way review of remaining tests and panel support — stage 6
+
+### Test files whose final blobs already match
+
+The following PR patches are already represented identically in the main final tree; SHA comparison confirms no final content divergence:
+- `src/components/AlertsTab.test.tsx`: both final SHA `2022280b5e2d7733e1f67e05bfc4036dabb255fa`. The Slack provider fixture change is already in main.
+- `src/components/DirectorPanel/RunTab.test.tsx`: both final SHA `d0835ccb3a5de95b5e0804373ff7f46dd803cd57`. The explicit `SessionCheckpoint[]` type for getCheckpoints is already in main.
+- `src/kernel/services/orchestrator/mission-run.integration.test.ts`: both final SHA `c598223ce01d647ac1a3c845fb4f8b33d44c3ecb`. The history stub's `listFailures` method is already in main.
+
+### Test files with actual final divergence
+
+- `src/kernel/services/notification-inbox-service.test.ts`: main SHA `9b7e80d5062261f1f6c3ebf4f95d69bf1662fe8a`; PR SHA `4c887774f4f7c50eed3bd1cf9d4735d26469a326`. PR replaces `vi.fn(async ...)` wrappers for fake DB `getKv`/`setKv` with direct async functions. This is a test-double implementation change only. Retain if the test is not asserting mock call counts/arguments and the service relies only on the async KV contract; run the test after merge.
+- `src/kernel/services/project-graph/run-provenance-link-service.test.ts`: main SHA `059ccdd9cd02381316c0b713f4d0e4696ed6069d`; PR SHA `51c56ed0feecdc53c99fd4ea56ae89a1ea8e1227`. PR adds `deps as unknown as ConstructorParameters<typeof RunProvenanceLinkService>[0]` at two construction sites. This suppresses structural type checking of the fake dependencies. Do not accept the cast as a preferred resolution without verifying the fake's exact shape against the constructor contract; better to update fakeDeps to satisfy the declared dependency type.
+
+### Stage 6 outcome
+
+- 5 test files checked by final SHA and patch.
+- 3 are already identical across main and PR; no manual merge resolution required.
+- 2 differ; one is a fake DB implementation adjustment, one weakens a test's type contract via double cast.
+- No tests were executed in this environment.
