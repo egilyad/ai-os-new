@@ -637,3 +637,5 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `AgentsPanelView` now resolves the canonical topology identity before creating delete-confirmation state, so the confirmation dialog uses the same display name regardless of whether deletion starts from the grid, table, or detail panel. The stored ID remains the deletion target.
 - Capability, infrastructure and policy tabs do not display agent identity; profile characteristics intentionally show role/configuration data. No identity remapping is needed there.
 - Role/persona/session identifiers remain outside `AgentIdentity` unless a topology agent ID is explicitly available.
+
+- `DebateRuntimePanel/AgentControlPanel` now checks `UNKNOWN_AGENT_LABEL` explicitly before falling back to the configured agent name. This prevents the unresolved-identity sentinel from appearing as a visible agent label; control actions continue to use the stable agent ID.
