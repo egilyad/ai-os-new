@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     buildTopologyForStrategy,
+    participantsToConfig,
     isKnownStrategy,
     resolveStrategyConfig,
     resolveStrategyConfigForMode,
@@ -14,6 +15,20 @@ const baseline: DebateParticipant[] = [
     { id: 'b', name: 'B', role: 'con' },
     { id: 'c', name: 'C', role: 'neutral' },
 ];
+
+describe('participantsToConfig identity mapping', () => {
+    it('keeps canonical agent identity separate from participant node identity', () => {
+        const participants: DebateParticipant[] = [
+            { id: 'participant-1', agentId: 'agent-canonical-1', name: 'Agent One', role: 'pro' },
+            { id: 'participant-2', name: 'Legacy Agent', role: 'con' },
+        ];
+
+        expect(participantsToConfig(participants)).toEqual([
+            { agentId: 'agent-canonical-1', nodeId: 'participant-1', modelId: undefined, provider: undefined, systemPrompt: undefined },
+            { agentId: 'participant-2', nodeId: 'participant-2', modelId: undefined, provider: undefined, systemPrompt: undefined },
+        ]);
+    });
+});
 
 describe('buildTopologyForStrategy', () => {
     it('defaults to roundtable for round_robin and strategies without handlers', () => {
