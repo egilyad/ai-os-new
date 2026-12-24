@@ -411,16 +411,18 @@ export class SessionManagerService implements ISessionManager {
         try {
             this.completedSessions = await loadHistoryList(this.debateStore, this.MAX_HISTORY);
             // Replay any saves that arrived while load was in flight
-            const pending = this._pendingHistorySaves.splice(0);
-            for (const session of pending) {
-                if (!this.completedSessions.some((s) => s.id === session.id)) {
-                    this.completedSessions.unshift(structuredClone(session));
+            // Saves may arrive while the preceding batch is being persisted.
+            // Drain again after each await before marking the history loaded.
+            while (this._pendingHistorySaves.length > 0) {
+                const pending = this._pendingHistorySaves.splice(0);
+                for (const session of pending) {
+                    if (!this.completedSessions.some((s) => s.id === session.id)) {
+                        this.completedSessions.unshift(structuredClone(session));
+                    }
                 }
-            }
-            if (this.completedSessions.length > this.MAX_HISTORY) {
-                this.completedSessions = this.completedSessions.slice(0, this.MAX_HISTORY);
-            }
-            if (pending.length > 0) {
+                if (this.completedSessions.length > this.MAX_HISTORY) {
+                    this.completedSessions = this.completedSessions.slice(0, this.MAX_HISTORY);
+                }
                 await persistHistoryList(this.debateStore, this.completedSessions);
             }
             this._historyLoaded = true;
