@@ -17,3 +17,9 @@
 
 ## Status
 No trial merge performed yet. Actual conflict list remains unverified. No changes to main or PR head. Do not merge PR until a real merge against current main, conflict resolution, typecheck, tests and CI have been completed. Record results and commits here.
+
+## Follow-up inspection
+- BatchProcessingPanel.tsx: main and PR both call cancelJob(runningJobId); PR adds early return when no job, main conditionally calls then clears state. These are not identical when no job is active; preserve intended state cleanup when resolving.
+- cross-tab-lock-service.ts: both versions validate owner and fencing token in heartbeat and release; main additionally updates the in-memory heartbeatAt. PR tracks fencingToken explicitly. Review stale release and takeover behavior in tests before choosing representation.
+- scripts/gen-wiki-site.mjs: both define WIKI_BASE; main also uses it for canonical URLs. Preserve canonical and sitemap behavior.
+- GitHub connector provides Git object creation but no automatic merge operation for branches. A true trial merge still needs a Git-capable environment; do not mark conflicts resolved or CI passed without it.
