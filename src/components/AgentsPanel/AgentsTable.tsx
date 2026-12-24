@@ -280,7 +280,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                             <button
                                                 onClick={() => onSelect(agent.id)}
                                                 title="Configure"
-                                                aria-label={`Configure ${agent.name}`}
+                                                aria-label={`Configure ${displayName}`}
                                                 style={{
                                                     width: 30,
                                                     height: 30,
@@ -305,8 +305,8 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                                 }
                                                 aria-label={
                                                     isActive
-                                                        ? `Pause ${agent.name}`
-                                                        : `Resume ${agent.name}`
+                                                        ? `Pause ${displayName}`
+                                                        : `Resume ${displayName}`
                                                 }
                                                 style={{
                                                     width: 30,
@@ -330,7 +330,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                             <button
                                                 onClick={() => onDuplicate(agent.id)}
                                                 title="Duplicate"
-                                                aria-label={`Duplicate ${agent.name}`}
+                                                aria-label={`Duplicate ${displayName}`}
                                                 style={{
                                                     width: 30,
                                                     height: 30,
@@ -348,11 +348,11 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                             </button>
                                             <button
                                                 onClick={() =>
-                                                    onDeleteRequest(agent.id, agent.name)
+                                                    onDeleteRequest(agent.id, displayName)
                                                 }
                                                 disabled={agent.system}
                                                 title={agent.system ? 'Built-in agent' : 'Delete'}
-                                                aria-label={`Delete ${agent.name}`}
+                                                aria-label={`Delete ${displayName}`}
                                                 style={{
                                                     width: 30,
                                                     height: 30,
