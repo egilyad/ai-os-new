@@ -482,3 +482,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Professional role labels, provider/model metadata, and persistence are unchanged.
 - Implementation commits: `d3c8bd13c58a01bd106edcf1ba67c1830201fea6` and `22411758c91895440e21f4ea23167a3846614b13`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Canonical identity fallback consistency (2026-12-24)
+
+- `src/components/AgentProtocolPanel.tsx` now distinguishes the resolver's `UNKNOWN_AGENT_LABEL` sentinel from a resolved identity. Registered-agent cards preserve their protocol-provided `agentName` when topology resolution is unavailable; message history uses the safe unknown-agent label rather than exposing unresolved source/target IDs as display names.
+- `src/components/AgentComparisonPanel.tsx` now preserves the agent service's stored name when canonical resolution is unavailable, both when building comparison entries and when rendering comparison cards.
+- `src/components/AgentsPanel/AgentDetailPanel.tsx` now uses the canonical display name consistently in the detail heading and avatar accessible name, retaining `agent.name` as the unresolved fallback. The professional `agent.role` remains a separate role label.
+- Stable agent IDs, comparison selection, protocol routing, and persistence remain unchanged.
+- Implementation commits: `62cc1be378998cfc3a9d1b1bd54d13fe0c6fc0a7`, `40c9a717667965679aeae96d898319a13611d112`, `cf045709e4179b120d5d3d0a1297959b0cffef1a`, `ece64a9aeb8c3c793ed433c013debb30a2ecdfb1`, and `3b7b44ce2b0a3aaf211a67390b3e8abe9996fa44`.
+- Validation remains deferred until the implementation batch is complete.
