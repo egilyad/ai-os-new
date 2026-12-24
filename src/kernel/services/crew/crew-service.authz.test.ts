@@ -32,9 +32,30 @@ describe('CrewService authorization', () => {
             /crew mutation denied/,
         );
         expect(assertAllowed).toHaveBeenCalledWith(
-            expect.objectContaining({ action: 'crew:create', actor: 'system' }),
+            expect.objectContaining({ action: 'crew:create', actor: 'anonymous', actorType: 'user' }),
         );
         expect(repo.putCrew).not.toHaveBeenCalled();
+    });
+
+    it('проверяет авторизацию для resume, human input и reset', async () => {
+        const { base } = makeDeps();
+        const assertAllowed = vi.fn(async () => {
+            throw new Error('crew mutation denied');
+        });
+        const svc = new CrewService({
+            ...base,
+            authorization: { assertAllowed } as never,
+        });
+
+        await expect(svc.resumeCrew('crew-1')).rejects.toThrow(/denied/);
+        await expect(svc.submitHumanTask('crew-1', 'task-1', 'output')).rejects.toThrow(/denied/);
+        await expect(svc.resetTasks('crew-1')).rejects.toThrow(/denied/);
+
+        expect(assertAllowed.mock.calls.map(([request]) => request.action)).toEqual([
+            'crew:resume',
+            'crew:submit-human-task',
+            'crew:reset-tasks',
+        ]);
     });
 
     it('без authorizationService локальный режим работает как раньше', async () => {
