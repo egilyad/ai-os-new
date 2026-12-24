@@ -53,5 +53,5 @@ export async function seedCrewsDemo(
                 assigneeId: 'agent-risk',
             },
         ],
-    }, 'service:crew-demo-seed');
+    }, { id: 'service:crew-demo-seed', type: 'service' });
 }
