@@ -216,3 +216,14 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - Commits in this implementation slice: e02fe6b (share JS), 1dc59fa (share CSS), b784ad1 (homepage), 9836f97 (Wiki page shell), 896e39e (asset copy + sitemap), 5979a4c (sitemap parser correction).
 - GitHub Actions were queued/pending for the updated branch at the last check: CI run 51576571004 and KGD Focused Tests run 51576570953. No successful result has been confirmed yet.
 - Remaining validation: run the Wiki generator and inspect generated HTML/assets; run it twice and verify sitemap does not grow on the second pass; verify homepage and Wiki paths under the GitHub Pages base path; inspect CSP headers and browser console. No merge/rebase performed; PR #57 remains Draft and mergeable=false.
+
+
+## SPA Share route metadata and Wiki synchronization — 2026-12-24
+
+- Corrected the generated Wiki documentation mirror after CI's `Wiki docs in sync` check identified stale values: source-less articles changed from 46 to 48; README-unreachable articles changed from 3 to 1, with the two now-reachable research entries removed from the list.
+- Restored final LF newlines on the seven generated Markdown/JSON mirrors and the generated Wiki health module, matching the repository generators' output.
+- Fixed `public/share.js` to resolve `document.title` and `window.location.href` at interaction time instead of capturing the initial page at script load. External share targets refresh when the menu opens; copy-link and native-share refresh again at action time, so React Router navigation does not share stale route metadata.
+- Added `src/tests/share-script.test.ts` covering SPA route changes, refreshed WhatsApp/Telegram/Facebook targets, copy-link after navigation while the menu remains open, and native Web Share metadata.
+- Commits: Wiki mirror synchronization `3240449` through `cd6dc4f`; SPA Share fix `ccd6ce8`; focused test `e67041e`, origin-independent URL assertions `6ec43bd`.
+- CI run `51586719788` (run #3528) started on the first implementation head; Browser Sidecar tests passed while type-check/lint, security, Windows Host Authority, Presence and KGD were still running at the last inspection. A subsequent CI run #3529 was queued for the latest test assertion commit. No complete green CI result is claimed yet.
+- No changes to `main`; PR #57 remains Draft and unmerged. Full test/build/E2E validation remains gated on the fresh CI result.
