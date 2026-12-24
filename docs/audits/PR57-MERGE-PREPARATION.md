@@ -53,3 +53,103 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 В обеих версиях `src/kernel/services/cross-tab-lock-service.ts` метод `_releaseAllOwned()` удаляет запись из IndexedDB при совпадении только `ownerId`. При этом записи и локальная информация уже содержат `fencingToken`, а обычные `release()` и `heartbeat()` сверяют и ownerId, и fencingToken.
 
 Рекомендация для итоговой объединённой версии: в `_releaseAllOwned()` удалять запись только при совпадении обоих значений: `existing.ownerId === this._ownerId && existing.fencingToken === info.fencingToken`. Это дополнительное усиление, общее для main и PR, не исправление, уже присутствующее в PR. Сохранить PR-структуру `_heldLocks` с явными `resourceId`, `ttl` и `fencingToken`; после изменения добавить тест, где token локально устарел, а IndexedDB содержит более новый token того же owner.
+
+
+## Полный перечень изменений main относительно merge-base (проверка 2026-12-24)
+
+Получены все 789 изменённых путей PR #57 через постраничный список GitHub, отдельно — 75 путей, изменённых в `main` относительно общего предка `d0c323f`. Пересечение рассчитано по полным спискам путей, а не по ограниченному compare-preview:
+
+- main: 75 файлов;
+- PR: 789 файлов;
+- общие пути: 52;
+- изменены только в main: 23.
+
+### Изменены только в main — должны сохраниться при merge
+
+**See Guru / учебные страницы (20 путей):**
+- `see-guru-landing/index.html`
+- `see-guru-media-hub/index.html`
+- `seeguru-articles/index.html`
+- `seeguru/index.html`
+- `seeguru/lessons/asking-directions/index.html`
+- `seeguru/lessons/at-a-cafe/index.html`
+- `seeguru/lessons/at-the-supermarket/index.html`
+- `seeguru/lessons/daily-routine/index.html`
+- `seeguru/lessons/everyday-activities/index.html`
+- `seeguru/lessons/index.html`
+- `seeguru/lessons/introductions/index.html`
+- `seeguru/lessons/polite-requests/index.html`
+- `seeguru/lessons/repeat-please/index.html`
+- `seeguru/lessons/talking-about-family/index.html`
+- `seeguru/lessons/talking-about-weather/index.html`
+- `seeguru/lessons/train-station/index.html`
+- `seegurushcool/index.html`
+- `speak-english-gulf/index.html`
+
+**Workflow и проектные страницы:**
+- `.github/workflows/see-guru-pages.yml`
+- `.github/workflows/sync-wiki-once.yml`
+- `website/index.html`
+
+**Kernel services:**
+- `src/kernel/services/notification-inbox-service.ts`
+- `src/kernel/services/overview-hub-service.ts`
+
+### Общие пути (52)
+
+Общие пути требуют трёхсторонней проверки и сохранения обеих сторон там, где изменения независимы:
+
+- `docs/graph.json`
+- `docs/inventory.json`
+- `docs/manifest.json`
+- `docs/wiki/README.md`
+- `docs/wiki/dev-checks.md`
+- `docs/wiki/dev-reality-map.md`
+- `docs/wiki/docs-health.md`
+- `docs/wiki/docs-inventory.md`
+- `docs/wiki/research-google-spannercg.md`
+- `docs/wiki/research-starnet-agent-station.md`
+- `index.html`
+- `package-lock.json`
+- `robots.txt`
+- `scripts/gen-wiki-site.mjs`
+- `sitemap.xml`
+- `src/components/AlertsTab.test.tsx`
+- `src/components/BatchProcessingPanel.tsx`
+- `src/components/DirectorPanel/RunTab.test.tsx`
+- `src/components/MemoryPanel/MemoryPanel.tsx`
+- `src/components/RolesPanel/PermissionMatrix.tsx`
+- `src/components/WikiPanel/wiki-articles.ts`
+- `src/components/WikiPanel/wiki-component-specs.ts`
+- `src/components/WikiPanel/wiki-research-spannercg.ts`
+- `src/components/WikiPanel/wiki-research-starnet.ts`
+- `src/generated/wiki-checks.ts`
+- `src/generated/wiki-coverage.ts`
+- `src/generated/wiki-docs-health.ts`
+- `src/generated/wiki-docs-index.ts`
+- `src/generated/wiki-docs-inventory.ts`
+- `src/generated/wiki-graph.ts`
+- `src/kernel/services/assistant/assistant-service.test.ts`
+- `src/kernel/services/cross-tab-lock-service.ts`
+- `src/kernel/services/cross-tab-state.ts`
+- `src/kernel/services/notification-inbox-service.test.ts`
+- `src/kernel/services/orchestrator/mission-run.integration.test.ts`
+- `src/kernel/services/orchestrator/run-history-service.test.ts`
+- `src/kernel/services/project-graph/run-provenance-link-service.test.ts`
+- `src/kernel/services/tool-pipeline/permission-middleware.ts`
+- `src/kernel/utils/demo-mode.ts`
+- `src/kernel/workers/memory.worker.ts`
+- `website/publications/action-audit/index.html`
+- `website/publications/agent-coordination/index.html`
+- `website/publications/agent-permissions/index.html`
+- `website/publications/agent-roles/index.html`
+- `website/publications/event-journal/index.html`
+- `website/publications/index.html`
+- `website/publications/knowledge-graph/index.html`
+- `website/publications/memory-context/index.html`
+- `website/publications/multi-agent-team/index.html`
+- `website/publications/research-to-action/index.html`
+- `website/publications/self-verification/index.html`
+- `website/publications/task-handoff/index.html`
+
+Важно: 52 общих пути — это пересечение имён, а не 52 подтверждённых конфликтов. GitHub API сообщает mergeable=false; точный список конфликтных участков ещё требует merge-tree / локального git merge. Все 23 main-only пути должны остаться в итоговом дереве; это не означает, что нужно вручную копировать их в PR.
