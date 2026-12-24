@@ -71,6 +71,21 @@ describe('AuthorizationService (SPEC_08)', () => {
         await expect(svc.assertAllowed(req('a', 'b', 'c'))).resolves.toBeUndefined();
     });
 
+    it('assertAllowed blocks ask until an approval flow resolves it', async () => {
+        const svc = new AuthorizationService();
+        await svc.setRules([
+            { id: 'needs-approval', subject: '*', action: '*', resource: '*', effect: 'ask' },
+        ]);
+
+        await expect(svc.evaluate(req('a', 'b', 'c'))).resolves.toMatchObject({
+            effect: 'ask',
+            matchedRule: 'needs-approval',
+        });
+        await expect(svc.assertAllowed(req('a', 'b', 'c'))).rejects.toThrow(
+            /approval required/i,
+        );
+    });
+
     it('onDecision уведомляет наблюдателей, не ломая решение', async () => {
         const svc = new AuthorizationService();
         let seen: string | undefined;
