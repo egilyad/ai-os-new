@@ -27,6 +27,9 @@ export function SessionOverviewTab({
     cognitivePressure,
 }: SessionOverviewTabProps) {
     const { t } = useTranslation();
+    const thinkingAgentName = thinkingAgentId
+        ? resolveAgentIdentity(thinkingAgentId).displayName
+        : undefined;
     return (
         <div style={grid2}>
             <div>
@@ -79,7 +82,9 @@ export function SessionOverviewTab({
                                 }}
                             />
                             {t('debate_runtime.thinking', {
-                                agent: thinkingAgentId,
+                                agent: thinkingAgentName === UNKNOWN_AGENT_LABEL
+                                    ? UNKNOWN_AGENT_LABEL
+                                    : thinkingAgentName,
                             })}
                         </motion.span>
                     )}
@@ -93,9 +98,7 @@ export function SessionOverviewTab({
                 >
                     {selected.agentStates.map((a) => {
                         const identity = resolveAgentIdentity(a.agentId);
-                        const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
-                            ? identity.displayName
-                            : a.agentId;
+                        const displayName = identity.displayName;
                         return (
                         <div
                             key={a.agentId}
