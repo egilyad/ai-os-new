@@ -113,7 +113,7 @@ export function SessionOverviewTab({
                                 url={identity.avatar.url}
                                 color={identity.avatar.color}
                                 emoji={identity.avatar.emoji}
-                                status={a.phase === 'error' ? 'error' : a.phase === 'paused' ? 'paused' : a.phase === 'active' || a.phase === 'streaming' ? 'active' : undefined}
+                                status={a.phase === 'errored' || a.phase === 'rate-limited' || a.phase === 'timed-out' ? 'error' : a.phase === 'thinking' || a.phase === 'streaming' ? 'active' : undefined}
                             />
                             <span
                                 style={{
