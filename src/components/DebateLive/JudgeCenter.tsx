@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useDebateLiveStore } from '../../stores/debateLiveStore';
 import type { TopologyNode } from '../../kernel/contracts/debate-runtime';
 import { JudgeScales } from './JudgeScales';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface Props {
@@ -15,6 +15,8 @@ export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
     const isEvaluating = phase === 'consensus' || phase === 'summarizing';
     const judgeWeights = useDebateLiveStore((s) => s.judgeWeights);
     const identity = resolveAgentIdentity(judge.id);
+    const displayName =
+        identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : judge.label || judge.id;
 
     return (
         <motion.div
@@ -47,7 +49,7 @@ export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
         >
             <AgentAvatar
                 agentId={judge.id}
-                name={identity.displayName}
+                name={displayName}
                 size={34}
                 visualKind={identity.avatar.url ? undefined : identity.avatar.visualKind ?? 'management'}
                 url={identity.avatar.url}
@@ -68,7 +70,7 @@ export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
                     lineHeight: 1.2,
                 }}
             >
-                {resolveAgentIdentity(judge.id).displayName}
+                {displayName}
             </span>
         </motion.div>
     );
