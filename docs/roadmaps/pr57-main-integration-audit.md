@@ -41,3 +41,12 @@ Commit d1a02f2 imported root robots.txt, sitemap.xml and website/publications/in
 ## Publication pages completed
 
 Imported all 10 missing individual `website/publications/*/index.html` pages listed in the main comparison (commits 64d7620 through 3e0ffd5). Index and crawler files imported earlier. Deployment and link validation remain pending; no main branch changes.
+
+
+## Kernel and UI reconciliation
+
+- Applied main's `isDemoKey` signature allowing a missing ID before key creation (df71491).
+- Applied main's memory import metadata normalization (5fcb7d6).
+- Cross-tab state and memory worker match between branches. Kept feature implementations of cross-tab lock, notification inbox, overview hub and permission middleware; import paths and lock lifecycle differ and need targeted tests before any further changes.
+- Batch cancel handler is functionally equivalent; retained feature version. Test differences remain to be reconciled, especially assistant browser quarantine and run history mocks.
+- No full merge commit yet. Generated Wiki artifacts must be regenerated against the combined tree; CI and deployment validation pending.
