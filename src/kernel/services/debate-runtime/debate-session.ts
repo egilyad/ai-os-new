@@ -222,6 +222,7 @@ export class DebateSession implements IDebateSession {
             id: this.id,
             topic: this.topic,
             topology: { ...this.topology },
+            participants: this.participants.map((participant) => ({ ...participant })),
             phase: this._sm.current,
             round: this._round,
             version: this._version,
