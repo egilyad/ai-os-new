@@ -7,6 +7,7 @@ import ModuleInfo from '../ModuleInfo';
 import { Button, AgentDisplay } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
 import { useDebateArguments } from '../../hooks/useDebateArguments';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 
 type Arg = { id: string; agentId: string; agentName: string; content: string; round: number };
 
@@ -76,14 +77,16 @@ export const MetaAgentPanel: React.FC = () => {
     }, [sessionId]);
 
     const handleGet = () => {
-        const name = agents.find((a) => a.id === agentId)?.name ?? agentId;
+        const selectedAgent = agents.find((a) => a.id === agentId);
+        const name = selectedAgent ? resolveAgentIdentity(selectedAgent.id).displayName : agentId;
         const d = controller.getDirective(graphSession, agentId, name, argList, round);
         setDirective(d);
     };
 
     const allDirectives = agents.map((a) => {
-        const d = controller.getDirective(graphSession, a.id, a.name, argList, round);
-        return { agentId: a.id, agentName: a.name, directive: d };
+        const agentName = resolveAgentIdentity(a.id).displayName;
+        const d = controller.getDirective(graphSession, a.id, agentName, argList, round);
+        return { agentId: a.id, agentName, directive: d };
     });
 
     return (
@@ -187,7 +190,7 @@ export const MetaAgentPanel: React.FC = () => {
                     >
                         {agents.map((a) => (
                             <option key={a.id} value={a.id}>
-                                {a.name}
+                                {resolveAgentIdentity(a.id).displayName}
                             </option>
                         ))}
                     </select>
@@ -266,7 +269,7 @@ export const MetaAgentPanel: React.FC = () => {
                         }}
                     >
                         <Zap size={16} color="#8b5cf6" /> Directive —{' '}
-                        {agents.find((a) => a.id === agentId)?.name} r{round}
+                        {agentId ? resolveAgentIdentity(agentId).displayName : ''} r{round}
                     </div>
                     {!directive ? (
                         <div
