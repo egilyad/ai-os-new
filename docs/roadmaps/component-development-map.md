@@ -491,3 +491,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Stable agent IDs, comparison selection, protocol routing, and persistence remain unchanged.
 - Implementation commits: `62cc1be378998cfc3a9d1b1bd54d13fe0c6fc0a7`, `40c9a717667965679aeae96d898319a13611d112`, `cf045709e4179b120d5d3d0a1297959b0cffef1a`, `ece64a9aeb8c3c793ed433c013debb30a2ecdfb1`, and `3b7b44ce2b0a3aaf211a67390b3e8abe9996fa44`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Agent Card unresolved-name fallback (2026-12-24)
+
+- `src/components/AgentsPanel/AgentCard.tsx` now distinguishes the `UNKNOWN_AGENT_LABEL` resolver sentinel from a resolved canonical identity.
+- The card's visible title, avatar name, accessible card label, pause/resume labels, and delete callback label use the canonical display name when resolved and preserve the agent service's `agent.name` otherwise.
+- Stable `agent.id` remains the operational identifier; role, status, actions, and persisted data are unchanged.
+- Implementation commit: `d247e1194767c0111e1f62dca351b7c8cc7c9818`.
+- Validation remains deferred until the implementation batch is complete.
