@@ -510,3 +510,34 @@ Final SHA is identical on main and PR: `6dfc882ce2d98d23129ffe51dc774649e755ad4a
 - Add the unload cleanup fencing-token comparison as a merged-tree hardening change.
 - `cross-tab-state.ts` is identical at both branch tips; no merge action required.
 - Regression tests remain unrun.
+
+
+## Coverage checkpoint — all 52 shared paths reviewed
+
+The complete intersection inventory contains 52 shared paths. Across stages 1–10 and the earlier Wiki/generated-artifact stages, each shared path has now been reviewed by final blob SHA, PR patch, or both:
+
+- 12 publication HTML files: final SHA identical.
+- 2 research Markdown documents: final SHA identical.
+- 5 Wiki Markdown reports: final content differs; regenerate derived metrics after source reconciliation.
+- 9 graph/inventory/generated artifacts: all final SHA differ; regenerate from merged sources.
+- Remaining 24 application, test, runtime and root configuration paths: reviewed individually. Some final blobs are identical despite PR patches relative to merge-base; the genuine divergent files and their recommended resolution are recorded above.
+
+This is a content-level path reconciliation, not a Git merge simulation. A shared pathname is not automatically a merge conflict, and different final blob SHA is not automatically a conflict either. The exact conflict list still requires Git's three-way merge algorithm (`git merge-tree` or an equivalent Git-capable checkout).
+
+### Mergeability / CI boundary
+
+The PR remains a draft and the target branch has not been changed by this audit. The earlier GitHub comparison showed `mergeable: false` / `mergeable_state: dirty`, but the exact Git conflict set has not been returned by the available GitHub connector. The combined commit-status endpoint returned no status entries for either the PR head or the recorded main head; this is not evidence that a merged-tree build passes.
+
+No merge, rebase, cherry-pick, force-push, PR update, npm install, build, typecheck, unit test or integration test was performed. The only writes were audit documentation commits to `audit/pr57-merge-trial`.
+
+### Remaining blockers before a safe merge
+
+1. Produce a real three-way merge result in a Git-capable environment and enumerate actual conflicted paths.
+2. Resolve `index.html` by combining main SEO metadata with PR PWA/share setup.
+3. Keep PR `package.json` and `package-lock.json` aligned, and resolve the Node >=22.0.0 vs pdfjs-dist >=22.3.0 compatibility gap.
+4. Merge Wiki source corpus from both branches; regenerate graph/inventory/manifest/generated Wiki files from the merged source.
+5. Apply the recommended cross-tab unload fencing-token comparison and verify permission policy for the `system` principal.
+6. Restore strict typing in the provenance-link test fake rather than relying on a double cast.
+7. Run dependency install, typecheck, targeted tests, full test suites as practical, Wiki integrity/health checks, and production build on the merged tree.
+
+**Conclusion:** path-level review is complete; merge readiness is not. Do not merge PR #57 based solely on this audit. Keep main and PR head unchanged until the actual merge-tree and merged-tree validation are available.
