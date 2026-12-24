@@ -6,7 +6,7 @@ import { seedGroupChatDemo } from '../../kernel/services/rivals/groupchat-demo-s
 import { eventBus, EVENTS, orchestrator } from '../../kernel/instances';
 import type { GroupChat, SpeakerSelection } from '../../kernel/contracts/rivals';
 import { AgentDisplay, Button, StatusBadge } from '../../components/Common';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 const SELECTIONS: SpeakerSelection[] = ['auto', 'round_robin', 'manual'];
 
@@ -78,7 +78,8 @@ export default function GroupChatPanel() {
         if (!agentId) return member;
         const identity = resolveAgentIdentity(agentId);
         if (identity.displayName !== 'Unknown Agent') return identity.displayName;
-        return availableAgents.find((agent) => agent.id === agentId)?.label || member;
+        const sourceLabel = availableAgents.find((agent) => agent.id === agentId)?.label?.trim();
+        return sourceLabel && sourceLabel !== agentId ? sourceLabel : UNKNOWN_AGENT_LABEL;
     };
 
     useEffect(() => {
@@ -359,9 +360,12 @@ export default function GroupChatPanel() {
                             {availableAgents.map((n) => {
                                 const sel = memberIds.includes(n.id);
                                 const identity = resolveAgentIdentity(n.id);
-                                const displayName = identity.displayName !== 'Unknown Agent'
+                                const sourceLabel = n.label?.trim();
+                                const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
                                     ? identity.displayName
-                                    : n.label || n.id;
+                                    : sourceLabel && sourceLabel !== n.id
+                                        ? sourceLabel
+                                        : UNKNOWN_AGENT_LABEL;
                                 return (
                                     <button
                                         key={n.id}
