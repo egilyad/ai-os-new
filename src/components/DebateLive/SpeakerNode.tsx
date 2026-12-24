@@ -55,7 +55,9 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
     const displayName =
         identity.displayName !== UNKNOWN_AGENT_LABEL
             ? identity.displayName
-            : node.label || node.id;
+            : node.label?.trim() && node.label.trim() !== node.id
+              ? node.label.trim()
+              : UNKNOWN_AGENT_LABEL;
     const key = `${sessionId}:${node.id}`;
     const streamText = useDebateLiveStore((s) => s.streamingContent.get(key));
     const thinking = useDebateLiveStore((s) => s.currentThinking.get(key));
