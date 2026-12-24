@@ -791,3 +791,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commits:** `3c3a2a32a5f1b0bc1f8232007eee406f8d06b3b6`, `aaa292e79da7aaef01e5bd04594b680fa8f0ae66`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+### Debate voting identity (2026-12-24)
+
+- `src/components/DebatePanel/VotePanelSection.tsx`: handle the canonical unknown sentinel explicitly; use a distinct source label or the shared unknown label. Vote IDs and persistence unchanged.
+- Reviewed `ActivitySection.tsx` and `DebateVerdictPanel.tsx`: metrics and verdict argument names are historical result snapshots; retain their recorded labels. Tournament participants without an agent ID remain separate from topology identities.
+
+**Commit:** `91abe8020e186ccc6d21506f172e3fc5ef8eee5e`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
