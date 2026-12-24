@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AuthorizationService } from './authorization-service';
+import { LOCAL_USER_ACTOR } from '../../contracts/authorization';
 
 const req = (actor: string, action: string, resource: string) => ({
     actor,
@@ -56,6 +57,32 @@ describe('AuthorizationService (SPEC_08)', () => {
             { id: 'r1', subject: '*', action: '*', resource: '*', effect: 'allow', enabled: false },
         ]);
         expect((await svc.evaluate(req('a', 'b', 'c'))).effect).toBe('deny');
+    });
+
+    it('allows the explicit local owner only for the local-user subject type', async () => {
+        const svc = new AuthorizationService([
+            {
+                id: 'local-user:crew-operations',
+                subject: 'local-user',
+                subjectType: 'user',
+                action: 'crew:*',
+                resource: '*',
+                effect: 'allow',
+            },
+        ]);
+
+        await expect(svc.assertAllowed({
+            actor: LOCAL_USER_ACTOR.id,
+            actorType: LOCAL_USER_ACTOR.type,
+            action: 'crew:start',
+            resource: 'crew-1',
+        })).resolves.toBeUndefined();
+        await expect(svc.assertAllowed({
+            actor: LOCAL_USER_ACTOR.id,
+            actorType: 'service',
+            action: 'crew:start',
+            resource: 'crew-1',
+        })).rejects.toThrow(/denied/i);
     });
 
     it('requires the actor type to match a typed policy subject', async () => {
