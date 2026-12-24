@@ -731,3 +731,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commits:** `1a81827f8aa4b1b0000ba6799a838e533836c2fc`, `bd46edb7c7606e86b33eddc3614e8d0334000a5f`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+### Replay and role/session boundaries (2026-12-24)
+
+- `src/components/DebateReplayEventDetail.tsx`: unresolved event agent IDs now render `UNKNOWN_AGENT_LABEL` rather than the raw ID. The original event payload remains unchanged and available in the detail view.
+- Reviewed `RolesPanel/TeamPipeline.tsx`, `TeamChat.tsx`, `TeamWizard.tsx`, and `TeamsTab.tsx`: role IDs represent role-team participants, not established topology agent IDs; preserve role semantics.
+- Reviewed chat session management, session hub, workflow list and topology gallery: session, workflow and topology names are not agent identities.
+
+**Commit:** `19bbf5dc86715c5d60eb1245ef69acca6053a3e6`.
+
+**Validation:** unit/TS/build/E2E/CI remain deferred; not run in this batch.
