@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { PlayerStatus } from './DebateReplayTypes';
 import type { TimelineEntry } from '../kernel/contracts/debate-runtime';
-import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../kernel/services/agent-identity';
 import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 interface Props {
@@ -19,6 +19,9 @@ const DebateReplayEventDetail: React.FC<Props> = ({ currentEvent, replayStatus }
     const needsTruncate = rawContent.length > limit;
     const eventAgentId = (currentEvent?.payload as { agentId?: string })?.agentId;
     const eventIdentity = eventAgentId ? resolveAgentIdentity(eventAgentId) : null;
+    const eventDisplayName = eventIdentity && eventIdentity.displayName !== UNKNOWN_AGENT_LABEL
+        ? eventIdentity.displayName
+        : eventAgentId;
     const display = expanded ? rawContent : rawContent.slice(0, limit);
     return (
         <AnimatePresence>
@@ -52,7 +55,7 @@ const DebateReplayEventDetail: React.FC<Props> = ({ currentEvent, replayStatus }
                             {eventAgentId && eventIdentity && (
                                 <AgentAvatar
                                     agentId={eventAgentId}
-                                    name={eventIdentity.displayName}
+                                    name={eventDisplayName || eventIdentity.displayName}
                                     size={26}
                                     visualKind={eventIdentity.avatar.url ? undefined : eventIdentity.avatar.visualKind ?? 'general'}
                                     url={eventIdentity.avatar.url}
@@ -62,7 +65,7 @@ const DebateReplayEventDetail: React.FC<Props> = ({ currentEvent, replayStatus }
                             )}
                             <span>
                                 Current: {currentEvent.type}
-                                {eventAgentId ? ` — ${eventAgentId}` : ''}
+                                {eventDisplayName ? ` — ${eventDisplayName}` : ''}
                             </span>
                         </div>
                         <div
