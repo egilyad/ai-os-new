@@ -33,6 +33,9 @@ import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 import { RESEARCH_ARTICLES } from './wiki-research-imports';
 import { COMPONENT_SPEC_ARTICLES } from './wiki-component-specs';
 
+import { SPANNERCG_ARTICLE } from './wiki-research-spannercg';
+import { STARNET_ARTICLE } from './wiki-research-starnet';
+
 export type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 
 export const WIKI_SECTIONS: WikiSection[] = [
@@ -5061,6 +5064,8 @@ SuperAgents OS использует мягкую кремово-терракот
 
 /** Full corpus: hand-written core articles + per-zone audit articles + dev handbook. */
 export const WIKI_ARTICLES: WikiArticle[] = [
+    SPANNERCG_ARTICLE,
+    STARNET_ARTICLE,
     SYSTEM_AUDIT_PROMPT_ARTICLE,
     GRAPH_WORKBENCH_ARTICLE,
     AI_GRAPH_BUILDER_ARTICLE,

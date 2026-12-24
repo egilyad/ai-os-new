@@ -26,3 +26,8 @@ No merge has been performed by this audit. Do not treat the compare file list as
 - Main's inline share widget is not copied: current CSP blocks inline scripts; review a CSP-compatible implementation separately.
 - Permission middleware: feature evaluates the system permission store even when authorization allows; retain this stricter behavior pending integration tests.
 - No merge commit yet; remaining main changes, generated artifacts and CI still require reconciliation.
+
+
+## Research integration — SpannerCG and StarNet
+
+Imported both research notes from main into docs/wiki and WikiPanel, registering both articles in WIKI_ARTICLES. Research remains preliminary (needs-check). Main unchanged. CI verification pending.
