@@ -44,7 +44,7 @@ const getAgentsFromTopology = (): AgentLiveState[] => {
             name:
                 identity.displayName !== UNKNOWN_AGENT_LABEL
                     ? identity.displayName
-                    : n.label || n.id,
+                    : n.label && n.label !== n.id ? n.label : UNKNOWN_AGENT_LABEL,
             status: orchestrator.isNodeDisabled?.(n.id) ? 'paused' : 'idle',
             health: 'healthy',
             model: n.config?.model || 'auto',
