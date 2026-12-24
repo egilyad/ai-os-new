@@ -37,8 +37,18 @@ export const registerPhase82: Phase = (helpers, ctx) => {
 
     register('authorizationService', () => new AuthorizationService([
         {
+            id: 'local-user:crew-operations',
+            subject: 'local-user',
+            subjectType: 'user',
+            action: 'crew:*',
+            resource: '*',
+            effect: 'allow',
+            priority: 100,
+        },
+        {
             id: 'system:crew-demo-seed:create',
             subject: 'service:crew-demo-seed',
+            subjectType: 'service',
             action: 'crew:create',
             resource: 'crew',
             effect: 'allow',
@@ -47,6 +57,7 @@ export const registerPhase82: Phase = (helpers, ctx) => {
         {
             id: 'system:agent-forge:create',
             subject: 'service:agent-forge',
+            subjectType: 'service',
             action: 'crew:create',
             resource: 'crew',
             effect: 'allow',
