@@ -32,6 +32,7 @@ export interface CrewServiceDeps {
     repository: CrewRepository;
     eventBus: IEventBus;
     executor?: ICrewTaskExecutor;
+    /** Optional only for isolated legacy unit fixtures; runtime DI requires this dependency. */
     authorization?: IAuthorizationService;
 }
 
