@@ -19,7 +19,7 @@ import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { RoleCharacter } from '../Common/RoleCharacter';
 import { AgentDisplay } from '../Common/AgentDisplay';
 import { orchestrator } from '../../kernel/instances';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 const councilService = lazyService<ICouncilService>('councilService');
 
@@ -91,7 +91,9 @@ export const CouncilPanel: React.FC = () => {
             const identity = resolveAgentIdentity(node.id);
             return {
                 id: node.id,
-                name: identity.displayName !== 'Unknown Agent' ? identity.displayName : (node.label || node.id),
+                name: identity.displayName !== UNKNOWN_AGENT_LABEL
+                    ? identity.displayName
+                    : (node.label?.trim() || UNKNOWN_AGENT_LABEL),
             };
         });
     const sessions = useCouncilStore((s) => s.sessions);
