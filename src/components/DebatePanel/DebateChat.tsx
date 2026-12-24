@@ -159,6 +159,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                     agentId={arg.agentId}
                                     name={identity.displayName}
                                     size={44}
+                                    visualKind={identity.avatar.visualKind}
                                     color={identity.avatar.color}
                                     emoji={identity.avatar.emoji}
                                     url={identity.avatar.url}
