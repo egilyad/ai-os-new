@@ -400,7 +400,13 @@ export class RoleService {
         try {
             const count = await this.deps.rolesStore.count();
             if (count > 0) {
-                this.roles = await this.deps.rolesStore.toArray();
+                this.roles = (await this.deps.rolesStore.toArray()).map((role) => {
+                    // Existing installations already have built-in roles in IndexedDB.
+                    // Fill only missing visual defaults; preserve user-selected outfits.
+                    const preset = role.isBuiltin ? DEFAULT_ROLES.find((item) => item.id === role.id) : undefined;
+                    if (!preset?.metadata.visualKind || role.metadata.visualKind) return role;
+                    return { ...role, metadata: { ...role.metadata, visualKind: preset.metadata.visualKind } };
+                });
             } else {
                 this.roles = DEFAULT_ROLES;
                 await this.deps.rolesStore.bulkAdd(this.roles);
