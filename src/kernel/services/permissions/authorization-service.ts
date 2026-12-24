@@ -39,6 +39,7 @@ export class AuthorizationService implements IAuthorizationService {
                 (r) =>
                     (r.enabled ?? true) &&
                     matchPattern(r.subject, req.actor) &&
+                    (!r.subjectType || r.subjectType === req.actorType) &&
                     matchPattern(r.action, req.action) &&
                     matchPattern(r.resource, req.resource),
             )
