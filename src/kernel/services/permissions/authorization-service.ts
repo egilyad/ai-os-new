@@ -14,8 +14,12 @@ import { matchPattern } from '../../contracts/authorization';
  * совпадение выигрывает. Если совпадений нет → deny.
  */
 export class AuthorizationService implements IAuthorizationService {
-    private _rules: AuthorizationRule[] = [];
+    private _rules: AuthorizationRule[];
     private _listeners: Array<(req: AuthzRequest, dec: AuthzDecision) => void> = [];
+
+    constructor(initialRules: AuthorizationRule[] = []) {
+        this._rules = [...initialRules];
+    }
 
     async assertAllowed(req: AuthzRequest): Promise<void> {
         const dec = await this.evaluate(req);
