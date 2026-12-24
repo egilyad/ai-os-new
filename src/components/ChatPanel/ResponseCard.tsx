@@ -29,6 +29,8 @@ import {
 } from '../../styles/common';
 import { useTranslation } from '../../i18n/useTranslation';
 import { getProviderColor } from './chat-panel-utils';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface ResponseCardProps {
     res: ChatResponse;
@@ -70,6 +72,7 @@ const ResponseCard: React.FC<ResponseCardProps> = memo(
         const routingInfo = showWhy ? getLatestRouting() : null;
         const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
         const color = getProviderColor(res?.provider);
+        const agentIdentity = res.agentId ? resolveAgentIdentity(res.agentId) : null;
         const isStreaming = res.status === 'loading' || res.status === 'streaming';
         const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -138,19 +141,31 @@ const ResponseCard: React.FC<ResponseCardProps> = memo(
                                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color }}>
                                     {res.provider}
                                 </span>
-                                {res.agentId && (
+                                {res.agentId && agentIdentity && (
                                     <span
                                         style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 5,
                                             fontSize: '0.6rem',
                                             color: 'var(--purple-muted)',
                                             background: 'rgba(167,139,250,0.15)',
                                             padding: '2px 6px',
-                                            borderRadius: 4,
+                                            borderRadius: 8,
                                             fontWeight: 700,
                                         }}
-                                        title={`Agent: ${res.agentId}`}
+                                        title={`Agent: ${agentIdentity.displayName} (${res.agentId})`}
                                     >
-                                        🤖 {res.agentId.slice(0, 12)}
+                                        <AgentAvatar
+                                            agentId={res.agentId}
+                                            name={agentIdentity.displayName}
+                                            size={20}
+                                            visualKind={agentIdentity.avatar.visualKind ?? 'general'}
+                                            url={agentIdentity.avatar.url}
+                                            color={agentIdentity.avatar.color}
+                                            emoji={agentIdentity.avatar.emoji}
+                                        />
+                                        {agentIdentity.displayName || res.agentId.slice(0, 12)}
                                     </span>
                                 )}
                                 {isStreaming && (
