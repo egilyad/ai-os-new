@@ -433,3 +433,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Debate verdict key-argument records currently expose `agentName` without a canonical `agentId`; the UI retains that stored snapshot rather than guessing an identity mapping.
 - Implementation commits: `2225bee0a926ccf3fbce37a86dd07da76e85fdc0`, `8cf889e4628b2a16bbdfa48d3adbc452e934db9c`, `285e5013af02b83f8dd0c5c6206023ed06fe46f2`.
 - Validation remains deferred with the PR #57 implementation batch.
+
+### Debate History legacy participant labels (2026-12-24)
+
+- `src/components/DebatePanel/HistoryItem.tsx` now prefers canonical `AgentIdentity.displayName` for legacy participants when `agentId` (or the legacy participant ID) resolves to a known agent.
+- The stored participant name remains a fallback for historical records whose IDs cannot be resolved; no historical debate data is rewritten.
+- The argument filter now uses canonical names for resolvable argument agent IDs, with the stored argument name/ID retained as fallback.
+- Existing `AgentDisplay` rendering for participants with explicit `agentId` remains unchanged.
+- Implementation commit: `9519d706622a705342b6a02a95cc43acecc44786`.
+- Validation remains deferred with the PR #57 implementation batch.
