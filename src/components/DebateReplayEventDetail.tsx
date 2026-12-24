@@ -21,7 +21,7 @@ const DebateReplayEventDetail: React.FC<Props> = ({ currentEvent, replayStatus }
     const eventIdentity = eventAgentId ? resolveAgentIdentity(eventAgentId) : null;
     const eventDisplayName = eventIdentity && eventIdentity.displayName !== UNKNOWN_AGENT_LABEL
         ? eventIdentity.displayName
-        : eventAgentId;
+        : eventAgentId ? UNKNOWN_AGENT_LABEL : null;
     const display = expanded ? rawContent : rawContent.slice(0, limit);
     return (
         <AnimatePresence>
