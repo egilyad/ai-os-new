@@ -589,3 +589,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Adjacent review: `AgentMarketplacePanel` author is marketplace attribution text, not a verified topology agent; `PersonaSelector` and persona operations use persona IDs; `GraphChatSidebar` cache scope uses the dedicated `ai-graph-builder` system actor; `AgentHistoryTab` uses agentId only for version lookup/rollback. These were intentionally not remapped to AgentIdentity.
 - Implementation commit: `ba30856ea8132f701100c5cd0c5cb22b87aedafa`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Agent Journal entry creation and filter identity consistency (2026-12-24)
+
+- `src/components/AgentJournalPanel/JournalAddForm.tsx` now resolves the selected topology agent through canonical `AgentIdentity.displayName` before storing the journal's descriptive `agentName`. If unresolved, it retains a meaningful source name and avoids using a bare internal ID as the visible name.
+- `src/components/AgentJournalPanel.tsx` now labels the active-agent filter chip with canonical identity first, then a meaningful persisted journal name, and finally `UNKNOWN_AGENT_LABEL`.
+- Journal records, stable `agentId` values, filtering, service persistence and historical entries are unchanged.
+- Implementation commits: `6a7fe23e4164a971422ea986c282d5f313f352a8`, `db2a7b32cc26ce999ed787adbb212778c5ab1c3e`.
+- Validation remains deferred until the implementation batch is complete.
