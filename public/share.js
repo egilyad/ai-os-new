@@ -21,15 +21,20 @@
   var toggle = root.querySelector('#sa-share-toggle');
   var menu = root.querySelector('#sa-share-menu');
   var status = root.querySelector('#sa-share-status');
-  var title = document.title;
-  var url = window.location.href;
+  function getPageData() {
+    return { title: document.title, url: window.location.href };
+  }
 
-  root.querySelector('[data-share="whatsapp"]').href =
-    'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
-  root.querySelector('[data-share="telegram"]').href =
-    'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title);
-  root.querySelector('[data-share="facebook"]').href =
-    'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+  function refreshShareLinks() {
+    var page = getPageData();
+    root.querySelector('[data-share="whatsapp"]').href =
+      'https://wa.me/?text=' + encodeURIComponent(page.title + ' ' + page.url);
+    root.querySelector('[data-share="telegram"]').href =
+      'https://t.me/share/url?url=' + encodeURIComponent(page.url) + '&text=' + encodeURIComponent(page.title);
+    root.querySelector('[data-share="facebook"]').href =
+      'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(page.url);
+    return page;
+  }
 
   function closeMenu() {
     menu.setAttribute('aria-hidden', 'true');
@@ -37,10 +42,11 @@
   }
 
   function copyLink() {
+    var page = refreshShareLinks();
     function success() { status.textContent = 'Link copied!'; }
     function fallback() {
       var field = document.createElement('textarea');
-      field.value = url;
+      field.value = page.url;
       field.setAttribute('readonly', '');
       field.style.position = 'fixed';
       field.style.opacity = '0';
@@ -53,7 +59,7 @@
     }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(success, fallback);
+      navigator.clipboard.writeText(page.url).then(success, fallback);
     } else {
       fallback();
     }
@@ -61,14 +67,16 @@
 
   toggle.addEventListener('click', function () {
     var opening = menu.getAttribute('aria-hidden') === 'true';
+    if (opening) refreshShareLinks();
     menu.setAttribute('aria-hidden', String(!opening));
     toggle.setAttribute('aria-expanded', String(opening));
   });
 
   root.querySelector('[data-action="copy"]').addEventListener('click', copyLink);
   root.querySelector('[data-action="native"]').addEventListener('click', function () {
+    var page = refreshShareLinks();
     if (!navigator.share) { copyLink(); return; }
-    navigator.share({ title: title, text: title, url: url }).catch(function (error) {
+    navigator.share({ title: page.title, text: page.title, url: page.url }).catch(function (error) {
       if (error && error.name !== 'AbortError') status.textContent = 'Choose another sharing option.';
     });
   });
