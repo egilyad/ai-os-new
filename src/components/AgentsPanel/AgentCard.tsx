@@ -78,6 +78,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                                 agentId={agent.id}
                                 name={agent.name}
                                 size="md"
+                                visualKind={identity.avatar.visualKind}
                                 emoji={identity.avatar.emoji}
                                 color={identity.avatar.color}
                                 url={identity.avatar.url}
