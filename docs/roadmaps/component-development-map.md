@@ -554,3 +554,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - GroupChat review: current participant resolution accepts stable IDs, topology labels and canonical names to read legacy sessions. Its creation UI still uses a mixed legacy member string contract; changing that requires a service/schema migration review, so no speculative rewrite was made in this pass.
 - Implementation commits: `17bab97ae379da64a922d26ace064d491e9a83d7`, `ab2085f87ed567c07aafa617acb60cf3880d1d6d`, `01d53877570e0ab5996c872f331cf30573e972e1`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Group Chat stable participant IDs (2026-12-24)
+
+- Reviewed `GroupChatService`, `GroupChat` / `ChatTurn` contracts, Dexie-backed repository usage and the demo seed. The service intentionally treats member and speaker values as opaque strings; those values are used consistently for membership validation, speaker rotation, turn attribution and LLM cache scope.
+- `src/components/GroupChatPanel/GroupChatPanel.tsx` now stores `topology node.id` when an available agent is selected. Canonical `AgentIdentity.displayName` and topology labels are presentation-only; manually entered values that resolve to an available agent are normalized to its stable ID.
+- Unmatched custom participants remain their original strings. Existing chats with legacy topology labels or canonical names continue to resolve for display and retain their persisted member / speaker values; no Dexie schema migration or historical record rewrite was introduced.
+- The demo seed's three named participants remain external/custom participants because it has no verified topology-agent mapping.
+- Implementation commit: `88bb8b09982266e5eefb28a4a7248b5abe61d5aa` (`fix(group-chat): persist selected agent ids`).
+- Validation remains deferred until the implementation batch is complete.
