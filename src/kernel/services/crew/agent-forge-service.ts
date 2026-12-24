@@ -214,7 +214,7 @@ export class AgentForgeService implements IAgentForgeService {
             process: proposal.process,
             roles: proposal.roles,
             tasks: proposal.tasks,
-        }, 'service:agent-forge');
+        }, { id: 'service:agent-forge', type: 'service' });
     }
 
     private emit(goal: string, roleCount: number, mode: string): void {
