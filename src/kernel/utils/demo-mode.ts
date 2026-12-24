@@ -14,6 +14,8 @@ export function buildDemoKey(): Omit<ApiKey, 'id' | 'stats'> {
     };
 }
 
-export function isDemoKey(key: Pick<ApiKey, 'id' | 'provider'>): boolean {
+export function isDemoKey(
+    key: Pick<ApiKey, 'provider'> & Partial<Pick<ApiKey, 'id'>>,
+): boolean {
     return key.id === DEMO_KEY_ID || key.provider === DEMO_PROVIDER;
 }
