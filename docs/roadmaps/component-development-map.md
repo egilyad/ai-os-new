@@ -578,5 +578,5 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `src/components/DebatePanel/DebateSetupWizard.tsx` and the reusable `AgentsStep.tsx` now use canonical names for available-agent options, selected chips and filtering, while selection values remain the original stable IDs. Unknown or non-topology labels retain their supplied text.
 - `src/components/DebateResearch/AgentAuditCard.tsx` resolves canonical identity only for audit records whose source is `topology`. Role-source records retain their role name because role IDs are not agent IDs.
 - `DebateSetupWizard` historical-figure selection and prompt-audit data contracts were not changed. No debate runtime, strategy, prompt, or persistence payload changed.
-- Implementation commits: `206998fd7c4c4e09f4421fd639466a1e457ab1e4`, `af3f7fe5ea8c7d39f86ce4351d63ca881a28bec0`, `1f62c2eb1251907e34de62ac3e81292825cb9748`, `4a15f8f9a37b8bc510997a7cdbd163088c3fe72f`.
+- Implementation commits: `206998fd7c4c4e09f4421fd639466a1e457ab1e4`, `af3f7fe5ea8c7d39f86ce4351d63ca881a28bec0`, `1f62c2eb1251907e34de62ac3e81292825cb9748`, `eee8535d6c8820b0732927e78130694232b565df` (final reusable AgentsStep label pass), `4a15f8f9a37b8bc510997a7cdbd163088c3fe72f`.
 - Validation remains deferred until the implementation batch is complete.
