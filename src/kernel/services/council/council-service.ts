@@ -74,6 +74,7 @@ export class CouncilService implements ICouncilService {
         const id = genId('council');
         const participants: CouncilParticipant[] = (input.participants ?? []).map((p) => ({
             id: genId('cmember'),
+            agentId: p.agentId,
             name: p.name,
             kind: p.kind,
             lensId: p.lensId,
