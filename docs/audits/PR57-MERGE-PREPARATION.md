@@ -448,3 +448,43 @@ The final blobs for the following research article modules match exactly between
 
 Although the PR patch shows the first two as newly added relative to the common base, the final main tree already contains the exact same blobs. No manual content resolution is needed for these three modules. The Wiki article registry still differs because PR changes its imports/array and adds the two inline articles plus six component-spec cards, as recorded in stage 7.
 
+
+
+## Assistant safety tests, run-history tests and permission middleware — stage 9
+
+### `src/kernel/services/assistant/assistant-service.test.ts`
+
+Final SHA differs: main `15a3a9773d1bc97a6be2bcedb4bdc5856ce7bff7`; PR `84959452775702fe8e970e293cddd3e3dd9e9c08`. PR expands the file from 22,453 to 81,914 characters and adds browser safety coverage. The additions exercise:
+- v2 quarantine marker inspection and fail-closed handling of legacy markers;
+- revision-safe clearing so an older observation cannot clear a newer marker;
+- same-tab mutation serialization and distributed fencing;
+- expired/missing lock fail-closed behavior;
+- preservation of trust boundaries for browser page content;
+- abort propagation and explicit approval independent of permission mode;
+- audit intent persistence before browser mutation;
+- exact-value field approval;
+- screenshot UI events without image bytes in the model transcript;
+- blocking repeated mutation after an uncertain outcome;
+- cross-tab lock behavior and durable one-use approval claims without storing field contents.
+
+These tests protect the browser operator's security boundary and should be preserved. They have not been run in this environment; merged-tree validation must run the full assistant service test and related browser-use tests.
+
+### `src/kernel/services/orchestrator/run-history-service.test.ts`
+
+Final SHA differs: main `b88b63c4567813cf202166c37fd41c94d44c418f`; PR `ce50f9d9c87b6f66cc64109653bde397dcf6cbc9`. PR adds coverage for artifact count limits, concurrent index writes, rollback of a new record after index failure, restoration of an existing record, reserved runId protection, eviction cleanup and continued writes after storage failure. The fake database adds `deleteKv`; getKv is now a direct async function, while setKv remains a mock for failure injection. Retain the coverage and verify the fake implements the real storage contract. Run the RunHistoryService and mission-run integration tests after merge.
+
+### `src/kernel/services/tool-pipeline/permission-middleware.ts`
+
+Final SHA differs: main `adbce6fe0d2bf6220cbcfdc4b799cb80e6b67cdc`; PR `3da877cdd3faf489fe6547c0d8aeb01965ece055`.
+
+The key semantic difference is not just a fallback value:
+- main short-circuits to allow for a missing agent identity when the authorization service returned allow;
+- PR continues to `permissionService.evaluate(ctx.agentId ?? 'system', action, resource)`, so the system identity is also checked by the permission service.
+
+This gives the system/service actor a second permission gate instead of treating authorization-service allow as sufficient. Prefer the PR behavior if `system` is a supported permission principal and its policy is explicitly defined. Add/verify tests for missing agentId with authorization allow, permission allow/ask/deny, plus ordinary agent behavior and read-only tools. Do not merge this semantic change without verifying the configured system-principal policy; otherwise a safe request may be unexpectedly blocked or a policy may be accidentally permissive.
+
+### Stage 9 outcome
+
+- Preserve PR's expanded browser safety test suite and run-history failure/rollback tests.
+- Prefer PR's second permission check for the `system` principal, contingent on explicit policy and test coverage.
+- No test execution or runtime policy validation has occurred in this environment.
