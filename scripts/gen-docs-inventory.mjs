@@ -130,7 +130,7 @@ for (const it of items) {
 const inventory = {
     version: 1,
     generatedBy: 'scripts/gen-docs-inventory.mjs',
-    scope: 'git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)',
+    scope: 'git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)',
     totals: { documents: items.length, byCategory, byLanguage },
     duplicates: { content: duplicateContent, titles: duplicateTitles.map((d) => d.title) },
     documents: items.sort((a, b) => a.path.localeCompare(b.path)),
