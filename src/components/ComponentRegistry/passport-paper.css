@@ -1,0 +1,30 @@
+/* Passport cover and empty states; scoped to the registry workspace. */
+.sa-passport { padding: clamp(0.5rem, 2vw, 1.25rem) !important; }
+.sa-passport .sa-passport-cover {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid rgba(150, 101, 72, .25);
+  border-left: 5px solid #a85f43;
+  border-radius: 18px;
+  background: radial-gradient(rgba(130, 93, 70, .12) .8px, transparent .8px) 0 0 / 18px 18px, linear-gradient(135deg, #fffdf7, #f2e7d9);
+  box-shadow: 0 4px 16px rgba(91, 67, 48, .08);
+}
+.sa-passport .sa-passport-cover h1 { color: #49352b !important; }
+.sa-passport .sa-passport-cover p, .sa-passport .sa-passport-cover > div { color: #705748 !important; }
+.sa-passport .sa-passport-section {
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border: 1px solid rgba(125, 91, 68, .16);
+  border-radius: 14px;
+  background: var(--bg-panel, #fffefa);
+}
+.sa-passport .sa-passport-status { border-color: rgba(150, 101, 72, .22) !important; }
+.sa-passport .sa-passport-empty {
+  padding: .8rem 1rem;
+  margin: .25rem 0;
+  border: 1px dashed rgba(150, 101, 72, .38);
+  border-radius: 10px;
+  background: rgba(168, 95, 67, .045);
+  line-height: 1.5;
+}
+.sa-passport a:focus-visible { outline: 2px solid #9a5035; outline-offset: 3px; }
