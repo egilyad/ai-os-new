@@ -260,6 +260,7 @@ export async function persistActiveSession(
 export async function loadHistoryList(
     debateStore: DebateStore,
     maxHistory: number,
+    throwOnError = false,
 ): Promise<DebateSession[]> {
     try {
         const records = await debateStore.listSessions({ status: 'completed', limit: maxHistory });
@@ -268,6 +269,7 @@ export async function loadHistoryList(
         LOGGER.warn('DebateSessionPersistence', 'Failed to load debate history', {
             error: e instanceof Error ? e.message : String(e),
         });
+        if (throwOnError) throw e;
     }
     return [];
 }
@@ -275,6 +277,7 @@ export async function loadHistoryList(
 export async function persistHistoryList(
     debateStore: DebateStore,
     sessions: DebateSession[],
+    throwOnError = false,
 ): Promise<void> {
     for (const session of sessions) {
         try {
@@ -284,6 +287,7 @@ export async function persistHistoryList(
                 error: e instanceof Error ? e.message : String(e),
                 sessionId: session.id,
             });
+            if (throwOnError) throw e;
         }
     }
 }
