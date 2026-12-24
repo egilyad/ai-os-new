@@ -11,7 +11,10 @@ const AgentAuditCard: React.FC<Props> = ({ agent }) => {
     const canonicalName = agent.source === 'topology'
         ? resolveAgentIdentity(agent.id).displayName
         : UNKNOWN_AGENT_LABEL;
-    const displayName = canonicalName !== UNKNOWN_AGENT_LABEL ? canonicalName : agent.name;
+    const fallbackName = agent.name?.trim();
+    const displayName = canonicalName !== UNKNOWN_AGENT_LABEL
+        ? canonicalName
+        : fallbackName && fallbackName !== agent.id ? fallbackName : UNKNOWN_AGENT_LABEL;
     const tempColor =
         agent.temperature < 0.2
             ? '#3b82f6'
