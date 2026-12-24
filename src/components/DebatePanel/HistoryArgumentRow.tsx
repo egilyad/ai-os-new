@@ -1,5 +1,4 @@
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
-import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { AgentDisplay } from '../Common/AgentDisplay';
 import { useState } from 'react';
 
 interface DebateArgument {
@@ -20,7 +19,6 @@ interface HistoryArgumentRowProps {
 
 const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
     const [expanded, setExpanded] = useState(false);
-    const identity = resolveAgentIdentity(arg.agentId);
     const content = arg.content || '(no content)';
     const needsTruncate = content.length > 600;
     const display = expanded ? content : content.slice(0, 600);
@@ -35,14 +33,12 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                 alignItems: 'flex-start',
             }}
         >
-        <AgentAvatar
+        <AgentDisplay
             agentId={arg.agentId}
-            name={arg.agentName || identity.displayName}
+            variant="compact"
             size={24}
-            visualKind={identity.avatar.visualKind ?? 'general'}
-            url={identity.avatar.url}
-            color={identity.avatar.color}
-            emoji={identity.avatar.emoji}
+            showModel={false}
+            showProvider={false}
         />
         <div style={{ flex: 1, minWidth: 0 }}>
             <div
@@ -54,7 +50,7 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                 }}
             >
                 <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                    {arg.agentName || arg.agentId}
+                    {arg.agentName || <AgentDisplay agentId={arg.agentId} variant="name" />}
                 </span>
                 <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Round {arg.round}</span>
                 <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
