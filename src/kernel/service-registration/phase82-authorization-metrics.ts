@@ -35,7 +35,19 @@ import type { StorageLayer } from '../contracts/storage/storage-layer';
 export const registerPhase82: Phase = (helpers, ctx) => {
     const { register } = helpers;
 
-    register('authorizationService', () => new AuthorizationService());
+    register('authorizationService', () => {
+        const service = new AuthorizationService();
+        // Local system initialization may create a crew; other actions remain default-deny.
+        void service.applyDefaultRules([{
+            id: 'system-crew-create',
+            subject: 'system',
+            action: 'crew:create',
+            resource: 'crew',
+            effect: 'allow',
+            priority: -100,
+        }]);
+        return service;
+    });
 
     register('realtimeMetricsService', () => new MetricsService(new DexieMetricsStorage()));
 
