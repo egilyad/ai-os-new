@@ -382,3 +382,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - The editable agent ID field and task payload remain unchanged; this is a presentation-only identity consistency fix.
 - Commit: `f972d4df9417db5c1503954fc9c2cc7f2d9e75f1` (`fix(agent-tasks): use canonical agent labels`).
 - Verification remains deferred until the implementation batch is complete.
+
+### Canonical identity labels — comparison and protocol surfaces (2026-12-24)
+
+- Agent Comparison cards now use `resolveAgentIdentity(agent.id).displayName` for both the avatar name and visible title, falling back to the topology name when needed.
+- Agent Protocol registered-agent cards and message source/target labels now resolve canonical display names while retaining stable IDs for selection, routing and protocol data.
+- Dashboard Agent Live Board already derives its visible name and avatar metadata from `resolveAgentIdentity`; no duplicate change was needed.
+- Commits: `850dfee67edc5f7e2be3e815d0d8ae4e043f5164` and `72b4731b4ef9b75d24961015082bede6ee44edad`.
+- Verification remains deferred until the implementation batch is complete.
