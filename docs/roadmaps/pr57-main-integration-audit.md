@@ -77,3 +77,37 @@ Imported all 10 missing individual `website/publications/*/index.html` pages lis
 - The feature Sidecar Dockerfile explicitly copies `execution_envelope.py` and `ssrf_guard.py`; these imports are required by the hardened Sidecar server. Keep this Dockerfile in sync with the server module.
 - Workflow runs `51571674633` (CI) and `51571674619` (KGD Focused Tests) were later marked `cancelled`; the prior runs `51571653392` and `51571653264` were also cancelled. These are not passes or failures. No successful CI result is claimed for the recent reconciliation commits.
 - No workflow or package changes were necessary in this step; this is an evidence-based keep decision. Remaining validation includes fresh CI execution, type-check, lint, unit tests, focused component workflows, sidecar tests, Windows Host Authority build/self-test, and E2E.
+
+## Browser Sidecar and Windows Host Authority security audit — 2026-12-24
+
+### Branch overlap and preservation
+- Refreshed GitHub compare: `main` is 125 commits ahead; `feat/component-registry-core` is 3,499 commits ahead; status remains diverged; merge base remains `d0c323fcf4c7022e1f3ec844232b5173e255bfe4`.
+- `docker/browser-use-sidecar/ssrf_guard.py` is byte-identical on both branches (blob `68957c2553b9ee64aa38412746882a12405f164b`).
+- `docker/browser-use-sidecar/server.py` differs materially: feature is 1,405 lines, main is 639 lines. Feature adds action-level `/act`, semantic `/read`/`snapshot`/`resolve`/`click`/`fill`, operation tracking, bearer-token middleware, and the legacy `/execute` fail-closed switch. Do not replace it with main's shorter server.
+- Feature-only additions absent from main include `docker/browser-use-sidecar/execution_envelope.py`, its replay tests, and the entire `host/windows/HostAuthority/` implementation. Keep these feature files; main has no corresponding Host Authority implementation to reconcile.
+- Feature Dockerfile additionally copies `execution_envelope.py`. This is required for the verifier module when it is wired; keep the Dockerfile and sidecar modules in sync.
+
+### Confirmed security boundaries
+- Sidecar bearer authentication is conditional: if `BROWSER_USE_TOKEN` is configured, non-health routes require the exact Bearer header; if unset, helper logic intentionally preserves local development mode. `/health` is unauthenticated.
+- Legacy autonomous `/execute` is fail-closed by default (`BROWSER_USE_LEGACY_EXECUTE_ENABLED` must be explicitly enabled). Keep it disabled. In the opt-in browser-use Agent path, the code validates URLs extracted from the initial task and adds allowlist text to the model prompt, but does not install the Playwright request interceptor used by the fallback path. Treat this path as not ready for use with untrusted tasks until request/redirect/subresource enforcement is applied to the Agent browser session.
+- The normal `/act`, `/click`, and `/fill` mutation routes require `X-Browser-Operation-Id` and serialize operations. The ID is a bounded, process-local deduplication/status mechanism only; it is not a grant or proof of user approval.
+- `ExecutionEnvelopeVerifier.verify_and_consume` exists and has durable replay/session-generation checks, but `server.py` does not import or call it. The Windows `PipeHost` can issue a signed envelope after a native approval and durable ledger transition, but `Program.cs` and `HostAuthority/README.md` explicitly state that Sidecar enforcement/relay is not wired yet. Therefore the Host Authority grant currently does not authorize or gate Sidecar execution. Do not describe the browser execution boundary as end-to-end host-enforced yet.
+- Sidecar SSRF checks resolve all DNS A/AAAA answers and reject private, loopback, link-local, reserved, multicast, and metadata ranges. The browser separately resolves the hostname when connecting, so source inspection alone does not establish DNS pinning or eliminate DNS-rebinding/TOCTOU risk; this remains a hardening item.
+- Host `ApprovalRequest.Parse` requires an explicit DNS allowlist and rejects IP literals and local-name suffixes, while the Sidecar performs DNS-based SSRF checks. Host-side parsing alone is not a substitute for the Sidecar's network guard.
+
+### Test coverage and validation status
+- `tests/test_auth.py` covers token helper behavior and the disabled legacy endpoint. It does not establish that Host Authority grants are enforced on mutation routes.
+- `tests/test_semantic_refs.py` covers operation-ID deduplication, disconnect handling, semantic identity, restricted fields, same-origin links, and request guards. These tests confirm the operation ledger is not a signed approval grant.
+- `tests/test_execution_envelope.py` verifies the Python envelope verifier in isolation (including HMAC parity, replay, concurrency, and session generation). It does not test an HTTP route consuming a grant because no route is wired to the verifier.
+- `tests/test_ssrf_guard.py` covers internal literals, public literals, local names, and mixed public/private DNS answers.
+- This was a source-level audit only. No Python tests, .NET build, Windows self-test, Docker build, or CI run was executed in this step. No pass/fail claim is made.
+
+### Gate before enabling end-to-end browser authority
+1. Wire a trusted relay from the Assistant approval flow to the Windows Host Authority and Sidecar without exposing the HMAC key to the browser or model.
+2. Require `verify_and_consume` for every Sidecar mutation endpoint (`/act`, `/click`, `/fill`, and any future mutating route); bind exact payload, capability, operation ID, agent/run/invocation/session identity and generation.
+3. Add route-level tests proving missing, malformed, mismatched, expired, replayed, and stale-generation grants are rejected before Playwright dispatch; verify exactly one concurrent consumer succeeds.
+4. Add request/redirect/subresource enforcement to the optional browser-use Agent path before considering legacy `/execute` enablement.
+5. Decide and test the DNS-rebinding mitigation (e.g. validated resolution bound to the actual connection path); current source inspection does not prove connection pinning.
+6. Run sidecar Python tests, Windows .NET 10 build and DPAPI/SQLite self-test on Windows, Docker build/health smoke, then fresh CI and E2E.
+
+No runtime or security code was changed in this audit step. No merge was performed; PR #57 remains open and Draft.
