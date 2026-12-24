@@ -41,7 +41,7 @@ export interface AuthorizationRule {
 
 export interface IAuthorizationService {
     evaluate(req: AuthzRequest): Promise<AuthzDecision>;
-    /** Бросает Error, если решение — deny (удобно для точек вызова). */
+    /** Выполняет только allow; deny блокирует, ask требует отдельного approval flow и тоже блокирует вызов. */
     assertAllowed(req: AuthzRequest): Promise<void>;
     applyDefaultRules(rules: AuthorizationRule[]): Promise<void>;
     setRules(rules: AuthorizationRule[]): Promise<void>;
