@@ -552,10 +552,10 @@ const AgentTasksPanel: React.FC = () => {
                             }}
                             title="Выбрать агента (или впиши свой id)"
                         >
-                            <option value="">— агент: {agentId} —</option>
+                            <option value="">— агент: {selectedAgentIdentity?.displayName ?? agentId} —</option>
                             {availableAgents.map((a) => (
                                 <option key={a.id} value={a.id}>
-                                    {a.name}
+                                    {resolveAgentIdentity(a.id).displayName}
                                 </option>
                             ))}
                         </select>
