@@ -70,11 +70,12 @@ jobs:
               # either is stale relative to the source.
               run: |
                   npm run gen:wiki-libraries
+                  # Inventory generates a Wiki source module; mirror it only after that module is current.
+                  npm run gen:docs-inventory
                   npm run gen:wiki-docs
                   npm run gen:wiki-manifest
                   npm run gen:wiki-connections
                   npm run gen:wiki-docs-health
-                  npm run gen:docs-inventory
                   npm run gen:wiki-docs-standard
                   npm run gen:wiki-docs-index
                   npm run gen:wiki-system-map
