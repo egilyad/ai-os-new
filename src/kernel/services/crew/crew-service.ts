@@ -116,7 +116,7 @@ export class CrewService implements ICrewService {
     private async assertMutationAllowed(
         action: string,
         resource: string,
-        actor?: string,
+        actor?: AuthzActorContext,
     ): Promise<void> {
         if (!this.authorization) return;
         await this.authorization.assertAllowed({
@@ -128,7 +128,7 @@ export class CrewService implements ICrewService {
     }
 
     // ── CRUD ──
-    async createCrew(input: CreateCrewInput, actor?: string): Promise<Crew> {
+    async createCrew(input: CreateCrewInput, actor?: AuthzActorContext): Promise<Crew> {
         await this.assertMutationAllowed('crew:create', 'crew', actor);
         const t = now();
         const crewId = genId('crew');
@@ -206,7 +206,7 @@ export class CrewService implements ICrewService {
         return this.repo.listCrews();
     }
 
-    async deleteCrew(id: string, actor?: string): Promise<void> {
+    async deleteCrew(id: string, actor?: AuthzActorContext): Promise<void> {
         await this.assertMutationAllowed('crew:delete', id, actor);
         this.nextRunVersion(id);
         this.aborted.add(id);
@@ -214,7 +214,7 @@ export class CrewService implements ICrewService {
         this.events.emit(EVENTS.CREW_DELETED, { crewId: id });
     }
 
-    async addRole(crewId: string, input: CreateRoleInput, actor?: string): Promise<AgentRole> {
+    async addRole(crewId: string, input: CreateRoleInput, actor?: AuthzActorContext): Promise<AgentRole> {
         await this.assertMutationAllowed('crew:addRole', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
@@ -239,7 +239,7 @@ export class CrewService implements ICrewService {
         return role;
     }
 
-    async removeRole(crewId: string, roleId: string, actor?: string): Promise<void> {
+    async removeRole(crewId: string, roleId: string, actor?: AuthzActorContext): Promise<void> {
         await this.assertMutationAllowed('crew:removeRole', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
@@ -249,7 +249,7 @@ export class CrewService implements ICrewService {
         this.events.emit(EVENTS.ROLES_UPDATED, { crewId });
     }
 
-    async addTask(crewId: string, input: CreateTaskInput, actor?: string): Promise<CrewTask> {
+    async addTask(crewId: string, input: CreateTaskInput, actor?: AuthzActorContext): Promise<CrewTask> {
         await this.assertMutationAllowed('crew:addTask', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
@@ -285,7 +285,7 @@ export class CrewService implements ICrewService {
     }
 
     // ── Run ──
-    async startCrew(crewId: string, actor?: string): Promise<CrewRunResult> {
+    async startCrew(crewId: string, actor?: AuthzActorContext): Promise<CrewRunResult> {
         await this.assertMutationAllowed('crew:start', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
@@ -306,7 +306,7 @@ export class CrewService implements ICrewService {
     }
 
     /** GAP E.3 — resume a paused crew (human inputs submitted). */
-    async resumeCrew(crewId: string, actor?: string): Promise<CrewRunResult> {
+    async resumeCrew(crewId: string, actor?: AuthzActorContext): Promise<CrewRunResult> {
         await this.assertMutationAllowed('crew:resume', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
@@ -334,7 +334,7 @@ export class CrewService implements ICrewService {
     }
 
     /** GAP E.3 — human submits the output for an `awaiting_human` task. */
-    async submitHumanTask(crewId: string, taskId: string, output: string, actor?: string): Promise<CrewRunResult> {
+    async submitHumanTask(crewId: string, taskId: string, output: string, actor?: AuthzActorContext): Promise<CrewRunResult> {
         await this.assertMutationAllowed('crew:submit-human-task', crewId, actor);
         const task = await this.repo.getTask(taskId);
         if (!task || task.crewId !== crewId) throw new Error(`Task not found: ${taskId}`);
@@ -350,7 +350,7 @@ export class CrewService implements ICrewService {
     }
 
     /** GAP E.3 — reset tasks for replay/test (CrewAI `replay` analogue). */
-    async resetTasks(crewId: string, fromTaskId?: string, actor?: string): Promise<void> {
+    async resetTasks(crewId: string, fromTaskId?: string, actor?: AuthzActorContext): Promise<void> {
         await this.assertMutationAllowed('crew:reset-tasks', crewId, actor);
         const crew = await this.repo.getCrew(crewId);
         if (!crew) throw new Error(`Crew not found: ${crewId}`);
@@ -603,7 +603,7 @@ export class CrewService implements ICrewService {
         return parts.length > 0 ? parts.join('\n') + '\n' : '';
     }
 
-    async abortCrew(crewId: string, actor?: string): Promise<void> {
+    async abortCrew(crewId: string, actor?: AuthzActorContext): Promise<void> {
         await this.assertMutationAllowed('crew:abort', crewId, actor);
         this.aborted.add(crewId);
         this.nextRunVersion(crewId);
@@ -715,7 +715,7 @@ export class CrewService implements ICrewService {
     async createCrewFromTemplate(
         templateId: string,
         overrides?: Partial<CreateCrewInput>,
-        actor?: string,
+        actor?: AuthzActorContext,
     ): Promise<Crew> {
         const tpl = getCrewTemplate(templateId);
         if (!tpl) throw new Error(`Crew template not found: ${templateId}`);
