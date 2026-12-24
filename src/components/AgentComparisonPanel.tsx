@@ -215,6 +215,7 @@ const AgentComparisonPanelContent: React.FC = () => {
                                         agentId={agent.id}
                                         name={agent.name}
                                         size={18}
+                                        visualKind={identity.avatar.visualKind}
                                         emoji={identity.avatar.emoji}
                                         color={identity.avatar.color}
                                         url={identity.avatar.url}
