@@ -109,6 +109,7 @@ export class CouncilService implements ICouncilService {
         };
         const judges = (input.judges ?? [{ name: 'Blind Judge' }]).map((j) => ({
             id: genId('judge'),
+            agentId: j.agentId,
             name: j.name,
             dimensions: j.dimensions ?? ['logic', 'evidence', 'clarity'],
             weight: j.weight ?? 1,
