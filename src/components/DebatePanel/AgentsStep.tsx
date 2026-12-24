@@ -7,6 +7,7 @@ import {
     iconCircleBlue,
     pageSubtitleMuted,
 } from '../../styles/common';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface AgentsStepProps {
     selectedAgents: string[];
@@ -35,8 +36,12 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
     const [open, setOpen] = useState(false);
     const [filter, setFilter] = useState('');
     const selectedSet = new Set(selectedAgents);
+    const getAgentName = (agent: { id: string; label: string }) => {
+        const canonical = resolveAgentIdentity(agent.id).displayName;
+        return canonical !== UNKNOWN_AGENT_LABEL ? canonical : agent.label;
+    };
     const filtered = availableAgents.filter(
-        (a) => !selectedSet.has(a.id) && a.label.toLowerCase().includes(filter.toLowerCase()),
+        (a) => !selectedSet.has(a.id) && getAgentName(a).toLowerCase().includes(filter.toLowerCase()),
     );
 
     return (
@@ -85,10 +90,10 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         fontWeight: 600,
                                     }}
                                 >
-                                    {ag?.label || id}
+                                    {ag ? getAgentName(ag) : id}
                                     <button
                                         onClick={() => onToggleAgent(id)}
-                                        aria-label={`Remove ${ag?.label || id}`}
+                                        aria-label={`Remove ${ag ? getAgentName(ag) : id}`}
                                         style={{
                                             background: 'none',
                                             border: 'none',
