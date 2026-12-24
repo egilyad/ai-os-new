@@ -57,6 +57,7 @@ import {
     totService,
 } from '../../kernel/instances/services-extras';
 import type { DebateFormatId } from '../../kernel/contracts/debateplus';
+import { LOCAL_USER_ACTOR } from '../../kernel/contracts/authorization';
 import { seedCrewsDemo } from '../../kernel/services/crew/crews-demo-seed';
 import { seedPersonaDemo } from '../../kernel/services/persona/persona-demo-seed';
 import { seedInteropDemo } from '../../kernel/services/interop/interop-demo-seed';
@@ -154,7 +155,7 @@ function CrewsTab() {
         setBusy(true);
         clearError();
         try {
-            await crewService.startCrew(id);
+            await crewService.startCrew(id, LOCAL_USER_ACTOR);
             await refresh();
         } catch (e) {
             onError(e);
