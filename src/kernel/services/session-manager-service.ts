@@ -409,12 +409,11 @@ export class SessionManagerService implements ISessionManager {
 
     private async doLoadHistory(): Promise<void> {
         try {
-            this.completedSessions = await loadHistoryList(this.debateStore, this.MAX_HISTORY);
-            // Replay any saves that arrived while load was in flight
-            // Saves may arrive while the preceding batch is being persisted.
-            // Drain again after each await before marking the history loaded.
+            this.completedSessions = await loadHistoryList(this.debateStore, this.MAX_HISTORY, true);
+            // Replay pending saves without removing them until the whole batch is durable.
+            // If storage rejects a write, the queue survives and the next load can retry it.
             while (this._pendingHistorySaves.length > 0) {
-                const pending = this._pendingHistorySaves.splice(0);
+                const pending = [...this._pendingHistorySaves];
                 for (const session of pending) {
                     if (!this.completedSessions.some((s) => s.id === session.id)) {
                         this.completedSessions.unshift(structuredClone(session));
@@ -423,7 +422,11 @@ export class SessionManagerService implements ISessionManager {
                 if (this.completedSessions.length > this.MAX_HISTORY) {
                     this.completedSessions = this.completedSessions.slice(0, this.MAX_HISTORY);
                 }
-                await persistHistoryList(this.debateStore, this.completedSessions);
+                await persistHistoryList(this.debateStore, this.completedSessions, true);
+                const persistedIds = new Set(pending.map((session) => session.id));
+                this._pendingHistorySaves = this._pendingHistorySaves.filter(
+                    (session) => !persistedIds.has(session.id),
+                );
             }
             this._historyLoaded = true;
             // M-02: UIs read history synchronously on mount — notify them now that
@@ -521,7 +524,7 @@ export class SessionManagerService implements ISessionManager {
         if (this.completedSessions.length > this.MAX_HISTORY) {
             this.completedSessions = this.completedSessions.slice(0, this.MAX_HISTORY);
         }
-        await persistHistoryList(this.debateStore, this.completedSessions);
+        await persistHistoryList(this.debateStore, this.completedSessions, true);
     }
 
     restoreDebateSession(id: string): DebateSession | null {
