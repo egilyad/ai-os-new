@@ -1,4 +1,5 @@
 import React from 'react';
+import './passport-paper.css';
 import { Link } from 'react-router-dom';
 import { resolveWikiArticleHref } from '../../component-registry/wiki-link-resolver';
 import { getComponentPassport } from '../../component-registry/selectors';
@@ -27,6 +28,7 @@ function StatusList({ statuses }: { statuses: ComponentStatusSet }) {
             {(Object.keys(STATUS_LABELS) as Array<keyof ComponentStatusSet>).map((key) => (
                 <div
                     key={key}
+                    className="sa-passport-status"
                     style={{
                         padding: '0.85rem 1rem',
                         border: '1px solid var(--border-subtle)',
@@ -54,7 +56,7 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <section style={{ marginTop: '1.5rem' }}>
+        <section className="sa-passport-section" style={{ marginTop: '1.5rem' }}>
             <h2
                 style={{
                     margin: '0 0 0.75rem',
@@ -75,7 +77,7 @@ function ImplementationReferences({ passport }: { passport: ComponentPassport })
         Array.isArray(value) ? value.length > 0 : Boolean(value),
     );
 
-    if (entries.length === 0) return <p style={{ color: 'var(--text-muted)' }}>Подтверждённые ссылки на реализацию пока не зарегистрированы.</p>;
+    if (entries.length === 0) return <p className="sa-passport-empty" style={{ color: 'var(--text-muted)' }}>Подтверждённые ссылки на реализацию пока не зарегистрированы.</p>;
 
     return (
         <ul style={{ margin: 0, paddingLeft: '1.25rem', color: 'var(--text-main)' }}>
@@ -107,6 +109,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
     return (
         <main
+            className="sa-passport"
             data-testid="component-info-page"
             data-component-id={passport.id}
             style={{
@@ -116,7 +119,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                 color: 'var(--text-main)',
             }}
         >
-            <header>
+            <header className="sa-passport-cover">
                 <div
                     style={{
                         display: 'flex',
@@ -152,7 +155,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
             <Section title="Материалы компонента">
                 {passport.documents.length === 0 ? (
-                    <p style={{ color: 'var(--text-muted)' }}>Материалы пока не зарегистрированы.</p>
+                    <p className="sa-passport-empty" style={{ color: 'var(--text-muted)' }}>Материалы пока не зарегистрированы.</p>
                 ) : (() => {
                     const groups: Array<{ title: string; kinds: string[] }> = [
                         { title: 'Исследование', kinds: ['research'] },
@@ -225,7 +228,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
 
             <Section title="Связи с компонентами">
                 {passport.relations.length === 0 ? (
-                    <p style={{ color: 'var(--text-muted)' }}>Связи с другими компонентами пока не зарегистрированы.</p>
+                    <p className="sa-passport-empty" style={{ color: 'var(--text-muted)' }}>Связи с другими компонентами пока не зарегистрированы.</p>
                 ) : (
                     <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                         {passport.relations.map((relation, index) => {
