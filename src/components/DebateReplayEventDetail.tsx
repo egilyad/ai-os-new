@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { PlayerStatus } from './DebateReplayTypes';
 import type { TimelineEntry } from '../kernel/contracts/debate-runtime';
+import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 interface Props {
     currentEvent: TimelineEntry | null;
@@ -15,6 +17,8 @@ const DebateReplayEventDetail: React.FC<Props> = ({ currentEvent, replayStatus }
         (currentEvent ? JSON.stringify(currentEvent.payload, null, 2) : '');
     const limit = (currentEvent?.payload as { content?: string })?.content ? 500 : 300;
     const needsTruncate = rawContent.length > limit;
+    const eventAgentId = (currentEvent?.payload as { agentId?: string })?.agentId;
+    const eventIdentity = eventAgentId ? resolveAgentIdentity(eventAgentId) : null;
     const display = expanded ? rawContent : rawContent.slice(0, limit);
     return (
         <AnimatePresence>
@@ -36,16 +40,30 @@ const DebateReplayEventDetail: React.FC<Props> = ({ currentEvent, replayStatus }
                     >
                         <div
                             style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 7,
                                 fontSize: '0.65rem',
                                 color: '#60a5fa',
                                 fontWeight: 600,
                                 marginBottom: '0.3rem',
                             }}
                         >
-                            Current: {currentEvent.type}
-                            {currentEvent.type === 'agent:responded' &&
-                                (currentEvent.payload as { agentId?: string })?.agentId &&
-                                ` — ${(currentEvent.payload as { agentId: string }).agentId}`}
+                            {eventAgentId && eventIdentity && (
+                                <AgentAvatar
+                                    agentId={eventAgentId}
+                                    name={eventIdentity.displayName}
+                                    size={26}
+                                    visualKind={eventIdentity.avatar.url ? undefined : eventIdentity.avatar.visualKind ?? 'general'}
+                                    url={eventIdentity.avatar.url}
+                                    color={eventIdentity.avatar.color}
+                                    emoji={eventIdentity.avatar.emoji}
+                                />
+                            )}
+                            <span>
+                                Current: {currentEvent.type}
+                                {eventAgentId ? ` — ${eventAgentId}` : ''}
+                            </span>
                         </div>
                         <div
                             style={{
