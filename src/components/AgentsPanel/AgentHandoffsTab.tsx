@@ -1,10 +1,16 @@
 import { taskHandoffService } from '../../kernel/instances';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import type { AgentDetailPanelProps } from './AgentDetailPanelProps';
 
 type Props = Pick<AgentDetailPanelProps, 'agent'>;
 
 const AgentHandoffsTab: React.FC<Props> = ({ agent }) => {
     const handoffs = taskHandoffService.getHandoffs(agent.id);
+    const getAgentLabel = (agentId: string) => {
+        const identity = resolveAgentIdentity(agentId);
+        if (identity.displayName !== UNKNOWN_AGENT_LABEL) return identity.displayName;
+        return agentId === agent.id ? agent.name : UNKNOWN_AGENT_LABEL;
+    };
     if (handoffs.length === 0) {
         return (
             <div style={{ color: 'var(--slate-500)', padding: '2rem', textAlign: 'center' }}>
@@ -64,8 +70,8 @@ const AgentHandoffsTab: React.FC<Props> = ({ agent }) => {
                             gap: '1rem',
                         }}
                     >
-                        <span>From: {h.fromAgent}</span>
-                        <span>To: {h.toAgent}</span>
+                        <span>From: {getAgentLabel(h.fromAgent)}</span>
+                        <span>To: {getAgentLabel(h.toAgent)}</span>
                         <span>Priority: {h.priority}</span>
                     </div>
                 </div>
