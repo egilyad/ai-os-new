@@ -20,6 +20,8 @@ import {
 } from '../../kernel/instances/services-extras';
 import { agentService, keyService } from '../../kernel/instances/services-core';
 import type { ComputerUseProvider } from '../../kernel/services/computer/computer-use-loop-service';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 const PROVIDER_LABEL: Record<ComputerUseProvider, string> = {
     anthropic: 'Anthropic (Claude)',
@@ -97,6 +99,9 @@ const AgentTasksPanel: React.FC = () => {
     const [toolBusy, setToolBusy] = useState(false);
     const [toolOutput, setToolOutput] = useState<string | null>(null);
     const appliedTurns = Math.max(1, Math.min(50, Math.floor(Number(maxTurns) || 10)));
+    const selectedAgentIdentity = availableAgents.some((agent) => agent.id === agentId)
+        ? resolveAgentIdentity(agentId)
+        : null;
 
     // UX: подсказать реальных агентов для «от чьего имени».
     useEffect(() => {
@@ -561,6 +566,28 @@ const AgentTasksPanel: React.FC = () => {
                         placeholder={t('tasks.agent_ph')}
                         style={{ width: 140 }}
                     />
+                    {selectedAgentIdentity && (
+                        <span
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontSize: 11,
+                                color: 'var(--slate-300)',
+                            }}
+                        >
+                            <AgentAvatar
+                                agentId={agentId}
+                                name={selectedAgentIdentity.displayName}
+                                size={24}
+                                visualKind={selectedAgentIdentity.avatar.visualKind ?? 'general'}
+                                url={selectedAgentIdentity.avatar.url}
+                                color={selectedAgentIdentity.avatar.color}
+                                emoji={selectedAgentIdentity.avatar.emoji}
+                            />
+                            {selectedAgentIdentity.displayName}
+                        </span>
+                    )}
                     <input
                         value={maxTurns}
                         onChange={(e) => setMaxTurns(e.target.value)}
