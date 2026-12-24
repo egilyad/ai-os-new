@@ -18,6 +18,12 @@ export interface AuthzActorContext {
     type: AuthzActorType;
 }
 
+/** The single local owner identity used by first-party UI in this local-first app. */
+export const LOCAL_USER_ACTOR: AuthzActorContext = Object.freeze({
+    id: 'local-user',
+    type: 'user',
+});
+
 export type AuthzEffect = 'allow' | 'deny' | 'ask';
 
 export interface AuthzDecision {
@@ -39,6 +45,7 @@ export interface AuthorizationRule {
     id: string;
     /** Wildcard-паттерны: `*`, `prefix:*`, точное равенство. */
     subject?: string;
+    subjectType?: AuthzActorType;
     action?: string;
     resource?: string;
     effect: AuthzEffect;
