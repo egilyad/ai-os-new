@@ -132,7 +132,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                             }}
                         >
                             <img
-                                src="/debate-arena-desktop.svg"
+                                src={`${import.meta.env.BASE_URL}debate-arena-desktop.svg`}
                                 alt="AI agents gathered around a round debate table"
                                 width={72}
                                 height={72}
