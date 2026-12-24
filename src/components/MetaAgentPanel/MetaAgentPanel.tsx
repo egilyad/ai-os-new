@@ -95,6 +95,8 @@ export const MetaAgentPanel: React.FC = () => {
         const d = controller.getDirective(graphSession, a.id, agentName, argList, round);
         return { agentId: a.id, agentName, directive: d };
     });
+    const selectedAgent = agents.find((agent) => agent.id === agentId);
+    const selectedAgentName = selectedAgent ? getAgentDisplayName(selectedAgent) : UNKNOWN_AGENT_LABEL;
 
     return (
         <div
@@ -276,9 +278,7 @@ export const MetaAgentPanel: React.FC = () => {
                         }}
                     >
                         <Zap size={16} color="#8b5cf6" /> Directive —{' '}
-                        {agents.find((agent) => agent.id === agentId)
-                            ? getAgentDisplayName(agents.find((agent) => agent.id === agentId)!)
-                            : UNKNOWN_AGENT_LABEL} r{round}
+                        {selectedAgentName} r{round}
                     </div>
                     {!directive ? (
                         <div
