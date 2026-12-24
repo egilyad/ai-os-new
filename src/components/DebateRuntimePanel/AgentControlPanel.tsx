@@ -133,7 +133,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                 const agent = agents.find((a) => a.id === agentId);
                 await debateHumanService.addArgument(
                     activeSession,
-                    `User → ${agent?.name || agentId}`,
+                    `User → ${agent ? resolveAgentIdentity(agent.id).displayName : agentId}`,
                     text,
                     1.0,
                     { position: 'neutral' },
@@ -447,7 +447,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                         )
                                             handleInject(agent.id);
                                     }}
-                                    placeholder={`Message to ${agent.name}...`}
+                                    placeholder={`Message to ${identity.displayName || agent.name}...`}
                                     style={{
                                         flex: 1,
                                         padding: '0.3rem 0.5rem',
