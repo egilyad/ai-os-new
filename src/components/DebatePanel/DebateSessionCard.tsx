@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, MessageSquare, Clock } from 'lucide-react';
 import type { DebateSession } from '../../kernel/contracts/debate-types';
+import { AgentDisplay } from '../Common/AgentDisplay';
 import { CONCLUSION_COLORS, getConclusionType } from './debate-memory-helpers';
 
 interface Props {
@@ -150,9 +151,7 @@ const DebateSessionCard: React.FC<Props> = ({ session, isExpanded, onToggle }) =
                                         : undefined
                                 }
                             >
-                                <span style={{ fontWeight: 600, color: 'var(--purple-muted)' }}>
-                                    {arg.agentName}
-                                </span>
+                                <AgentDisplay agentId={arg.agentId} variant="compact" size={22} showModel={false} />
                                 : {display}
                                 {needsTruncate && !isArgExpanded ? '...' : ''}
                                 {needsTruncate && (
