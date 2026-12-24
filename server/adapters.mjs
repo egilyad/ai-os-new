@@ -514,12 +514,18 @@ const computerActAdapter = {
         };
         // Sidecar requires a unique 32-character operation ID for every mutation.
         const operationId = randomUUID().replaceAll('-', '');
+        const headers = {
+            'Content-Type': 'application/json',
+            'X-Browser-Operation-Id': operationId,
+        };
+        const sidecarToken = process.env.BROWSER_USE_TOKEN?.trim();
+        if (sidecarToken) headers.Authorization = `Bearer ${sidecarToken}`;
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), timeoutMs);
         try {
             const res = await fetch(sidecarUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Browser-Operation-Id': operationId },
+                headers,
                 body: JSON.stringify(payload),
                 signal: ctl.signal,
                 redirect: 'manual',
