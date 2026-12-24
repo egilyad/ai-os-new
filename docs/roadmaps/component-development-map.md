@@ -624,3 +624,8 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Parent/child relationships, approval policy lookups, budget queries, repository bindings, stable IDs and all persistence/service calls remain unchanged.
 - Implementation commit: `189a864129899ea746bd0f0defa255cd27cbd7f2`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Agents table action labels — canonical identity consistency (2026-12-24)
+- `src/components/AgentsPanel/AgentsTable.tsx` now uses the already-resolved canonical `displayName` for Configure, Pause/Resume, Duplicate and Delete accessible labels, and passes that display label to the delete confirmation callback.
+- Stable `agent.id` remains the identifier for all actions; agent data, routing and persistence are unchanged.
+- Commit: `4e96d7b1da05f574f13dd65ffbad82cf0abde69b`.
