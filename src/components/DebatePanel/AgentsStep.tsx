@@ -243,7 +243,7 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                                     flexShrink: 0,
                                                 }}
                                             />
-                                            {agent.label}
+                                            {getAgentName(agent)}
                                         </button>
                                     ))
                                 )}
