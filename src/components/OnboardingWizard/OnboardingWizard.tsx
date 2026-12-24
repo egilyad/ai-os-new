@@ -1,3 +1,4 @@
+import './onboarding-paper.css';
 import React, { useState } from 'react';
 import { useAutoClearError } from '../../hooks/useAutoClearError';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -93,6 +94,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ t }) => {
             }}
         >
             <motion.div
+                className="sa-onboarding"
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 style={{
@@ -205,6 +207,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ t }) => {
                         )}
 
                         <button
+                            className="sa-onboarding-primary"
                             onClick={handleNext}
                             disabled={saving}
                             style={{
