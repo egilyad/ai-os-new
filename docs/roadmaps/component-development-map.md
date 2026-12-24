@@ -458,3 +458,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `DebateVerdictPanel` key-argument snapshots currently expose `agentName` without a canonical `agentId`; this surface is intentionally left unchanged rather than guessing an identity mapping.
 - Implementation commits: `e2d62bbdb12874a3ce41ded06d95fe7defb729c4` and `43815a5e35c4d3ae1edd876f6f3dc9c3a4829de9`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Debate replay identity labels (2026-12-24)
+
+- `src/components/DebateReplayEventDetail.tsx` now shows the resolved canonical participant name in the current-event header and avatar accessible name; raw event `agentId` remains the fallback when identity resolution is unavailable.
+- `src/components/DebateReplayTimeline.tsx` now shows canonical names for replay argument authors and error entries, with stable IDs retained for event identity and keys.
+- Replay payloads, stored timeline entries, restore behavior, and session IDs are unchanged. The history/session card already uses `AgentDisplay` for argument authors, so no duplicate change was needed there.
+- Implementation commits: `894a4678b6c741c38474c052dff017e361fb8cee` and `36307a026157af8dddedf22fd2e207df4505f571`.
+- Validation remains deferred until the implementation batch is complete.
