@@ -40,6 +40,7 @@ export const AgentDisplay: React.FC<AgentDisplayProps> = ({
         <AgentAvatar
             agentId={agentId}
             name={name}
+            visualKind={avatar?.visualKind}
             emoji={avatar?.emoji}
             color={avatar?.color}
             url={avatar?.url}
