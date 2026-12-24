@@ -825,3 +825,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Reviewed `SessionOverviewTab.tsx`: canonical identity already used for agent states and thinking indicator. `TopologyDiagram.tsx` renders topology node labels as graph configuration; no change to node IDs or editable labels.
 - Commit: 98fac235c9e84047d990e3aa273116d4d1a0e6b6.
 - Validation: unit/TS/build/E2E/CI deferred to package-wide verification; not run in this batch.
+
+
+### CI stabilization after f7467c2 (2026-12-24)
+
+- GitHub PR #57 reports mergeable=false, mergeable_state=dirty against main. Do not merge until conflicts are resolved and checks pass.
+- CI run 51568155926: five focused checks succeeded; Type-check & Lint failed (job 159379957763). Log reports TS6192 in AgentGroupsSection.tsx, TS6133 in PresencePanel.tsx and TS2322 in SessionOverviewTab.tsx.
+- Removed unused identity imports in the first two files; provided a non-undefined fallback for the thinking-agent translation parameter in SessionOverviewTab. No changes to identity keys or runtime actions.
+- Fix commits: f4c7faa46204cfbda8f9ccb52805671132deae41, 91a1240d4d643852f20363a17e5531d62ce4aae1, 1fe79e5dce8b4aa5847ec6a9074d1ac63c8fe5f0.
+- Await fresh CI before declaring success. Merge conflicts and PR decomposition remain open; no merge performed.
