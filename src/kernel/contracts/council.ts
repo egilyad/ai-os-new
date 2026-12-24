@@ -35,7 +35,7 @@ export interface CreateCouncilInput {
         lensId?: string;
         polarityId?: string;
     }>;
-    judges?: Array<{ name: string; dimensions?: string[]; weight?: number }>;
+    judges?: Array<{ name: string; agentId?: string; dimensions?: string[]; weight?: number }>;
 }
 
 export interface CouncilProposal {
