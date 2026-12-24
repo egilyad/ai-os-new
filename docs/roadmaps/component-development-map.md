@@ -580,3 +580,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `DebateSetupWizard` historical-figure selection and prompt-audit data contracts were not changed. No debate runtime, strategy, prompt, or persistence payload changed.
 - Implementation commits: `206998fd7c4c4e09f4421fd639466a1e457ab1e4`, `af3f7fe5ea8c7d39f86ce4351d63ca881a28bec0`, `1f62c2eb1251907e34de62ac3e81292825cb9748`, `eee8535d6c8820b0732927e78130694232b565df` (final reusable AgentsStep label pass), `4a15f8f9a37b8bc510997a7cdbd163088c3fe72f`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Budget panel canonical agent labels and adjacent identity review (2026-12-24)
+
+- `src/components/BudgetPanel/AgentBudgetSection.tsx` now resolves each budget row's `agentId` through canonical `AgentIdentity.displayName`. If unresolved, it preserves a meaningful supplied budget name; if that name is blank or merely repeats the internal ID, it uses `UNKNOWN_AGENT_LABEL` rather than exposing the ID as a person-facing label.
+- Budget values, percentage calculations, row keys and agent IDs are unchanged.
+- Adjacent review: `AgentMarketplacePanel` author is marketplace attribution text, not a verified topology agent; `PersonaSelector` and persona operations use persona IDs; `GraphChatSidebar` cache scope uses the dedicated `ai-graph-builder` system actor; `AgentHistoryTab` uses agentId only for version lookup/rollback. These were intentionally not remapped to AgentIdentity.
+- Implementation commit: `ba30856ea8132f701100c5cd0c5cb22b87aedafa`.
+- Validation remains deferred until the implementation batch is complete.
