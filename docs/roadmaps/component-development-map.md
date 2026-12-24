@@ -648,3 +648,6 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `src/components/DebateRuntimePanel/AgentControlPanel.tsx` now uses the canonical agent name for injected-argument attribution, then the configured source name, and finally `UNKNOWN_AGENT_LABEL`; unresolved agent IDs are not emitted as display names.
 - CouncilPanel selectors were reviewed and already resolve topology IDs to canonical labels while preserving IDs as option values; no additional change was needed.
 - Validation remains deferred until the implementation batch is complete.
+
+
+- Debate history argument-filter options also use `UNKNOWN_AGENT_LABEL` when neither canonical identity nor a meaningful persisted `agentName` is available; the stable `agentId` remains the filter value and is not shown as a label.
