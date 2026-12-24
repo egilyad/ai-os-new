@@ -380,8 +380,9 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                             return acc;
                         }, [])
                         .map((p, idx) => {
-                            const agentCount = args.filter((a) => a.agentId === p.id).length;
-                            const identity = resolveAgentIdentity(p.id);
+                            const displayAgentId = p.agentId ?? p.id;
+                            const agentCount = args.filter((a) => a.agentId === displayAgentId).length;
+                            const identity = resolveAgentIdentity(displayAgentId);
                             return (
                                 <motion.div
                                     key={`${p.id}-${idx}`}
@@ -392,7 +393,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                     className="debate-participant"
                                 >
                                     <AgentDisplay
-                                        agentId={p.id}
+                                        agentId={displayAgentId}
                                         variant="compact"
                                         size={44}
                                         showModel={false}
@@ -403,7 +404,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                             className="debate-agent-name"
                                             style={{ fontSize: '0.95rem' }}
                                         >
-                                            {identity.displayName || getAgentLabel(p.id)}
+                                            {identity.displayName || getAgentLabel(displayAgentId)}
                                         </div>
                                         <div className="debate-secondary-text">
                                             {identity.baseRole ? `${identity.baseRole} · ` : ''}
