@@ -58,6 +58,32 @@ describe('AuthorizationService (SPEC_08)', () => {
         expect((await svc.evaluate(req('a', 'b', 'c'))).effect).toBe('deny');
     });
 
+    it('requires the actor type to match a typed policy subject', async () => {
+        const svc = new AuthorizationService([
+            {
+                id: 'service-only',
+                subject: 'service:crew-demo-seed',
+                subjectType: 'service',
+                action: 'crew:create',
+                resource: 'crew',
+                effect: 'allow',
+            },
+        ]);
+
+        await expect(svc.assertAllowed({
+            actor: 'service:crew-demo-seed',
+            actorType: 'user',
+            action: 'crew:create',
+            resource: 'crew',
+        })).rejects.toThrow(/denied/i);
+        await expect(svc.assertAllowed({
+            actor: 'service:crew-demo-seed',
+            actorType: 'service',
+            action: 'crew:create',
+            resource: 'crew',
+        })).resolves.toBeUndefined();
+    });
+
     it('initial rules grant only the explicitly named service principal', async () => {
         const svc = new AuthorizationService([
             {
