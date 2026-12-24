@@ -781,3 +781,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commit:** `560d9d52ce03c550577887731cb3c35c84ffcde7`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+### Debate chat and history identity (2026-12-24)
+
+- `src/components/DebatePanel/DebateChat.tsx`: guard fallback labels for arguments and agent errors against empty values and raw IDs; human participant display unchanged.
+- `src/components/DebatePanel/HistoryItem.tsx`: use shared unknown constant and guard source names in participant and argument filters. Legacy participant roles remain available as fallback; historical data and filter keys unchanged.
+- Reviewed `DebateSessionCard.tsx`: argument identity already uses AgentDisplay.
+
+**Commits:** `3c3a2a32a5f1b0bc1f8232007eee406f8d06b3b6`, `aaa292e79da7aaef01e5bd04594b680fa8f0ae66`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
