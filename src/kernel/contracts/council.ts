@@ -29,6 +29,8 @@ export interface CreateCouncilInput {
     config?: CouncilConfig;
     participants?: Array<{
         name: string;
+        /** Canonical agent id; separate from the Council participant id and role. */
+        agentId?: string;
         kind: CouncilRoleKind;
         lensId?: string;
         polarityId?: string;
