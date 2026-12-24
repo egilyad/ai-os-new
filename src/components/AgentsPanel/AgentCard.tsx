@@ -59,7 +59,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                 onClick={() => onSelect(agent.id)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${agent.name} - ${agent.role} - ${agent.status}`}
+                aria-label={`${identity.displayName || agent.name} - ${agent.role} - ${agent.status}`}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -76,7 +76,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                         >
                             <AgentAvatar
                                 agentId={agent.id}
-                                name={agent.name}
+                                name={identity.displayName || agent.name}
                                 size="md"
                                 visualKind={identity.avatar.visualKind ?? 'general'}
                                 emoji={identity.avatar.emoji}
@@ -88,7 +88,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                         </div>
                         <div className="agents-card-info">
                             <h3 className="agents-card-name">
-                                {agent.name}
+                                {identity.displayName || agent.name}
                                 {agent.system && (
                                     <span
                                         style={{
@@ -152,8 +152,8 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                         }
                         aria-label={
                             agent.status === 'active'
-                                ? `Pause ${agent.name}`
-                                : `Resume ${agent.name}`
+                                ? `Pause ${identity.displayName || agent.name}`
+                                : `Resume ${identity.displayName || agent.name}`
                         }
                         style={{ color: agent.status === 'active' ? '#10b981' : '#64748b' }}
                     >
@@ -268,7 +268,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    onDeleteRequest(agent.id, agent.name);
+                                    onDeleteRequest(agent.id, identity.displayName || agent.name);
                                 }}
                                 title="Удалить"
                                 style={{
