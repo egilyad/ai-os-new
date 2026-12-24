@@ -70,9 +70,7 @@ jobs:
               # either is stale relative to the source.
               run: |
                   npm run gen:wiki-libraries
-                  # Inventory generates a Wiki source module; mirror it only after that module is current.
                   npm run gen:docs-inventory
-                  npm run gen:wiki-docs
                   npm run gen:wiki-manifest
                   npm run gen:wiki-connections
                   npm run gen:wiki-docs-health
@@ -84,8 +82,9 @@ jobs:
                   npm run gen:docs-graph
                   npm run gen:wiki-checks
                   npm run gen:wiki-coverage
-                  # Rebuild the live map after inventory/manifest/graph are current.
-                  npm run gen:reality-map
+                  # Export the Wiki mirror only after every generated article source is current.
+                  npm run gen:wiki-docs
+                  # gen:wiki-docs also rebuilds the live reality map from current artifacts.
                   git diff --exit-code -- docs/wiki docs/inventory.json docs/graph.json docs/entity-model.json docs/manifest.json src/generated
 
             - name: Documentation health
