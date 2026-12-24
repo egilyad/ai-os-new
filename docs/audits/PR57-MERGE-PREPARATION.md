@@ -284,3 +284,36 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 ### Остальные 52 пути
 
 Данный этап закрыл 12 публикационных HTML и 2 исследовательских Wiki-документа по SHA, а также пять Markdown-отчётов Wiki по patch. Полная проверка SHA всех 52 общих путей ещё не завершена. Фактический merge conflict list остаётся неизвестным до git merge-tree или реального пробного merge в Git-capable среде.
+
+
+## Generated graph / inventory reconciliation — этап 4
+
+Проверены blob SHA всех 9 общих JSON/generated artifacts:
+- `docs/graph.json`
+- `docs/inventory.json`
+- `docs/manifest.json`
+- `src/generated/wiki-checks.ts`
+- `src/generated/wiki-coverage.ts`
+- `src/generated/wiki-docs-health.ts`
+- `src/generated/wiki-docs-index.ts`
+- `src/generated/wiki-docs-inventory.ts`
+- `src/generated/wiki-graph.ts`
+
+Все 9 файлов имеют разные SHA между main и PR head. Следовательно, это не пустое расхождение patch: оба дерева содержат различные версии графа, inventory, manifest и сгенерированных страниц. Ручной выбор версии опасен потерей узлов/связей, документов или актуальных метрик.
+
+Рекомендуемый порядок после получения объединённого исходного дерева:
+1. Сохранить исходные документы и статьи из обеих веток.
+2. Запустить штатные генераторы manifest/inventory/graph и Wiki generated pages.
+3. Запустить docs health / coverage checks.
+4. Проверить, что число узлов и связей, статьи, панели, маршруты и тесты согласованы с реальным деревом.
+5. Закоммитить regenerated artifacts только после успешной проверки.
+
+Генерация в этой среде не выполнялась. Сравнение SHA подтверждает различие файлов, но не определяет автоматически, какая сторона каждого отдельного узла/поля правильная. Требуется регенерация из merged source, не ручное слияние JSON.
+
+### Актуальный статус проверки общих путей
+
+- Полный список: 52 общих пути.
+- Конечные SHA совпадают: `cross-tab-state.ts`, 12 publication HTML, 2 research Wiki markdown.
+- Конечные SHA различаются: 9 graph/inventory/generated artifacts и 5 Wiki markdown reports.
+- Остальные исходные файлы и конфигурационные пути проверяются отдельными этапами.
+- Фактические Git conflicts, typecheck, unit tests, integration tests и build merged tree не подтверждены.
