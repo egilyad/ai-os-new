@@ -500,3 +500,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Stable `agent.id` remains the operational identifier; role, status, actions, and persisted data are unchanged.
 - Implementation commit: `d247e1194767c0111e1f62dca351b7c8cc7c9818`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Agent Tasks and Dashboard fallback consistency (2026-12-24)
+
+- `src/components/AgentTasksPanel/AgentTasksPanel.tsx` now distinguishes the unresolved identity sentinel from a canonical name. The selector and selected-agent label preserve the agent service's source name when resolution is unavailable; the avatar is shown only for a resolved canonical identity.
+- `src/components/DashboardPanel/AgentLiveBoard.tsx` now uses the topology node label when the identity resolver returns `UNKNOWN_AGENT_LABEL`, rather than displaying the sentinel as though it were a resolved name.
+- Agent IDs, task attribution, topology keys, and execution payloads remain unchanged.
+- Implementation commits: `777c0c74e21f8b3cdffef5d7ba9b7287424b54cc` and `ba6291f60eac252ec96150eb4d955059b1625522`.
+- `AgentGroupsSection` uses source agent names in its selector; `AgentHistoryTab` is version metadata keyed by agent ID, not an agent-name surface. `AgentHandoffsTab` exposes stored `fromAgent`/`toAgent` values, but their contract was not confirmed in this review, so no speculative ID-to-name mapping was added.
+- Validation remains deferred until the implementation batch is complete.
