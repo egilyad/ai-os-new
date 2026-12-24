@@ -1,3 +1,5 @@
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { useState } from 'react';
 import { getPositionIcon } from './history-constants';
 
@@ -19,6 +21,7 @@ interface HistoryArgumentRowProps {
 
 const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
     const [expanded, setExpanded] = useState(false);
+    const identity = resolveAgentIdentity(arg.agentId);
     const content = arg.content || '(no content)';
     const needsTruncate = content.length > 600;
     const display = expanded ? content : content.slice(0, 600);
@@ -33,7 +36,11 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                 alignItems: 'flex-start',
             }}
         >
-        <div
+        {identity.avatar.visualKind || identity.avatar.url ? (
+            <AgentAvatar agentId={arg.agentId} name={arg.agentName || identity.displayName}
+                size={24} visualKind={identity.avatar.visualKind} url={identity.avatar.url}
+                color={identity.avatar.color} emoji={identity.avatar.emoji} />
+        ) : <div
             style={{
                 width: 24,
                 height: 24,
@@ -58,7 +65,7 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
             }}
         >
             {getPositionIcon(arg.position)}
-        </div>
+        </div>}
         <div style={{ flex: 1, minWidth: 0 }}>
             <div
                 style={{
