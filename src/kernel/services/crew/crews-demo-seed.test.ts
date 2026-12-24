@@ -3,6 +3,7 @@ import { CrewRepository } from '../../dal/crew-repository';
 import { CrewService } from './crew-service';
 import { seedCrewsDemo, DEMO_CREW_NAME } from './crews-demo-seed';
 import type { IEventBus } from '../../types/interfaces';
+import { AuthorizationService } from '../permissions/authorization-service';
 
 describe('crews-demo-seed', () => {
     let tdb: TestDb;
@@ -19,7 +20,39 @@ describe('crews-demo-seed', () => {
             emitOnce: () => true,
             subscribeAll: () => () => undefined,
         } as unknown as IEventBus;
-        service = new CrewService({ repository: new CrewRepository(tdb.db), eventBus });
+        service = new CrewService({
+            repository: new CrewRepository(tdb.db),
+            eventBus,
+            authorization: new AuthorizationService([
+                {
+                    id: 'system:crew-demo-seed:create',
+                    subject: 'service:crew-demo-seed',
+                    subjectType: 'service',
+                    action: 'crew:create',
+                    resource: 'crew',
+                    effect: 'allow',
+                },
+            ]),
+        });
+    });
+
+    it('fails closed when the demo seed service principal has no policy', async () => {
+        const eventBus = {
+            emit: () => {},
+            on: () => () => undefined,
+            onSafe: () => () => undefined,
+            off: () => undefined,
+            emitOnce: () => true,
+            subscribeAll: () => () => undefined,
+        } as unknown as IEventBus;
+        const deniedService = new CrewService({
+            repository: new CrewRepository(tdb.db),
+            eventBus,
+            authorization: new AuthorizationService(),
+        });
+
+        await expect(seedCrewsDemo(deniedService)).rejects.toThrow(/denied/i);
+        expect(await deniedService.listCrews()).toHaveLength(0);
     });
 
     it('seeds a crew with three roles and two tasks', async () => {
