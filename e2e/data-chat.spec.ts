@@ -36,7 +36,27 @@ test.describe('AI-OS Data Chat', () => {
             },
             createdAt: Date.now(),
         });
-        await stubGemini(page);
+        const geminiTrace = await stubGemini(page);
+        const geminiNetwork: Array<{ url: string; status?: number; error?: string }> = [];
+        const geminiConsoleErrors: string[] = [];
+        page.on('response', (response) => {
+            if (response.url().includes('/proxy/gemini/')) {
+                geminiNetwork.push({ url: response.url(), status: response.status() });
+            }
+        });
+        page.on('requestfailed', (request) => {
+            if (request.url().includes('/proxy/gemini/')) {
+                geminiNetwork.push({
+                    url: request.url(),
+                    error: request.failure()?.errorText ?? 'unknown request failure',
+                });
+            }
+        });
+        page.on('console', (message) => {
+            if (message.type() === 'error' && /gemini|proxy/i.test(message.text())) {
+                geminiConsoleErrors.push(message.text());
+            }
+        });
 
         await page.reload();
         await boot(page);
@@ -52,7 +72,16 @@ test.describe('AI-OS Data Chat', () => {
         // Either transport marker proves the mocked provider reply rendered
         // (SSE-PATH-42 via streaming, JSON-PATH-42 via plain JSON).
         // 240s: slow runners cold-start Vite preview + first chat round-trip.
-        await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 240000 });
+        try {
+            await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 240000 });
+        } catch (error) {
+            console.error(
+                '[E2E Gemini diagnostics]',
+                JSON.stringify({ stubTrace: geminiTrace, network: geminiNetwork, consoleErrors: geminiConsoleErrors }, null, 2),
+            );
+            throw error;
+        }
+        expect(geminiTrace.generation.length, 'Gemini generation route should be hit').toBeGreaterThan(0);
 
         await page.reload();
         await boot(page);
