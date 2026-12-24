@@ -39,7 +39,7 @@ A GitHub Actions CI run was automatically created for the isolated branch:
 - Run: [CI #3594](https://github.com/egilyad/ai-os-new/actions/runs/51628626657)
 - Run ID: `51628626657`
 - The initial push run was interrupted by GitHub Actions concurrency cancellation after the documentation commit arrived on the same branch; only Browser Sidecar Unit Tests completed successfully, while the remaining jobs were cancelled before dependency installation or test execution.
-- A rerun of the Full Unit Tests job was requested (GitHub reported success for the rerun request), but the run was still pending at the latest check. Results must be checked before treating the corrections as verified.
+- A rerun of the Full Unit Tests job was requested, but GitHub completed the workflow run as cancelled again; the available job listing did not show the targeted full-unit-test job completing. The two corrected test files therefore remain unverified by CI.
 
 ## Commits
 
