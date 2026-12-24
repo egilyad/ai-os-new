@@ -12,14 +12,19 @@ import {
 import { flex1Min0 } from '../../styles/common';
 import { ROLE_ICONS } from './history-constants';
 import HistoryArgumentRow from './HistoryArgumentRow';
+import { AgentDisplay } from '../Common/AgentDisplay';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
-import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface Participant {
     id: string;
+    /** Canonical agent identity; distinct from the debate participant id. */
+    agentId?: string;
     name?: string;
     role?: string;
 }
+
+const resolveLegacyParticipantName = (participant: Participant): string =>
+    participant.name || resolveAgentIdentity(participant.id).displayName;
 
 interface DebateArgument {
     id: string;
@@ -325,18 +330,28 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     gap: 6,
                                 }}
                             >
-                                <AgentAvatar
-                                    agentId={p.id}
-                                    name={p.name || resolveAgentIdentity(p.id).displayName}
-                                    size={22}
-                                    visualKind={resolveAgentIdentity(p.id).avatar.visualKind ?? 'general'}
-                                    url={resolveAgentIdentity(p.id).avatar.url}
-                                    color={resolveAgentIdentity(p.id).avatar.color}
-                                    emoji={resolveAgentIdentity(p.id).avatar.emoji}
-                                />
-                                {(ROLE_ICONS as Record<string, React.ReactNode>)[p.role ?? ''] ||
-                                    null}{' '}
-                                {p.name || resolveAgentIdentity(p.id).displayName}
+                                {p.agentId ? (
+                                    <AgentDisplay
+                                        agentId={p.agentId}
+                                        variant="compact"
+                                        size={22}
+                                        showModel={false}
+                                        showProvider={false}
+                                    />
+                                ) : (
+                                    <>
+                                        <AgentDisplay
+                                            agentId={p.id}
+                                            variant="compact"
+                                            size={22}
+                                            showModel={false}
+                                            showProvider={false}
+                                        />
+                                        {(ROLE_ICONS as Record<string, React.ReactNode>)[p.role ?? ''] ||
+                                            null}{' '}
+                                        {p.name || resolveLegacyParticipantName(p)}
+                                    </>
+                                )}
                             </span>
                         ))}
                     </div>
