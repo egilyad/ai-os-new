@@ -39,7 +39,7 @@ describe('CrewService authorization', () => {
 
     it('проверяет авторизацию для resume, human input и reset', async () => {
         const { base } = makeDeps();
-        const assertAllowed = vi.fn(async () => {
+        const assertAllowed = vi.fn(async (_request: { action: string }) => {
             throw new Error('crew mutation denied');
         });
         const svc = new CrewService({
