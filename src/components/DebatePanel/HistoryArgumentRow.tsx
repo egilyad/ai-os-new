@@ -33,13 +33,6 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                 alignItems: 'flex-start',
             }}
         >
-        <AgentDisplay
-            agentId={arg.agentId}
-            variant="compact"
-            size={24}
-            showModel={false}
-            showProvider={false}
-        />
         <div style={{ flex: 1, minWidth: 0 }}>
             <div
                 style={{
@@ -49,9 +42,13 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                     marginBottom: '0.2rem',
                 }}
             >
-                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                    {arg.agentName || <AgentDisplay agentId={arg.agentId} variant="name" />}
-                </span>
+                <AgentDisplay
+                    agentId={arg.agentId}
+                    variant="compact"
+                    size={24}
+                    showModel={false}
+                    showProvider={false}
+                />
                 <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Round {arg.round}</span>
                 <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                     {Math.round((arg.confidence ?? 0) * 100)}%
