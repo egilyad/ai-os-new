@@ -15,7 +15,6 @@ describe('buildHeuristicVerdict canonical identity', () => {
                     {
                         id: 'argument-1',
                         agentId: 'agent-canonical-1',
-                        agentName: 'Legacy node label',
                         content: 'A substantive argument',
                         confidence: 0.9,
                         position: 'pro',
@@ -36,6 +35,7 @@ describe('buildHeuristicVerdict canonical identity', () => {
 
         expect(verdict.keyArguments[0]).toMatchObject({
             agentId: 'agent-canonical-1',
+            agentName: 'Researcher',
             argumentId: 'argument-1',
         });
         expect(verdict.reasoning).toContain('Researcher');
