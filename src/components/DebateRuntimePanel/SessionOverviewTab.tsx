@@ -9,6 +9,8 @@ import type {
 import { TopologyDiagram } from './TopologyDiagram';
 import { PhaseTimeline } from './PhaseTimeline';
 import { AGENT_COLORS } from './debate-runtime-constants';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { grid2, h3Section, iconMarginRight, textSecondary } from '../../styles/common';
 
 interface SessionOverviewTabProps {
@@ -89,7 +91,9 @@ export function SessionOverviewTab({
                         gap: '0.4rem',
                     }}
                 >
-                    {selected.agentStates.map((a) => (
+                    {selected.agentStates.map((a) => {
+                        const identity = resolveAgentIdentity(a.agentId);
+                        return (
                         <div
                             key={a.agentId}
                             style={{
@@ -101,10 +105,15 @@ export function SessionOverviewTab({
                                 background: `${AGENT_COLORS[a.phase]}10`,
                             }}
                         >
-                            <Circle
-                                size={8}
-                                fill={AGENT_COLORS[a.phase]}
-                                color={AGENT_COLORS[a.phase]}
+                            <AgentAvatar
+                                agentId={a.agentId}
+                                name={identity.displayName}
+                                size={26}
+                                visualKind={identity.avatar.visualKind ?? 'general'}
+                                url={identity.avatar.url}
+                                color={identity.avatar.color}
+                                emoji={identity.avatar.emoji}
+                                status={a.phase}
                             />
                             <span
                                 style={{
@@ -132,7 +141,8 @@ export function SessionOverviewTab({
                                 </span>
                             )}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
 
