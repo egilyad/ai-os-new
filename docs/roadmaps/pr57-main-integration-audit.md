@@ -66,3 +66,14 @@ Imported all 10 missing individual `website/publications/*/index.html` pages lis
 - Kept the feature branch's Compose volume for durable Sidecar state and explicit replay-database / legacy-execution / token environment settings. Main's only differing provider defaults are OpenAI / `gpt-4o-mini`; the feature branch's Google / `gemini-3.8-flash` defaults are retained to preserve the Gemini-first configuration. No Compose overwrite was applied.
 - README differences are feature-branch additions for the Component Registry source specs and the English development-map Scripts link; no main-only README content was found in the compared regions. No changes needed.
 - These were source-level comparisons only; YAML/env validation and runtime Compose checks remain pending.
+
+
+## CI and test-matrix reconciliation — 2026-12-24
+- Compared `.github/workflows/ci.yml` and `package.json` between `main` and the feature branch.
+- Retained the feature workflow's branch-wide `push` trigger (main currently limits pushes to `main`/`master`), while pull-request targeting remains `main`/`master`. This keeps the long-running feature branch's CI observable without changing PR target policy.
+- The feature workflow adds dedicated Presence focused tests, Windows Host Authority build/self-tests, and Browser Sidecar Python tests. These jobs are absent from main and cover distinct feature-branch work; they remain in place.
+- Feature `test:stable` and `test:coverage` explicitly include Component Registry, Presence, AI Graph Builder, KGD, Concept Blending, SES, and Role Stochastic Search tests. Do not replace these scripts with main's shorter lists. Feature-only `test:sidecar` is also retained.
+- `pdfjs-dist@5.4.394` is present in both feature `package.json` and `package-lock.json`; this is a coherent feature-only dependency addition, not a lockfile drift.
+- The feature Sidecar Dockerfile explicitly copies `execution_envelope.py` and `ssrf_guard.py`; these imports are required by the hardened Sidecar server. Keep this Dockerfile in sync with the server module.
+- Workflow runs `51571674633` (CI) and `51571674619` (KGD Focused Tests) were later marked `cancelled`; the prior runs `51571653392` and `51571653264` were also cancelled. These are not passes or failures. No successful CI result is claimed for the recent reconciliation commits.
+- No workflow or package changes were necessary in this step; this is an evidence-based keep decision. Remaining validation includes fresh CI execution, type-check, lint, unit tests, focused component workflows, sidecar tests, Windows Host Authority build/self-test, and E2E.
