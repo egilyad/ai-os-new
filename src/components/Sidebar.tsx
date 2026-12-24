@@ -105,9 +105,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </button>
                     )}
                     <div className="logo-container">
-                        <div className="logo-orb">
-                            <div className="logo-core" />
-                        </div>
+                        <img
+                            src={`${import.meta.env.BASE_URL}superagents-mark.svg`}
+                            alt="SuperAgents OS"
+                            width={36}
+                            height={36}
+                            style={{ display: 'block', flexShrink: 0, borderRadius: 10 }}
+                        />
                         {!isCollapsed && (
                             <span className="logo-text">
                                 SUPER-AGENTS <span className="logo-suffix">OS</span>
