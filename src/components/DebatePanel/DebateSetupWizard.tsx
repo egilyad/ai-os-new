@@ -1,6 +1,7 @@
 import React from 'react';
 import StrategySelector from './StrategySelector';
 import { stepCardPanel } from '../../styles/common';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface DebateSetupWizardProps {
     topic: string;
@@ -60,6 +61,10 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
     debateMode,
     onModeChange,
 }) => {
+    const getAgentName = (agent: { id: string; label: string }) => {
+        const canonical = resolveAgentIdentity(agent.id).displayName;
+        return canonical !== UNKNOWN_AGENT_LABEL ? canonical : agent.label;
+    };
     const totalParticipants = selectedAgents.length + (selectedHistoricalCount ?? 0);
     const canStart = topic.trim().length > 0 && totalParticipants >= 2 && actionLoading !== 'start';
 
@@ -96,7 +101,7 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                             >
                                 <option value="">Select agent…</option>
                                 {availableAgents.map(agent => (
-                                    <option key={agent.id} value={agent.id}>{agent.label}</option>
+                                    <option key={agent.id} value={agent.id}>{getAgentName(agent)}</option>
                                 ))}
                             </select>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
@@ -107,11 +112,11 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                                             key={id}
                                             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, border: '1px solid rgba(168,85,247,0.4)', background: 'var(--purple-tint)', color: 'var(--purple)', fontSize: '0.8rem', fontWeight: 600 }}
                                         >
-                                            {agent ? agent.label : id}
+                                            {agent ? getAgentName(agent) : id}
                                             <button
                                                 type="button"
                                                 onClick={() => onToggleAgent(id)}
-                                                aria-label={`Remove ${agent ? agent.label : id}`}
+                                                aria-label={`Remove ${agent ? getAgentName(agent) : id}`}
                                                 style={{ border: 'none', background: 'transparent', color: 'var(--purple)', cursor: 'pointer', fontSize: '0.9rem', padding: 0, lineHeight: 1 }}
                                             >✕</button>
                                         </span>
