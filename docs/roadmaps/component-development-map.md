@@ -661,3 +661,5 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Adjacent review: `DebateSessionCard` already uses `AgentDisplay` for argument authors; `DebateChat` already supports its supplied `agentLabel` fallback; `SessionListPanel` has only session agent IDs and correctly leaves unresolved avatars with the shared safe label. `DebateVerdictPanel` stores display-only historical `agentName` snapshots without canonical agent IDs and remains unchanged.
 - Implementation commit: 7ad1db0992f122e6c3ad203cd38f8c1739049d7f.
 - Validation remains deferred until the implementation batch is complete.
+
+- Follow-up refinement: the Meta Agent directive heading now reuses one selected-agent lookup and the shared display-name result; no non-null assertion or repeated lookup is needed.
