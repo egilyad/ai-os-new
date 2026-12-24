@@ -1,0 +1,22 @@
+# PR #57 — main integration audit
+
+## Snapshot (2026-12-24)
+- Branch: `feat/component-registry-core` at `ef3846fdfea31053e5bc89e8b41eede7a7242376`.
+- Merge base: `d0c323fcf4c7022e1f3ec844232b5173e255bfe4`.
+- GitHub compare reports diverged: main has 125 commits not in the feature branch; feature has 3474 commits not in main.
+- Compare file listings may be truncated; overlap below is not an exhaustive conflict list.
+
+## Confirmed file comparisons
+- `src/components/AlertsTab.test.tsx`: main and feature have identical blob SHA.
+- `src/components/BatchProcessingPanel.tsx`: both sides differ from base and each other; reconcile changes.
+- `src/components/DirectorPanel/RunTab.test.tsx`: both sides differ from base and each other; reconcile changes.
+- `index.html`: both sides differ from base and each other; preserve main landing/SEO changes and feature app bootstrap.
+- Generated docs and lockfile require careful reconciliation; regenerate using the repository tooling where appropriate.
+
+## Integration gate
+1. Snapshot both heads and perform a real three-way merge in a Git working tree.
+2. Preserve security middleware, cross-tab coordination, feature identity and UI changes.
+3. Review all conflict markers and generated artifacts; run relevant checks and CI.
+4. Record merge commit and validation results here before declaring resolution.
+
+No merge has been performed by this audit. Do not treat the compare file list as proof of mergeability.
