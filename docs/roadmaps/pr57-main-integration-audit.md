@@ -58,3 +58,11 @@ Imported all 10 missing individual `website/publications/*/index.html` pages lis
 - `RunTab.test.tsx` differed only in the checkpoint mock typing: main used the canonical `SessionCheckpoint[]`, while the feature branch used `Array<Record<string, unknown>>`. Updated the feature test to import and use `SessionCheckpoint[]` (commit `8f310a998de3a58411a80759b33ba8d4d8960694`). This aligns the test double with the actual controller contract without changing runtime behavior.
 - `AlertsTab.test.tsx` is byte-identical across both branches. No change needed.
 - Validation status: source-level comparison completed; no local test or CI result is claimed by this reconciliation. RunTab-focused tests and full CI remain pending.
+
+
+## Configuration and README reconciliation — 2026-12-24
+- Compared `.env.example`, `docker-compose.quickstart.yml`, `README.md`, and `README_EN.md` on both refs.
+- Kept the feature branch's `.env.example` additions for the Browser Use Sidecar replay journal, disabled legacy autonomous execution, and reserved server-only HMAC key. These security controls are absent from the current main version and must not be lost.
+- Kept the feature branch's Compose volume for durable Sidecar state and explicit replay-database / legacy-execution / token environment settings. Main's only differing provider defaults are OpenAI / `gpt-4o-mini`; the feature branch's Google / `gemini-3.8-flash` defaults are retained to preserve the Gemini-first configuration. No Compose overwrite was applied.
+- README differences are feature-branch additions for the Component Registry source specs and the English development-map Scripts link; no main-only README content was found in the compared regions. No changes needed.
+- These were source-level comparisons only; YAML/env validation and runtime Compose checks remain pending.
