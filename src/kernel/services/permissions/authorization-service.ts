@@ -19,8 +19,13 @@ export class AuthorizationService implements IAuthorizationService {
 
     async assertAllowed(req: AuthzRequest): Promise<void> {
         const dec = await this.evaluate(req);
-        if (dec.effect === 'deny') {
-            throw new Error(`Access denied: ${dec.reason ?? 'no matching rule'}`);
+        if (dec.effect !== 'allow') {
+            const detail = dec.reason ?? (dec.effect === 'ask' ? 'approval required' : 'no matching rule');
+            throw new Error(
+                dec.effect === 'ask'
+                    ? `Approval required: ${detail}`
+                    : `Access denied: ${detail}`,
+            );
         }
     }
 
