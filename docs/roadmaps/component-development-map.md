@@ -536,3 +536,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Agent avatar accessible names use the same selected display label. No storage migration, identity mapping guess, or payload change was introduced.
 - Implementation commits: `d09651d240d38bde50edc4efd870784254fa2e56` and `bf9229053b7d5daabb21087e1fb92569b176af7f`.
 - Validation remains deferred until the implementation batch is complete; TypeScript, unit and E2E results are not claimed.
+
+
+### Agent statistics chart identity label (2026-12-24)
+
+- `src/components/AgentsPanel/AgentStatsDashboard.tsx` now resolves each top-agent chart label through canonical `AgentIdentity.displayName`, preserving the supplied agent name when the resolver cannot resolve the ID.
+- Statistics aggregation, agent IDs, sorting, metrics and chart values are unchanged.
+- Implementation commit: `4a87c3b7f258ef3204bb5b57c6e55016c95e6786`.
+- Validation remains deferred until the implementation batch is complete.
