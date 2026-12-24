@@ -406,3 +406,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Debate argument author names remain historical snapshot data; this change does not rewrite stored debate content.
 - Implementation commit: `52a7859d6a3c6b7640b5cc8fa668b0d04911c71f`.
 - Validation remains deferred with the PR #57 implementation batch.
+
+### Meta Agent and Debate Runtime identity labels (2026-12-24)
+
+- `src/components/MetaAgentPanel/MetaAgentPanel.tsx` uses canonical `AgentIdentity.displayName` in the selected-agent directive request, all-agent directive requests, selector options, and selected directive heading.
+- `src/components/DebateRuntimePanel/AgentControlPanel.tsx` uses the canonical display name in the injected debate argument attribution and per-agent message placeholder; stable IDs remain the operational keys.
+- `src/components/CouncilPanel/CouncilPanel.tsx` was reviewed and already resolves topology nodes to canonical display names before building selectors and participant/judge records; no change was needed there.
+- `src/components/DebateResearch/AgentAuditCard.tsx` receives an `AuditedAgentPrompt` without a canonical agent ID, so its `agent.name` is retained as source data rather than guessed to be an identity.
+- Implementation commits: `52a7859d6a3c6b7640b5cc8fa668b0d04911c71f`, `1adaa14557a90015a8c469ae4bed9640803377da`.
+- Validation remains deferred with the PR #57 implementation batch.
