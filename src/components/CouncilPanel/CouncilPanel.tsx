@@ -67,7 +67,12 @@ const inputStyle: React.CSSProperties = {
 export const CouncilPanel: React.FC = () => {
     const { isMobile } = useResponsive();
     const [agentByRole, setAgentByRole] = useState<Partial<Record<CouncilRoleKind, string>>>({});
-    const topology = orchestrator.getActiveTopology();
+    let topology: ReturnType<typeof orchestrator.getActiveTopology> | null = null;
+    try {
+        topology = orchestrator.getActiveTopology();
+    } catch {
+        // Councils can render before the orchestration service is registered.
+    }
     const availableAgents = (topology?.nodes ?? [])
         .filter((node) => node && (node.type === 'agent' || node.type === 'router'))
         .map((node) => {
