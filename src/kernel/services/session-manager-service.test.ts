@@ -354,6 +354,30 @@ describe('SessionManagerService', () => {
             expect(ctx.debateStore.getSnapshot).toHaveBeenCalledWith('h1');
         });
 
+        it('persists saves arriving during initial history replay', async () => {
+            let release!: () => void;
+            let started!: () => void;
+            const blocked = new Promise<void>((resolve) => { release = resolve; });
+            const entered = new Promise<void>((resolve) => { started = resolve; });
+            vi.spyOn(ctx.debateStore, 'getSnapshot').mockImplementationOnce(async () => {
+                started();
+                await blocked;
+                return null;
+            });
+            const session = (id: string) =>
+                ({ id, status: 'completed', topic: id, arguments: [] }) as unknown as DebateSession;
+            const first = ctx.service.saveToDebateHistory(session('first'));
+            await entered;
+            const second = ctx.service.saveToDebateHistory(session('second'));
+            release();
+            await Promise.all([first, second]);
+            expect(ctx.service.getDebateHistory().map((s) => s.id)).toEqual(
+                expect.arrayContaining(['first', 'second']),
+            );
+            expect(await ctx.debateStore.getSnapshot('first')).not.toBeNull();
+            expect(await ctx.debateStore.getSnapshot('second')).not.toBeNull();
+        });
+
         it('saveToDebateHistory ignores non-completed sessions', () => {
             const service = ctx.service as unknown as { _historyLoaded: boolean };
             service._historyLoaded = true;
