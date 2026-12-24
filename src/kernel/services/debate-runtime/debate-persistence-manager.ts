@@ -246,7 +246,7 @@ export class DebatePersistenceManager {
                 totalCost: snap.totalCost ?? 0,
                 agentStates: JSON.stringify(snap.agentStates ?? []),
                 topology: JSON.stringify(snap.topology ?? { type: 'roundtable' }),
-                participants: JSON.stringify(session.participants ?? []),
+                participants: JSON.stringify(snap.participants ?? session.participants ?? []),
                 startedAt: snap.startedAt ?? Date.now(),
                 updatedAt: snap.updatedAt ?? Date.now(),
                 createdAt: snap.startedAt ?? Date.now(),
@@ -300,12 +300,7 @@ export class DebatePersistenceManager {
                         })),
                     ),
                     topology: JSON.stringify({ type: snap.topology?.type ?? 'roundtable' }),
-                    participants: JSON.stringify(
-                        (session.participants ?? []).map((p) => ({
-                            agentId: p.agentId,
-                            nodeId: p.nodeId,
-                        })),
-                    ),
+                    participants: JSON.stringify(snap.participants ?? session.participants ?? []),
                     startedAt: snap.startedAt ?? Date.now(),
                     updatedAt: snap.updatedAt ?? Date.now(),
                     createdAt: snap.startedAt ?? Date.now(),
