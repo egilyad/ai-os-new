@@ -44,7 +44,9 @@ export default function GroupChatPanel() {
         }
     };
 
-    const availableAgents = useMemo(() => getAvailableAgents(), []);
+    // Read the current topology on each render: the panel can mount before
+    // agent registration finishes, so an empty [] memo would stay stale forever.
+    const availableAgents = getAvailableAgents();
 
     const resolveMemberAgentId = (member: string) => {
         const normalized = member.trim().toLocaleLowerCase();
@@ -52,7 +54,10 @@ export default function GroupChatPanel() {
 
         // Prefer stable IDs and topology labels, then accept the canonical
         // display name from AgentIdentity for chats saved with older labels.
-        const exact = availableAgents.find((agent) => agent.id === member || agent.label === member);
+        const exact = availableAgents.find((agent) =>
+            agent.id.trim().toLocaleLowerCase() === normalized
+            || agent.label.trim().toLocaleLowerCase() === normalized,
+        );
         if (exact) return exact.id;
 
         const byCanonicalName = availableAgents.find((agent) => {
