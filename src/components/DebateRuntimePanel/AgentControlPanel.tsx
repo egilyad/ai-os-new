@@ -290,6 +290,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                     emoji={identity.avatar.emoji}
                                     color={identity.avatar.color}
                                     url={identity.avatar.url}
+                                    visualKind={identity.avatar.visualKind ?? 'general'}
                                 />
                                 <span
                                     style={{
