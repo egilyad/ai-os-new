@@ -16,7 +16,7 @@ import AgentObservabilityTab from './AgentObservabilityTab';
 import AgentHandoffsTab from './AgentHandoffsTab';
 import AgentIdentityEditor from './AgentIdentityEditor';
 import { AgentAvatar } from './AgentAvatar';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { agentRepositoryService } from '../../kernel/services/agent-repository-service';
 import { agemsApprovalService } from '../../kernel/services/agems-approval-service';
 import { approvalBulkService } from '../../kernel/services/approval-bulk-service';
@@ -58,13 +58,17 @@ export const AgentDetailPanel: React.FC<AgentDetailPanelProps> = ({
     onDeleteRequest,
     t,
 }) => {
+    const identity = resolveAgentIdentity(agent.id);
+    const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+        ? identity.displayName
+        : agent.name;
     return (
         <div className="agents-modal glass-panel">
             <div className="agents-modal-header">
                 <div className="agents-modal-header-left">
                     <AgentAvatarHeader agent={agent} />
                     <div className="agents-modal-header-info">
-                        <h2 className="agents-modal-header-name">{agent.name}</h2>
+                        <h2 className="agents-modal-header-name">{displayName}</h2>
                         <div className="agents-modal-header-meta">
                             <span className="agents-modal-header-role">{agent.role}</span>
                             <span className="agents-modal-header-dot" />
