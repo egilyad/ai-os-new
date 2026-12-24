@@ -466,3 +466,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Replay payloads, stored timeline entries, restore behavior, and session IDs are unchanged. The history/session card already uses `AgentDisplay` for argument authors, so no duplicate change was needed there.
 - Implementation commits: `894a4678b6c741c38474c052dff017e361fb8cee` and `36307a026157af8dddedf22fd2e207df4505f571`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Agents table canonical identity labels (2026-12-24)
+
+- `src/components/AgentsPanel/AgentsTable.tsx` now prefers the canonical `AgentIdentity.displayName` for the visible agent name, avatar accessible name, and row accessible label.
+- The existing `agent.name` remains the compatibility fallback when the canonical resolver returns `UNKNOWN_AGENT_LABEL`; the stable agent ID remains visible as secondary technical metadata and is still used for keys and all actions.
+- Role labels, provider/model metadata, agent IDs, and persistence are unchanged.
+- Implementation commit: `d3c8bd13c58a01bd106edcf1ba67c1830201fea6`.
+- Validation remains deferred until the implementation batch is complete.
