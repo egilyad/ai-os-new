@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Users } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import {
     agentService,
     workforceFederation,
