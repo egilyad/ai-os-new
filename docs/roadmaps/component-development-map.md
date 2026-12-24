@@ -424,3 +424,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - This covers topology remounts. It does not claim to observe arbitrary in-place mutations that do not emit the mounted event.
 - Implementation commit: `80f21b1b3203aade6ef513756a3671957b1c2247`.
 - Validation remains deferred with the PR #57 implementation batch.
+
+### Chat and task assignee identity labels (2026-12-24)
+
+- `src/components/ChatPanel/ChatPanel.tsx` now displays canonical `AgentIdentity.displayName` in the agent attachment selector and success status; selection and session persistence continue to use stable agent IDs.
+- Chat Panel subscribes to the existing `EVENTS.SYSTEM_TOPOLOGY_MOUNTED` event so its agent selector refreshes after topology remounts.
+- `src/components/TasksPanel/TaskDetailModal.tsx` keeps the editable `assigneeId` field intact and adds a resolved canonical display label when that ID matches an agent in the active topology.
+- Debate verdict key-argument records currently expose `agentName` without a canonical `agentId`; the UI retains that stored snapshot rather than guessing an identity mapping.
+- Implementation commits: `2225bee0a926ccf3fbce37a86dd07da76e85fdc0`, `8cf889e4628b2a16bbdfa48d3adbc452e934db9c`, `285e5013af02b83f8dd0c5c6206023ed06fe46f2`.
+- Validation remains deferred with the PR #57 implementation batch.
