@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 885,
+    "documents": 888,
     "byCategory": {
       "repo": 40,
-      "top": 332,
+      "top": 333,
       "audits": 25,
-      "wiki": 488
+      "wiki": 490
     },
     "byLanguage": {
-      "en": 134,
+      "en": 135,
       "mixed": 269,
-      "ru": 482
+      "ru": 484
     }
   },
   "duplicates": {
@@ -2414,8 +2414,16 @@
       "category": "top",
       "language": "mixed",
       "title": "Component Development Map — VisualMind / SuperAgents OS",
-      "bytes": 57068,
-      "hash": "9f6a6a85afdbe6cde55cad303ee2c6b256efc625"
+      "bytes": 104673,
+      "hash": "346ce8bdc94e9b6466be557278b9b9dd9a54f168"
+    },
+    {
+      "path": "docs/roadmaps/pr57-main-integration-audit.md",
+      "category": "top",
+      "language": "en",
+      "title": "PR #57 — main integration audit",
+      "bytes": 29868,
+      "hash": "84ec544dba80213e5d91f395e12cd4b89017a064"
     },
     {
       "path": "docs/roadmaps/ROADMAP_00_INDEX.md",
@@ -4447,7 +4455,7 @@
       "language": "ru",
       "title": "Карта реальности проекта",
       "bytes": 1927,
-      "hash": "674eb20390e7196a621db620fe73e9ccf00c258a"
+      "hash": "33adff2ac751c554c70f565fbd3689f2b9cdff69"
     },
     {
       "path": "docs/wiki/dev-routing.md",
@@ -5558,8 +5566,8 @@
       "category": "wiki",
       "language": "mixed",
       "title": "Wiki SuperAgents OS",
-      "bytes": 54165,
-      "hash": "e2d74337b237e74d36a559f68dcaf209cea105b5"
+      "bytes": 54441,
+      "hash": "889829ba9d3feeffce1065546288ec82cdf9ca5e"
     },
     {
       "path": "docs/wiki/record-a-skill.md",
@@ -5896,6 +5904,14 @@
       "title": "Deep Technical Research: GBrain — Shared Long-Term Memory Infrastructure для SuperAgents OS",
       "bytes": 74670,
       "hash": "3991de99eddbe411b54a7b8b36f7a3fee1098f01"
+    },
+    {
+      "path": "docs/wiki/research-google-spannercg.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Google SpannerCG: граф структуры кода для AI-агентов",
+      "bytes": 7464,
+      "hash": "cab74c307105b175b7d312912206f0d2f315490f"
     },
     {
       "path": "docs/wiki/research-graphify-for-superagents-os-and-opencode-research.md",
@@ -6328,6 +6344,14 @@
       "title": "Совместные библиотеки навыков, загрузка по требованию и динамическое обнаружение возможностей агентов",
       "bytes": 67457,
       "hash": "d953a0c2679df0fb20fd389da7cf11118e2f887a"
+    },
+    {
+      "path": "docs/wiki/research-starnet-agent-station.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "StarNet: локальная станция для команды AI-агентов",
+      "bytes": 15139,
+      "hash": "4d23f2a291ef1456e79e7a2ce270d5b72fc1869d"
     },
     {
       "path": "docs/wiki/research-strata-local-inference-research-ru.md",
