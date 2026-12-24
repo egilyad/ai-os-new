@@ -15,6 +15,7 @@ import type { IContainer } from '../container';
 import type { IEventBus } from '../types/interfaces';
 import type { DatabaseService } from '../services/database-service';
 import type { ILLMClientService } from '../contracts/provider-adapter';
+import type { IAuthorizationService } from '../contracts/authorization';
 import { CrewRepository } from '../dal/crew-repository';
 import { CrewService } from '../services/crew/crew-service';
 import { AgentForgeService } from '../services/crew/agent-forge-service';
@@ -29,9 +30,9 @@ export const registerPhase23: Phase = ({ register }) => {
         const svc = new CrewService({
             repository: c.get<CrewRepository>('crewRepository'),
             eventBus: c.get<IEventBus>('eventBus'),
-            authorization: c.has('authorizationService')
-                ? c.get('authorizationService')
-                : undefined,
+            // Authorization is a required runtime dependency. Keep the optional
+            // CrewService constructor port only for isolated legacy unit fixtures.
+            authorization: c.get<IAuthorizationService>('authorizationService'),
         });
         // GAP E.1 — real LLM execution when a provider is configured;
         // otherwise the deterministic echo executor stays (offline-first).
