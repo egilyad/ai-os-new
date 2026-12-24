@@ -9,6 +9,8 @@ import { buildNavigationGraphData } from '../Common/navigation-graph-data';
 import { OPENCODE_INFO_PROJECT_ID } from '../../kernel/services/project-bootstrap';
 import type { ProjectGraphNode, ProjectGraphEdge } from '../../kernel/types/project-types';
 import VisGraph from '../Common/VisGraph';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import {
     GRAPH_STUDIO_PRESETS,
     loadGraphStudioConfig,
@@ -101,6 +103,7 @@ const GraphStudioPanel: React.FC = () => {
     const [edges, setEdges] = useState<ProjectGraphEdge[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
     const [selectedFile, setSelectedFile] = useState<{ path: string; content: string } | null>(null);
     const [config, setConfig] = useState<GraphStudioConfig>(loadGraphStudioConfig);
     const graphRef = useRef<{
@@ -130,6 +133,7 @@ const GraphStudioPanel: React.FC = () => {
     useEffect(() => {
         if (source === 'project' && !projectId) return;
         setLoading(true);
+        setSelectedAgentId(null);
         setError(null);
         const load =
             source === 'navigation'
@@ -273,6 +277,7 @@ const GraphStudioPanel: React.FC = () => {
     const setInteraction = (patch: Partial<GraphStudioConfig['interaction']>) =>
         setConfig((prev) => ({ ...prev, interaction: { ...prev.interaction, ...patch } }));
 
+    const selectedAgent = selectedAgentId ? resolveAgentIdentity(selectedAgentId) : null;
     const visibleNodes = filtered.nodes;
     const visibleEdges = filtered.edges;
 
@@ -562,6 +567,7 @@ const GraphStudioPanel: React.FC = () => {
                     onClickNode={(node) => {
                         const n = filtered.nodes.find((x) => x.id === node.id);
                         if (!n) return;
+                        setSelectedAgentId(n.kind === 'agent' && n.refType === 'agent' && n.refId ? n.refId : null);
                         if (n.refType === 'project-file' && n.refId) {
                             void openProjectFile(n.refId);
                         } else if (n.refType === 'wiki-page' && n.refId) {
@@ -576,6 +582,18 @@ const GraphStudioPanel: React.FC = () => {
                     }}
                     physicsOptions={physicsOptions}
                 />
+                {selectedAgent && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, padding: 12, border: '1px solid var(--border)', borderRadius: 12, background: 'var(--bg-elevated)' }}>
+                        <AgentAvatar agentId={selectedAgent.id} name={selectedAgent.displayName} size={56}
+                            visualKind={selectedAgent.avatar.visualKind} url={selectedAgent.avatar.url}
+                            emoji={selectedAgent.avatar.emoji} color={selectedAgent.avatar.color} />
+                        <div style={{ flex: 1, minWidth: 0, color: 'var(--text-main)' }}>
+                            <strong>{selectedAgent.displayName}</strong>
+                            {selectedAgent.baseRole && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selectedAgent.baseRole}</div>}
+                        </div>
+                        <button style={buttonStyle} onClick={() => setSelectedAgentId(null)} aria-label="Close agent preview">✕</button>
+                    </div>
+                )}
                 {selectedFile && (
                     <div
                         style={{
