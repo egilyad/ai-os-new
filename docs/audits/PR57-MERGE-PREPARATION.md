@@ -317,3 +317,60 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 - Конечные SHA различаются: 9 graph/inventory/generated artifacts и 5 Wiki markdown reports.
 - Остальные исходные файлы и конфигурационные пути проверяются отдельными этапами.
 - Фактические Git conflicts, typecheck, unit tests, integration tests и build merged tree не подтверждены.
+
+
+## Three-way review of remaining application/configuration paths — stage 5
+
+### `index.html`: retain both branches' independent additions
+
+The final blobs differ:
+- main: `f61f5fda1ffd04aed337b7157303ccc72baa4cf8`
+- PR head: `41b15a0ec539e83f6742bf560927eaa302e9eaa5`
+
+main contains the SEO block: description, canonical URL, Open Graph and Twitter metadata. PR contains the PWA/share additions:
+- `viewport-fit=cover`, theme-color and Apple web-app metadata;
+- `manifest.webmanifest` and `icons/app-icon.svg` references;
+- `share.css` and deferred `share.js`.
+
+The referenced PR files were fetched and confirmed to exist:
+- `public/share.js`
+- `public/share.css`
+- `public/manifest.webmanifest`
+- `public/icons/app-icon.svg`
+
+Vite copies the `public/` assets to the build root, matching the relative URLs used by the root `index.html`. Merge policy: preserve the main SEO block and all PR PWA/share additions; keep the existing CSP intact and validate the built output and GitHub Pages base path after merge. This file requires a content-level combined resolution.
+
+### Lockfile / dependency alignment
+
+`package.json` and `package-lock.json` both differ between branches. PR package.json and lockfile agree on the PR dependency declarations:
+- `dompurify`: `^3.5.2` (main declares `^3.4.12`);
+- `react-router-dom`: `^7.18.6` (main declares `^7.15.0`);
+- new `pdfjs-dist`: `5.4.394`.
+
+PR lockfile resolves `dompurify@3.5.2`, `react-router@7.18.6`, and includes `pdfjs-dist@5.4.394`. It also updates `es-toolkit` from 1.49.0 to 1.53.1. These are coordinated package/lockfile changes; do not combine package.json from one branch with the lockfile from the other. Prefer PR's package declarations and matching lockfile unless subsequent dependency/security review finds a concrete issue.
+
+Compatibility item to resolve: project `engines.node` is `>=22.0.0`, while the lockfile's `pdfjs-dist@5.4.394` declares Node `>=20.16.0 || >=22.3.0`. That leaves Node 22.0–22.2 inside the project's declared range but outside this dependency's declared range. Either raise the project minimum to >=22.3.0 or select a compatible pdfjs-dist version; confirm intended deployment/runtime Node version before finalizing. No npm install or build was run here.
+
+### Remaining panel/runtime source files
+
+- `src/components/MemoryPanel/MemoryPanel.tsx`: final main and PR blob SHA are identical (`a3d8a17347c51f519820b624f39d4693604707ca`). The PR patch against merge-base shows the metadata.source normalization, but it is already present in main's final tree; no final-branch conflict or manual resolution is needed.
+- `src/components/RolesPanel/PermissionMatrix.tsx`: PR changes only the warning payload from raw `e` to `e instanceof Error ? e.message : String(e)`. Keep the safer serialization; the user-facing notification already extracts and bounds the message.
+- `src/kernel/utils/demo-mode.ts`: PR widens `isDemoKey` input to require provider while allowing id to be absent. Retain only with call-site/typecheck confirmation on the merged tree.
+- `src/kernel/workers/memory.worker.ts`: PR wraps Orama removal in `Promise.resolve(...).catch(...)` and retains a synchronous try/catch. This handles both sync throws and async rejection; retain.
+
+### Identical sitemap and robots
+
+Final SHA matches across main and PR:
+- `robots.txt`: `a1e8de20969eddb820e3c6b4a8c748655f1e18bf`
+- `sitemap.xml`: `ea1155e2f456188a04d2af42b85d5e60336cff28`
+
+No content-level resolution is needed for these files.
+
+### Stage 5 outcome
+
+- Reviewed: root index, lockfile/package declaration alignment, robots, sitemap, MemoryPanel, PermissionMatrix, demo-mode, memory worker, and existence of all PWA/share assets referenced by PR index.
+- Combined resolution required: `index.html`.
+- Coordinated branch selection required: `package.json` + `package-lock.json` (PR pair, with Node engine compatibility follow-up).
+- Identical final content: `robots.txt`, `sitemap.xml`, `MemoryPanel.tsx`.
+- Retain PR source changes: PermissionMatrix logging, demo-mode input widening, memory worker rejection handling, subject to merged-tree tests.
+- No merged-tree build, npm install, typecheck, or test run has been performed. The actual Git merge conflict list remains unverified.
