@@ -741,3 +741,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commit:** `19bbf5dc86715c5d60eb1245ef69acca6053a3e6`.
 
 **Validation:** unit/TS/build/E2E/CI remain deferred; not run in this batch.
+
+
+### Prompt audit identity fallback (2026-12-24)
+
+- `src/components/DebateResearch/AgentAuditCard.tsx`: guard source-name fallback against empty names and names equal to the record ID; use `UNKNOWN_AGENT_LABEL` otherwise. Canonical lookup remains restricted to topology records; role prompt identity is not treated as topology identity.
+- Reviewed `DebateRuntimePanel/AgentControlPanel.tsx` and `BudgetPanel/AgentBudgetSection.tsx`; existing identity handling retained.
+
+**Commit:** `f575a8b9d940ed4d80d84183544ee084b30fb3e7`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
