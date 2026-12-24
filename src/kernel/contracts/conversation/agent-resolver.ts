@@ -1,3 +1,4 @@
+import type { RoleVisualKind } from '../../types/role-types';
 /**
  * Agent resolution seam for the generic Conversation Director.
  *
@@ -11,6 +12,7 @@
  * the `id` authored in the scenario always resolves to a concrete agent.
  */
 export interface ResolvedAgentAvatar {
+    visualKind?: RoleVisualKind;
     emoji?: string;
     color?: string;
     /** Optional persistent image URL (overrides the deterministic emoji). */
