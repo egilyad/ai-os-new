@@ -29,3 +29,10 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 - Batch panel: PR's early return preserves state when runningJobId is absent; main clears runningJobId unconditionally. Both use cancelJob(runningJobId) when present. No actual merge conflict has been confirmed for this file.
 - Wiki generator: main generates canonical URLs and structured data in page(); PR's page() at the inspected location uses a simpler HTML head. Both include WIKI_BASE in sitemap generation. Reconcile SEO metadata with PR's share.js and generated assets; do not select either entire file without review.
 - Trial branch contains audit documentation only. No merge commit, conflict resolution, or CI run has been performed. The actual conflict list is still unknown. A Git-capable environment is required to run a real merge and validate it.
+
+
+## Дополнительная проверка: permission middleware и BatchProcessingPanel
+
+- `src/components/BatchProcessingPanel.tsx`: сравнение main и PR показывает только замену условного вызова cancelJob на ранний выход при отсутствии runningJobId. Предпочтителен вариант PR; это рекомендация для merge, не выполненное слияние.
+- `src/kernel/services/tool-pipeline/permission-middleware.ts`: PR отличается от main и общей базы обработкой отсутствующего agentId. PR передаёт `ctx.agentId ?? 'system'` в permissionService.evaluate при наличии authzAllowed; main при authzAllowed возвращает allow сразу. Вариант PR дополнительно проверяет permission store. При отсутствии authzAllowed обе версии запрашивают approval для повышенных прав без agentId, кроме read. Для объединения сохранить проверку PR, отдельно проверить тестами сценарии system + authz allow/ask/deny и отсутствие agentId.
+- GitHub compare API вернул только 300 файлов для PR; список пересечения по этому ответу неполный. Не использовать его как полный список конфликтов. Фактическое пробное слияние и CI объединённого дерева ещё не выполнены.
