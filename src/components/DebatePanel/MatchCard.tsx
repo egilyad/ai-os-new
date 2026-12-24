@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, Zap, Clock, Trophy } from 'lucide-react';
 import type { TournamentMatch } from './tournament-types';
 import { statusColors, roleColors } from './tournament-constants';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface Props {
     match: TournamentMatch;
@@ -71,6 +72,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         background: isWinnerA ? 'rgba(16,185,129,0.1)' : 'transparent',
                     }}
                 >
+                    <AgentAvatar agentId={'tournament:' + match.participantA.name} name={match.participantA.name} visualKind="general" size={compact ? 22 : 28} />
                     <span
                         style={{
                             fontSize: '0.55rem',
@@ -115,6 +117,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         background: isWinnerB ? 'rgba(16,185,129,0.1)' : 'transparent',
                     }}
                 >
+                    <AgentAvatar agentId={'tournament:' + match.participantB.name} name={match.participantB.name} visualKind="general" size={compact ? 22 : 28} />
                     <span
                         style={{
                             fontSize: '0.55rem',
