@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from '../../i18n/useTranslation';
 import { agentService } from '../../kernel/instances/services-core';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import type { JournalEntry } from '../../kernel/services/agent-journal-service';
 
 interface JournalAddFormProps {
@@ -37,7 +38,19 @@ export const JournalAddForm: React.FC<JournalAddFormProps> = ({
         try {
             const list = agentService.getAgents?.() ?? [];
             setAvailableAgents(
-                list.map((a) => ({ id: String(a.id), name: String(a.name ?? a.id) })),
+                list.map((a) => {
+                    const id = String(a.id);
+                    const identity = resolveAgentIdentity(id);
+                    const sourceName = String(a.name ?? '').trim();
+                    return {
+                        id,
+                        name: identity.displayName !== UNKNOWN_AGENT_LABEL
+                            ? identity.displayName
+                            : sourceName && sourceName !== id
+                              ? sourceName
+                              : UNKNOWN_AGENT_LABEL,
+                    };
+                }),
             );
         } catch {
             /* registry may be empty */
