@@ -13,6 +13,7 @@ import { seedRoomsDemo } from '../../kernel/services/rooms-demo-seed';
 import { agentService } from '../../kernel/instances/services-core';
 import { useInvocationStore } from '../../stores/invocationStore';
 import { StatusBadge, Button, AgentDisplay } from '../../components/Common';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface AgentOption {
     id: string;
@@ -121,7 +122,15 @@ const RoomPanel: React.FC = () => {
 
     const idToName = useMemo(() => {
         const m: Record<string, string> = {};
-        for (const a of agents) m[a.id] = a.name;
+        for (const a of agents) {
+            const identity = resolveAgentIdentity(a.id);
+            const sourceName = a.name?.trim();
+            m[a.id] = identity.displayName !== UNKNOWN_AGENT_LABEL
+                ? identity.displayName
+                : sourceName && sourceName !== a.id
+                    ? sourceName
+                    : UNKNOWN_AGENT_LABEL;
+        }
         return m;
     }, [agents]);
 
@@ -419,7 +428,7 @@ const RoomPanel: React.FC = () => {
                                 (tgt && typeof tgt === 'object' && 'agentId' in tgt
                                     ? String((tgt as { agentId: unknown }).agentId ?? '')
                                     : '');
-                            return aid ? (idToName[aid] ?? aid) : t('room.unknownAgent');
+                            return aid ? (idToName[aid] ?? UNKNOWN_AGENT_LABEL) : t('room.unknownAgent');
                         })(),
                     })}
                 </div>
