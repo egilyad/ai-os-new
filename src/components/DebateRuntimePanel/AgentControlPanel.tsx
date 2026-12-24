@@ -131,9 +131,13 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                     return;
                 }
                 const agent = agents.find((a) => a.id === agentId);
+                const identityName = agent ? resolveAgentIdentity(agent.id).displayName : UNKNOWN_AGENT_LABEL;
+                const speakerName = identityName !== UNKNOWN_AGENT_LABEL
+                    ? identityName
+                    : agent?.name?.trim() || UNKNOWN_AGENT_LABEL;
                 await debateHumanService.addArgument(
                     activeSession,
-                    `User → ${agent ? resolveAgentIdentity(agent.id).displayName : agentId}`,
+                    `User → ${speakerName}`,
                     text,
                     1.0,
                     { position: 'neutral' },
