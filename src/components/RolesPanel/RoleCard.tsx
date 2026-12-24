@@ -1,3 +1,4 @@
+import { RoleCharacter } from '../Common/RoleCharacter';
 import './roles-paper.css';
 import { motion } from 'framer-motion';
 import {
@@ -97,7 +98,9 @@ export const RoleCard: React.FC<RoleCardProps> = ({
                         border: `1px solid ${catColor}30`,
                     }}
                 >
-                    {role.icon ? (
+                    {role.metadata.visualKind ? (
+                        <RoleCharacter seed={role.id} kind={role.metadata.visualKind} size={40} label={role.name} />
+                    ) : role.icon ? (
                         <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>{role.icon}</span>
                     ) : (
                         <ProceduralAvatar
