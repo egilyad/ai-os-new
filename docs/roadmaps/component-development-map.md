@@ -615,3 +615,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Event IDs, routing, event subscriptions, local activity history and diagnostic `agentId` values are unchanged.
 - Implementation commit: `43afadf579825a0ac2344174fe35ad261d33acff`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Agent detail hierarchy and operational tabs identity labels (2026-12-24)
+
+- `src/components/AgentsPanel/AgentDetailPanel.tsx` now resolves hierarchy parent/child agent IDs to canonical display names. Unresolved hierarchy references use `UNKNOWN_AGENT_LABEL` instead of exposing IDs.
+- Approval Policy, Budget and Repository tab headings now use the selected agent's canonical display name rather than an ID prefix. The same canonical label is passed into hierarchy and direct-chat tab context.
+- Parent/child relationships, approval policy lookups, budget queries, repository bindings, stable IDs and all persistence/service calls remain unchanged.
+- Implementation commit: `189a864129899ea746bd0f0defa255cd27cbd7f2`.
+- Validation remains deferred until the implementation batch is complete.
