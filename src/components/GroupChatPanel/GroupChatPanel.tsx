@@ -3,7 +3,7 @@ import { useAutoClearError } from '../../hooks/useAutoClearError';
 import { useTranslation } from '../../i18n/useTranslation';
 import { groupChatService } from '../../kernel/instances/services-extras';
 import { seedGroupChatDemo } from '../../kernel/services/rivals/groupchat-demo-seed';
-import { orchestrator } from '../../kernel/instances';
+import { eventBus, EVENTS, orchestrator } from '../../kernel/instances';
 import type { GroupChat, SpeakerSelection } from '../../kernel/contracts/rivals';
 import { AgentDisplay, Button, StatusBadge } from '../../components/Common';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
@@ -33,6 +33,11 @@ export default function GroupChatPanel() {
     const [seedingDemo, setSeedingDemo] = useState(false);
     const [summary, setSummary] = useState<string | null>(null);
     const [showCreate, setShowCreate] = useState(false);
+    const [, setTopologyRevision] = useState(0);
+
+    useEffect(() => eventBus.on(EVENTS.SYSTEM_TOPOLOGY_MOUNTED, () => {
+        setTopologyRevision((revision) => revision + 1);
+    }), []);
 
     const active = chats.find((c) => c.id === activeId) ?? null;
 
