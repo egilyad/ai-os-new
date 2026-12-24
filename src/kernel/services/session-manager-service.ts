@@ -504,7 +504,11 @@ export class SessionManagerService implements ISessionManager {
 
     async saveToDebateHistory(session: DebateSession): Promise<void> {
         if (session.status !== 'completed') return;
-        if (this.completedSessions.some((s) => s.id === session.id)) return;
+        const alreadyInHistory = this.completedSessions.some((s) => s.id === session.id);
+        const awaitingPersistence = this._pendingHistorySaves.some((s) => s.id === session.id);
+        // A failed initial replay leaves the session in memory and in the retry queue.
+        // Do not let the in-memory duplicate guard suppress its next durable retry.
+        if (alreadyInHistory && (this._historyLoaded || !awaitingPersistence)) return;
         const stripped = SessionManagerService.stripArgumentContent(structuredClone(session));
 
         if (!this._historyLoaded) {
