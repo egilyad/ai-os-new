@@ -36,3 +36,13 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 - `src/components/BatchProcessingPanel.tsx`: сравнение main и PR показывает только замену условного вызова cancelJob на ранний выход при отсутствии runningJobId. Предпочтителен вариант PR; это рекомендация для merge, не выполненное слияние.
 - `src/kernel/services/tool-pipeline/permission-middleware.ts`: PR отличается от main и общей базы обработкой отсутствующего agentId. PR передаёт `ctx.agentId ?? 'system'` в permissionService.evaluate при наличии authzAllowed; main при authzAllowed возвращает allow сразу. Вариант PR дополнительно проверяет permission store. При отсутствии authzAllowed обе версии запрашивают approval для повышенных прав без agentId, кроме read. Для объединения сохранить проверку PR, отдельно проверить тестами сценарии system + authz allow/ask/deny и отсутствие agentId.
 - GitHub compare API вернул только 300 файлов для PR; список пересечения по этому ответу неполный. Не использовать его как полный список конфликтов. Фактическое пробное слияние и CI объединённого дерева ещё не выполнены.
+
+
+## Дополнительная проверка: scripts/gen-wiki-site.mjs
+
+Сравнены общая база `d0c323f`, `main` и `audit/pr57-merge-trial`.
+
+- Сохранить из main SEO-метаданные генератора: description, canonical URL, Open Graph, Twitter Card и Schema.org JSON-LD (CollectionPage/WebPage/TechArticle). В PR-версии эти элементы отсутствуют.
+- Сохранить из PR: подключение общих `public/share.js` и `public/share.css` как файлов в `wiki-site/assets`, удаление встроенного дублирующего SHARE_WIDGET, а также расширение sitemap URL-ами сгенерированных Wiki-страниц с проверкой уже существующих URL.
+- PR дополнительно делает отсутствие обязательного share asset явной ошибкой сборки. Перед принятием проверить наличие обоих файлов в исходной ветке и выполнить генератор на объединённом дереве.
+- Рекомендация: ручное трёхстороннее объединение этих независимых возможностей, не замена файла целиком одной из веток. Сборка/генерация на объединённом дереве ещё не запускалась.
