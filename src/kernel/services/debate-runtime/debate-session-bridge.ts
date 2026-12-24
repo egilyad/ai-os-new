@@ -28,7 +28,7 @@ export interface SnapshotBridgeContext {
 
 export function participantsToConfig(participants: DebateParticipant[]): ParticipantConfig[] {
     return participants.map((p) => ({
-        agentId: p.id,
+        agentId: p.agentId ?? p.id,
         nodeId: p.id,
         modelId: p.modelId,
         provider: p.provider,
