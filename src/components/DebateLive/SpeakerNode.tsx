@@ -6,7 +6,7 @@ import {
 } from '../../kernel/contracts/debate-emotion';
 import type { TopologyNode } from '../../kernel/contracts/debate-runtime';
 import type { Avatar } from '../../kernel/services/agent-avatar-service';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { CountdownRing } from './CountdownRing';
@@ -53,9 +53,9 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
     const identity = resolveAgentIdentity(node.id);
     const visualKind = identity.avatar.visualKind ?? DEBATE_ROLE_VISUAL[node.role] ?? 'general';
     const displayName =
-        node.label ||
-        (node as { name?: string }).name ||
-        resolveAgentIdentity(node.id).displayName;
+        identity.displayName !== UNKNOWN_AGENT_LABEL
+            ? identity.displayName
+            : node.label || node.id;
     const key = `${sessionId}:${node.id}`;
     const streamText = useDebateLiveStore((s) => s.streamingContent.get(key));
     const thinking = useDebateLiveStore((s) => s.currentThinking.get(key));
