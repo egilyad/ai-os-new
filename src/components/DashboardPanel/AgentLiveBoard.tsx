@@ -8,7 +8,7 @@ import { orchestrator } from '../../kernel/instances';
 import { getStatusColor } from '../Common/status-vocabulary';
 import { EVENTS } from '../../kernel/events/event-names';
 import type { AgentHealth } from '../../kernel/contracts/agent-health';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import type { RoleVisualKind } from '../../kernel/types/role-types';
 
@@ -42,7 +42,7 @@ const getAgentsFromTopology = (): AgentLiveState[] => {
         return {
             id: n.id,
             name:
-                identity.displayName && identity.displayName !== n.id
+                identity.displayName !== UNKNOWN_AGENT_LABEL
                     ? identity.displayName
                     : n.label || n.id,
             status: orchestrator.isNodeDisabled?.(n.id) ? 'paused' : 'idle',
