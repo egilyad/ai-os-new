@@ -663,3 +663,23 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Validation remains deferred until the implementation batch is complete.
 
 - Follow-up refinement: the Meta Agent directive heading now reuses one selected-agent lookup and the shared display-name result; no non-null assertion or repeated lookup is needed.
+
+
+## 2026-12-24 — AgentIdentity UI consistency: Presence и Debate Runtime
+
+**Изменения на ветке `feat/component-registry-core`:**
+- `src/components/DebateRuntimePanel/SessionOverviewTab.tsx` — подписи участников `selected.agentStates` остаются привязанными к явному topology `agentId` и используют canonical `resolveAgentIdentity()`. Если topology-узел не разрешается, UI показывает `UNKNOWN_AGENT_LABEL`, а не внутренний ID. Аналогично подпись текущего thinking-агента теперь проходит через resolver и безопасный fallback.
+- `src/components/PresencePanel/PresencePanel.tsx` — карточка Presence продолжает получать идентичность и визуальные метаданные из canonical resolver; неизвестный агент отображается как `Unknown Agent`, а не как технический `snapshot.agentId`. Сам Presence contract и persisted `agentId` не менялись.
+- `src/components/SREAgentPanel/AlertItem.tsx` — просмотрен: alert содержит сообщение/время/уровень, отдельного agent identity label нет; изменений не требуется.
+- `src/components/DebatePanel/DebateVerdictPanel.tsx` — `arg.agentName` оставлен как историческое имя из verdict snapshot. Без гарантированного canonical `agentId` нельзя подменять его текущей topology-идентичностью.
+- `src/components/DebatePanel/DebateSessionCard.tsx` — аргументы уже используют `AgentDisplay` с явным `arg.agentId`; без дополнительной правки.
+- `src/components/DebateRuntimePanel/SessionListPanel.tsx` — аватары уже разрешают `agentState.agentId` через canonical resolver.
+- `src/components/DebateRuntimePanel/SessionOverviewTab.tsx` сохраняет topology ID в React key и AgentAvatar input; меняется только отображаемая подпись.
+
+**Границы:** topology IDs, event payloads, Presence snapshots, session persistence, participant IDs, historical verdict snapshots и action targets не менялись. Role/persona/system actor IDs не затрагивались.
+
+**Коммиты:**
+- `65bb09c8231a637a2b38983bc33b4f52ee7a0f7b` — safe unresolved-agent labels in Debate Runtime.
+- `d10537d0885536dacc212ad6fa11268d1d402b2a` — safe unresolved-agent labels in Presence.
+
+**Проверки:** unit/TS/build/E2E/CI по-прежнему отложены до завершения текущего implementation package; в этом batch не запускались.
