@@ -420,12 +420,19 @@ export function buildPipeline(engine: PipelineEngine, isResume: boolean): Debate
                                 id: sessionId,
                                 topic: session.topic,
                                 participants: session.participants.map((p) => ({
-                                    id: p.agentId,
+                                    id: p.nodeId,
+                                    agentId: p.agentId,
+                                    name:
+                                        session.topology.nodes.find((node) => node.id === p.nodeId)
+                                            ?.label ?? p.role ?? p.nodeId,
                                 })),
                                 args: fbArgs.map((a) => ({
+                                    id: a.id,
                                     agentId: a.agentId,
+                                    agentName: a.agentName,
                                     content: a.content,
                                     confidence: a.confidence,
+                                    position: a.position,
                                 })),
                                 currentRound: session.round,
                             },
@@ -546,10 +553,16 @@ export function buildPipeline(engine: PipelineEngine, isResume: boolean): Debate
                                     id: sessionId,
                                     topic: session.topic,
                                     participants: session.participants.map((p) => ({
-                                        id: p.agentId,
+                                        id: p.nodeId,
+                                        agentId: p.agentId,
+                                        name:
+                                            session.topology.nodes.find((node) => node.id === p.nodeId)
+                                                ?.label ?? p.role ?? p.nodeId,
                                     })),
                                     args: fbArgs.map((c) => ({
+                                        id: c.id,
                                         agentId: c.agentId,
+                                        agentName: c.speaker,
                                         content: c.text,
                                         confidence: c.confidence,
                                     })),
