@@ -352,12 +352,15 @@ const browserUseAdapter = {
                     : undefined,
             allowedDomains: Array.isArray(cfg.allowedDomains) ? cfg.allowedDomains : undefined,
         };
+        const headers = { 'Content-Type': 'application/json' };
+        const sidecarToken = process.env.BROWSER_USE_TOKEN?.trim();
+        if (sidecarToken) headers.Authorization = `Bearer ${sidecarToken}`;
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), timeoutMs);
         try {
             const res = await fetch(sidecarUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify(payload),
                 signal: ctl.signal,
                 // Не следуем редиректам автоматически: sidecar не должен
