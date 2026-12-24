@@ -354,6 +354,34 @@ describe('SessionManagerService', () => {
             expect(ctx.debateStore.getSnapshot).toHaveBeenCalledWith('h1');
         });
 
+        it('keeps pending completed sessions queued when storage rejects and retries them', async () => {
+            const session = {
+                id: 'h-retry',
+                status: 'completed',
+                topic: 'retry after storage failure',
+                arguments: [],
+            } as unknown as DebateSession;
+            vi.spyOn(ctx.debateStore, 'saveSnapshot').mockRejectedValueOnce(
+                new Error('IndexedDB temporarily unavailable'),
+            );
+
+            await expect(ctx.service.saveToDebateHistory(session)).rejects.toThrow(
+                'Debate history could not be loaded',
+            );
+            const pending = ctx.service as unknown as {
+                _pendingHistorySaves: DebateSession[];
+                _historyLoaded: boolean;
+            };
+            expect(pending._historyLoaded).toBe(false);
+            expect(pending._pendingHistorySaves.map((item) => item.id)).toContain('h-retry');
+
+            // A later save retries the initial load; the original queued item is not lost.
+            await ctx.service.saveToDebateHistory(session);
+            expect(ctx.service.getDebateHistory().map((item) => item.id)).toContain('h-retry');
+            expect(await ctx.debateStore.getSnapshot('h-retry')).not.toBeNull();
+            expect(pending._pendingHistorySaves).toHaveLength(0);
+        });
+
         it('persists saves arriving during initial history replay', async () => {
             let release!: () => void;
             let started!: () => void;
