@@ -1,6 +1,14 @@
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Bot } from 'lucide-react';
 import { DEBATE_ARCHETYPES } from '../../kernel/instances';
+
+function participantLabel(id: string, label?: string): string {
+    const canonical = resolveAgentIdentity(id).displayName;
+    return canonical !== UNKNOWN_AGENT_LABEL
+        ? canonical
+        : label && label !== id ? label : UNKNOWN_AGENT_LABEL;
+}
 
 const TEMPERATURE_LABELS = [
     'Pure Logic',
@@ -221,7 +229,7 @@ export const ParticipantSelector: React.FC<ParticipantSelectorProps> = ({
                                 color: selectedAgents.includes(agent.id) ? 'white' : '#94a3b8',
                             }}
                         >
-                            {agent.label}
+                            {participantLabel(agent.id, agent.label)}
                         </span>
                     </motion.div>
                 ))}
@@ -297,7 +305,7 @@ export const ConstraintsSection: React.FC<ConstraintsSectionProps> = ({
                             }}
                         >
                             <span style={{ color: 'var(--text-main)', minWidth: 140, fontWeight: 600 }}>
-                                {node?.label || id}
+                                {participantLabel(id, node?.label)}
                             </span>
                             <select
                                 value={agentConstraints[id] || 'none'}
