@@ -9,7 +9,7 @@ import type {
 import { TopologyDiagram } from './TopologyDiagram';
 import { PhaseTimeline } from './PhaseTimeline';
 import { AGENT_COLORS } from './debate-runtime-constants';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { grid2, h3Section, iconMarginRight, textSecondary } from '../../styles/common';
 
@@ -93,6 +93,9 @@ export function SessionOverviewTab({
                 >
                     {selected.agentStates.map((a) => {
                         const identity = resolveAgentIdentity(a.agentId);
+                        const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+                            ? identity.displayName
+                            : a.agentId;
                         return (
                         <div
                             key={a.agentId}
@@ -122,7 +125,7 @@ export function SessionOverviewTab({
                                     fontWeight: 500,
                                 }}
                             >
-                                {a.agentId}
+                                {displayName}
                             </span>
                             <span
                                 style={{
