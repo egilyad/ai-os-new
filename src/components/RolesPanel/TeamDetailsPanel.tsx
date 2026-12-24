@@ -239,6 +239,57 @@ const TeamDetailsPanel: React.FC<TeamDetailsPanelProps> = ({
                     </div>
                 </div>
 
+                {/* Stable visual roster: each role keeps the same appearance across team views. */}
+                <section
+                    aria-label="Team roster"
+                    style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 10,
+                        padding: '12px 14px',
+                        marginBottom: 16,
+                        background: 'var(--surface)',
+                    }}
+                >
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--slate-400)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        Team roster · {team.roleIds.length}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                        {team.roleIds.map((roleId) => {
+                            const isLeader = roleId === team.leaderRoleId;
+                            return (
+                                <div
+                                    key={roleId}
+                                    title={isLeader ? `${roleId} · Team leader` : roleId}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 7,
+                                        padding: '6px 9px',
+                                        borderRadius: 9,
+                                        border: `1px solid ${isLeader ? 'var(--accent)' : 'var(--border-subtle)'}`,
+                                        background: isLeader ? 'var(--accent-subtle)' : 'var(--surface-elevated)',
+                                    }}
+                                >
+                                    <RoleCharacter
+                                        seed={roleId}
+                                        kind={teamRoleVisualKind(roleId)}
+                                        size={34}
+                                        label={roleId}
+                                    />
+                                    <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                                        {roleId}
+                                    </span>
+                                    {isLeader && (
+                                        <span style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--accent)' }}>
+                                            LEAD
+                                        </span>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+
                 {/* Tabs */}
                 <div
                     style={{
