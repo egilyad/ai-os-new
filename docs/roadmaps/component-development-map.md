@@ -474,3 +474,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Role labels, provider/model metadata, agent IDs, and persistence are unchanged.
 - Implementation commit: `d3c8bd13c58a01bd106edcf1ba67c1830201fea6`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Agents table and live handoff labels (2026-12-24)
+
+- `src/components/AgentsPanel/AgentsTable.tsx` now prefers canonical `AgentIdentity.displayName` for the visible agent name, avatar accessible name, and row accessible label. The stored `agent.name` remains the fallback when resolution is unavailable; stable IDs remain visible as secondary technical metadata and continue to drive keys/actions.
+- `src/components/AgentsPanel/LiveActivityStream.tsx` now resolves both endpoints of handoff activity messages to canonical agent display names instead of exposing their internal IDs in the message text. Event IDs and payloads remain unchanged.
+- Professional role labels, provider/model metadata, and persistence are unchanged.
+- Implementation commits: `d3c8bd13c58a01bd106edcf1ba67c1830201fea6` and `22411758c91895440e21f4ea23167a3846614b13`.
+- Validation remains deferred until the implementation batch is complete.
