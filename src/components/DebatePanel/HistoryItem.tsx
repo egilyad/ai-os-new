@@ -24,8 +24,10 @@ interface Participant {
     role?: string;
 }
 
-const resolveLegacyParticipantName = (participant: Participant): string =>
-    participant.name || resolveAgentIdentity(participant.id).displayName;
+const resolveLegacyParticipantName = (participant: Participant): string => {
+    const canonicalName = resolveAgentIdentity(participant.agentId ?? participant.id).displayName;
+    return canonicalName !== 'Unknown Agent' ? canonicalName : participant.name || participant.id;
+};
 
 interface DebateArgument {
     id: string;
@@ -79,7 +81,13 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
     const date = new Date(h.createdAt || 0);
     const agentOptions = Array.from(
         (h.arguments ?? []).reduce(
-            (acc, arg) => acc.set(arg.agentId, arg.agentName || arg.agentId),
+            (acc, arg) => {
+                const canonicalName = resolveAgentIdentity(arg.agentId).displayName;
+                return acc.set(
+                    arg.agentId,
+                    canonicalName !== 'Unknown Agent' ? canonicalName : arg.agentName || arg.agentId,
+                );
+            },
             new Map<string, string>(),
         ),
     );
@@ -343,7 +351,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     <>
                                         <AgentAvatar
                                             agentId={p.id}
-                                            name={p.name || resolveLegacyParticipantName(p)}
+                                            name={resolveLegacyParticipantName(p)}
                                             size={22}
                                             visualKind={resolveAgentIdentity(p.id).avatar.visualKind ?? 'general'}
                                             url={resolveAgentIdentity(p.id).avatar.url}
@@ -352,7 +360,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                         />
                                         {(ROLE_ICONS as Record<string, React.ReactNode>)[p.role ?? ''] ||
                                             null}{' '}
-                                        {p.name || resolveLegacyParticipantName(p)}
+                                        {resolveLegacyParticipantName(p)}
                                     </>
                                 )}
                             </span>
