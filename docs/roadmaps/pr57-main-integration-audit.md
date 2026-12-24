@@ -20,3 +20,9 @@
 4. Record merge commit and validation results here before declaring resolution.
 
 No merge has been performed by this audit. Do not treat the compare file list as proof of mergeability.
+
+## Integration progress
+- `index.html`: integrated main SEO metadata while retaining feature PWA metadata and CSP (commit 1a9e174).
+- Main's inline share widget is not copied: current CSP blocks inline scripts; review a CSP-compatible implementation separately.
+- Permission middleware: feature evaluates the system permission store even when authorization allows; retain this stricter behavior pending integration tests.
+- No merge commit yet; remaining main changes, generated artifacts and CI still require reconciliation.
