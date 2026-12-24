@@ -25,8 +25,11 @@ interface Participant {
 }
 
 const resolveLegacyParticipantName = (participant: Participant): string => {
-    const canonicalName = resolveAgentIdentity(participant.agentId ?? participant.id).displayName;
-    return canonicalName !== 'Unknown Agent' ? canonicalName : participant.name || participant.id;
+    if (participant.agentId) {
+        const canonicalName = resolveAgentIdentity(participant.agentId).displayName;
+        if (canonicalName !== 'Unknown Agent') return canonicalName;
+    }
+    return participant.name?.trim() || participant.role?.trim() || 'Participant';
 };
 
 interface DebateArgument {
@@ -353,10 +356,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                             agentId={p.id}
                                             name={resolveLegacyParticipantName(p)}
                                             size={22}
-                                            visualKind={resolveAgentIdentity(p.id).avatar.visualKind ?? 'general'}
-                                            url={resolveAgentIdentity(p.id).avatar.url}
-                                            color={resolveAgentIdentity(p.id).avatar.color}
-                                            emoji={resolveAgentIdentity(p.id).avatar.emoji}
+                                            visualKind="general"
                                         />
                                         {(ROLE_ICONS as Record<string, React.ReactNode>)[p.role ?? ''] ||
                                             null}{' '}
