@@ -606,6 +606,7 @@ export class AgentService implements IAgentResolver {
         const avatar: ResolvedAgentAvatar | undefined =
             avatarCfg && typeof avatarCfg === 'object'
                 ? {
+                      visualKind: typeof avatarCfg.visualKind === 'string' && ['general', 'research', 'chemistry', 'coding', 'analysis', 'creative', 'management'].includes(avatarCfg.visualKind) ? avatarCfg.visualKind : undefined,
                       emoji: typeof avatarCfg.emoji === 'string' ? avatarCfg.emoji : undefined,
                       color: typeof avatarCfg.color === 'string' ? avatarCfg.color : undefined,
                       url: typeof avatarCfg.url === 'string' ? avatarCfg.url : undefined,
