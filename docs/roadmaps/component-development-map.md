@@ -598,3 +598,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Journal records, stable `agentId` values, filtering, service persistence and historical entries are unchanged.
 - Implementation commits: `6a7fe23e4164a971422ea986c282d5f313f352a8`, `db2a7b32cc26ce999ed787adbb212778c5ab1c3e`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Agent detail panel canonical identity labels (2026-12-24)
+
+- `src/components/AgentsPanel/AgentDetailPanel.tsx` now uses the resolved canonical `AgentIdentity.displayName` (with the existing source-name fallback) in the save-as-template label, delete confirmation display name, hierarchy tab's agent label and direct-chat heading/placeholder.
+- Agent configuration, stable IDs, template configuration payload, hierarchy relationships, chat routing and persistence remain unchanged. The source `agent.name` is not rewritten.
+- Implementation commit: `6b31ba474df171591acb527d1a3d29ab7edc9bad`.
+- Validation remains deferred until the implementation batch is complete.
