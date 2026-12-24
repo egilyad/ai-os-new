@@ -21,12 +21,12 @@ const DoneStep: React.FC<Props> = ({ t }) => {
                     width: 64,
                     height: 64,
                     borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    background: '#a65d40',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 1.25rem',
-                    boxShadow: '0 8px 32px rgba(16,185,129,0.4)',
+                    boxShadow: '0 5px 16px rgba(139,85,52,0.18)',
                 }}
             >
                 <Check size={32} color="white" />
@@ -52,6 +52,7 @@ const DoneStep: React.FC<Props> = ({ t }) => {
                 {t('onboarding.done_subtitle')}
             </p>
             <button
+                className="sa-onboarding-primary"
                 onClick={() => {
                     setOnboardingCompleted(true);
                     navigate('/chat');
