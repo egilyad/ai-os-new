@@ -52,7 +52,7 @@ describe('public share script', () => {
         document.querySelector<HTMLButtonElement>('[data-action="copy"]')?.click();
 
         expect(clipboardWriteText).toHaveBeenCalledWith(
-            'http://localhost/wiki/component-registry',
+            window.location.href,
         );
     });
 
@@ -65,7 +65,7 @@ describe('public share script', () => {
         expect(nativeShare).toHaveBeenCalledWith({
             title: 'Agent Presence',
             text: 'Agent Presence',
-            url: 'http://localhost/components/presence',
+            url: window.location.href,
         });
     });
 });
