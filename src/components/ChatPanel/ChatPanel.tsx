@@ -1,4 +1,5 @@
-import { storageAdapter, settingsService, orchestrator, keyService } from '../../kernel/instances';
+import { storageAdapter, settingsService, orchestrator, keyService, eventBus, EVENTS } from '../../kernel/instances';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 import { X } from 'lucide-react';
@@ -92,6 +93,10 @@ const ChatPanel: React.FC = () => {
     const sessionIds = useChatStore((s) => s.sessions.map((x) => x.id).join('\n'));
     const isLoaded = useChatStore((s) => s.isLoaded);
     const [searchParams, setSearchParams] = useSearchParams();
+    const [, setTopologyRevision] = useState(0);
+    useEffect(() => eventBus.on(EVENTS.SYSTEM_TOPOLOGY_MOUNTED, () => {
+        setTopologyRevision((revision) => revision + 1);
+    }), []);
     // FIX(chat-deep-link): honor ?session=<id> from chat-sessions/session-hub "Open in Chat".
     // Previously the param was ignored and hydration always selected most-recent.
     // Unknown ids are ignored; the param is cleared after handling.
@@ -585,7 +590,7 @@ const ChatPanel: React.FC = () => {
                             void setAgent(v)
                                 .then(() =>
                                     showStatus(
-                                        v ? `Agent ${v.slice(0, 8)} attached` : 'Agent detached',
+                                        v ? `Agent ${resolveAgentIdentity(v).displayName} attached` : 'Agent detached',
                                         'success',
                                     ),
                                 )
@@ -608,7 +613,7 @@ const ChatPanel: React.FC = () => {
                                 ?.nodes.filter((n) => n.type === 'agent') ?? []
                         ).map((n) => (
                             <option key={n.id} value={n.id}>
-                                {n.label || n.id}
+                                {resolveAgentIdentity(n.id).displayName}
                             </option>
                         ))}
                     </select>
