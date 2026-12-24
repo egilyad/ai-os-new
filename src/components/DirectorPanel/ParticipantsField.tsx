@@ -122,7 +122,9 @@ const ParticipantsField: React.FC<{
                     <option value="">{t('director.configure.select_agent')}</option>
                     {available.map((a) => (
                         <option key={a.id} value={a.id}>
-                            {a.name} — {a.role}
+                            {(resolveAgentIdentity(a.id).displayName !== 'Unknown Agent'
+                                ? resolveAgentIdentity(a.id).displayName
+                                : a.name)} — {a.role}
                         </option>
                     ))}
                 </select>
