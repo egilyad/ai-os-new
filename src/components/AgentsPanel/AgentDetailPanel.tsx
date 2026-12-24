@@ -31,7 +31,7 @@ const AgentAvatarHeader: React.FC<{ agent: AgentDetailPanelProps['agent'] }> = (
         <div className="agents-modal-header-icon">
             <AgentAvatar
                 agentId={agent.id}
-                name={agent.name}
+                name={identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : agent.name}
                 size={36}
                 emoji={identity.avatar.emoji}
                 color={identity.avatar.color}
