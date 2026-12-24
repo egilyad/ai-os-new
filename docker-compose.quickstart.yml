@@ -91,6 +91,8 @@ services:
             # подставляет это значение сам).
             ADAPTERS_ALLOW_COMPUTER_ACT: ${ADAPTERS_ALLOW_COMPUTER_ACT:-0}
             BROWSER_USE_ACT_URL: ${BROWSER_USE_ACT_URL:-http://browser-use-sidecar:3100/act}
+            # Shared service-to-service token; same value is passed to the Sidecar below.
+            BROWSER_USE_TOKEN: ${BROWSER_USE_TOKEN:-}
         networks:
             - quick-net
         ports:
