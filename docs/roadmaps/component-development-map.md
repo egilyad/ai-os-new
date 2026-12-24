@@ -527,3 +527,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Metrics lookup and routing remain keyed by the original agent ID; no telemetry payload or persistence schema changed.
 - Implementation commit: `4cd220f4aba68eb31a41d9f34883767dc14c501f`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### ELO leaderboard and Agent Journal historical-name fallback (2026-12-24)
+
+- `src/components/AgentsPanel/EloLeaderboard.tsx` now prefers the canonical `AgentIdentity.displayName`, but falls back to the persisted `AgentElo.agentName` when the resolver returns `UNKNOWN_AGENT_LABEL`. The ELO service already stores `agentName` alongside the stable `agentId`; ranking, rating history, opponent references and keys remain unchanged.
+- `src/components/AgentJournalPanel/JournalEntryCard.tsx` applies the same rule using the journal record's persisted `agentName`, but only when it is non-empty and differs from `agentId`. Journal events that historically stored the ID as the name continue to show the safe unknown-agent label rather than exposing the ID as a person-facing name.
+- Agent avatar accessible names use the same selected display label. No storage migration, identity mapping guess, or payload change was introduced.
+- Implementation commits: `d09651d240d38bde50edc4efd870784254fa2e56` and `bf9229053b7d5daabb21087e1fb92569b176af7f`.
+- Validation remains deferred until the implementation batch is complete; TypeScript, unit and E2E results are not claimed.
