@@ -3,6 +3,7 @@ import { useDebateLiveStore } from '../../stores/debateLiveStore';
 import type { TopologyNode } from '../../kernel/contracts/debate-runtime';
 import { JudgeScales } from './JudgeScales';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface Props {
     judge: TopologyNode;
@@ -13,6 +14,7 @@ interface Props {
 export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
     const isEvaluating = phase === 'consensus' || phase === 'summarizing';
     const judgeWeights = useDebateLiveStore((s) => s.judgeWeights);
+    const identity = resolveAgentIdentity(judge.id);
 
     return (
         <motion.div
@@ -43,6 +45,15 @@ export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
                 gap: 4,
             }}
         >
+            <AgentAvatar
+                agentId={judge.id}
+                name={identity.displayName}
+                size={34}
+                visualKind={identity.avatar.url ? undefined : identity.avatar.visualKind ?? 'management'}
+                url={identity.avatar.url}
+                color={identity.avatar.color}
+                emoji={identity.avatar.emoji}
+            />
             <JudgeScales
                 proWeight={judgeWeights.pro}
                 conWeight={judgeWeights.con}
