@@ -1,7 +1,6 @@
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { useState } from 'react';
-import { getPositionIcon } from './history-constants';
 
 interface DebateArgument {
     id: string;
@@ -36,36 +35,15 @@ const HistoryArgumentRow: React.FC<HistoryArgumentRowProps> = ({ arg }) => {
                 alignItems: 'flex-start',
             }}
         >
-        {identity.avatar.visualKind || identity.avatar.url ? (
-            <AgentAvatar agentId={arg.agentId} name={arg.agentName || identity.displayName}
-                size={24} visualKind={identity.avatar.visualKind} url={identity.avatar.url}
-                color={identity.avatar.color} emoji={identity.avatar.emoji} />
-        ) : <div
-            style={{
-                width: 24,
-                height: 24,
-                borderRadius: 8,
-                background:
-                    arg.position === 'pro'
-                        ? 'rgba(59,130,246,0.15)'
-                        : arg.position === 'con'
-                          ? 'rgba(239,68,68,0.15)'
-                          : 'rgba(148,163,184,0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                fontSize: '0.65rem',
-                color:
-                    arg.position === 'pro'
-                        ? '#3b82f6'
-                        : arg.position === 'con'
-                          ? '#ef4444'
-                          : '#94a3b8',
-            }}
-        >
-            {getPositionIcon(arg.position)}
-        </div>}
+        <AgentAvatar
+            agentId={arg.agentId}
+            name={arg.agentName || identity.displayName}
+            size={24}
+            visualKind={identity.avatar.visualKind ?? 'general'}
+            url={identity.avatar.url}
+            color={identity.avatar.color}
+            emoji={identity.avatar.emoji}
+        />
         <div style={{ flex: 1, minWidth: 0 }}>
             <div
                 style={{
