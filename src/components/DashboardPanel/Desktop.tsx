@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import './desktop-paper.css';
 import { ArrowLeft, Search, Star, X } from 'lucide-react';
 import { sectionVisual } from '../../navigation-visuals';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -103,7 +104,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
     // ── Корневой «Рабочий стол»: папки + избранное ──
     if (!activeSection) {
         return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div className="sa-desktop-paper" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* Быстрый запуск — важные возможности, чтобы не терялись */}
                 <div>
                     <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--slate-400)', marginBottom: '0.6rem' }}>
@@ -198,6 +199,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                         {navSections.map((section) => (
                             <button
                                 key={section.id}
+                                className="sa-desktop-tile"
                                 onClick={() => setActiveSection(section)}
                                 onDoubleClick={() => setActiveSection(section)}
                                 style={{
@@ -212,18 +214,6 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                     boxShadow: '0 3px 12px rgba(91, 67, 48, 0.055)',
                                     cursor: 'pointer',
                                     transition: 'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f5eee4 100%)';
-                                    e.currentTarget.style.borderColor = 'rgba(168, 95, 67, 0.34)';
-                                    e.currentTarget.style.transform = 'translateY(-2px)';
-                                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(118, 78, 53, 0.10)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)';
-                                    e.currentTarget.style.borderColor = 'rgba(125, 91, 68, 0.14)';
-                                    e.currentTarget.style.transform = 'translateY(0)';
-                                    e.currentTarget.style.boxShadow = '0 3px 12px rgba(91, 67, 48, 0.055)';
                                 }}
                             >
                                 <div
@@ -267,7 +257,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
     const inDev = filteredItems.filter((it) => it.status === 'planned' || it.status === 'beta');
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="sa-desktop-paper" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button
                     onClick={() => setActiveSection(null)}
@@ -552,6 +542,7 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
                 </button>
             )}
             <button
+                className="sa-desktop-tile"
                 onClick={onOpen}
                 onDoubleClick={onOpen}
                 style={{
@@ -568,18 +559,6 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
                     width: '100%',
                     minHeight: 126,
                     transition: 'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
-                }}
-                onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f5eee4 100%)';
-                    e.currentTarget.style.borderColor = 'rgba(168, 95, 67, 0.34)';
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(118, 78, 53, 0.10)';
-                }}
-                onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'linear-gradient(180deg, #fffefa 0%, #f8f5ee 100%)';
-                    e.currentTarget.style.borderColor = 'rgba(125, 91, 68, 0.14)';
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = '0 3px 12px rgba(91, 67, 48, 0.055)';
                 }}
             >
                 <div
