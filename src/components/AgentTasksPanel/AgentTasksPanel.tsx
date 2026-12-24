@@ -102,10 +102,13 @@ const AgentTasksPanel: React.FC = () => {
     const selectedAgentIdentity = availableAgents.some((agent) => agent.id === agentId)
         ? resolveAgentIdentity(agentId)
         : null;
+    const selectedAgent = availableAgents.find((agent) => agent.id === agentId);
     const selectedAgentName =
         selectedAgentIdentity && selectedAgentIdentity.displayName !== UNKNOWN_AGENT_LABEL
             ? selectedAgentIdentity.displayName
-            : availableAgents.find((agent) => agent.id === agentId)?.name || agentId;
+            : selectedAgent?.name && selectedAgent.name !== selectedAgent.id
+              ? selectedAgent.name
+              : UNKNOWN_AGENT_LABEL;
 
     // UX: подсказать реальных агентов для «от чьего имени».
     useEffect(() => {
