@@ -751,3 +751,14 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commit:** `f575a8b9d940ed4d80d84183544ee084b30fb3e7`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+
+### Live speakers and director participants (2026-12-24)
+
+- `src/components/DebateLive/SpeakerNode.tsx`: prefer canonical identity; reject empty labels and labels equal to the node ID, otherwise use `UNKNOWN_AGENT_LABEL`. Session keys unchanged.
+- `src/components/DirectorPanel/ParticipantsField.tsx`: guard selector name fallback against raw IDs and use the shared unknown constant. Participant IDs and per-conversation roles unchanged.
+- Reviewed history argument rendering and routing/decision views; routing provider/model and trace node identifiers are separate from agent identity.
+
+**Commits:** `a6977ff93587a026badafd3b22666db18f836dea`, `558300feb72226ff0c69f1e23e02baf7ed59d1fb`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
