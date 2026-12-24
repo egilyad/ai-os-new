@@ -37,9 +37,7 @@ const isActive = (state: PresenceState): boolean => state !== 'offline' && state
 
 const PresenceCard: React.FC<{ snapshot: PresenceSnapshot }> = ({ snapshot }) => {
     const identity = resolveAgentIdentity(snapshot.agentId);
-    const displayName = identity.displayName === UNKNOWN_AGENT_LABEL
-        ? snapshot.agentId
-        : identity.displayName;
+    const displayName = identity.displayName;
     const secondaryDetails = [identity.baseRole, identity.providerName, identity.model]
         .filter(Boolean);
 
