@@ -17,6 +17,7 @@ import { seedCouncilDemo } from '../../kernel/services/council/council-demo-seed
 import type { CouncilSession, CouncilRoleKind } from '../../kernel/types/council-types';
 import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { RoleCharacter } from '../Common/RoleCharacter';
+import { AgentDisplay } from '../Common/AgentDisplay';
 
 const councilService = lazyService<ICouncilService>('councilService');
 
@@ -295,13 +296,25 @@ export const CouncilPanel: React.FC = () => {
                                             fontSize: '0.75rem',
                                         }}
                                     >
-                                        <RoleCharacter
-                                            seed={participant.id}
-                                            kind={COUNCIL_ROLE_VISUAL[participant.kind]}
-                                            size={30}
-                                            label={participant.name}
-                                        />
-                                        <span style={{ fontWeight: 600 }}>{participant.name}</span>
+                                        {participant.agentId ? (
+                                            <AgentDisplay
+                                                agentId={participant.agentId}
+                                                variant="compact"
+                                                size={30}
+                                                showModel={false}
+                                                showProvider={false}
+                                            />
+                                        ) : (
+                                            <>
+                                                <RoleCharacter
+                                                    seed={participant.id}
+                                                    kind={COUNCIL_ROLE_VISUAL[participant.kind]}
+                                                    size={30}
+                                                    label={participant.name}
+                                                />
+                                                <span style={{ fontWeight: 600 }}>{participant.name}</span>
+                                            </>
+                                        )}
                                         <span style={{ opacity: 0.6 }}>{participant.kind.replace('_', ' ')}</span>
                                     </div>
                                 ))}
