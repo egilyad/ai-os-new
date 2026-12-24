@@ -10,6 +10,8 @@ export interface VisGraphNode {
     size?: number;
     title?: string;
     openTarget?: string;
+    /** Optional image URL for a node; other nodes retain their dot shape. */
+    image?: string;
     [key: string]: unknown;
 }
 
@@ -88,7 +90,8 @@ const VisGraph: React.FC<Props> = ({
                 id: n.id,
                 label: n.label,
                 title: n.title ?? n.label,
-                shape: 'dot' as const,
+                shape: n.image ? 'circularImage' as const : 'dot' as const,
+                ...(n.image ? { image: n.image } : {}),
                 size: n.size ?? 14,
                 color: {
                     background: n.color ?? accentTint,
