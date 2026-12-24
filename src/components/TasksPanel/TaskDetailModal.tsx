@@ -44,14 +44,6 @@ export default function TaskDetailModal({ task, onClose, onUpdate }: TaskDetailM
     const [newLabelColor, setNewLabelColor] = useState('#3b82f6');
     const [workProducts, setWorkProducts] = useState<TaskWorkProduct[]>([]);
     const [triggers, setTriggers] = useState<TaskTrigger[]>([]);
-    const assigneeNode = editDraft.assigneeId
-        ? orchestrator.getActiveTopology()?.nodes.find(
-              (node) => node.type === 'agent' && node.id === editDraft.assigneeId,
-          )
-        : undefined;
-    const assigneeDisplayName = assigneeNode
-        ? resolveAgentIdentity(assigneeNode.id).displayName
-        : undefined;
     const [newWpName, setNewWpName] = useState('');
     const [newTriggerAction, setNewTriggerAction] = useState('');
     const [newTriggerStatus, setNewTriggerStatus] = useState<AgemsTask['status']>('COMPLETED');
@@ -64,6 +56,14 @@ export default function TaskDetailModal({ task, onClose, onUpdate }: TaskDetailM
         dueDate: task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : '',
         maxRetries: task.maxRetries ?? 3,
     });
+    const assigneeNode = editDraft.assigneeId
+        ? orchestrator.getActiveTopology()?.nodes.find(
+              (node) => node.type === 'agent' && node.id === editDraft.assigneeId,
+          )
+        : undefined;
+    const assigneeDisplayName = assigneeNode
+        ? resolveAgentIdentity(assigneeNode.id).displayName
+        : undefined;
     const [editing, setEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
