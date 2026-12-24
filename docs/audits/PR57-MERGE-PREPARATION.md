@@ -437,3 +437,14 @@ The PR changes cancellation from an unscoped `cancelJob()` call to `cancelJob(ru
 - No duplicate inline slugs found in either version.
 - Batch cancellation should use the PR's explicit job ID.
 - Wiki source/cross-link integrity and panel cancellation tests remain to be run on the merged tree.
+
+
+## Wiki research module SHA verification — stage 8
+
+The final blobs for the following research article modules match exactly between main and PR head:
+- `src/components/WikiPanel/wiki-research-spannercg.ts`: `4fba06d1c4a2d5b6ad03f092676da30b86d8fe4f`
+- `src/components/WikiPanel/wiki-research-starnet.ts`: `d0cc5ff99fc8b24b5316f6644cc8368c49782128`
+- `src/components/WikiPanel/wiki-research-imports.ts`: `d15586021e0c91e06ff1cf758171dc24a0782ad1`
+
+Although the PR patch shows the first two as newly added relative to the common base, the final main tree already contains the exact same blobs. No manual content resolution is needed for these three modules. The Wiki article registry still differs because PR changes its imports/array and adds the two inline articles plus six component-spec cards, as recorded in stage 7.
+
