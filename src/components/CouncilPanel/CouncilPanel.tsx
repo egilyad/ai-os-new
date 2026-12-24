@@ -582,12 +582,19 @@ export const CouncilPanel: React.FC = () => {
                                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
                                     Judging ({(detail.scores ?? []).length})
                                 </div>
-                                {(detail.scores ?? []).slice(-5).map((s, i) => (
-                                    <div key={i} style={{ fontSize: '0.78rem' }}>
-                                        {(s.judgeId ?? '?').slice(0, 8)} → {s.winnerId}{' '}
-                                        {s.blind ? '(blind)' : ''}
-                                    </div>
-                                ))}
+                                {(detail.scores ?? []).slice(-5).map((score, i) => {
+                                    const judge = detail.judges.find((candidate) => candidate.id === score.judgeId);
+                                    return (
+                                        <div key={i} style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                            {judge?.agentId ? (
+                                                <AgentDisplay agentId={judge.agentId} variant="compact" size={20} showModel={false} showProvider={false} />
+                                            ) : (
+                                                <span>{judge?.name ?? 'Judge'}</span>
+                                            )}
+                                            <span>→ {score.winnerId} {score.blind ? '(blind)' : ''}</span>
+                                        </div>
+                                    );
+                                })}
                                 <button
                                     style={btn}
                                     disabled={busy}
