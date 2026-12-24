@@ -200,7 +200,7 @@ const AgentProtocolPanelContent: React.FC = () => {
                                         url={identity.avatar.url}
                                         color={identity.avatar.color}
                                         emoji={identity.avatar.emoji}
-                                        status={a.status}
+                                        status={a.status === 'online' ? 'active' : a.status === 'busy' ? 'paused' : 'error'}
                                     />
                                     {a.status === 'online' ? (
                                         <Wifi size={14} color="#10b981" />
