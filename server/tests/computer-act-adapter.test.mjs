@@ -87,6 +87,7 @@ describe('computer-act adapter (loop gateway mode)', () => {
         assert.equal(body.action, 'left_click');
         assert.deepEqual(body.coordinate, [10, 20]);
         assert.equal(body.ticketId, 'sbx-1');
+        assert.match(seen.init.headers['X-Browser-Operation-Id'], /^[a-f0-9]{32}$/);
         assert.equal(seen.init.redirect, 'manual');
     });
 
@@ -109,6 +110,7 @@ describe('computer-act adapter (loop gateway mode)', () => {
             req.on('data', (c) => (raw += c));
             req.on('end', () => {
                 const payload = JSON.parse(raw);
+                assert.match(req.headers['x-browser-operation-id'], /^[a-f0-9]{32}$/);
                 assert.equal(payload.action, 'screenshot');
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ screenshot: 'iVBOR', output: 'shot' }));
