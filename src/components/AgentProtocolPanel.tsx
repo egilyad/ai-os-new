@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Network, Wifi, WifiOff, Clock, Activity, Power, PowerOff } from 'lucide-react';
 import PanelLoader from './PanelLoader';
 import { agentProtocolService } from '../kernel/instances';
+import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 const CAPABILITY_COLORS: Record<string, string> = {
     chat: '#3b82f6',
@@ -163,7 +165,9 @@ const AgentProtocolPanelContent: React.FC = () => {
                         Registered Agents ({agents.length})
                     </h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        {agents.map((a) => (
+                        {agents.map((a) => {
+                            const identity = resolveAgentIdentity(a.agentId);
+                            return (
                             <div
                                 key={a.agentId}
                                 onClick={() =>
@@ -188,6 +192,16 @@ const AgentProtocolPanelContent: React.FC = () => {
                                         marginBottom: 4,
                                     }}
                                 >
+                                    <AgentAvatar
+                                        agentId={a.agentId}
+                                        name={identity.displayName || a.agentName}
+                                        size={28}
+                                        visualKind={identity.avatar.visualKind ?? 'general'}
+                                        url={identity.avatar.url}
+                                        color={identity.avatar.color}
+                                        emoji={identity.avatar.emoji}
+                                        status={a.status}
+                                    />
                                     {a.status === 'online' ? (
                                         <Wifi size={14} color="#10b981" />
                                     ) : a.status === 'busy' ? (
@@ -226,7 +240,8 @@ const AgentProtocolPanelContent: React.FC = () => {
                                     </span>
                                 </div>
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
 
                     {selectedAgent && selectedCapabilities.length > 0 && (
