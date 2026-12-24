@@ -817,3 +817,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Probe requests, result keys, expansion state and participant IDs remain unchanged.
 - Commits: 9b48d766571d38be6e99477c2ec86bb8d56669c9, e64a4ae0533d471ebe6eb37b7cb94ddbef848104.
 - Validation deferred to package-wide verification; no tests/build/CI run in this batch.
+
+
+### Runtime debate controls — identity fallback (2026-12-24)
+
+- `src/components/DebateRuntimePanel/AgentControlPanel.tsx`: reject empty source names and names equal to the agent ID in both card headers and injected argument speaker labels. Prefer canonical identity, otherwise a meaningful source name or `UNKNOWN_AGENT_LABEL`. Agent action IDs and session payload structure unchanged.
+- Reviewed `SessionOverviewTab.tsx`: canonical identity already used for agent states and thinking indicator. `TopologyDiagram.tsx` renders topology node labels as graph configuration; no change to node IDs or editable labels.
+- Commit: 98fac235c9e84047d990e3aa273116d4d1a0e6b6.
+- Validation: unit/TS/build/E2E/CI deferred to package-wide verification; not run in this batch.
