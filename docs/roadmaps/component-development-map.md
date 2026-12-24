@@ -606,3 +606,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Agent configuration, stable IDs, template configuration payload, hierarchy relationships, chat routing and persistence remain unchanged. The source `agent.name` is not rewritten.
 - Implementation commit: `6b31ba474df171591acb527d1a3d29ab7edc9bad`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Live activity stream canonical agent labels (2026-12-24)
+
+- `src/components/AgentsPanel/LiveActivityStream.tsx` now prefers canonical `AgentIdentity.displayName` for topology lifecycle, step, spawn, removal, restart and handoff activity labels.
+- Spawn events retain their supplied descriptive name only as a fallback when canonical identity is unavailable. Missing names use `UNKNOWN_AGENT_LABEL` instead of leaking an internal ID. Provider labels on stream events remain provider metadata, not agent identity.
+- Event IDs, routing, event subscriptions, local activity history and diagnostic `agentId` values are unchanged.
+- Implementation commit: `43afadf579825a0ac2344174fe35ad261d33acff`.
+- Validation remains deferred until the implementation batch is complete.
