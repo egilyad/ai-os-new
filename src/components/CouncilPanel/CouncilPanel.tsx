@@ -18,8 +18,12 @@ import type { CouncilSession, CouncilRoleKind } from '../../kernel/types/council
 import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { RoleCharacter } from '../Common/RoleCharacter';
 import { AgentDisplay } from '../Common/AgentDisplay';
+import { orchestrator } from '../../kernel/instances';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 
 const councilService = lazyService<ICouncilService>('councilService');
+
+const COUNCIL_ASSIGNABLE_ROLES: CouncilRoleKind[] = ['proponent', 'opponent', 'researcher', 'fact_checker'];
 
 const COUNCIL_ROLE_VISUAL: Record<CouncilRoleKind, RoleVisualKind> = {
     proponent: 'creative',
@@ -62,6 +66,17 @@ const inputStyle: React.CSSProperties = {
 
 export const CouncilPanel: React.FC = () => {
     const { isMobile } = useResponsive();
+    const [agentByRole, setAgentByRole] = useState<Partial<Record<CouncilRoleKind, string>>>({});
+    const topology = orchestrator.getActiveTopology();
+    const availableAgents = (topology?.nodes ?? [])
+        .filter((node) => node && (node.type === 'agent' || node.type === 'router'))
+        .map((node) => {
+            const identity = resolveAgentIdentity(node.id);
+            return {
+                id: node.id,
+                name: identity.displayName !== 'Unknown Agent' ? identity.displayName : (node.label || node.id),
+            };
+        });
     const sessions = useCouncilStore((s) => s.sessions);
     const activeId = useCouncilStore((s) => s.activeSessionId);
     const refresh = useCouncilStore((s) => s.refresh);
@@ -121,10 +136,18 @@ export const CouncilPanel: React.FC = () => {
     const create = async () => {
         if (!topic.trim()) return;
         await run(async () => {
+            const participants = COUNCIL_ASSIGNABLE_ROLES.flatMap((kind) => {
+                const agentId = agentByRole[kind];
+                if (!agentId) return [];
+                const agent = availableAgents.find((candidate) => candidate.id === agentId);
+                return agent ? [{ name: agent.name, agentId: agent.id, kind }] : [];
+            });
             const s = await councilService.createSession({
                 topic: topic.trim(),
+                participants,
                 config: { topic: topic.trim(), doubleBlind: true, factGathering: true },
             });
+            setAgentByRole({});
             select(s.id);
             setTopic('');
         });
@@ -201,6 +224,27 @@ export const CouncilPanel: React.FC = () => {
                 </button>
             </div>
 
+            {availableAgents.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, minmax(0, 1fr))', gap: '0.45rem' }}>
+                    {COUNCIL_ASSIGNABLE_ROLES.map((kind) => (
+                        <label key={kind} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.72rem', opacity: 0.9 }}>
+                            <span>{kind.replace('_', ' ')}</span>
+                            <select
+                                aria-label={`${kind.replace('_', ' ')} agent`}
+                                value={agentByRole[kind] ?? ''}
+                                onChange={(event) => setAgentByRole((current) => ({ ...current, [kind]: event.target.value || undefined }))}
+                                style={inputStyle}
+                                disabled={busy}
+                            >
+                                <option value="">Default role character</option>
+                                {availableAgents.map((agent) => (
+                                    <option key={agent.id} value={agent.id}>{agent.name}</option>
+                                ))}
+                            </select>
+                        </label>
+                    ))}
+                </div>
+            )}
             {error && <p style={{ color: 'var(--error)', margin: 0 }}>{error}</p>}
 
             <div
