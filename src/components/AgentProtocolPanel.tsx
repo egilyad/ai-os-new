@@ -212,7 +212,7 @@ const AgentProtocolPanelContent: React.FC = () => {
                                     <span
                                         style={{ fontWeight: 600, fontSize: 13, color: 'var(--slate-200)' }}
                                     >
-                                        {a.agentName}
+                                        {identity.displayName || a.agentName}
                                     </span>
                                     <span
                                         style={{
@@ -233,7 +233,7 @@ const AgentProtocolPanelContent: React.FC = () => {
                                         justifyContent: 'space-between',
                                     }}
                                 >
-                                    <span>{a.agentId}</span>
+                                    <span>{identity.displayName || a.agentId}</span>
                                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                                         <Clock size={10} />{' '}
                                         {Math.round((Date.now() - a.lastSeen) / 60000)}m ago
@@ -332,12 +332,14 @@ const AgentProtocolPanelContent: React.FC = () => {
                                     }}
                                 >
                                     <span style={{ color: 'var(--slate-400)', fontWeight: 600 }}>
-                                        {msg.sourceAgentId}
+                                        {resolveAgentIdentity(msg.sourceAgentId).displayName || msg.sourceAgentId}
                                     </span>
                                     <span style={{ color: 'var(--slate-500)' }}>{msg.type}</span>
                                 </div>
                                 <div style={{ color: 'var(--slate-500)' }}>
-                                    {msg.targetAgentId && <span>→ {msg.targetAgentId} · </span>}
+                                    {msg.targetAgentId && (
+                                        <span>→ {resolveAgentIdentity(msg.targetAgentId).displayName || msg.targetAgentId} · </span>
+                                    )}
                                     {msg.capability}
                                 </div>
                                 <div style={{ marginTop: 2, color: 'var(--slate-600)' }}>
