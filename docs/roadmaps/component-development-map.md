@@ -367,3 +367,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `TeamDetailsPanel` roster entries are professional role slots (`team.roleIds`), not agent records. Their `RoleCharacter` remains role-seeded; do not replace it with `AgentDisplay` unless a real role-to-agent assignment contract is introduced.
 - Commit: `303a29ef205d99f16ad3561980d43b79eb31bf7f` (`fix(group-chat): refresh agent identity lookup with topology`).
 - Verification remains intentionally deferred until the implementation batch is complete; TypeScript, unit and E2E results are not claimed.
+
+### GroupChat canonical labels (2026-12-24)
+
+- GroupChat turn headers now resolve known speakers through `AgentIdentity` and display the canonical display name instead of repeating the persisted legacy member label beside the avatar.
+- Manual next-speaker and post-speaker selectors retain the persisted member value as the option value (so service behavior and saved chats are unchanged) while showing the canonical display name as the visible option label.
+- Unknown/custom members remain visible under their original label; no persisted chat data is migrated or rewritten.
+- Commit: `9592648114eebbfa3f95f056f9cc91bdf7b6240c` (`fix(group-chat): show canonical participant names`).
+- Verification remains deferred with the rest of the implementation batch.
