@@ -73,6 +73,14 @@ export default function GroupChatPanel() {
         return byCanonicalName?.id;
     };
 
+    const getMemberDisplayName = (member: string) => {
+        const agentId = resolveMemberAgentId(member);
+        if (!agentId) return member;
+        const identity = resolveAgentIdentity(agentId);
+        if (identity.displayName !== 'Unknown Agent') return identity.displayName;
+        return availableAgents.find((agent) => agent.id === agentId)?.label || member;
+    };
+
     useEffect(() => {
         let cancelled = false;
         (async () => {
@@ -239,9 +247,13 @@ export default function GroupChatPanel() {
     };
 
     const addCustomMember = () => {
-        const v = customMember.trim();
-        if (!v || memberIds.includes(v)) return;
-        setMemberIds((prev) => [...prev, v].slice(0, 12));
+        const value = customMember.trim();
+        if (!value) return;
+        // If a manually entered value identifies an available agent, persist
+        // its stable ID just like selecting that agent from the roster.
+        const memberId = resolveMemberAgentId(value) ?? value;
+        if (memberIds.includes(memberId)) return;
+        setMemberIds((prev) => [...prev, memberId].slice(0, 12));
         setCustomMember('');
     };
 
@@ -345,11 +357,15 @@ export default function GroupChatPanel() {
                         />
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
                             {availableAgents.map((n) => {
-                                const sel = memberIds.includes(n.label || n.id);
+                                const sel = memberIds.includes(n.id);
+                                const identity = resolveAgentIdentity(n.id);
+                                const displayName = identity.displayName !== 'Unknown Agent'
+                                    ? identity.displayName
+                                    : n.label || n.id;
                                 return (
                                     <button
                                         key={n.id}
-                                        onClick={() => toggleMember(n.label || n.id)}
+                                        onClick={() => toggleMember(n.id)}
                                         style={{
                                             padding: '4px 8px',
                                             borderRadius: 20,
@@ -365,7 +381,7 @@ export default function GroupChatPanel() {
                                             cursor: 'pointer',
                                         }}
                                     >
-                                        {n.label || n.id} {sel ? '✓' : ''}
+                                        {displayName} {sel ? '✓' : ''}
                                     </button>
                                 );
                             })}
@@ -390,7 +406,7 @@ export default function GroupChatPanel() {
                                             fontSize: 11,
                                         }}
                                     >
-                                        {m}{' '}
+                                        {getMemberDisplayName(m)}{' '}
                                         <span
                                             style={{ cursor: 'pointer', marginLeft: 4 }}
                                             onClick={() =>
