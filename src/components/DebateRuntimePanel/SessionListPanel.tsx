@@ -2,6 +2,8 @@ import { Activity } from 'lucide-react';
 import type { DebateSessionSnapshot } from '../../kernel/instances';
 import { PHASE_COLORS } from './debate-runtime-constants';
 import { PhaseTimeline } from './PhaseTimeline';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import {
     debateRuntimeEmptyState,
     debateRuntimeSectionTitle,
@@ -80,6 +82,33 @@ const SessionListPanel: React.FC<SessionListPanelProps> = ({
                             {t('debate_runtime.agents_count', { count: s.agentStates.length })}
                         </span>
                     </div>
+                    {s.agentStates.length > 0 && (
+                        <div
+                            aria-label={t('debate_runtime.agents_count', { count: s.agentStates.length })}
+                            style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 8 }}
+                        >
+                            {s.agentStates.slice(0, 6).map((agentState) => {
+                                const identity = resolveAgentIdentity(agentState.agentId);
+                                return (
+                                    <AgentAvatar
+                                        key={agentState.agentId}
+                                        agentId={agentState.agentId}
+                                        name={identity.displayName}
+                                        size={24}
+                                        visualKind={identity.avatar.visualKind ?? 'general'}
+                                        url={identity.avatar.url}
+                                        color={identity.avatar.color}
+                                        emoji={identity.avatar.emoji}
+                                    />
+                                );
+                            })}
+                            {s.agentStates.length > 6 && (
+                                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+                                    +{s.agentStates.length - 6}
+                                </span>
+                            )}
+                        </div>
+                    )}
                     <PhaseTimeline phase={s.phase} />
                 </div>
             ))
