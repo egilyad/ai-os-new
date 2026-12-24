@@ -10,7 +10,7 @@ function withEnv(key, value, fn) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
         try {
-            await fn();
+            return await fn();
         } finally {
             if (prev === undefined) delete process.env[key];
             else process.env[key] = prev;
