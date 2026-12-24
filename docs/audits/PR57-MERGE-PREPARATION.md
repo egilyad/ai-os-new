@@ -396,3 +396,44 @@ The following PR patches are already represented identically in the main final t
 - 3 are already identical across main and PR; no manual merge resolution required.
 - 2 differ; one is a fake DB implementation adjustment, one weakens a test's type contract via double cast.
 - No tests were executed in this environment.
+
+
+## Wiki corpus and batch panel reconciliation — stage 7
+
+### `src/components/WikiPanel/wiki-articles.ts`
+
+Final SHA differs:
+- main: `a75992ab90960db8a11ab44b3ad1db24142ade44`
+- PR: `8de070d6b83ebbcd919033bb72d830190ba30599`
+
+A slug-level comparison of inline article objects found:
+- main: 131 inline slugs;
+- PR: 133 inline slugs;
+- no main-only slugs;
+- two PR-only slugs: `wikilinks`, `theme-warm-paper`;
+- no duplicate slugs within either inline corpus.
+
+The PR also imports additional article collections/constants, including Component Registry specs and research/graph-builder articles. The separate `wiki-component-specs.ts` file contains six unique spec slugs:
+- `component-spec-ses`
+- `component-spec-role-stochastic-search`
+- `component-spec-concept-blending`
+- `component-spec-kgd-ek`
+- `component-spec-topic-research-system`
+- `component-spec-agent-presence`
+
+The PR's SES/Role Stochastic Search source files referenced by these cards were fetched successfully from the PR tree (session notes, contracts, runner and panel). These are navigation/evidence cards, not substitutes for their original specifications. Merge policy: preserve the full article corpus from both branches, include all six component-spec cards and their imports, then run Wiki integrity checks for unique slugs, resolvable sources, related links and known panel coverage. Do not replace the entire array with either branch's copy.
+
+### `src/components/BatchProcessingPanel.tsx`
+
+Final SHA differs:
+- main: `ba5a81e78fb61af61a473fda4eb142cf2efb1100`
+- PR: `c62bbdf9c51f8fae83d23614f199cd15c33be406`
+
+The PR changes cancellation from an unscoped `cancelJob()` call to `cancelJob(runningJobId)`, and returns early when no job is active. This narrows cancellation to the currently tracked job and avoids sending an empty cancellation. Retain the PR's targeted cancellation. During merged-tree validation, verify the service signature and that the cancel control cannot leave a stale active-job UI state.
+
+### Stage 7 outcome
+
+- Wiki inline article slug inventory: 131 main / 133 PR; PR adds two inline slugs and imports six component-spec cards.
+- No duplicate inline slugs found in either version.
+- Batch cancellation should use the PR's explicit job ID.
+- Wiki source/cross-link integrity and panel cancellation tests remain to be run on the merged tree.
