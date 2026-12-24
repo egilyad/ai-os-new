@@ -357,7 +357,7 @@ const browserUseAdapter = {
         try {
             const res = await fetch(sidecarUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Browser-Operation-Id': operationId },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
                 signal: ctl.signal,
                 // Не следуем редиректам автоматически: sidecar не должен
@@ -519,7 +519,7 @@ const computerActAdapter = {
         try {
             const res = await fetch(sidecarUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-Browser-Operation-Id': operationId },
                 body: JSON.stringify(payload),
                 signal: ctl.signal,
                 redirect: 'manual',
