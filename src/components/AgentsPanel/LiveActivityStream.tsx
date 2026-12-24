@@ -198,7 +198,7 @@ export const LiveActivityStream: React.FC = () => {
                         type: 'handoff',
                         agentId: d.from || 'unknown',
                         agentName: d.from ? getAgentName(d.from) : 'unknown',
-                        message: `Handoff ${d.from || '?'} → ${d.to || '?'}`,
+                        message: `Handoff ${d.from ? getAgentName(d.from) : '?'} → ${d.to ? getAgentName(d.to) : '?'}`,
                         detail: d.reason,
                         timestamp: Date.now(),
                     });
