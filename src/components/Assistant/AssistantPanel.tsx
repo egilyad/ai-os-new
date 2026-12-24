@@ -1,3 +1,4 @@
+import './assistant-paper.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -282,7 +283,7 @@ const AssistantPanel: React.FC = () => {
               : faceState;
 
     return (
-        <div className="assistant-panel">
+        <div className="assistant-panel sa-assistant-paper">
             <div className="assistant-keybar">
                 <span className="assistant-keybar__label">Ключ</span>
                 <select
@@ -499,7 +500,8 @@ const AssistantPanel: React.FC = () => {
 
             <div className="assistant-thread" ref={scrollRef}>
                 {messages.length === 0 && (
-                    <div className="assistant-empty">
+                    <div className="assistant-empty" role="region" aria-label="Начало диалога">
+                        <div className="sa-assistant-empty-mark" aria-hidden="true"><BookOpen size={22} /></div>
                         <p>Я знаю этот проект: панели, роуты, компоненты, тесты и статьи.</p>
                         <p>
                             Могу открыть панель, создать агента, проверить ключи, найти решение в
