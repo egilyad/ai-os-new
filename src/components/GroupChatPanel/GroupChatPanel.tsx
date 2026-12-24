@@ -724,6 +724,10 @@ export default function GroupChatPanel() {
                             ) : (
                                 (active.turns ?? []).map((turn, i) => {
                                     const isSystem = turn.speaker === 'system';
+                                    const speakerAgentId = resolveMemberAgentId(turn.speaker ?? '');
+                                    const speakerName = speakerAgentId
+                                        ? resolveAgentIdentity(speakerAgentId).displayName
+                                        : turn.speaker;
                                     return (
                                         <div
                                             key={`${turn.createdAt}-${i}`}
@@ -755,9 +759,9 @@ export default function GroupChatPanel() {
                                                 >
                                                     ◎
                                                 </div>
-                                            ) : resolveMemberAgentId(turn.speaker ?? '') ? (
+                                            ) : speakerAgentId ? (
                                                 <AgentDisplay
-                                                    agentId={resolveMemberAgentId(turn.speaker ?? '')!}
+                                                    agentId={speakerAgentId}
                                                     variant="compact"
                                                     size={28}
                                                     showModel={false}
@@ -800,7 +804,7 @@ export default function GroupChatPanel() {
                                                                 : 'var(--text-main)',
                                                         }}
                                                     >
-                                                        {turn.speaker}
+                                                        {speakerName}
                                                     </span>
                                                     <span
                                                         style={{
@@ -910,7 +914,9 @@ export default function GroupChatPanel() {
                                     </option>
                                     {(active.members ?? []).map((m) => (
                                         <option key={m} value={m}>
-                                            {m}
+                                            {resolveMemberAgentId(m)
+                                            ? resolveAgentIdentity(resolveMemberAgentId(m)!).displayName
+                                            : m}
                                         </option>
                                     ))}
                                 </select>
@@ -958,7 +964,9 @@ export default function GroupChatPanel() {
                                 >
                                     {(active.members ?? []).map((m) => (
                                         <option key={m} value={m}>
-                                            {m}
+                                            {resolveMemberAgentId(m)
+                                                ? resolveAgentIdentity(resolveMemberAgentId(m)!).displayName
+                                                : m}
                                         </option>
                                     ))}
                                 </select>
