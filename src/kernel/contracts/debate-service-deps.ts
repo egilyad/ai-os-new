@@ -59,7 +59,7 @@ export interface DebateServiceDeps {
         link: (fromId: string, toId: string, linkType: string, context?: string) => Promise<void>;
         updateMeta: (id: string, updates: Record<string, unknown>) => Promise<void>;
         getDebateHistory: () => DebateSession[];
-        saveToDebateHistory: (session: DebateSession) => void;
+        saveToDebateHistory: (session: DebateSession) => Promise<void>;
         saveTerminalSession: (session: DebateSession) => void;
         restoreDebateSession: (id: string) => DebateSession | null;
         archiveDebateSession: (id: string) => boolean;
