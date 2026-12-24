@@ -27,6 +27,16 @@ const LOGGER = rootLogger.child('SidecarComputerExecutor');
 
 export const DEFAULT_ACT_URL = 'http://localhost:3100/act';
 const EXEC_TIMEOUT_MS = 60_000;
+
+function createBrowserOperationId(): string {
+    const cryptoApi = globalThis.crypto;
+    if (!cryptoApi?.getRandomValues) {
+        throw new Error('secure random generation is unavailable for browser operation IDs');
+    }
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
 function createLinkedAbortSignal(parent: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -150,13 +160,17 @@ export class SidecarComputerExecutor implements ComputerExecutor {
             }
         }
         const url = this.actUrl();
+        const operationId = createBrowserOperationId();
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
         const onAbort = () => ctl.abort();
         ctx.signal?.addEventListener('abort', onAbort, { once: true });
         if (ctx.signal?.aborted) ctl.abort();
         try {
-            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            const headers: Record<string, string> = {
+                'Content-Type': 'application/json',
+                'X-Browser-Operation-Id': operationId,
+            };
             if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
             const res = await fetch(url, {
                 method: 'POST',
