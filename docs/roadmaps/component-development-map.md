@@ -375,3 +375,10 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Unknown/custom members remain visible under their original label; no persisted chat data is migrated or rewritten.
 - Commit: `9592648114eebbfa3f95f056f9cc91bdf7b6240c` (`fix(group-chat): show canonical participant names`).
 - Verification remains deferred with the rest of the implementation batch.
+
+### Agent Tasks canonical selector labels (2026-12-24)
+
+- Agent Tasks selector options now use `resolveAgentIdentity(agent.id).displayName` instead of topology `name` values, and its current-selection placeholder prefers the canonical display name over the internal ID.
+- The editable agent ID field and task payload remain unchanged; this is a presentation-only identity consistency fix.
+- Commit: `f972d4df9417db5c1503954fc9c2cc7f2d9e75f1` (`fix(agent-tasks): use canonical agent labels`).
+- Verification remains deferred until the implementation batch is complete.
