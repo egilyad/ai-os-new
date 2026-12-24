@@ -651,3 +651,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 
 
 - Debate history argument-filter options also use `UNKNOWN_AGENT_LABEL` when neither canonical identity nor a meaningful persisted `agentName` is available; the stable `agentId` remains the filter value and is not shown as a label.
+
+
+### Meta-agent directive identity fallback (2026-12-24)
+
+- `src/components/MetaAgentPanel/MetaAgentPanel.tsx` now resolves topology-backed agent names through `AgentIdentity` and falls back to the agent service's configured `name` when the resolver returns `UNKNOWN_AGENT_LABEL`.
+- The selected-agent directive, all-agent directive generation, selector options and directive heading use the same display-name resolver. A missing selected agent uses the safe unknown label rather than echoing the raw ID.
+- Directive controller calls still receive the original stable agent ID; debate argument attribution, selection values, graph/session state and persistence are unchanged.
+- Adjacent review: `DebateSessionCard` already uses `AgentDisplay` for argument authors; `DebateChat` already supports its supplied `agentLabel` fallback; `SessionListPanel` has only session agent IDs and correctly leaves unresolved avatars with the shared safe label. `DebateVerdictPanel` stores display-only historical `agentName` snapshots without canonical agent IDs and remains unchanged.
+- Implementation commit: 7ad1db0992f122e6c3ad203cd38f8c1739049d7f.
+- Validation remains deferred until the implementation batch is complete.
