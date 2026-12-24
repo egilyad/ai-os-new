@@ -374,7 +374,7 @@ export const MetaAgentPanel: React.FC = () => {
                         <Bot size={16} color="#8b5cf6" /> All agents — r{round}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {allDirectives.map(({ agentId: id, agentName, directive: d }) => (
+                        {allDirectives.map(({ agentId: id, directive: d }) => (
                             <div
                                 key={id}
                                 style={{
