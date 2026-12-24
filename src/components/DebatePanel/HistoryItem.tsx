@@ -13,6 +13,7 @@ import { flex1Min0 } from '../../styles/common';
 import { ROLE_ICONS } from './history-constants';
 import HistoryArgumentRow from './HistoryArgumentRow';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface Participant {
     id: string;
@@ -324,6 +325,15 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     gap: 6,
                                 }}
                             >
+                                <AgentAvatar
+                                    agentId={p.id}
+                                    name={p.name || resolveAgentIdentity(p.id).displayName}
+                                    size={22}
+                                    visualKind={resolveAgentIdentity(p.id).avatar.visualKind ?? 'general'}
+                                    url={resolveAgentIdentity(p.id).avatar.url}
+                                    color={resolveAgentIdentity(p.id).avatar.color}
+                                    emoji={resolveAgentIdentity(p.id).avatar.emoji}
+                                />
                                 {(ROLE_ICONS as Record<string, React.ReactNode>)[p.role ?? ''] ||
                                     null}{' '}
                                 {p.name || resolveAgentIdentity(p.id).displayName}
