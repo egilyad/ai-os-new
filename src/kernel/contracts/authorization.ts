@@ -11,6 +11,13 @@
  *  - первое совпадение выигрывает;
  *  - если совпадений нет → `deny`.
  */
+export type AuthzActorType = 'agent' | 'user' | 'plugin' | 'service';
+
+export interface AuthzActorContext {
+    id: string;
+    type: AuthzActorType;
+}
+
 export type AuthzEffect = 'allow' | 'deny' | 'ask';
 
 export interface AuthzDecision {
@@ -21,7 +28,7 @@ export interface AuthzDecision {
 
 export interface AuthzRequest {
     actor: string;
-    actorType: 'agent' | 'user' | 'plugin' | 'service';
+    actorType: AuthzActorType;
     action: string;
     resource: string;
     resourceType?: string;
