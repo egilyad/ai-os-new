@@ -186,7 +186,7 @@ export const ComponentInfoPage: React.FC<ComponentInfoPageProps> = ({ componentI
                                 {group.title}
                             </h3>
                             {group.documents.length === 0 ? (
-                                <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                                <p className="sa-passport-empty" style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                                     Материалы этого раздела пока не зарегистрированы.
                                 </p>
                             ) : (
