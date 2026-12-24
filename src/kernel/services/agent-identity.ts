@@ -62,6 +62,15 @@ export function setAgentIdentityResolver(resolver: IAgentResolver | undefined): 
     _defaultResolver = resolver;
 }
 
+type RoleVisualLookup = (agentId: string) => RoleVisualKind | undefined;
+let roleVisualLookup: RoleVisualLookup | undefined;
+export function setRoleVisualLookup(lookup: RoleVisualLookup | undefined): void {
+    roleVisualLookup = lookup;
+}
+export function clearRoleVisualLookup(lookup: RoleVisualLookup): void {
+    if (roleVisualLookup === lookup) roleVisualLookup = undefined;
+}
+
 const NEUTRAL_AVATAR = { emoji: '🤖', color: 'var(--slate-500)' };
 
 /** Safe, human-readable label used when an agent cannot be resolved. Never an internal id. */
@@ -128,7 +137,8 @@ export function resolveAgentIdentity(
         avatar = { emoji: fallback.emoji, color: fallback.color };
     }
 
-    avatar.visualKind = cfgAvatar?.visualKind;
+    // Explicit agent appearance wins; otherwise use the assigned role outfit.
+    avatar.visualKind = cfgAvatar?.visualKind ?? roleVisualLookup?.(id);
 
     const lensIds = resolved.lensIds ?? [];
     const lensNames = lensIds.map((lid) => {
