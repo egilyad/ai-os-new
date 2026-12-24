@@ -267,7 +267,11 @@ const MemoryPanel: React.FC = () => {
             const json = await file.text();
             const parsed = parseRoundtrip(json, 'memory', memoryPayloadSchema);
             if (!parsed.ok) throw new Error(parsed.error);
-            const merged = mergeById(memoryService.getMemories(), parsed.payload, importMode);
+            const incoming: MemoryEntry[] = parsed.payload.map((entry) => ({
+                ...entry,
+                metadata: { ...entry.metadata, source: String(entry.metadata.source) },
+            }));
+            const merged = mergeById(memoryService.getMemories(), incoming, importMode);
             if (importMode === 'replace') await memoryService.clear();
             await memoryService.storeBatch(merged);
             setMemories(memoryService.getMemories());
