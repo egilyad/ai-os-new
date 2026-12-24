@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { fmtUSD, usageColor } from './budget-utils';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface AgentBudgetSectionProps {
     agents: Array<{ agentId: string; name?: string; budget: number; spent: number; pct: number }>;
@@ -26,7 +27,15 @@ export const AgentBudgetSection: React.FC<AgentBudgetSectionProps> = ({ agents, 
                 </span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {agents.map((a) => (
+                {agents.map((a) => {
+                    const identity = resolveAgentIdentity(a.agentId);
+                    const fallbackName = a.name?.trim() && a.name.trim() !== a.agentId
+                        ? a.name.trim()
+                        : UNKNOWN_AGENT_LABEL;
+                    const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+                        ? identity.displayName
+                        : fallbackName;
+                    return (
                     <div
                         key={a.agentId}
                         style={{
@@ -42,7 +51,7 @@ export const AgentBudgetSection: React.FC<AgentBudgetSectionProps> = ({ agents, 
                                 fontSize: '0.8rem',
                             }}
                         >
-                            <span style={{ color: 'var(--slate-200)' }}>{a.name || a.agentId}</span>
+                            <span style={{ color: 'var(--slate-200)' }}>{displayName}</span>
                             <span style={{ color: 'var(--slate-400)' }}>
                                 {fmtUSD(a.spent, lang)} / {fmtUSD(a.budget, lang)}
                             </span>
@@ -67,7 +76,8 @@ export const AgentBudgetSection: React.FC<AgentBudgetSectionProps> = ({ agents, 
                             />
                         </div>
                     </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );
