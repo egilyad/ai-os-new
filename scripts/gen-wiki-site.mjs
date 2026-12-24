@@ -12,6 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const docsDir = resolve(root, 'docs/wiki');
 const outDir = resolve(root, 'wiki-site');
 const REPO = 'https://github.com/egilyad/ai-os-new';
+const WIKI_BASE = 'https://egilyad.github.io/ai-os-new/wiki/';
 
 if (!existsSync(docsDir)) {
     console.error('docs/wiki not found — run `npm run gen:wiki-docs` first');
@@ -19,6 +20,13 @@ if (!existsSync(docsDir)) {
 }
 if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(resolve(outDir, 'assets'), { recursive: true });
+
+// Reuse the same CSP-compatible share assets as the application homepage.
+for (const asset of ['share.js', 'share.css']) {
+    const source = resolve(root, 'public', asset);
+    if (existsSync(source)) copyFileSync(source, resolve(outDir, 'assets', asset));
+    else throw new Error(`Required shared asset is missing: public/${asset}`);
+}
 
 const HEADER_RE = /^<!--.*?-->\s*/s;
 
@@ -567,3 +575,26 @@ writeFileSync(resolve(outDir, 'assets/app.js'), APPJS, 'utf8');
 
 console.log(`wiki site: ${articles.length} articles + index -> wiki-site/ (search entries: ${search.length})`);
 
+// Extend the repository sitemap with generated Wiki pages. This is idempotent:
+// existing URLs are preserved and only missing canonical Wiki URLs are appended.
+const sitemapPath = resolve(root, 'sitemap.xml');
+if (existsSync(sitemapPath)) {
+    let sitemap = readFileSync(sitemapPath, 'utf8');
+    const known = new Set([...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1]));
+    const generatedUrls = [
+        ...articles.map((article) => `${WIKI_BASE}${article.slug}.html`),
+        `${WIKI_BASE}architecture-graph.html`,
+    ];
+    const missing = generatedUrls.filter((url) => !known.has(url));
+    if (missing.length) {
+        const newline = String.fromCharCode(10);
+        const entries = missing.map((url) => `  <url><loc>${url}</loc></url>`).join(newline);
+        sitemap = sitemap.replace('</urlset>', `${entries}${newline}</urlset>`);
+        writeFileSync(sitemapPath, sitemap, 'utf8');
+        console.log(`sitemap: added ${missing.length} generated Wiki URLs`);
+    } else {
+        console.log('sitemap: generated Wiki URLs already present');
+    }
+} else {
+    console.warn('sitemap.xml missing — generated Wiki URLs were not added');
+}
