@@ -194,3 +194,14 @@ Next validation should run the focused Vitest `sidecar-computer-executor.test.ts
 5. Run fresh CI and integration checks on the resulting head. Do not merge or mark PR ready before these gates complete.
 
 This was a source-level comparison and documentation checkpoint only. No runtime code was changed, no tests were executed, and no merge/rebase was performed.
+
+
+## Homepage and Wiki share integration inspection — 2026-12-24
+
+- Refreshed comparison confirms the feature homepage contains the PWA manifest link, app icon, viewport-fit and light theme-color metadata. Main contains the same canonical/SEO/Open Graph metadata plus the universal share menu. Preserve the feature PWA metadata and main SEO metadata.
+- Main's homepage share menu is implemented with inline style and inline JavaScript. The feature homepage CSP restricts script-src to self and wasm-unsafe-eval, without unsafe-inline; copying the inline script would leave the share controls nonfunctional and weaken the security policy if worked around by broadening CSP. Do not add unsafe-inline.
+- Main's Wiki generator defines a reusable SHARE_WIDGET with inline JavaScript and injects it into generated pages; the feature generator has no share widget. Before porting it, move behavior into a dedicated external JS asset emitted/copied by the generator, and keep styling/markup separate. This allows the same behavior to be used by the app homepage without an inline-script exception.
+- Main's Wiki generator also extends sitemap.xml with generated Wiki article and architecture-graph URLs. The feature generator currently ends after generating assets and does not contain this sitemap extension. Reconcile sitemap generation independently from the widget, preserving existing URLs and avoiding duplicates.
+- Source-level inspection only. No homepage or generator files were modified, no generated site was built, and no browser/SEO validation was run.
+
+Next implementation slice: create a CSP-compatible shared external share asset, integrate it into the homepage and Wiki generator, then run generator and validate generated links plus sitemap idempotence before committing.
