@@ -762,3 +762,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commits:** `a6977ff93587a026badafd3b22666db18f836dea`, `558300feb72226ff0c69f1e23e02baf7ed59d1fb`.
 
 **Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
+
+
+### Live judge identity (2026-12-24)
+
+- `src/components/DebateLive/JudgeCenter.tsx`: canonical judge name preferred; fallback accepts a nonempty label distinct from the node ID, otherwise `UNKNOWN_AGENT_LABEL`. Runtime node identity unchanged.
+- Reviewed Director turn and run selectors: canonical resolver already used. Arena layout and active speaker IDs remain runtime keys.
+
+**Commit:** `36edbf8b5b20ee5a82b5fa53bd8ff4923e80258a`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
