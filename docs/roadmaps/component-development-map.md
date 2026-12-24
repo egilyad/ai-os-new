@@ -442,3 +442,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Existing `AgentDisplay` rendering for participants with explicit `agentId` remains unchanged.
 - Implementation commit: `9519d706622a705342b6a02a95cc43acecc44786`.
 - Validation remains deferred with the PR #57 implementation batch.
+
+### Debate Live speaker and judge identity labels (2026-12-24)
+
+- `src/components/DebateLive/SpeakerNode.tsx` now prefers the resolved canonical `AgentIdentity.displayName` for the speaker label and avatar's accessible name. The topology node label remains a fallback only when the identity resolver returns `UNKNOWN_AGENT_LABEL`.
+- `src/components/DebateLive/JudgeCenter.tsx` applies the same fallback rule and reuses one resolved display label for both the judge avatar and visible caption.
+- Debate role labels (`node.role`), topology IDs, session keys, avatar selection, and stored session data remain unchanged; professional/conversation roles are not treated as agent identities.
+- Implementation commits: `3551774b32971c5e6a00ea102129151130d15070` and `b759536f01f6c75134d961f684ab8dc131b4b114`.
+- Validation remains deferred until the implementation batch is complete.
