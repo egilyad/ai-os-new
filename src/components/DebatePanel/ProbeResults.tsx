@@ -1,3 +1,4 @@
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import React from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { textSecondaryItalic } from '../../styles/common';
@@ -72,7 +73,10 @@ const ProbeResults: React.FC<ProbeResultsProps> = ({ results, availableAgents, e
         <tbody>
           {entries.map(([id, r]) => {
             const node = availableAgents.find(a => a.id === id);
-            const name = node?.label || id;
+            const canonical = resolveAgentIdentity(id).displayName;
+            const name = canonical !== UNKNOWN_AGENT_LABEL
+                ? canonical
+                : node?.label && node.label !== id ? node.label : UNKNOWN_AGENT_LABEL;
             const c = STATUS_COLORS[r.status] || '#64748b';
             const isExpanded = expandedProbe === id;
             const preview = r.responseContent
