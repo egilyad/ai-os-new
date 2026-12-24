@@ -454,7 +454,7 @@ KGD и EK ссылаются на 11 общих документов пакет�
 ### Debate chat and runtime participant identity labels (2026-12-24)
 
 - `src/components/DebatePanel/DebateChat.tsx` now uses the canonical identity label for argument authors and agent-error entries. If an agent is not currently resolvable, the existing `agentLabel` callback is used as a compatibility fallback; human-in-loop arguments display as `You`. Stored argument IDs and payloads are unchanged.
-- `src/components/DebateRuntimePanel/SessionOverviewTab.tsx` now displays the canonical agent name beside each state avatar instead of the raw `agentId`; unresolved IDs remain the final fallback.
+- `src/components/DebateRuntimePanel/SessionOverviewTab.tsx` displays the canonical agent name beside each state avatar; unresolved topology IDs use `UNKNOWN_AGENT_LABEL`, never the raw ID.
 - `DebateVerdictPanel` key-argument snapshots currently expose `agentName` without a canonical `agentId`; this surface is intentionally left unchanged rather than guessing an identity mapping.
 - Implementation commits: `e2d62bbdb12874a3ce41ded06d95fe7defb729c4` and `43815a5e35c4d3ae1edd876f6f3dc9c3a4829de9`.
 - Validation remains deferred until the implementation batch is complete.
@@ -683,3 +683,18 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `d10537d0885536dacc212ad6fa11268d1d402b2a` — safe unresolved-agent labels in Presence.
 
 **Проверки:** unit/TS/build/E2E/CI по-прежнему отложены до завершения текущего implementation package; в этом batch не запускались.
+
+
+### Room и GroupChat identity labels (2026-12-24)
+
+- `src/components/RoomPanel/RoomPanel.tsx` — live-feed scope label now resolves the invocation's topology agent through `resolveAgentIdentity()`. If unresolved, it uses a meaningful configured source name only when that name differs from the ID; otherwise it shows `UNKNOWN_AGENT_LABEL`. Existing `AgentDisplay` invocation rows remain unchanged.
+- `src/components/GroupChatPanel/GroupChatPanel.tsx` — topology-backed member labels now prefer canonical `AgentIdentity.displayName`; unresolved identities use a meaningful topology label only when it differs from the stable ID, otherwise `UNKNOWN_AGENT_LABEL`.
+- GroupChat's opaque persisted member/speaker values, legacy custom participant names, speaker rotation, membership checks, event payloads, and LLM cache scope remain unchanged. Unknown external/custom participants continue to display their supplied participant string; they are not guessed to be topology agents.
+- `GraphStudioPanel` was reviewed: canonical identity is resolved only for graph nodes with `kind === 'agent'`, `refType === 'agent'`, and an explicit `refId`. Graph labels remain a compatibility fallback; selected-agent actions retain the explicit ref ID.
+- `RoomPanel` invocation targets and live-feed session scoping remain unchanged. No room/invocation persistence or schema changes.
+
+**Commits:**
+- `1852ed1e4f70037a71d1cade311d3213a7e66576` — Room live-feed canonical labels.
+- `72054ba31f93bf1f3196dcc82a3130b24e1fe196` — GroupChat safe unresolved topology labels.
+
+**Validation:** unit tests, TypeScript, build, E2E, and CI remain deferred until the implementation package is complete; not run in this batch.
