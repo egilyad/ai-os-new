@@ -258,6 +258,7 @@ function page({ title, contentHtml, activeSlug, metaHtml = '', extraHead = '', b
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escHtml(title)} — Wiki SuperAgents OS</title>
 <link rel="stylesheet" href="./assets/style.css">
+<link rel="stylesheet" href="./assets/share.css">
 ${extraHead}
 </head>
 <body>
@@ -279,6 +280,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
 </script>
 <script src="./assets/app.js"></script>
+<script defer src="./assets/share.js"></script>
 </body>
 </html>
 `;
