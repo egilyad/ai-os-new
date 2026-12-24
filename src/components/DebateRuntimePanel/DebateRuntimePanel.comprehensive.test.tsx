@@ -113,6 +113,15 @@ vi.mock('../../kernel/instances', () => ({
     rootLogger: { child: vi.fn().mockReturnValue({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }) },
 }));
 
+vi.mock('../../kernel/services/agent-identity', () => ({
+    UNKNOWN_AGENT_LABEL: 'Unknown Agent',
+    resolveAgentIdentity: (id: string) => ({
+        id,
+        displayName: id,
+        avatar: { emoji: '🤖', color: '#64748b' },
+    }),
+}));
+
 vi.mock('../../stores/debateLiveStore', () => ({
     useDebateLiveStore: Object.assign(
         vi.fn(() => ({
