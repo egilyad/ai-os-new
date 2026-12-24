@@ -53,7 +53,8 @@ export function buildHeuristicVerdict(input: HeuristicVerdictInput, reason: stri
 
     const keyArguments: VerdictKeyArgument[] = input.args.slice(-5).map((a) => ({
         agentId: a.agentId ?? 'unknown',
-        agentName: a.agentName ?? a.agentId ?? 'unknown',
+        agentName:
+            a.agentName ?? participantNameById.get(a.agentId ?? '') ?? a.agentId ?? 'unknown',
         content: (a.content ?? '').slice(0, 500),
         stance: (a.position as 'pro' | 'con' | 'neutral') ?? 'neutral',
         strength: a.confidence ?? 0.7,
