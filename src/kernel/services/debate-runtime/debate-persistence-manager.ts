@@ -400,6 +400,7 @@ export class DebatePersistenceManager {
                 id: record.id,
                 topic: safeTopic,
                 topology,
+                participants: [...participants],
                 phase: (record.phase || 'unknown') as DebateSessionSnapshot['phase'],
                 round: record.round || 0,
                 totalTokens: record.totalTokens || 0,
