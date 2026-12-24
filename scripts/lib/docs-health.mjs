@@ -83,6 +83,8 @@ export function computeDocsHealth(root) {
         const srcLine = SOURCES_RE.exec(md)?.[1] ?? '';
         const sources = [...srcLine.matchAll(TICK_RE)]
             .map((m) => m[1])
+            // External URLs are citations, not local module paths.
+            .filter((s) => !/^https?:\/\//i.test(s))
             .filter((s) => s.includes('/') || s.includes('.'));
         if (!sources.length) noSources.push(slug);
         for (const s of sources) {
