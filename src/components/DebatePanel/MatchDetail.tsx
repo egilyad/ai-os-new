@@ -3,6 +3,7 @@ import { MessageSquare } from 'lucide-react';
 import type { TournamentMatch } from './tournament-types';
 import { roleColors } from './tournament-constants';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { AgentDisplay } from '../Common/AgentDisplay';
 
 interface Props {
     match: TournamentMatch;
@@ -56,7 +57,11 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                             Participant A
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                            <AgentAvatar agentId={'tournament:' + match.participantA.name} name={match.participantA.name} visualKind="general" size={28} />
+                            {match.participantA.agentId ? (
+                                <AgentDisplay agentId={match.participantA.agentId} variant="compact" size={28} showModel={false} showProvider={false} />
+                            ) : (
+                                <AgentAvatar agentId={'tournament:' + match.participantA.name} name={match.participantA.name} visualKind="general" size={28} />
+                            )}
                             <span style={{ fontSize: '0.75rem', color: 'var(--text-main)', fontWeight: 600 }}>{match.participantA.name}</span>
                         </div>
                         <div
@@ -104,7 +109,11 @@ const MatchDetail: React.FC<Props> = ({ match, expandedMatch, onStartMatch }) =>
                             Participant B
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.4rem' }}>
-                            <AgentAvatar agentId={'tournament:' + match.participantB.name} name={match.participantB.name} visualKind="general" size={28} />
+                            {match.participantB.agentId ? (
+                                <AgentDisplay agentId={match.participantB.agentId} variant="compact" size={28} showModel={false} showProvider={false} />
+                            ) : (
+                                <AgentAvatar agentId={'tournament:' + match.participantB.name} name={match.participantB.name} visualKind="general" size={28} />
+                            )}
                             <span style={{ fontSize: '0.75rem', color: 'var(--text-main)', fontWeight: 600 }}>{match.participantB.name}</span>
                         </div>
                         <div
