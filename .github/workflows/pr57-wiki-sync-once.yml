@@ -1,0 +1,67 @@
+name: PR57 Audit Wiki Generator Sync
+
+on:
+  push:
+    branches:
+      - audit/pr57-debate-identity-fixes
+    paths:
+      - .github/workflows/pr57-wiki-sync-once.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pr57-audit-wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: audit/pr57-debate-identity-fixes
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run the exact CI Wiki generator sequence
+        run: |
+          npm run gen:wiki-libraries
+          npm run gen:docs-inventory
+          npm run gen:wiki-manifest
+          npm run gen:wiki-connections
+          npm run gen:wiki-docs-health
+          npm run gen:wiki-docs-standard
+          npm run gen:wiki-docs-index
+          npm run gen:wiki-system-map
+          npm run gen:wiki-history
+          npm run gen:wiki-capabilities
+          npm run gen:docs-graph
+          npm run gen:wiki-checks
+          npm run gen:wiki-coverage
+          npm run gen:wiki-docs
+          npm run gen:wiki-docs-health
+          npm run gen:wiki-checks
+          npm run gen:wiki-docs
+
+      - name: Commit only CI-checked generated outputs
+        shell: bash
+        run: |
+          git add -- docs/wiki docs/inventory.json docs/graph.json docs/entity-model.json docs/manifest.json src/generated
+          if git diff --cached --quiet; then
+            echo "No generated changes."
+            exit 0
+          fi
+          git diff --cached --check
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(docs): sync generated Wiki artifacts for PR57 audit"
+          git push origin HEAD:audit/pr57-debate-identity-fixes
