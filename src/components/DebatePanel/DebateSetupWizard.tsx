@@ -63,7 +63,9 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
 }) => {
     const getAgentName = (agent: { id: string; label: string }) => {
         const canonical = resolveAgentIdentity(agent.id).displayName;
-        return canonical !== UNKNOWN_AGENT_LABEL ? canonical : agent.label;
+        return canonical !== UNKNOWN_AGENT_LABEL
+            ? canonical
+            : agent.label && agent.label !== agent.id ? agent.label : UNKNOWN_AGENT_LABEL;
     };
     const totalParticipants = selectedAgents.length + (selectedHistoricalCount ?? 0);
     const canStart = topic.trim().length > 0 && totalParticipants >= 2 && actionLoading !== 'start';
@@ -112,11 +114,11 @@ const DebateSetupWizard: React.FC<DebateSetupWizardProps> = ({
                                             key={id}
                                             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, border: '1px solid rgba(168,85,247,0.4)', background: 'var(--purple-tint)', color: 'var(--purple)', fontSize: '0.8rem', fontWeight: 600 }}
                                         >
-                                            {agent ? getAgentName(agent) : id}
+                                            {agent ? getAgentName(agent) : UNKNOWN_AGENT_LABEL}
                                             <button
                                                 type="button"
                                                 onClick={() => onToggleAgent(id)}
-                                                aria-label={`Remove ${agent ? getAgentName(agent) : id}`}
+                                                aria-label={`Remove ${agent ? getAgentName(agent) : UNKNOWN_AGENT_LABEL}`}
                                                 style={{ border: 'none', background: 'transparent', color: 'var(--purple)', cursor: 'pointer', fontSize: '0.9rem', padding: 0, lineHeight: 1 }}
                                             >✕</button>
                                         </span>
