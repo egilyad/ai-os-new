@@ -73,6 +73,7 @@ const inputStyle: React.CSSProperties = {
 export const CouncilPanel: React.FC = () => {
     const { isMobile } = useResponsive();
     const [agentByRole, setAgentByRole] = useState<Partial<Record<CouncilRoleKind, string>>>({});
+    const [judgeAgentId, setJudgeAgentId] = useState('');
     let topology: ReturnType<typeof orchestrator.getActiveTopology> | null = null;
     try {
         topology = orchestrator.getActiveTopology();
@@ -161,9 +162,16 @@ export const CouncilPanel: React.FC = () => {
             const s = await councilService.createSession({
                 topic: topic.trim(),
                 participants,
+                judges: judgeAgentId
+                    ? [{
+                          agentId: judgeAgentId,
+                          name: availableAgents.find((agent) => agent.id === judgeAgentId)?.name ?? 'Judge',
+                      }]
+                    : undefined,
                 config: { topic: topic.trim(), doubleBlind: true, factGathering: true },
             });
             setAgentByRole({});
+            setJudgeAgentId('');
             select(s.id);
             setTopic('');
         });
@@ -260,6 +268,23 @@ export const CouncilPanel: React.FC = () => {
                         </label>
                     ))}
                 </div>
+            )}
+            {availableAgents.length > 0 && (
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', maxWidth: isMobile ? '100%' : 280, fontSize: '0.72rem' }}>
+                    <span>Judge agent</span>
+                    <select
+                        aria-label="Judge agent"
+                        value={judgeAgentId}
+                        onChange={(event) => setJudgeAgentId(event.target.value)}
+                        style={inputStyle}
+                        disabled={busy}
+                    >
+                        <option value="">Default judge</option>
+                        {availableAgents.map((agent) => (
+                            <option key={agent.id} value={agent.id}>{agent.name}</option>
+                        ))}
+                    </select>
+                </label>
             )}
             {error && <p style={{ color: 'var(--error)', margin: 0 }}>{error}</p>}
 
@@ -381,9 +406,16 @@ export const CouncilPanel: React.FC = () => {
                             </div>
                             <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
                                 Judges:{' '}
-                                {(detail.judges ?? [])
-                                    .map((j) => `${j.name} w${j.weight ?? 1}`)
-                                    .join(', ') || '—'}{' '}
+                                {(detail.judges ?? []).length > 0 ? (
+                                    (detail.judges ?? []).map((judge) => (
+                                        <span key={judge.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginRight: 8 }}>
+                                            {judge.agentId ? (
+                                                <AgentDisplay agentId={judge.agentId} variant="compact" size={22} showModel={false} showProvider={false} />
+                                            ) : judge.name}
+                                            <span>w{judge.weight ?? 1}</span>
+                                        </span>
+                                    ))
+                                ) : '—'}{' '}
                                 {detail.winnerId ? `→ winner ${detail.winnerId}` : ''}
                             </div>
                             {detail.summary && (
