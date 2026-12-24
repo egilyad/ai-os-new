@@ -17,7 +17,7 @@ import QualityMetricsSection from './QualityMetricsSection';
 import ActivitySection from './ActivitySection';
 import RoundTimeline from './RoundTimeline';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
-import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { AgentDisplay } from '../Common/AgentDisplay';
 
 interface DebateAnalyticsProps {
     session: DebateSession;
@@ -391,14 +391,12 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                     transition={{ type: 'spring', delay: idx * 0.1 }}
                                     className="debate-participant"
                                 >
-                                    <AgentAvatar
+                                    <AgentDisplay
                                         agentId={p.id}
-                                        name={identity.displayName}
+                                        variant="compact"
                                         size={44}
-                                        visualKind={identity.avatar.visualKind ?? 'general'}
-                                        emoji={identity.avatar.emoji}
-                                        color={identity.avatar.color}
-                                        url={identity.avatar.url}
+                                        showModel={false}
+                                        showProvider={false}
                                     />
                                     <div style={{ flex: 1 }}>
                                         <div
