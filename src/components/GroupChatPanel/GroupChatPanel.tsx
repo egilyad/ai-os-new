@@ -6,6 +6,7 @@ import { seedGroupChatDemo } from '../../kernel/services/rivals/groupchat-demo-s
 import { orchestrator } from '../../kernel/instances';
 import type { GroupChat, SpeakerSelection } from '../../kernel/contracts/rivals';
 import { AgentDisplay, Button, StatusBadge } from '../../components/Common';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 
 const SELECTIONS: SpeakerSelection[] = ['auto', 'round_robin', 'manual'];
 
@@ -46,10 +47,20 @@ export default function GroupChatPanel() {
     const availableAgents = useMemo(() => getAvailableAgents(), []);
 
     const resolveMemberAgentId = (member: string) => {
-        const match = availableAgents.find(
-            (agent) => agent.id === member || agent.label === member,
-        );
-        return match?.id;
+        const normalized = member.trim().toLocaleLowerCase();
+        if (!normalized) return undefined;
+
+        // Prefer stable IDs and topology labels, then accept the canonical
+        // display name from AgentIdentity for chats saved with older labels.
+        const exact = availableAgents.find((agent) => agent.id === member || agent.label === member);
+        if (exact) return exact.id;
+
+        const byCanonicalName = availableAgents.find((agent) => {
+            const identity = resolveAgentIdentity(agent.id);
+            return identity.displayName !== 'Unknown Agent'
+                && identity.displayName.trim().toLocaleLowerCase() === normalized;
+        });
+        return byCanonicalName?.id;
     };
 
     useEffect(() => {
@@ -536,7 +547,20 @@ export default function GroupChatPanel() {
                                         textOverflow: 'ellipsis',
                                     }}
                                 >
-                                    {(c.members ?? []).join(', ')}
+                                    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                                        {(c.members ?? []).map((member) => {
+                                            const agentId = resolveMemberAgentId(member);
+                                            return (
+                                                <span key={member} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                                    {agentId ? (
+                                                        <AgentDisplay agentId={agentId} variant="compact" size={20} showModel={false} />
+                                                    ) : (
+                                                        <span>{member}</span>
+                                                    )}
+                                                </span>
+                                            );
+                                        })}
+                                    </span>
                                 </div>
                             </div>
                         ))
