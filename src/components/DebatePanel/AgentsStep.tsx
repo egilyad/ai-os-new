@@ -38,7 +38,11 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
     const selectedSet = new Set(selectedAgents);
     const getAgentName = (agent: { id: string; label: string }) => {
         const canonical = resolveAgentIdentity(agent.id).displayName;
-        return canonical !== UNKNOWN_AGENT_LABEL ? canonical : agent.label;
+        return canonical !== UNKNOWN_AGENT_LABEL
+            ? canonical
+            : agent.label?.trim() && agent.label.trim() !== agent.id
+              ? agent.label
+              : UNKNOWN_AGENT_LABEL;
     };
     const filtered = availableAgents.filter(
         (a) => !selectedSet.has(a.id) && getAgentName(a).toLowerCase().includes(filter.toLowerCase()),
@@ -90,10 +94,10 @@ const AgеntsStep: React.FC<AgentsStepProps> = ({
                                         fontWeight: 600,
                                     }}
                                 >
-                                    {ag ? getAgentName(ag) : id}
+                                    {ag ? getAgentName(ag) : resolveAgentIdentity(id).displayName}
                                     <button
                                         onClick={() => onToggleAgent(id)}
-                                        aria-label={`Remove ${ag ? getAgentName(ag) : id}`}
+                                        aria-label={`Remove ${ag ? getAgentName(ag) : resolveAgentIdentity(id).displayName}`}
                                         style={{
                                             background: 'none',
                                             border: 'none',
