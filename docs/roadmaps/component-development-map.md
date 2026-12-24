@@ -629,3 +629,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `src/components/AgentsPanel/AgentsTable.tsx` now uses the already-resolved canonical `displayName` for Configure, Pause/Resume, Duplicate and Delete accessible labels, and passes that display label to the delete confirmation callback.
 - Stable `agent.id` remains the identifier for all actions; agent data, routing and persistence are unchanged.
 - Commit: `4e96d7b1da05f574f13dd65ffbad82cf0abde69b`.
+
+
+### Agent identity presentation — continued
+
+- `AgentsTable` and `AgentCard` resolve topology-backed display names while retaining the original `agent.id` for selection and actions.
+- `AgentsPanelView` now resolves the canonical topology identity before creating delete-confirmation state, so the confirmation dialog uses the same display name regardless of whether deletion starts from the grid, table, or detail panel. The stored ID remains the deletion target.
+- Capability, infrastructure and policy tabs do not display agent identity; profile characteristics intentionally show role/configuration data. No identity remapping is needed there.
+- Role/persona/session identifiers remain outside `AgentIdentity` unless a topology agent ID is explicitly available.
