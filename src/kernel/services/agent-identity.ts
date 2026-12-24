@@ -1,3 +1,4 @@
+import type { RoleVisualKind } from '../types/role-types';
 /**
  * Canonical Agent Identity resolver for the UI.
  *
@@ -17,6 +18,7 @@ import { PROVIDER_DISPLAY_NAMES } from '../utils/provider-default-models';
 import { AgentAvatarService } from './agent-avatar-service';
 
 export interface AgentAvatarView {
+    visualKind?: RoleVisualKind;
     emoji: string;
     color: string;
     /** Optional persistent image; when present the UI renders an <img>. */
@@ -125,6 +127,8 @@ export function resolveAgentIdentity(
     } else {
         avatar = { emoji: fallback.emoji, color: fallback.color };
     }
+
+    avatar.visualKind = cfgAvatar?.visualKind;
 
     const lensIds = resolved.lensIds ?? [];
     const lensNames = lensIds.map((lid) => {
