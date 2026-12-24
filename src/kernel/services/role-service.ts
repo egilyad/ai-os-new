@@ -277,7 +277,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.4,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.management,
-        metadata: builtinMeta('management'),
+        metadata: { ...builtinMeta('management'), visualKind: 'management' },
         isBuiltin: true,
     },
     {
@@ -290,7 +290,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.35,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.management,
-        metadata: builtinMeta('management'),
+        metadata: { ...builtinMeta('management'), visualKind: 'management' },
         isBuiltin: true,
     },
 
@@ -304,7 +304,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.25,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.creative,
-        metadata: builtinMeta('custom'),
+        metadata: { ...builtinMeta('custom'), visualKind: 'general' },
         isBuiltin: true,
     },
     {
@@ -316,7 +316,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.5,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('custom'),
+        metadata: { ...builtinMeta('custom'), visualKind: 'general' },
         isBuiltin: true,
     },
 ];
