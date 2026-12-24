@@ -1,3 +1,4 @@
+import { setRoleVisualLookup, clearRoleVisualLookup } from './agent-identity';
 import type {
     Role,
     RoleWithStats,
@@ -331,6 +332,8 @@ export class RoleService {
     private initPromise: Promise<void> | null = null;
     private initGeneration = 0;
 
+    private readonly visualLookup = (nodeId: string) => this.getRoleForNode(nodeId)?.metadata.visualKind;
+
     constructor(deps: RoleServiceDeps) {
         this.deps = deps;
     }
@@ -346,6 +349,7 @@ export class RoleService {
             .then(() => this.load())
             .then(() => {
                 if (generation === this.initGeneration) {
+                    setRoleVisualLookup(this.visualLookup);
                     this._initialized = true;
                 }
             })
@@ -376,6 +380,7 @@ export class RoleService {
     }
 
     destroy() {
+        clearRoleVisualLookup(this.visualLookup);
         this.initGeneration += 1;
         this.initPromise = null;
         this._initialized = false;
