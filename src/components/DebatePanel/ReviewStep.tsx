@@ -1,3 +1,4 @@
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { Target, Loader2, Play } from 'lucide-react';
 import { strategyName } from './wizard-constants';
 import {
@@ -131,7 +132,12 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                                     fontSize: '0.75rem',
                                 }}
                             >
-                                {node?.label || id}
+                                {(() => {
+                                const canonical = resolveAgentIdentity(id).displayName;
+                                return canonical !== UNKNOWN_AGENT_LABEL
+                                    ? canonical
+                                    : node?.label && node.label !== id ? node.label : UNKNOWN_AGENT_LABEL;
+                            })()}
                             </span>
                         );
                     })}
