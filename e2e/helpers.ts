@@ -262,8 +262,20 @@ export async function stubOpenRouter(page: Page) {
 export const GEMINI_STUB_MODEL = 'gemini-3.8-flash';
 
 export async function stubGemini(page: Page) {
-    await page.route('**/proxy/gemini/v1beta/models', (route) =>
-        route.fulfill({
+    const trace: {
+        modelList: Array<{ url: string; method: string; status: number }>;
+        generation: Array<{
+            url: string;
+            method: string;
+            transport: 'sse' | 'json';
+            model: string;
+            status: number;
+        }>;
+    } = { modelList: [], generation: [] };
+
+    await page.route('**/proxy/gemini/v1beta/models', async (route) => {
+        const request = route.request();
+        const response = await route.fulfill({
             status: 200,
             contentType: 'application/json',
             body: JSON.stringify({
@@ -274,48 +286,65 @@ export async function stubGemini(page: Page) {
                     },
                 ],
             }),
-        }),
-    );
-
-    await page.route('**/proxy/gemini/v1beta/models/**', (route) => {
-        const url = route.request().url();
-        const reply = 'GEMINI-PATH-42';
-        if (url.includes(':streamGenerateContent')) {
-            return route.fulfill({
-                status: 200,
-                contentType: 'text/event-stream',
-                body: [
-                    `data: ${JSON.stringify({
-                        candidates: [
-                            {
-                                content: { parts: [{ text: reply }] },
-                                finishReason: 'STOP',
-                            },
-                        ],
-                    })}`,
-                    '',
-                    '',
-                ].join('\n'),
-            });
-        }
-        return route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({
-                candidates: [
-                    {
-                        content: { parts: [{ text: reply }] },
-                        finishReason: 'STOP',
-                    },
-                ],
-                usageMetadata: {
-                    promptTokenCount: 5,
-                    candidatesTokenCount: 3,
-                    totalTokenCount: 8,
-                },
-            }),
+        });
+        trace.modelList.push({
+            url: request.url(),
+            method: request.method(),
+            status: response.status(),
         });
     });
+
+    await page.route('**/proxy/gemini/v1beta/models/**', async (route) => {
+        const request = route.request();
+        const url = request.url();
+        const isStream = url.includes(':streamGenerateContent');
+        const model = url.match(/\\/models\\/([^/:?]+)/)?.[1] ?? 'unknown';
+        const reply = 'GEMINI-PATH-42';
+        const response = isStream
+            ? await route.fulfill({
+                  status: 200,
+                  contentType: 'text/event-stream',
+                  body: [
+                      `data: ${JSON.stringify({
+                          candidates: [
+                              {
+                                  content: { parts: [{ text: reply }] },
+                                  finishReason: 'STOP',
+                              },
+                          ],
+                      })}`,
+                      '',
+                      '',
+                  ].join('\n'),
+              })
+            : await route.fulfill({
+                  status: 200,
+                  contentType: 'application/json',
+                  body: JSON.stringify({
+                      candidates: [
+                          {
+                              content: { parts: [{ text: reply }] },
+                              finishReason: 'STOP',
+                          },
+                      ],
+                      usageMetadata: {
+                          promptTokenCount: 5,
+                          candidatesTokenCount: 3,
+                          totalTokenCount: 8,
+                      },
+                  }),
+              });
+
+        trace.generation.push({
+            url,
+            method: request.method(),
+            transport: isStream ? 'sse' : 'json',
+            model: decodeURIComponent(model),
+            status: response.status(),
+        });
+    });
+
+    return trace;
 }
 
 /**
