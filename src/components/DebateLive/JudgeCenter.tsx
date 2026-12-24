@@ -16,7 +16,11 @@ export const JudgeCenter: React.FC<Props> = ({ judge, phase }) => {
     const judgeWeights = useDebateLiveStore((s) => s.judgeWeights);
     const identity = resolveAgentIdentity(judge.id);
     const displayName =
-        identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : judge.label || judge.id;
+        identity.displayName !== UNKNOWN_AGENT_LABEL
+            ? identity.displayName
+            : judge.label?.trim() && judge.label.trim() !== judge.id
+              ? judge.label.trim()
+              : UNKNOWN_AGENT_LABEL;
 
     return (
         <motion.div
