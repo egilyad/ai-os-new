@@ -49,3 +49,13 @@ A GitHub Actions CI run was automatically created for the isolated branch:
 ## Dedicated CI attempt
 
 A fresh push was issued after the previous run was cancelled. No further commits are planned on this branch while this CI attempt runs, to avoid triggering the workflow's `cancel-in-progress` concurrency behavior.
+
+
+## Green baseline and subsequent history replay fix
+
+- [CI run 51664410158](https://github.com/egilyad/ai-os-new/actions/runs/51664410158) completed successfully: all 29 jobs succeeded, including full debate tests, build, coverage and security.
+- Baseline commit: `eea82a9823b82ad64f9d737e90135990dcc494fb`.
+- Follow-up: saves arriving while initial history replay is awaiting persistence could remain queued. Commit `1c71d9e17efb1ba40f000f081bb0c4879f444726` drains the queue before marking history loaded; `b0abb7ec587ba9a69a4aaf5a3b60dd85fd8ee6ea` adds a regression test.
+- Reality map synchronized in `b26405ea4f9ad9e39ad04a519c9f46c535e5fbf2`. Follow-up changes require a new CI run; the green baseline does not verify them.
+- Remaining reliability question: `persistHistoryList` catches individual write errors; awaiting it does not guarantee all records were persisted. Review separately before claiming durable success.
+- Work remains on the isolated audit branch; no merge into `main` or changes to the PR #57 branch were made.
