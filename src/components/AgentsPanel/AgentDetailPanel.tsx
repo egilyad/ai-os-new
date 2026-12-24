@@ -25,6 +25,13 @@ import type { AgentDetailPanelProps } from './AgentDetailPanelProps';
 import { getDexieDb } from '../../kernel/instances';
 import { useChatStore } from '../../stores/useChatStore';
 
+const getCanonicalAgentLabel = (agentId: string): string => {
+    const identity = resolveAgentIdentity(agentId);
+    return identity.displayName !== UNKNOWN_AGENT_LABEL
+        ? identity.displayName
+        : UNKNOWN_AGENT_LABEL;
+};
+
 const AgentAvatarHeader: React.FC<{ agent: AgentDetailPanelProps['agent'] }> = ({ agent }) => {
     const identity = resolveAgentIdentity(agent.id);
     return (
@@ -248,12 +255,12 @@ export const AgentDetailPanel: React.FC<AgentDetailPanelProps> = ({
                             {activeTab === 'hierarchy' && (
                                 <HierarchyTab agentId={agent.id} agentName={displayName} />
                             )}
-                            {activeTab === 'approvals' && <ApprovalsTab agentId={agent.id} />}
+                            {activeTab === 'approvals' && <ApprovalsTab agentId={agent.id} agentName={displayName} />}
                             {activeTab === 'responsibilities' && (
                                 <ResponsibilitiesTab agentId={agent.id} />
                             )}
-                            {activeTab === 'budget' && <BudgetTab agentId={agent.id} />}
-                            {activeTab === 'repository' && <RepositoryTab agentId={agent.id} />}
+                            {activeTab === 'budget' && <BudgetTab agentId={agent.id} agentName={displayName} />}
+                            {activeTab === 'repository' && <RepositoryTab agentId={agent.id} agentName={displayName} />}
                             {activeTab === 'chat' && (
                                 <ChatTab agentId={agent.id} agentName={displayName} />
                             )}
@@ -405,7 +412,7 @@ function HierarchyTab({ agentId, agentName }: { agentId: string; agentName: stri
     return (
         <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div>
-                <span style={{ fontWeight: 700 }}>Hierarchy</span> — parent: {parent ?? '— none —'}{' '}
+                <span style={{ fontWeight: 700 }}>Hierarchy</span> — parent: {parent ? getCanonicalAgentLabel(parent) : '— none —'}{' '}
                 · children: {children.length}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -451,7 +458,7 @@ function HierarchyTab({ agentId, agentName }: { agentId: string; agentName: stri
                                 fontSize: 11,
                             }}
                         >
-                            {id}
+                            {getCanonicalAgentLabel(id)}
                         </span>
                     ))}
                 </div>
@@ -463,7 +470,7 @@ function HierarchyTab({ agentId, agentName }: { agentId: string; agentName: stri
     );
 }
 
-function ApprovalsTab({ agentId }: { agentId: string }) {
+function ApprovalsTab({ agentId, agentName }: { agentId: string; agentName: string }) {
     const { confirm, ConfirmDialog } = useConfirm();
     const [preset, setPreset] = useState<string>('—');
     const [pending, setPending] = useState<
@@ -531,7 +538,7 @@ function ApprovalsTab({ agentId }: { agentId: string }) {
     return (
         <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ fontWeight: 700 }}>
-                Approval Policy — {agentId.slice(0, 8)} · preset: {preset}
+                Approval Policy — {agentName} · preset: {preset}
             </div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 {(['FULL_CONTROL', 'SUPERVISED', 'GUIDED', 'AUTOPILOT'] as const).map((p) => (
@@ -943,7 +950,7 @@ function ResponsibilitiesTab({ agentId }: { agentId: string }) {
     );
 }
 
-function BudgetTab({ agentId }: { agentId: string }) {
+function BudgetTab({ agentId, agentName }: { agentId: string; agentName: string }) {
     const [budget, setBudget] = useState<{
         monthlyLimitUsd: number;
         currentSpendUsd: number;
@@ -962,7 +969,7 @@ function BudgetTab({ agentId }: { agentId: string }) {
     }, [agentId]);
     return (
         <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ fontWeight: 700 }}>Budget — {agentId.slice(0, 8)}</div>
+            <div style={{ fontWeight: 700 }}>Budget — {agentName}</div>
             {budget ? (
                 <div
                     style={{
@@ -1029,7 +1036,7 @@ function BudgetTab({ agentId }: { agentId: string }) {
     );
 }
 
-function RepositoryTab({ agentId }: { agentId: string }) {
+function RepositoryTab({ agentId, agentName }: { agentId: string; agentName: string }) {
     const [repoUrl, setRepoUrl] = useState('');
     const [branch, setBranch] = useState('main');
     const [repos, setRepos] = useState<
@@ -1063,7 +1070,7 @@ function RepositoryTab({ agentId }: { agentId: string }) {
 
     return (
         <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ fontWeight: 700 }}>Repository — {agentId.slice(0, 8)}</div>
+            <div style={{ fontWeight: 700 }}>Repository — {agentName}</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <input
                     value={repoUrl}
