@@ -1,11 +1,17 @@
 import type { AuditedAgentPrompt } from '../../kernel/contracts/prompt-audit';
 import { GROUP_COLORS } from './prompt-audit-constants';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface Props {
     agent: AuditedAgentPrompt;
 }
 
 const AgentAuditCard: React.FC<Props> = ({ agent }) => {
+    // Role prompt IDs are not agent IDs; only topology records use canonical identity.
+    const canonicalName = agent.source === 'topology'
+        ? resolveAgentIdentity(agent.id).displayName
+        : UNKNOWN_AGENT_LABEL;
+    const displayName = canonicalName !== UNKNOWN_AGENT_LABEL ? canonicalName : agent.name;
     const tempColor =
         agent.temperature < 0.2
             ? '#3b82f6'
@@ -42,7 +48,7 @@ const AgentAuditCard: React.FC<Props> = ({ agent }) => {
                     }}
                 />
                 <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                    {agent.name}
+                    {displayName}
                 </span>
                 <span
                     style={{
