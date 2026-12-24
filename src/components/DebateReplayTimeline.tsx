@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../kernel/services/agent-identity';
 import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 interface TimelineItem {
@@ -100,7 +100,10 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                     marginBottom: '0.2rem',
                                 }}
                             >
-                                {e.agentId}
+                                {(() => {
+                                    const identity = resolveAgentIdentity(e.agentId);
+                                    return identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : e.agentId;
+                                })()}
                             </div>
                             <div
                                 style={{
@@ -139,10 +142,11 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
                                     {(() => {
                                         const identity = resolveAgentIdentity(e.agentId);
+                                        const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : e.agentId;
                                         return (
                                             <AgentAvatar
                                                 agentId={e.agentId}
-                                                name={identity.displayName}
+                                                name={displayName}
                                                 size={26}
                                                 visualKind={identity.avatar.url ? undefined : identity.avatar.visualKind ?? 'general'}
                                                 url={identity.avatar.url}
@@ -158,7 +162,10 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                         color: 'var(--blue, #3b82f6)',
                                     }}
                                 >
-                                    {e.agentId}
+                                    {(() => {
+                                        const identity = resolveAgentIdentity(e.agentId);
+                                        return identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : e.agentId;
+                                    })()}
                                 </span>
                                 </div>
                                 <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>
