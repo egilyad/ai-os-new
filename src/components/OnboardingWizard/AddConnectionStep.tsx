@@ -34,14 +34,14 @@ const AddConnectionStep: React.FC<Props> = ({
                     width: 48,
                     height: 48,
                     borderRadius: 12,
-                    background: 'rgba(59,130,246,0.15)',
+                    background: 'rgba(166,93,64,0.12)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 0.75rem',
                 }}
             >
-                <Key size={24} color="#3b82f6" />
+                <Key size={24} color="#a65d40" />
             </div>
             <h2
                 style={{
@@ -69,6 +69,7 @@ const AddConnectionStep: React.FC<Props> = ({
             {PROVIDERS.map((p) => (
                 <button
                     key={p.id}
+                    aria-pressed={selectedProvider === p.id}
                     onClick={() => {
                         setSelectedProvider(p.id);
                         setError('');
@@ -80,8 +81,8 @@ const AddConnectionStep: React.FC<Props> = ({
                         gap: '0.2rem',
                         padding: '0.65rem 0.75rem',
                         background:
-                            selectedProvider === p.id ? `${p.color}20` : 'rgba(255,255,255,0.04)',
-                        border: `1.5px solid ${selectedProvider === p.id ? p.color : 'var(--border-default)'}`,
+                            selectedProvider === p.id ? 'rgba(166,93,64,0.12)' : 'var(--surface-alt)',
+                        border: `1.5px solid ${selectedProvider === p.id ? '#a65d40' : 'var(--border-default)'}`,
                         borderRadius: 10,
                         cursor: 'pointer',
                         textAlign: 'left',
@@ -92,7 +93,7 @@ const AddConnectionStep: React.FC<Props> = ({
                         style={{
                             fontSize: '0.82rem',
                             fontWeight: 600,
-                            color: selectedProvider === p.id ? p.color : 'var(--text-primary)',
+                            color: 'var(--text-primary)',
                         }}
                     >
                         {p.label}
@@ -104,6 +105,7 @@ const AddConnectionStep: React.FC<Props> = ({
 
         <div>
             <label
+                htmlFor="onboarding-api-key"
                 style={{
                     display: 'block',
                     fontSize: '0.78rem',
@@ -116,7 +118,9 @@ const AddConnectionStep: React.FC<Props> = ({
                 {t('onboarding.api_key_label')}
             </label>
             <input
+                id="onboarding-api-key"
                 type="password"
+                autoComplete="off"
                 value={apiKey}
                 onChange={(e) => {
                     setApiKey(e.target.value);
@@ -126,12 +130,12 @@ const AddConnectionStep: React.FC<Props> = ({
                 style={{
                     width: '100%',
                     padding: '0.6rem 0.75rem',
-                    background: 'rgba(255,255,255,0.06)',
-                    border: `1px solid ${error ? '#ef4444' : 'rgba(255,255,255,0.12)'}`,
+                    background: 'var(--bg-panel)',
+                    border: `1px solid ${error ? '#ef4444' : 'var(--border-default)'}`,
                     borderRadius: 8,
                     color: 'var(--text-primary)',
                     fontSize: '0.85rem',
-                    outline: 'none',
+                    
                     boxSizing: 'border-box',
                 }}
             />
