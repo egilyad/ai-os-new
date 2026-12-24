@@ -698,3 +698,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `72054ba31f93bf1f3196dcc82a3130b24e1fe196` — GroupChat safe unresolved topology labels.
 
 **Validation:** unit tests, TypeScript, build, E2E, and CI remain deferred until the implementation package is complete; not run in this batch.
+
+### Fleet and Assistant identity boundary audit (2026-12-24)
+
+- `src/components/FleetPanels/{CouncilsPanel,CrewsPanel,FrontierPanel,InteropPanel}.tsx` are thin wrappers around FleetPanel; no independent identity rendering.
+- `src/components/FleetPanel/FleetPanel.tsx` renders crew roles with explicit `role.agentId` through `AgentDisplay`. Roles without an agent binding use `RoleCharacter` and `role.name`; role IDs must not be resolved as topology agent IDs. Council, peer, graph and other object names are not agent identity labels.
+- `src/components/Assistant/AssistantPanel.tsx` uses `ASSISTANT_AGENT_ID` for Presence snapshot selection, not as a displayed name. `PresenceAvatarRenderer.tsx` is a generic state renderer with an accessible label, not an agent identity resolver.
+- `src/components/AssistantAdminPanel/AssistantAdminPanel.tsx` edits the configured Assistant label and role. Preserve the editable topology label and its save contract rather than replacing it with a derived display name.
+- `src/components/SocialLeaderboardPanel.tsx` delegates rendering to the already reviewed `EloLeaderboard`.
+
+**Outcome:** no additional UI changes warranted in this audit. No persistence, IDs, role semantics, or runtime contracts changed. Validation remains deferred; no tests, TypeScript, build, E2E or CI run.
