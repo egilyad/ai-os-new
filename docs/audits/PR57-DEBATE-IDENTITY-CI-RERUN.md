@@ -9,3 +9,5 @@ Targeted test files:
 - `src/components/DebateRuntimePanel/DebateRuntimePanel.comprehensive.test.tsx`
 
 Do not treat the fixes as verified until the Full Unit Tests job completes successfully.
+
+Verification branch created from the isolated fixes branch; this follow-up commit is intended to produce a fresh push event for CI. No further commits should be added while this run is active.
