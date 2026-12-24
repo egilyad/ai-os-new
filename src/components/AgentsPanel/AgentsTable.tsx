@@ -210,7 +210,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                         {agent.providerId === 'Auto'
                                             ? 'Smart Router'
                                             : agent.providerId}
-                                        {agent.model !== 'auto'
+                                        {typeof agent.model === 'string' && agent.model !== 'auto'
                                             ? ` · ${agent.model.split('/').pop()?.split(':').pop()}`
                                             : ''}
                                     </td>
