@@ -721,3 +721,13 @@ KGD и EK ссылаются на 11 общих документов пакет�
 **Commits:** `0fa5fe2c6ed8a32e77f55ac0579e78fdacf16c69`, `6116875839c4458ffe08bf7a219a98ff97fc7dff` — task selector fallback guards.
 
 **Validation:** unit/TS/build/E2E/CI remain deferred; not run in this batch.
+
+### Live board and comparison identity fallbacks (2026-12-24)
+
+- `src/components/DashboardPanel/AgentLiveBoard.tsx`: unresolved topology labels no longer expose the node ID as the agent name; preserve a distinct configured label, otherwise show `UNKNOWN_AGENT_LABEL`.
+- `src/components/AgentComparisonPanel.tsx`: apply the same guard to the source agent name before comparison and search. Selection keys and agent IDs remain unchanged.
+- `src/components/DebateResearch/AgentAuditCard.tsx`: role prompt records remain separate from topology identity; no change. Marketplace item authors are not established topology agent IDs.
+
+**Commits:** `1a81827f8aa4b1b0000ba6799a838e533836c2fc`, `bd46edb7c7606e86b33eddc3614e8d0334000a5f`.
+
+**Validation:** unit/TS/build/E2E/CI deferred; not run in this batch.
