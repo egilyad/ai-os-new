@@ -488,3 +488,25 @@ This gives the system/service actor a second permission gate instead of treating
 - Preserve PR's expanded browser safety test suite and run-history failure/rollback tests.
 - Prefer PR's second permission check for the `system` principal, contingent on explicit policy and test coverage.
 - No test execution or runtime policy validation has occurred in this environment.
+
+
+## Distributed lock fencing and cross-tab state — stage 10
+
+### `src/kernel/services/cross-tab-lock-service.ts`
+
+Final SHA differs: main `8bca5a53c42ab0ac6b32afecc7d8192c6d5f0ac5`; PR `655cb2f0355f532436dca300df175f5a53491a0f`.
+
+PR improves the held-lock bookkeeping by retaining each lock's `fencingToken`, returns the parsed `LockRecord`, records fencing tokens on acquire/re-entry, and starts heartbeat for the re-entry path. This supports the intended fencing/heartbeat lifecycle and should be retained.
+
+A remaining issue exists in both final versions: `_releaseAllOwned()` still deletes the persisted record after checking only `existing.ownerId === this._ownerId`. The regular release/heartbeat paths compare fencing tokens, but unload cleanup does not. A stale held-lock entry could therefore delete a newer lock record if the same owner ID has acquired a later fencing token. Recommended merged implementation: require both ownerId and the exact held `info.fencingToken` to match before deleting the DB record. Add a regression test where the same owner ID's lock is replaced with a newer fencing token before unload cleanup. This is an additional hardening recommendation, not a fix already present in PR.
+
+### `src/kernel/services/cross-tab-state.ts`
+
+Final SHA is identical on main and PR: `6dfc882ce2d98d23129ffe51dc774649e755ad4a`. The PR patch relative to merge-base appears to remove `getRateLimit`, but the final main and PR files are byte-identical and the method is present in both. This is a patch-history artifact, not a final-tree difference. No manual resolution is required.
+
+### Stage 10 outcome
+
+- Retain PR fencing-token tracking and heartbeat re-entry handling.
+- Add the unload cleanup fencing-token comparison as a merged-tree hardening change.
+- `cross-tab-state.ts` is identical at both branch tips; no merge action required.
+- Regression tests remain unrun.
