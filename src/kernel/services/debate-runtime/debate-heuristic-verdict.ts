@@ -8,8 +8,9 @@ import type {
 export interface HeuristicVerdictInput {
     id: string;
     topic: string;
-    participants: Array<{ id: string; name?: string }>;
+    participants: Array<{ id: string; agentId?: string; name?: string }>;
     args: Array<{
+        id?: string;
         agentId?: string;
         agentName?: string;
         content?: string;
@@ -31,7 +32,11 @@ export interface HeuristicVerdictInput {
  * so both paths agree.
  */
 export function buildHeuristicVerdict(input: HeuristicVerdictInput, reason: string): DebateVerdict {
-    const participantNameById = new Map(input.participants.map((p) => [p.id, p.name]));
+    // Participant/node IDs are execution-local; agentId is the canonical identity.
+    // Keep the id fallback for legacy sessions and model-only tournament participants.
+    const participantNameById = new Map(
+        input.participants.map((p) => [p.agentId ?? p.id, p.name]),
+    );
     const agentScores = new Map<string, { count: number; totalWords: number; totalConfidence: number }>();
     for (const arg of input.args) {
         if (!arg.agentId || arg.agentId === 'human') continue;
@@ -52,6 +57,7 @@ export function buildHeuristicVerdict(input: HeuristicVerdictInput, reason: stri
         content: (a.content ?? '').slice(0, 500),
         stance: (a.position as 'pro' | 'con' | 'neutral') ?? 'neutral',
         strength: a.confidence ?? 0.7,
+        ...(a.id ? { argumentId: a.id } : {}),
     }));
 
     let bestAgentId = '';
