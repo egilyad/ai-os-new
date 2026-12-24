@@ -708,3 +708,16 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - `src/components/SocialLeaderboardPanel.tsx` delegates rendering to the already reviewed `EloLeaderboard`.
 
 **Outcome:** no additional UI changes warranted in this audit. No persistence, IDs, role semantics, or runtime contracts changed. Validation remains deferred; no tests, TypeScript, build, E2E or CI run.
+
+### Task selectors and remaining identity boundaries (2026-12-24)
+
+- `src/components/AgentTasksPanel/AgentTasksPanel.tsx`: selected-agent and option labels prefer canonical identity; unresolved fallback accepts a source name only if it differs from the ID, otherwise uses `UNKNOWN_AGENT_LABEL`. The editable agent ID, task creation and execution targets remain unchanged.
+- `src/components/TasksPanel/TaskDetailModal.tsx`: resolves the display name only for an explicit matching topology agent; the assignee input remains an editable ID and save contract is unchanged.
+- `src/components/TasksPanel/TasksPanel.tsx`: no additional direct agent label found.
+- `src/components/GraphWorkbenchPanel/DebateLens.tsx`: trajectories are keyed by historical `agentName` snapshots; no canonical ID established, so labels remain unchanged.
+- `src/components/DirectorPanel/AgentIdentityChip.tsx`: already accepts canonical `AgentIdentityView` and uses its display name and ID.
+- `src/components/DebateRuntimePanel/TopologyDiagram.tsx`: no direct agent label found.
+
+**Commits:** `0fa5fe2c6ed8a32e77f55ac0579e78fdacf16c69`, `6116875839c4458ffe08bf7a219a98ff97fc7dff` — task selector fallback guards.
+
+**Validation:** unit/TS/build/E2E/CI remain deferred; not run in this batch.
