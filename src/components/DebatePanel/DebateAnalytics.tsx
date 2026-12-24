@@ -395,6 +395,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                         agentId={p.id}
                                         name={identity.displayName}
                                         size={44}
+                                        visualKind={identity.avatar.visualKind ?? 'general'}
                                         emoji={identity.avatar.emoji}
                                         color={identity.avatar.color}
                                         url={identity.avatar.url}
