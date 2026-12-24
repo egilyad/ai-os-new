@@ -44,6 +44,8 @@ export interface CouncilParticipant {
 
 export interface CouncilJudge {
     id: string;
+    /** Canonical agent identity for this judge, when assigned. */
+    agentId?: string;
     name: string;
     /** Independent judging dimensions, e.g. ['logic','evidence','clarity']. */
     dimensions: string[];
