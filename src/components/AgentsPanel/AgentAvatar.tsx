@@ -1,3 +1,5 @@
+import { RoleCharacter } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { generateCanonicalAgentAvatar } from '../../kernel/services/agent-avatar-palette';
 
 // Clawd (Claude Code mascot) icon set — `public/icons/clawd/*.svg`.
@@ -30,6 +32,8 @@ export function getAgentAvatar(agentId: string): { color: string; emoji: string 
 
 interface AgentAvatarProps {
     agentId: string;
+    /** Opt-in local character outfit; explicit image URLs retain priority. */
+    visualKind?: RoleVisualKind;
     name?: string;
     size?: number | 'sm' | 'md' | 'lg';
     ring?: boolean;
@@ -55,6 +59,7 @@ const SIZE_MAP: Record<string, number> = { sm: 32, md: 40, lg: 64 };
 
 export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     agentId,
+    visualKind,
     name,
     size = 40,
     ring = false,
@@ -88,6 +93,15 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                     }}
                 />
                 {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)` }} />}
+            </div>
+        );
+    }
+
+    if (visualKind) {
+        return (
+            <div style={{ position: 'relative', width: px, height: px, flexShrink: 0 }}>
+                <RoleCharacter seed={agentId} kind={visualKind} size={px} label={tip} />
+                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: '2px solid var(--surface)' }} />}
             </div>
         );
     }
