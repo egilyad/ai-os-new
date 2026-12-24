@@ -28,6 +28,20 @@ describe('council-demo-seed', () => {
         expect(session.facts).toHaveLength(1);
     });
 
+    it('preserves canonical agent ids separately from Council participant ids', async () => {
+        const session = await service.createSession({
+            topic: 'Identity continuity',
+            participants: [
+                { name: 'Research partner', agentId: 'agent-research-01', kind: 'researcher' },
+            ],
+        });
+
+        expect(session.participants[0]?.id).not.toBe('agent-research-01');
+        expect(session.participants[0]?.agentId).toBe('agent-research-01');
+        const restored = await service.getSession(session.id);
+        expect(restored?.participants[0]?.agentId).toBe('agent-research-01');
+    });
+
     it('is idempotent: repeated calls reuse the session', async () => {
         const first = await seedCouncilDemo(service);
         const second = await seedCouncilDemo(service);
