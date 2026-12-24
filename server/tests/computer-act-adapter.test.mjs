@@ -13,7 +13,7 @@ function withEnv(vars, fn) {
             else process.env[k] = v;
         }
         try {
-            await fn();
+            return await fn();
         } finally {
             for (const k of Object.keys(vars)) {
                 if (prev[k] === undefined) delete process.env[k];
