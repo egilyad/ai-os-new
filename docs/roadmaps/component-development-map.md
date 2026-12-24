@@ -358,3 +358,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Batch dispatch only selects planned slots; failed slots require an explicit retry. A batch with running slots is not marked completed.
 - Added transaction and invalid-completion tests (mocked Dexie; actual rollback still requires integration testing).
 - Remaining: durable attempt start / lease ownership, crash recovery, cross-batch concurrency and stop coordination, explicit resume/retry, role drift gate. No claim of verified test execution.
+
+## Agent appearance integration — GroupChat identity refresh (2026-12-24)
+
+- `GroupChatPanel` now reads the active agent topology at render time instead of memoizing the initial topology forever. This handles the common mount-before-agent-registration order: after the panel rerenders with loaded chats or other state, newly registered agents are available to the identity resolver.
+- Participant matching remains backward-compatible: stable agent IDs are preferred, topology labels are accepted case-insensitively, and canonical `AgentIdentity.displayName` remains the fallback for older saved chats. The persisted `GroupChat.members` and `turn.speaker` values are not rewritten.
+- `CouncilPanel` already uses `AgentDisplay` for participants and judges with an `agentId`; participants without an agent retain their role-specific `RoleCharacter`.
+- `TeamDetailsPanel` roster entries are professional role slots (`team.roleIds`), not agent records. Their `RoleCharacter` remains role-seeded; do not replace it with `AgentDisplay` unless a real role-to-agent assignment contract is introduced.
+- Commit: `303a29ef205d99f16ad3561980d43b79eb31bf7f` (`fix(group-chat): refresh agent identity lookup with topology`).
+- Verification remains intentionally deferred until the implementation batch is complete; TypeScript, unit and E2E results are not claimed.
