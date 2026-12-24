@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { AlertCircle, Brain, Circle, Thermometer } from 'lucide-react';
+import { AlertCircle, Brain, Thermometer } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import type {
     DebateSessionSnapshot,
