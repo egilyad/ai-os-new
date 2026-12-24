@@ -160,3 +160,37 @@ Next validation should run the focused Vitest `sidecar-computer-executor.test.ts
 - Already recorded earlier in this document: demo-key optional ID, memory import normalization, RunTab checkpoint typing, configuration/README decisions, and CI/test-matrix decisions.
 - Next implementation slice: reconcile the identity-less permission contract and cross-tab lock heartbeat behavior with focused tests; then integrate the homepage and Wiki generator sharing controls; finally regenerate Wiki graph/manifest/inventory and validate all public routes/SEO outputs.
 - Do not change `main` or mark PR #57 ready until source reconciliation, fresh CI, and integration validation are complete.
+
+
+## Focused permission and cross-tab lock reconciliation — 2026-12-24
+
+### Refreshed snapshot
+- PR #57 is still open and Draft; GitHub reports mergeable=false, with no merge commit.
+- Current PR head observed: 25f9fcd39fe552a374988272a40b41a199432549; base main head: 632d98d8669b0d0ebc67152c8b8364f602954980.
+- GitHub compare remains diverged: feature ahead by 3,514 commits and main ahead by 125; merge base remains d0c323fcf4c7022e1f3ec844232b5173e255bfe4.
+- No workflow runs were returned for the exact current PR head by the commit-run lookup. This is not evidence of a pass or failure.
+
+### Permission middleware — confirmed semantic difference
+- The middleware test file is byte-identical on both refs and currently covers agent read, read-only denial, guarded side-effect approval, identity-less elevated denial, identity-less read, and approval denial-counter behavior.
+- On main, an identity-less request with explicit AuthorizationService allow bypasses AgentPermissionService and proceeds.
+- On the feature branch, the same request is evaluated as system by AgentPermissionService. Its default state is guarded; elevated write/exec/net/MCP actions therefore resolve to ask, while reads remain allowed.
+- The feature behavior is more conservative and consistent with the existing guarded default, but the intended contract for an explicit central authorization allow is not yet proven by tests. Do not silently switch either behavior.
+- Add focused tests for identity-less elevated action with authz allow, authz ask, authz deny, and identity-less read. Also verify whether the same AuthorizationService is injected into AgentPermissionService, because that could cause a second evaluation on the feature path.
+- Keep the feature's fail-closed behavior until the explicit-allow contract is settled and tested. No source change made in this pass.
+
+### Cross-tab lock — confirmed implementation difference
+- The lock service test file is byte-identical on both refs. Existing tests cover unload release, fencing-token takeover, and listener cleanup; neither version has a focused test for automatic heartbeat beyond TTL.
+- main stores complete LockAcquisition records in _heldLocks and refreshes the in-memory heartbeatAt after a successful sweep.
+- The feature stores a reduced internal record (resourceId, ttl, fencingToken) and reconstructs a synthetic LockAcquisition with zero timestamps for the heartbeat call. The heartbeat implementation only consumes resource, owner and fencing token, so those synthetic timestamps are currently unused, but the shape is less explicit.
+- Both versions validate the current owner and fencing token inside the Dexie transaction before refreshing the persisted heartbeat. No evidence supports replacing the feature implementation wholesale with main's version.
+- Preferred cleanup: give the heartbeat path an explicit internal held-lock type or a narrow helper accepting resource ID and fencing token, avoiding fabricated acquisition timestamps. Add fake-timer coverage proving a live lock survives beyond TTL and a taken-over lock stops renewing.
+- No source change made in this pass.
+
+### Current next steps
+1. Add the permission contract tests before choosing whether central authz allow bypasses the guarded permission preset.
+2. Add automatic heartbeat and takeover tests; then decide whether to retain the reduced internal held-lock representation or normalize the helper signature.
+3. Reconcile the homepage and Wiki generator sharing controls.
+4. Regenerate Wiki graph/manifest/inventory from reconciled source articles and validate public routes/SEO.
+5. Run fresh CI and integration checks on the resulting head. Do not merge or mark PR ready before these gates complete.
+
+This was a source-level comparison and documentation checkpoint only. No runtime code was changed, no tests were executed, and no merge/rebase was performed.
