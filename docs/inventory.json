@@ -1262,8 +1262,8 @@
       "category": "audits",
       "language": "en",
       "title": "PR #57 — Debate identity test corrections",
-      "bytes": 2730,
-      "hash": "1669fa3f131f86fc4383161bf1eaaea2397e648a"
+      "bytes": 3769,
+      "hash": "943f0732f675401ee652f62db934458815b24df4"
     },
     {
       "path": "docs/audits/waves/card-11-security-trust.md",
