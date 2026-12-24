@@ -809,3 +809,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Historical figures, archetype names and human collaborators remain separate identity domains; no changes to persisted session snapshots or runtime participant naming.
 - Commits: dce4049431ddd21376dabb27dc6182908d3107ce, 5488514e6229e21001fa578983b35898b5a77033, 5437b6bd4f372817fc6f09acac12f90deefd871f.
 - Validation: deferred to package-wide verification; no tests/build/CI run in this batch.
+
+
+### Agent identity — Debate probe results
+
+- `src/components/DebatePanel/ProbeResults.tsx` and `ProbeResultsList.tsx`: resolve participant display names through canonical identity; use a meaningful source label when available, otherwise Unknown Agent instead of raw ID.
+- Probe requests, result keys, expansion state and participant IDs remain unchanged.
+- Commits: 9b48d766571d38be6e99477c2ec86bb8d56669c9, e64a4ae0533d471ebe6eb37b7cb94ddbef848104.
+- Validation deferred to package-wide verification; no tests/build/CI run in this batch.
