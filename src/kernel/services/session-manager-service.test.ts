@@ -21,6 +21,11 @@ function mockStore<T extends Record<string, unknown>>() {
             data.delete(id);
         }),
         listAllSessions: vi.fn(async () => [...data.values()]),
+        listSessions: vi.fn(async ({ status, limit }: { status?: string; limit?: number }) =>
+            [...data.values()]
+                .filter((record) => !status || record.status === status)
+                .slice(0, limit ?? Number.MAX_SAFE_INTEGER),
+        ),
     };
 }
 
@@ -336,19 +341,17 @@ describe('SessionManagerService', () => {
             expect(ctx.service.getDebateHistory()).toEqual([]);
         });
 
-        it('saveToDebateHistory stores completed sessions', () => {
-            const service = ctx.service as unknown as {
-                _historyLoaded: boolean;
-                completedSessions: unknown[];
-            };
-            service._historyLoaded = true;
-            const session = { id: 'h1', status: 'completed', arguments: [] };
-            (
-                ctx.service as never as {
-                    saveToDebateHistory: (s: Record<string, unknown>) => void;
-                }
-            ).saveToDebateHistory(session);
-            expect(ctx.service.getDebateHistory()).toHaveLength(1);
+        it('saveToDebateHistory loads history and persists a first completed session', async () => {
+            const session = {
+                id: 'h1',
+                status: 'completed',
+                topic: 'first run',
+                arguments: [],
+            } as unknown as DebateSession;
+            await ctx.service.saveToDebateHistory(session);
+            expect(ctx.service.getDebateHistory().map((s) => s.id)).toContain('h1');
+            expect(ctx.debateStore.saveSnapshot).toHaveBeenCalled();
+            expect(ctx.debateStore.getSnapshot).toHaveBeenCalledWith('h1');
         });
 
         it('saveToDebateHistory ignores non-completed sessions', () => {

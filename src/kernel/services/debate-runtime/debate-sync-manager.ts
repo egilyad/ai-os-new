@@ -518,7 +518,7 @@ export class DebateSyncManager {
         const myId = entry.runtimeSessionId;
         if (!myId) return;
         const runPromise = this.engine!.startSession(myId)
-            .then(() => {
+            .then(async () => {
                 // Don't finalize if session was paused — pause/stop buttons need
                 // runtimeSessionId to remain alive for engine-level operations.
                 const snap = this.engine?.getSession(myId);
@@ -536,9 +536,9 @@ export class DebateSyncManager {
                 ) {
                     return;
                 }
-                this._finalizeInternal(entry);
+                await this._finalizeInternal(entry);
             })
-            .catch((e) => {
+            .catch(async (e) => {
                 LOGGER.warn('DebateSyncManager', 'Engine debate failed', { error: e });
                 try {
                     // Defensive: if pipeline threw but session stuck in non-terminal
@@ -562,7 +562,7 @@ export class DebateSyncManager {
                     ) {
                         return;
                     }
-                    this._finalizeInternal(entry);
+                    await this._finalizeInternal(entry);
                 } catch (inner) {
                     LOGGER.error('DebateSyncManager', 'Catch body failed', { error: inner });
                 }
@@ -604,7 +604,12 @@ export class DebateSyncManager {
                 this.engine.cancelSession(sid);
             }
             this._syncSession(entry);
-            this._finalizeInternal(entry);
+            void this._finalizeInternal(entry).catch((e) =>
+                LOGGER.error('DebateSyncManager', 'Finalize after stop failed', {
+                    error: e,
+                    sessionId: entry.sessionId,
+                }),
+            );
         }
     }
 
@@ -656,7 +661,12 @@ export class DebateSyncManager {
                 }
             }
             if (entry.activeSession && this.deps) {
-                this.deps.sessionManager.saveToDebateHistory(entry.activeSession);
+                void this.deps.sessionManager.saveToDebateHistory(entry.activeSession).catch((e) =>
+                    LOGGER.warn('DebateSyncManager', 'History save during destroy failed', {
+                        error: e,
+                        sessionId: entry.sessionId,
+                    }),
+                );
                 // FIX: keep arguments for potential restore; only clear on explicit destroy
                 // Previously this wiped content before history save (now save preserves content).
             }
@@ -803,7 +813,7 @@ export class DebateSyncManager {
         }
     }
 
-    private _finalizeInternal(entry: SyncEntry): void {
+    private async _finalizeInternal(entry: SyncEntry): Promise<void> {
         // ATOMIC GUARD: set finalized FIRST to prevent concurrent calls from
         // stopDebateInternal (sync path) and _startEngineWithFinalize's .then()/
         // .catch() handler (async path) from both executing finalize logic.
@@ -885,8 +895,16 @@ export class DebateSyncManager {
         if (entry.governor) {
             this.deps!.activeDebateStore.setGovernorStateFor(session.id, entry.governor.getState());
         }
-        // Persist full content (no stripping) BEFORE emitting events
-        this.deps!.sessionManager.saveToDebateHistory(session);
+        // Persist full content durably before emitting completion events.
+        // The history load may still be in flight, so await its replay + IndexedDB write.
+        try {
+            await this.deps!.sessionManager.saveToDebateHistory(session);
+        } catch (e) {
+            LOGGER.error('DebateSyncManager', 'Completed debate history persistence failed', {
+                error: e,
+                sessionId: session.id,
+            });
+        }
         // Use storeSession (contentful clone) for emit so that knowledge-sync
         // receives argument content for claim extraction, not the stripped session.
         emitFinalizeEvents(storeSession, {

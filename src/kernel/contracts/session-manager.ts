@@ -88,7 +88,7 @@ export interface ISessionManager {
     /** Get completed debate history from in-memory cache */
     getDebateHistory(): DebateSession[];
     /** Add a completed debate session to history */
-    saveToDebateHistory(session: DebateSession): void;
+    saveToDebateHistory(session: DebateSession): Promise<void>;
     /** Persist a failed/cancelled session as a terminal row (P3, no snapshot()) */
     saveTerminalSession(session: DebateSession): void;
     /** Failed/cancelled sessions, newest first (P3, live Dexie rows) */

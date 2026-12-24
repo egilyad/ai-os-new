@@ -421,7 +421,7 @@ export class SessionManagerService implements ISessionManager {
                 this.completedSessions = this.completedSessions.slice(0, this.MAX_HISTORY);
             }
             if (pending.length > 0) {
-                this.persistDebateHistory();
+                await persistHistoryList(this.debateStore, this.completedSessions);
             }
             this._historyLoaded = true;
             // M-02: UIs read history synchronously on mount — notify them now that
@@ -497,21 +497,29 @@ export class SessionManagerService implements ISessionManager {
         }
     }
 
-    saveToDebateHistory(session: DebateSession): void {
+    async saveToDebateHistory(session: DebateSession): Promise<void> {
         if (session.status !== 'completed') return;
         if (this.completedSessions.some((s) => s.id === session.id)) return;
-        const snapshot = structuredClone(session);
-        // If history is still loading, buffer the save to replay after load completes
-        const stripped = SessionManagerService.stripArgumentContent(snapshot);
-        if (!this._historyLoaded && this._pendingHistorySaves.length >= 0) {
-            this._pendingHistorySaves.push(stripped);
+        const stripped = SessionManagerService.stripArgumentContent(structuredClone(session));
+
+        if (!this._historyLoaded) {
+            if (!this._pendingHistorySaves.some((s) => s.id === session.id)) {
+                this._pendingHistorySaves.push(stripped);
+            }
+            // Start the initial load even when no UI has opened the history route.
+            // doLoadHistory replays and durably writes this pending session.
+            await this.ensureHistoryLoaded();
+            if (!this._historyLoaded) {
+                throw new Error('Debate history could not be loaded; completed session remains queued');
+            }
             return;
         }
+
         this.completedSessions.unshift(stripped);
         if (this.completedSessions.length > this.MAX_HISTORY) {
             this.completedSessions = this.completedSessions.slice(0, this.MAX_HISTORY);
         }
-        this.persistDebateHistory();
+        await persistHistoryList(this.debateStore, this.completedSessions);
     }
 
     restoreDebateSession(id: string): DebateSession | null {
