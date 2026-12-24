@@ -111,3 +111,14 @@ Imported all 10 missing individual `website/publications/*/index.html` pages lis
 6. Run sidecar Python tests, Windows .NET 10 build and DPAPI/SQLite self-test on Windows, Docker build/health smoke, then fresh CI and E2E.
 
 No runtime or security code was changed in this audit step. No merge was performed; PR #57 remains open and Draft.
+## Computer actuator operation-ID transport repair — 2026-12-24
+
+- Cross-checked Sidecar's `_begin_browser_operation`: `/act`, `/click`, and `/fill` reject requests with HTTP 428 unless `X-Browser-Operation-Id` is present and exactly 32 lowercase hexadecimal characters.
+- Found both production transport paths omitted that required header: direct `SidecarComputerExecutor` calls and the gateway `computer-act` adapter. Existing transport tests asserted request bodies but not this required header.
+- Fixed direct transport to generate a fresh 128-bit ID using `globalThis.crypto.getRandomValues` and send it as `X-Browser-Operation-Id` (`a86a9100dc71bf808839ab4370cd48f7baf85a03`). Secure randomness is required; the executor fails closed if unavailable.
+- Fixed gateway adapter transport to generate a fresh 128-bit ID using Node `randomUUID()` and send the same header (`7e8602a7b9863f6d1a39a53bea030a9dd8b1b3f0`).
+- Added direct and gateway adapter test assertions for the exact 32-character lowercase-hex header (`9f9d9900a09a9ba8d622fc820e2d6b4e0bec780f` and `a6fc2f96e1ab36f9dd7253f5543642c2805cc1f7`).
+- The operation ID remains a deduplication identifier only; this repair does not turn it into an approval grant and does not change the Host Authority / Sidecar verifier integration boundary.
+- Validation: source changes and test assertions are committed. No workflow runs were returned for the latest commit under either `push` or `pull_request`; the tests have not been executed in this environment. Do not mark this fix test-passed until fresh CI or local test output is available.
+
+Next validation should run the focused Vitest `sidecar-computer-executor.test.ts` and Node `computer-act-adapter.test.mjs`, followed by the Python Sidecar suite and Windows Host Authority checks.
