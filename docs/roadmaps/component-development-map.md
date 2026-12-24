@@ -510,3 +510,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Implementation commits: `777c0c74e21f8b3cdffef5d7ba9b7287424b54cc` and `ba6291f60eac252ec96150eb4d955059b1625522`.
 - `AgentGroupsSection` uses source agent names in its selector; `AgentHistoryTab` is version metadata keyed by agent ID, not an agent-name surface. `AgentHandoffsTab` exposes stored `fromAgent`/`toAgent` values, but their contract was not confirmed in this review, so no speculative ID-to-name mapping was added.
 - Validation remains deferred until the implementation batch is complete.
+
+
+### Agent handoff and group selector identity labels (2026-12-24)
+
+- Confirmed `TaskHandoffService.HandoffRequest.fromAgent` and `toAgent` are stable agent IDs: handoffs are filtered by those values, target validation receives `toAgent`, and event payloads preserve both IDs.
+- `src/components/AgentsPanel/AgentHandoffsTab.tsx` now resolves both endpoints through `AgentIdentity`. When an endpoint is unresolved, it shows the selected agent's source name for that agent and the safe `UNKNOWN_AGENT_LABEL` for other unresolved IDs; raw IDs are not presented as names.
+- `src/components/AgentsPanel/AgentGroupsSection.tsx` now uses canonical identity names in the agent multi-select, preserving the source agent name as fallback. Selected values and group membership continue to use stable IDs.
+- Implementation commits: `59aee62e959c7ab6714ddbdc25b6707ec9805022` and `9065591a7e08f6495b4475cbbe8487ed20621825`.
+- Handoff records, event payloads, filtering, routing and persistence remain unchanged. Validation remains deferred until the implementation batch is complete.
