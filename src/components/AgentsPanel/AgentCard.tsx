@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Pause, Play, Wrench, Copy, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 import { AgentAvatar } from './AgentAvatar';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import type { AgentWithStats } from './AgentsPanelContext';
 
 const TYPE_ICON: Record<string, string> = {
@@ -42,6 +42,8 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
             stats && stats.calls > 0 ? (stats.calls - (stats.errors ?? 0)) / stats.calls : null;
         const latency = stats?.latency || 0;
         const identity = resolveAgentIdentity(agent.id);
+        const displayName =
+            identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : agent.name;
 
         return (
             <motion.div
@@ -59,7 +61,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                 onClick={() => onSelect(agent.id)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${identity.displayName || agent.name} - ${agent.role} - ${agent.status}`}
+                aria-label={`${displayName} - ${agent.role} - ${agent.status}`}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -76,7 +78,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                         >
                             <AgentAvatar
                                 agentId={agent.id}
-                                name={identity.displayName || agent.name}
+                                name={displayName}
                                 size="md"
                                 visualKind={identity.avatar.visualKind ?? 'general'}
                                 emoji={identity.avatar.emoji}
@@ -88,7 +90,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                         </div>
                         <div className="agents-card-info">
                             <h3 className="agents-card-name">
-                                {identity.displayName || agent.name}
+                                {displayName}
                                 {agent.system && (
                                     <span
                                         style={{
@@ -152,8 +154,8 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                         }
                         aria-label={
                             agent.status === 'active'
-                                ? `Pause ${identity.displayName || agent.name}`
-                                : `Resume ${identity.displayName || agent.name}`
+                                ? `Pause ${displayName}`
+                                : `Resume ${displayName}`
                         }
                         style={{ color: agent.status === 'active' ? '#10b981' : '#64748b' }}
                     >
@@ -268,7 +270,7 @@ export const AgentCard: React.FC<AgentCardProps> = memo(
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    onDeleteRequest(agent.id, identity.displayName || agent.name);
+                                    onDeleteRequest(agent.id, displayName);
                                 }}
                                 title="Удалить"
                                 style={{
