@@ -566,7 +566,9 @@ const AgentTasksPanel: React.FC = () => {
                                 const identity = resolveAgentIdentity(a.id);
                                 return identity.displayName !== UNKNOWN_AGENT_LABEL
                                     ? identity.displayName
-                                    : a.name;
+                                    : a.name && a.name !== a.id
+                                      ? a.name
+                                      : UNKNOWN_AGENT_LABEL;
                             })()}
                                 </option>
                             ))}
