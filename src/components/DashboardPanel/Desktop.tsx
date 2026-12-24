@@ -240,7 +240,7 @@ const Desktop: React.FC<DesktopProps> = ({ onNavigate }) => {
                                         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 5px 14px rgba(118, 78, 53, 0.10)',
                                     }}
                                 >
-                                    {SemanticSectionGlyph({ sectionId: section.id, size: 36 }) ?? React.createElement(sectionVisual(section.id).icon, { size: 34, color: 'white', strokeWidth: 1.8 })}
+                                    {SemanticSectionGlyph({ sectionId: section.id, size: 36 }) ?? React.createElement(sectionVisual(section.id).icon, { size: 34, color: '#A85F43', strokeWidth: 1.8 })}
                                 </div>
                                 <BilingualLabel labelKey={section.labelKey} />
                                 <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
@@ -599,7 +599,7 @@ const AppTile: React.FC<AppTileProps> = ({ item, labelKey, onOpen, isFavorite, o
                     {SemanticDesktopGlyph({ id: item.id, size: 34 }) ?? (React.isValidElement(item.icon)
                         ? React.cloneElement(item.icon as React.ReactElement<{ size?: number; color?: string }>, {
                               size: 32,
-                              color: '#fff',
+                              color: '#A85F43',
                           })
                         : null)}
                 </div>
