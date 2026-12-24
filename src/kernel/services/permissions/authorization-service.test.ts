@@ -58,6 +58,38 @@ describe('AuthorizationService (SPEC_08)', () => {
         expect((await svc.evaluate(req('a', 'b', 'c'))).effect).toBe('deny');
     });
 
+    it('initial rules grant only the explicitly named service principal', async () => {
+        const svc = new AuthorizationService([
+            {
+                id: 'system:crew-demo-seed:create',
+                subject: 'service:crew-demo-seed',
+                action: 'crew:create',
+                resource: 'crew',
+                effect: 'allow',
+            },
+        ]);
+
+        await expect(svc.assertAllowed({
+            actor: 'service:crew-demo-seed',
+            actorType: 'service',
+            action: 'crew:create',
+            resource: 'crew',
+        })).resolves.toBeUndefined();
+
+        await expect(svc.assertAllowed({
+            actor: 'anonymous',
+            actorType: 'user',
+            action: 'crew:create',
+            resource: 'crew',
+        })).rejects.toThrow(/denied/i);
+        await expect(svc.assertAllowed({
+            actor: 'service:crew-demo-seed',
+            actorType: 'service',
+            action: 'crew:delete',
+            resource: 'crew-1',
+        })).rejects.toThrow(/denied/i);
+    });
+
     it('assertAllowed бросает при deny и проходит при allow', async () => {
         const svc = new AuthorizationService();
         await svc.setRules([
