@@ -130,3 +130,33 @@ Next validation should run the focused Vitest `sidecar-computer-executor.test.ts
 - During the first operation-ID patch, the header replacement initially matched the earlier `browser-use` fetch block rather than `computer-act`. This was corrected in the subsequent `0d786e9` commit; the final source has the operation-ID header only on `computer-act`, where its `operationId` is defined. The `browser-use` path receives bearer auth only.
 - Relevant commits: `0d786e9dd1c71645f2760153972628aa3d28f827` (scope operation ID correctly), `c0df9651622ed046a4d0e3c0c67ecf23631943fa` (gateway bearer forwarding), `6c209638ea2a121b4ba44226ea4bd4e474c07eb7` (Compose env), `e54e0c62cc5a836be0b319a9c2196603e4b28b82` (.env example), `3a10bf939444c17afaa9e16ca2d978ed4123db41` (computer-act auth test), `25c5a44bb1adb66c7c1183599b42377f3e5f40c8` (legacy adapter auth), `6f5d37564f18bcf811e5af4ee5d2e8334e2bec92` (legacy adapter auth test).
 - Validation remains source-level only; no new CI run or local test execution is available yet. Required focused checks: `npm run test -- src/kernel/services/computer/sidecar-computer-executor.test.ts`, `node --test server/tests/computer-act-adapter.test.mjs server/tests/browser-use-adapter.test.mjs`, and `npm run test:sidecar`.
+
+## Main-only commit and overlap review — 2026-12-24 (refreshed)
+
+### Current refs and CI snapshot
+- Refreshed refs: feature `7ded0d607dbf1b3c390d0e0a90dd850bb40efa66`; main `632d98d8669b0d0ebc67152c8b8364f602954980`; merge base remains `d0c323fcf4c7022e1f3ec844232b5173e255bfe4`.
+- Compare remains diverged: feature ahead by 3,513 commits; main ahead by 125. The reverse compare exposes all 125 main-only commits, all on the linear main-only chain from the merge base. This is a history count, not a reason to cherry-pick the entire chain without content review.
+- PR #57 remains open and Draft; GitHub reports `mergeable: false`. No merge or rebase was performed.
+- Latest observed CI for feature head: run `51572865820` is still in progress at ESLint. Browser Sidecar Unit Tests, Presence Focused Tests, Windows Host Authority Build, and Security Audit completed successfully. KGD Focused Tests run `51572865845` completed successfully. These results apply to the current observed head only; overall CI is not yet complete.
+
+### Main-only work grouped by intent
+- Public content and distribution: SuperAgents OS publication hub and individual publication pages; See Guru A1 lesson hub and lesson pages; cross-page sharing controls; sitemap and robots.txt; canonical/structured metadata and search-index controls; Pages recovery deployment coverage.
+- Wiki/research: SpannerCG and StarNet research articles plus generated Wiki registrations and graph/manifest/inventory artifacts.
+- Application/runtime fixes: cross-tab lock heartbeat/fencing changes, notification inbox and overview hub contract fixes, batch cancellation, memory import normalization, permission middleware, Orama removal handling, and related test-fixture corrections.
+- Automation: one-off Wiki sync workflow and See Guru Pages workflow changes.
+- The 75-file main-only compare confirms these are real content/code changes, not just commit-message noise. Preserve the website, lesson, sharing, SEO, and Wiki deliverables while reconciling generated artifacts against the combined tree.
+
+### Targeted source comparisons requiring deliberate reconciliation
+- `index.html`: main adds the universal share menu; feature adds PWA metadata and viewport/theme setup. These are complementary. The eventual combined page must retain both; neither whole-file version should replace the other.
+- `scripts/gen-wiki-site.mjs`: main adds a reusable share widget to generated Wiki pages; feature has its own generator changes. Merge the widget into the feature generator without dropping feature Wiki generation/SEO behavior, then regenerate outputs.
+- `docs/graph.json`, `docs/manifest.json`, inventory and generated Wiki indexes: main contains SpannerCG/StarNet and publication additions; feature contains more Component Registry and implementation nodes. Treat as generated outputs; reconcile source articles first, then regenerate using the repository's generator rather than choosing either JSON wholesale.
+- `src/components/WikiPanel/wiki-component-specs.ts`: feature has repository-resolvable evidence paths and updated Gmail source links; main has older attachment-name-only source references. Keep feature evidence paths and merge any genuinely missing article metadata only after checking the full article definitions.
+- `src/kernel/services/cross-tab-lock-service.ts`: main retains complete `LockAcquisition` records in `_heldLocks`; feature stores a reduced `{resourceId, ttl, fencingToken}` and reconstructs a heartbeat request. Both paths retain fencing-token checks in the inspected source. Review the heartbeat reconstruction and run the cross-tab lock tests before deciding whether to port main's representation; do not overwrite either implementation by filename alone.
+- `src/kernel/services/tool-pipeline/permission-middleware.ts`: main permits an identity-less request when authorization explicitly allows it (or the action is `tool:read`), otherwise returns `ask`; feature routes an authorization-approved identity-less request through `permissionService.evaluate('system', ...)`. This is a policy-semantic difference, not a formatting change. Preserve fail-closed behavior and add/inspect tests for identity-less read, explicitly authorized elevated action, denied authorization, and missing authorization before choosing the final contract.
+- `package-lock.json`: main has small lockfile-only changes; verify with the package manager after resolving `package.json`, not by copying the lockfile blindly.
+
+### Reconciliation status
+- This pass is a refreshed source and history audit; it does not apply the remaining main-only changes and does not claim runtime validation.
+- Already recorded earlier in this document: demo-key optional ID, memory import normalization, RunTab checkpoint typing, configuration/README decisions, and CI/test-matrix decisions.
+- Next implementation slice: reconcile the identity-less permission contract and cross-tab lock heartbeat behavior with focused tests; then integrate the homepage and Wiki generator sharing controls; finally regenerate Wiki graph/manifest/inventory and validate all public routes/SEO outputs.
+- Do not change `main` or mark PR #57 ready until source reconciliation, fresh CI, and integration validation are complete.
