@@ -397,3 +397,12 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Card title, avatar label, accessible name, pause/resume labels and delete callback display label now consistently prefer `identity.displayName` with the topology name as fallback. Stable `agent.id` remains the operational identifier.
 - Commit: `4cc4316a25555dfd136bb9bc07d7b5e8804918ac`.
 - Verification remains deferred until the implementation batch is complete.
+
+### Meta Agent canonical identity labels (2026-12-24)
+
+- `src/components/MetaAgentPanel/MetaAgentPanel.tsx` now resolves the selected agent's canonical `AgentIdentity.displayName` before requesting a directive.
+- The all-agents directive list uses canonical display names, and the agent selector plus selected-directive heading show the same identity label.
+- Stable agent IDs remain unchanged in selection state, controller calls, and returned directive records.
+- Debate argument author names remain historical snapshot data; this change does not rewrite stored debate content.
+- Implementation commit: `52a7859d6a3c6b7640b5cc8fa668b0d04911c71f`.
+- Validation remains deferred with the PR #57 implementation batch.
