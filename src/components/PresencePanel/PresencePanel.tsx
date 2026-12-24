@@ -2,7 +2,7 @@ import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import { Activity, Users } from 'lucide-react';
 import { presenceStore } from '../../kernel/instances/services-core';
 import type { PresenceSnapshot, PresenceState } from '../../kernel/contracts/presence';
-import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 const STATE_LABELS: Record<PresenceState, string> = {
