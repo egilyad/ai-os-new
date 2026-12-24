@@ -39,6 +39,8 @@ describe('SidecarComputerExecutor (phase71)', () => {
         expect(seen[0].url).toBe(DEFAULT_ACT_URL);
         const body = JSON.parse(String(seen[0].init?.body)) as Record<string, unknown>;
         expect(body).toMatchObject({ action: 'left_click', coordinate: [10, 20], ticketId: 'sbx-1' });
+        const operationId = (seen[0].init?.headers as Record<string, string>)['X-Browser-Operation-Id'];
+        expect(operationId).toMatch(/^[a-f0-9]{32}$/);
         expect(seen[0].init?.redirect).toBe('manual');
     });
 
