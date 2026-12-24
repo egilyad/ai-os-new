@@ -21,7 +21,7 @@ const LOGGER = rootLogger.child('AgentControlPanel');
 import { eventBus } from '../../kernel/instances';
 import { EVENTS } from '../../kernel/events/event-names';
 import type { DebateSessionSnapshot } from '../../kernel/instances';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface AgentControlPanelProps {
@@ -300,7 +300,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                         flex: 1,
                                     }}
                                 >
-                                    {identity.displayName || agent.name}
+                                    {identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : agent.name}
                                 </span>
                                 <span
                                     style={{
