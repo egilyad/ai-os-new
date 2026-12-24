@@ -14,7 +14,7 @@ import { ROLE_ICONS } from './history-constants';
 import HistoryArgumentRow from './HistoryArgumentRow';
 import { AgentDisplay } from '../Common/AgentDisplay';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface Participant {
     id: string;
@@ -27,9 +27,12 @@ interface Participant {
 const resolveLegacyParticipantName = (participant: Participant): string => {
     if (participant.agentId) {
         const canonicalName = resolveAgentIdentity(participant.agentId).displayName;
-        if (canonicalName !== 'Unknown Agent') return canonicalName;
+        if (canonicalName !== UNKNOWN_AGENT_LABEL) return canonicalName;
     }
-    return participant.name?.trim() || participant.role?.trim() || 'Participant';
+    const name = participant.name?.trim();
+    return name && name !== participant.id && name !== participant.agentId
+        ? name
+        : participant.role?.trim() || 'Participant';
 };
 
 interface DebateArgument {
@@ -88,7 +91,9 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                 const canonicalName = resolveAgentIdentity(arg.agentId).displayName;
                 return acc.set(
                     arg.agentId,
-                    canonicalName !== 'Unknown Agent' ? canonicalName : arg.agentName?.trim() || 'Unknown Agent',
+                    canonicalName !== UNKNOWN_AGENT_LABEL ? canonicalName : arg.agentName?.trim() && arg.agentName.trim() !== arg.agentId
+                        ? arg.agentName.trim()
+                        : UNKNOWN_AGENT_LABEL,
                 );
             },
             new Map<string, string>(),
