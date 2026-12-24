@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://egilyad.github.io/ai-os-new/sitemap.xml
