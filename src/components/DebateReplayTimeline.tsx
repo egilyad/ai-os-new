@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 interface TimelineItem {
     round: number;
@@ -134,6 +136,21 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                     marginBottom: '0.2rem',
                                 }}
                             >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+                                    {(() => {
+                                        const identity = resolveAgentIdentity(e.agentId);
+                                        return (
+                                            <AgentAvatar
+                                                agentId={e.agentId}
+                                                name={identity.displayName}
+                                                size={26}
+                                                visualKind={identity.avatar.url ? undefined : identity.avatar.visualKind ?? 'general'}
+                                                url={identity.avatar.url}
+                                                color={identity.avatar.color}
+                                                emoji={identity.avatar.emoji}
+                                            />
+                                        );
+                                    })()}
                                 <span
                                     style={{
                                         fontSize: '0.65rem',
@@ -143,6 +160,7 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                 >
                                     {e.agentId}
                                 </span>
+                                </div>
                                 <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>
                                     #{e.index + 1} · {e.ts}
                                 </span>
