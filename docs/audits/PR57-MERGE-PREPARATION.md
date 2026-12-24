@@ -66,7 +66,7 @@ No trial merge performed yet. Actual conflict list remains unverified. No change
 
 ### Изменены только в main — должны сохраниться при merge
 
-**See Guru / учебные страницы (20 путей):**
+**See Guru / учебные страницы (18 путей):**
 - `see-guru-landing/index.html`
 - `see-guru-media-hub/index.html`
 - `seeguru-articles/index.html`
