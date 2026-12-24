@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Network, Wifi, WifiOff, Clock, Activity, Power, PowerOff } from 'lucide-react';
 import PanelLoader from './PanelLoader';
 import { agentProtocolService } from '../kernel/instances';
-import { resolveAgentIdentity } from '../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../kernel/services/agent-identity';
 import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 const CAPABILITY_COLORS: Record<string, string> = {
@@ -167,6 +167,9 @@ const AgentProtocolPanelContent: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         {agents.map((a) => {
                             const identity = resolveAgentIdentity(a.agentId);
+                            const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+                                ? identity.displayName
+                                : a.agentName;
                             return (
                             <div
                                 key={a.agentId}
@@ -194,7 +197,7 @@ const AgentProtocolPanelContent: React.FC = () => {
                                 >
                                     <AgentAvatar
                                         agentId={a.agentId}
-                                        name={identity.displayName || a.agentName}
+                                        name={displayName}
                                         size={28}
                                         visualKind={identity.avatar.visualKind ?? 'general'}
                                         url={identity.avatar.url}
@@ -212,7 +215,7 @@ const AgentProtocolPanelContent: React.FC = () => {
                                     <span
                                         style={{ fontWeight: 600, fontSize: 13, color: 'var(--slate-200)' }}
                                     >
-                                        {identity.displayName || a.agentName}
+                                        {displayName}
                                     </span>
                                     <span
                                         style={{
@@ -233,7 +236,7 @@ const AgentProtocolPanelContent: React.FC = () => {
                                         justifyContent: 'space-between',
                                     }}
                                 >
-                                    <span>{identity.displayName || a.agentId}</span>
+                                    <span>{displayName}</span>
                                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                                         <Clock size={10} />{' '}
                                         {Math.round((Date.now() - a.lastSeen) / 60000)}m ago
@@ -332,13 +335,13 @@ const AgentProtocolPanelContent: React.FC = () => {
                                     }}
                                 >
                                     <span style={{ color: 'var(--slate-400)', fontWeight: 600 }}>
-                                        {resolveAgentIdentity(msg.sourceAgentId).displayName || msg.sourceAgentId}
+                                        {resolveAgentIdentity(msg.sourceAgentId).displayName}
                                     </span>
                                     <span style={{ color: 'var(--slate-500)' }}>{msg.type}</span>
                                 </div>
                                 <div style={{ color: 'var(--slate-500)' }}>
                                     {msg.targetAgentId && (
-                                        <span>→ {resolveAgentIdentity(msg.targetAgentId).displayName || msg.targetAgentId} · </span>
+                                        <span>→ {resolveAgentIdentity(msg.targetAgentId).displayName} · </span>
                                     )}
                                     {msg.capability}
                                 </div>
