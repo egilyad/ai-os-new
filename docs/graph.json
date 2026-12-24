@@ -3,22 +3,22 @@
   "generatedBy": "scripts/gen-docs-graph.mjs",
   "source": "docs/manifest.json",
   "stats": {
-    "nodes": 1945,
-    "edges": 3672,
+    "nodes": 1953,
+    "edges": 3689,
     "byType": {
       "audit": 25,
-      "code": 885,
+      "code": 891,
       "test": 266,
       "panel": 280,
-      "article": 489
+      "article": 491
     },
     "byKind": {
       "audit_test": 26,
       "audit_mention": 64,
       "documents": 267,
       "test": 388,
-      "source": 1305,
-      "related": 1622
+      "source": 1311,
+      "related": 1633
     }
   },
   "nodes": [
@@ -876,6 +876,36 @@
       "id": "file:git log --since=\"7 days ago\"",
       "type": "code",
       "label": "git log --since=\"7 days ago\""
+    },
+    {
+      "id": "file:https://cloud.google.com/blog/",
+      "type": "code",
+      "label": "https://cloud.google.com/blog/"
+    },
+    {
+      "id": "file:https://github.com/androoAGI/starnet",
+      "type": "code",
+      "label": "https://github.com/androoAGI/starnet"
+    },
+    {
+      "id": "file:https://github.com/androoAGI/starnet/releases",
+      "type": "code",
+      "label": "https://github.com/androoAGI/starnet/releases"
+    },
+    {
+      "id": "file:https://github.com/cloudspannerecosystem/spannercg",
+      "type": "code",
+      "label": "https://github.com/cloudspannerecosystem/spannercg"
+    },
+    {
+      "id": "file:https://starnetos.com/",
+      "type": "code",
+      "label": "https://starnetos.com/"
+    },
+    {
+      "id": "file:https://starnetos.com/docs/getting-started",
+      "type": "code",
+      "label": "https://starnetos.com/docs/getting-started"
     },
     {
       "id": "file:opencode.jsonc",
@@ -10209,6 +10239,13 @@
       "status": "documented"
     },
     {
+      "id": "wiki:research-google-spannercg",
+      "type": "article",
+      "label": "Google SpannerCG: граф структуры кода для AI-агентов",
+      "section": "research",
+      "status": "needs-check"
+    },
+    {
       "id": "wiki:research-graphify-for-superagents-os-and-opencode-research",
       "type": "article",
       "label": "Graphify как общая инфраструктура графа знаний для SuperAgents OS и OpenCode",
@@ -10585,6 +10622,13 @@
       "label": "Совместные библиотеки навыков, загрузка по требованию и динамическое обнаружение возможностей агентов",
       "section": "research",
       "status": "documented"
+    },
+    {
+      "id": "wiki:research-starnet-agent-station",
+      "type": "article",
+      "label": "StarNet: локальная станция для команды AI-агентов",
+      "section": "research",
+      "status": "needs-check"
     },
     {
       "id": "wiki:research-strata-local-inference-research-ru",
@@ -26443,6 +26487,36 @@
       "kind": "related"
     },
     {
+      "from": "wiki:research-google-spannercg",
+      "to": "file:https://cloud.google.com/blog/",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-google-spannercg",
+      "to": "file:https://github.com/cloudspannerecosystem/spannercg",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-google-spannercg",
+      "to": "wiki:comp-knowledge-rag",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-google-spannercg",
+      "to": "wiki:comp-tools-mcp",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-google-spannercg",
+      "to": "wiki:dev-graph",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-google-spannercg",
+      "to": "wiki:research-graphify-for-superagents-os-and-opencode-research",
+      "kind": "related"
+    },
+    {
       "from": "wiki:research-graphify-for-superagents-os-and-opencode-research",
       "to": "file:docs/research/sources/Graphify_for_SuperAgents_OS_and_OpenCode_Research.md",
       "kind": "source"
@@ -28410,6 +28484,61 @@
     {
       "from": "wiki:research-shared-skill-libraries",
       "to": "wiki:research-knowledge-map",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "file:https://github.com/androoAGI/starnet/releases",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "file:https://github.com/androoAGI/starnet",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "file:https://starnetos.com/docs/getting-started",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "file:https://starnetos.com/",
+      "kind": "source"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:comp-tools-mcp",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:execution-trail",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:memory",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:record-a-skill",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:research-hub-agent-runtimes",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:research-hub-tools",
+      "kind": "related"
+    },
+    {
+      "from": "wiki:research-starnet-agent-station",
+      "to": "wiki:roles-for-agents",
       "kind": "related"
     },
     {
