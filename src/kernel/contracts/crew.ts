@@ -1,4 +1,5 @@
 import type { ILifecycle } from './lifecycle';
+import type { AuthzActorContext } from './authorization';
 import type {
     AgentCard,
     AgentRole,
@@ -75,29 +76,29 @@ export interface ICrewTaskExecutor {
  * wiring is a later wave).
  */
 export interface ICrewService extends ILifecycle {
-    createCrew(input: CreateCrewInput, callerId?: string): Promise<Crew>;
+    createCrew(input: CreateCrewInput, actor?: AuthzActorContext): Promise<Crew>;
     getCrew(id: string): Promise<Crew | null>;
     listCrews(): Promise<Crew[]>;
-    deleteCrew(id: string, callerId?: string): Promise<void>;
+    deleteCrew(id: string, actor?: AuthzActorContext): Promise<void>;
 
-    addRole(crewId: string, input: CreateRoleInput, callerId?: string): Promise<AgentRole>;
-    removeRole(crewId: string, roleId: string, callerId?: string): Promise<void>;
+    addRole(crewId: string, input: CreateRoleInput, actor?: AuthzActorContext): Promise<AgentRole>;
+    removeRole(crewId: string, roleId: string, actor?: AuthzActorContext): Promise<void>;
 
-    addTask(crewId: string, input: CreateTaskInput, callerId?: string): Promise<CrewTask>;
+    addTask(crewId: string, input: CreateTaskInput, actor?: AuthzActorContext): Promise<CrewTask>;
     listTasks(crewId: string): Promise<CrewTask[]>;
     getTask(taskId: string): Promise<CrewTask | null>;
 
     /** Sequential / hierarchical / consensual run over the crew's tasks. */
-    startCrew(crewId: string, callerId?: string): Promise<CrewRunResult>;
-    abortCrew(crewId: string, callerId?: string): Promise<void>;
+    startCrew(crewId: string, actor?: AuthzActorContext): Promise<CrewRunResult>;
+    abortCrew(crewId: string, actor?: AuthzActorContext): Promise<void>;
 
     // ── GAP E.3: human-in-task, replay, test ──
     /** Human submits the output for an `awaiting_human` task, then the crew resumes. */
-    submitHumanTask(crewId: string, taskId: string, output: string, callerId?: string): Promise<CrewRunResult>;
+    submitHumanTask(crewId: string, taskId: string, output: string, actor?: AuthzActorContext): Promise<CrewRunResult>;
     /** Resume a paused crew (all human inputs already submitted). */
-    resumeCrew(crewId: string, callerId?: string): Promise<CrewRunResult>;
+    resumeCrew(crewId: string, actor?: AuthzActorContext): Promise<CrewRunResult>;
     /** Reset task states to pending (optionally from one task onward) for replay/test. */
-    resetTasks(crewId: string, fromTaskId?: string, callerId?: string): Promise<void>;
+    resetTasks(crewId: string, fromTaskId?: string, actor?: AuthzActorContext): Promise<void>;
 
     // ── Agent Card / Identity (Wave 1.2) ──
     cardFromRole(role: AgentRole): AgentCard;
@@ -107,7 +108,7 @@ export interface ICrewService extends ILifecycle {
     validateCard(card: unknown): card is AgentCard;
 
     // ── High-level API (Wave 1.4) ──
-    createCrewFromTemplate(templateId: string, overrides?: Partial<CreateCrewInput>, callerId?: string): Promise<Crew>;
+    createCrewFromTemplate(templateId: string, overrides?: Partial<CreateCrewInput>, actor?: AuthzActorContext): Promise<Crew>;
     listTemplates(): Array<{ id: string; name: string; description: string }>;
 }
 
