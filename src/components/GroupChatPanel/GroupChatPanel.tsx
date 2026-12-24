@@ -5,7 +5,7 @@ import { groupChatService } from '../../kernel/instances/services-extras';
 import { seedGroupChatDemo } from '../../kernel/services/rivals/groupchat-demo-seed';
 import { orchestrator } from '../../kernel/instances';
 import type { GroupChat, SpeakerSelection } from '../../kernel/contracts/rivals';
-import { Button, StatusBadge } from '../../components/Common';
+import { AgentDisplay, Button, StatusBadge } from '../../components/Common';
 
 const SELECTIONS: SpeakerSelection[] = ['auto', 'round_robin', 'manual'];
 
@@ -44,6 +44,13 @@ export default function GroupChatPanel() {
     };
 
     const availableAgents = useMemo(() => getAvailableAgents(), []);
+
+    const resolveMemberAgentId = (member: string) => {
+        const match = availableAgents.find(
+            (agent) => agent.id === member || agent.label === member,
+        );
+        return match?.id;
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -636,21 +643,29 @@ export default function GroupChatPanel() {
                             <div
                                 style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}
                             >
-                                {(active.members ?? []).map((m) => (
-                                    <span
-                                        key={m}
-                                        style={{
-                                            padding: '3px 9px',
-                                            borderRadius: 20,
-                                            background: 'rgba(168,85,247,0.15)',
-                                            color: '#c4b5fd',
-                                            fontSize: 11,
-                                            fontWeight: 600,
-                                        }}
-                                    >
-                                        {m}
-                                    </span>
-                                ))}
+                                {(active.members ?? []).map((m) => {
+                                    const agentId = resolveMemberAgentId(m);
+                                    return (
+                                        <span
+                                            key={m}
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: 6,
+                                                padding: '3px 9px',
+                                                borderRadius: 20,
+                                                background: 'rgba(168,85,247,0.15)',
+                                                color: '#c4b5fd',
+                                                fontSize: 11,
+                                                fontWeight: 600,
+                                            }}
+                                        >
+                                            {agentId ? (
+                                                <AgentDisplay agentId={agentId} variant="compact" size={22} showModel={false} />
+                                            ) : m}
+                                        </span>
+                                    );
+                                })}
                             </div>
                         </div>
 
@@ -695,29 +710,48 @@ export default function GroupChatPanel() {
                                                 alignItems: 'flex-start',
                                             }}
                                         >
-                                            <div
-                                                style={{
-                                                    width: 28,
-                                                    height: 28,
-                                                    borderRadius: 8,
-                                                    background: isSystem
-                                                        ? 'rgba(245,158,11,0.2)'
-                                                        : 'rgba(59,130,246,0.15)',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    fontSize: 11,
-                                                    fontWeight: 800,
-                                                    color: isSystem ? '#f59e0b' : '#60a5fa',
-                                                    flexShrink: 0,
-                                                }}
-                                            >
-                                                {isSystem
-                                                    ? '◎'
-                                                    : (turn.speaker ?? '?')
-                                                          .slice(0, 2)
-                                                          .toUpperCase()}
-                                            </div>
+                                            {isSystem ? (
+                                                <div
+                                                    style={{
+                                                        width: 28,
+                                                        height: 28,
+                                                        borderRadius: 8,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        background: 'rgba(245,158,11,0.2)',
+                                                        color: '#f59e0b',
+                                                        flexShrink: 0,
+                                                    }}
+                                                >
+                                                    ◎
+                                                </div>
+                                            ) : resolveMemberAgentId(turn.speaker ?? '') ? (
+                                                <AgentDisplay
+                                                    agentId={resolveMemberAgentId(turn.speaker ?? '')!}
+                                                    variant="compact"
+                                                    size={28}
+                                                    showModel={false}
+                                                />
+                                            ) : (
+                                                <div
+                                                    style={{
+                                                        width: 28,
+                                                        height: 28,
+                                                        borderRadius: 8,
+                                                        background: 'rgba(59,130,246,0.15)',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        fontSize: 11,
+                                                        fontWeight: 800,
+                                                        color: '#60a5fa',
+                                                        flexShrink: 0,
+                                                    }}
+                                                >
+                                                    {(turn.speaker ?? '?').slice(0, 2).toUpperCase()}
+                                                </div>
+                                            )}
                                             <div style={{ flex: 1, minWidth: 0 }}>
                                                 <div
                                                     style={{
