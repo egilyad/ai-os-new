@@ -13,6 +13,8 @@ import type { RoleTeam, TeamExecution, TeamAnalytics } from '../../kernel/contra
 import { roleTeamService } from '../../kernel/instances';
 import TeamPipeline from './TeamPipeline';
 import { STRATEGY_COLORS } from '../../kernel/contracts/role-team';
+import { RoleCharacter } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 
 interface TeamDetailsPanelProps {
     team: RoleTeam;
@@ -39,6 +41,17 @@ const chip = (color: string): React.CSSProperties => ({
     color,
     border: `1px solid ${color}40`,
 });
+
+function teamRoleVisualKind(roleId: string): RoleVisualKind {
+    const role = roleId.toLowerCase();
+    if (/research|scientist|исслед/.test(role)) return 'research';
+    if (/chemist|chemistry|хим/.test(role)) return 'chemistry';
+    if (/cod|develop|engineer|програм|разработ/.test(role)) return 'coding';
+    if (/analys|critic|audit|judge|аналит|аудит/.test(role)) return 'analysis';
+    if (/creat|design|writer|дизайн|автор/.test(role)) return 'creative';
+    if (/manag|lead|director|руковод|менедж/.test(role)) return 'management';
+    return 'general';
+}
 
 const TeamDetailsPanel: React.FC<TeamDetailsPanelProps> = ({
     team,
@@ -380,6 +393,12 @@ const TeamDetailsPanel: React.FC<TeamDetailsPanelProps> = ({
                                                         gap: 8,
                                                     }}
                                                 >
+                                                        <RoleCharacter
+                                                            seed={roleId}
+                                                            kind={teamRoleVisualKind(roleId)}
+                                                            size={26}
+                                                            label={roleId}
+                                                        />
                                                     <div
                                                         style={{
                                                             fontSize: '0.7rem',
