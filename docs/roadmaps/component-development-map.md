@@ -450,3 +450,11 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Debate role labels (`node.role`), topology IDs, session keys, avatar selection, and stored session data remain unchanged; professional/conversation roles are not treated as agent identities.
 - Implementation commits: `3551774b32971c5e6a00ea102129151130d15070` and `b759536f01f6c75134d961f684ab8dc131b4b114`.
 - Validation remains deferred until the implementation batch is complete.
+
+### Debate chat and runtime participant identity labels (2026-12-24)
+
+- `src/components/DebatePanel/DebateChat.tsx` now uses the canonical identity label for argument authors and agent-error entries. If an agent is not currently resolvable, the existing `agentLabel` callback is used as a compatibility fallback; human-in-loop arguments display as `You`. Stored argument IDs and payloads are unchanged.
+- `src/components/DebateRuntimePanel/SessionOverviewTab.tsx` now displays the canonical agent name beside each state avatar instead of the raw `agentId`; unresolved IDs remain the final fallback.
+- `DebateVerdictPanel` key-argument snapshots currently expose `agentName` without a canonical `agentId`; this surface is intentionally left unchanged rather than guessing an identity mapping.
+- Implementation commits: `e2d62bbdb12874a3ce41ded06d95fe7defb729c4` and `43815a5e35c4d3ae1edd876f6f3dc9c3a4829de9`.
+- Validation remains deferred until the implementation batch is complete.
