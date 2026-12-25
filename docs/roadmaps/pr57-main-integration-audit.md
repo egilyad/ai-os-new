@@ -253,7 +253,7 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 
 ## Current PR-head verification after fixture corrections — 2026-12-25
 
-- Current branch head: `a2a11c559dd13b468bf5eccd2a1768e1f3bdf9c2`.
+- Code/test changes under verification were at `a2a11c559dd13b468bf5eccd2a1768e1f3bdf9c2`; this audit entry itself was committed as `7bb005903bbe977433d91178083339ad8a128f10`.
 - The PR branch is now exactly 5 commits ahead of its preserved checkpoint `backup/pr57-pre-merge-f7a9f29`; the checkpoint remains an ancestor (0 commits behind). This is a narrow, reviewable delta rather than a rewrite of the older branch history.
 - Latest compare against `main`: diverged, 3598 commits ahead and 125 commits behind. This does not identify the actual Git three-way conflict set.
 - Combined commit status is empty, and no workflow run is returned for the current head. The two fixture corrections have therefore not yet been exercised by CI on this PR branch.
