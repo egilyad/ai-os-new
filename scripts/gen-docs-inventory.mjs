@@ -160,7 +160,7 @@ md.push('> Автосгенерировано `scripts/gen-docs-inventory.mjs` �
 md.push('> Машиночитаемая версия — `docs/inventory.json`. Не редактировать вручную.');
 md.push('');
 md.push(
-    `Это Этап 1 программы документации: полный учёт существующих Markdown-файлов. Всего: **${items.length}** документов (только отслеживаемые git): \`docs/**\` плюс корневые \`*.md\`, \`.superagents/**\` и \`src/kernel/DEPENDENCY_MAP.md\`.`,
+    `Это Этап 1 программы документации: учёт Markdown-файлов в заданной области. Всего: **${items.length}** документов (PR57 integration audit исключён, чтобы журнал CI не создавал самозависимый хеш; только отслеживаемые git): \`docs/**\` плюс корневые \`*.md\`, \`.superagents/**\` и \`src/kernel/DEPENDENCY_MAP.md\`.`,
 );
 md.push(
     'Пять генерируемых страниц-самоотчётов (`docs-health`, `docs-inventory`, `dev-reality-map`, `dev-checks`, `docs-index`) исключены, чтобы числа не зависели от самих отчётов.',
