@@ -24,3 +24,34 @@ File overlap is not a definitive conflict list. GitHub reports non-mergeable but
 - Main changes 75 paths from the merge base. These include generated wiki outputs, new See Guru lessons and website publications, and kernel service/test changes; integration must include more than the initially identified overlaps.
 - index.html main includes canonical and social metadata plus share UI; preserve feature CSP and verify script-src compatibility of share UI before release.
 - No source changes applied in this follow-up. A real checkout with Git merge support remains necessary to enumerate actual conflicts and run validation.
+
+## Actual Git merge-tree diagnostic
+Workflow run: https://github.com/egilyad/ai-os-new/actions/runs/51784425115 (job 160091141348). Diagnostic completed successfully; git merge-tree exit 1 (conflicts). HEAD 2625fe51fc72554006592dab3e3aa9c107ee269b, main 632d98d8669b0d0ebc67152c8b8364f602954980. No branch merge performed.
+
+### Conflict paths (22)
+Generated outputs (12):
+- docs/graph.json
+- docs/inventory.json
+- docs/manifest.json
+- docs/wiki/README.md
+- docs/wiki/dev-reality-map.md
+- docs/wiki/docs-health.md
+- src/generated/wiki-checks.ts
+- src/generated/wiki-coverage.ts
+- src/generated/wiki-docs-health.ts
+- src/generated/wiki-docs-index.ts
+- src/generated/wiki-docs-inventory.ts
+- src/generated/wiki-graph.ts
+
+Source and configuration (10):
+- index.html
+- package-lock.json
+- scripts/gen-wiki-site.mjs
+- src/components/BatchProcessingPanel.tsx
+- src/components/RolesPanel/PermissionMatrix.tsx
+- src/components/WikiPanel/wiki-articles.ts
+- src/components/WikiPanel/wiki-component-specs.ts (add/add)
+- src/kernel/services/assistant/assistant-service.test.ts
+- src/kernel/services/cross-tab-lock-service.ts
+
+Correction: the above lists contain 21 paths (12 generated, 9 source/config); the diagnostic log is authoritative. Reconcile source first, regenerate generated outputs, then run npm ci --legacy-peer-deps, typecheck, lint, tests and KGD. Preserve both sides' behavior; no blanket ours/theirs resolution.
