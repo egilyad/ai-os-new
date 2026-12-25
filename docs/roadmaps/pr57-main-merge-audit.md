@@ -65,3 +65,9 @@ Reconcile source first, regenerate generated outputs, then run npm ci --legacy-p
 - wiki-component-specs.ts: same six article slugs on both sides; retain feature version with repository-resolvable sources and original Gmail links in bodies. Verify link integrity in CI.
 - package.json and package-lock.json: feature root dependency declarations agree (dompurify ^3.5.2, react-router-dom ^7.18.6, pdfjs-dist 5.4.394); retain the matching feature pair pending npm ci validation. Main has older versions of the first two and no pdfjs-dist.
 - These are manual reconciliation decisions on the audit branch, not a completed Git merge. No merge ancestry or successful integration CI is claimed. Generated artifacts must be rebuilt from the integrated source, not resolved by hand. Main and PR #57 remain untouched.
+
+## Integration validation checkpoint
+
+- Merge commit: 7ae0db49. Generated artifacts rebuilt successfully in [run 51789703087](https://github.com/egilyad/ai-os-new/actions/runs/51789703087), committed as 5f97dcc3.
+- [Run 51789703114](https://github.com/egilyad/ai-os-new/actions/runs/51789703114) checked the earlier commit d9140db9 and failed at Wiki docs in sync; downstream jobs were skipped. The regeneration commit is newer than that run. Security, browser sidecar, presence and Windows authority jobs passed on the earlier commit.
+- A new push is required to validate the regenerated artifacts: Actions token pushes do not automatically trigger CI. This documentation update requests that validation. Do not mark integration green until the new run and all required jobs pass. Main and PR #57 remain untouched.
