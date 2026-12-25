@@ -85,6 +85,8 @@ export interface ISessionManager {
     getLinked(id: string): Promise<SessionLink[]>;
     updateMeta(id: string, updates: Partial<SessionMeta>): Promise<void>;
 
+    /** Wait for the persisted debate history to hydrate. */
+    ensureHistoryLoaded(): Promise<void>;
     /** Get completed debate history from in-memory cache */
     getDebateHistory(): DebateSession[];
     /** Add a completed debate session to history */
