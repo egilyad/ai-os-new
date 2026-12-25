@@ -395,7 +395,7 @@ export class SessionManagerService implements ISessionManager {
 
     private _historyLoadPromise: Promise<void> | null = null;
 
-    private async ensureHistoryLoaded(): Promise<void> {
+    async ensureHistoryLoaded(): Promise<void> {
         if (this._historyLoaded) return;
         // M-02: coalesce concurrent callers onto one load; flag is set only on
         // success so a failed load retries on the next getDebateHistory().
