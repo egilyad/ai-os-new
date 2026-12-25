@@ -324,3 +324,12 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - Current PR metadata still reports `mergeable: false` / `mergeable_state: dirty`; PR #57 remains open and Draft. The successful CI result does not resolve the branch divergence or establish a merge.
 - A local Git checkout/three-way merge could not be run in this environment: the container has Git, but outbound DNS resolution for `github.com` fails. The GitHub connector supports refs, file contents, comparisons and Actions inspection, but does not expose a local merge-tree/worktree operation. Do not substitute API file comparisons for a real merge simulation.
 - No source code, `main`, or PR metadata was changed in this validation step. Next gate: obtain a real Git working tree with both refs, run `git merge-tree` / a non-destructive merge simulation, resolve the actual conflict set, regenerate Wiki artifacts on the combined tree, and validate before any merge.
+
+
+## Integration triage — 2026-12-25
+
+- At reviewed head 8d5294b8b02cb1a11fee4a2a7aca90d502740a25, CI push run 51764603729 succeeded (demo screenshots skipped); KGD run 51764603735 succeeded. Later run 51772641786 was cancelled, despite its returned jobs being successful. Do not count it as a completed full run.
+- Compare main...head reports divergence: 3612 ahead, 127 behind; merge base d0c323fcf4c7022e1f3ec844232b5173e255bfe4. The compare file list is capped at 300, not a complete conflict list.
+- Focused three-version review: src/components/AlertsTab.test.tsx has identical content on both tips (both change generic to slack); no conflict in this file at these refs.
+- src/components/BatchProcessingPanel.tsx has different edits to the same cancelJob call: main guards runningJobId inline; PR returns early if missing, then calls cancelJob(runningJobId). Candidate for manual semantic reconciliation, not a confirmed Git conflict. Preserve guard and explicit job ID; validate surrounding control flow and tests.
+- Local git remote access failed DNS resolution. No actual merge simulation performed. Next: obtain a working checkout with both refs, run a non-destructive three-way merge, resolve actual conflicts, regenerate derived artifacts and run CI. Keep main unchanged and PR draft until validated.
