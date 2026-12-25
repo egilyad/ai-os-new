@@ -2,7 +2,6 @@ name: PR57 Merge Preview
 on:
   push:
     branches: [feat/component-registry-core]
-    paths: ['.github/workflows/pr57-merge-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
