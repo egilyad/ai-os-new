@@ -287,7 +287,6 @@
 - [Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/TOC_Голдратт_для_SuperAgents_OS.md)
 - [Topic Graph: дорожная карта развития](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/TopicGraph_Roadmap.md)
 - [Component Development Map — VisualMind / SuperAgents OS](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/component-development-map.md)
-- [PR #57 — main integration audit](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/pr57-main-integration-audit.md)
 - [SuperAgents OS — Пакет дорожных карт и рекомендаций](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_00_INDEX.md)
 - [Роадмап: LLM-слой (адаптеры, декораторы, реестр, HTTP/SSE, эмбеддинги)](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_01_LLM_LAYER.md)
 - [Роадмап: Движок дебатов (debate-runtime, техники, стратегии, rivals)](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_02_DEBATE_RUNTIME.md)
