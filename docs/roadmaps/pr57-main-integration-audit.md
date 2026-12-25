@@ -400,3 +400,10 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Ported main's per-page description, canonical URL, Open Graph, Twitter and JSON-LD metadata into `scripts/gen-wiki-site.mjs` (bdd19958a101f602a72d171bac01573ebc6e622f). Kept external share assets instead of main's inline share widget. JSON-LD escapes less-than characters before embedding. Generator execution and SEO output validation pending.
 - Compared lockfile package records: main-only changes include dompurify 3.5.1 and react-router / react-router-dom 7.18.8. Feature already locks dompurify 3.5.2 and router pair 7.18.6, with feature root dependency ranges ^3.5.2 and ^7.18.6 respectively. Preserve feature lockfile and package.json together; do not downgrade to main's ^3.4.12 / ^7.15.0 ranges. Router patch upgrade can be reviewed separately after merge. Feature also retains pdfjs-dist 5.4.394.
 - This is not a completed merge. Validate npm ci, typecheck, Wiki generator, sitemap and full CI after integrating main. No main branch changes.
+
+
+## CI failure diagnosis — 2026-12-25
+- CI run 51811552136 at 1c231dac260bd8f44088150b791afbad4da08dfc failed at Wiki docs in sync. Security Audit, Browser Sidecar Unit Tests, Windows Host Authority Build and Presence Focused Tests passed; KGD run 51811552184 passed. Downstream CI jobs were skipped.
+- CI log shows stale docs/inventory.json entry for this audit and a dev-reality-map.md LOC change. The audit's own hash in inventory makes every audit update invalidate the inventory.
+- Excluded this mutable audit path from the inventory generator (9cdbecd002c50e43ffcf970670b215d0ac6f4d4f). Generated inventory and dependent artifacts still need regeneration and commit; this change alone does not make CI green. Investigate LOC metric stability after regeneration.
+- Latest comparison: feature 3623 ahead, main 127 ahead, merge base unchanged. Comparison file list capped at 300. No merge performed.
