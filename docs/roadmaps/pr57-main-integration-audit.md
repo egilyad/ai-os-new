@@ -385,3 +385,11 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Compared `src/components/WikiPanel/wiki-articles.ts` against main, feature and the recorded merge base. All 131 main core article bodies match the base; the feature has 133, including `wikilinks` and `theme-warm-paper`. No main-only core article slug was found. Retain feature corpus and its component-spec and AI Graph Builder registrations when resolving.
 - Both versions of `wiki-component-specs.ts` contain the same six specification slugs (SES, role stochastic search, concept blending, KGD/EK, topic research, agent presence). Feature uses repository-resolvable source paths and keeps original Gmail links in article bodies; preserve this source contract rather than restoring Gmail attachment names as local sources.
 - This is a source reconciliation decision, not a completed Git merge. Verify the six article bodies and source links, then regenerate and validate the Wiki after the actual merge. No generated files were overwritten in this checkpoint.
+
+
+## Assistant test and permission matrix reconciliation — 2026-12-25
+
+- Compared Assistant test against merge base and main: main's only added line narrows the optional veto fixture surface to 'assistant' | 'chat'. Applied that typing to the feature fixture while retaining browser quarantine, approval, lease and audit tests. Commit fd447fd1d95b223119074573f415514babc8bc81.
+- PermissionMatrix uses a child logger on both branches; feature's import-failure call follows the child logger's message + context pattern. Retain the feature call when resolving, subject to type-check.
+- BatchProcessingPanel's feature version already guards missing runningJobId before cancellation; retain the early-return form.
+- These are source-level reconciliation decisions, not a completed merge. No generated artifacts or main files changed. Full CI and a fresh merge preview remain required.
