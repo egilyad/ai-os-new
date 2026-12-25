@@ -412,3 +412,10 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 
 - Commit b369726d8956dc2e972f7d58c6eed9d07046fb4d makes gen-wiki-docs fail if the child reality-map generator cannot start or exits nonzero. Previously spawnSync results were ignored, potentially masking a stale reality map.
 - This does not regenerate the inventory or Wiki artifacts. CI and generated-diff validation remain pending; no merge performed.
+
+## Generated inventory synchronization — 2026-12-25
+
+- Latest CI run 51817358411 confirmed the PR57 audit exclusion was active in the generator but the committed derived artifacts still included the audit (885 vs 884). The generator diff also propagated the corrected total into dev-checks and docs-index.
+- Synchronized docs/inventory.json, src/generated/wiki-docs-inventory.ts, docs/wiki/dev-checks.md, docs/wiki/docs-index.md, and dev-reality-map metrics to the exact output observed in the CI generator run. Source generator already carries the exclusion and matching scope description.
+- The CI log's final source-count delta (637,022 total / 534,364 application LOC) reflects generated TypeScript files refreshed by later Wiki generators in the same job. The updated reality map now matches the final pass.
+- New CI validation is pending. These are generated-artifact synchronization commits, not a merge; main remains untouched.
