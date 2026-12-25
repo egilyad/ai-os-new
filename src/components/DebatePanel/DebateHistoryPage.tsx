@@ -20,10 +20,18 @@ const DebateHistoryPage: React.FC = () => {
     }, []);
 
     useEffect(() => {
+        let mounted = true;
         const unsub = eventBus.onSafe<DebateSession>('debate:updated', () => {
             refreshHistory();
         });
-        return unsub;
+        // Hydration may have completed before this effect subscribed.
+        void sessionManager.ensureHistoryLoaded().then(() => {
+            if (mounted) refreshHistory();
+        });
+        return () => {
+            mounted = false;
+            unsub();
+        };
     }, [refreshHistory]);
 
     const handleToggleExpand = useCallback((id: string) => {
