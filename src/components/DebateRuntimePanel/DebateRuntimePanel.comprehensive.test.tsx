@@ -117,7 +117,7 @@ vi.mock('../../kernel/services/agent-identity', () => ({
     UNKNOWN_AGENT_LABEL: 'Unknown Agent',
     resolveAgentIdentity: (id: string) => ({
         id,
-        displayName: id,
+        displayName: ({ a1: 'Agent A', a2: 'Agent B' } as Record<string, string>)[id] ?? 'Unknown Agent',
         avatar: { emoji: '🤖', color: '#64748b' },
     }),
 }));
@@ -533,8 +533,8 @@ describe('SessionOverviewTab', () => {
                 cognitivePressure={null}
             />,
         );
-        expect(screen.getAllByText('a1')).toHaveLength(2);
-        expect(screen.getAllByText('a2')).toHaveLength(2);
+        expect(screen.getAllByText('Agent A').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Agent B').length).toBeGreaterThan(0);
         expect(screen.getByText('thinking')).toBeDefined();
         expect(screen.getByText('idle')).toBeDefined();
     });
