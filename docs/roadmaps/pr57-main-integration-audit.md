@@ -249,3 +249,14 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - Commits: `4b0acf28b0c77b9c7ea7d915b744ff93aa9e0d75` (DebateRuntime fixture) and `c6c4a6b86f919db44214f694ac475e38c0916023` (DebateLive fixture).
 - Important: the 29/29 green run belongs to the isolated audit branch's baseline, not the current PR branch. The transplanted corrections still require CI on the current PR head. The previous `getAllByText('a1')` count-based patch was superseded by the canonical identity fixture correction.
 - The PR branch remains isolated from `main`; no merge or rebase has been performed.
+
+
+## Current PR-head verification after fixture corrections — 2026-12-25
+
+- Current branch head: `a2a11c559dd13b468bf5eccd2a1768e1f3bdf9c2`.
+- The PR branch is now exactly 5 commits ahead of its preserved checkpoint `backup/pr57-pre-merge-f7a9f29`; the checkpoint remains an ancestor (0 commits behind). This is a narrow, reviewable delta rather than a rewrite of the older branch history.
+- Latest compare against `main`: diverged, 3598 commits ahead and 125 commits behind. This does not identify the actual Git three-way conflict set.
+- Combined commit status is empty, and no workflow run is returned for the current head. The two fixture corrections have therefore not yet been exercised by CI on this PR branch.
+- The isolated baseline run `51664410158` is verified at 29/29 successful jobs, but it must not be substituted for validation of this current head.
+- The available GitHub integration exposes workflow-run inspection and reruns, but no workflow-dispatch operation. Rerunning the older failed job would test the old commit, not these corrections; it was not requested.
+- Keep PR #57 Draft and do not merge/rebase until a fresh CI run and an actual three-way merge result are available.
