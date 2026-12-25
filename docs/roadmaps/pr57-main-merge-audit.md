@@ -28,7 +28,7 @@ File overlap is not a definitive conflict list. GitHub reports non-mergeable but
 ## Actual Git merge-tree diagnostic
 Workflow run: https://github.com/egilyad/ai-os-new/actions/runs/51784425115 (job 160091141348). Diagnostic completed successfully; git merge-tree exit 1 (conflicts). HEAD 2625fe51fc72554006592dab3e3aa9c107ee269b, main 632d98d8669b0d0ebc67152c8b8364f602954980. No branch merge performed.
 
-### Conflict paths (22)
+### Conflict paths (21)
 Generated outputs (12):
 - docs/graph.json
 - docs/inventory.json
@@ -43,7 +43,7 @@ Generated outputs (12):
 - src/generated/wiki-docs-inventory.ts
 - src/generated/wiki-graph.ts
 
-Source and configuration (10):
+Source and configuration (9):
 - index.html
 - package-lock.json
 - scripts/gen-wiki-site.mjs
@@ -54,4 +54,4 @@ Source and configuration (10):
 - src/kernel/services/assistant/assistant-service.test.ts
 - src/kernel/services/cross-tab-lock-service.ts
 
-Correction: the above lists contain 21 paths (12 generated, 9 source/config); the diagnostic log is authoritative. Reconcile source first, regenerate generated outputs, then run npm ci --legacy-peer-deps, typecheck, lint, tests and KGD. Preserve both sides' behavior; no blanket ours/theirs resolution.
+Reconcile source first, regenerate generated outputs, then run npm ci --legacy-peer-deps, typecheck, lint, tests and KGD. Preserve both sides' behavior; no blanket ours/theirs resolution.
