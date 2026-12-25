@@ -9,7 +9,7 @@
     "**/*.worker*"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.3.0"
   },
   "scripts": {
     "dev": "node --max-old-space-size=4096 ./node_modules/vite/bin/vite.js",
