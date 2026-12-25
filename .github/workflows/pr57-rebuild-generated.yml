@@ -21,14 +21,23 @@ jobs:
       - name: Rebuild wiki artifacts
         run: |
           set -euo pipefail
+          npm run gen:wiki-libraries
           npm run gen:docs-inventory
           npm run gen:wiki-manifest
-          npm run gen:wiki-docs
-          npm run gen:wiki-docs-index
+          npm run gen:wiki-connections
           npm run gen:wiki-docs-health
+          npm run gen:wiki-docs-standard
+          npm run gen:wiki-docs-index
+          npm run gen:wiki-system-map
+          npm run gen:wiki-history
+          npm run gen:wiki-capabilities
           npm run gen:docs-graph
           npm run gen:wiki-checks
           npm run gen:wiki-coverage
+          npm run gen:wiki-docs
+          npm run gen:wiki-docs-health
+          npm run gen:wiki-checks
+          npm run gen:wiki-docs
       - name: Commit regenerated outputs
         run: |
           set -euo pipefail
