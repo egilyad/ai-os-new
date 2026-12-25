@@ -1,17 +1,17 @@
 {
   "version": 1,
   "generatedBy": "scripts/gen-docs-inventory.mjs",
-  "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
+  "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts, the PR57 integration audit, and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 885,
+    "documents": 884,
     "byCategory": {
       "repo": 40,
-      "top": 333,
+      "top": 332,
       "audits": 25,
       "wiki": 487
     },
     "byLanguage": {
-      "en": 135,
+      "en": 134,
       "mixed": 268,
       "ru": 482
     }
@@ -2416,14 +2416,6 @@
       "title": "Component Development Map — VisualMind / SuperAgents OS",
       "bytes": 104673,
       "hash": "346ce8bdc94e9b6466be557278b9b9dd9a54f168"
-    },
-    {
-      "path": "docs/roadmaps/pr57-main-integration-audit.md",
-      "category": "top",
-      "language": "en",
-      "title": "PR #57 — main integration audit",
-      "bytes": 45317,
-      "hash": "dba700961647118afa50949b77108172583e4a2d"
     },
     {
       "path": "docs/roadmaps/ROADMAP_00_INDEX.md",
