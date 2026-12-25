@@ -446,3 +446,11 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Commits: `b5ece282` (canonical generated index), `3cc71757` (Wiki index mirror), `b5168f6a` (Wiki inventory mirror).
 - The last observed CI run `51820945900` had passed TypeScript/ESLint and focused security/presence/browser/Windows/KGD jobs; Wiki sync had reported the stale outputs addressed above. GitHub currently returns no push or pull-request workflow run and no combined status for the new head `b5168f6a`. Therefore these reconstructed outputs still need a fresh CI execution; they are not marked as CI-verified.
 - PR #57 remains Draft and unmerged. No changes were made to `main`.
+
+
+## CI run 51825822132 — Wiki metadata formatting
+
+- Fresh CI ran on head `d6173d3c14c8cfd0e1bd376dc3da9a46c709e319`. TypeScript type-check and ESLint passed; Security Audit, Windows Host Authority Build, Browser Sidecar Unit Tests and Presence Focused Tests passed. KGD Focused Tests passed in the paired run `51825822135`.
+- The only failing step was `Wiki docs in sync`. The generator diff was limited to the metadata header formatting in `docs/wiki/docs-index.md` and `docs/wiki/docs-inventory.md`: the generator joins section, status and tags on one blockquote line, while the manually reconstructed mirrors had tags on a separate line.
+- Corrected both generated mirrors to match `scripts/gen-wiki-docs.mjs` formatting in commits `8f6741c2` and `ffbe5081`. The CI log also confirms the inventory (884 documents), manifest (491 articles / 280 panels / 16 sections), docs graph and final docs-health generation complete without command errors; the remaining diff was the two metadata headers.
+- This is a targeted correction based on the exact CI diff. A subsequent CI run is still required to verify the Wiki sync gate and unlock downstream full tests/build. PR #57 remains Draft; no merge or main-branch change.
