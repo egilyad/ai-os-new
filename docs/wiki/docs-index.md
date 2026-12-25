@@ -2,8 +2,8 @@
 
 # Карта документации
 
-> Раздел: **Руководство** · Статус: verified · Теги: документация, навигация, индекс, карта
-
+> Раздел: **Руководство** · Статус: verified
+Теги: документация, навигация, индекс, карта
 Источники: `docs/manifest.json`, `docs/inventory.json`, `scripts/gen-wiki-docs-index.mjs`
 
 # Карта документации
@@ -20,7 +20,7 @@
 - Панель **Wiki** в приложении и сайт `/wiki/` — тот же корпус статей
 - [`docs/manifest.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/manifest.json) — машиночитаемый индекс сущностей (статьи, панели)
 - [`docs/entity-model.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/entity-model.json) — стандарт документации
-- [`docs/inventory.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/inventory.json) — инвентарь всех `docs/**` (884 документа)
+- [`docs/inventory.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/inventory.json) — инвентарь всех `docs/**` (884 документов)
 
 ## Вики по разделам
 
@@ -400,7 +400,6 @@
 **Нормативные справочники:**
 
 **Планы и направления** (не текущее состояние):
-
 - [PR #57 — main integration audit](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/pr57-main-integration-audit.md) — журнал интеграции и проверки CI (исключён из хешируемого инвентаря, но остаётся частью документации)
 
 ## Архив: история и аудиты
