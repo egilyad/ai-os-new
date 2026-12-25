@@ -427,3 +427,12 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Updated the inventory generator's explanatory text to state the exclusion, and synchronized the generated inventory article, docs index, and generated TypeScript mirrors.
 - The latest CI run still fails the Wiki sync step on stale generated outputs; the exact remaining generated diff must be reconciled before treating this gate as green. Other focused jobs (Security Audit, Browser Sidecar, Windows Host Authority, Presence, KGD) passed in that run; dependent full build/test jobs were skipped after Type-check & Lint failed.
 - No merge/rebase performed; PR #57 remains draft.
+
+
+## 2026-12-25 — Wiki Sync follow-up (run 51820945900)
+
+- TypeScript type-check и ESLint прошли; Security Audit, Presence Focused Tests, Windows Host Authority Build и Browser Sidecar Unit Tests прошли. KGD Focused Tests также прошёл отдельным запуском.
+- Блокер остался в шаге Wiki docs in sync: генераторы выявили рассинхронизацию четырёх артефактов — позиция ссылки PR #57 в карте документации, формулировка количества в инвентаре, счётчик документов в `wiki-checks.ts` и производный `wiki-docs-index.ts`.
+- Исправлены генераторные результаты: ссылка PR #57 оставлена в разделе планов и удалена из тематического списка; восстановлены реальные переводы строк перед архивным разделом; инвентарь и checks приведены к 884 документам; TypeScript-артефакт карты пересобран из актуального Markdown.
+- Коммиты исправления: `1f1e1344`, `d7a7c66e`, `29c2478d`, `6a9f5518`, `4873bb66`, `95d9c373`.
+- Новый CI для последнего коммита на момент записи ещё не найден. До повторного запуска Wiki docs in sync и остальных зависимых job статус PR остаётся незавершённым; merge не выполнять.
