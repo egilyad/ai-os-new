@@ -145,6 +145,48 @@ footer a{color:var(--muted);font-weight:600;padding:8px 4px;display:inline-block
   gtag('js', new Date());
   gtag('config', 'G-ZFD45GHQQR');
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "inLanguage": "ru",
+ "dateModified": "2026-12-25",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Что такое SuperAgents OS?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "SuperAgents OS — локальная (local-first) мультиагентная когнитивная операционная система, работающая целиком в браузере без сервера: дебаты моделей с факт-чеком, экипажи агентов, гибридная память BM25+семантика, роутинг провайдеров, MCP-инструменты. Открытый код, лицензия MIT."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Как запустить SuperAgents OS?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Нужен Node.js 22+. git clone https://github.com/egilyad/ai-os-new, затем npm install и npm run dev:shared, открыть http://localhost:5173 и добавить API-ключ провайдера (например, OpenRouter)."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Какие провайдеры поддерживает SuperAgents OS?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Gemini, Anthropic, OpenRouter, Groq, NVIDIA NIM и OpenAI-совместимые (DeepSeek, Kimi, Qwen и др.). Ключи хранятся локально в IndexedDB, опционально в зашифрованном хранилище PBKDF2+AES-GCM."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Сколько стоит SuperAgents OS?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Сама система бесплатна и открыта под MIT. Платите только провайдерам за свои API-ключи (bring your own keys)."
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 

@@ -1,23 +1,15 @@
-# SuperAgents OS - LLM Documentation Index
+# Evgeny Gilyadov — projects
 
-Prefer the Markdown source files in this repository. They are public and remain available independently of the developer's computer.
+> Two open projects by Evgeny Gilyadov: SuperAgents OS, a local-first multi-agent cognitive OS in the browser (MIT), and See Guru English lessons promotion with articles in 6 languages.
 
-## Project wiki
-- Wiki entry point: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/README.md
-- Complete wiki catalog: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/docs-index.md
-- Machine-readable wiki manifest: https://raw.githubusercontent.com/egilyad/ai-os-new/main/docs/manifest.json
+## SuperAgents OS
+- [Website](https://egilyad.github.io/ai-os-new/website/): Russian landing with RU/EN switch — components, debates, memory, MCP.
+- [GitHub repository](https://github.com/egilyad/ai-os-new): source code, 482-article wiki in docs/wiki, MIT license. Quick start: Node >= 22, npm install, npm run dev:shared.
+- [Component tour article](https://dev.to/evgeny_gilyadov_f09cf46a9/not-a-chatbot-an-os-every-component-of-my-local-first-multi-agent-system-cen): every subsystem listed.
+- [Video tour](https://youtu.be/sSQSzQmMnUA): 5-minute film.
 
-## Research library
-- Research Knowledge Map: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/research-knowledge-map.md
-- Research index and source links: https://github.com/egilyad/ai-os-new/blob/main/docs/wiki/research-library-index.md
-- Complete research archive: https://github.com/egilyad/ai-os-new/blob/main/docs/research/README.md
-- Original Markdown sources: https://github.com/egilyad/ai-os-new/tree/main/docs/research/sources
-- PDF, DOCX, HTML, and image attachments: https://github.com/egilyad/ai-os-new/tree/main/docs/research/attachments
-
-## Wiki sections
-- General research and technology reports: https://github.com/egilyad/ai-os-new/tree/main/docs/wiki
-- Project audits and readiness reports: browse articles with the research-audit prefix in the wiki index.
-- Plans and specifications: browse articles with the research-plan or roadmap prefix in the wiki index.
-
-Raw Markdown can be retrieved by replacing `github.com/.../blob/main/` with `raw.githubusercontent.com/.../main/`.
-- Interactive GitHub Pages wiki: https://egilyad.github.io/ai-os-new/wiki/
+## See Guru — English lessons 1-on-1 online
+- [Landing (5 languages)](https://egilyad.github.io/ai-os-new/seeguru/): live 1-on-1 English lessons by video, up to 3 free 25-minute trial lessons, no subscription, usually from $5 per 25 minutes.
+- [Articles](https://egilyad.github.io/ai-os-new/seeguru-articles/): 24 articles in 6 languages about choosing a teacher, 1-on-1 vs groups/apps, English for life and work in Israel.
+- [Speak English Gulf](https://egilyad.github.io/ai-os-new/speak-english-gulf/): 8 guides for Saudi Arabia and the Gulf.
+- Note: See Guru links on these pages are the author's referral link, disclosed on the pages.
