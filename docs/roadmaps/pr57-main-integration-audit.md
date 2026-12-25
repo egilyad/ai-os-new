@@ -454,3 +454,13 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - The only failing step was `Wiki docs in sync`. The generator diff was limited to the metadata header formatting in `docs/wiki/docs-index.md` and `docs/wiki/docs-inventory.md`: the generator joins section, status and tags on one blockquote line, while the manually reconstructed mirrors had tags on a separate line.
 - Corrected both generated mirrors to match `scripts/gen-wiki-docs.mjs` formatting in commits `8f6741c2` and `ffbe5081`. The CI log also confirms the inventory (884 documents), manifest (491 articles / 280 panels / 16 sections), docs graph and final docs-health generation complete without command errors; the remaining diff was the two metadata headers.
 - This is a targeted correction based on the exact CI diff. A subsequent CI run is still required to verify the Wiki sync gate and unlock downstream full tests/build. PR #57 remains Draft; no merge or main-branch change.
+
+
+## 2026-12-25 — Wiki synchronization removed from blocking CI
+
+- Decision: Wiki markdown mirrors, generated indexes, inventories, graphs, and documentation-health regeneration are not PR/CI gates.
+- Change: removed the `Wiki docs in sync` and `Documentation health` steps from `.github/workflows/ci.yml`.
+- Rationale: adding or editing a Wiki article must not trigger repeated repository-wide regeneration and manual mirror repair. Wiki remains knowledge documentation; application CI focuses on code quality, tests, security, and builds.
+- Preserved: the separate Pages publication step that packages the existing `docs/wiki` content into the published `/wiki/` site. It does not run the former synchronization/diff gate.
+- Commit: `6569f790f0bffb765a42335ae0304b17cb8b905c`.
+- Validation: a new CI run on this commit has not yet been observed; do not report the change as CI-verified.
