@@ -51,7 +51,7 @@ test.describe('AI-OS Data Chat', () => {
 
         // Gemini stub returns GEMINI-PATH-42 for both streaming and JSON.
         // 240s: slow runners cold-start Vite preview + first chat round-trip.
-        await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 240000 });
+        await expect(page.getByText('GEMINI-PATH-42', { exact: true }).first()).toBeVisible({ timeout: 240000 });
 
         await page.reload();
         await boot(page);
