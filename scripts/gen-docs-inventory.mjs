@@ -93,6 +93,9 @@ const seenTitles = new Map(); // normalized title -> [paths]
 for (const abs of files) {
     const rel = relative(root, abs).replace(/\\/g, '/');
     if (tracked && !tracked.has(rel.normalize('NFC'))) continue; // untracked draft, not part of the repo
+    // The integration audit records generated-output validation; hashing it would
+    // make every audit update invalidate the generated inventory again.
+    if (rel === 'docs/roadmaps/pr57-main-integration-audit.md') continue;
     if (rel.startsWith('docs/new/')) continue; // drafts live mostly outside git -> out of scope
     const slug = rel.split('/').pop().replace(/\.md$/, '');
     if (SELF_REPORTS.has(slug)) continue;
@@ -130,7 +133,7 @@ for (const it of items) {
 const inventory = {
     version: 1,
     generatedBy: 'scripts/gen-docs-inventory.mjs',
-    scope: 'git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)',
+    scope: 'git-tracked markdown: docs/**/*.md (excluding docs/new drafts, the PR57 integration audit, and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)',
     totals: { documents: items.length, byCategory, byLanguage },
     duplicates: { content: duplicateContent, titles: duplicateTitles.map((d) => d.title) },
     documents: items.sort((a, b) => a.path.localeCompare(b.path)),
