@@ -533,8 +533,8 @@ describe('SessionOverviewTab', () => {
                 cognitivePressure={null}
             />,
         );
-        expect(screen.getByText('a1')).toBeDefined();
-        expect(screen.getByText('a2')).toBeDefined();
+        expect(screen.getAllByText('a1')).toHaveLength(2);
+        expect(screen.getAllByText('a2')).toHaveLength(2);
         expect(screen.getByText('thinking')).toBeDefined();
         expect(screen.getByText('idle')).toBeDefined();
     });
