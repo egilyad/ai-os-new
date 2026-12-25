@@ -378,3 +378,10 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Added a regression test in `src/kernel/services/cross-tab-lock-service.test.ts` for a newer stored fence surviving stale-owner cleanup.
 - Source commit: 978b02823fe4bcc16fef3602208e76571e8dceb6; test commit: a204ce5c3826ec6067ff1161940c3073f2ea25be.
 - Tests not run locally; CI pending. This is a targeted hardening change, not a completed three-way merge. The conflict list above remains the baseline until a fresh merge preview.
+
+
+## Wiki source reconciliation — 2026-12-25
+
+- Compared `src/components/WikiPanel/wiki-articles.ts` against main, feature and the recorded merge base. All 131 main core article bodies match the base; the feature has 133, including `wikilinks` and `theme-warm-paper`. No main-only core article slug was found. Retain feature corpus and its component-spec and AI Graph Builder registrations when resolving.
+- Both versions of `wiki-component-specs.ts` contain the same six specification slugs (SES, role stochastic search, concept blending, KGD/EK, topic research, agent presence). Feature uses repository-resolvable source paths and keeps original Gmail links in article bodies; preserve this source contract rather than restoring Gmail attachment names as local sources.
+- This is a source reconciliation decision, not a completed Git merge. Verify the six article bodies and source links, then regenerate and validate the Wiki after the actual merge. No generated files were overwritten in this checkpoint.
