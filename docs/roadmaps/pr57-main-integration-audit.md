@@ -303,3 +303,14 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - Aligned `package.json` and the root `packages[""].engines` metadata in `package-lock.json` to `>=22.3.0`. The pdfjs dependency itself was not changed.
 - Commits: `d51800319a99660711a73f3204ba0a34e0a998fe` (manifest) and `b53a90dde94db913af531a8553abcfd60203e150` (lockfile).
 - This metadata-only compatibility correction has not been validated by `npm ci`, type-check, tests, or build in this session. The PR branch still needs a fresh CI run and an actual three-way merge validation before merging.
+
+
+## Wiki corpus, generated artifacts, and CI ordering review — 2026-12-25
+
+- Compared `docs/manifest.json` on both branches: `main` contains 482 articles / 273 panel records; the PR branch contains 491 articles / 280 panel records. The PR adds nine article records and seven panel records overall, including Component Registry / research component entries. These are branch snapshots, not counts to add together.
+- `docs/graph.json` also differs materially (784,146 bytes on `main`; 810,961 bytes on the PR branch). It is generated from the documentation corpus and must not be resolved by choosing one side wholesale.
+- The PR changes `scripts/gen-docs-inventory.mjs` to exclude five generated self-report pages instead of the two excluded on `main`. This is a deliberate scope expansion to prevent generated reports from recursively affecting inventory totals; its generated `docs/inventory.json` must be regenerated after the merged document set is established.
+- The PR changes `scripts/gen-wiki-site.mjs` to copy the shared `share.js` and `share.css` assets into the generated static Wiki site. This is an additive site-generation behavior and should be retained if the shared share UI is retained.
+- CI workflow review: `main` triggers pushes only on `main/master`; the PR branch adds all-branch push triggering. Both retain pull-request checks targeting `main/master`. Their documentation-generation command order differs: the PR workflow materializes Wiki documents later and repeats selected Wiki generation/health steps. Do not replace either workflow wholesale; reconcile the intended generation dependency order and keep the branch-push observability only if desired.
+- The current PR has no review threads or submitted reviews recorded. The PR changed-file list contains 789 paths, so the 3607/125 commit divergence must not be interpreted as 789 conflicts or a manageable one-shot file merge.
+- Safe post-merge artifact sequence: merge source Markdown/Wiki corpus and registries first; run the complete documented generator chain on the merged checkout; inspect generated diffs for `docs/wiki`, `docs/manifest.json`, `docs/graph.json`, `docs/inventory.json`, `docs/entity-model.json`, and `src/generated`; then run docs health and CI. No generator was executed in this session and no merge simulation was performed.
