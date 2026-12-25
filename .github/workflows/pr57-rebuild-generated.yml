@@ -1,5 +1,5 @@
 name: PR57 rebuild generated artifacts
-# Refresh after debate history hydration fix.
+# Refresh after debate history test mock update.
 on:
   push:
     branches: [audit/pr57-main-integration]
