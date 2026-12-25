@@ -123,9 +123,13 @@ writeFileSync(resolve(outDir, 'README.md'), idx.join('\n'), 'utf8');
 // dev-reality-map.md is not part of the static corpus (its body is derived
 // from live repo metrics) — regenerate it after the mirror is rebuilt, so a
 // standalone `gen-wiki-docs` run leaves docs/wiki complete and CI-stable.
-spawnSync(process.execPath, [resolve(root, 'scripts/gen-reality-map.mjs')], {
+const realityMap = spawnSync(process.execPath, [resolve(root, 'scripts/gen-reality-map.mjs')], {
     cwd: root,
     stdio: 'inherit',
 });
+if (realityMap.error) throw realityMap.error;
+if (realityMap.status !== 0) {
+    throw new Error(`Reality map generation failed (status: ${realityMap.status}, signal: ${realityMap.signal})`);
+}
 
 console.log(`wiki docs: ${WIKI_ARTICLES.length} articles -> docs/wiki/`);
