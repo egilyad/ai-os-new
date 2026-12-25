@@ -333,3 +333,39 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - Focused three-version review: src/components/AlertsTab.test.tsx has identical content on both tips (both change generic to slack); no conflict in this file at these refs.
 - src/components/BatchProcessingPanel.tsx has different edits to the same cancelJob call: main guards runningJobId inline; PR returns early if missing, then calls cancelJob(runningJobId). Candidate for manual semantic reconciliation, not a confirmed Git conflict. Preserve guard and explicit job ID; validate surrounding control flow and tests.
 - Local git remote access failed DNS resolution. No actual merge simulation performed. Next: obtain a working checkout with both refs, run a non-destructive three-way merge, resolve actual conflicts, regenerate derived artifacts and run CI. Keep main unchanged and PR draft until validated.
+
+
+## Actual three-way merge preview — 2026-12-25
+
+- Read-only GitHub Actions run: https://github.com/egilyad/ai-os-new/actions/runs/51810799093 (job 160175138516).
+- Tested PR a237d18b7fce0975bc8b2c36b30953c1f019b0e1, main 1090c8ecfa6d056d991042eed6c056853a521623, merge base d0c323fcf4c7022e1f3ec844232b5173e255bfe4.
+- git merge-tree --write-tree --messages returned a conflicted merge tree (21 paths). Workflow success means preview executed, not that merge is clean. Neither branch was modified by preview.
+- Exact conflict paths:
+- `docs/graph.json` (content)
+- `docs/inventory.json` (content)
+- `docs/manifest.json` (content)
+- `docs/wiki/README.md` (content)
+- `docs/wiki/dev-reality-map.md` (content)
+- `docs/wiki/docs-health.md` (content)
+- `index.html` (content)
+- `package-lock.json` (content)
+- `scripts/gen-wiki-site.mjs` (content)
+- `src/components/BatchProcessingPanel.tsx` (content)
+- `src/components/RolesPanel/PermissionMatrix.tsx` (content)
+- `src/components/WikiPanel/wiki-articles.ts` (content)
+- `src/components/WikiPanel/wiki-component-specs.ts` (add/add)
+- `src/generated/wiki-checks.ts` (content)
+- `src/generated/wiki-coverage.ts` (content)
+- `src/generated/wiki-docs-health.ts` (content)
+- `src/generated/wiki-docs-index.ts` (content)
+- `src/generated/wiki-docs-inventory.ts` (content)
+- `src/generated/wiki-graph.ts` (content)
+- `src/kernel/services/assistant/assistant-service.test.ts` (content)
+- `src/kernel/services/cross-tab-lock-service.ts` (content)
+
+### Resolution order
+1. Resolve source and config conflicts: BatchProcessingPanel, PermissionMatrix, wiki-articles, wiki-component-specs, assistant-service.test, cross-tab-lock-service, index.html, package-lock.json, gen-wiki-site.mjs. Review both sides against base; preserve functional changes from both.
+2. Regenerate derived Wiki artifacts after source reconciliation (docs/graph.json, docs/inventory.json, docs/manifest.json, generated Wiki pages and src/generated/wiki-*). Check whether each docs/wiki conflict is generated or manually maintained before regenerating.
+3. Run full CI on a separate integration branch, verify generated diff and repeat merge preview against current main. Do not merge PR until validated.
+
+Preview workflow is read-only (contents: read), triggers on its own path changes and supports manual dispatch. No merge/rebase performed. The successful preview job is not a successful merge.
