@@ -407,3 +407,8 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - CI log shows stale docs/inventory.json entry for this audit and a dev-reality-map.md LOC change. The audit's own hash in inventory makes every audit update invalidate the inventory.
 - Excluded this mutable audit path from the inventory generator (9cdbecd002c50e43ffcf970670b215d0ac6f4d4f). Generated inventory and dependent artifacts still need regeneration and commit; this change alone does not make CI green. Investigate LOC metric stability after regeneration.
 - Latest comparison: feature 3623 ahead, main 127 ahead, merge base unchanged. Comparison file list capped at 300. No merge performed.
+
+## Wiki generator failure propagation — 2026-12-25
+
+- Commit b369726d8956dc2e972f7d58c6eed9d07046fb4d makes gen-wiki-docs fail if the child reality-map generator cannot start or exits nonzero. Previously spawnSync results were ignored, potentially masking a stale reality map.
+- This does not regenerate the inventory or Wiki artifacts. CI and generated-diff validation remain pending; no merge performed.
