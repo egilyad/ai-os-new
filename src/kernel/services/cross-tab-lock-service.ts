@@ -98,11 +98,17 @@ export class DistributedLockService implements IDistributedLock {
         const db = getDexieDb();
         for (const [key, info] of [...this._heldLocks]) {
             try {
-                const raw = await db.keyValue.get(key);
-                const existing = parseLockRecord(raw?.value);
-                if (existing && existing.ownerId === this._ownerId) {
-                    await db.keyValue.delete(key);
-                }
+                await db.transaction('rw', db.keyValue, async () => {
+                    const raw = await db.keyValue.get(key);
+                    const existing = parseLockRecord(raw?.value);
+                    if (
+                        existing &&
+                        existing.ownerId === this._ownerId &&
+                        existing.fencingToken === info.fencingToken
+                    ) {
+                        await db.keyValue.delete(key);
+                    }
+                });
             } catch {
                 /* best-effort on unload */
             }
