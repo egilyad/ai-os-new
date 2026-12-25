@@ -14,6 +14,7 @@ vi.mock('../../kernel/instances', () => {
             off: vi.fn(),
         },
         sessionManager: {
+            ensureHistoryLoaded: async () => {},
             getDebateHistory: () => [],
             getTerminalHistory: async () => [],
         },
