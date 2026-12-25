@@ -419,3 +419,11 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Synchronized docs/inventory.json, src/generated/wiki-docs-inventory.ts, docs/wiki/dev-checks.md, docs/wiki/docs-index.md, and dev-reality-map metrics to the exact output observed in the CI generator run. Source generator already carries the exclusion and matching scope description.
 - The CI log's final source-count delta (637,022 total / 534,364 application LOC) reflects generated TypeScript files refreshed by later Wiki generators in the same job. The updated reality map now matches the final pass.
 - New CI validation is pending. These are generated-artifact synchronization commits, not a merge; main remains untouched.
+
+## Wiki self-reference and discoverability correction — 2026-12-25
+
+- CI run 51818172016 confirmed the inventory count is now 884 and the inventory generator itself is deterministic, but the regenerated docs index dropped the PR57 audit because it is intentionally excluded from the hashed inventory.
+- Added an explicit PR57 audit link to the docs-index generator so this working audit remains discoverable without reintroducing a self-referential hash.
+- Updated the inventory generator's explanatory text to state the exclusion, and synchronized the generated inventory article, docs index, and generated TypeScript mirrors.
+- The latest CI run still fails the Wiki sync step on stale generated outputs; the exact remaining generated diff must be reconciled before treating this gate as green. Other focused jobs (Security Audit, Browser Sidecar, Windows Host Authority, Presence, KGD) passed in that run; dependent full build/test jobs were skipped after Type-check & Lint failed.
+- No merge/rebase performed; PR #57 remains draft.
