@@ -55,3 +55,13 @@ Source and configuration (9):
 - src/kernel/services/cross-tab-lock-service.ts
 
 Reconcile source first, regenerate generated outputs, then run npm ci --legacy-peer-deps, typecheck, lint, tests and KGD. Preserve both sides' behavior; no blanket ours/theirs resolution.
+
+
+## Review checkpoint: source/config reconciliation
+
+- PermissionMatrix: aligned import failure logging with main (structured logger).
+- index.html: retain feature version with external share.js/share.css and manifest; inline main share script conflicts with script-src 'self'. Confirmed the referenced public assets exist on this branch.
+- wiki-articles.ts: retain feature additions (AI Graph Builder, component specs, wikilinks and warm paper); main lines are present in the feature version.
+- wiki-component-specs.ts: same six article slugs on both sides; retain feature version with repository-resolvable sources and original Gmail links in bodies. Verify link integrity in CI.
+- package.json and package-lock.json: feature root dependency declarations agree (dompurify ^3.5.2, react-router-dom ^7.18.6, pdfjs-dist 5.4.394); retain the matching feature pair pending npm ci validation. Main has older versions of the first two and no pdfjs-dist.
+- These are manual reconciliation decisions on the audit branch, not a completed Git merge. No merge ancestry or successful integration CI is claimed. Generated artifacts must be rebuilt from the integrated source, not resolved by hand. Main and PR #57 remain untouched.
