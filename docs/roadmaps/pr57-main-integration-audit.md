@@ -286,3 +286,12 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - `src/kernel/services/project-graph/run-provenance-link-service.test.ts` differs between refs, but both versions still use a broad constructor dependency double-cast in the fake. This is not a new regression isolated to one side; tighten the fake to the service's actual dependency contract in a dedicated test-only change before final validation, rather than treating the formatting-only PR change as a type-safety fix.
 - No workflow run or combined status is returned for the current PR head. This review is static source comparison only; it does not replace Git merge simulation or CI.
 - `main` and PR remain divergent (3601 ahead / 125 behind as reported by compare). No merge, rebase, or main-branch write was performed.
+
+
+## Typed provenance fixture follow-up — 2026-12-25
+
+- Compared `RunProvenanceLinkService` and its test fixture on `main` and `feat/component-registry-core`. The production service source is byte-identical at the reviewed refs; the fixture was the remaining local test-quality issue.
+- Replaced the fixture's broad `as unknown as ConstructorParameters<...>[0]` and `as never` casts with explicit `AddNodeInput`, `AddEdgeInput`, `ProjectGraphNode`, and `ProjectGraphEdge` contracts. The service is now constructed directly from the typed fake dependencies.
+- This is a focused test-only correction. It has been committed to the PR branch as `78b8af1e31805236e10ec3f5762d4e3ee6645dce`.
+- CI workflow review confirms both `main` and PR workflow set `NODE_VERSION: '22'`; setup-node resolves the current Node 22 line. The PR's `pdfjs-dist@5.4.394` engine range still excludes Node 22.0–22.2, while root `engines.node` says `>=22.0.0`. This remains a declared-support mismatch for consumers pinning early Node 22 releases; choose either a root minimum of `>=22.3.0` or a compatible pdfjs version after checking the actual deployment/support policy. No engine or dependency change was made in this checkpoint.
+- No local checkout/test runner is available in this session, so the updated fixture has not been executed here. No CI run has been observed for the new commit yet. No merge/rebase or three-way merge simulation was performed.
