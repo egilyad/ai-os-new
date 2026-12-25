@@ -1,5 +1,5 @@
 name: PR57 rebuild generated artifacts
-# Refresh after debate history test mock update.
+# Refresh after Gemini chat E2E marker fix.
 on:
   push:
     branches: [audit/pr57-main-integration]
