@@ -227,3 +227,12 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - Commits: Wiki mirror synchronization `3240449` through `cd6dc4f`; SPA Share fix `ccd6ce8`; focused test `e67041e`, origin-independent URL assertions `6ec43bd`.
 - CI run `51586719788` (run #3528) started on the first implementation head; Browser Sidecar tests passed while type-check/lint, security, Windows Host Authority, Presence and KGD were still running at the last inspection. A subsequent CI run #3529 was queued for the latest test assertion commit. No complete green CI result is claimed yet.
 - No changes to `main`; PR #57 remains Draft and unmerged. Full test/build/E2E validation remains gated on the fresh CI result.
+
+
+## CI triage — 2026-12-25
+
+- Rechecked the current branch tip: `f7a9f29850056dc2c20938f10d67b0d8ac140d4e` (`ci: materialize wiki before documentation health checks`). This is newer than the PR body’s previously recorded head `117321c`; the PR description is stale and must be refreshed before review/merge.
+- Compared the latest full CI run `51623947680`: Type-check & Lint, Wiki docs in sync, Security Audit, Windows Host Authority Build, Browser Sidecar Unit Tests, Presence Focused Tests, Build, dependency graph, circular dependency, coverage, unit tests, and all full-test shards except one completed successfully.
+- The only failing shard was `Full Unit Tests (components-a)`, in `DebateRuntimePanel.comprehensive.test.tsx` → `SessionOverviewTab renders topology and agent states`. The assertion `getByText('a1')` was ambiguous because the identifier appears in both the avatar's character label and the adjacent display label; the same condition applies to `a2`.
+- Updated those two assertions to explicitly expect the two rendered matches. Commit: `0ecfbfea641b185ec0edc735a3e6a62c208b5497`.
+- The rerun for the test correction is not yet visible. Do not mark CI green until the new run completes. No merge/rebase has been performed; PR #57 remains Draft.
