@@ -236,3 +236,16 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - The only failing shard was `Full Unit Tests (components-a)`, in `DebateRuntimePanel.comprehensive.test.tsx` → `SessionOverviewTab renders topology and agent states`. The assertion `getByText('a1')` was ambiguous because the identifier appears in both the avatar's character label and the adjacent display label; the same condition applies to `a2`.
 - Updated those two assertions to explicitly expect the two rendered matches. Commit: `0ecfbfea641b185ec0edc735a3e6a62c208b5497`.
 - The rerun for the test correction is not yet visible. Do not mark CI green until the new run completes. No merge/rebase has been performed; PR #57 remains Draft.
+
+
+## Debate identity test corrections — verified baseline transplant — 2026-12-25
+
+- Investigated the earlier `components-a` failure against isolated branch `audit/pr57-debate-identity-fixes`.
+- Verified GitHub Actions run `51664410158` on baseline commit `eea82a9823b82ad64f9d737e90135990dcc494fb`: all 29 jobs completed successfully, including Build, Security Audit, coverage and all full-unit-test shards.
+- The green baseline's exact test corrections address two fixture-contract mismatches:
+  - `DebateRuntimePanel.comprehensive.test.tsx`: mock identity resolver now maps `a1/a2` to `Agent A/Agent B`; assertions check resolved display names rather than raw IDs.
+  - `DebateLive.comprehensive.test.tsx`: mock resolver returns `Unknown Agent` for `agent-1`, allowing the test to exercise the documented topology-label fallback.
+- Applied only these focused test-fixture corrections to `feat/component-registry-core`; no production component changes or broader debate-runtime service changes were copied from the audit branch.
+- Commits: `4b0acf28b0c77b9c7ea7d915b744ff93aa9e0d75` (DebateRuntime fixture) and `c6c4a6b86f919db44214f694ac475e38c0916023` (DebateLive fixture).
+- Important: the 29/29 green run belongs to the isolated audit branch's baseline, not the current PR branch. The transplanted corrections still require CI on the current PR head. The previous `getAllByText('a1')` count-based patch was superseded by the canonical identity fixture correction.
+- The PR branch remains isolated from `main`; no merge or rebase has been performed.
