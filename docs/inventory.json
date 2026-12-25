@@ -3,17 +3,17 @@
   "generatedBy": "scripts/gen-docs-inventory.mjs",
   "scope": "git-tracked markdown: docs/**/*.md (excluding docs/new drafts and the self-report pages docs-health, docs-inventory, dev-reality-map, dev-checks, docs-index) plus repository entry docs (root *.md, .superagents/**, src/kernel/DEPENDENCY_MAP.md)",
   "totals": {
-    "documents": 886,
+    "documents": 887,
     "byCategory": {
       "repo": 40,
       "top": 334,
       "audits": 25,
-      "wiki": 487
+      "wiki": 488
     },
     "byLanguage": {
       "en": 136,
       "mixed": 268,
-      "ru": 482
+      "ru": 483
     }
   },
   "duplicates": {
@@ -2430,8 +2430,8 @@
       "category": "top",
       "language": "en",
       "title": "PR #57 / main integration audit",
-      "bytes": 5011,
-      "hash": "023c0483a0ff572d826893d57595dcfb1d9fb9a0"
+      "bytes": 5828,
+      "hash": "4418f5d21336197e58951d66b049c8a4794fdb5a"
     },
     {
       "path": "docs/roadmaps/ROADMAP_00_INDEX.md",
@@ -6952,6 +6952,14 @@
       "title": "Статистика тестов",
       "bytes": 1926,
       "hash": "89ccb3e2963f0223be92de0f54e930c44f5e2626"
+    },
+    {
+      "path": "docs/wiki/theme-warm-paper.md",
+      "category": "wiki",
+      "language": "ru",
+      "title": "Единая палитра Warm Paper",
+      "bytes": 2528,
+      "hash": "a037a49b3ea59ffcc7e4f9551f6deffb006088dc"
     },
     {
       "path": "docs/wiki/weekly-commits.md",

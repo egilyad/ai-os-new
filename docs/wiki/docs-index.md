@@ -20,7 +20,7 @@
 - Панель **Wiki** в приложении и сайт `/wiki/` — тот же корпус статей
 - [`docs/manifest.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/manifest.json) — машиночитаемый индекс сущностей (статьи, панели)
 - [`docs/entity-model.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/entity-model.json) — стандарт документации
-- [`docs/inventory.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/inventory.json) — инвентарь всех `docs/**` (885 документов)
+- [`docs/inventory.json`](https://github.com/egilyad/ai-os-new/blob/main/docs/inventory.json) — инвентарь всех `docs/**` (887 документов)
 
 ## Вики по разделам
 
@@ -288,6 +288,7 @@
 - [Topic Graph: дорожная карта развития](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/TopicGraph_Roadmap.md)
 - [Component Development Map — VisualMind / SuperAgents OS](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/component-development-map.md)
 - [PR #57 — main integration audit](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/pr57-main-integration-audit.md)
+- [PR #57 / main integration audit](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/pr57-main-merge-audit.md)
 - [SuperAgents OS — Пакет дорожных карт и рекомендаций](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_00_INDEX.md)
 - [Роадмап: LLM-слой (адаптеры, декораторы, реестр, HTTP/SSE, эмбеддинги)](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_01_LLM_LAYER.md)
 - [Роадмап: Движок дебатов (debate-runtime, техники, стратегии, rivals)](https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_02_DEBATE_RUNTIME.md)
