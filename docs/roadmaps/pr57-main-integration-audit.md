@@ -270,3 +270,19 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - No workflow run is currently returned for the latest PR branch head `ada91513827dbc5051e68e2f7d6628aea5fa0872`, despite the branch workflow's push trigger. This is an execution/visibility gap, not a passing CI result.
 - The available GitHub actions connector exposes run inspection and rerun operations, but not `workflow_dispatch`; no unsupported dispatch call was attempted.
 - Next validation action is a manual CI dispatch against `feat/component-registry-core`, then inspect all jobs and fix any newly exposed failures. Keep PR #57 Draft and unmerged until that run is green and a real three-way merge is available.
+
+
+## Focused high-risk path review — 2026-12-25 (current branch tip `761810e`)
+
+- `src/kernel/services/cross-tab-state.ts` has the exact same blob on `main` and this PR branch (`6dfc882`). No cross-tab code merge is required for this file at the reviewed refs.
+- `index.html` is a genuine integration point:
+  - `main` contains the SEO metadata and a self-contained inline share menu/script.
+  - The PR branch contains the PWA/mobile metadata (manifest, theme-color, Apple web-app settings), plus external `share.css` / `share.js`.
+  - The PR version already retains the same title, description, canonical URL, Open Graph and Twitter metadata seen on main. The safe merge target is therefore to retain the PR PWA/share externalization and ensure the complete main SEO metadata is preserved; do not paste the inline main share widget over the PR implementation.
+- `package.json` / `package-lock.json` require a deliberate dependency reconciliation:
+  - Both root manifests declare Node `>=22.0.0`.
+  - The PR adds `pdfjs-dist@5.4.394`; its lockfile package metadata declares Node `>=20.16.0 || >=22.3.0`. The current root engine range therefore claims support for Node 22.0–22.2 even though this dependency does not.
+  - Main and PR also carry different dependency versions (including DOMPurify and React Router). Do not replace either lockfile wholesale; reconcile manifests first, then regenerate the lockfile under the selected supported Node version and rerun security/type/build checks.
+- `src/kernel/services/project-graph/run-provenance-link-service.test.ts` differs between refs, but both versions still use a broad constructor dependency double-cast in the fake. This is not a new regression isolated to one side; tighten the fake to the service's actual dependency contract in a dedicated test-only change before final validation, rather than treating the formatting-only PR change as a type-safety fix.
+- No workflow run or combined status is returned for the current PR head. This review is static source comparison only; it does not replace Git merge simulation or CI.
+- `main` and PR remain divergent (3601 ahead / 125 behind as reported by compare). No merge, rebase, or main-branch write was performed.
