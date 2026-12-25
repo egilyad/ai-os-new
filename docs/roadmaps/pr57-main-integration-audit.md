@@ -260,3 +260,13 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - The isolated baseline run `51664410158` is verified at 29/29 successful jobs, but it must not be substituted for validation of this current head.
 - The available GitHub integration exposes workflow-run inspection and reruns, but no workflow-dispatch operation. Rerunning the older failed job would test the old commit, not these corrections; it was not requested.
 - Keep PR #57 Draft and do not merge/rebase until a fresh CI run and an actual three-way merge result are available.
+
+
+## CI trigger configuration check — 2026-12-25
+
+- Compared `.github/workflows/ci.yml` on `main` and `feat/component-registry-core`.
+- PR branch workflow SHA: `7c65baf647dea11d0caafc7d7cd76ecfd3d7794c`; main workflow SHA: `b8ef69be97067c80335988e83900be500e121e9c`.
+- The PR branch CI explicitly triggers on pushes to all branches (`branches: ['**']`), pull requests targeting `main/master`, and `workflow_dispatch`. Thus the workflow definition itself includes both automatic feature-branch push validation and a manual run path.
+- No workflow run is currently returned for the latest PR branch head `ada91513827dbc5051e68e2f7d6628aea5fa0872`, despite the branch workflow's push trigger. This is an execution/visibility gap, not a passing CI result.
+- The available GitHub actions connector exposes run inspection and rerun operations, but not `workflow_dispatch`; no unsupported dispatch call was attempted.
+- Next validation action is a manual CI dispatch against `feat/component-registry-core`, then inspect all jobs and fix any newly exposed failures. Keep PR #57 Draft and unmerged until that run is green and a real three-way merge is available.
