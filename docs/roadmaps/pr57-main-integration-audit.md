@@ -369,3 +369,12 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 3. Run full CI on a separate integration branch, verify generated diff and repeat merge preview against current main. Do not merge PR until validated.
 
 Preview workflow is read-only (contents: read), triggers on its own path changes and supports manual dispatch. No merge/rebase performed. The successful preview job is not a successful merge.
+
+
+## Cross-tab lock integration checkpoint — 2026-12-25
+
+- Reviewed both branch versions of `src/kernel/services/cross-tab-lock-service.ts`. PR tracks resource, TTL and fencing token in held-lock metadata; main tracks full acquisition records. Preserve the PR representation.
+- Hardened unload cleanup: read and delete now occur in one Dexie read/write transaction, and deletion requires both matching owner and fencing token. This prevents stale unload cleanup from deleting a newer fence with the same owner ID.
+- Added a regression test in `src/kernel/services/cross-tab-lock-service.test.ts` for a newer stored fence surviving stale-owner cleanup.
+- Source commit: 978b02823fe4bcc16fef3602208e76571e8dceb6; test commit: a204ce5c3826ec6067ff1161940c3073f2ea25be.
+- Tests not run locally; CI pending. This is a targeted hardening change, not a completed three-way merge. The conflict list above remains the baseline until a fresh merge preview.
