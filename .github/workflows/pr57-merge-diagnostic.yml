@@ -1,0 +1,31 @@
+name: PR57 integration merge diagnostic
+on:
+  push:
+    branches: [audit/pr57-main-integration]
+    paths: ['.github/workflows/pr57-merge-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  merge-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect merge without modifying branches
+        shell: bash
+        run: |
+          set -u
+          git fetch origin main
+          echo "HEAD=$(git rev-parse HEAD)"
+          echo "MAIN=$(git rev-parse origin/main)"
+          echo "BASE=$(git merge-base HEAD origin/main)"
+          set +e
+          git merge-tree --write-tree --name-only HEAD origin/main > /tmp/merge-report.txt 2>&1
+          status=$?
+          set -e
+          cat /tmp/merge-report.txt
+          echo "merge-tree exit status: $status"
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
