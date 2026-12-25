@@ -436,3 +436,13 @@ Preview workflow is read-only (contents: read), triggers on its own path changes
 - Исправлены генераторные результаты: ссылка PR #57 оставлена в разделе планов и удалена из тематического списка; восстановлены реальные переводы строк перед архивным разделом; инвентарь и checks приведены к 884 документам; TypeScript-артефакт карты пересобран из актуального Markdown.
 - Коммиты исправления: `1f1e1344`, `d7a7c66e`, `29c2478d`, `6a9f5518`, `4873bb66`, `95d9c373`.
 - Новый CI для последнего коммита на момент записи ещё не найден. До повторного запуска Wiki docs in sync и остальных зависимых job статус PR остаётся незавершённым; merge не выполнять.
+
+
+## 2026-12-25 — Canonical generator reconstruction
+
+- The prior manual repair of `src/generated/wiki-docs-index.ts` used the rendered `docs/wiki/docs-index.md` as its input. That was the wrong source: the canonical generator builds this TypeScript artifact directly from `docs/manifest.json` and `docs/inventory.json`.
+- Reconstructed the generator output using the exact sequence and templates in `scripts/gen-wiki-docs-index.mjs`, with the current manifest (491 articles / 16 sections) and inventory (884 documents). Restored `src/generated/wiki-docs-index.ts` from those canonical inputs.
+- Rebuilt `docs/wiki/docs-index.md` from the canonical generated body and the Wiki article metadata; rebuilt `docs/wiki/docs-inventory.md` from `src/generated/wiki-docs-inventory.ts` and its Wiki metadata. The audit link remains exactly once in the planned-directions section.
+- Commits: `b5ece282` (canonical generated index), `3cc71757` (Wiki index mirror), `b5168f6a` (Wiki inventory mirror).
+- The last observed CI run `51820945900` had passed TypeScript/ESLint and focused security/presence/browser/Windows/KGD jobs; Wiki sync had reported the stale outputs addressed above. GitHub currently returns no push or pull-request workflow run and no combined status for the new head `b5168f6a`. Therefore these reconstructed outputs still need a fresh CI execution; they are not marked as CI-verified.
+- PR #57 remains Draft and unmerged. No changes were made to `main`.
