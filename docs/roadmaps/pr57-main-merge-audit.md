@@ -17,3 +17,10 @@
 
 ## Limitations and next steps
 File overlap is not a definitive conflict list. GitHub reports non-mergeable but exact conflict markers require a real three-way merge in a working checkout. Preserve See Guru landing, lessons, website publications, sitemap and robots changes from main. Resolve source conflicts, regenerate docs, run full CI and KGD before considering promotion. Do not merge this audit PR into main or modify PR #57 until integration is validated.
+
+## Follow-up: source comparison
+- BatchProcessingPanel cancellation in main and feature is behaviorally equivalent for a nonempty runningJobId: both call cancelJob(runningJobId). Feature uses an early return. Keep feature implementation unless other changes require reconciliation.
+- AlertsTab.test.tsx has identical blob SHA 2022280b5e2d7733e1f67e05bfc4036dabb255fa in both branches.
+- Main changes 75 paths from the merge base. These include generated wiki outputs, new See Guru lessons and website publications, and kernel service/test changes; integration must include more than the initially identified overlaps.
+- index.html main includes canonical and social metadata plus share UI; preserve feature CSP and verify script-src compatibility of share UI before release.
+- No source changes applied in this follow-up. A real checkout with Git merge support remains necessary to enumerate actual conflicts and run validation.
