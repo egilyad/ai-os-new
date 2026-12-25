@@ -1,0 +1,39 @@
+name: PR57 isolated integration merge
+on:
+  push:
+    branches: [audit/pr57-main-integration]
+    paths: ['.github/workflows/pr57-integration-merge.yml']
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audit/pr57-main-integration
+          fetch-depth: 0
+      - name: Merge pinned main into isolated audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MAIN=632d98d8669b0d0ebc67152c8b8364f602954980
+          git merge-base --is-ancestor "$MAIN" HEAD && exit 0
+          if git merge --no-commit --no-ff "$MAIN"; then
+            echo "Clean merge"
+          else
+            mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
+            test "${#conflicts[@]}" -gt 0
+            for f in "${conflicts[@]}"; do
+              case "$f" in
+                docs/graph.json|docs/inventory.json|docs/manifest.json|docs/wiki/README.md|docs/wiki/dev-reality-map.md|docs/wiki/docs-health.md|src/generated/wiki-checks.ts|src/generated/wiki-coverage.ts|src/generated/wiki-docs-health.ts|src/generated/wiki-docs-index.ts|src/generated/wiki-docs-inventory.ts|src/generated/wiki-graph.ts|index.html|package-lock.json|scripts/gen-wiki-site.mjs|src/components/BatchProcessingPanel.tsx|src/components/RolesPanel/PermissionMatrix.tsx|src/components/WikiPanel/wiki-articles.ts|src/components/WikiPanel/wiki-component-specs.ts|src/kernel/services/assistant/assistant-service.test.ts|src/kernel/services/cross-tab-lock-service.ts)
+                  git checkout --ours -- "$f"; git add -- "$f";;
+                *) echo "Unexpected conflict: $f"; git merge --abort; exit 1;;
+              esac
+            done
+          fi
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git commit -m "audit: merge pinned main into PR57 integration branch"
+          git push origin HEAD:refs/heads/audit/pr57-main-integration
