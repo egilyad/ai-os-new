@@ -49,8 +49,7 @@ test.describe('AI-OS Data Chat', () => {
         await box.fill('e2e ping 42');
         await page.getByRole('button', { name: 'Send', exact: true }).click();
 
-        // Either transport marker proves the mocked provider reply rendered
-        // (SSE-PATH-42 via streaming, JSON-PATH-42 via plain JSON).
+        // Gemini stub returns GEMINI-PATH-42 for both streaming and JSON.
         // 240s: slow runners cold-start Vite preview + first chat round-trip.
         await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 240000 });
 
