@@ -1,3 +1,7 @@
+import { RoleCharacter } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
+import { generateCanonicalAgentAvatar } from '../../kernel/services/agent-avatar-palette';
+
 // Clawd (Claude Code mascot) icon set — `public/icons/clawd/*.svg`.
 // State icons used as deterministic per-agent avatars when no explicit status.
 const CLAWD_STATE_ICONS = [
@@ -21,63 +25,15 @@ const STATUS_TO_CLAWD: Record<string, string> = {
     error: 'error',
 };
 
-const COLORS = [
-    '#3b82f6',
-    '#10b981',
-    '#a855f7',
-    '#f59e0b',
-    '#ef4444',
-    '#06b6d4',
-    '#ec4899',
-    '#8b5cf6',
-    '#14b8a6',
-    '#f97316',
-    '#6366f1',
-    '#84cc16',
-];
-
-const EMOJIS = [
-    '🤖',
-    '🧠',
-    '⚡',
-    '🔧',
-    '📊',
-    '🛡️',
-    '🎯',
-    '💡',
-    '🔬',
-    '🎨',
-    '📝',
-    '🚀',
-    '🧪',
-    '🏗️',
-    '🔍',
-    '⚙️',
-    '🌐',
-    '🧩',
-    '💻',
-    '🎪',
-];
-
-function hashString(str: string): number {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash);
-}
-
 export function getAgentAvatar(agentId: string): { color: string; emoji: string } {
-    const safeId = agentId || 'unknown';
-    const h = hashString(safeId);
-    return {
-        color: COLORS[h % COLORS.length]!,
-        emoji: EMOJIS[h % EMOJIS.length]!,
-    };
+    const avatar = generateCanonicalAgentAvatar(agentId || 'unknown');
+    return { color: avatar.color, emoji: avatar.emoji };
 }
 
 interface AgentAvatarProps {
     agentId: string;
+    /** Opt-in local character outfit; explicit image URLs retain priority. */
+    visualKind?: RoleVisualKind;
     name?: string;
     size?: number | 'sm' | 'md' | 'lg';
     ring?: boolean;
@@ -91,15 +47,24 @@ interface AgentAvatarProps {
     showStatus?: boolean;
 }
 
+function hashString(value: string): number {
+    let hash = 0;
+    for (let index = 0; index < value.length; index++) {
+        hash = (hash * 31 + value.charCodeAt(index)) | 0;
+    }
+    return hash >>> 0;
+}
+
 const SIZE_MAP: Record<string, number> = { sm: 32, md: 40, lg: 64 };
 
 export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     agentId,
+    visualKind,
     name,
     size = 40,
     ring = false,
-    emoji,
     color,
+    emoji,
     url,
     status,
     showStatus = false,
@@ -107,8 +72,8 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
     const px = typeof size === 'string' ? SIZE_MAP[size] ?? 40 : size;
     const fallback = getAgentAvatar(agentId || 'unknown');
     const resolvedColor = color ?? fallback.color;
-    const tip = emoji ? `${name || agentId} ${emoji}` : name || agentId;
-    const dotColor = status === 'active' ? '#22c55e' : status === 'paused' ? '#f59e0b' : status === 'error' ? '#ef4444' : null;
+    const tip = name?.trim() || 'Unknown Agent';
+    const dotColor = status === 'active' ? 'var(--success)' : status === 'paused' ? 'var(--warning)' : status === 'error' ? 'var(--error)' : null;
 
     if (url) {
         return (
@@ -127,7 +92,45 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                         userSelect: 'none',
                     }}
                 />
-                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid #0f172a` }} />}
+                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)` }} />}
+            </div>
+        );
+    }
+
+    if (visualKind) {
+        return (
+            <div style={{ position: 'relative', width: px, height: px, flexShrink: 0 }}>
+                <RoleCharacter seed={agentId} kind={visualKind} size={px} label={tip} />
+                {ring && <span aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 16, border: `2px solid ${resolvedColor}`, pointerEvents: 'none', boxSizing: 'border-box' }} />}
+                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: '2px solid var(--surface)' }} />}
+            </div>
+        );
+    }
+
+    if (emoji) {
+        return (
+            <div style={{ position: 'relative', width: px, height: px, flexShrink: 0 }}>
+                <span
+                    title={tip}
+                    role="img"
+                    aria-label={tip}
+                    style={{
+                        width: px,
+                        height: px,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '50%',
+                        border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
+                        background: 'var(--surface-alt)',
+                        fontSize: Math.round(px * 0.62),
+                        lineHeight: 1,
+                        userSelect: 'none',
+                    }}
+                >
+                    {emoji}
+                </span>
+                {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)`, zIndex: 2 }} />}
             </div>
         );
     }
@@ -148,14 +151,14 @@ export const AgentAvatar: React.FC<AgentAvatarProps> = ({
                 height={px}
                 style={{
                     display: 'block',
-                    borderRadius: Math.max(6, Math.round(px * 0.18)),
+                    borderRadius: '50%',
                     objectFit: 'cover',
                     border: ring ? `2px solid ${resolvedColor}` : '2px solid transparent',
-                    background: 'rgba(255,255,255,0.04)',
+                    background: 'var(--surface-alt)',
                     userSelect: 'none',
                 }}
             />
-            {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid #0f172a`, zIndex: 2 }} />}
+            {showStatus && dotColor && <span style={{ position: 'absolute', right: -1, bottom: -1, width: px * 0.28, height: px * 0.28, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)`, zIndex: 2 }} />}
         </div>
     );
 };

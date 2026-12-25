@@ -4,7 +4,8 @@
  */
 import { useState, useEffect } from 'react';
 import { X, Lock, Unlock, Clock, Tag, MessageSquare, Plus, Paperclip, Zap } from 'lucide-react';
-import { getDexieDb } from '../../kernel/instances';
+import { getDexieDb, orchestrator } from '../../kernel/instances';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import type {
     AgemsTask,
     TaskComment,
@@ -55,6 +56,14 @@ export default function TaskDetailModal({ task, onClose, onUpdate }: TaskDetailM
         dueDate: task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : '',
         maxRetries: task.maxRetries ?? 3,
     });
+    const assigneeNode = editDraft.assigneeId
+        ? orchestrator.getActiveTopology()?.nodes.find(
+              (node) => node.type === 'agent' && node.id === editDraft.assigneeId,
+          )
+        : undefined;
+    const assigneeDisplayName = assigneeNode
+        ? resolveAgentIdentity(assigneeNode.id).displayName
+        : undefined;
     const [editing, setEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
@@ -851,6 +860,11 @@ export default function TaskDetailModal({ task, onClose, onUpdate }: TaskDetailM
                                     placeholder="Assignee id"
                                     style={fieldStyle}
                                 />
+                                {assigneeDisplayName && (
+                                    <span style={{ fontSize: 11, color: 'var(--text-muted)', alignSelf: 'center' }}>
+                                        Assigned to {assigneeDisplayName}
+                                    </span>
+                                )}
                                 <input
                                     type="datetime-local"
                                     value={editDraft.dueDate}

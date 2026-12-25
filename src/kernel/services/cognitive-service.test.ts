@@ -35,7 +35,7 @@ function makeDeps(overrides: Partial<CognitiveServiceDeps> = {}): CognitiveServi
 
 const node = {
     id: 'n1',
-    config: { provider: 'openai', model: 'gpt-4o', keyId: 'k1' },
+    config: { provider: 'gemini', model: 'gemini-test', keyId: 'k1' },
 } as never;
 
 describe('CognitiveService', () => {

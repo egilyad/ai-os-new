@@ -13,6 +13,7 @@ import type {
     AssistantAction,
     AssistantActionGroup,
     AssistantActionResult,
+    AssistantActionRunContext,
 } from '../../contracts/assistant';
 import { createAssistantUiActions, type AssistantUiActionDeps } from './assistant-actions';
 import type { CapabilityTrustService } from '../capability-trust/capability-trust-service';
@@ -119,13 +120,17 @@ export class AssistantActionRegistry {
      * A successful run promotes the action to `verified` in the trust ledger —
      * that is what makes "it works" different from "it is documented".
      */
-    async run(id: string, args: Record<string, unknown> = {}): Promise<AssistantActionResult> {
+    async run(
+        id: string,
+        args: Record<string, unknown> = {},
+        context?: AssistantActionRunContext,
+    ): Promise<AssistantActionResult> {
         const action = this.actions.get(id);
         if (!action) {
             return { ok: false, detail: `Unknown action: ${id}` };
         }
         try {
-            const result = await action.run(args);
+            const result = await action.run(args, context);
             if (result.ok) {
                 this.trust?.verify(
                     `action:${id}`,

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { OverviewHubService } from '../kernel/instances/services-extras';
-import type { OverviewHubCard } from '../kernel/contracts/overview-hub';
+import type { OverviewHubCard } from '../contracts/overview-hub';
 import { eventBus, EVENTS } from '../kernel/instances/events';
 import { agentService, memoryService } from '../kernel/instances/services-core';
 import { notificationInboxService, runHistoryService } from '../kernel/instances/services-extras';
@@ -47,7 +47,7 @@ const OverviewHubs: React.FC<OverviewHubsProps> = ({ onNavigate }) => {
     const refresh = useCallback(() => {
         void service
             .snapshot()
-            .then(setCards)
+            .then((cards) => setCards(cards))
             .catch(() => setCards([]));
     }, [service]);
 

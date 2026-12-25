@@ -72,7 +72,9 @@ export interface IDebateSession {
     setAgentError(agentId: string, error: string): void;
     recordUsage(agentId: string, tokens: number, cost: number, latency: number): void;
     readonly arguments?: ReadonlyArray<{
+        id?: string;
         agentId: string;
+        agentName?: string;
         content: string;
         round: number;
         timestamp: number;

@@ -46,7 +46,7 @@ const DebateReplayControls: React.FC<Props> = ({
             flexDirection: 'column',
             gap: '0.4rem',
             padding: '0.5rem 0.75rem',
-            background: 'rgba(255,255,255,0.02)',
+            background: 'var(--surface-alt)',
             borderRadius: '8px',
         }}
     >
@@ -54,7 +54,7 @@ const DebateReplayControls: React.FC<Props> = ({
             <button
                 onClick={onJumpToStart}
                 disabled={!canStepBack}
-                style={btn('rgba(255,255,255,0.05)', '#9ca3af', !canStepBack)}
+                style={btn('var(--surface)', 'var(--text-muted)', !canStepBack)}
                 title="Jump to Start"
             >
                 {'|◀'}
@@ -62,7 +62,7 @@ const DebateReplayControls: React.FC<Props> = ({
             <button
                 onClick={onStepBackward}
                 disabled={!canStepBack}
-                style={btn('rgba(255,255,255,0.05)', '#9ca3af', !canStepBack)}
+                style={btn('var(--surface)', 'var(--text-muted)', !canStepBack)}
                 title="Step Backward"
             >
                 {'◀'}
@@ -91,7 +91,7 @@ const DebateReplayControls: React.FC<Props> = ({
             <button
                 onClick={onStepForward}
                 disabled={!canStepFwd}
-                style={btn('rgba(255,255,255,0.05)', '#9ca3af', !canStepFwd)}
+                style={btn('var(--surface)', 'var(--text-muted)', !canStepFwd)}
                 title="Step Forward"
             >
                 {'▶'}
@@ -99,7 +99,7 @@ const DebateReplayControls: React.FC<Props> = ({
             <button
                 onClick={onJumpToEnd}
                 disabled={!canStepFwd}
-                style={btn('rgba(255,255,255,0.05)', '#9ca3af', !canStepFwd)}
+                style={btn('var(--surface)', 'var(--text-muted)', !canStepFwd)}
                 title="Jump to End"
             >
                 {'▶|'}
@@ -127,7 +127,7 @@ const DebateReplayControls: React.FC<Props> = ({
             <span
                 style={{
                     fontSize: '0.7rem',
-                    color: '#9ca3af',
+                    color: 'var(--text-muted)',
                     fontWeight: 600,
                     minWidth: '2.2rem',
                 }}
@@ -149,8 +149,8 @@ const DebateReplayControls: React.FC<Props> = ({
                 onClick={onModeToggle}
                 style={{
                     ...btn(
-                        stepMode === 'auto' ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.05)',
-                        stepMode === 'auto' ? '#60a5fa' : '#9ca3af',
+                        stepMode === 'auto' ? 'rgba(59,130,246,0.15)' : 'var(--surface)',
+                        stepMode === 'auto' ? '#60a5fa' : 'var(--text-muted)',
                     ),
                     fontSize: '0.65rem',
                 }}
@@ -164,7 +164,7 @@ const DebateReplayControls: React.FC<Props> = ({
                 style={{
                     flex: 1,
                     height: 4,
-                    background: 'rgba(255,255,255,0.06)',
+                    background: 'var(--border)',
                     borderRadius: 2,
                     overflow: 'hidden',
                 }}

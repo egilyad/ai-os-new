@@ -14,26 +14,53 @@ import { lazyService } from '../../kernel/service-helper';
 import { invalidateLazyServiceNotFound } from '../../kernel/service-helper';
 import type { ICouncilService } from '../../kernel/contracts/council';
 import { seedCouncilDemo } from '../../kernel/services/council/council-demo-seed';
-import type { CouncilSession } from '../../kernel/types/council-types';
+import type { CouncilSession, CouncilRoleKind } from '../../kernel/types/council-types';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
+import { RoleCharacter } from '../Common/RoleCharacter';
+import { AgentDisplay } from '../Common/AgentDisplay';
+import { orchestrator } from '../../kernel/instances';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 const councilService = lazyService<ICouncilService>('councilService');
+
+const COUNCIL_ASSIGNABLE_ROLES = [
+    'proponent',
+    'opponent',
+    'researcher',
+    'fact_checker',
+] as const satisfies readonly CouncilRoleKind[];
+const COUNCIL_ROLE_DEFAULT_NAMES: Record<(typeof COUNCIL_ASSIGNABLE_ROLES)[number], string> = {
+    proponent: 'Proponent',
+    opponent: 'Opponent',
+    researcher: 'Researcher',
+    fact_checker: 'Fact Checker',
+};
+
+const COUNCIL_ROLE_VISUAL: Record<CouncilRoleKind, RoleVisualKind> = {
+    proponent: 'creative',
+    opponent: 'analysis',
+    researcher: 'research',
+    fact_checker: 'chemistry',
+    judge: 'management',
+    moderator: 'general',
+};
 
 const btn: React.CSSProperties = {
     padding: '0.4rem 0.8rem',
     borderRadius: 6,
     cursor: 'pointer',
-    border: '1px solid #2a2a35',
+    border: '1px solid var(--border-default)',
     background: 'transparent',
     color: 'inherit',
 };
 const primaryBtn: React.CSSProperties = {
     ...btn,
-    background: '#a855f7',
-    color: '#fff',
+    background: 'var(--accent)',
+    color: 'var(--on-accent)',
     fontWeight: 700,
 };
 const card: React.CSSProperties = {
-    border: '1px solid #2a2a35',
+    border: '1px solid var(--border-default)',
     borderRadius: 8,
     padding: '0.6rem 0.8rem',
     marginBottom: '0.5rem',
@@ -41,15 +68,34 @@ const card: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
     padding: '0.4rem 0.6rem',
     borderRadius: 6,
-    border: '1px solid #2a2a35',
-    background: 'transparent',
-    color: 'inherit',
+    border: '1px solid var(--border-default)',
+    background: 'var(--surface)',
+    color: 'var(--text-main)',
     width: '100%',
     boxSizing: 'border-box',
 };
 
 export const CouncilPanel: React.FC = () => {
     const { isMobile } = useResponsive();
+    const [agentByRole, setAgentByRole] = useState<Partial<Record<CouncilRoleKind, string>>>({});
+    const [judgeAgentId, setJudgeAgentId] = useState('');
+    let topology: ReturnType<typeof orchestrator.getActiveTopology> | null = null;
+    try {
+        topology = orchestrator.getActiveTopology();
+    } catch {
+        // Councils can render before the orchestration service is registered.
+    }
+    const availableAgents = (topology?.nodes ?? [])
+        .filter((node) => node && (node.type === 'agent' || node.type === 'router'))
+        .map((node) => {
+            const identity = resolveAgentIdentity(node.id);
+            return {
+                id: node.id,
+                name: identity.displayName !== UNKNOWN_AGENT_LABEL
+                    ? identity.displayName
+                    : (node.label?.trim() || UNKNOWN_AGENT_LABEL),
+            };
+        });
     const sessions = useCouncilStore((s) => s.sessions);
     const activeId = useCouncilStore((s) => s.activeSessionId);
     const refresh = useCouncilStore((s) => s.refresh);
@@ -109,10 +155,30 @@ export const CouncilPanel: React.FC = () => {
     const create = async () => {
         if (!topic.trim()) return;
         await run(async () => {
+            const hasAgentAssignments = COUNCIL_ASSIGNABLE_ROLES.some((kind) => Boolean(agentByRole[kind]));
+            const participants = hasAgentAssignments
+                ? COUNCIL_ASSIGNABLE_ROLES.map((kind) => {
+                      const agent = availableAgents.find((candidate) => candidate.id === agentByRole[kind]);
+                      return {
+                          name: agent?.name ?? COUNCIL_ROLE_DEFAULT_NAMES[kind],
+                          ...(agent ? { agentId: agent.id } : {}),
+                          kind,
+                      };
+                  })
+                : [];
             const s = await councilService.createSession({
                 topic: topic.trim(),
+                participants,
+                judges: judgeAgentId
+                    ? [{
+                          agentId: judgeAgentId,
+                          name: availableAgents.find((agent) => agent.id === judgeAgentId)?.name ?? 'Judge',
+                      }]
+                    : undefined,
                 config: { topic: topic.trim(), doubleBlind: true, factGathering: true },
             });
+            setAgentByRole({});
+            setJudgeAgentId('');
             select(s.id);
             setTopic('');
         });
@@ -189,6 +255,44 @@ export const CouncilPanel: React.FC = () => {
                 </button>
             </div>
 
+            {availableAgents.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, minmax(0, 1fr))', gap: '0.45rem' }}>
+                    {COUNCIL_ASSIGNABLE_ROLES.map((kind) => (
+                        <label key={kind} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.72rem', opacity: 0.9 }}>
+                            <span>{kind.replace('_', ' ')}</span>
+                            <select
+                                aria-label={`${kind.replace('_', ' ')} agent`}
+                                value={agentByRole[kind] ?? ''}
+                                onChange={(event) => setAgentByRole((current) => ({ ...current, [kind]: event.target.value || undefined }))}
+                                style={inputStyle}
+                                disabled={busy}
+                            >
+                                <option value="">Default role character</option>
+                                {availableAgents.map((agent) => (
+                                    <option key={agent.id} value={agent.id}>{agent.name}</option>
+                                ))}
+                            </select>
+                        </label>
+                    ))}
+                </div>
+            )}
+            {availableAgents.length > 0 && (
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', maxWidth: isMobile ? '100%' : 280, fontSize: '0.72rem' }}>
+                    <span>Judge agent</span>
+                    <select
+                        aria-label="Judge agent"
+                        value={judgeAgentId}
+                        onChange={(event) => setJudgeAgentId(event.target.value)}
+                        style={inputStyle}
+                        disabled={busy}
+                    >
+                        <option value="">Default judge</option>
+                        {availableAgents.map((agent) => (
+                            <option key={agent.id} value={agent.id}>{agent.name}</option>
+                        ))}
+                    </select>
+                </label>
+            )}
             {error && <p style={{ color: 'var(--error)', margin: 0 }}>{error}</p>}
 
             <div
@@ -205,7 +309,7 @@ export const CouncilPanel: React.FC = () => {
                 <div
                     style={{
                         overflowY: 'auto',
-                        border: '1px solid #2a2a35',
+                        border: '1px solid var(--border-default)',
                         borderRadius: 8,
                         padding: '0.5rem',
                     }}
@@ -226,8 +330,8 @@ export const CouncilPanel: React.FC = () => {
                                 ...card,
                                 cursor: 'pointer',
                                 background:
-                                    activeId === s.id ? 'rgba(168,85,247,0.12)' : 'transparent',
-                                borderColor: activeId === s.id ? '#a855f7' : '#2a2a35',
+                                    activeId === s.id ? 'var(--purple-tint)' : 'transparent',
+                                borderColor: activeId === s.id ? 'var(--accent)' : 'var(--border-default)',
                             }}
                         >
                             <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
@@ -246,7 +350,7 @@ export const CouncilPanel: React.FC = () => {
                 <div
                     style={{
                         overflowY: 'auto',
-                        border: '1px solid #2a2a35',
+                        border: '1px solid var(--border-default)',
                         borderRadius: 8,
                         padding: '0.75rem',
                         display: 'flex',
@@ -264,27 +368,68 @@ export const CouncilPanel: React.FC = () => {
                                 {detail.phase} · {detail.status} · aliases:{' '}
                                 {detail.aliases ? Object.values(detail.aliases).join(', ') : '—'}
                             </div>
-                            <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
-                                Participants:{' '}
-                                {(detail.participants ?? [])
-                                    .map(
-                                        (p) =>
-                                            `${p.name}(${p.kind}${p.lensId ? `:${p.lensId}` : ''})`,
-                                    )
-                                    .join(', ') || '—'}
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.55rem' }}>
+                                <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>Participants:</span>
+                                {(detail.participants ?? []).length === 0 && (
+                                    <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>—</span>
+                                )}
+                                {(detail.participants ?? []).map((participant) => (
+                                    <div
+                                        key={participant.id}
+                                        title={`${participant.kind}${participant.lensId ? ` · ${participant.lensId}` : ''}`}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '0.35rem',
+                                            padding: '0.2rem 0.45rem 0.2rem 0.2rem',
+                                            border: '1px solid var(--border-default)',
+                                            borderRadius: 999,
+                                            background: 'var(--surface-alt)',
+                                            fontSize: '0.75rem',
+                                        }}
+                                    >
+                                        {participant.agentId ? (
+                                            <AgentDisplay
+                                                agentId={participant.agentId}
+                                                variant="compact"
+                                                size={30}
+                                                showModel={false}
+                                                showProvider={false}
+                                            />
+                                        ) : (
+                                            <>
+                                                <RoleCharacter
+                                                    seed={participant.id}
+                                                    kind={COUNCIL_ROLE_VISUAL[participant.kind]}
+                                                    size={30}
+                                                    label={participant.name}
+                                                />
+                                                <span style={{ fontWeight: 600 }}>{participant.name}</span>
+                                            </>
+                                        )}
+                                        <span style={{ opacity: 0.6 }}>{participant.kind.replace('_', ' ')}</span>
+                                    </div>
+                                ))}
                             </div>
                             <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
                                 Judges:{' '}
-                                {(detail.judges ?? [])
-                                    .map((j) => `${j.name} w${j.weight ?? 1}`)
-                                    .join(', ') || '—'}{' '}
+                                {(detail.judges ?? []).length > 0 ? (
+                                    (detail.judges ?? []).map((judge) => (
+                                        <span key={judge.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginRight: 8 }}>
+                                            {judge.agentId ? (
+                                                <AgentDisplay agentId={judge.agentId} variant="compact" size={22} showModel={false} showProvider={false} />
+                                            ) : judge.name}
+                                            <span>w{judge.weight ?? 1}</span>
+                                        </span>
+                                    ))
+                                ) : '—'}{' '}
                                 {detail.winnerId ? `→ winner ${detail.winnerId}` : ''}
                             </div>
                             {detail.summary && (
                                 <div
                                     style={{
                                         fontSize: '0.8rem',
-                                        background: 'rgba(168,85,247,0.08)',
+                                        background: 'var(--purple-tint)',
                                         padding: '0.5rem',
                                         borderRadius: 6,
                                     }}
@@ -323,7 +468,7 @@ export const CouncilPanel: React.FC = () => {
 
                             <div
                                 style={{
-                                    borderTop: '1px solid #2a2a35',
+                                    borderTop: '1px solid var(--border-default)',
                                     paddingTop: '0.5rem',
                                     marginTop: '0.25rem',
                                 }}
@@ -354,7 +499,7 @@ export const CouncilPanel: React.FC = () => {
                                                 background:
                                                     m.channel === 'whisper'
                                                         ? 'rgba(245,158,11,0.08)'
-                                                        : 'rgba(255,255,255,0.03)',
+                                                        : 'var(--surface-alt)',
                                                 padding: '0.35rem 0.5rem',
                                                 borderRadius: 6,
                                             }}
@@ -392,7 +537,7 @@ export const CouncilPanel: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div style={{ borderTop: '1px solid #2a2a35', paddingTop: '0.5rem' }}>
+                            <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem' }}>
                                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
                                     Facts ({(detail.facts ?? []).length})
                                 </div>
@@ -440,16 +585,23 @@ export const CouncilPanel: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div style={{ borderTop: '1px solid #2a2a35', paddingTop: '0.5rem' }}>
+                            <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '0.5rem' }}>
                                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
                                     Judging ({(detail.scores ?? []).length})
                                 </div>
-                                {(detail.scores ?? []).slice(-5).map((s, i) => (
-                                    <div key={i} style={{ fontSize: '0.78rem' }}>
-                                        {(s.judgeId ?? '?').slice(0, 8)} → {s.winnerId}{' '}
-                                        {s.blind ? '(blind)' : ''}
-                                    </div>
-                                ))}
+                                {(detail.scores ?? []).slice(-5).map((score, i) => {
+                                    const judge = detail.judges.find((candidate) => candidate.id === score.judgeId);
+                                    return (
+                                        <div key={i} style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                            {judge?.agentId ? (
+                                                <AgentDisplay agentId={judge.agentId} variant="compact" size={20} showModel={false} showProvider={false} />
+                                            ) : (
+                                                <span>{judge?.name ?? 'Judge'}</span>
+                                            )}
+                                            <span>→ {score.winnerId} {score.blind ? '(blind)' : ''}</span>
+                                        </div>
+                                    );
+                                })}
                                 <button
                                     style={btn}
                                     disabled={busy}

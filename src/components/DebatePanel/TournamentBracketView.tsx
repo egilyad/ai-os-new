@@ -64,13 +64,13 @@ export const TournamentBracketView: React.FC<{
                             style={{
                                 fontSize: '0.95rem',
                                 fontWeight: 800,
-                                color: 'var(--slate-50)',
+                                color: 'var(--text-main)',
                                 margin: 0,
                             }}
                         >
                             Tournament Bracket
                         </h3>
-                        <p style={{ fontSize: '0.7rem', color: 'var(--slate-400)', margin: 0 }}>
+                        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: 0 }}>
                             {bracket.rounds.length} rounds •{' '}
                             {bracket.rounds[0]?.matches.length || 0} matchups
                         </p>

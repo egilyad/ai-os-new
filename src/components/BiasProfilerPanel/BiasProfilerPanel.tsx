@@ -23,6 +23,17 @@ const BIAS_COLOR: Record<string, string> = {
     unknown: '#64748b',
 };
 
+// Keep badge text readable on the lighter semantic colors.
+const BIAS_TEXT_COLOR: Record<string, string> = {
+    anchoring: '#0f172a',
+    dunning_kruger: '#0f172a',
+    availability_heuristic: '#0f172a',
+    slippery_slope: '#0f172a',
+    strawman: '#0f172a',
+    bandwagon: '#0f172a',
+    optimism_bias: '#0f172a',
+};
+
 export const BiasProfilerPanel: React.FC = () => {
     const { t } = useTranslation();
     const profiler = useMemo(() => new BiasProfiler(), []);
@@ -84,7 +95,7 @@ export const BiasProfilerPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Bias Profiler — {t('nav.bias_profiler')}
@@ -105,9 +116,9 @@ export const BiasProfilerPanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -130,7 +141,7 @@ export const BiasProfilerPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Eye size={22} color="#f59e0b" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Bias Profiler — {t('nav.bias_profiler')}
                 </h2>
                 <span
@@ -157,7 +168,7 @@ export const BiasProfilerPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Detects 15 cognitive biases (confirmation, anchoring, Dunning-Kruger, strawman, ad
                 hominem…) via pattern heuristics. Provides exploit/mitigation prompts.
             </p>
@@ -167,9 +178,9 @@ export const BiasProfilerPanel: React.FC = () => {
                     style={{
                         padding: 12,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -184,7 +195,7 @@ export const BiasProfilerPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(245,158,11,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -195,7 +206,7 @@ export const BiasProfilerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -205,9 +216,9 @@ export const BiasProfilerPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -224,7 +235,7 @@ export const BiasProfilerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -238,9 +249,9 @@ export const BiasProfilerPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -251,7 +262,7 @@ export const BiasProfilerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -263,9 +274,9 @@ export const BiasProfilerPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -298,15 +309,15 @@ export const BiasProfilerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -323,9 +334,9 @@ export const BiasProfilerPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -362,7 +373,7 @@ export const BiasProfilerPanel: React.FC = () => {
                                     style={{
                                         fontSize: 11,
                                         fontWeight: 800,
-                                        color: '#fff',
+                                        color: BIAS_TEXT_COLOR[profile.dominantBias] ?? '#fff',
                                         background: BIAS_COLOR[profile.dominantBias] ?? '#64748b',
                                         borderRadius: 4,
                                         padding: '2px 8px',
@@ -370,14 +381,14 @@ export const BiasProfilerPanel: React.FC = () => {
                                 >
                                     {profile.dominantBias}
                                 </span>
-                                <span style={{ fontSize: 12, color: 'var(--slate-300)' }}>
+                                <span style={{ fontSize: 12, color: 'var(--text-main)' }}>
                                     dominant · overall {(profile.overallScore * 100).toFixed(0)}%
                                 </span>
                                 <span
                                     style={{
                                         marginLeft: 'auto',
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                     }}
                                 >
                                     agent {profile.agentId} · r{profile.round}
@@ -392,15 +403,15 @@ export const BiasProfilerPanel: React.FC = () => {
                                         gap: 8,
                                         padding: '6px 8px',
                                         borderRadius: 6,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                     }}
                                 >
                                     <span
                                         style={{
                                             fontSize: 10,
                                             fontWeight: 700,
-                                            color: '#fff',
+                                            color: BIAS_TEXT_COLOR[b.type] ?? '#fff',
                                             background: BIAS_COLOR[b.type] ?? '#64748b',
                                             borderRadius: 3,
                                             padding: '2px 6px',
@@ -414,7 +425,7 @@ export const BiasProfilerPanel: React.FC = () => {
                                         style={{
                                             flex: 1,
                                             fontSize: 11,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             whiteSpace: 'nowrap',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
@@ -454,8 +465,8 @@ export const BiasProfilerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -465,7 +476,7 @@ export const BiasProfilerPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -498,7 +509,7 @@ export const BiasProfilerPanel: React.FC = () => {
                             style={{
                                 margin: 0,
                                 fontSize: 11,
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.4,
                                 maxHeight: 100,
@@ -533,7 +544,7 @@ export const BiasProfilerPanel: React.FC = () => {
                             style={{
                                 margin: 0,
                                 fontSize: 11,
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.4,
                                 maxHeight: 100,
@@ -547,7 +558,7 @@ export const BiasProfilerPanel: React.FC = () => {
                     <div
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',

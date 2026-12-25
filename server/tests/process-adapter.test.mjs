@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 process.env.SYNC_SECRET = 'process-adapter-test-secret';
 const { getAdapter } = await import('../adapters.mjs');
@@ -12,6 +14,8 @@ test('process adapter whitelists binaries', () => {
 });
 
 test('process adapter does not leak server secrets', async () => {
+    // The runtime data directory is gitignored and absent on a fresh checkout.
+    await mkdir(fileURLToPath(new URL('../../data/', import.meta.url)), { recursive: true });
     const adapter = getAdapter('process');
     const res = await adapter.execute(
         { input: { text: '' } },

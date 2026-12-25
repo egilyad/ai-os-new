@@ -20,6 +20,13 @@ import type { AssistantNavigationService } from './assistant-navigation-service'
 
 /** Structural shapes of the services the actions use (kept minimal). */
 export interface AssistantActionDeps {
+    /** Optional read-only research ports; no network or mutations are exposed. */
+    ses?: Pick<import('../../contracts/ses').SesSessionStore, 'list' | 'get'>;
+    blending?: Pick<import('../../contracts/concept-blending-pipeline').ConceptBlendingSessionStore, 'list' | 'get'>;
+    stochastic?: Pick<import('../../contracts/stochastic-search').IStochasticSearchService, 'listResearches' | 'getResearch' | 'getRuns' | 'getFindings'>;
+    topicResearch?: Pick<import('../../contracts/topic-research-persistence').TopicResearchSessionStore, 'list' | 'get'>;
+    kgd?: Pick<import('../kgd/kgd-service').KgdService, 'listAnalyses' | 'getAnalysis'>;
+    ek?: Pick<import('../ek/dexie-ek-material-store').EkMaterialStore, 'list'>;
     knowledge: ProjectKnowledgeService;
     navigation: AssistantNavigationService;
     agents?: {
@@ -195,7 +202,8 @@ function fail(detail: string): AssistantActionResult {
 }
 
 /** UI-owned capabilities (keys, MCP, skills, scheduler). */
-export interface AssistantUiActionDeps {
+export interface AssistantUiActionDeps
+    extends Pick<AssistantActionDeps, 'ses' | 'blending' | 'stochastic' | 'topicResearch'> {
     keys?: AssistantActionDeps['keys'];
     mcp?: AssistantActionDeps['mcp'];
     skills?: AssistantActionDeps['skills'];
@@ -276,6 +284,98 @@ function uiWorkActions(deps: AssistantUiActionDeps): AssistantAction[] {
                 `${skills.length} skill(s)`,
                 skills.map((s) => s.name).join(' | '),
             );
+        },
+    });
+
+    actions.push({
+        id: 'research.trs.sessions',
+        group: 'research',
+        description: 'List stored Topic Research sessions. Read-only; does not run research.',
+        parameters: { type: 'object', properties: {} },
+        action: 'tool:read',
+        run: async () => {
+            if (!deps.topicResearch) return fail('Topic Research store is not available');
+            const rows = await deps.topicResearch.list();
+            return ok(`${rows.length} research session(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, title: s.title, status: s.status, revision: s.revision,
+                questions: s.grid.nodes.length, answers: s.answerRevisions.length,
+                sources: s.sources.length, cycles: s.cycles.length,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.trs.session',
+        group: 'research',
+        description: 'Read a stored Topic Research session summary and question grid. Does not execute a cycle.',
+        parameters: { type: 'object', properties: { sessionId: { type: 'string' } }, required: ['sessionId'] },
+        action: 'tool:read',
+        run: async (args) => {
+            if (!deps.topicResearch) return fail('Topic Research store is not available');
+            const id = str(args['sessionId']).trim();
+            if (!id) return fail('sessionId is required');
+            const s = await deps.topicResearch.get(id);
+            if (!s) return fail('Research session not found');
+            return ok('Stored research session', JSON.stringify({
+                id: s.id, title: s.title, status: s.status, revision: s.revision,
+                grid: s.grid, answers: s.answerRevisions.map(a => ({
+                    id: a.id, questionId: a.questionId, revision: a.revision,
+                    epistemicStatus: a.epistemicStatus, content: a.content,
+                    sourceRefIds: a.sourceRefIds, knownUnknowns: a.knownUnknowns,
+                })), sources: s.sources, cycles: s.cycles,
+            }));
+        },
+    });
+
+    actions.push({
+        id: 'research.ses.sessions', group: 'research',
+        description: 'List local SES sessions and stop reasons; does not execute iterations.',
+        parameters: { type: 'object', properties: {} }, action: 'tool:read',
+        run: async () => {
+            if (!deps.ses) return fail('SES store is not available');
+            const rows = await deps.ses.list();
+            return ok(`${rows.length} SES session(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, status: s.status, accepted: s.accepted.length,
+                totalAttempts: s.totalAttempts, stopReason: s.stopReason,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.blending.sessions', group: 'research',
+        description: 'List local Concept Blending sessions and progress; does not run phases.',
+        parameters: { type: 'object', properties: {} }, action: 'tool:read',
+        run: async () => {
+            if (!deps.blending) return fail('Concept Blending store is not available');
+            const rows = await deps.blending.list();
+            return ok(`${rows.length} blending session(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, goal: s.goal, status: s.status, currentPhaseIndex: s.currentPhaseIndex,
+                candidates: s.candidates.length, selectedCandidateId: s.selectedCandidateId,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.rss.list', group: 'research',
+        description: 'List local stochastic research records; does not start runs.',
+        parameters: { type: 'object', properties: {} }, action: 'tool:read',
+        run: async () => {
+            if (!deps.stochastic) return fail('Stochastic search is not available');
+            const rows = await deps.stochastic.listResearches();
+            return ok(`${rows.length} stochastic research record(s)`, JSON.stringify(rows.map(s => ({
+                id: s.id, title: s.title, question: s.question, status: s.status, runCount: s.runCount,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.rss.findings', group: 'research',
+        description: 'Read extracted findings for a local stochastic research record, not independently verified facts.',
+        parameters: { type: 'object', properties: { researchId: { type: 'string' } }, required: ['researchId'] },
+        action: 'tool:read',
+        run: async (args) => {
+            if (!deps.stochastic) return fail('Stochastic search is not available');
+            const id = str(args['researchId']).trim();
+            if (!id) return fail('researchId is required');
+            if (!await deps.stochastic.getResearch(id)) return fail('Research not found');
+            const rows = await deps.stochastic.getFindings(id);
+            return ok(`${rows.length} extracted finding(s)`, JSON.stringify(rows));
         },
     });
 
@@ -1094,6 +1194,43 @@ export function createAssistantActions(deps: AssistantActionDeps): AssistantActi
     });
 
 
+
+    // Local research inspection. These actions do not run enrichment or change gaps.
+    actions.push({
+        id: 'research.kgd.list',
+        group: 'research',
+        description: 'List local KGD analyses (IDs, corpus and gap counts).',
+        parameters: { type: 'object', properties: {} },
+        action: 'tool:read',
+        run: async () => {
+            if (!deps.kgd) return fail('KGD service is not available');
+            const rows = await deps.kgd.listAnalyses();
+            return ok(`${rows.length} KGD analysis(es)`, JSON.stringify(rows.map(a => ({
+                analysisId: a.analysisId, corpusId: a.corpus.corpusId,
+                snapshotId: a.corpus.snapshotId, gaps: a.gaps.length,
+            }))));
+        },
+    });
+    actions.push({
+        id: 'research.ek.materials',
+        group: 'research',
+        description: 'Read stored EK evidence metadata for a corpus, optionally filtered by gap. Does not fetch sources.',
+        parameters: { type: 'object', properties: {
+            corpusId: { type: 'string' }, gapId: { type: 'string' },
+        }, required: ['corpusId'] },
+        action: 'tool:read',
+        run: async (args) => {
+            if (!deps.ek) return fail('EK material store is not available');
+            const corpusId = str(args['corpusId']).trim();
+            if (!corpusId) return fail('corpusId is required');
+            if (args['gapId'] !== undefined && !str(args['gapId']).trim()) return fail('gapId must be non-empty');
+            const rows = await deps.ek.list(corpusId, str(args['gapId']).trim() || undefined);
+            return ok(`${rows.length} stored EK material(s)`, JSON.stringify(rows.map(m => ({
+                materialId: m.materialId, title: m.title, url: m.url,
+                category: m.category, gapId: m.provenance.gapId, fetchedAt: m.fetchedAt,
+            }))));
+        },
+    });
 
     return actions;
 }

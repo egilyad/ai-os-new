@@ -13,7 +13,7 @@ function withEnv(vars, fn) {
             else process.env[k] = v;
         }
         try {
-            await fn();
+            return await fn();
         } finally {
             for (const k of Object.keys(vars)) {
                 if (prev[k] === undefined) delete process.env[k];
@@ -77,16 +77,18 @@ describe('computer-act adapter (loop gateway mode)', () => {
                 arrayBuffer: async () => Buffer.from(JSON.stringify({ screenshot: 'shot', output: 'clicked' })),
             };
         };
-        const out = await a.execute(
+        const out = await withEnv({ BROWSER_USE_TOKEN: 'sidecar-secret' }, async () => a.execute(
             { input: { action: 'left_click', coordinate: [10, 20], ticketId: 'sbx-1' }, run: {} },
             { sidecarUrl: 'http://localhost:3100/act' },
-        );
+        ))();
         assert.ok(out.stdout.includes('clicked'));
         assert.equal(seen.url, 'http://localhost:3100/act');
         const body = JSON.parse(seen.init.body);
         assert.equal(body.action, 'left_click');
         assert.deepEqual(body.coordinate, [10, 20]);
         assert.equal(body.ticketId, 'sbx-1');
+        assert.match(seen.init.headers['X-Browser-Operation-Id'], /^[a-f0-9]{32}$/);
+        assert.equal(seen.init.headers.Authorization, 'Bearer sidecar-secret');
         assert.equal(seen.init.redirect, 'manual');
     });
 
@@ -109,6 +111,7 @@ describe('computer-act adapter (loop gateway mode)', () => {
             req.on('data', (c) => (raw += c));
             req.on('end', () => {
                 const payload = JSON.parse(raw);
+                assert.match(req.headers['x-browser-operation-id'], /^[a-f0-9]{32}$/);
                 assert.equal(payload.action, 'screenshot');
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ screenshot: 'iVBOR', output: 'shot' }));

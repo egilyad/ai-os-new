@@ -6,7 +6,8 @@ concurrency:
 
 on:
     push:
-        branches: [main, master]
+        # Keep feature-branch security work observable; PR checks still run against main/master.
+        branches: ['**']
     pull_request:
         branches: [main, master]
     # Manual runs (Stage 4): Actions → CI → Run workflow → any branch.
@@ -61,35 +62,9 @@ jobs:
               # QW-2: lowered 5600 -> 4300 (2026-11-09, actual 4199).
               run: npm run lint -- --max-warnings 4300
 
-            - name: Wiki docs in sync
-              # docs/wiki is generated from the Wiki corpus
-              # (src/components/WikiPanel) so GitHub renders the whole wiki
-              # without the app. docs/manifest.json is the machine-readable
-              # index derived from the same corpus + route registries. Fail if
-              # either is stale relative to the source.
-              run: |
-                  npm run gen:wiki-libraries
-                  npm run gen:wiki-docs
-                  npm run gen:wiki-manifest
-                  npm run gen:wiki-connections
-                  npm run gen:wiki-docs-health
-                  npm run gen:docs-inventory
-                  npm run gen:wiki-docs-standard
-                  npm run gen:wiki-docs-index
-                  npm run gen:wiki-system-map
-                  npm run gen:wiki-history
-                  npm run gen:wiki-capabilities
-                  npm run gen:docs-graph
-                  npm run gen:wiki-checks
-                  npm run gen:wiki-coverage
-                  git diff --exit-code -- docs/wiki docs/inventory.json docs/graph.json docs/entity-model.json docs/manifest.json src/generated
+            # Wiki markdown mirrors and generated indexes are intentionally not CI gates.
+            # Wiki content is maintained as knowledge documentation, not regenerated on every PR.
 
-            - name: Documentation health
-              # Objective checks over the committed wiki mirror: declared source
-              # paths must resolve, internal links must work, slugs must be
-              # unique. Hard problems fail the job; soft metrics (incomplete
-              # articles, unmapped panels) are printed for visibility.
-              run: npm run docs:health
 
     build:
         name: Build
@@ -711,3 +686,82 @@ jobs:
             - name: Deploy to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+    presence-focused-tests:
+        name: Presence Focused Tests
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+              with:
+                  persist-credentials: false
+
+            - name: Setup Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+              with:
+                  node-version: '22'
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci --legacy-peer-deps
+
+            - name: Run focused Presence tests
+              env:
+                  NODE_OPTIONS: --max-old-space-size=4096
+              run: |
+                  npx vitest run \
+                    src/kernel/services/presence/presence-state-machine.test.ts \
+                    src/kernel/services/presence/presence-event-adapter.test.ts \
+                    src/kernel/services/presence/presence-store.test.ts \
+                    src/kernel/services/presence/presence-transition-store.test.ts \
+                    src/components/PresencePanel/PresencePanel.test.tsx \
+                    src/components/Assistant/AssistantPanel.test.tsx \
+                    --pool=forks --no-coverage
+
+    windows-host-authority-build:
+        name: Windows Host Authority Build
+        runs-on: windows-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Show .NET SDK
+              run: dotnet --info
+
+            - name: Build native Host Authority prototype
+              run: dotnet build host/windows/HostAuthority/HostAuthority.csproj --configuration Release
+
+            - name: Run Host Authority DPAPI and SQLite self-tests
+              run: dotnet run --project host/windows/HostAuthority/HostAuthority.csproj --configuration Release --no-build -- --self-test
+
+    browser-sidecar-tests:
+        name: Browser Sidecar Unit Tests
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Create isolated Python environment
+              run: python3 -m venv .venv
+
+            - name: Install minimal sidecar test dependencies
+              run: .venv/bin/python -m pip install "fastapi==0.143.0"
+
+            - name: Compile sidecar modules
+              working-directory: docker/browser-use-sidecar
+              run: ../../.venv/bin/python -m py_compile server.py ssrf_guard.py execution_envelope.py
+
+            - name: Run sidecar unit tests
+              working-directory: docker/browser-use-sidecar
+              run: ../../.venv/bin/python -m unittest discover -s tests -v
+

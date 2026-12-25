@@ -1,8 +1,9 @@
 export interface TournamentMatch {
     id: string;
     topic: string;
-    participantA: { name: string; role: 'pro' | 'con' | 'neutral' };
-    participantB: { name: string; role: 'pro' | 'con' | 'neutral' };
+    /** Canonical agent IDs are optional for legacy/imported tournament brackets. */
+    participantA: { agentId?: string; name: string; role: 'pro' | 'con' | 'neutral' };
+    participantB: { agentId?: string; name: string; role: 'pro' | 'con' | 'neutral' };
     winner?: 'A' | 'B' | 'draw';
     status: 'pending' | 'active' | 'completed';
     strategy?: string;

@@ -70,8 +70,8 @@ const ctlSelect: React.CSSProperties = {
     padding: '0.45rem 0.7rem',
     borderRadius: 8,
     border: '1px solid rgba(255,255,255,0.12)',
-    background: 'var(--bg-elevated)',
-    color: 'var(--slate-200)',
+    background: 'var(--bg-panel)',
+    color: 'var(--text-main)',
     fontSize: 13,
 };
 
@@ -137,7 +137,7 @@ const GraphWorkbenchPanel: React.FC = () => {
                 nodes.push({
                     id: reqNode,
                     label: `Req ${i + 1}`,
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-muted)',
                     size: 8,
                     title: `strategy: ${d.strategy} · selected: ${d.selected} · ${new Date(d.timestamp).toLocaleTimeString()}`,
                 });
@@ -366,7 +366,7 @@ const GraphWorkbenchPanel: React.FC = () => {
                         ? '1px solid rgba(59,130,246,0.5)'
                         : '1px solid rgba(255,255,255,0.1)',
                 background: lens === l ? 'rgba(59,130,246,0.15)' : 'transparent',
-                color: lens === l ? 'var(--slate-100)' : 'var(--slate-400)',
+                color: lens === l ? 'var(--text-main)' : 'var(--text-muted)',
                 fontWeight: 700,
                 cursor: 'pointer',
             }}
@@ -399,7 +399,7 @@ const GraphWorkbenchPanel: React.FC = () => {
                     {lensBtn('coverage', '🗺️ Coverage')}
                 </div>
                 {loading && (
-                    <span style={{ fontSize: 12, color: 'var(--slate-500)' }}>loading…</span>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>loading…</span>
                 )}
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -456,11 +456,11 @@ const GraphWorkbenchPanel: React.FC = () => {
                 ) : currentNodes.length === 0 ? (
                     <div
                         style={{
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontSize: 13,
                             padding: 24,
                             textAlign: 'center',
-                            border: 'var(--1px dashed var(--border-default))',
+                            border: '1px dashed var(--border)',
                             borderRadius: 12,
                         }}
                     >
@@ -487,13 +487,13 @@ const Metric: React.FC<{
     color: string;
 }> = ({ label, value, bar, max, color }) => (
     <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>{label}</div>
+        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{label}</div>
         <div style={{ fontWeight: 800, fontSize: 15 }}>{value}</div>
         <div
             style={{
                 height: 4,
                 borderRadius: 2,
-                background: 'rgba(255,255,255,0.06)',
+                background: 'var(--border)',
                 marginTop: 4,
             }}
         >
@@ -517,11 +517,11 @@ const Ucb1View: React.FC<{ rows: Ucb1Row[]; onSelectProvider: (p: string) => voi
         return (
             <div
                 style={{
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     fontSize: 13,
                     padding: 24,
                     textAlign: 'center',
-                    border: 'var(--1px dashed var(--border-default))',
+                    border: '1px dashed var(--border)',
                     borderRadius: 12,
                 }}
             >
@@ -546,8 +546,8 @@ const Ucb1View: React.FC<{ rows: Ucb1Row[]; onSelectProvider: (p: string) => voi
                     style={{
                         padding: '0.8rem',
                         borderRadius: 12,
-                        border: 'var(--1px solid var(--border-subtle))',
-                        background: 'rgba(0,0,0,0.18)',
+                        border: '1px solid var(--border)',
+                        background: 'var(--surface-alt)',
                         cursor: 'pointer',
                     }}
                 >
@@ -559,7 +559,7 @@ const Ucb1View: React.FC<{ rows: Ucb1Row[]; onSelectProvider: (p: string) => voi
                         }}
                     >
                         <strong style={{ fontSize: 14 }}>{r.provider}</strong>
-                        <span style={{ color: 'var(--slate-500)', fontSize: 11 }}>n={r.n}</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>n={r.n}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
                         <Metric
@@ -590,7 +590,7 @@ const Ucb1View: React.FC<{ rows: Ucb1Row[]; onSelectProvider: (p: string) => voi
                             strokeWidth={1.5}
                         />
                     </svg>
-                    <div style={{ fontSize: 11, color: 'var(--slate-500)', marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
                         selected {r.selected}/{r.n}
                     </div>
                 </div>

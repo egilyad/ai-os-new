@@ -163,7 +163,7 @@ const WebhooksPanel: React.FC = () => {
                     alignItems: 'flex-end',
                     flexWrap: 'wrap',
                     gap: '1rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--border)',
                     paddingBottom: '1.5rem',
                 }}
             >
@@ -176,12 +176,12 @@ const WebhooksPanel: React.FC = () => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 12,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         <Webhook size={28} color="#a855f7" /> {t('webhooks.title')}
                     </h2>
-                    <p style={{ color: 'var(--slate-400)', margin: 0, fontSize: '0.85rem' }}>
+                    <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.85rem' }}>
                         {t('webhooks.subtitle')}
                     </p>
                 </div>
@@ -191,7 +191,7 @@ const WebhooksPanel: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: 6,
-                        background: showForm ? 'var(--slate-500)' : 'var(--accent)',
+                        background: showForm ? 'var(--text-muted)' : 'var(--accent)',
                     }}
                 >
                     <Plus size={16} /> {showForm ? t('common.cancel') : t('webhooks.add')}
@@ -229,7 +229,7 @@ const WebhooksPanel: React.FC = () => {
                         style={{
                             fontSize: '1rem',
                             fontWeight: 700,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             margin: '0 0 1rem',
                         }}
                     >
@@ -288,7 +288,7 @@ const WebhooksPanel: React.FC = () => {
                                     style={{
                                         padding: '0.3rem 0.6rem',
                                         borderRadius: 6,
-                                        border: 'var(--1px solid var(--border-default))',
+                                        border: '1px solid var(--border)',
                                         background: formEvents.includes(evt)
                                             ? 'rgba(168,85,247,0.2)'
                                             : 'transparent',
@@ -320,10 +320,10 @@ const WebhooksPanel: React.FC = () => {
                     style={{
                         textAlign: 'center',
                         padding: '4rem 2rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontSize: '0.9rem',
                         fontStyle: 'italic',
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 16,
                     }}
                 >
@@ -332,7 +332,7 @@ const WebhooksPanel: React.FC = () => {
                         style={{
                             fontWeight: 600,
                             marginBottom: '0.5rem',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-muted)',
                         }}
                     >
                         {t('webhooks.empty')}
@@ -349,8 +349,8 @@ const WebhooksPanel: React.FC = () => {
                                 style={{
                                     padding: '1rem 1.25rem',
                                     borderRadius: 12,
-                                    border: '1px solid rgba(255,255,255,0.05)',
-                                    background: 'rgba(0,0,0,0.15)',
+                                    border: '1px solid var(--border)',
+                                    background: 'var(--surface-alt)',
                                 }}
                             >
                                 <div
@@ -394,7 +394,7 @@ const WebhooksPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontWeight: 600,
-                                                color: 'var(--slate-100)',
+                                                color: 'var(--text-main)',
                                                 fontSize: '0.9rem',
                                             }}
                                         >
@@ -417,9 +417,9 @@ const WebhooksPanel: React.FC = () => {
                                             style={{
                                                 padding: '0.35rem 0.6rem',
                                                 borderRadius: 6,
-                                                border: 'var(--1px solid var(--border-default))',
+                                                border: '1px solid var(--border)',
                                                 background: 'transparent',
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 cursor: 'pointer',
                                                 fontSize: '0.75rem',
                                                 display: 'flex',
@@ -500,9 +500,9 @@ const WebhooksPanel: React.FC = () => {
             <div
                 style={{
                     fontSize: '0.75rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     padding: '0.5rem',
-                    borderTop: '1px solid rgba(255,255,255,0.05)',
+                    borderTop: '1px solid var(--border)',
                 }}
             >
                 {t('webhooks.footer', { count: (webhooks ?? []).length })}

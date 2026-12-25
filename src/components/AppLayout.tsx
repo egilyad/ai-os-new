@@ -53,9 +53,11 @@ export const AppLayout: React.FC = () => {
     const [runtimeStatus, setRuntimeStatus] = useState<'online' | 'degraded' | 'offline'>('online');
     const { isOpen: isPaletteOpen, open: openPalette, close: closePalette } = useCommandPalette();
     const { isDesktop, isMobile } = useResponsive();
-    const { theme: storedTheme, setTheme } = useUiPreferences();
+    const { setTheme } = useUiPreferences();
+    // theme-init runs before React mounts; never fall back to a stale persisted
+    // Zustand value or the former dark default if the document attribute is absent.
     const [currentTheme, setCurrentTheme] = useState(
-        () => document.documentElement.getAttribute('data-theme') || storedTheme || 'dark',
+        () => document.documentElement.getAttribute('data-theme') || 'light',
     );
     const handleThemeChange = useCallback(
         (newTheme: string) => {
@@ -119,7 +121,10 @@ export const AppLayout: React.FC = () => {
 
     useEffect(() => {
         const unsub = eventBus.on(EVENTS.NAVIGATE, (target: string) => {
-            navigate(`/${target}`);
+            // Event payloads may already be absolute app paths (e.g. /components).
+            // Prefixing those with another slash creates a protocol-relative URL
+            // (//components), which the desktop/webview host correctly rejects.
+            navigate(`/${target.replace(/^\/+/, '')}`);
         });
         return () => {
             unsub();
@@ -128,6 +133,7 @@ export const AppLayout: React.FC = () => {
 
     useEffect(() => {
         const s = settingsService.getSettings();
+        setCurrentTheme(s.theme);
         document.documentElement.dataset.theme = s.theme;
         document.documentElement.dataset.highContrast = s.themeConfig?.highContrast
             ? 'true'
@@ -136,6 +142,7 @@ export const AppLayout: React.FC = () => {
         setLanguage(s.language === 'ru' ? 'ru' : 'en');
 
         const unsub = settingsService.subscribe((settings) => {
+            setCurrentTheme(settings.theme);
             document.documentElement.dataset.theme = settings.theme;
             document.documentElement.dataset.highContrast = settings.themeConfig?.highContrast
                 ? 'true'
@@ -162,7 +169,9 @@ export const AppLayout: React.FC = () => {
 
     const handleNavigate = useCallback(
         (path: string) => {
-            navigate(`/${path}`);
+            // Sidebar items may provide either `components` or `/components`.
+            // Normalize to exactly one leading slash so navigation stays in-app.
+            navigate(`/${path.replace(/^\/+/, '')}`);
         },
         [navigate],
     );
@@ -178,8 +187,8 @@ export const AppLayout: React.FC = () => {
                     top: 0,
                     zIndex: 9999,
                     padding: '0.5rem 1rem',
-                    background: 'var(--bg-primary)',
-                    color: 'var(--text-primary)',
+                    background: 'var(--bg-panel)',
+                    color: 'var(--text-main)',
                     textDecoration: 'none',
                     fontSize: '0.875rem',
                 }}
@@ -216,7 +225,7 @@ export const AppLayout: React.FC = () => {
                                     style={{
                                         background: 'none',
                                         border: 'none',
-                                        color: 'var(--slate-400)',
+                                        color: 'var(--text-muted)',
                                         cursor: 'pointer',
                                         padding: '0.25rem',
                                         marginRight: '0.5rem',
@@ -232,8 +241,8 @@ export const AppLayout: React.FC = () => {
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '0.5rem',
-                                    background: 'rgba(255,255,255,0.05)',
-                                    border: 'var(--1px solid var(--border-default))',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border-default)',
                                     borderRadius: 8,
                                     padding: '0.4rem 0.875rem',
                                     cursor: 'pointer',
@@ -249,8 +258,8 @@ export const AppLayout: React.FC = () => {
                                 <kbd
                                     style={{
                                         padding: '0.1rem 0.35rem',
-                                        background: 'rgba(255,255,255,0.06)',
-                                        border: '1px solid rgba(255,255,255,0.12)',
+                                        background: 'var(--bg-panel)',
+                                        border: '1px solid var(--border-default)',
                                         borderRadius: 4,
                                         fontSize: '0.68rem',
                                         fontFamily: 'monospace',
@@ -277,9 +286,9 @@ export const AppLayout: React.FC = () => {
                                     value={currentTheme}
                                     onChange={(e) => handleThemeChange(e.target.value)}
                                     style={{
-                                        background: 'rgba(255,255,255,0.05)',
-                                        border: 'var(--1px solid var(--border-default))',
-                                        color: 'var(--slate-400)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border-default)',
+                                        color: 'var(--text-muted)',
                                         borderRadius: 6,
                                         padding: '0.25rem 0.5rem',
                                         fontSize: '0.75rem',
@@ -301,7 +310,7 @@ export const AppLayout: React.FC = () => {
                                     style={{
                                         background: 'none',
                                         border: 'none',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         cursor: 'pointer',
                                         padding: '0.25rem 0.5rem',
                                         fontSize: '0.85rem',
@@ -316,7 +325,7 @@ export const AppLayout: React.FC = () => {
                             </div>
                         </header>
 
-                        <section className="content-viewport" style={isMobile ? { paddingBottom: 64 } : undefined}>
+                        <section className="content-viewport" style={isMobile ? { paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' } : undefined}>
                             <div
                                 style={{
                                     position: 'absolute',

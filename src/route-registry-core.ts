@@ -33,6 +33,14 @@ export const CORE_SECTIONS: NavSection[] = [
                 color: '#a855f7',
             },
             {
+                id: 'ai-graph-builder',
+                componentId: 'ai-graph-builder',
+                labelKey: 'nav.ai_graph_builder',
+                icon: Icons.gitBranch,
+                color: 'var(--purple)',
+                lazy: true,
+            },
+            {
                 id: 'topic-graph',
                 labelKey: 'nav.topic_graph',
                 icon: Icons.gitBranch,
@@ -575,13 +583,6 @@ export const CORE_SECTIONS: NavSection[] = [
                 labelKey: 'nav.anchoring',
                 icon: Icons.box,
                 color: '#f97316',
-                lazy: true,
-            },
-            {
-                id: 'concept-blender',
-                labelKey: 'nav.concept_blender',
-                icon: Icons.flaskConical,
-                color: '#a855f7',
                 lazy: true,
             },
             {

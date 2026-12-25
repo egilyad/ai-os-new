@@ -4,9 +4,10 @@ import { MetaAgentController } from '../../kernel/services/debate-runtime/debate
 import { ArgumentGraphService } from '../../kernel/services/debate-runtime/debate-argument-graph-service';
 import { useTranslation } from '../../i18n/useTranslation';
 import ModuleInfo from '../ModuleInfo';
-import { Button } from '../Common';
+import { Button, AgentDisplay } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
 import { useDebateArguments } from '../../hooks/useDebateArguments';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 type Arg = { id: string; agentId: string; agentName: string; content: string; round: number };
 
@@ -75,16 +76,27 @@ export const MetaAgentPanel: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sessionId]);
 
+    const getAgentDisplayName = (agent: (typeof agents)[number]): string => {
+        const canonicalName = resolveAgentIdentity(agent.id).displayName;
+        return canonicalName !== UNKNOWN_AGENT_LABEL
+            ? canonicalName
+            : agent.name?.trim() || UNKNOWN_AGENT_LABEL;
+    };
+
     const handleGet = () => {
-        const name = agents.find((a) => a.id === agentId)?.name ?? agentId;
+        const selectedAgent = agents.find((a) => a.id === agentId);
+        const name = selectedAgent ? getAgentDisplayName(selectedAgent) : UNKNOWN_AGENT_LABEL;
         const d = controller.getDirective(graphSession, agentId, name, argList, round);
         setDirective(d);
     };
 
     const allDirectives = agents.map((a) => {
-        const d = controller.getDirective(graphSession, a.id, a.name, argList, round);
-        return { agentId: a.id, agentName: a.name, directive: d };
+        const agentName = getAgentDisplayName(a);
+        const d = controller.getDirective(graphSession, a.id, agentName, argList, round);
+        return { agentId: a.id, agentName, directive: d };
     });
+    const selectedAgent = agents.find((agent) => agent.id === agentId);
+    const selectedAgentName = selectedAgent ? getAgentDisplayName(selectedAgent) : UNKNOWN_AGENT_LABEL;
 
     return (
         <div
@@ -99,7 +111,7 @@ export const MetaAgentPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Bot size={22} color="#8b5cf6" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Meta Agent — {t('nav.meta_agent')}
                 </h2>
                 <span
@@ -126,7 +138,7 @@ export const MetaAgentPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Per-round tactical role assignment via graph stats: own arg count, avg centrality,
                 attacked opponents, support ratio. Roles:{' '}
                 <code style={{ color: 'var(--purple-muted)' }}>
@@ -158,7 +170,7 @@ export const MetaAgentPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(139,92,246,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -169,7 +181,7 @@ export const MetaAgentPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -179,15 +191,15 @@ export const MetaAgentPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
                         {agents.map((a) => (
                             <option key={a.id} value={a.id}>
-                                {a.name}
+                                {getAgentDisplayName(a)}
                             </option>
                         ))}
                     </select>
@@ -198,7 +210,7 @@ export const MetaAgentPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -212,9 +224,9 @@ export const MetaAgentPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -233,7 +245,7 @@ export const MetaAgentPanel: React.FC = () => {
                 <Button variant="ghost" onClick={() => setDirective(null)}>
                     <RefreshCw size={14} /> Clear
                 </Button>
-                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--slate-500)' }}>
+                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)' }}>
                     {argList.length} args · graph {graph ? 'ready' : 'no graph'}
                 </span>
             </div>
@@ -250,15 +262,15 @@ export const MetaAgentPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -266,16 +278,16 @@ export const MetaAgentPanel: React.FC = () => {
                         }}
                     >
                         <Zap size={16} color="#8b5cf6" /> Directive —{' '}
-                        {agents.find((a) => a.id === agentId)?.name} r{round}
+                        {selectedAgentName} r{round}
                     </div>
                     {!directive ? (
                         <div
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -311,7 +323,7 @@ export const MetaAgentPanel: React.FC = () => {
                                 >
                                     {ROLE_LABEL[directive.role] ?? directive.role}
                                 </span>
-                                <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                     {directive.role}
                                 </span>
                             </div>
@@ -326,7 +338,7 @@ export const MetaAgentPanel: React.FC = () => {
                                 {directive.emphasis}
                             </div>
                             <div
-                                style={{ fontSize: 13, color: 'var(--slate-300)', lineHeight: 1.5 }}
+                                style={{ fontSize: 13, color: 'var(--text-main)', lineHeight: 1.5 }}
                             >
                                 {directive.instruction}
                             </div>
@@ -336,7 +348,7 @@ export const MetaAgentPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -356,15 +368,15 @@ export const MetaAgentPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -374,7 +386,7 @@ export const MetaAgentPanel: React.FC = () => {
                         <Bot size={16} color="#8b5cf6" /> All agents — r{round}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {allDirectives.map(({ agentId: id, agentName, directive: d }) => (
+                        {allDirectives.map(({ agentId: id, directive: d }) => (
                             <div
                                 key={id}
                                 style={{
@@ -385,20 +397,18 @@ export const MetaAgentPanel: React.FC = () => {
                                     borderRadius: 8,
                                     background: d
                                         ? 'rgba(139,92,246,0.08)'
-                                        : 'rgba(255,255,255,0.03)',
+                                        : 'var(--surface-alt)',
                                     border: `1px solid ${d ? (ROLE_COLOR[d.role] ?? '#8b5cf6') + '40' : 'rgba(255,255,255,0.06)'}`,
                                 }}
                             >
-                                <span
-                                    style={{
-                                        fontSize: 12,
-                                        fontWeight: 700,
-                                        color: 'var(--slate-200)',
-                                        minWidth: 90,
-                                    }}
-                                >
-                                    {agentName}
-                                </span>
+                                <div style={{ minWidth: 120, flexShrink: 0 }}>
+                                    <AgentDisplay
+                                        agentId={id}
+                                        variant="compact"
+                                        size={26}
+                                        showModel={false}
+                                    />
+                                </div>
                                 {d ? (
                                     <>
                                         <span
@@ -416,7 +426,7 @@ export const MetaAgentPanel: React.FC = () => {
                                         <span
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 flex: 1,
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
@@ -427,7 +437,7 @@ export const MetaAgentPanel: React.FC = () => {
                                         </span>
                                     </>
                                 ) : (
-                                    <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                    <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                         — no directive (standard)
                                     </span>
                                 )}

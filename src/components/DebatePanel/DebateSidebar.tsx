@@ -12,7 +12,7 @@ const PHASE_COLORS: Record<string, string> = {
     initializing: '#3b82f6',
     active: '#22c55e',
     paused: '#f59e0b',
-    deliberating: '#a855f7',
+    deliberating: 'var(--purple)',
     consensus: '#f59e0b',
     summarizing: '#06b6d4',
     completed: '#22c55e',
@@ -136,7 +136,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                 minHeight: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                background: 'rgba(15,23,42,0.85)',
+                background: 'var(--bg-sidebar)',
                 borderRight: '1px solid rgba(100,116,139,0.2)',
                 overflow: 'hidden',
             }}
@@ -145,7 +145,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
             <div style={{ padding: '0.75rem', borderBottom: '1px solid rgba(100,116,139,0.15)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                     <MessageCircle size={18} color="#a855f7" />
-                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--slate-100)' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)' }}>
                         Rooms
                     </span>
                     {!showNewInput && (
@@ -157,7 +157,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                 borderRadius: 6,
                                 border: '1px solid rgba(168,85,247,0.3)',
                                 background: 'var(--purple-tint)',
-                                color: '#a855f7',
+                                color: 'var(--purple)',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -190,8 +190,8 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                 padding: '0.35rem 0.6rem',
                                 borderRadius: 6,
                                 border: '1px solid rgba(168,85,247,0.3)',
-                                background: 'rgba(15,23,42,0.8)',
-                                color: 'var(--slate-200)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
                                 fontSize: '0.78rem',
                                 outline: 'none',
                             }}
@@ -206,7 +206,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                 borderRadius: 6,
                                 border: 'none',
                                 background: 'transparent',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -226,7 +226,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                             left: 8,
                             top: '50%',
                             transform: 'translateY(-50%)',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             pointerEvents: 'none',
                         }}
                     />
@@ -239,8 +239,8 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                             padding: '0.35rem 0.7rem 0.35rem 1.85rem',
                             borderRadius: 6,
                             border: '1px solid rgba(100,116,139,0.2)',
-                            background: 'rgba(15,23,42,0.4)',
-                            color: 'var(--slate-200)',
+                            background: 'var(--surface-alt)',
+                            color: 'var(--text-main)',
                             fontSize: '0.78rem',
                             outline: 'none',
                             boxSizing: 'border-box',
@@ -257,7 +257,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                 padding: 0,
                                 border: 'none',
                                 background: 'transparent',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 cursor: 'pointer',
                             }}
                         >
@@ -274,7 +274,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                         style={{
                             padding: '2rem 0.5rem',
                             textAlign: 'center',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontSize: '0.78rem',
                         }}
                     >
@@ -288,7 +288,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                     padding: '0.2rem 0.5rem',
                                     fontSize: '0.6rem',
                                     fontWeight: 700,
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     textTransform: 'uppercase',
                                     letterSpacing: 1,
                                     marginBottom: 2,
@@ -336,7 +336,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                             style={{
                                                 fontSize: '0.78rem',
                                                 fontWeight: 600,
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
                                                 whiteSpace: 'nowrap',
@@ -344,7 +344,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                         >
                                             {room.topic}
                                         </div>
-                                        <div style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>
+                                        <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                                             {formatTime(room.createdAt)}
                                         </div>
                                     </div>
@@ -364,7 +364,7 @@ const DebateSidebar: React.FC<DebateSidebarProps> = ({ isOpen = true }) => {
                                                 borderRadius: 4,
                                                 border: 'none',
                                                 background: 'transparent',
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                                 cursor: 'pointer',
                                                 transition: 'color 0.15s',
                                             }}

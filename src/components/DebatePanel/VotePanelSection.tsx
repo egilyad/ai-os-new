@@ -9,7 +9,7 @@ import {
     debateVoteStatusRow,
 } from '../../styles/common';
 import { Button } from '../Common';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface Props {
     showVotePanel: number | null;
@@ -114,7 +114,12 @@ const VotePanelSection: React.FC<Props> = ({
                             }}
                         >
                             {isBest ? '★' : '☆'}{' '}
-                            {resolveAgentIdentity(agentId).displayName || getAgentLabel(agentId)}
+                            {(() => {
+                                const name = resolveAgentIdentity(agentId).displayName;
+                                if (name !== UNKNOWN_AGENT_LABEL) return name;
+                                const fallback = getAgentLabel(agentId)?.trim();
+                                return fallback && fallback !== agentId ? fallback : UNKNOWN_AGENT_LABEL;
+                            })()}
                         </button>
                     );
                 })}

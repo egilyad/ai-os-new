@@ -57,6 +57,7 @@ md.push('**Нормативные справочники:**');
 for (const d of byCat('reference')) md.push(`- [${d.title || d.path}](${gh(d.path)})`);
 md.push('');
 md.push('**Планы и направления** (не текущее состояние):');
+md.push(`- [PR #57 — main integration audit](${gh('docs/roadmaps/pr57-main-integration-audit.md')}) — журнал интеграции и проверки CI (исключён из хешируемого инвентаря, но остаётся частью документации)`);
 for (const d of byCat('roadmap')) md.push(`- [${d.title || d.path}](${gh(d.path)})`);
 md.push('');
 md.push('## Архив: история и аудиты');

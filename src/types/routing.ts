@@ -14,6 +14,8 @@ export interface RouteMeta {
     experimental?: boolean;
     /** Lifecycle status for nav visibility (UX-001): live = real, planned = ComingSoon stub */
     status?: 'live' | 'beta' | 'planned';
+    /** Links a navigation item to its canonical Component Registry passport. */
+    componentId?: string;
     /** Direct display label for dynamic items (e.g. plugin panels) without a translation key. */
     label?: string;
 }

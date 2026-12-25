@@ -41,6 +41,8 @@ function makeService(selection?: Record<string, { profileId?: string; tools?: st
                 parameters: { type: 'object', properties: { url: { type: 'string' } } },
             },
             { name: 'time.now', description: 'now', parameters: { type: 'object', properties: {} } },
+            { name: 'browser.act', description: 'legacy browser task runner', parameters: { type: 'object', properties: {} } },
+            { name: 'computer.use', description: 'legacy computer-use loop', parameters: { type: 'object', properties: {} } },
         ],
         callTool,
     } as unknown as IToolRunnerService;
@@ -117,6 +119,33 @@ describe('ToolExposureService', () => {
         );
         expect(execute).not.toHaveBeenCalled();
         expect(callTool).not.toHaveBeenCalled();
+    });
+
+    it('hard-denies legacy browser execution tools to the project Assistant, even when explicitly allowed', async () => {
+        const { svc, callTool } = makeService({
+            assistant: {
+                profileId: 'full',
+                tools: ['browser.act', 'computer.use'],
+            },
+        });
+        const names = svc.list('assistant').map((tool) => tool.name);
+        expect(names).not.toContain('browser.act');
+        expect(names).not.toContain('computer.use');
+        await expect(svc.invoke('assistant', 'browser.act')).rejects.toThrow(/not available/);
+        await expect(svc.invoke('assistant', 'computer.use')).rejects.toThrow(/not available/);
+        expect(callTool).not.toHaveBeenCalled();
+    });
+
+    it('keeps legacy browser tools available to other agents only when explicitly allowed', () => {
+        const { svc } = makeService({
+            worker: {
+                profileId: 'minimal',
+                tools: ['browser.act', 'computer.use'],
+            },
+        });
+        const names = svc.list('worker').map((tool) => tool.name);
+        expect(names).toContain('browser.act');
+        expect(names).toContain('computer.use');
     });
 
     it('produces model function definitions', () => {

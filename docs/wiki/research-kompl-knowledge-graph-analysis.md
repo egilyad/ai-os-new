@@ -17,7 +17,7 @@
 Граф Kompl — **побочный продукт компиляции**, а не первичный объект: рёбра извлекаются из источников при каждом compile и хранятся как «wiki-wide упоминания» (`entity_mentions`, `relationship_mentions`), а страницы — это то, что рисуется. Три слоя связности:
 
 1. **Typed relations** (`relationship_mentions`) — «Bitcoin uses Proof-of-Work», с цитатой-предложением и её верификацией в тексте источника.
-2. **Page links** (`page_links`) — направленные `wikilinks` между страницами, UNIQUE (source, target, link_type) с миграции v15 (раньше дубликаты плодились).
+2. **Page links** (`page_links`) — направленные `[Wiki-ссылки и связи между статьями](./wikilinks.md)` между страницами, UNIQUE (source, target, link_type) с миграции v15 (раньше дубликаты плодились).
 3. **Mentions** (`entity_mentions`) — «имя X упомянуто источником Y»: то, из чего сущность «заслуживает» страницу.
 
 ## 2. Модель данных (точные схемы из `scripts/migrate.py`)

@@ -5,7 +5,8 @@ import type { DebateArgument } from '../../kernel/instances';
 import { flexCenterGap6px, textMutedSm } from '../../styles/common';
 import { FactCheckBadge } from './FactCheckBadge';
 import { MarkdownRenderer } from '../ChatPanel/MarkdownRenderer';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface AgentErrorEntry {
     agentId: string;
@@ -29,6 +30,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
     t,
     streamingArgIds,
     agentErrors,
+    agentLabel,
 }) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const lastArgId = args.length > 0 ? args[args.length - 1]!.id : undefined;
@@ -85,7 +87,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                         >
                             {t('debate.all_agents_failed')}
                         </div>
-                        <div style={{ fontSize: '0.85rem', color: 'var(--slate-400)' }}>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                             {t('debate.agent_errors', { count: errors.length })}
                         </div>
                     </motion.div>
@@ -110,10 +112,17 @@ const DebateChat: React.FC<DebateChatProps> = ({
                     const positionLabel = isPro ? 'PRO' : isCon ? 'CON' : 'NEU';
                     const color = isUser ? '#10b981' : positionColor;
                     const identity = resolveAgentIdentity(arg.agentId);
+                    const displayName = isUser
+                        ? 'You'
+                        : identity.displayName !== UNKNOWN_AGENT_LABEL
+                          ? identity.displayName
+                          : (agentLabel?.(arg.agentId)?.trim() && agentLabel?.(arg.agentId)?.trim() !== arg.agentId
+                              ? agentLabel?.(arg.agentId)
+                              : UNKNOWN_AGENT_LABEL);
 
                     const bg = isUser
                         ? 'linear-gradient(145deg, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.05) 100%)'
-                        : `linear-gradient(145deg, rgba(${isPro ? '59,130,246' : isCon ? '239,68,68' : '148,163,184'}, 0.15) 0%, rgba(0,0,0,0.2) 100%)`;
+                        : `linear-gradient(145deg, rgba(${isPro ? '59,130,246' : isCon ? '239,68,68' : '148,163,184'}, 0.15) 0%, var(--debate-overlay) 100%)`;
 
                     return (
                         <motion.div
@@ -136,36 +145,35 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                 gap: '1.25rem',
                             }}
                         >
-                            <div
-                                style={{
-                                    width: 44,
-                                    height: 44,
-                                    borderRadius: 14,
-                                    background: color,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    flexShrink: 0,
-                                    boxShadow:
-                                        '0 4px 15px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.3)',
-                                }}
-                            >
-                                {isUser ? (
+                            {isUser ? (
+                                <div
+                                    aria-label="Human participant"
+                                    role="img"
+                                    style={{
+                                        width: 44,
+                                        height: 44,
+                                        borderRadius: '50%',
+                                        background: color,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                    }}
+                                >
                                     <Target size={22} color="white" />
-                                ) : identity.avatar.url ? (
-                                    <img
-                                        src={identity.avatar.url}
-                                        alt={identity.displayName}
-                                        width={30}
-                                        height={30}
-                                        style={{ borderRadius: '50%', objectFit: 'cover' }}
-                                    />
-                                ) : (
-                                    <span style={{ fontSize: 22, lineHeight: 1 }}>
-                                        {identity.avatar.emoji}
-                                    </span>
-                                )}
-                            </div>
+                                </div>
+                            ) : (
+                                <AgentAvatar
+                                    agentId={arg.agentId}
+                                    name={displayName}
+                                    size={44}
+                                    visualKind={identity.avatar.visualKind}
+                                    color={identity.avatar.color}
+                                    emoji={identity.avatar.emoji}
+                                    url={identity.avatar.url}
+                                    ring
+                                />
+                            )}
                             <div
                                 className="debate-arg-col"
                                 style={{
@@ -233,7 +241,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                         borderTopRightRadius: isUser ? '4px' : '20px',
                                         fontSize: '1rem',
                                         lineHeight: 1.6,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         boxShadow: '0 10px 25px -5px rgba(0,0,0,0.3)',
                                         backdropFilter: 'blur(10px)',
                                         overflow: 'hidden',
@@ -363,7 +371,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                         style={{
                             background: 'rgba(239,68,68,0.05)',
                             borderRadius: 16,
-                            border: 'var(--1px solid var(--error-tint))',
+                            border: '1px solid var(--error-tint)',
                             overflow: 'hidden',
                         }}
                     >
@@ -433,11 +441,18 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                             style={{
                                                 fontWeight: 700,
                                                 fontSize: '0.85rem',
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                                 marginBottom: '0.25rem',
                                             }}
                                         >
-                                            {resolveAgentIdentity(err.agentId).displayName}
+                                            {(() => {
+                                                const errorIdentity = resolveAgentIdentity(err.agentId);
+                                                return errorIdentity.displayName !== UNKNOWN_AGENT_LABEL
+                                                    ? errorIdentity.displayName
+                                                    : (agentLabel?.(err.agentId)?.trim() && agentLabel?.(err.agentId)?.trim() !== err.agentId
+                                                      ? agentLabel?.(err.agentId)
+                                                      : UNKNOWN_AGENT_LABEL);
+                                            })()}
                                             <span
                                                 style={{
                                                     marginLeft: '0.5rem',
@@ -461,7 +476,7 @@ const DebateChat: React.FC<DebateChatProps> = ({
                                         <div
                                             style={{
                                                 fontSize: '0.8rem',
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 fontFamily: 'monospace',
                                                 wordBreak: 'break-word',
                                             }}

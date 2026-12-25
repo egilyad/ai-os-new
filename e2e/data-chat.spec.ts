@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { boot, dismissWizard, idbPut, stubOpenRouter, STUB_MODEL } from './helpers';
+import { boot, dismissWizard, idbPut, stubGemini, GEMINI_STUB_MODEL } from './helpers';
 
-// Chat data-flow: send via stubbed /proxy/openrouter/* (SSE or JSON,
+// Chat data-flow: send via stubbed free-tier Gemini GenerateContent API (SSE or JSON,
 // inspected from the request body), verify the reply renders, and verify
 // history survives reload (covers the persist path fixed alongside the
 // version-guard defect).
@@ -19,11 +19,11 @@ test.describe('AI-OS Data Chat', () => {
     test('chat send via mocked provider persists history', async ({ page }) => {
         await idbPut(page, 'apiKeys', {
             id: 'e2e-or-chat',
-            provider: 'OpenRouter',
+            provider: 'Gemini',
             key: 'sk-or-e2e-test-key-003',
             label: 'e2e-chat-key',
             status: 'active',
-            availableModels: [STUB_MODEL],
+            availableModels: [GEMINI_STUB_MODEL],
             // Required by ApiKeySchema — rows without stats are quarantined
             // by the startup integrity scan and invisible to services.
             stats: {
@@ -36,7 +36,7 @@ test.describe('AI-OS Data Chat', () => {
             },
             createdAt: Date.now(),
         });
-        await stubOpenRouter(page);
+        await stubGemini(page);
 
         await page.reload();
         await boot(page);

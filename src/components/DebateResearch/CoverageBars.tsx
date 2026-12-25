@@ -45,7 +45,7 @@ const CoverageBars: React.FC<Props> = (props) => (
                             marginBottom: '0.15rem',
                         }}
                     >
-                        <span style={{ color: 'var(--slate-400)', fontWeight: 600 }}>{label}</span>
+                        <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{label}</span>
                         <span style={{ color: scoreColor(score), fontWeight: 700 }}>
                             {score}% ({count}/{props.total})
                         </span>

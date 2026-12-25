@@ -38,13 +38,13 @@ const AgentMarketplacePanel: React.FC = () => {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search prompts, templates, topologies…"
-              style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--slate-200)', outline: 'none' }}
+              style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-main)', outline: 'none' }}
             />
           </div>
           <select
             value={typeFilter}
             onChange={e => setTypeFilter(e.target.value as MarketplaceItem['type'] | 'all')}
-            style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8, color: 'var(--slate-200)', padding: '8px 12px' }}
+            style={{ background: 'var(--bg-panel)', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8, color: 'var(--slate-200)', padding: '8px 12px' }}
           >
             <option value="all">All types</option>
             <option value="prompt">Prompts</option>

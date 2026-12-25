@@ -1,3 +1,5 @@
+import { RoleCharacter, ROLE_VISUAL_KINDS } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 import React, { useState } from 'react';
 import {
     X,
@@ -201,7 +203,9 @@ export const RoleEditorModal: React.FC<RoleEditorModalProps> = ({
                                         justifyContent: 'center',
                                     }}
                                 >
-                                    {r.icon ? (
+                                    {r.metadata.visualKind ? (
+                                        <RoleCharacter seed={r.id || 'new'} kind={r.metadata.visualKind} size={64} label={r.name || 'Role preview'} />
+                                    ) : r.icon ? (
                                         <span style={{ fontSize: '2.5rem' }}>{r.icon}</span>
                                     ) : (
                                         <ProceduralAvatar
@@ -237,6 +241,17 @@ export const RoleEditorModal: React.FC<RoleEditorModalProps> = ({
                                     gap: '1.5rem',
                                 }}
                             >
+                                <div>
+                                    <label htmlFor="role-visual-kind" style={{ display: 'block', color: 'var(--text-primary)', marginBottom: 8 }}>
+                                        Character outfit
+                                    </label>
+                                    <select id="role-visual-kind" value={r.metadata.visualKind || ''}
+                                        onChange={(e) => updateMeta({ visualKind: (e.target.value || undefined) as RoleVisualKind | undefined })}
+                                        style={{ width: '100%', padding: '0.5rem', background: 'var(--bg-panel)', color: 'var(--text-primary)', border: '1px solid var(--border-default)', borderRadius: 8 }}>
+                                        <option value="">Original avatar</option>
+                                        {ROLE_VISUAL_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
+                                    </select>
+                                </div>
                                 <div>
                                     <label
                                         style={{

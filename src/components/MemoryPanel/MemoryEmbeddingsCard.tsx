@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, RefreshCw } from 'lucide-react';
 import { CONFIG, configService, memoryService } from '../../kernel/instances';
+import { GEMINI_MODEL_CONFIG } from '../../kernel/utils/provider-default-models';
 import { useTranslation } from '../../i18n/useTranslation';
 
 const PROVIDERS = [
@@ -14,13 +15,13 @@ const PROVIDERS = [
     'ollama',
 ];
 
-const DEFAULT_MODEL = 'text-embedding-3-small';
+const DEFAULT_MODEL = GEMINI_MODEL_CONFIG.embedding;
 
 const MemoryEmbeddingsCard: React.FC = () => {
     const { t } = useTranslation();
     const current = CONFIG?.services?.memory?.providerEmbeddings;
     const [enabled, setEnabled] = useState(!!current?.enabled);
-    const [provider, setProvider] = useState(current?.provider || 'openai');
+    const [provider, setProvider] = useState(current?.provider || 'gemini');
     const [model, setModel] = useState(current?.model || DEFAULT_MODEL);
     const [busy, setBusy] = useState(false);
     const [status, setStatus] = useState<string | null>(null);

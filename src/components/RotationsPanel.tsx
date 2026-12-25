@@ -114,7 +114,7 @@ const RotationsPanel: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     height: '100%',
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-muted)',
                 }}
             >
                 <motion.div
@@ -137,7 +137,7 @@ const RotationsPanel: React.FC = () => {
                     alignItems: 'flex-end',
                     flexWrap: 'wrap',
                     gap: '1rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--border)',
                     paddingBottom: '1.5rem',
                 }}
             >
@@ -150,12 +150,12 @@ const RotationsPanel: React.FC = () => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 12,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         <RefreshCw size={28} color="#3b82f6" /> {t('rotations.title')}
                     </h2>
-                    <p style={{ color: 'var(--slate-400)', margin: 0, fontSize: '0.85rem' }}>
+                    <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.85rem' }}>
                         {t('rotations.subtitle')}
                     </p>
                 </div>
@@ -182,15 +182,15 @@ const RotationsPanel: React.FC = () => {
                     style={{
                         textAlign: 'center',
                         padding: '4rem 2rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontSize: '0.9rem',
                         fontStyle: 'italic',
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 16,
                     }}
                 >
                     <Clock size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
-                    <div style={{ fontWeight: 600, marginBottom: '0.5rem', color: 'var(--slate-400)' }}>
+                    <div style={{ fontWeight: 600, marginBottom: '0.5rem', color: 'var(--text-muted)' }}>
                         {t('rotations.empty')}
                     </div>
                     <div>{t('rotations.empty_desc')}</div>
@@ -207,8 +207,8 @@ const RotationsPanel: React.FC = () => {
                                 style={{
                                     padding: '1rem 1.25rem',
                                     borderRadius: 12,
-                                    border: '1px solid rgba(255,255,255,0.05)',
-                                    background: 'rgba(0,0,0,0.15)',
+                                    border: '1px solid var(--border)',
+                                    background: 'var(--surface-alt)',
                                 }}
                             >
                                 <div
@@ -242,7 +242,7 @@ const RotationsPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontWeight: 600,
-                                                color: 'var(--slate-100)',
+                                                color: 'var(--text-main)',
                                                 fontSize: '0.9rem',
                                             }}
                                         >
@@ -395,7 +395,7 @@ const RotationsPanel: React.FC = () => {
                                                                     '1px solid rgba(255,255,255,0.03)',
                                                             }}
                                                         >
-                                                            <span style={{ color: 'var(--slate-400)' }}>
+                                                            <span style={{ color: 'var(--text-muted)' }}>
                                                                 {new Date(
                                                                     evt.timestamp,
                                                                 ).toLocaleString()}
@@ -417,7 +417,7 @@ const RotationsPanel: React.FC = () => {
                                                             >
                                                                 {evt.type}
                                                             </span>
-                                                            <span style={{ color: 'var(--slate-500)' }}>
+                                                            <span style={{ color: 'var(--text-muted)' }}>
                                                                 {evt.fromStatus} → {evt.toStatus}
                                                             </span>
                                                         </div>
@@ -436,9 +436,9 @@ const RotationsPanel: React.FC = () => {
             <div
                 style={{
                     fontSize: '0.75rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     padding: '0.5rem',
-                    borderTop: '1px solid rgba(255,255,255,0.05)',
+                    borderTop: '1px solid var(--border)',
                 }}
             >
                 {t('rotations.footer', { count: keys.filter((k) => k.rotationConfig).length })}

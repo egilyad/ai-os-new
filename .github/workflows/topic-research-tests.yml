@@ -1,0 +1,109 @@
+name: Topic Research System Tests
+
+on:
+  push:
+    branches:
+      - feat/component-registry-core
+    paths:
+      - "src/kernel/contracts/topic-research-*.ts"
+      - "src/kernel/services/topic-research/**"
+      - "src/kernel/service-registration/phase118-topic-research.ts"
+      - "src/kernel/service-registration/index.ts"
+      - "src/kernel/instances/core-references.ts"
+      - "src/kernel/instances/services-core.ts"
+      - "src/kernel/instances/services-core.ts"
+      - "src/components/TopicResearchPanel/**"
+      - "src/route-registry-content.ts"
+      - "src/route-imports.ts"
+      - ".github/workflows/topic-research-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/kernel/contracts/topic-research-*.ts"
+      - "src/kernel/services/topic-research/**"
+      - "src/kernel/service-registration/phase118-topic-research.ts"
+      - "src/kernel/service-registration/index.ts"
+      - "src/kernel/instances/core-references.ts"
+      - "src/components/TopicResearchPanel/**"
+      - "src/route-registry-content.ts"
+      - "src/route-imports.ts"
+      - ".github/workflows/topic-research-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topic-research-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trs-focused:
+    name: TRS planner, coverage and persistence tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check (TRS diagnostics are blocking)
+        shell: bash
+        run: |
+          set +e
+          npm run typecheck:fast 2>&1 | tee /tmp/typecheck.log
+          typecheck_status=${PIPESTATUS[0]}
+          if grep -E "error TS.*(src/kernel/services/topic-research|src/components/TopicResearchPanel|src/kernel/contracts/topic-research|src/kernel/service-registration/phase118-topic-research|src/kernel/instances/services-core)" /tmp/typecheck.log; then
+            echo "::error::TypeScript errors detected in Topic Research System files."
+            exit 1
+          fi
+          if [ "$typecheck_status" -ne 0 ]; then
+            echo "::warning::Repository-wide TypeScript check reports existing errors outside the Topic Research System scope; TRS diagnostics are clear."
+          fi
+      - name: Run focused TRS tests
+        run: >-
+          npx vitest run
+          src/kernel/services/topic-research/topic-research.test.ts
+          src/kernel/services/topic-research/dexie-topic-research-session-store.test.ts
+          src/kernel/services/topic-research/dexie-topic-research-session-store.integration.test.ts
+          src/kernel/services/topic-research/coverage-evidence-adapter.test.ts
+          src/kernel/services/topic-research/dexie-topic-research-operation-journal.test.ts
+          src/kernel/services/topic-research/dexie-topic-research-operation-journal.integration.test.ts
+          src/kernel/services/topic-research/topic-research-run-service.test.ts
+          src/kernel/services/topic-research/contradiction-coverage-matrix.test.ts
+          src/kernel/services/topic-research/research-follow-up-prioritizer.test.ts
+          src/kernel/services/topic-research/research-follow-up-planner.test.ts
+          src/kernel/services/topic-research/research-follow-up-review.test.ts
+          src/kernel/services/topic-research/research-follow-up-review-coordinator.test.ts
+          src/kernel/services/topic-research/research-follow-up-cycle-execution-lifecycle.test.ts
+          src/kernel/services/topic-research/research-follow-up-cycle-finalization-coordinator.test.ts
+          src/kernel/services/topic-research/research-follow-up-retry-policy.test.ts
+          src/kernel/services/topic-research/research-follow-up-feedback.test.ts
+          src/kernel/services/topic-research/research-follow-up-cycle.test.ts
+          src/kernel/services/topic-research/dexie-research-follow-up-persistence.test.ts
+          src/kernel/services/topic-research/research-follow-up-recovery.test.ts
+          src/kernel/services/topic-research/research-follow-up-resume-coordinator.test.ts
+          src/kernel/services/topic-research/research-follow-up-execution-dispatcher.test.ts
+          src/kernel/services/topic-research/research-follow-up-outcome-checkpoint-coordinator.test.ts
+          src/kernel/services/topic-research/contradiction-state-projection.test.ts
+          src/kernel/services/topic-research/contradiction-resolution-history.test.ts
+          src/kernel/services/topic-research/contradiction-resolution-evaluator.test.ts
+          src/kernel/services/topic-research/contradiction-grid-integration.test.ts
+          src/kernel/services/topic-research/topic-contradiction-resolution-planner.test.ts
+          src/kernel/services/topic-research/topic-contradiction-detector.test.ts
+          src/kernel/services/topic-research/topic-llm-evidence-assessor.test.ts
+          src/kernel/services/topic-research/topic-evidence-verification.test.ts
+          src/kernel/services/topic-research/topic-claim-evidence-matcher.test.ts
+          src/kernel/services/topic-research/topic-research-source-content.test.ts
+          src/kernel/services/topic-research/topic-research-source-collector.test.ts
+          src/kernel/services/topic-research/topic-research-llm-executor.test.ts
+          src/kernel/services/topic-research/topic-research-orchestrator.test.ts
+          src/kernel/services/topic-research/topic-research-export.test.ts
+          src/kernel/services/topic-research/topic-research-session-service.test.ts
+          src/components/TopicResearchPanel/TopicResearchPanel.test.tsx
+          --pool=forks --no-coverage

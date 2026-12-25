@@ -1,3 +1,4 @@
+import { setRoleVisualLookup, clearRoleVisualLookup } from './agent-identity';
 import type {
     Role,
     RoleWithStats,
@@ -73,7 +74,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.2,
         capabilities: ['code_interpreter'],
         permissions: DEFAULT_ROLE_PERMISSIONS.technical,
-        metadata: builtinMeta('technical'),
+        metadata: { ...builtinMeta('technical'), visualKind: 'coding' },
         isBuiltin: true,
     },
     {
@@ -85,7 +86,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.15,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.technical,
-        metadata: builtinMeta('technical'),
+        metadata: { ...builtinMeta('technical'), visualKind: 'analysis' },
         isBuiltin: true,
     },
     {
@@ -97,7 +98,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.3,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.technical,
-        metadata: builtinMeta('technical'),
+        metadata: { ...builtinMeta('technical'), visualKind: 'coding' },
         isBuiltin: true,
     },
     {
@@ -109,7 +110,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.2,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.technical,
-        metadata: builtinMeta('technical'),
+        metadata: { ...builtinMeta('technical'), visualKind: 'coding' },
         isBuiltin: true,
     },
     {
@@ -121,7 +122,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.2,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.technical,
-        metadata: builtinMeta('technical'),
+        metadata: { ...builtinMeta('technical'), visualKind: 'coding' },
         isBuiltin: true,
     },
     {
@@ -133,7 +134,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.25,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.technical,
-        metadata: builtinMeta('technical'),
+        metadata: { ...builtinMeta('technical'), visualKind: 'analysis' },
         isBuiltin: true,
     },
 
@@ -147,7 +148,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.1,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('analytical'),
+        metadata: { ...builtinMeta('analytical'), visualKind: 'analysis' },
         isBuiltin: true,
     },
     {
@@ -160,7 +161,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.3,
         capabilities: ['code_interpreter'],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('analytical'),
+        metadata: { ...builtinMeta('analytical'), visualKind: 'analysis' },
         isBuiltin: true,
     },
     {
@@ -173,7 +174,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.15,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('analytical'),
+        metadata: { ...builtinMeta('analytical'), visualKind: 'analysis' },
         isBuiltin: true,
     },
     {
@@ -186,7 +187,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.4,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('analytical'),
+        metadata: { ...builtinMeta('analytical'), visualKind: 'research' },
         isBuiltin: true,
     },
     {
@@ -199,7 +200,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.2,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('analytical'),
+        metadata: { ...builtinMeta('analytical'), visualKind: 'analysis' },
         isBuiltin: true,
     },
 
@@ -213,7 +214,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.8,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.creative,
-        metadata: builtinMeta('creative'),
+        metadata: { ...builtinMeta('creative'), visualKind: 'creative' },
         isBuiltin: true,
     },
     {
@@ -225,7 +226,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.6,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.creative,
-        metadata: builtinMeta('creative'),
+        metadata: { ...builtinMeta('creative'), visualKind: 'creative' },
         isBuiltin: true,
     },
     {
@@ -237,7 +238,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.6,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.creative,
-        metadata: builtinMeta('creative'),
+        metadata: { ...builtinMeta('creative'), visualKind: 'creative' },
         isBuiltin: true,
     },
     {
@@ -250,7 +251,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.35,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.creative,
-        metadata: builtinMeta('creative'),
+        metadata: { ...builtinMeta('creative'), visualKind: 'research' },
         isBuiltin: true,
     },
 
@@ -264,7 +265,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.3,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.management,
-        metadata: builtinMeta('management'),
+        metadata: { ...builtinMeta('management'), visualKind: 'management' },
         isBuiltin: true,
     },
     {
@@ -277,7 +278,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.4,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.management,
-        metadata: builtinMeta('management'),
+        metadata: { ...builtinMeta('management'), visualKind: 'management' },
         isBuiltin: true,
     },
     {
@@ -290,7 +291,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.35,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.management,
-        metadata: builtinMeta('management'),
+        metadata: { ...builtinMeta('management'), visualKind: 'management' },
         isBuiltin: true,
     },
 
@@ -304,7 +305,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.25,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.creative,
-        metadata: builtinMeta('custom'),
+        metadata: { ...builtinMeta('custom'), visualKind: 'general' },
         isBuiltin: true,
     },
     {
@@ -316,7 +317,7 @@ const DEFAULT_ROLES: Role[] = [
         baseTemperature: 0.5,
         capabilities: [],
         permissions: DEFAULT_ROLE_PERMISSIONS.analytical,
-        metadata: builtinMeta('custom'),
+        metadata: { ...builtinMeta('custom'), visualKind: 'general' },
         isBuiltin: true,
     },
 ];
@@ -328,22 +329,64 @@ export class RoleService {
     private usageStats: Map<string, RoleUsageStats> = new Map();
     private unsubs: Array<() => void> = [];
     private _initialized = false;
+    private initPromise: Promise<void> | null = null;
+    private initGeneration = 0;
+
+    private readonly visualLookup = (nodeId: string) => this.getRoleForNode(nodeId)?.metadata.visualKind;
 
     constructor(deps: RoleServiceDeps) {
         this.deps = deps;
     }
 
-    async init() {
+    async init(): Promise<void> {
         if (this._initialized) return;
-        this._initialized = true;
+        if (this.initPromise) return this.initPromise;
+
+        const generation = ++this.initGeneration;
         this.setupListeners();
-        await this.load();
+
+        const initPromise = Promise.resolve()
+            .then(() => this.load())
+            .then(() => {
+                if (generation === this.initGeneration) {
+                    setRoleVisualLookup(this.visualLookup);
+                    this._initialized = true;
+                }
+            })
+            .catch((error: unknown) => {
+                if (generation === this.initGeneration) {
+                    this.unsubs.forEach((unsubscribe) => unsubscribe());
+                    this.unsubs = [];
+                    this._initialized = false;
+                }
+                throw error;
+            })
+            .finally(() => {
+                if (this.initPromise === initPromise) {
+                    this.initPromise = null;
+                }
+            });
+
+        this.initPromise = initPromise;
+        return initPromise;
+    }
+
+    /**
+     * Resolves only after the initial role store load has completed.
+     * Concurrent callers share the same in-flight initialization.
+     */
+    whenReady(): Promise<void> {
+        return this.init();
     }
 
     destroy() {
+        clearRoleVisualLookup(this.visualLookup);
+        this.initGeneration += 1;
+        this.initPromise = null;
         this._initialized = false;
         if (this.statsDebounceTimer) clearTimeout(this.statsDebounceTimer);
         this.unsubs.forEach((u) => u());
+        this.unsubs = [];
         this.assignments.clear();
         this.usageStats.clear();
     }
@@ -362,7 +405,13 @@ export class RoleService {
         try {
             const count = await this.deps.rolesStore.count();
             if (count > 0) {
-                this.roles = await this.deps.rolesStore.toArray();
+                this.roles = (await this.deps.rolesStore.toArray()).map((role) => {
+                    // Existing installations already have built-in roles in IndexedDB.
+                    // Fill only missing visual defaults; preserve user-selected outfits.
+                    const preset = role.isBuiltin ? DEFAULT_ROLES.find((item) => item.id === role.id) : undefined;
+                    if (!preset?.metadata.visualKind || role.metadata.visualKind) return role;
+                    return { ...role, metadata: { ...role.metadata, visualKind: preset.metadata.visualKind } };
+                });
             } else {
                 this.roles = DEFAULT_ROLES;
                 await this.deps.rolesStore.bulkAdd(this.roles);

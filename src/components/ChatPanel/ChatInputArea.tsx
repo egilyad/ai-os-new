@@ -8,7 +8,7 @@ import { VoiceButton } from './VoiceButton';
 import ProviderIcon from '../ProviderIcon/ProviderIcon';
 import { DEFAULT_MODELS, formatContextWindow } from './chat-panel-utils';
 import { getCatalogContextWindow, getCatalogPricing } from '../../llm/catalog/catalog-lookup';
-import { GEMINI_FREE_MODELS } from '../../kernel/utils/provider-default-models';
+import { GEMINI_FREE_TEXT_MODELS } from '../../kernel/utils/provider-default-models';
 
 interface Props {
     selectedKeys: string[];
@@ -177,7 +177,7 @@ const ChatInputArea: React.FC<Props> = ({
                             k.provider.toLowerCase() === 'gemini'
                                 ? Array.from(
                                       new Set([
-                                          ...GEMINI_FREE_MODELS,
+                                          ...GEMINI_FREE_TEXT_MODELS,
                                           ...(k.availableModels || []),
                                       ]),
                                   )

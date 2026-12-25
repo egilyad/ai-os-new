@@ -1,0 +1,7 @@
+/* Role library cards: paper surfaces, readable in both themes. */
+.sa-role-card { background:var(--bg-panel) !important; border:1px solid var(--border-default) !important; backdrop-filter:none !important; }
+.sa-role-card:hover { border-color:var(--accent) !important; }
+.sa-role-card__name { color:var(--text-primary) !important; }
+.sa-role-card__description { color:var(--text-secondary) !important; }
+.sa-role-card__meta { color:var(--text-muted) !important; }
+.sa-role-card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }

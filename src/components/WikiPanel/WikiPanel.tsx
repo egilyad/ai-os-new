@@ -34,7 +34,7 @@ const sideStyle: React.CSSProperties = {
     width: 250,
     flexShrink: 0,
     overflowY: 'auto',
-    borderRight: '1px solid rgba(255,255,255,0.06)',
+    borderRight: '1px solid var(--border)',
     paddingRight: '1rem',
 };
 
@@ -50,7 +50,7 @@ function navButton(active: boolean): React.CSSProperties {
         display: 'block',
         width: '100%',
         textAlign: 'left',
-        background: active ? 'rgba(255,255,255,0.07)' : 'none',
+        background: active ? 'var(--surface-alt)' : 'none',
         border: 'none',
         borderRadius: 8,
         padding: '0.45rem 0.7rem',
@@ -217,8 +217,8 @@ export const WikiPanel: React.FC = () => {
                         type="button"
                         onClick={() => setMenuOpen((v) => !v)}
                         style={{
-                            background: 'rgba(255,255,255,0.06)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--border)',
+                            border: '1px solid var(--border)',
                             borderRadius: 8,
                             padding: '0.4rem 0.8rem',
                             cursor: 'pointer',
@@ -311,8 +311,8 @@ function WikiHome({
     go: (v: WikiView) => void;
 }): React.ReactNode {
     const card: React.CSSProperties = {
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(255,255,255,0.06)',
+        background: 'var(--surface-alt)',
+        border: '1px solid var(--border)',
         borderRadius: 10,
         padding: '1rem',
         marginBottom: '1rem',
@@ -501,8 +501,8 @@ function WikiCoverage({
                 <div
                     key={s.id}
                     style={{
-                        background: 'rgba(255,255,255,0.03)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--surface-alt)',
+                        border: '1px solid var(--border)',
                         borderRadius: 10,
                         padding: '0.9rem 1rem',
                         marginBottom: '0.75rem',
@@ -527,7 +527,7 @@ function WikiCoverage({
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '0.4rem',
-                                        background: 'rgba(255,255,255,0.04)',
+                                        background: 'var(--surface-alt)',
                                         border: 'var(--1px solid var(--border-subtle))',
                                         borderRadius: 8,
                                         padding: '0.35rem 0.7rem',
@@ -574,7 +574,7 @@ function WikiMap({
                                 type="button"
                                 onClick={() => openPanel(item.id, t(item.labelKey), t(s.labelKey))}
                                 style={{
-                                    background: 'rgba(255,255,255,0.04)',
+                                    background: 'var(--surface-alt)',
                                     border: 'var(--1px solid var(--border-subtle))',
                                     borderRadius: 8,
                                     padding: '0.35rem 0.7rem',
@@ -619,7 +619,7 @@ function WikiSearch({
                     padding: '0.6rem 0.9rem',
                     borderRadius: 8,
                     border: '1px solid rgba(255,255,255,0.12)',
-                    background: 'rgba(0,0,0,0.25)',
+                    background: 'var(--surface-alt)',
                     color: 'inherit',
                     fontSize: '0.9rem',
                     marginBottom: '0.5rem',
@@ -712,8 +712,8 @@ function WikiNews(): React.ReactNode {
                 <div
                     key={c.hash}
                     style={{
-                        background: 'rgba(255,255,255,0.03)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--surface-alt)',
+                        border: '1px solid var(--border)',
                         borderRadius: 8,
                         padding: '0.6rem 0.9rem',
                         marginBottom: '0.5rem',

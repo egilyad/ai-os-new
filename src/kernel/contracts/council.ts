@@ -17,6 +17,7 @@ export type {
     CouncilConfig,
     CouncilMessage,
     CouncilParticipant,
+    CouncilJudge,
     CouncilPhase,
     CouncilRoleKind,
     CouncilSession,
@@ -29,11 +30,13 @@ export interface CreateCouncilInput {
     config?: CouncilConfig;
     participants?: Array<{
         name: string;
+        /** Canonical agent id; separate from the Council participant id and role. */
+        agentId?: string;
         kind: CouncilRoleKind;
         lensId?: string;
         polarityId?: string;
     }>;
-    judges?: Array<{ name: string; dimensions?: string[]; weight?: number }>;
+    judges?: Array<{ name: string; agentId?: string; dimensions?: string[]; weight?: number }>;
 }
 
 export interface CouncilProposal {

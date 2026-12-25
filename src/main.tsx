@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
 import './styles/index.css';
-import './theme-init'; // Must run before React mounts — sets dark class on <html>
+import './theme-init'; // Must run before React mounts — applies the saved/default theme to <html>
 import { runtime } from './kernel/runtime';
 import { eventBus } from './kernel/instances';
 import { defaultContainer } from './kernel/container';
@@ -83,8 +83,8 @@ const bootSplash = (
             height: '100vh',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'var(--slate-900)',
-            color: 'var(--slate-400)',
+            background: 'var(--bg-main)',
+            color: 'var(--text-muted)',
             fontFamily: 'system-ui, sans-serif',
         }}
     >
@@ -93,7 +93,7 @@ const bootSplash = (
                 style={{
                     width: 32,
                     height: 32,
-                    border: '3px solid #334155',
+                    border: '3px solid var(--border-default)',
                     borderTopColor: 'var(--accent)',
                     borderRadius: '50%',
                     margin: '0 auto 1rem',
@@ -155,6 +155,15 @@ root.render(
         </ErrorBoundary>
     </React.StrictMode>,
 );
+
+// Installable PWA support. The worker caches only the static shell and JS/CSS assets;
+// IndexedDB, provider traffic, credentials and user data remain browser-local and uncached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const appBasePath = import.meta.env.BASE_URL;
+    void navigator.serviceWorker
+        .register(`${appBasePath}sw.js`, { scope: appBasePath })
+        .catch((error: unknown) => console.warn('[PWA] Service worker registration failed:', error));
+}
 
 if (import.meta.hot) {
     import.meta.hot.dispose(() => {

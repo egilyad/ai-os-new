@@ -19,9 +19,11 @@ export const registerPhase9: Phase = ({ register }) => {
     register('geminiResearchService', (c) => {
         const researchEngine = c.get<ResearchEngineService>('researchEngine');
         const googleGenAI = c.get<GoogleGenAIService>('googleGenAIService');
+        const sourceAdapterRegistry = c.get<SourceAdapterRegistry>('sourceAdapterRegistry');
         return new GeminiAugmentedResearchService({
             googleGenAI,
             researchEngine,
+            sourceAdapterRegistry,
         });
     });
 };

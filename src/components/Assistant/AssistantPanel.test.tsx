@@ -2,11 +2,15 @@
 import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const { handlers, ask, confirmNav } = vi.hoisted(() => ({
+const { handlers, ask, confirmNav, browserHealth, presenceSnapshots } = vi.hoisted(() => ({
     handlers: new Map<string, (payload: unknown) => void>(),
     ask: vi.fn(),
     confirmNav: vi.fn(),
+    browserHealth: vi.fn(async () => ({ ok: true, via: 'sidecar', detail: 'ready' })),
+    presenceSnapshots: [] as Array<{ agentId: string; state: string }>,
 }));
+
+vi.mock('../../kernel/instances/services-extras', () => ({ browserUseService: { health: () => browserHealth() } }));
 
 vi.mock('../../kernel/instances/services-core', () => ({
     projectAssistantService: {
@@ -24,6 +28,10 @@ vi.mock('../../kernel/instances/services-core', () => ({
     projectKnowledgeService: { setCorpusProvider: vi.fn() },
     assistantActionRegistry: { attachUiActions: vi.fn() },
     capabilityTrustService: { list: () => [] },
+    presenceStore: {
+        subscribe: () => () => {},
+        getSnapshot: () => presenceSnapshots,
+    },
     keyService: { getKeys: () => [], checkHealth: async () => ({ id: 'k', status: 'ok' }) },
     mcpService: { getServers: () => [] },
     skillService: { getSkills: () => [] },
@@ -64,6 +72,10 @@ describe('AssistantPanel', () => {
         ask.mockReset();
         ask.mockResolvedValue({ content: 'Панель памяти — /memory.', toolCalls: [], rounds: 1 });
         confirmNav.mockClear();
+        browserHealth.mockReset();
+        browserHealth.mockResolvedValue({ ok: true, via: 'sidecar', detail: 'ready' });
+        localStorage.removeItem('browserUse.sidecarUrl');
+        localStorage.removeItem('assistant.faceStyle');
         useAssistantStore.setState({ messages: [], busy: false, error: null });
     });
 
@@ -73,6 +85,21 @@ describe('AssistantPanel', () => {
         renderPanel();
         expect(screen.getByText('Помощник проекта')).toBeDefined();
         expect(screen.getByRole('button', { name: /Где находится панель памяти/ })).toBeDefined();
+    });
+
+    it('persists and restores each assistant character', () => {
+        const { unmount } = renderPanel();
+        const select = screen.getByLabelText('Лицо ассистента');
+        expect((select as HTMLSelectElement).value).toBe('classic');
+        for (const style of ['robot', 'orb', 'muse', 'anthropic', 'classic']) {
+            fireEvent.change(select, { target: { value: style } });
+            expect(localStorage.getItem('assistant.faceStyle')).toBe(style);
+        }
+        fireEvent.change(select, { target: { value: 'muse' } });
+        unmount();
+        const { container } = renderPanel();
+        expect((screen.getByLabelText('Лицо ассистента') as HTMLSelectElement).value).toBe('muse');
+        expect(container.querySelector('.presence-avatar--muse')).not.toBeNull();
     });
 
     it('shows the assistant as an agent node of the topology', () => {
@@ -102,7 +129,7 @@ describe('AssistantPanel', () => {
     it('shows an error face when the last turn failed', () => {
         useAssistantStore.setState({ messages: [], busy: false, error: 'Нет ключа' });
         const { container } = renderPanel();
-        expect(container.querySelector('.assistant-face--error')).not.toBeNull();
+        expect(container.querySelector('.presence-avatar--diagnosing')).not.toBeNull();
         expect(screen.getByText(/Не получилось — причина ниже/)).toBeDefined();
     });
 
@@ -115,4 +142,17 @@ describe('AssistantPanel', () => {
         });
         expect(confirmNav).toHaveBeenCalledWith('nav-1');
     });
+    it('exposes Browser Use controls and checks the configured sidecar connection', async () => {
+        renderPanel();
+        const browserToggle = screen.getByRole('button', { name: 'Browser Use' });
+        expect(browserToggle.textContent).toContain('Browser Use');
+        fireEvent.click(browserToggle);
+        expect(screen.getByRole('region', { name: 'Управление Browser Use' })).toBeDefined();
+        fireEvent.click(screen.getByRole('button', { name: 'Сохранить и проверить' }));
+        await waitFor(() => expect(screen.getByText(/Подключён · sidecar/)).toBeDefined());
+        expect(localStorage.getItem('browserUse.sidecarUrl')).toBe('http://localhost:3100/execute');
+        expect(browserHealth).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('button', { name: 'Прочитать текущую страницу' })).not.toBeDisabled();
+    });
+
 });

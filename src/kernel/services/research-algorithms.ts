@@ -92,24 +92,12 @@ export function extractClaims(sources: ResearchSource[], _question: string): Res
             });
         }
     }
-    detectContradictions(claims);
+    // Similar wording is not evidence of a contradiction. The previous
+    // Jaccard-overlap heuristic marked near-duplicate claims as contradictory,
+    // which then excluded them from synthesis and polluted anomaly reports.
+    // Keep extraction neutral; semantic conflict assessment belongs to the
+    // evidence-grounded research integrity analysis.
     return claims;
-}
-
-export function detectContradictions(claims: ResearchClaim[]): void {
-    for (let i = 0; i < claims.length; i++) {
-        for (let j = i + 1; j < claims.length; j++) {
-            const wordsA = new Set(claims[i]!.text.toLowerCase().split(/\s+/));
-            const wordsB = new Set(claims[j]!.text.toLowerCase().split(/\s+/));
-            const overlap = [...wordsA].filter((w) => wordsB.has(w)).length;
-            const total = new Set([...wordsA, ...wordsB]).size;
-            const jaccard = total > 0 ? overlap / total : 0;
-            if (jaccard > 0.6 && jaccard < 0.95) {
-                claims[i]!.contradictions.push(claims[j]!.id);
-                claims[j]!.contradictions.push(claims[i]!.id);
-            }
-        }
-    }
 }
 
 export function synthesize(claims: ResearchClaim[], question: string): ResearchSynthesis {
@@ -405,46 +393,48 @@ export function computeFactCheck(
     session: ResearchSession,
     maxClaims = 30,
 ): Omit<FactCheckReport, 'createdAt'> {
-    const allClaims = session.loops.flatMap((l) => l.claims);
-    const allSources = session.loops.flatMap((l) => l.sources);
-    const sourceMap = new Map(allSources.map((s) => [s.id, s]));
+    const claimsToCheck = session.loops.flatMap((loop) =>
+        loop.claims.map((claim) => ({ claim, loop })),
+    ).slice(0, Math.max(0, maxClaims));
 
-    const claimsToCheck = allClaims.length > maxClaims ? allClaims.slice(0, maxClaims) : allClaims;
-    const checks: FactCheckResult[] = claimsToCheck.map((claim) => {
-        const contradictingIds = claim.contradictions;
-        const contradictingSources = contradictingIds
-            .map((cid) => {
-                const c = allClaims.find((cl) => cl.id === cid);
-                return c ? sourceMap.get(c.sourceId) : undefined;
+    const checks: FactCheckResult[] = claimsToCheck.map(({ claim, loop }) => {
+        // Claim IDs and source IDs are only meaningful within their research
+        // loop. Never resolve a contradiction through a different loop.
+        const contradictingClaims = [...new Set(claim.contradictions)]
+            .filter((claimId) => claimId !== claim.id)
+            .map((claimId) => {
+                const matches = loop.claims.filter((candidate) => candidate.id === claimId);
+                return matches.length === 1 ? matches[0] : undefined;
             })
-            .filter((s): s is ResearchSource => !!s);
+            .filter((candidate): candidate is ResearchClaim => !!candidate);
 
-        const supportingIds = allClaims.filter(
-            (c) => c.id !== claim.id && c.text.includes(claim.text.slice(0, 50)),
-        );
-        const supportingSources = supportingIds
-            .map((c) => sourceMap.get(c.sourceId))
-            .filter((s): s is ResearchSource => !!s && s.id !== claim.sourceId);
+        const contradictingSources = [...new Map(
+            contradictingClaims
+                .filter((candidate) => candidate.sourceId !== claim.sourceId)
+                .map((candidate) => {
+                    const matches = loop.sources.filter((source) => source.id === candidate.sourceId);
+                    return matches.length === 1 ? matches[0] : undefined;
+                })
+                .filter((source): source is ResearchSource => !!source)
+                .map((source) => [source.id, source]),
+        ).values()];
 
-        let status: FactCheckResult['status'];
-        if (contradictingSources.length > 0 && supportingSources.length === 0) {
-            status = 'contradicted';
-        } else if (contradictingSources.length > 0 && supportingSources.length > 0) {
-            status = 'partially_supported';
-        } else if (claim.confidence > 0.5) {
-            status = 'supported';
-        } else {
-            status = 'unverifiable';
-        }
+        // Similar text and extractor relevance scores are not independent
+        // corroboration. This algorithm has no explicit supporting-evidence
+        // relation, so it must not manufacture supporting sources.
+        const status: FactCheckResult['status'] =
+            contradictingSources.length > 0 ? 'contradicted' : 'unverifiable';
 
         return {
             id: genId('fc'),
             claim: claim.text,
             status,
-            supportingSources,
+            supportingSources: [],
             contradictingSources,
-            confidence: claim.confidence,
-            explanation: `${status}: ${claim.text.slice(0, 60)}...`,
+            confidence: status === 'contradicted' ? 0.5 : 0,
+            explanation: status === 'contradicted'
+                ? `Contradictory claim references resolve to ${contradictingSources.length} distinct source(s) in the same research loop.`
+                : 'No independently linked supporting or contradicting evidence is available; the claim remains unverifiable.',
             timestamp: Date.now(),
         };
     });
@@ -463,39 +453,72 @@ export function computeFactCheck(
 
 export function computeAnomalies(session: ResearchSession): AnomalyReport {
     const anomalies: ResearchAnomaly[] = [];
-    const allClaims = session.loops.flatMap((l) => l.claims);
-
-    for (const claim of allClaims) {
-        if (claim.contradictions.length > 0) {
-            anomalies.push({
-                id: genId('an'),
-                type: 'contradiction',
-                severity: 'warning',
-                description: `Claim contradicts ${claim.contradictions.length} other claims`,
-                sources: [claim.sourceId],
-                affectedClaims: [claim.id, ...claim.contradictions],
-                recommendation: 'Cross-reference sources to resolve contradiction',
-                timestamp: Date.now(),
-            });
-        }
-    }
+    const allClaims = session.loops.flatMap((loop) => loop.claims);
+    const now = Date.now();
+    const outdatedBefore = now - 365 * 24 * 60 * 60 * 1000;
 
     for (const loop of session.loops) {
-        const oldSources = loop.sources.filter(
-            (s) => s.timestamp < Date.now() - 365 * 24 * 60 * 60 * 1000,
-        );
+        const reportedContradictionPairs = new Set<string>();
+
+        loop.claims.forEach((claim, claimIndex) => {
+            // Contradiction references are loop-local. Require unique claim and
+            // source identities so stale or colliding IDs cannot create alerts.
+            if (loop.claims.filter((candidate) => candidate.id === claim.id).length !== 1) return;
+
+            for (const contradictionId of new Set(claim.contradictions)) {
+                if (contradictionId === claim.id) continue;
+
+                const matches = loop.claims
+                    .map((candidate, index) => ({ candidate, index }))
+                    .filter(({ candidate }) => candidate.id === contradictionId);
+                if (matches.length !== 1) continue;
+
+                const { candidate: otherClaim, index: otherIndex } = matches[0]!;
+                if (otherClaim.id === claim.id) continue;
+
+                const pairKey = [claimIndex, otherIndex].sort((a, b) => a - b).join(':');
+                if (reportedContradictionPairs.has(pairKey)) continue;
+
+                const claimSources = loop.sources.filter((source) => source.id === claim.sourceId);
+                const otherSources = loop.sources.filter((source) => source.id === otherClaim.sourceId);
+                if (
+                    claimSources.length !== 1 ||
+                    otherSources.length !== 1 ||
+                    claimSources[0]!.id === otherSources[0]!.id
+                ) continue;
+
+                reportedContradictionPairs.add(pairKey);
+                anomalies.push({
+                    id: genId('an'),
+                    type: 'contradiction',
+                    severity: 'warning',
+                    description: 'Two claims from distinct sources are explicitly linked as contradictory.',
+                    sources: [claimSources[0]!.id, otherSources[0]!.id],
+                    affectedClaims: [claim.id, otherClaim.id],
+                    recommendation: 'Review both source passages and verify whether the claims address the same conditions.',
+                    timestamp: now,
+                });
+            }
+        });
+
+        const oldSources = loop.sources.filter((source) => source.timestamp < outdatedBefore);
         if (oldSources.length > 2) {
+            const oldSourceIds = new Set(
+                oldSources
+                    .filter((source) => loop.sources.filter((candidate) => candidate.id === source.id).length === 1)
+                    .map((source) => source.id),
+            );
             anomalies.push({
                 id: genId('an'),
                 type: 'outdated_info',
                 severity: 'info',
                 description: `${oldSources.length} sources are over 1 year old`,
-                sources: oldSources.map((s) => s.id),
-                affectedClaims: allClaims
-                    .filter((c) => oldSources.some((s) => s.id === c.sourceId))
-                    .map((c) => c.id),
+                sources: [...oldSourceIds],
+                affectedClaims: loop.claims
+                    .filter((claim) => oldSourceIds.has(claim.sourceId))
+                    .map((claim) => claim.id),
                 recommendation: 'Search for more recent sources',
-                timestamp: Date.now(),
+                timestamp: now,
             });
         }
     }
@@ -509,17 +532,17 @@ export function computeAnomalies(session: ResearchSession): AnomalyReport {
             sources: [],
             affectedClaims: [],
             recommendation: 'Run more epistemic loops to gather data',
-            timestamp: Date.now(),
+            timestamp: now,
         });
     }
 
     return {
         sessionId: session.id,
         anomalies,
-        criticalCount: anomalies.filter((a) => a.severity === 'critical').length,
-        warningCount: anomalies.filter((a) => a.severity === 'warning').length,
-        infoCount: anomalies.filter((a) => a.severity === 'info').length,
-        createdAt: Date.now(),
+        criticalCount: anomalies.filter((anomaly) => anomaly.severity === 'critical').length,
+        warningCount: anomalies.filter((anomaly) => anomaly.severity === 'warning').length,
+        infoCount: anomalies.filter((anomaly) => anomaly.severity === 'info').length,
+        createdAt: now,
     };
 }
 
@@ -528,41 +551,82 @@ export function computeSummary(
     style: SummaryStyle,
     length: SummaryLength,
 ): Omit<SummarizationResult, 'id' | 'sessionId' | 'createdAt'> {
-    const allText_ = session.loops
-        .flatMap((l) => [
-            l.question.text,
-            ...l.sources.map((s) => s.snippet),
-            ...(l.synthesis?.keyFindings || []),
-            l.synthesis?.summary || '',
-        ])
-        .filter(Boolean);
-
     const wordLimit = length === 'brief' ? 100 : length === 'normal' ? 300 : 800;
-    const sentences = allText_
+    const evidenceUnits = session.loops.flatMap((loop, loopIndex) => [
+        ...loop.sources.map((source) => ({
+            text: source.snippet,
+            identity: `source:${source.url.trim().toLowerCase()}`,
+            weight: 1,
+        })),
+        ...(loop.synthesis?.keyFindings ?? []).map((text, index) => ({
+            text,
+            identity: `finding:${loopIndex}:${index}:${text.trim().toLowerCase()}`,
+            weight: 2,
+        })),
+        ...(loop.synthesis?.summary ? [{
+            text: loop.synthesis.summary,
+            identity: `synthesis:${loopIndex}`,
+            weight: 1.5,
+        }] : []),
+    ]).filter((unit) => unit.text.trim().length > 0);
+
+    const normalize = (text: string) =>
+        text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+    const candidates = new Map<string, { sentence: string; score: number; priority: number; evidenceIds: Set<string> }>();
+    for (const unit of evidenceUnits) {
+        const sentences = unit.text.match(/[^.!?]+[.!?]?/g) ?? [];
+        for (const rawSentence of sentences) {
+            const sentence = rawSentence.trim();
+            const key = normalize(sentence);
+            const words = sentence.split(/\s+/).filter(Boolean).length;
+            if (!key || sentence.length <= 20 || words > wordLimit) continue;
+
+            const existing = candidates.get(key);
+            if (existing) {
+                // Repeated wording is counted once per independent evidence unit.
+                if (!existing.evidenceIds.has(unit.identity)) {
+                    existing.evidenceIds.add(unit.identity);
+                    existing.score += unit.weight;
+                }
+                continue;
+            }
+            candidates.set(key, {
+                sentence,
+                score: unit.weight,
+                priority: unit.weight,
+                evidenceIds: new Set([unit.identity]),
+            });
+        }
+    }
+
+    const ranked = [...candidates.values()].sort(
+        (a, b) => b.score - a.score || b.priority - a.priority || a.sentence.localeCompare(b.sentence),
+    );
+    const selected: typeof ranked = [];
+    let selectedWords = 0;
+    for (const candidate of ranked) {
+        const candidateWords = candidate.sentence.split(/\s+/).filter(Boolean).length;
+        if (selectedWords + candidateWords > wordLimit) continue;
+        selected.push(candidate);
+        selectedWords += candidateWords;
+        if (selectedWords >= wordLimit) break;
+    }
+
+    const summary = selected.map((candidate) => candidate.sentence).join(' ');
+    const totalWords = evidenceUnits
+        .map((unit) => unit.text)
         .join(' ')
-        .split(/[.!?]+/)
-        .filter((s) => s.trim().length > 20);
-
-    const scored = sentences.map((s) => ({
-        sentence: s.trim(),
-        score: allText_.filter((t) => t.toLowerCase().includes(s.toLowerCase().slice(0, 20)))
-            .length,
-    }));
-    scored.sort((a, b) => b.score - a.score);
-
-    const selected = scored.slice(0, Math.ceil(wordLimit / 30));
-    const summary = selected.map((s) => s.sentence + '.').join(' ');
-
-    const totalWords = allText_.join(' ').split(/\s+/).length;
-    const summaryWords = summary.split(/\s+/).length;
+        .split(/\s+/)
+        .filter(Boolean).length;
 
     return {
         style,
         length,
-        summary: summary || 'Insufficient data for summary.',
-        sourceCount: session.loops.reduce((s, l) => s + l.sources.length, 0),
-        compressionRatio: totalWords > 0 ? summaryWords / totalWords : 0,
-        keyPoints: selected.slice(0, 5).map((s) => s.sentence),
+        summary: summary || 'Insufficient evidence for summary.',
+        sourceCount: session.loops.reduce((count, loop) => count + loop.sources.length, 0),
+        compressionRatio: totalWords > 0 ? selectedWords / totalWords : 0,
+        keyPoints: selected.slice(0, 5).map((candidate) => candidate.sentence),
     };
 }
 

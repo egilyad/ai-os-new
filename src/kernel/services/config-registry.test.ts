@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { rawConfig, CONFIG, deepFreeze } from './config-registry';
 import { ConfigService } from './config-service';
+import { GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 
 describe('rawConfig and CONFIG', () => {
     it('have the same top-level keys', () => {
@@ -57,6 +58,19 @@ describe('ConfigService', () => {
         expect(CONFIG.router).toBeDefined();
         expect(CONFIG.router.history.maxDecisions).toBe(100);
         expect(CONFIG.router.scoring.ttftMaxMs).toBe(2000);
+    });
+
+    it('defaults optional provider embeddings to Gemini while keeping them disabled', () => {
+        expect(CONFIG.services.memory.providerEmbeddings?.enabled).toBe(false);
+        expect(CONFIG.services.memory.providerEmbeddings?.provider).toBe('gemini');
+        expect(CONFIG.services.memory.providerEmbeddings?.model).toBe(GEMINI_MODEL_CONFIG.embedding);
+    });
+
+    it('routes all complexity classes to the configured Gemini chat model', () => {
+        const routes = Object.values(CONFIG.router.providerByComplexity);
+        expect(routes.length).toBeGreaterThan(0);
+        expect(routes.every((route) => route.provider === 'gemini')).toBe(true);
+        expect(routes.every((route) => route.model === GEMINI_MODEL_CONFIG.chat)).toBe(true);
     });
 
     it('getRouterConfig() returns router section', () => {

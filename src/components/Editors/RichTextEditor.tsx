@@ -24,8 +24,8 @@ const ToolbarBtn: React.FC<{
             padding: '0.2rem 0.4rem',
             borderRadius: '4px',
             border: 'none',
-            background: active ? 'rgba(59,130,246,0.3)' : 'transparent',
-            color: active ? '#60a5fa' : 'var(--text-muted)',
+            background: active ? 'var(--accent-tint)' : 'transparent',
+            color: active ? 'var(--accent)' : 'var(--text-muted)',
             cursor: 'pointer',
             fontSize: '0.8rem',
             fontWeight: active ? 600 : 400,
@@ -55,7 +55,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     return (
         <div
             style={{
-                border: 'var(--1px solid var(--border-default))',
+                border: '1px solid var(--border-default)',
                 borderRadius: '8px',
                 overflow: 'hidden',
             }}
@@ -66,8 +66,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                         display: 'flex',
                         gap: '0.15rem',
                         padding: '0.3rem 0.5rem',
-                        borderBottom: '1px solid rgba(255,255,255,0.06)',
-                        background: 'rgba(255,255,255,0.02)',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        background: 'var(--surface-alt)',
                         flexWrap: 'wrap',
                     }}
                 >
@@ -180,7 +180,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 </div>
             )}
             <div style={{ height, overflow: 'auto', padding: '0.75rem' }}>
-                <EditorContent editor={editor} />
+                <EditorContent editor={editor} className="rich-text-editor__content" />
             </div>
         </div>
     );

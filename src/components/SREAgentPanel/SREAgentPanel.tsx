@@ -260,7 +260,7 @@ const SREAgentPanel: React.FC = () => {
                         padding: '0.6rem 0.9rem',
                         borderRadius: 10,
                         background: 'rgba(239,68,68,0.08)',
-                        border: 'var(--1px solid var(--error-tint))',
+                        border: '1px solid var(--error-tint)',
                         color: '#fca5a5',
                         fontSize: '0.82rem',
                         display: 'flex',
@@ -309,11 +309,11 @@ const SREAgentPanel: React.FC = () => {
                     flexWrap: 'wrap',
                     padding: '0.5rem 0.8rem',
                     borderRadius: 12,
-                    background: 'rgba(0,0,0,0.25)',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    background: 'var(--surface-alt)',
+                    border: '1px solid var(--border)',
                 }}
             >
-                <span style={{ fontSize: '0.75rem', color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     {t('sre.key') ?? 'Ключ'}
                 </span>
                 <select
@@ -325,9 +325,9 @@ const SREAgentPanel: React.FC = () => {
                         maxWidth: 300,
                         padding: '0.3rem 0.5rem',
                         borderRadius: 8,
-                        border: 'var(--1px solid var(--border-default))',
-                        background: 'var(--bg-elevated)',
-                        color: 'var(--slate-200)',
+                        border: '1px solid var(--border)',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
                         fontSize: '0.75rem',
                     }}
                 >
@@ -475,9 +475,9 @@ const SREAgentPanel: React.FC = () => {
                             flex: 1,
                             padding: '0.45rem 0.6rem',
                             borderRadius: 8,
-                            border: 'var(--1px solid var(--border-default))',
-                            background: 'var(--bg-elevated)',
-                            color: 'var(--slate-200)',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
                             fontSize: '0.78rem',
                         }}
                     />
@@ -514,7 +514,7 @@ const SREAgentPanel: React.FC = () => {
                             whiteSpace: 'pre-wrap',
                             wordBreak: 'break-word',
                             fontSize: '0.8rem',
-                            color: 'var(--slate-300)',
+                            color: 'var(--text-main)',
                             lineHeight: 1.5,
                             maxHeight: 240,
                             overflowY: 'auto',

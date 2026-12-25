@@ -114,6 +114,11 @@ vi.mock('../../kernel/instances', () => {
         keyService: {
             refreshModels: vi.fn(() => Promise.resolve()),
         },
+        // ChatPanel subscribes to topology changes through kernel/instances.
+        eventBus: { emit: vi.fn(), on: vi.fn(() => vi.fn()), off: vi.fn() },
+        EVENTS: {
+            SYSTEM_TOPOLOGY_MOUNTED: 'system:topology:mounted',
+        },
         rootLogger: { ...makeLogger(), child: vi.fn(() => makeLogger()) },
     };
 });

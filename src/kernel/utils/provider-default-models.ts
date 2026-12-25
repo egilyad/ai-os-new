@@ -1,12 +1,34 @@
 /** Single source of truth for per-provider default model names.
  *  All production code should import from here instead of hardcoding model strings. */
+/**
+ * Capability-specific Google model IDs.
+ * Keep specialized endpoints separate: image generation and embeddings are not
+ * interchangeable with GenerateContent chat models.
+ */
+/** Local safety policy: never invoke Gemini Developer API paid-only tools/features. */
+export const GEMINI_FREE_TIER_ONLY = true;
+/** Providers permitted by the current free-only routing policy, in preference order. */
+export const FREE_TIER_ROUTING_PROVIDERS = ['gemini', 'groq'] as const;
+
+export const GEMINI_MODEL_CONFIG = {
+    chat: 'gemini-3.8-flash',
+    chatFallbacks: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    // Current native Gemini embedding model. Persisted vector spaces must be re-indexed on model changes.
+    embedding: 'gemini-embedding-2',
+    // Nano Banana uses a different API surface; do not route through legacy Imagen SDK call.
+    imageGeneration: 'imagen-3.0-generate-001',
+    imageGenerationNext: 'gemini-nano-banana-3',
+    liveConversation: 'gemini-3.8-flash',
+    computerUse: 'gemini-3.5-flash',
+} as const;
+
 export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
     // Groq Oct-2026: production pins are openai/gpt-oss-120b + 20b
     // (llama-3.3-70b/3.1-8b deprecated for free/dev 2026-08-16; Llama 4
     // Maverick/Scout never listed publicly). Verified 2026-10-02.
     groq: 'openai/gpt-oss-120b',
-    gemini: 'gemini-3.1-flash-lite',
-    gemini_flash: 'gemini-3.1-flash-lite',
+    gemini: GEMINI_MODEL_CONFIG.chat,
+    gemini_flash: GEMINI_MODEL_CONFIG.chat,
     gemini_pro: 'gemini-3.1-pro',
     anthropic: 'claude-3-5-sonnet',
     openrouter: 'meta-llama/llama-3.1-8b-instruct',
@@ -24,19 +46,20 @@ export const PROVIDER_DEFAULT_MODELS: Record<string, string> = {
     inception: 'mercury-3',
 };
 
-/** Бесплатные модели Gemini API (Free tier, на 2026-11): доступны во всех
- *  выпадающих списках проекта, где используется провайдер gemini. */
-export const GEMINI_FREE_MODELS: readonly string[] = [
-    'gemini-3.8-flash',
+/** Gemini models whose Standard text input/output are listed as Free Tier in the
+ *  Gemini Developer API pricing table. This does not include paid tools/features
+ *  such as Search Grounding, Computer Use, image generation, or explicit caching;
+ *  project-level Free Tier eligibility and quotas remain account-specific. */
+export const GEMINI_FREE_TEXT_MODELS: readonly string[] = [
+    GEMINI_MODEL_CONFIG.chat,
+    ...GEMINI_MODEL_CONFIG.chatFallbacks,
     'gemini-3.6-flash',
-    'gemini-3.5-flash-lite',
-    'gemini-3.1-flash-lite',
 ];
 
 /** Preferred models for each provider (ordered by quality). */
 export const PROVIDER_PREFERRED_MODELS: Record<string, string[]> = {
     groq: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
-    gemini: ['gemini-3.1-flash-lite', 'gemini-3.1-pro'],
+    gemini: [GEMINI_MODEL_CONFIG.chat, ...GEMINI_MODEL_CONFIG.chatFallbacks],
     anthropic: ['claude-3-5-sonnet', 'claude-3-haiku', 'claude-3-opus'],
     nvidia: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
     'nvidia-nim': ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],

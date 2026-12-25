@@ -10,6 +10,7 @@
 - [MegaMemory: серия анализа памяти](../wiki/research-hub-megamemory.md)
 - [Память, second brain и графы знаний](../wiki/research-hub-memory-systems.md)
 - [Агентные рантаймы и координация команд](../wiki/research-hub-agent-runtimes.md)
+- [Постоянно работающие (Persistent) агенты — практическое руководство и план освоения для See Guru](../wiki/research-persistent-agents-langsmith.md)
 - [Когнитивные компоненты и методы рассуждения](../wiki/research-hub-cognitive-components.md)
 - [Бизнес-системы и продуктовые исследования](../wiki/research-hub-business-systems.md)
 - [Аудиты SuperAgents OS и состояние проекта](../wiki/research-hub-project-audits.md)

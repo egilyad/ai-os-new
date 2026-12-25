@@ -36,7 +36,7 @@ function liveSession() {
     return {
         id: 's1',
         topic: 't',
-        participants: [],
+        participants: [{ agentId: 'agent-canonical', nodeId: 'participant-node', role: 'pro', provider: 'gemini', modelId: 'flash', systemPrompt: 'prompt' }],
         snapshot: () => ({
             id: 's1',
             topic: 't',
@@ -47,7 +47,7 @@ function liveSession() {
             totalCost: 0,
             agentStates: [],
             arguments: args,
-            participants: [],
+            participants: [{ agentId: 'agent-canonical', nodeId: 'participant-node', role: 'pro', provider: 'gemini', modelId: 'flash', systemPrompt: 'prompt' }],
             startedAt: 1000,
             language: 'en',
             version: 2,
@@ -72,6 +72,25 @@ function liveMemory(steps: number): DebateMemory {
 }
 
 describe('DebatePersistenceManager P4 prune-on-save', () => {
+    it('persists canonical participant identity and execution configuration', async () => {
+        const { mgr, saved, state } = makeManager();
+        state.sessions.set('s1', liveSession() as never);
+        state.memories.set('s1', liveMemory(1));
+
+        await mgr.saveSnapshot('s1');
+
+        expect(JSON.parse(String(saved[0]!['participants']))).toEqual([
+            {
+                agentId: 'agent-canonical',
+                nodeId: 'participant-node',
+                role: 'pro',
+                provider: 'gemini',
+                modelId: 'flash',
+                systemPrompt: 'prompt',
+            },
+        ]);
+    });
+
     it('prunes the saved copy beyond the last 8 steps, keeps live memory full', async () => {
         const { mgr, saved, state } = makeManager();
         state.sessions.set('s1', liveSession() as never);

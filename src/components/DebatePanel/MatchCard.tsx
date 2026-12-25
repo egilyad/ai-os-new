@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, Zap, Clock, Trophy } from 'lucide-react';
 import type { TournamentMatch } from './tournament-types';
 import { statusColors, roleColors } from './tournament-constants';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { AgentDisplay } from '../Common/AgentDisplay';
 
 interface Props {
     match: TournamentMatch;
@@ -54,7 +56,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                     {match.status}
                 </span>
                 {match.strategy && (
-                    <span style={{ fontSize: '0.5rem', color: 'var(--slate-500)', marginLeft: 'auto' }}>
+                    <span style={{ fontSize: '0.5rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>
                         {match.strategy}
                     </span>
                 )}
@@ -71,6 +73,11 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         background: isWinnerA ? 'rgba(16,185,129,0.1)' : 'transparent',
                     }}
                 >
+                    {match.participantA.agentId ? (
+                        <AgentDisplay agentId={match.participantA.agentId} variant="compact" size={compact ? 22 : 28} showModel={false} showProvider={false} />
+                    ) : (
+                        <AgentAvatar agentId={'tournament:' + match.participantA.name} name={match.participantA.name} visualKind="general" size={compact ? 22 : 28} />
+                    )}
                     <span
                         style={{
                             fontSize: '0.55rem',
@@ -84,7 +91,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         style={{
                             fontSize: '0.65rem',
                             fontWeight: isWinnerA ? 800 : 500,
-                            color: isWinnerA ? '#10b981' : '#e2e8f0',
+                            color: isWinnerA ? '#10b981' : 'var(--text-main)',
                             flex: 1,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -99,7 +106,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                     style={{
                         textAlign: 'center',
                         fontSize: '0.5rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontWeight: 700,
                     }}
                 >
@@ -115,6 +122,11 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         background: isWinnerB ? 'rgba(16,185,129,0.1)' : 'transparent',
                     }}
                 >
+                    {match.participantB.agentId ? (
+                        <AgentDisplay agentId={match.participantB.agentId} variant="compact" size={compact ? 22 : 28} showModel={false} showProvider={false} />
+                    ) : (
+                        <AgentAvatar agentId={'tournament:' + match.participantB.name} name={match.participantB.name} visualKind="general" size={compact ? 22 : 28} />
+                    )}
                     <span
                         style={{
                             fontSize: '0.55rem',
@@ -128,7 +140,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         style={{
                             fontSize: '0.65rem',
                             fontWeight: isWinnerB ? 800 : 500,
-                            color: isWinnerB ? '#10b981' : '#e2e8f0',
+                            color: isWinnerB ? '#10b981' : 'var(--text-main)',
                             flex: 1,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -146,9 +158,9 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                     style={{
                         marginTop: '0.4rem',
                         paddingTop: '0.3rem',
-                        borderTop: '1px solid rgba(255,255,255,0.05)',
+                        borderTop: '1px solid var(--border)',
                         fontSize: '0.6rem',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-secondary)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -165,7 +177,7 @@ const MatchCard: React.FC<Props> = ({ match, compact, onClick }) => {
                         display: 'flex',
                         gap: '0.75rem',
                         fontSize: '0.5rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                     }}
                 >
                     {match.rounds != null && <span>{match.rounds} rounds</span>}

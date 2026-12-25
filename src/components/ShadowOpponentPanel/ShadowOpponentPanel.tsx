@@ -170,7 +170,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Shadow Opponent — {t('nav.shadow_opponent')}
@@ -191,9 +191,9 @@ export const ShadowOpponentPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -217,7 +217,7 @@ export const ShadowOpponentPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <FileCode size={22} color="#6366f1" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Shadow Opponent — {t('nav.shadow_opponent')}
                 </h2>
                 <span
@@ -263,7 +263,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                     </span>
                 )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Self-critique loop: agent critiques its own draft as the strongest opponent would,
                 then rewrites it stronger. Heuristic mock LLM here — real runtime calls the same LLM
                 via <code style={{ color: '#a5b4fc' }}>shadowOpponent.strengthenArgument</code>{' '}
@@ -279,7 +279,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(99,102,241,0.18)',
                     flexWrap: 'wrap',
                 }}
@@ -290,7 +290,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -300,9 +300,9 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -319,7 +319,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Language
@@ -329,9 +329,9 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -342,7 +342,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                 <span
                     style={{
                         fontSize: 11,
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         paddingBottom: 6,
                         maxWidth: 360,
                     }}
@@ -381,15 +381,15 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 8,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -419,8 +419,8 @@ export const ShadowOpponentPanel: React.FC = () => {
                                 width: '100%',
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-100)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
                                 border: `1px solid ${canRun ? 'rgba(255,255,255,0.1)' : 'rgba(239,68,68,0.35)'}`,
                                 fontSize: 13,
                                 resize: 'vertical',
@@ -449,7 +449,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                             style={{
                                 marginTop: 8,
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 6,
                                 alignItems: 'center',
@@ -469,15 +469,15 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -489,7 +489,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                 style={{
                                     marginLeft: 'auto',
                                     fontSize: 11,
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontWeight: 400,
                                 }}
                             >
@@ -502,9 +502,9 @@ export const ShadowOpponentPanel: React.FC = () => {
                                 style={{
                                     padding: 16,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 13,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -534,7 +534,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                                 background:
                                                     result === h
                                                         ? 'rgba(99,102,241,0.12)'
-                                                        : 'rgba(255,255,255,0.03)',
+                                                        : 'var(--surface-alt)',
                                                 border: `1px solid ${result === h ? 'rgba(99,102,241,0.35)' : 'rgba(255,255,255,0.06)'}`,
                                                 cursor: 'pointer',
                                             }}
@@ -551,7 +551,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                                     style={{
                                                         fontSize: 11,
                                                         fontWeight: 700,
-                                                        color: 'var(--slate-300)',
+                                                        color: 'var(--text-main)',
                                                     }}
                                                 >
                                                     {h.agentName} · {h.latencyMs}ms
@@ -559,7 +559,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                                 <span
                                                     style={{
                                                         fontSize: 11,
-                                                        color: 'var(--slate-500)',
+                                                        color: 'var(--text-muted)',
                                                     }}
                                                 >
                                                     {new Date(h.at).toLocaleTimeString()}
@@ -568,7 +568,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                             <div
                                                 style={{
                                                     fontSize: 11,
-                                                    color: 'var(--slate-400)',
+                                                    color: 'var(--text-muted)',
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
@@ -579,7 +579,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                             <div
                                                 style={{
                                                     fontSize: 11,
-                                                    color: 'var(--slate-500)',
+                                                    color: 'var(--text-muted)',
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
@@ -600,8 +600,8 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 10,
@@ -611,7 +611,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -625,9 +625,9 @@ export const ShadowOpponentPanel: React.FC = () => {
                                 style={{
                                     padding: 16,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 13,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -661,7 +661,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 13,
-                                            color: 'var(--slate-100)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.5,
                                             whiteSpace: 'pre-wrap',
                                         }}
@@ -693,7 +693,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 13,
-                                            color: 'var(--slate-100)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.5,
                                             whiteSpace: 'pre-wrap',
                                         }}
@@ -704,7 +704,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                                         style={{
                                             marginTop: 8,
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                         }}
                                     >
                                         original {result.originalContent.length} → strengthened{' '}
@@ -720,11 +720,11 @@ export const ShadowOpponentPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         padding: '6px 8px',
                                         borderRadius: 6,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                     }}
                                 >
                                     latency {result.latencyMs}ms · separators ✓ · &lt;20 chars
@@ -739,14 +739,14 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: 12,
                             borderRadius: 10,
-                            background: 'rgba(15,23,42,0.4)',
+                            background: 'var(--bg-panel)',
                             border: '1px solid rgba(255,255,255,0.04)',
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             lineHeight: 1.5,
                         }}
                     >
-                        <strong style={{ color: 'var(--slate-300)' }}>
+                        <strong style={{ color: 'var(--text-main)' }}>
                             How it runs in debate:
                         </strong>
                         <br />
@@ -779,8 +779,8 @@ export const ShadowOpponentPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 6,
@@ -790,7 +790,7 @@ export const ShadowOpponentPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -803,12 +803,12 @@ export const ShadowOpponentPanel: React.FC = () => {
                                 margin: 0,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-400)',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-muted)',
                                 fontSize: 11,
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.4,
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                border: '1px solid var(--border)',
                                 maxHeight: 160,
                                 overflowY: 'auto',
                             }}
@@ -821,7 +821,7 @@ export const ShadowOpponentPanel: React.FC = () => {
 
 === STRENGTHENED ===
 [переписанный аргумент с контр-аргументом, сохраняет позицию]`}</pre>
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             Real prompt built in{' '}
                             <code style={{ color: '#a5b4fc' }}>
                                 debate-shadow-opponent-service.ts:52

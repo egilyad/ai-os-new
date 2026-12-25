@@ -1,0 +1,35 @@
+name: PR57 Merge Preview
+on:
+  push:
+    branches: [feat/component-registry-core]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preview merge without changing either branch
+        shell: bash
+        run: |
+          set -u
+          git fetch origin main
+          echo "HEAD: $(git rev-parse HEAD)"
+          echo "MAIN: $(git rev-parse origin/main)"
+          echo "BASE: $(git merge-base HEAD origin/main)"
+          set +e
+          git merge-tree --write-tree --messages HEAD origin/main > /tmp/merge-preview.txt 2>&1
+          status=$?
+          set -e
+          cat /tmp/merge-preview.txt
+          {
+            echo '## Three-way merge preview'
+            echo "Exit code: $status"
+            echo '~~~'
+            cat /tmp/merge-preview.txt
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -gt 1 ]; then exit "$status"; fi

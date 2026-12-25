@@ -63,7 +63,7 @@ export const PersonaMixerPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Shuffle size={22} color="#8b5cf6" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Persona Mixer — {t('nav.persona_mixer')}
                 </h2>
                 <span
@@ -109,7 +109,7 @@ export const PersonaMixerPanel: React.FC = () => {
                     </span>
                 )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Linear interpolation of persona traits + noise each round — 8 variations
                 (primary/skeptic/synthesizer/pragmatist/visionary/critic/historian/bridge_builder) +
                 optional blend from another participant. Fingerprint tracked.
@@ -137,7 +137,7 @@ export const PersonaMixerPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(139,92,246,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -148,7 +148,7 @@ export const PersonaMixerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -160,9 +160,9 @@ export const PersonaMixerPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -179,7 +179,7 @@ export const PersonaMixerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -193,9 +193,9 @@ export const PersonaMixerPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -206,7 +206,7 @@ export const PersonaMixerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -218,9 +218,9 @@ export const PersonaMixerPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -260,15 +260,15 @@ export const PersonaMixerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -282,9 +282,9 @@ export const PersonaMixerPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -332,12 +332,12 @@ export const PersonaMixerPanel: React.FC = () => {
                             <div
                                 style={{
                                     fontSize: 13,
-                                    color: 'var(--slate-200)',
+                                    color: 'var(--text-main)',
                                     lineHeight: 1.5,
                                     padding: '8px 10px',
                                     borderRadius: 6,
-                                    background: 'var(--slate-900)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--bg-panel)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 {mix.personaText}
@@ -359,15 +359,15 @@ export const PersonaMixerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -381,9 +381,9 @@ export const PersonaMixerPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -408,8 +408,8 @@ export const PersonaMixerPanel: React.FC = () => {
                                         gap: 8,
                                         padding: '6px 8px',
                                         borderRadius: 6,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                         fontSize: 12,
                                     }}
                                 >
@@ -417,7 +417,7 @@ export const PersonaMixerPanel: React.FC = () => {
                                         style={{
                                             fontSize: 11,
                                             fontWeight: 700,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                         }}
                                     >
                                         r{h.round}
@@ -437,7 +437,7 @@ export const PersonaMixerPanel: React.FC = () => {
                                     <span
                                         style={{
                                             flex: 1,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             whiteSpace: 'nowrap',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
@@ -458,7 +458,7 @@ export const PersonaMixerPanel: React.FC = () => {
                         style={{
                             marginTop: 8,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',

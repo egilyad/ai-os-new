@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../kernel/services/agent-identity';
+import { AgentAvatar } from './AgentsPanel/AgentAvatar';
 
 interface TimelineItem {
     round: number;
@@ -64,21 +66,21 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                             }}
                         >
                             <div
-                                style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.06)' }}
+                                style={{ flex: 1, height: 1, background: 'var(--border)' }}
                             />
                             <span
                                 style={{
                                     fontSize: '0.65rem',
                                     color: 'var(--text-muted)',
                                     padding: '0.1rem 0.5rem',
-                                    background: 'rgba(255,255,255,0.03)',
+                                    background: 'var(--surface-alt)',
                                     borderRadius: '4px',
                                 }}
                             >
                                 {e.content}
                             </span>
                             <div
-                                style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.06)' }}
+                                style={{ flex: 1, height: 1, background: 'var(--border)' }}
                             />
                         </div>
                     ) : e.type === 'error' ? (
@@ -86,8 +88,8 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                             style={{
                                 padding: '0.5rem 0.75rem',
                                 borderRadius: '6px',
-                                background: 'rgba(239,68,68,0.05)',
-                                border: '1px solid rgba(239,68,68,0.12)',
+                                background: 'var(--error-tint)',
+                                border: '1px solid var(--error-tint)',
                             }}
                         >
                             <div
@@ -98,12 +100,15 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                     marginBottom: '0.2rem',
                                 }}
                             >
-                                {e.agentId}
+                                {(() => {
+                                    const identity = resolveAgentIdentity(e.agentId);
+                                    return identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : e.agentId;
+                                })()}
                             </div>
                             <div
                                 style={{
                                     fontSize: '0.7rem',
-                                    color: '#fca5a5',
+                                    color: 'var(--error)',
                                     lineHeight: 1.4,
                                     whiteSpace: 'pre-wrap',
                                 }}
@@ -118,11 +123,11 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                 borderRadius: '6px',
                                 background:
                                     e.index === currentIndex
-                                        ? 'rgba(59,130,246,0.06)'
-                                        : 'rgba(255,255,255,0.015)',
+                                        ? 'var(--blue-tint, rgba(59,130,246,0.10))'
+                                        : 'var(--bg-panel)',
                                 border:
                                     e.index === currentIndex
-                                        ? '1px solid rgba(59,130,246,0.2)'
+                                        ? '1px solid var(--blue, #3b82f6)'
                                         : '1px solid transparent',
                             }}
                         >
@@ -134,15 +139,35 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                     marginBottom: '0.2rem',
                                 }}
                             >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+                                    {(() => {
+                                        const identity = resolveAgentIdentity(e.agentId);
+                                        const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : e.agentId;
+                                        return (
+                                            <AgentAvatar
+                                                agentId={e.agentId}
+                                                name={displayName}
+                                                size={26}
+                                                visualKind={identity.avatar.url ? undefined : identity.avatar.visualKind ?? 'general'}
+                                                url={identity.avatar.url}
+                                                color={identity.avatar.color}
+                                                emoji={identity.avatar.emoji}
+                                            />
+                                        );
+                                    })()}
                                 <span
                                     style={{
                                         fontSize: '0.65rem',
                                         fontWeight: 600,
-                                        color: '#60a5fa',
+                                        color: 'var(--blue, #3b82f6)',
                                     }}
                                 >
-                                    {e.agentId}
+                                    {(() => {
+                                        const identity = resolveAgentIdentity(e.agentId);
+                                        return identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : e.agentId;
+                                    })()}
                                 </span>
+                                </div>
                                 <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>
                                     #{e.index + 1} · {e.ts}
                                 </span>
@@ -150,7 +175,7 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                             <div
                                 style={{
                                     fontSize: '0.7rem',
-                                    color: 'var(--text-primary)',
+                                    color: 'var(--text-main)',
                                     lineHeight: 1.5,
                                     whiteSpace: 'pre-wrap',
                                     wordBreak: 'break-word',
@@ -171,8 +196,8 @@ const DebateReplayTimeline: React.FC<Props> = ({ visibleEvents, currentIndex, ev
                                                         marginLeft: 6,
                                                         padding: '1px 6px',
                                                         borderRadius: 4,
-                                                        border: '1px solid rgba(96,165,250,0.3)',
-                                                        background: 'rgba(96,165,250,0.08)',
+                                                        border: '1px solid var(--blue, #3b82f6)',
+                                                        background: 'var(--blue-tint, rgba(59,130,246,0.10))',
                                                         color: '#60a5fa',
                                                         fontSize: '0.65rem',
                                                         fontWeight: 600,

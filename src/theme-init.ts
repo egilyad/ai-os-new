@@ -1,3 +1,4 @@
-import { applyThemeToDocument, resolveInitialTheme } from './kernel/utils/theme-preference';
+import { initializeThemePreference } from './kernel/utils/theme-preference';
 
-applyThemeToDocument(resolveInitialTheme());
+// Migrate the former dark default once, then respect explicit theme choices.
+initializeThemePreference();

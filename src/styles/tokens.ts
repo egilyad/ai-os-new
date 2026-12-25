@@ -14,11 +14,16 @@ import type { CSSProperties } from 'react';
  */
 
 export function cssVar(name: string): string {
-    return `var(${name})`;
+    return `var(--${name.replace(/^--/, '')})`;
 }
 
 /** Pre-resolved `var(--token)` strings for use inside TS-composed style objects. */
 export const tokens = {
+    paper: cssVar('paper'),
+    cream: cssVar('cream'),
+    graphite: cssVar('graphite'),
+    terracotta: cssVar('terracotta'),
+    terracottaStrong: cssVar('terracotta-strong'),
     slate: {
         50: cssVar('slate-50'),
         100: cssVar('slate-100'),
@@ -33,6 +38,7 @@ export const tokens = {
         950: cssVar('slate-950'),
     },
     accent: cssVar('accent'),
+    onAccent: cssVar('on-accent'),
     accentGlow: cssVar('accent-glow'),
     success: cssVar('success'),
     error: cssVar('error'),

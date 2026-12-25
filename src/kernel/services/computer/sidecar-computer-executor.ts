@@ -28,6 +28,31 @@ const LOGGER = rootLogger.child('SidecarComputerExecutor');
 export const DEFAULT_ACT_URL = 'http://localhost:3100/act';
 const EXEC_TIMEOUT_MS = 60_000;
 
+function createBrowserOperationId(): string {
+    const cryptoApi = globalThis.crypto;
+    if (!cryptoApi?.getRandomValues) {
+        throw new Error('secure random generation is unavailable for browser operation IDs');
+    }
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function createLinkedAbortSignal(parent: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onAbort = () => controller.abort();
+    if (parent?.aborted) controller.abort();
+    else parent?.addEventListener('abort', onAbort, { once: true });
+    return {
+        signal: controller.signal,
+        cleanup: () => {
+            clearTimeout(timer);
+            parent?.removeEventListener('abort', onAbort);
+        },
+    };
+}
+
+
 export interface SidecarComputerConfig {
     actUrl?: string;
     allowedDomains?: string[];
@@ -118,7 +143,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
 
     async execute(
         action: ComputerActionInput,
-        ctx: { ticketId?: string },
+        ctx: { ticketId?: string; signal?: AbortSignal },
     ): Promise<ComputerActionResult> {
         let cfg: SidecarComputerConfig = {};
         try {
@@ -135,10 +160,17 @@ export class SidecarComputerExecutor implements ComputerExecutor {
             }
         }
         const url = this.actUrl();
+        const operationId = createBrowserOperationId();
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
+        const onAbort = () => ctl.abort();
+        ctx.signal?.addEventListener('abort', onAbort, { once: true });
+        if (ctx.signal?.aborted) ctl.abort();
         try {
-            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            const headers: Record<string, string> = {
+                'Content-Type': 'application/json',
+                'X-Browser-Operation-Id': operationId,
+            };
             if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
             const res = await fetch(url, {
                 method: 'POST',
@@ -183,12 +215,13 @@ export class SidecarComputerExecutor implements ComputerExecutor {
             throw new Error(`computer actuator failed: ${msg}`, { cause: e });
         } finally {
             clearTimeout(timer);
+            ctx.signal?.removeEventListener('abort', onAbort);
         }
     }
 
     private async executeViaGateway(
         action: ComputerActionInput,
-        ctx: { ticketId?: string },
+        ctx: { ticketId?: string; signal?: AbortSignal },
         cfg: SidecarComputerConfig,
     ): Promise<ComputerActionResult> {
         // Зеркало BrowserUseService.viaGateway под adapter 'computer-act'.
@@ -199,15 +232,21 @@ export class SidecarComputerExecutor implements ComputerExecutor {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${gw.secret}`,
         };
-        const runRes = await fetch(
-            `${base}/api/companies/${encodeURIComponent(gw.companyId)}/runs`,
-            {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ trigger: 'manual', input: { action: action.action } }),
-                signal: AbortSignal.timeout(10_000),
-            },
-        );
+        const createRequest = createLinkedAbortSignal(ctx.signal, 10_000);
+        let runRes: Response;
+        try {
+            runRes = await fetch(
+                `${base}/api/companies/${encodeURIComponent(gw.companyId)}/runs`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ trigger: 'manual', input: { action: action.action } }),
+                    signal: createRequest.signal,
+                },
+            );
+        } finally {
+            createRequest.cleanup();
+        }
         const runBody = (await runRes.json().catch(() => ({}))) as {
             run?: { id?: string };
             id?: string;
@@ -220,8 +259,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
         const runId = runBody.run?.id ?? runBody.id;
         if (!runId) throw new Error('gateway create run: no run id in response');
 
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
+        const executionRequest = createLinkedAbortSignal(ctx.signal, EXEC_TIMEOUT_MS);
         try {
             const exRes = await fetch(`${base}/api/runs/${encodeURIComponent(runId)}/execute`, {
                 method: 'POST',
@@ -231,7 +269,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
                     config: { allowedDomains: cfg.allowedDomains },
                     input: { ...action, ticketId: ctx.ticketId },
                 }),
-                signal: ctl.signal,
+                signal: executionRequest.signal,
             });
             const exBody = (await exRes.json().catch(() => ({}))) as {
                 stdout?: string;
@@ -259,7 +297,7 @@ export class SidecarComputerExecutor implements ComputerExecutor {
                         : undefined,
             };
         } finally {
-            clearTimeout(timer);
+            executionRequest.cleanup();
         }
     }
 }

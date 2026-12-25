@@ -108,7 +108,16 @@ export class PluginHost {
      */
     registerPanels(manifest: PluginManifest): string[] {
         const conflicts: string[] = [];
+        const seenInManifest = new Set<string>();
         for (const p of manifest.contributes.panels ?? []) {
+            // A duplicate contribution in one manifest must not silently
+            // replace the first panel registered under that id.
+            if (seenInManifest.has(p.id)) {
+                conflicts.push(p.id);
+                continue;
+            }
+            seenInManifest.add(p.id);
+
             const existing = this.panels.get(p.id);
             if (existing && existing.manifestId !== manifest.id) {
                 conflicts.push(p.id);

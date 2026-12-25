@@ -1,3 +1,4 @@
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import { Target, Loader2, Play } from 'lucide-react';
 import { strategyName } from './wizard-constants';
 import {
@@ -45,15 +46,15 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 gap: '1rem',
                 padding: '1.25rem',
                 borderRadius: 16,
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.05)',
+                background: 'var(--surface-alt)',
+                border: '1px solid var(--border)',
             }}
         >
             <div>
                 <div
                     style={{
                         fontSize: '0.65rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         marginBottom: 4,
@@ -61,7 +62,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 >
                     Thesis
                 </div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--slate-200)', fontWeight: 500 }}>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: 500 }}>
                     {topic}
                 </div>
             </div>
@@ -69,7 +70,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 <div
                     style={{
                         fontSize: '0.65rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         marginBottom: 4,
@@ -77,7 +78,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 >
                     Strategy
                 </div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--slate-200)', fontWeight: 500 }}>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: 500 }}>
                     {strategyName(strategy)}
                 </div>
             </div>
@@ -85,7 +86,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 <div
                     style={{
                         fontSize: '0.65rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         marginBottom: 4,
@@ -93,7 +94,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 >
                     Rounds
                 </div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--slate-200)', fontWeight: 500 }}>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: 500 }}>
                     {maxRounds}
                 </div>
             </div>
@@ -101,7 +102,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 <div
                     style={{
                         fontSize: '0.65rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         marginBottom: 4,
@@ -112,7 +113,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 <div
                     style={{
                         fontSize: '0.8rem',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-secondary)',
                         display: 'flex',
                         flexWrap: 'wrap',
                         gap: 4,
@@ -131,7 +132,12 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                                     fontSize: '0.75rem',
                                 }}
                             >
-                                {node?.label || id}
+                                {(() => {
+                                const canonical = resolveAgentIdentity(id).displayName;
+                                return canonical !== UNKNOWN_AGENT_LABEL
+                                    ? canonical
+                                    : node?.label && node.label !== id ? node.label : UNKNOWN_AGENT_LABEL;
+                            })()}
                             </span>
                         );
                     })}

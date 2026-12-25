@@ -20,7 +20,7 @@ const AuditStatCards: React.FC<Props> = ({
             display: 'flex',
             gap: 8,
             flexWrap: 'wrap',
-            borderBottom: '1px solid rgba(255,255,255,0.03)',
+            borderBottom: '1px solid var(--border)',
         }}
     >
         <Card
@@ -78,7 +78,7 @@ const Card: React.FC<{
         }}
     >
         <div style={{ fontSize: '1rem', fontWeight: 800, color }}>{value}</div>
-        <div style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>{label}</div>
+        <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{label}</div>
     </div>
 );
 

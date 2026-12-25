@@ -21,6 +21,13 @@ if (!existsSync(docsDir)) {
 if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(resolve(outDir, 'assets'), { recursive: true });
 
+// Reuse the same CSP-compatible share assets as the application homepage.
+for (const asset of ['share.js', 'share.css']) {
+    const source = resolve(root, 'public', asset);
+    if (existsSync(source)) copyFileSync(source, resolve(outDir, 'assets', asset));
+    else throw new Error(`Required shared asset is missing: public/${asset}`);
+}
+
 const HEADER_RE = /^<!--.*?-->\s*/s;
 
 function escHtml(s) {
@@ -251,27 +258,6 @@ function navHtml(activeSlug) {
     return parts.join('');
 }
 
-const SHARE_WIDGET = `
-<style id="sa-share-styles">
-#sa-share-root{position:fixed;right:18px;bottom:18px;z-index:9999;font:14px/1.4 system-ui,sans-serif}
-#sa-share-toggle{width:54px;height:54px;border:0;border-radius:50%;background:#1769aa;color:#fff;font-size:25px;box-shadow:0 5px 22px #0003;cursor:pointer}
-#sa-share-menu{display:none;position:absolute;right:0;bottom:64px;min-width:190px;padding:8px;background:#fff;color:#172033;border:1px solid #dbe3ec;border-radius:14px;box-shadow:0 8px 30px #0003}
-#sa-share-menu[aria-hidden="false"]{display:grid;gap:5px}
-#sa-share-menu a,#sa-share-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:inherit;text-decoration:none;text-align:left;font:inherit;cursor:pointer}
-#sa-share-menu a:hover,#sa-share-menu button:hover{background:#edf4fa}
-#sa-share-status{padding:4px 10px;color:#1769aa;font-size:12px}
-</style>
-<div id="sa-share-root"><div id="sa-share-menu" role="group" aria-label="Share this page" aria-hidden="true">
-<button type="button" id="sa-share-native">↗ <span>Share…</span></button>
-<a id="sa-share-whatsapp" target="_blank" rel="noopener noreferrer">🟢 <span>WhatsApp</span></a>
-<a id="sa-share-telegram" target="_blank" rel="noopener noreferrer">✈️ <span>Telegram</span></a>
-<a id="sa-share-facebook" target="_blank" rel="noopener noreferrer">ⓕ <span>Facebook</span></a>
-<button type="button" id="sa-share-copy">🔗 <span>Copy link</span></button>
-<div id="sa-share-status" role="status" aria-live="polite"></div></div>
-<button type="button" id="sa-share-toggle" aria-label="Share this page" aria-expanded="false" aria-controls="sa-share-menu">↗</button></div>
-<script id="sa-share-script">(function(){var r=document.getElementById("sa-share-root");if(!r)return;var t=document.getElementById("sa-share-toggle"),m=document.getElementById("sa-share-menu"),s=document.getElementById("sa-share-status"),title=document.title,url=location.href;document.getElementById("sa-share-whatsapp").href="https://wa.me/?text="+encodeURIComponent(title+" "+url);document.getElementById("sa-share-telegram").href="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(title);document.getElementById("sa-share-facebook").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);function close(){m.setAttribute("aria-hidden","true");t.setAttribute("aria-expanded","false")}t.addEventListener("click",function(){var o=m.getAttribute("aria-hidden")==="true";m.setAttribute("aria-hidden",String(!o));t.setAttribute("aria-expanded",String(o))});function copy(){function ok(){s.textContent="Link copied!"}function fallback(){var f=document.createElement("textarea");f.value=url;f.style.position="fixed";f.style.opacity="0";document.body.appendChild(f);f.select();var c=false;try{c=document.execCommand("copy")}catch(e){}document.body.removeChild(f);s.textContent=c?"Link copied!":"Copy the page address from your browser."}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok,fallback);else fallback()}document.getElementById("sa-share-copy").addEventListener("click",copy);document.getElementById("sa-share-native").addEventListener("click",function(){if(navigator.share)navigator.share({title:title,text:title,url:url}).catch(function(e){if(e.name!=="AbortError")s.textContent="Choose another sharing option."});else copy()});document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});document.addEventListener("click",function(e){if(!r.contains(e.target))close()})})();</script>
-`;
-
 function page({ title, contentHtml, activeSlug, metaHtml = '', extraHead = '', bodyAppend = '' }) {
     const description = contentHtml
         .replace(/<[^>]+>/g, ' ')
@@ -313,9 +299,10 @@ function page({ title, contentHtml, activeSlug, metaHtml = '', extraHead = '', b
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${escHtml(title)} — Wiki SuperAgents OS">
 <meta name="twitter:description" content="${escHtml(description)}">
-<script type="application/ld+json">${JSON.stringify(schema)}</script>
+<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 <title>${escHtml(title)} — Wiki SuperAgents OS</title>
 <link rel="stylesheet" href="./assets/style.css">
+<link rel="stylesheet" href="./assets/share.css">
 ${extraHead}
 </head>
 <body>
@@ -337,7 +324,7 @@ import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
 </script>
 <script src="./assets/app.js"></script>
-${SHARE_WIDGET}
+<script defer src="./assets/share.js"></script>
 </body>
 </html>
 `;
@@ -622,17 +609,16 @@ const APPJS = `(function(){
 `;
 writeFileSync(resolve(outDir, 'assets/app.js'), APPJS, 'utf8');
 
-
 console.log(`wiki site: ${articles.length} articles + index -> wiki-site/ (search entries: ${search.length})`);
 
-// Extend the repository sitemap at build time so every generated Wiki article
-// is discoverable without committing generated HTML files.
+// Extend the repository sitemap with generated Wiki pages. This is idempotent:
+// existing URLs are preserved and only missing canonical Wiki URLs are appended.
 const sitemapPath = resolve(root, 'sitemap.xml');
 if (existsSync(sitemapPath)) {
     let sitemap = readFileSync(sitemapPath, 'utf8');
-    const known = new Set([...sitemap.matchAll(new RegExp('<loc>(.*?)</loc>', 'g'))].map((m) => m[1]));
+    const known = new Set([...sitemap.matchAll(new RegExp('<loc>(.*?)</loc>', 'g'))].map((match) => match[1]));
     const generatedUrls = [
-        ...articles.map((a) => `${WIKI_BASE}${a.slug}.html`),
+        ...articles.map((article) => `${WIKI_BASE}${article.slug}.html`),
         `${WIKI_BASE}architecture-graph.html`,
     ];
     const missing = generatedUrls.filter((url) => !known.has(url));
@@ -642,7 +628,9 @@ if (existsSync(sitemapPath)) {
         sitemap = sitemap.replace('</urlset>', `${entries}${newline}</urlset>`);
         writeFileSync(sitemapPath, sitemap, 'utf8');
         console.log(`sitemap: added ${missing.length} generated Wiki URLs`);
+    } else {
+        console.log('sitemap: generated Wiki URLs already present');
     }
+} else {
+    console.warn('sitemap.xml missing — generated Wiki URLs were not added');
 }
-
-

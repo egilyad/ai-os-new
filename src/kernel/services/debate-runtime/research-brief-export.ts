@@ -45,7 +45,7 @@ export function buildResearchBriefMarkdown(
     if (participants.length > 0) {
         lines.push('  |');
         participants.forEach((p, i) => {
-            lines.push(`  +-- ${p.name} [${p.role ?? 'neutral'}]`);
+            lines.push(`  +-- ${p.name} [${p.role ?? 'neutral'}] (agentId: ${p.agentId ?? 'legacy/unknown'}, nodeId: ${p.id})`);
             if (i < participants.length - 1) lines.push('  |');
         });
     }

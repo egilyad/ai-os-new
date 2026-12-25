@@ -284,6 +284,27 @@ describe('PluginHost (SPEC_06)', () => {
             expect(host.getPanel('acme.dashboard')?.manifestId).toBe('acme.panels');
         });
 
+        it('reports duplicate panel ids within one manifest without replacing the first', () => {
+            const host = new PluginHost();
+            const duplicateManifest: PluginManifest = {
+                id: 'acme.duplicate-panels',
+                name: 'Duplicate panels',
+                version: '1.0.0',
+                engines: { os: '4.0.0' },
+                contributes: {
+                    panels: [
+                        { id: 'same-panel', titleKey: 'first.title', entry: 'first.html' },
+                        { id: 'same-panel', titleKey: 'second.title', entry: 'second.html' },
+                    ],
+                },
+            };
+
+            expect(host.registerPanels(duplicateManifest)).toEqual(['same-panel']);
+            expect(host.listPanels()).toHaveLength(1);
+            expect(host.getPanel('same-panel')?.entry).toBe('first.html');
+            expect(host.getPanel('same-panel')?.titleKey).toBe('first.title');
+        });
+
         it('unregisters panels on plugin cleanup', () => {
             const host = new PluginHost();
             host.registerPanels(panelsManifest);

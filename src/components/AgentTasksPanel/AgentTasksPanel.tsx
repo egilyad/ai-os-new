@@ -20,6 +20,8 @@ import {
 } from '../../kernel/instances/services-extras';
 import { agentService, keyService } from '../../kernel/instances/services-core';
 import type { ComputerUseProvider } from '../../kernel/services/computer/computer-use-loop-service';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 const PROVIDER_LABEL: Record<ComputerUseProvider, string> = {
     anthropic: 'Anthropic (Claude)',
@@ -97,6 +99,16 @@ const AgentTasksPanel: React.FC = () => {
     const [toolBusy, setToolBusy] = useState(false);
     const [toolOutput, setToolOutput] = useState<string | null>(null);
     const appliedTurns = Math.max(1, Math.min(50, Math.floor(Number(maxTurns) || 10)));
+    const selectedAgentIdentity = availableAgents.some((agent) => agent.id === agentId)
+        ? resolveAgentIdentity(agentId)
+        : null;
+    const selectedAgent = availableAgents.find((agent) => agent.id === agentId);
+    const selectedAgentName =
+        selectedAgentIdentity && selectedAgentIdentity.displayName !== UNKNOWN_AGENT_LABEL
+            ? selectedAgentIdentity.displayName
+            : selectedAgent?.name && selectedAgent.name !== selectedAgent.id
+              ? selectedAgent.name
+              : UNKNOWN_AGENT_LABEL;
 
     // UX: подсказать реальных агентов для «от чьего имени».
     useEffect(() => {
@@ -547,10 +559,17 @@ const AgentTasksPanel: React.FC = () => {
                             }}
                             title="Выбрать агента (или впиши свой id)"
                         >
-                            <option value="">— агент: {agentId} —</option>
+                            <option value="">— агент: {selectedAgentName} —</option>
                             {availableAgents.map((a) => (
                                 <option key={a.id} value={a.id}>
-                                    {a.name}
+                                    {(() => {
+                                const identity = resolveAgentIdentity(a.id);
+                                return identity.displayName !== UNKNOWN_AGENT_LABEL
+                                    ? identity.displayName
+                                    : a.name && a.name !== a.id
+                                      ? a.name
+                                      : UNKNOWN_AGENT_LABEL;
+                            })()}
                                 </option>
                             ))}
                         </select>
@@ -561,6 +580,28 @@ const AgentTasksPanel: React.FC = () => {
                         placeholder={t('tasks.agent_ph')}
                         style={{ width: 140 }}
                     />
+                    {selectedAgentIdentity && selectedAgentIdentity.displayName !== UNKNOWN_AGENT_LABEL && (
+                        <span
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontSize: 11,
+                                color: 'var(--slate-300)',
+                            }}
+                        >
+                            <AgentAvatar
+                                agentId={agentId}
+                                name={selectedAgentIdentity.displayName}
+                                size={24}
+                                visualKind={selectedAgentIdentity.avatar.visualKind ?? 'general'}
+                                url={selectedAgentIdentity.avatar.url}
+                                color={selectedAgentIdentity.avatar.color}
+                                emoji={selectedAgentIdentity.avatar.emoji}
+                            />
+                            {selectedAgentIdentity.displayName}
+                        </span>
+                    )}
                     <input
                         value={maxTurns}
                         onChange={(e) => setMaxTurns(e.target.value)}

@@ -77,9 +77,10 @@ describe('MemoryPanel search/export honesty (Zone 4)', () => {
         await waitFor(() => expect(screen.getByText('memory.export_vectors')).toBeDefined());
         fireEvent.click(screen.getByText('memory.export_vectors'));
         await waitFor(() => expect(blobText.length).toBeGreaterThan(0));
-        const exported = JSON.parse(blobText) as Array<{ id: string }>;
-        expect(exported).toHaveLength(6);
-        expect(exported.map((e) => e.id).sort()).toEqual(
+        const exported = JSON.parse(blobText) as { kind: string; payload: Array<{ id: string }> };
+        expect(exported.kind).toBe('memory');
+        expect(exported.payload).toHaveLength(6);
+        expect(exported.payload.map((e) => e.id).sort()).toEqual(
             memos.memories.map((m) => m.id).sort(),
         );
         clickSpy.mockRestore();

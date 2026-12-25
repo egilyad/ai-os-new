@@ -31,6 +31,7 @@ import {
     type ToolGroupId,
 } from '../../contracts/tool-groups';
 import type { ToolExecutionLink } from '../tool-executor';
+import { ASSISTANT_AGENT_ID } from '../assistant/assistant-agent';
 
 export interface ExposedTool {
     /** LLM-facing name (the tool id). */
@@ -138,10 +139,20 @@ export class ToolExposureService {
         const all = this.listAll();
         const selection = agentId ? this.deps.resolveSelection?.(agentId) : undefined;
         const profileId = selection?.profileId ?? 'minimal';
+        // The project Assistant has its own Phase 78 browser action registry,
+        // whose mutations use the Assistant approval/serialization/quarantine
+        // path. Never expose the older task-based runner entrypoints to that
+        // identity: they dispatch through separate legacy execution contracts.
+        // This hard deny also wins over a persisted explicit allow-list.
+        const deny = new Set(selection?.deny ?? []);
+        if (agentId === ASSISTANT_AGENT_ID) {
+            deny.add('browser.act');
+            deny.add('computer.use');
+        }
         const allowed = new Set(
             resolveToolSet(profileId, {
                 allow: selection?.tools,
-                deny: selection?.deny,
+                deny: [...deny],
             }),
         );
         // A tool that is not part of any profile stays unreachable unless the

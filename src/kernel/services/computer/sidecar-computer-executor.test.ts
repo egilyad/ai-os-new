@@ -39,6 +39,8 @@ describe('SidecarComputerExecutor (phase71)', () => {
         expect(seen[0].url).toBe(DEFAULT_ACT_URL);
         const body = JSON.parse(String(seen[0].init?.body)) as Record<string, unknown>;
         expect(body).toMatchObject({ action: 'left_click', coordinate: [10, 20], ticketId: 'sbx-1' });
+        const operationId = (seen[0].init?.headers as Record<string, string>)['X-Browser-Operation-Id'];
+        expect(operationId).toMatch(/^[a-f0-9]{32}$/);
         expect(seen[0].init?.redirect).toBe('manual');
     });
 
@@ -117,5 +119,24 @@ describe('SidecarComputerExecutor (phase71)', () => {
         const res = await ex.execute({ action: 'left_click', coordinate: [5, 5] }, {});
         expect(res.error).toBe('click missed');
         expect(res.screenshotBase64).toBe('shot');
+    });
+
+    it('aborts an in-flight direct sidecar request when the caller cancels', async () => {
+        const controller = new AbortController();
+        let observedSignal: AbortSignal | undefined;
+        vi.stubGlobal(
+            'fetch',
+            vi.fn((_url: string, init?: RequestInit) => {
+                observedSignal = init?.signal as AbortSignal;
+                return new Promise((_resolve, reject) => {
+                    observedSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+                });
+            }) as unknown as typeof fetch,
+        );
+        const ex = new SidecarComputerExecutor();
+        const pending = ex.execute({ action: 'screenshot' }, { signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(observedSignal?.aborted).toBe(true);
     });
 });

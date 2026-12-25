@@ -13,6 +13,8 @@ import type { RoleTeam, TeamExecution, TeamAnalytics } from '../../kernel/contra
 import { roleTeamService } from '../../kernel/instances';
 import TeamPipeline from './TeamPipeline';
 import { STRATEGY_COLORS } from '../../kernel/contracts/role-team';
+import { RoleCharacter } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 
 interface TeamDetailsPanelProps {
     team: RoleTeam;
@@ -39,6 +41,17 @@ const chip = (color: string): React.CSSProperties => ({
     color,
     border: `1px solid ${color}40`,
 });
+
+function teamRoleVisualKind(roleId: string): RoleVisualKind {
+    const role = roleId.toLowerCase();
+    if (/research|scientist|исслед/.test(role)) return 'research';
+    if (/chemist|chemistry|хим/.test(role)) return 'chemistry';
+    if (/cod|develop|engineer|програм|разработ/.test(role)) return 'coding';
+    if (/analys|critic|audit|judge|аналит|аудит/.test(role)) return 'analysis';
+    if (/creat|design|writer|дизайн|автор/.test(role)) return 'creative';
+    if (/manag|lead|director|руковод|менедж/.test(role)) return 'management';
+    return 'general';
+}
 
 const TeamDetailsPanel: React.FC<TeamDetailsPanelProps> = ({
     team,
@@ -226,6 +239,57 @@ const TeamDetailsPanel: React.FC<TeamDetailsPanelProps> = ({
                     </div>
                 </div>
 
+                {/* Stable visual roster: each role keeps the same appearance across team views. */}
+                <section
+                    aria-label="Team roster"
+                    style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 10,
+                        padding: '12px 14px',
+                        marginBottom: 16,
+                        background: 'var(--surface)',
+                    }}
+                >
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--slate-400)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        Team roster · {team.roleIds.length}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                        {team.roleIds.map((roleId) => {
+                            const isLeader = roleId === team.leaderRoleId;
+                            return (
+                                <div
+                                    key={roleId}
+                                    title={isLeader ? `${roleId} · Team leader` : roleId}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 7,
+                                        padding: '6px 9px',
+                                        borderRadius: 9,
+                                        border: `1px solid ${isLeader ? 'var(--accent)' : 'var(--border-subtle)'}`,
+                                        background: isLeader ? 'var(--accent-subtle)' : 'var(--surface-elevated)',
+                                    }}
+                                >
+                                    <RoleCharacter
+                                        seed={roleId}
+                                        kind={teamRoleVisualKind(roleId)}
+                                        size={34}
+                                        label={roleId}
+                                    />
+                                    <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                                        {roleId}
+                                    </span>
+                                    {isLeader && (
+                                        <span style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--accent)' }}>
+                                            LEAD
+                                        </span>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+
                 {/* Tabs */}
                 <div
                     style={{
@@ -380,6 +444,12 @@ const TeamDetailsPanel: React.FC<TeamDetailsPanelProps> = ({
                                                         gap: 8,
                                                     }}
                                                 >
+                                                        <RoleCharacter
+                                                            seed={roleId}
+                                                            kind={teamRoleVisualKind(roleId)}
+                                                            size={26}
+                                                            label={roleId}
+                                                        />
                                                     <div
                                                         style={{
                                                             fontSize: '0.7rem',

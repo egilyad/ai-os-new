@@ -1,9 +1,9 @@
 import { EVENTS } from '../events/event-names';
 import { rootLogger } from './logger-service';
 import { safeJsonParse } from '../../kernel/utils/safe-json';
-import { PROVIDER_DEFAULT_MODELS } from '../../kernel/utils/provider-default-models';
+import { GEMINI_MODEL_CONFIG, PROVIDER_DEFAULT_MODELS } from '../../kernel/utils/provider-default-models';
 import { withTransaction } from '../utils/with-transaction';
-import { isTheme, setTheme } from '../utils/theme-preference';
+import { isTheme, readStoredTheme, setTheme } from '../utils/theme-preference';
 import type {
     ThemeConfig,
     NotificationPreferences,
@@ -52,9 +52,9 @@ const SETTINGS_KEY = 'super_agents_os_settings';
 const PROFILES_KEY = 'super_agents_settings_profiles';
 
 const DEFAULT_THEME_CONFIG: ThemeConfig = {
-    mode: 'dark',
-    primaryColor: '#3b82f6',
-    accentColor: '#a855f7',
+    mode: 'light',
+    primaryColor: '#C96442',
+    accentColor: '#D97757',
     fontFamily: 'Inter, system-ui, sans-serif',
     borderRadius: 12,
     reducedMotion: false,
@@ -87,7 +87,7 @@ const DEFAULTS: SystemSettings = {
     historyPersistence: true,
     fallbackEnabled: true,
     debugMode: false,
-    theme: 'dark',
+    theme: 'light',
     language: 'en',
     explorationFactor: 0.1,
     slaMode: 'BALANCED',
@@ -99,18 +99,16 @@ const DEFAULTS: SystemSettings = {
     autoUpdateCheck: true,
     fallbackChains: {
         free_first: [
-            // Aug-2026: llama-3.3-70b-versatile decommissioned by Groq (404)
-            { provider: 'groq', model: 'meta-llama/llama-4-maverick-17b-128e-instruct' },
-            { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
-            { provider: 'openrouter', model: PROVIDER_DEFAULT_MODELS.openrouter },
+            { provider: 'gemini', model: GEMINI_MODEL_CONFIG.chat },
+            { provider: 'groq', model: PROVIDER_DEFAULT_MODELS.groq },
         ],
-        cost: [{ provider: 'groq' }, { provider: 'gemini' }, { provider: 'openrouter' }],
-        default: [{ provider: 'groq' }, { provider: 'gemini' }, { provider: 'openai' }],
+        cost: [{ provider: 'gemini' }, { provider: 'groq' }],
+        default: [{ provider: 'gemini' }, { provider: 'groq' }],
     },
     modelDowngradeChains: {
         'gpt-4o': ['gpt-4o-mini', 'gpt-3.5-turbo'],
         'claude-3.5-sonnet': ['claude-3-haiku'],
-        'gemini-3.1-flash-lite': ['gemini-3.1-flash-lite'],
+        [GEMINI_MODEL_CONFIG.chat]: [...GEMINI_MODEL_CONFIG.chatFallbacks],
     },
 };
 
@@ -272,10 +270,28 @@ export class SettingsService implements ISettingsService {
     private async load() {
         try {
             const saved = await this.deps.database.getKv<SystemSettings>(SETTINGS_KEY);
-            if (saved) {
-                this.settings = this.deepMergeSettings(DEFAULTS, saved);
-                if (saved.theme) this.applySettings({ theme: saved.theme });
-            }
+            if (saved) this.settings = this.deepMergeSettings(DEFAULTS, saved);
+
+            // The browser preference is canonical even when IndexedDB has no settings
+            // record. Keep the service snapshot and document theme in sync before the
+            // app shell reads getSettings(), otherwise a stale persisted value can
+            // overwrite the theme selected by theme-init during the first render.
+            const storedTheme = readStoredTheme();
+            const preferredTheme =
+                storedTheme ?? (isTheme(this.settings.theme) ? this.settings.theme : DEFAULTS.theme);
+            this.settings = {
+                ...this.settings,
+                theme: preferredTheme,
+                themeConfig: {
+                    ...this.settings.themeConfig,
+                    mode:
+                        preferredTheme === 'dark' || preferredTheme === 'light'
+                            ? preferredTheme
+                            : this.settings.themeConfig.mode,
+                },
+            };
+            this.applySettings({ theme: preferredTheme });
+            this.listeners.forEach((listener) => listener({ ...this.settings }));
         } catch (e) {
             LOGGER.error('SettingsService', 'Failed to load settings', { error: e });
         }
@@ -319,6 +335,20 @@ export class SettingsService implements ISettingsService {
 
     async updateSettings(updates: Partial<SystemSettings>) {
         const validated = validateSettings(updates);
+        // Keep the public theme and the nested theme configuration canonical.
+        if (validated.theme !== undefined) {
+            // Theme presets such as cyberpunk/nature/ocean are distinct from
+            // the binary light/dark mode stored in ThemeConfig.
+            if (validated.theme === 'dark' || validated.theme === 'light') {
+                validated.themeConfig = {
+                    ...this.settings.themeConfig,
+                    ...validated.themeConfig,
+                    mode: validated.theme,
+                };
+            }
+        } else if (validated.themeConfig !== undefined) {
+            validated.theme = validated.themeConfig.mode;
+        }
         LOGGER.info('SettingsService', 'Settings updated', { changedKeys: Object.keys(validated) });
         const snapshot = { ...this.settings };
         this.settings = this.deepMergeSettings(this.settings, validated);

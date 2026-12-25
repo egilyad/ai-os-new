@@ -9,6 +9,9 @@ import { buildNavigationGraphData } from '../Common/navigation-graph-data';
 import { OPENCODE_INFO_PROJECT_ID } from '../../kernel/services/project-bootstrap';
 import type { ProjectGraphNode, ProjectGraphEdge } from '../../kernel/types/project-types';
 import VisGraph from '../Common/VisGraph';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { roleCharacterImage } from '../Common/role-character-image';
 import {
     GRAPH_STUDIO_PRESETS,
     loadGraphStudioConfig,
@@ -101,6 +104,7 @@ const GraphStudioPanel: React.FC = () => {
     const [edges, setEdges] = useState<ProjectGraphEdge[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
     const [selectedFile, setSelectedFile] = useState<{ path: string; content: string } | null>(null);
     const [config, setConfig] = useState<GraphStudioConfig>(loadGraphStudioConfig);
     const graphRef = useRef<{
@@ -130,6 +134,7 @@ const GraphStudioPanel: React.FC = () => {
     useEffect(() => {
         if (source === 'project' && !projectId) return;
         setLoading(true);
+        setSelectedAgentId(null);
         setError(null);
         const load =
             source === 'navigation'
@@ -227,11 +232,16 @@ const GraphStudioPanel: React.FC = () => {
                 : isCenter
                   ? palette[3]!
                   : (palette[KIND_KEY[n.kind] ?? 7] ?? palette[7]!);
+            const identity = n.kind === 'agent' && n.refType === 'agent' && n.refId
+                ? resolveAgentIdentity(n.refId) : null;
+            const image = identity?.avatar.url || (identity?.avatar.visualKind
+                ? roleCharacterImage(identity.id, identity.avatar.visualKind) : undefined);
             return {
                 id: n.id,
-                label: n.label,
+                label: identity?.displayName && identity.displayName !== 'Unknown Agent' ? identity.displayName : n.label,
                 color,
-                size,
+                size: image ? Math.max(22, size) : size,
+                ...(image ? { image } : {}),
                 ...(isCenter ? { x: 0, y: 0 } : {}),
             };
         });
@@ -273,6 +283,7 @@ const GraphStudioPanel: React.FC = () => {
     const setInteraction = (patch: Partial<GraphStudioConfig['interaction']>) =>
         setConfig((prev) => ({ ...prev, interaction: { ...prev.interaction, ...patch } }));
 
+    const selectedAgent = selectedAgentId ? resolveAgentIdentity(selectedAgentId) : null;
     const visibleNodes = filtered.nodes;
     const visibleEdges = filtered.edges;
 
@@ -324,7 +335,7 @@ const GraphStudioPanel: React.FC = () => {
                     flexDirection: 'column',
                     gap: 14,
                     overflowY: 'auto',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    border: '1px solid var(--border-default)',
                     borderRadius: 12,
                     padding: '0.9rem',
                     background: 'var(--bg-elevated)',
@@ -348,9 +359,9 @@ const GraphStudioPanel: React.FC = () => {
                             style={{
                                 padding: '3px 8px',
                                 borderRadius: 6,
-                                border: '1px solid rgba(255,255,255,0.08)',
+                                border: '1px solid var(--border-default)',
                                 background: 'transparent',
-                                color: 'var(--slate-300)',
+                                color: 'var(--text-main)',
                                 fontSize: 10,
                                 cursor: 'pointer',
                             }}
@@ -543,8 +554,8 @@ const GraphStudioPanel: React.FC = () => {
                 </div>
 
                 {error && <div style={{ fontSize: 11, color: 'var(--error)' }}>{error}</div>}
-                {loading && <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>Loading…</div>}
-                <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                {loading && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Loading…</div>}
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                     {visibleNodes.length} nodes · {visibleEdges.length} edges
                 </div>
             </div>
@@ -562,6 +573,7 @@ const GraphStudioPanel: React.FC = () => {
                     onClickNode={(node) => {
                         const n = filtered.nodes.find((x) => x.id === node.id);
                         if (!n) return;
+                        setSelectedAgentId(n.kind === 'agent' && n.refType === 'agent' && n.refId ? n.refId : null);
                         if (n.refType === 'project-file' && n.refId) {
                             void openProjectFile(n.refId);
                         } else if (n.refType === 'wiki-page' && n.refId) {
@@ -576,6 +588,18 @@ const GraphStudioPanel: React.FC = () => {
                     }}
                     physicsOptions={physicsOptions}
                 />
+                {selectedAgent && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, padding: 12, border: '1px solid var(--border)', borderRadius: 12, background: 'var(--bg-elevated)' }}>
+                        <AgentAvatar agentId={selectedAgent.id} name={selectedAgent.displayName} size={56}
+                            visualKind={selectedAgent.avatar.visualKind} url={selectedAgent.avatar.url}
+                            emoji={selectedAgent.avatar.emoji} color={selectedAgent.avatar.color} />
+                        <div style={{ flex: 1, minWidth: 0, color: 'var(--text-main)' }}>
+                            <strong>{selectedAgent.displayName}</strong>
+                            {selectedAgent.baseRole && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selectedAgent.baseRole}</div>}
+                        </div>
+                        <button style={buttonStyle} onClick={() => setSelectedAgentId(null)} aria-label="Close agent preview">✕</button>
+                    </div>
+                )}
                 {selectedFile && (
                     <div
                         style={{
@@ -602,7 +626,7 @@ const GraphStudioPanel: React.FC = () => {
                                 style={{
                                     border: 'none',
                                     background: 'transparent',
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     cursor: 'pointer',
                                     fontSize: 12,
                                 }}
@@ -618,7 +642,7 @@ const GraphStudioPanel: React.FC = () => {
                                 overflow: 'auto',
                                 fontSize: 12,
                                 lineHeight: 1.5,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 whiteSpace: 'pre-wrap',
                                 wordBreak: 'break-word',
                             }}
@@ -647,14 +671,14 @@ const labelStyle: React.CSSProperties = {
     flexDirection: 'column',
     gap: 4,
     fontSize: 11,
-    color: 'var(--slate-400)',
+    color: 'var(--text-muted)',
 };
 
 const groupStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
     gap: 8,
-    borderTop: '1px solid rgba(255,255,255,0.05)',
+    borderTop: '1px solid var(--border-default)',
     paddingTop: 10,
 };
 
@@ -663,7 +687,7 @@ const groupTitleStyle: React.CSSProperties = {
     fontSize: 11,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: 'var(--slate-500)',
+    color: 'var(--text-muted)',
 };
 
 const buttonStyle: React.CSSProperties = {

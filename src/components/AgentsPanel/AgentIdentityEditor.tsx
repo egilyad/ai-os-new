@@ -1,3 +1,5 @@
+import { ROLE_VISUAL_KINDS } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 import React, { useMemo, useState, useEffect } from 'react';
 import { lensEngine } from '../../kernel/instances/services-extras';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
@@ -76,6 +78,7 @@ const AgentIdentityEditor: React.FC<{
     const [selectedLenses, setSelectedLenses] = useState<string[]>(identity.lensIds);
     const [avatarEmoji, setAvatarEmoji] = useState(identity.avatar.emoji);
     const [avatarColor, setAvatarColor] = useState(identity.avatar.color);
+    const [visualKind, setVisualKind] = useState<RoleVisualKind | undefined>(identity.avatar.visualKind);
     const [avatarUrl, setAvatarUrl] = useState(identity.avatar.url ?? '');
     const [provider, setProvider] = useState(identity.provider ?? '');
     const [model, setModel] = useState(identity.model ?? '');
@@ -93,6 +96,7 @@ const AgentIdentityEditor: React.FC<{
         avatarEmoji,
         avatarColor,
         avatarUrl,
+        visualKind,
         provider,
         model,
     ]);
@@ -104,7 +108,7 @@ const AgentIdentityEditor: React.FC<{
 
     const previewAvatar = avatarUrl.trim()
         ? { emoji: avatarEmoji, color: avatarColor, url: avatarUrl.trim() }
-        : { emoji: avatarEmoji, color: avatarColor };
+        : { emoji: avatarEmoji, color: avatarColor, visualKind };
 
     const handleSave = () => {
         const specializations = specializationsText
@@ -142,7 +146,7 @@ const AgentIdentityEditor: React.FC<{
                         style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                     />
                 ) : (
-                    <AgentAvatar agentId={agentId} name={displayName} size={48} />
+                    <AgentAvatar agentId={agentId} name={displayName} size={48} visualKind={visualKind} />
                 )}
                 <div style={{ fontSize: '0.75rem', opacity: 0.65 }}>
                     {t('agents.identity.preview')}
@@ -229,6 +233,13 @@ const AgentIdentityEditor: React.FC<{
                 ))}
             </div>
 
+            <label style={labelStyle} htmlFor="agent-character-outfit">Character outfit</label>
+            <select id="agent-character-outfit" value={visualKind ?? ''}
+                onChange={(e) => { setVisualKind((e.target.value || undefined) as RoleVisualKind | undefined); setAvatarUrl(''); }}
+                style={fieldStyle}>
+                <option value="">Original avatar</option>
+                {ROLE_VISUAL_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
+            </select>
             <label style={labelStyle}>{t('agents.identity.avatar')}</label>
             <div style={groupStyle}>
                 <select
@@ -236,6 +247,7 @@ const AgentIdentityEditor: React.FC<{
                     value={avatarEmoji}
                     onChange={(e) => {
                         setAvatarEmoji(e.target.value);
+                        setVisualKind(undefined);
                         setAvatarUrl('');
                     }}
                     style={{ ...fieldStyle, width: 'auto' }}

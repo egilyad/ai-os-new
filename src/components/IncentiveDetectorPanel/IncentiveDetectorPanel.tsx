@@ -34,10 +34,10 @@ export const IncentiveDetectorPanel: React.FC = () => {
     if (agents.length === 0) {
         return (
             <div style={{ padding: 20, maxWidth: 1100, margin: '0 auto' }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Incentive Detector — {t('nav.incentive_detector')}
                 </h2>
-                <div style={{ marginTop: 16, padding: 16, color: 'var(--slate-400)' }}>
+                <div style={{ marginTop: 16, padding: 16, color: 'var(--text-muted)' }}>
                     No agents available
                 </div>
             </div>
@@ -57,7 +57,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <DollarSign size={22} color="#f59e0b" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Incentive Detector — {t('nav.incentive_detector')}
                 </h2>
                 <span
@@ -103,7 +103,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                     </span>
                 )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Analyzes who benefits from stated positions — keyword match 12 stakeholder patterns
                 (profit, regulation, gov, IP, AI, workers…) + topic. Flags conflict of interest when
                 ≥2 stakeholders.
@@ -116,7 +116,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                     gap: 12,
                     padding: '12px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(245,158,11,0.15)',
                 }}
             >
@@ -126,7 +126,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -136,9 +136,9 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -155,7 +155,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Topic
@@ -165,9 +165,9 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -178,7 +178,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         gridColumn: '1 / -1',
                     }}
                 >
@@ -191,9 +191,9 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         style={{
                             padding: '10px 12px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                             resize: 'vertical',
                         }}
@@ -222,9 +222,9 @@ export const IncentiveDetectorPanel: React.FC = () => {
                     style={{
                         padding: 12,
                         fontSize: 13,
-                        color: 'var(--slate-400)',
-                        background: 'rgba(15,23,42,0.5)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        color: 'var(--text-muted)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -245,15 +245,15 @@ export const IncentiveDetectorPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -268,9 +268,9 @@ export const IncentiveDetectorPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -283,7 +283,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                                 textAlign: 'center',
                                 color: 'var(--success)',
                                 fontSize: 13,
-                                border: 'var(--1px solid var(--success-tint))',
+                                border: '1px solid var(--success-tint)',
                                 borderRadius: 8,
                                 background: 'rgba(34,197,94,0.06)',
                             }}
@@ -301,8 +301,8 @@ export const IncentiveDetectorPanel: React.FC = () => {
                                         gap: 10,
                                         padding: '8px 10px',
                                         borderRadius: 8,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                     }}
                                 >
                                     <span
@@ -320,7 +320,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                                         {p.stakeholder}
                                     </span>
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontSize: 12, color: 'var(--slate-300)' }}>
+                                        <div style={{ fontSize: 12, color: 'var(--text-main)' }}>
                                             {p.stake} ·{' '}
                                             <span
                                                 style={{
@@ -333,7 +333,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                                                 {p.direction}
                                             </span>
                                         </div>
-                                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             {p.estimatedValue} · impact{' '}
                                             {(p.credibilityImpact * 100).toFixed(0)}%
                                         </div>
@@ -374,8 +374,8 @@ export const IncentiveDetectorPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 10,
@@ -385,7 +385,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -398,9 +398,9 @@ export const IncentiveDetectorPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -412,12 +412,12 @@ export const IncentiveDetectorPanel: React.FC = () => {
                                 margin: 0,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
+                                background: 'var(--bg-panel)',
                                 color: '#fca5a5',
                                 fontSize: 12,
                                 whiteSpace: 'pre-wrap',
                                 lineHeight: 1.5,
-                                border: 'var(--1px solid var(--error-tint))',
+                                border: '1px solid var(--error-tint)',
                             }}
                         >
                             {analysis.disclosurePrompt}
@@ -426,7 +426,7 @@ export const IncentiveDetectorPanel: React.FC = () => {
                     <div
                         style={{
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
     buildTopologyForStrategy,
+    participantsToConfig,
     isKnownStrategy,
     resolveStrategyConfig,
     resolveStrategyConfigForMode,
     roundToAvailableTopology,
 } from './debate-session-bridge';
 import { BUILTIN_STRATEGIES } from './debate-strategy-definitions';
+import { DebateSession } from './debate-session';
+import { snapshotToSession } from './debate-snapshot-bridge';
 import type { DebateParticipant, DebateStrategy } from '../../contracts/debate-types';
 
 const baseline: DebateParticipant[] = [
@@ -14,6 +17,70 @@ const baseline: DebateParticipant[] = [
     { id: 'b', name: 'B', role: 'con' },
     { id: 'c', name: 'C', role: 'neutral' },
 ];
+
+describe('participantsToConfig identity mapping', () => {
+    it('keeps canonical agent identity separate from participant node identity', () => {
+        const participants: DebateParticipant[] = [
+            { id: 'participant-1', agentId: 'agent-canonical-1', name: 'Agent One', role: 'pro' },
+            { id: 'participant-2', name: 'Legacy Agent', role: 'con' },
+        ];
+
+        expect(participantsToConfig(participants)).toEqual([
+            { agentId: 'agent-canonical-1', nodeId: 'participant-1', modelId: undefined, provider: undefined, systemPrompt: undefined },
+            { agentId: 'participant-2', nodeId: 'participant-2', modelId: undefined, provider: undefined, systemPrompt: undefined },
+        ]);
+    });
+});
+
+
+describe('DebateSession snapshot participant identity', () => {
+    it('preserves canonical agentId and nodeId through snapshot and restore', () => {
+        const topology = {
+            id: 'topology-1',
+            type: 'roundtable' as const,
+            nodes: [],
+            edges: [],
+        };
+        const participants = [
+            { agentId: 'agent-canonical-1', nodeId: 'participant-node-1', role: 'pro' },
+            { agentId: 'agent-canonical-2', nodeId: 'participant-node-2', role: 'con' },
+        ];
+        const session = new DebateSession('session-1', 'Identity test', topology, participants);
+        const snapshot = session.snapshot();
+
+        expect(snapshot.participants).toEqual(participants);
+
+        const restored = new DebateSession(
+            snapshot.id,
+            snapshot.topic,
+            snapshot.topology,
+            [...(snapshot.participants ?? [])],
+        );
+        restored.restoreInternalState(snapshot);
+
+        expect(restored.participants).toEqual(participants);
+        expect(restored.agentStates.has('agent-canonical-1')).toBe(true);
+        expect(restored.agentStates.has('participant-node-1')).toBe(false);
+
+        const bridged = snapshotToSession(snapshot, {
+            participants: [],
+            strategy: 'round_robin',
+            maxRounds: 10,
+            config: {
+                roundDelayMs: 0,
+                maxTokens: 1024,
+                temperature: 0.7,
+                debateTemperature: 0.7,
+                useModerator: false,
+                timeoutMs: 30000,
+            },
+        });
+        expect(bridged.participants).toEqual([
+            { id: 'participant-node-1', agentId: 'agent-canonical-1', name: 'pro', role: 'pro' },
+            { id: 'participant-node-2', agentId: 'agent-canonical-2', name: 'con', role: 'con' },
+        ]);
+    });
+});
 
 describe('buildTopologyForStrategy', () => {
     it('defaults to roundtable for round_robin and strategies without handlers', () => {

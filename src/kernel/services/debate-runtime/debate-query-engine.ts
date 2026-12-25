@@ -6,6 +6,7 @@ import {
     PROVIDER_PREFERRED_MODELS,
 } from '../../utils/provider-default-models';
 import { rootLogger } from '../logger-service';
+import { FREE_TIER_ROUTING_PROVIDERS } from '../../utils/provider-default-models';
 
 const NON_CHAT_PREFIXES = [
     'text-',
@@ -376,11 +377,16 @@ export class DebateProviderResolver {
 
         const pKey = this.providerKey(sessionId, participant.agentId);
 
-        if (participant.provider && this.providerCanBeUsed(participant.provider, session)) {
+        const primaryFreeProvider = FREE_TIER_ROUTING_PROVIDERS[0];
+        // Explicit/cached Groq or paid-provider preferences cannot bypass Gemini-first routing.
+        if (
+            participant.provider?.toLowerCase() === primaryFreeProvider &&
+            this.providerCanBeUsed(primaryFreeProvider, session)
+        ) {
             const keys = keyService.getKeys();
             resolvedKey = keys.find(
                 (k) =>
-                    k.provider === participant.provider &&
+                    k.provider.toLowerCase() === primaryFreeProvider &&
                     k.status === 'active' &&
                     !this.isKeyAuthFailed(k.id) &&
                     !this.isKeyCoolingDown(k.id) &&
@@ -391,11 +397,11 @@ export class DebateProviderResolver {
 
         if (!resolvedKey && this.participantProviderMap.has(pKey)) {
             const cachedProvider = this.participantProviderMap.get(pKey)!;
-            if (this.providerCanBeUsed(cachedProvider, session)) {
+            if (cachedProvider.toLowerCase() === primaryFreeProvider && this.providerCanBeUsed(primaryFreeProvider, session)) {
                 const keys = keyService.getKeys();
                 resolvedKey = keys.find(
                     (k) =>
-                        k.provider === cachedProvider &&
+                        k.provider.toLowerCase() === primaryFreeProvider &&
                         k.status === 'active' &&
                         !this.isKeyAuthFailed(k.id) &&
                         !this.isKeyCoolingDown(k.id) &&
@@ -412,6 +418,7 @@ export class DebateProviderResolver {
             if (participant.modelId && participant.modelId !== 'auto') {
                 const allKeys = keyService.getKeys();
                 const modelKey = allKeys.find((k) => {
+                    if (k.provider.toLowerCase() !== primaryFreeProvider) return false;
                     if (!this.providerCanBeUsed(k.provider, session)) return false;
                     if (k.status !== 'active') return false;
                     if (this.isKeyAuthFailed(k.id)) return false;

@@ -7,6 +7,7 @@ import { useAutoClearError } from '../../hooks/useAutoClearError';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, Sparkles, Shield, AlertTriangle, FileText, Users } from 'lucide-react';
 import type { ResearchSession } from '../../kernel/contracts/research-engine';
+import type { GeminiEnhancedSearchResult } from '../../kernel/contracts/gemini-research';
 import {
     researchEngine,
     geminiResearchService as _geminiResearchService,
@@ -18,8 +19,9 @@ import { GeminiFactCheckTab } from './GeminiFactCheckTab';
 import { GeminiSummaryTab } from './GeminiSummaryTab';
 import { GeminiAnomaliesTab } from './GeminiAnomaliesTab';
 import { GeminiPeerReviewTab } from './GeminiPeerReviewTab';
+import { GeminiEvidenceIntegrityTab } from './GeminiEvidenceIntegrityTab';
 
-type TabId = 'search' | 'analysis' | 'summary' | 'anomalies' | 'peer-review';
+type TabId = 'search' | 'analysis' | 'summary' | 'anomalies' | 'peer-review' | 'integrity';
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode; color: string }[] = [
     { id: 'search', label: 'Search', icon: <Search size={16} />, color: 'var(--accent)' },
@@ -27,6 +29,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; color: string }[]
     { id: 'summary', label: 'Summary', icon: <FileText size={16} />, color: '#06b6d4' },
     { id: 'anomalies', label: 'Anomalies', icon: <AlertTriangle size={16} />, color: 'var(--error)' },
     { id: 'peer-review', label: 'Peer Review', icon: <Users size={16} />, color: '#ec4899' },
+    { id: 'integrity', label: 'Evidence Integrity', icon: <Shield size={16} />, color: '#14b8a6' },
 ];
 
 const cardStyle: React.CSSProperties = {
@@ -42,6 +45,7 @@ const GeminiResearchPanel: React.FC = () => {
     const [sessions, setSessions] = useState<ResearchSession[]>([]);
     const [selectedSessionId, setSelectedSessionId] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
+    const [latestSearch, setLatestSearch] = useState<GeminiEnhancedSearchResult | null>(null);
     const clearError = useAutoClearError(setError);
 
     useEffect(() => {
@@ -80,7 +84,7 @@ const GeminiResearchPanel: React.FC = () => {
 
         switch (activeTab) {
             case 'search':
-                return <GeminiSearchTab service={geminiResearch} />;
+                return <GeminiSearchTab service={geminiResearch} onResult={setLatestSearch} />;
             case 'analysis':
                 return (
                     <GeminiFactCheckTab service={geminiResearch} sessionId={selectedSessionId} />
@@ -95,6 +99,20 @@ const GeminiResearchPanel: React.FC = () => {
                 return (
                     <GeminiPeerReviewTab service={geminiResearch} sessionId={selectedSessionId} />
                 );
+            case 'integrity': {
+                const selectedSession = sessions.find((session) => session.id === selectedSessionId);
+                const matchingTensions = latestSearch && selectedSession &&
+                    latestSearch.query.trim().toLowerCase() === selectedSession.initialQuestion.trim().toLowerCase()
+                    ? latestSearch.tensions
+                    : [];
+                return (
+                    <GeminiEvidenceIntegrityTab
+                        service={geminiResearch}
+                        sessionId={selectedSessionId}
+                        tensions={matchingTensions}
+                    />
+                );
+            }
             default:
                 return null;
         }

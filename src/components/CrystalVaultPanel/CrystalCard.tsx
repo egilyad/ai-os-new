@@ -40,8 +40,8 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
         <div
             style={{
                 borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.06)',
-                background: 'var(--bg-main)',
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-panel)',
                 marginBottom: '0.5rem',
                 overflow: 'hidden',
             }}
@@ -57,11 +57,11 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
                 }}
                 onClick={() => setExpanded((e) => !e)}
             >
-                <span style={{ marginTop: 1, color: 'var(--slate-500)' }}>
+                <span style={{ marginTop: 1, color: 'var(--text-muted)' }}>
                     {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--slate-200)' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-main)' }}>
                         {crystal.content.statement}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
@@ -79,7 +79,7 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
                         >
                             {crystal.provenance.originKind}
                         </span>
-                        <span style={{ fontSize: '0.62rem', color: 'var(--slate-600)' }}>
+                        <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                             v{crystal.version}
                         </span>
                         {crystal.linkedLensIds.length > 0 && (
@@ -104,7 +104,7 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
                 <div
                     style={{
                         padding: '0 0.75rem 0.75rem 2.1rem',
-                        borderTop: '1px solid rgba(255,255,255,0.04)',
+                        borderTop: '1px solid var(--border-subtle)',
                         paddingTop: '0.6rem',
                     }}
                 >
@@ -112,7 +112,7 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
                         <div
                             style={{
                                 fontSize: '0.75rem',
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                                 marginBottom: '0.5rem',
                             }}
                         >
@@ -142,7 +142,7 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
 
                     {crystal.content.negationForm && (
                         <DetailRow label={t('lenses_crystal.negation')}>
-                            <span style={{ fontSize: '0.72rem', color: '#fca5a5' }}>
+                            <span style={{ fontSize: '0.72rem', color: '#b91c1c' }}>
                                 {crystal.content.negationForm}
                             </span>
                         </DetailRow>
@@ -153,7 +153,7 @@ const CrystalCard: React.FC<CrystalCardProps> = ({
                             <span style={{ fontSize: '0.72rem', color: 'var(--purple-muted)' }}>
                                 {crystal.validation.debateId}
                             </span>
-                            <span style={{ fontSize: '0.7rem', color: 'var(--slate-500)' }}>
+                            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                                 {crystal.validation.proArguments.length} pro /{' '}
                                 {crystal.validation.conArguments.length} con
                             </span>
@@ -214,7 +214,7 @@ const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ lab
                 fontSize: '0.62rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                color: 'var(--slate-500)',
+                color: 'var(--text-muted)',
                 marginBottom: 3,
             }}
         >
@@ -228,8 +228,8 @@ const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ lab
 
 const chipStyle: React.CSSProperties = {
     fontSize: '0.7rem',
-    color: 'var(--slate-400)',
-    background: 'rgba(255,255,255,0.05)',
+    color: 'var(--text-muted)',
+    background: 'var(--bg-elevated)',
     borderRadius: 4,
     padding: '2px 6px',
 };

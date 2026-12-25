@@ -45,5 +45,14 @@ class SsrfGuardTests(unittest.TestCase):
             ssrf_guard.socket.getaddrinfo = original
 
 
+    def test_sidecar_dockerfile_copies_ssrf_guard_module(self):
+        dockerfile = Path(__file__).resolve().parents[1] / "Dockerfile"
+        content = dockerfile.read_text(encoding="utf-8")
+        self.assertIn(
+            "COPY docker/browser-use-sidecar/ssrf_guard.py ./ssrf_guard.py",
+            content,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

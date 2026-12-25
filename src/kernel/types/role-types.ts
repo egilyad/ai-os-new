@@ -22,6 +22,8 @@ export type RolePermission =
     | 'debate:participate'
     | 'orchestration:design';
 
+export type RoleVisualKind = 'research' | 'chemistry' | 'coding' | 'analysis' | 'creative' | 'management' | 'general';
+
 export interface RoleMetadata {
     category: RoleCategory;
     created: number;
@@ -32,6 +34,8 @@ export interface RoleMetadata {
     avatar?: string;
     avatarShape?: string;
     avatarColor?: string;
+    /** Optional visual outfit; independent of permissions and prompts. */
+    visualKind?: RoleVisualKind;
 }
 
 export interface Role {

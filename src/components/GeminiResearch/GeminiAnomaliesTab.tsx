@@ -61,9 +61,22 @@ export const GeminiAnomaliesTab: React.FC<Props> = ({ service, sessionId }) => {
             </button>
 
             {data && data.anomalies.length === 0 && (
-                <div style={{ ...cardStyle, textAlign: 'center', padding: 30, color: 'var(--success)' }}>
-                    <CheckCircle2 size={32} style={{ marginBottom: 8, opacity: 0.5 }} />
-                    <div>No anomalies detected</div>
+                <div style={{ ...cardStyle, textAlign: 'center', padding: 30, color: data.status === 'complete' ? 'var(--success)' : 'var(--slate-400)' }}>
+                    {data.status === 'complete' ? (
+                        <>
+                            <CheckCircle2 size={32} style={{ marginBottom: 8, opacity: 0.5 }} />
+                            <div>No anomalies detected in the supplied session records</div>
+                        </>
+                    ) : (
+                        <>
+                            <AlertTriangle size={32} style={{ marginBottom: 8, opacity: 0.7 }} />
+                            <div>
+                                {data.status === 'failed'
+                                    ? 'Anomaly analysis failed; no conclusion can be drawn.'
+                                    : 'Analysis inconclusive: no proposed anomaly could be validated against the supplied evidence.'}
+                            </div>
+                        </>
+                    )}
                 </div>
             )}
 
@@ -166,6 +179,37 @@ export const GeminiAnomaliesTab: React.FC<Props> = ({ service, sessionId }) => {
                                 >
                                     {a.description}
                                 </div>
+                                <div style={{ fontSize: '0.7rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                    Basis: {a.evidenceBasis === 'observed'
+                                        ? 'Observed in supplied records'
+                                        : a.evidenceBasis === 'inferred'
+                                          ? 'Inference from supplied evidence'
+                                          : 'Hypothesis requiring verification'}
+                                </div>
+                                {a.evidence.length > 0 && (
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                        Evidence: {a.evidence.map((item) =>
+                                            `[${item.evidenceId}] ${item.source.title}`,
+                                        ).join('; ')}
+                                    </div>
+                                )}
+                                {a.affectedClaims.length > 0 && (
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                        Affected claims: {a.affectedClaims.map((claim) =>
+                                            `[${claim.claimId}] ${claim.text}`,
+                                        ).join('; ')}
+                                    </div>
+                                )}
+                                {a.unresolvedQuestions.length > 0 && (
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 6 }}>
+                                        Questions to verify:
+                                        <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                                            {a.unresolvedQuestions.map((question, questionIndex) => (
+                                                <li key={questionIndex}>{question}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                                 {a.recommendation && (
                                     <div style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
                                         → {a.recommendation}

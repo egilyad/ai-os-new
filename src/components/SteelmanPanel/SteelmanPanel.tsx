@@ -85,7 +85,7 @@ export const SteelmanPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Steelman — {t('nav.steelman')}
@@ -106,9 +106,9 @@ export const SteelmanPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: 'var(--1px dashed var(--border-default))',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
@@ -132,7 +132,7 @@ export const SteelmanPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Shield size={22} color="#8b5cf6" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Steelman — {t('nav.steelman')}
                 </h2>
                 <span
@@ -159,7 +159,7 @@ export const SteelmanPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Before rebutting, restate the opponent's position in its strongest form and request
                 confirmation. Prevents strawman attacks and forces genuine engagement.
             </p>
@@ -172,11 +172,11 @@ export const SteelmanPanel: React.FC = () => {
                     alignItems: 'center',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(139,92,246,0.15)',
                 }}
             >
-                <span style={{ fontSize: 13, color: 'var(--slate-300)', fontWeight: 600 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-main)', fontWeight: 600 }}>
                     Agent:
                 </span>
                 <select
@@ -189,9 +189,9 @@ export const SteelmanPanel: React.FC = () => {
                     style={{
                         padding: '6px 10px',
                         borderRadius: 8,
-                        background: 'var(--slate-900)',
-                        color: 'var(--slate-100)',
-                        border: 'var(--1px solid var(--border-default))',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
+                        border: '1px solid var(--border)',
                         fontSize: 13,
                     }}
                 >
@@ -201,7 +201,7 @@ export const SteelmanPanel: React.FC = () => {
                         </option>
                     ))}
                 </select>
-                <span style={{ fontSize: 12, color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     → will steelman opponent's best claim
                 </span>
                 {recommended && (
@@ -227,7 +227,7 @@ export const SteelmanPanel: React.FC = () => {
                     style={{
                         padding: 10,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 12,
                         border: '1px dashed rgba(255,255,255,0.08)',
                         borderRadius: 8,
@@ -250,7 +250,7 @@ export const SteelmanPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
+                        background: 'var(--bg-panel)',
                         border: '1px solid rgba(255,255,255,0.06)',
                     }}
                 >
@@ -262,7 +262,7 @@ export const SteelmanPanel: React.FC = () => {
                             marginBottom: 10,
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         <BarChart3 size={16} color="#8b5cf6" /> Scores — recency (50%) + substance
@@ -271,7 +271,7 @@ export const SteelmanPanel: React.FC = () => {
                             style={{
                                 marginLeft: 'auto',
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontWeight: 400,
                             }}
                         >
@@ -283,7 +283,7 @@ export const SteelmanPanel: React.FC = () => {
                             style={{
                                 padding: 24,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
                             }}
                         >
@@ -306,8 +306,8 @@ export const SteelmanPanel: React.FC = () => {
                                             borderRadius: 8,
                                             background: isSelected
                                                 ? 'rgba(139,92,246,0.15)'
-                                                : 'rgba(255,255,255,0.03)',
-                                            border: `1px solid ${isSelected ? 'rgba(139,92,246,0.4)' : isRecommended ? 'rgba(139,92,246,0.25)' : 'rgba(255,255,255,0.06)'}`,
+                                                : 'var(--surface-alt)',
+                                            border: `1px solid ${isSelected ? 'rgba(139,92,246,0.4)' : isRecommended ? 'rgba(139,92,246,0.25)' : 'var(--border)'}`,
                                             cursor: 'pointer',
                                         }}
                                     >
@@ -315,7 +315,7 @@ export const SteelmanPanel: React.FC = () => {
                                             style={{
                                                 fontSize: 11,
                                                 fontWeight: 700,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 width: 28,
                                             }}
                                         >
@@ -325,7 +325,7 @@ export const SteelmanPanel: React.FC = () => {
                                             <div
                                                 style={{
                                                     fontSize: 12,
-                                                    color: 'var(--slate-200)',
+                                                    color: 'var(--text-main)',
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
@@ -360,7 +360,7 @@ export const SteelmanPanel: React.FC = () => {
                                                 fontWeight: 700,
                                                 color: isRecommended
                                                     ? '#a78bfa'
-                                                    : 'var(--slate-400)',
+                                                    : 'var(--text-muted)',
                                                 minWidth: 40,
                                                 textAlign: 'right',
                                             }}
@@ -390,7 +390,7 @@ export const SteelmanPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -406,7 +406,7 @@ export const SteelmanPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
+                        background: 'var(--bg-panel)',
                         border: '1px solid rgba(255,255,255,0.06)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -417,7 +417,7 @@ export const SteelmanPanel: React.FC = () => {
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
@@ -430,7 +430,7 @@ export const SteelmanPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
                                 border: '1px dashed rgba(255,255,255,0.08)',
                                 borderRadius: 8,
@@ -461,7 +461,7 @@ export const SteelmanPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: 13,
-                                        color: 'var(--slate-100)',
+                                        color: 'var(--text-main)',
                                         lineHeight: 1.5,
                                         whiteSpace: 'pre-wrap',
                                     }}
@@ -472,15 +472,15 @@ export const SteelmanPanel: React.FC = () => {
                             <div
                                 style={{
                                     fontSize: 12,
-                                    color: 'var(--slate-400)',
+                                    color: 'var(--text-muted)',
                                     lineHeight: 1.5,
                                     padding: '8px 10px',
                                     borderRadius: 8,
-                                    background: 'rgba(255,255,255,0.03)',
+                                    background: 'var(--surface-alt)',
                                     border: '1px solid rgba(255,255,255,0.06)',
                                 }}
                             >
-                                <strong style={{ color: 'var(--slate-200)' }}>
+                                <strong style={{ color: 'var(--text-main)' }}>
                                     Steelman draft:
                                 </strong>{' '}
                                 “If I understand correctly, you argue that{' '}
@@ -536,7 +536,7 @@ export const SteelmanPanel: React.FC = () => {
                             )}
                         </>
                     )}
-                    <div style={{ fontSize: 11, color: 'var(--slate-500)', marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
                         Heuristic: recency 50% + substance (50-550 chars) 50%. No LLM. See{' '}
                         <code style={{ color: 'var(--purple-muted)' }}>
                             debate-steelman-service.ts:31

@@ -5,12 +5,12 @@
     {
       "id": "guide",
       "title": "Руководство",
-      "articles": 11
+      "articles": 13
     },
     {
       "id": "panels",
       "title": "Панели",
-      "articles": 156
+      "articles": 157
     },
     {
       "id": "agents",
@@ -80,10 +80,72 @@
     {
       "id": "research-plans",
       "title": "Планы и спецификации исследований",
-      "articles": 15
+      "articles": 21
     }
   ],
   "articles": [
+    {
+      "id": "wiki:research-google-spannercg",
+      "type": "article",
+      "slug": "research-google-spannercg",
+      "title": "Google SpannerCG: граф структуры кода для AI-агентов",
+      "section": "research",
+      "status": "needs-check",
+      "tags": [
+        "Google",
+        "SpannerCG",
+        "Code Graph",
+        "MCP",
+        "code intelligence",
+        "исследования"
+      ],
+      "sources": [
+        "https://github.com/cloudspannerecosystem/spannercg",
+        "https://cloud.google.com/blog/"
+      ],
+      "related": [
+        "research-graphify-for-superagents-os-and-opencode-research",
+        "dev-graph",
+        "comp-tools-mcp",
+        "comp-knowledge-rag"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
+    {
+      "id": "wiki:research-starnet-agent-station",
+      "type": "article",
+      "slug": "research-starnet-agent-station",
+      "title": "StarNet: локальная станция для команды AI-агентов",
+      "section": "research",
+      "status": "needs-check",
+      "tags": [
+        "StarNet",
+        "multi-agent",
+        "agent runtime",
+        "local-first",
+        "skills",
+        "MCP",
+        "исследования"
+      ],
+      "sources": [
+        "https://github.com/androoAGI/starnet",
+        "https://github.com/androoAGI/starnet/releases",
+        "https://starnetos.com/",
+        "https://starnetos.com/docs/getting-started"
+      ],
+      "related": [
+        "research-hub-agent-runtimes",
+        "research-hub-tools",
+        "roles-for-agents",
+        "record-a-skill",
+        "execution-trail",
+        "memory",
+        "comp-tools-mcp"
+      ],
+      "reviewed": null,
+      "tests": []
+    },
     {
       "id": "wiki:system-audit-prompt",
       "type": "article",
@@ -150,6 +212,45 @@
       "tests": []
     },
     {
+      "id": "wiki:panel-ai-graph-builder",
+      "type": "article",
+      "slug": "panel-ai-graph-builder",
+      "title": "AI Graph Builder: пользовательские knowledge-графы",
+      "section": "panels",
+      "status": "documented",
+      "tags": [
+        "knowledge graph",
+        "mind map",
+        "AI",
+        "sources",
+        "Memory Mesh",
+        "local-first"
+      ],
+      "sources": [
+        "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx",
+        "src/components/AIGraphBuilderPanel/GraphCanvas.tsx",
+        "src/components/AIGraphBuilderPanel/GraphChatSidebar.tsx",
+        "src/kernel/contracts/graph/types.ts",
+        "src/kernel/contracts/graph-builder.ts",
+        "src/kernel/services/graph-builder/graph-builder-service.ts",
+        "src/kernel/dal/graph-builder-repository.ts",
+        "src/kernel/service-registration/phase114-graph-builder.ts"
+      ],
+      "related": [
+        "panel-graph-workbench",
+        "comp-memory",
+        "dev-event-catalog",
+        "dev-components"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.test.tsx",
+        "src/components/AIGraphBuilderPanel/GraphCanvas.test.ts",
+        "src/kernel/services/graph-builder/graph-builder-service.test.ts",
+        "src/kernel/dal/graph-builder-repository.test.ts"
+      ]
+    },
+    {
       "id": "wiki:panel-research-cockpit",
       "type": "article",
       "slug": "panel-research-cockpit",
@@ -180,7 +281,9 @@
         "memory-center-audit"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/kernel/services/research-algorithms.test.ts"
+      ]
     },
     {
       "id": "wiki:research-multiagent-patterns",
@@ -2778,7 +2881,9 @@
         "debates"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/components/DebatePanel/StrategySelector.test.tsx"
+      ]
     },
     {
       "id": "wiki:debate-strategies-cheatsheet",
@@ -3780,6 +3885,60 @@
       ],
       "reviewed": null,
       "tests": []
+    },
+    {
+      "id": "wiki:wikilinks",
+      "type": "article",
+      "slug": "wikilinks",
+      "title": "Wiki-ссылки и связи между статьями",
+      "section": "guide",
+      "status": "verified",
+      "tags": [
+        "wiki",
+        "ссылки",
+        "навигация",
+        "граф знаний"
+      ],
+      "sources": [
+        "src/component-registry/wiki-link-resolver.ts",
+        "src/components/WikiPanel/wiki-articles.ts"
+      ],
+      "related": [
+        "panel-wiki",
+        "panel-wiki-brain",
+        "architecture"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/component-registry/wiki-link-resolver.test.ts"
+      ]
+    },
+    {
+      "id": "wiki:theme-warm-paper",
+      "type": "article",
+      "slug": "theme-warm-paper",
+      "title": "Единая палитра Warm Paper",
+      "section": "guide",
+      "status": "verified",
+      "tags": [
+        "дизайн-система",
+        "светлая тема",
+        "цвета",
+        "CSS-токены"
+      ],
+      "sources": [
+        "src/styles/variables.css",
+        "src/styles/tokens.ts",
+        "src/styles/panels.css"
+      ],
+      "related": [
+        "wikilinks",
+        "panel-settings"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/styles/tokens.test.ts"
+      ]
     },
     {
       "id": "wiki:for-developers",
@@ -7429,7 +7588,8 @@
         "src/kernel/services/assistant/assistant-service.test.ts",
         "src/kernel/services/tool-loop/tool-loop.test.ts",
         "src/kernel/services/task-executor-dispatcher.test.ts",
-        "src/kernel/services/assistant/assistant-ops-actions.test.ts"
+        "src/kernel/services/assistant/assistant-ops-actions.test.ts",
+        "src/kernel/service-registration/phase78-assistant.test.ts"
       ]
     },
     {
@@ -12859,66 +13019,195 @@
       "tests": []
     },
     {
-      "id": "wiki:research-google-spannercg",
+      "id": "wiki:component-spec-ses",
       "type": "article",
-      "slug": "research-google-spannercg",
-      "title": "Google SpannerCG: граф структуры кода для AI-агентов",
-      "section": "research",
-      "status": "needs-check",
+      "slug": "component-spec-ses",
+      "title": "Stochastic Exclusion Search — исходное ТЗ",
+      "section": "research-plans",
+      "status": "documented",
       "tags": [
-        "Google",
-        "SpannerCG",
-        "Code Graph",
-        "MCP",
-        "code intelligence",
-        "исследования"
+        "VisualMind",
+        "Component Registry",
+        "SES",
+        "engineering-spec",
+        "source-document"
       ],
       "sources": [
-        "https://github.com/cloudspannerecosystem/spannercg",
-        "https://cloud.google.com/blog/"
+        "docs/sessions/2026-12-21-ses-integration-r1.md",
+        "src/kernel/contracts/ses.ts",
+        "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx",
+        "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx"
       ],
       "related": [
-        "research-graphify-for-superagents-os-and-opencode-research",
-        "dev-graph",
-        "comp-tools-mcp",
-        "comp-knowledge-rag"
+        "component-spec-role-stochastic-search",
+        "research-library-index"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.test.tsx"
+      ]
     },
     {
-      "id": "wiki:research-starnet-agent-station",
+      "id": "wiki:component-spec-role-stochastic-search",
       "type": "article",
-      "slug": "research-starnet-agent-station",
-      "title": "StarNet: локальная станция для команды AI-агентов",
-      "section": "research",
-      "status": "needs-check",
+      "slug": "component-spec-role-stochastic-search",
+      "title": "Role Stochastic Search — исходное ТЗ",
+      "section": "research-plans",
+      "status": "documented",
       "tags": [
-        "StarNet",
-        "multi-agent",
-        "agent runtime",
-        "local-first",
-        "skills",
-        "MCP",
-        "исследования"
+        "VisualMind",
+        "Component Registry",
+        "roles",
+        "stochastic-search",
+        "engineering-spec"
       ],
       "sources": [
-        "https://github.com/androoAGI/starnet",
-        "https://github.com/androoAGI/starnet/releases",
-        "https://starnetos.com/",
-        "https://starnetos.com/docs/getting-started"
+        "docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md",
+        "src/kernel/contracts/role-stochastic-search.ts",
+        "src/kernel/services/role-stochastic-search/role-experiment-runner.ts",
+        "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx",
+        "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx"
       ],
       "related": [
-        "research-hub-agent-runtimes",
-        "research-hub-tools",
+        "component-spec-ses",
         "roles-for-agents",
-        "record-a-skill",
-        "execution-trail",
-        "memory",
-        "comp-tools-mcp"
+        "research-library-index"
       ],
       "reviewed": null,
-      "tests": []
+      "tests": [
+        "src/kernel/contracts/role-stochastic-search.test.ts",
+        "src/kernel/services/role-stochastic-search/role-experiment-runner.test.ts",
+        "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-concept-blending",
+      "type": "article",
+      "slug": "component-spec-concept-blending",
+      "title": "Concept Blending — исходные документы",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "Concept Blending",
+        "audit",
+        "implementation-spec"
+      ],
+      "sources": [
+        "src/kernel/contracts/concept-blending-pipeline.ts",
+        "src/kernel/services/concept-blending/concept-blending-pipeline.ts",
+        "src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+        "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.tsx",
+        "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx"
+      ],
+      "related": [
+        "panel-debate-toolkit",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/concept-blending/concept-blending-pipeline.test.ts",
+        "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-kgd-ek",
+      "type": "article",
+      "slug": "component-spec-kgd-ek",
+      "title": "Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "KGD",
+        "EK",
+        "shared-specification"
+      ],
+      "sources": [
+        "docs/knowledge-enrichment/E0_AUDIT_REPORT.md",
+        "docs/knowledge-enrichment/E1_RUNTIME_ROUTE_AUDIT.md",
+        "src/kernel/contracts/kgd.ts",
+        "src/kernel/services/kgd/kgd-pipeline.ts",
+        "src/kernel/services/kgd/kgd-pipeline.test.ts",
+        "src/kernel/services/ek/kgd-enrichment-coordinator.ts",
+        "src/kernel/services/ek/kgd-enrichment-coordinator.test.ts",
+        "src/kernel/service-registration/phase117-kgd.ts"
+      ],
+      "related": [
+        "research-library-index",
+        "memory",
+        "panel-knowledge"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/kgd/kgd-pipeline.test.ts",
+        "src/kernel/services/ek/kgd-enrichment-coordinator.test.ts"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-topic-research-system",
+      "type": "article",
+      "slug": "component-spec-topic-research-system",
+      "title": "Topic Research System — исходный пакет исследований",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "Topic Research",
+        "PRE-SPEC",
+        "audit"
+      ],
+      "sources": [
+        "docs/topic-research-system/R0_AUDIT_REPORT.md",
+        "docs/topic-research-system/R1_ENGINEERING_SPEC.md",
+        "docs/topic-research-system/R1_COVERAGE_MATRIX_CHECKPOINT.md",
+        "src/kernel/contracts/topic-research-system.ts",
+        "src/kernel/services/topic-research/topic-research-orchestrator.ts",
+        "src/kernel/services/topic-research/topic-research-orchestrator.test.ts"
+      ],
+      "related": [
+        "research-topicgraph-roadmap",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/topic-research/topic-research-orchestrator.test.ts"
+      ]
+    },
+    {
+      "id": "wiki:component-spec-agent-presence",
+      "type": "article",
+      "slug": "component-spec-agent-presence",
+      "title": "Agent Presence System — исходное исследование",
+      "section": "research-plans",
+      "status": "documented",
+      "tags": [
+        "VisualMind",
+        "Component Registry",
+        "Agent Presence",
+        "research"
+      ],
+      "sources": [
+        "docs/agent-presence-system/R0_AUDIT_REPORT.md",
+        "src/kernel/contracts/presence.ts",
+        "src/kernel/services/presence/presence-state-machine.ts",
+        "src/kernel/services/presence/presence-state-machine.test.ts",
+        "src/components/PresencePanel/PresencePanel.tsx",
+        "src/components/PresencePanel/PresencePanel.test.tsx"
+      ],
+      "related": [
+        "agents",
+        "panel-fleet",
+        "research-library-index"
+      ],
+      "reviewed": null,
+      "tests": [
+        "src/kernel/services/presence/presence-state-machine.test.ts",
+        "src/components/PresencePanel/PresencePanel.test.tsx"
+      ]
     }
   ],
   "panels": [
@@ -12960,6 +13249,16 @@
       "route": "/knowledge",
       "component": "src/components/KnowledgePanel/KnowledgePanel",
       "article": "panel-knowledge",
+      "status": "live"
+    },
+    {
+      "id": "panel:ai-graph-builder",
+      "type": "panel",
+      "panelId": "ai-graph-builder",
+      "section": "dashboard",
+      "route": "/ai-graph-builder",
+      "component": "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel",
+      "article": null,
       "status": "live"
     },
     {
@@ -13659,16 +13958,6 @@
       "section": "techniques",
       "route": "/anchoring",
       "component": "src/components/AnchoringPanel/AnchoringPanel",
-      "article": "panel-debate-toolkit",
-      "status": "live"
-    },
-    {
-      "id": "panel:concept-blender",
-      "type": "panel",
-      "panelId": "concept-blender",
-      "section": "techniques",
-      "route": "/concept-blender",
-      "component": "src/components/ConceptBlenderPanel/ConceptBlenderPanel",
       "article": "panel-debate-toolkit",
       "status": "live"
     },
@@ -14403,6 +14692,16 @@
       "status": "live"
     },
     {
+      "id": "panel:presence",
+      "type": "panel",
+      "panelId": "presence",
+      "section": "agents",
+      "route": "/presence",
+      "component": "src/components/PresencePanel/PresencePanel",
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:roles",
       "type": "panel",
       "panelId": "roles",
@@ -14763,6 +15062,16 @@
       "status": "live"
     },
     {
+      "id": "panel:knowledge-gap-discovery",
+      "type": "panel",
+      "panelId": "knowledge-gap-discovery",
+      "section": "wiki",
+      "route": "/knowledge-gap-discovery",
+      "component": "src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:architecture-map",
       "type": "panel",
       "panelId": "architecture-map",
@@ -14943,6 +15252,26 @@
       "status": "live"
     },
     {
+      "id": "panel:stochastic-exclusion-search",
+      "type": "panel",
+      "panelId": "stochastic-exclusion-search",
+      "section": "research",
+      "route": "/stochastic-exclusion-search",
+      "component": "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
+      "id": "panel:role-stochastic-search",
+      "type": "panel",
+      "panelId": "role-stochastic-search",
+      "section": "research",
+      "route": "/role-stochastic-search",
+      "component": "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
       "id": "panel:research-engine",
       "type": "panel",
       "panelId": "research-engine",
@@ -14950,6 +15279,36 @@
       "route": "/research-engine",
       "component": "src/components/ResearchHub",
       "article": "panel-research",
+      "status": "live"
+    },
+    {
+      "id": "panel:component-enriched-knowledge",
+      "type": "panel",
+      "panelId": "component-enriched-knowledge",
+      "section": "research",
+      "route": "/component-enriched-knowledge",
+      "component": "src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel",
+      "article": null,
+      "status": "live"
+    },
+    {
+      "id": "panel:topic-research",
+      "type": "panel",
+      "panelId": "topic-research",
+      "section": "research",
+      "route": "/topic-research",
+      "component": "src/components/TopicResearchPanel/TopicResearchPanel",
+      "article": null,
+      "status": "live"
+    },
+    {
+      "id": "panel:concept-blender",
+      "type": "panel",
+      "panelId": "concept-blender",
+      "section": "research",
+      "route": "/concept-blender",
+      "component": "src/components/ConceptBlenderPanel/ConceptBlenderPanel",
+      "article": "panel-debate-toolkit",
       "status": "live"
     },
     {

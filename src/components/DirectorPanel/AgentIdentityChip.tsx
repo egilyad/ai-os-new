@@ -31,17 +31,9 @@ const AgentIdentityChip: React.FC<{
 
     return (
         <div style={rowStyle}>
-            {identity.avatar.url ? (
-                <img
-                    src={identity.avatar.url}
-                    alt={identity.displayName}
-                    width={size}
-                    height={size}
-                    style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
-                />
-            ) : (
-                <AgentAvatar agentId={identity.id} name={identity.displayName} size={size} />
-            )}
+            <AgentAvatar agentId={identity.id} name={identity.displayName} size={size}
+                visualKind={identity.avatar.visualKind} url={identity.avatar.url}
+                emoji={identity.avatar.emoji} color={identity.avatar.color} />
             <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: '0.85rem', lineHeight: 1.2 }}>
                     {identity.displayName}

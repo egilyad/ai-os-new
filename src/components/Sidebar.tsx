@@ -3,7 +3,8 @@ import { Search, X, PanelRightOpen, PanelRightClose, ChevronDown } from 'lucide-
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import type { TranslationKey } from '../i18n/translations';
-import { NAV_SECTIONS, getPluginNavSections } from '../route-registry';
+import { sectionVisual } from '../navigation-visuals';
+import { getNavigationSections } from '../route-registry';
 import {
     getPinned,
     savePinned,
@@ -48,8 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     useNavBadgeSubscriptions();
 
-    // P3-1: статические секции + динамические плагинные панели.
-    const navSections = [...NAV_SECTIONS, ...getPluginNavSections()];
+    const navSections = getNavigationSections();
 
     const toggleSection = (sectionId: string) => {
         setCollapsedSections((prev) => {
@@ -105,9 +105,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </button>
                     )}
                     <div className="logo-container">
-                        <div className="logo-orb">
-                            <div className="logo-core" />
-                        </div>
+                        <img
+                            src={`${import.meta.env.BASE_URL}superagents-mark.svg`}
+                            alt="SuperAgents OS"
+                            width={36}
+                            height={36}
+                            style={{ display: 'block', flexShrink: 0, borderRadius: 10 }}
+                        />
                         {!isCollapsed && (
                             <span className="logo-text">
                                 SUPER-AGENTS <span className="logo-suffix">OS</span>
@@ -160,12 +164,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     transform: 'translateY(-50%)',
                                     fontSize: '0.65rem',
                                     color: 'var(--slate-500)',
-                                    border: '1px solid rgba(148,163,184,0.2)',
+                                    border: '1px solid var(--border-default)',
                                     borderRadius: 4,
                                     padding: '1px 5px',
                                     lineHeight: 1.2,
                                     pointerEvents: 'none',
-                                    background: 'rgba(255,255,255,0.04)',
+                                    background: 'var(--bg-panel)',
                                 }}
                             >
                                 ⌘K
@@ -202,9 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         const showItems = hasSearch || !sectionCollapsed;
                         const visibleItems = section.items.filter((item) => {
                             if (q) {
-                                const searchLabel = navLabelKey[item.id]
-                                    ? t(navLabelKey[item.id]!)
-                                    : (item.label ?? item.id);
+                                const searchLabel = item.label ?? t(item.labelKey);
                                 if (!searchLabel.toLowerCase().includes(q)) return false;
                             }
                             return true;
@@ -238,12 +240,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         }
                                         aria-expanded={!sectionCollapsed}
                                     >
-                                        <span>
-                                            {navLabelKey[section.id]
-                                                ? t(navLabelKey[section.id]!)
-                                                : (section.labelKey === 'nav.section_plugins'
-                                                      ? 'Плагины'
-                                                      : t('nav.overview'))}
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                                            {React.createElement(sectionVisual(section.id).icon, { size: 18, color: sectionVisual(section.id).color, strokeWidth: 1.8 })}
+                                            {t(section.labelKey)}
                                         </span>
                                         <ChevronDown
                                             size={14}
@@ -325,9 +324,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                                 whiteSpace: 'nowrap',
                                                             }}
                                                         >
-                                                            {navLabelKey[item.id]
-                                                                ? t(navLabelKey[item.id]!)
-                                                                : (item.label ?? t('nav.overview'))}
+                                                            {item.label ?? t(item.labelKey)}
                                                         </span>
                                                         {isPlanned && (
                                                             <span
@@ -403,10 +400,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             Press{' '}
                             <span
                                 style={{
-                                    border: '1px solid rgba(148,163,184,0.2)',
+                                    border: '1px solid var(--border-default)',
                                     borderRadius: 3,
                                     padding: '0 4px',
-                                    background: 'rgba(255,255,255,0.04)',
+                                    background: 'var(--bg-panel)',
                                 }}
                             >
                                 ⌘K

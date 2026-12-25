@@ -199,6 +199,10 @@ docs/wiki/           # markdown-зеркало вики (482 статьи)
 
 [Обзор](./docs/wiki/dev-overview.md) · [Структура](./docs/wiki/dev-layout.md) · [Boot и DI](./docs/wiki/dev-boot.md) · [События](./docs/wiki/dev-events.md) · [Сервисы](./docs/wiki/dev-services.md) · [Компоненты](./docs/wiki/dev-components.md) · [Маршруты](./docs/wiki/dev-routing.md) · [Сторы](./docs/wiki/dev-stores.md) · [i18n](./docs/wiki/dev-i18n.md) · [Тесты](./docs/wiki/dev-testing.md) · [CI](./docs/wiki/dev-ci.md) · [Генераторы](./docs/wiki/dev-generators.md) · [Конвенции](./docs/wiki/dev-conventions.md) · [Глоссарий](./docs/wiki/dev-glossary.md) · [Рецепты](./docs/wiki/dev-cookbook.md)
 
+
+
+**Component Registry — исходные спецификации:** [Agent Presence](./docs/wiki/component-spec-agent-presence.md) · [Concept Blending](./docs/wiki/component-spec-concept-blending.md) · [KGD + EK](./docs/wiki/component-spec-kgd-ek.md) · [Role Stochastic Search](./docs/wiki/component-spec-role-stochastic-search.md) · [Stochastic Exclusion Search](./docs/wiki/component-spec-ses.md) · [Topic Research System](./docs/wiki/component-spec-topic-research-system.md)
+
 Глубокие статьи о подсистемах, гайды по каждой панели, история разработки и авто-каталоги — в [индексе вики](./docs/wiki/README.md). Машиночитаемые индексы: [manifest.json](./docs/manifest.json), [graph.json](./docs/graph.json), [inventory.json](./docs/inventory.json). Зеркало вики генерируется скриптом `npm run gen:wiki-docs`; CI проверяет, что оно не устарело.
 
 ## 🔐 Безопасность — честно

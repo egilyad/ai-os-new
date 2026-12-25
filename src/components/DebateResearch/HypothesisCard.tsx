@@ -91,8 +91,8 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
             style={{
                 marginBottom: '0.6rem',
                 borderRadius: 10,
-                border: `1px solid ${isExpanded ? `${stCfg.color}25` : 'rgba(255,255,255,0.04)'}`,
-                background: isExpanded ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.015)',
+                border: `1px solid ${isExpanded ? `${stCfg.color}25` : 'var(--border)'}`,
+                background: isExpanded ? 'var(--surface-alt)' : 'var(--surface)',
                 overflow: 'hidden',
                 transition: 'all 0.15s',
             }}
@@ -139,7 +139,7 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                         flex: 1,
                         fontSize: '0.82rem',
                         fontWeight: 600,
-                        color: 'var(--slate-200)',
+                        color: 'var(--text-main)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -163,7 +163,7 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                 <span
                     style={{
                         fontSize: '0.62rem',
-                        color: 'var(--slate-600)',
+                        color: 'var(--text-muted)',
                         whiteSpace: 'nowrap',
                         display: 'flex',
                         alignItems: 'center',
@@ -180,7 +180,7 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                 <div
                     style={{
                         padding: '0 0.85rem 0.75rem 2.1rem',
-                        borderTop: '1px solid rgba(255,255,255,0.03)',
+                        borderTop: '1px solid var(--border)',
                         paddingTop: '0.6rem',
                     }}
                 >
@@ -188,7 +188,7 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                         style={{
                             margin: '0 0 0.6rem',
                             fontSize: '0.78rem',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-secondary)',
                             lineHeight: 1.5,
                         }}
                     >
@@ -203,7 +203,7 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                             gap: 3,
                             marginBottom: '0.6rem',
                             fontSize: '0.72rem',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                         }}
                     >
                         {h.sourceFile && (
@@ -247,7 +247,7 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                                 <span
                                     style={{
                                         fontWeight: 600,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         fontSize: '0.7rem',
                                     }}
                                 >
@@ -325,8 +325,8 @@ const HypothesisCard: React.FC<HypothesisCardProps> = ({
                                                 padding: '0.1rem 0.35rem',
                                                 borderRadius: 3,
                                                 background: 'var(--bg-elevated)',
-                                                border: 'var(--1px solid var(--border-default))',
-                                                color: 'var(--slate-200)',
+                                                border: '1px solid var(--border)',
+                                                color: 'var(--text-main)',
                                                 fontSize: '0.68rem',
                                                 outline: 'none',
                                             }}

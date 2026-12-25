@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { agentService } from '../../kernel/instances/services-core';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import AgentIdentityChip from './AgentIdentityChip';
 
 export interface ParticipantInput {
@@ -122,7 +122,13 @@ const ParticipantsField: React.FC<{
                     <option value="">{t('director.configure.select_agent')}</option>
                     {available.map((a) => (
                         <option key={a.id} value={a.id}>
-                            {a.name} — {a.role}
+                            {(() => {
+                                const name = resolveAgentIdentity(a.id).displayName;
+                                const fallback = a.name?.trim();
+                                return name !== UNKNOWN_AGENT_LABEL
+                                    ? name
+                                    : fallback && fallback !== a.id ? fallback : UNKNOWN_AGENT_LABEL;
+                            })()} — {a.role}
                         </option>
                     ))}
                 </select>

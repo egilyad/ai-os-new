@@ -19,6 +19,9 @@ import { diagnosticService, kernel, runHistoryService } from '../kernel/instance
 import { rootLogger } from '../kernel/instances';
 import { useTranslation } from '../i18n/useTranslation';
 import ModuleInfo from './ModuleInfo';
+const DevRuntimeConfigInspection = import.meta.env.DEV
+    ? React.lazy(() => import('./RuntimeConfigInspection'))
+    : null;
 import { getStatusColor } from './Common/status-vocabulary';
 import type { SystemDiagnostic, DiagnosticRunRecord, CognitiveIssue } from '../kernel/instances';
 import type { SystemState } from '../types/metrics';
@@ -31,7 +34,7 @@ const SEVERITY_COLORS: Record<string, { bg: string; text: string }> = {
 };
 
 const CARD: React.CSSProperties = {
-    background: 'rgba(15,23,42,0.6)',
+    background: 'var(--bg-panel)',
     border: '1px solid rgba(148,163,184,0.1)',
     borderRadius: 12,
     padding: '1rem',
@@ -146,7 +149,7 @@ const DiagnosticPanel: React.FC = () => {
                 <Crosshair size={22} color="#10b981" />
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>System Diagnostics</h2>
             </div>
-            <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.8rem', color: 'var(--slate-500)' }}>
+            <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                 System-wide health diagnostics, active issues, and diagnostic history
             </p>
 
@@ -160,7 +163,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Failed run
@@ -172,7 +175,7 @@ const DiagnosticPanel: React.FC = () => {
                     <div style={{ fontSize: '0.75rem', color: 'var(--error)', marginTop: 4 }}>
                         {failureDetail.error}
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)', marginTop: 6 }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 6 }}>
                         {failureDetail.runId} · {new Date(failureDetail.timestamp).toLocaleString()}
                     </div>
                 </div>
@@ -195,7 +198,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             System Health
@@ -205,7 +208,7 @@ const DiagnosticPanel: React.FC = () => {
                         {diagnostic?.health || '—'}
                     </div>
                     {diagnostic && (
-                        <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                             Score: {(diagnostic.score * 100).toFixed(0)}%
                         </div>
                     )}
@@ -220,7 +223,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Counts
@@ -234,15 +237,15 @@ const DiagnosticPanel: React.FC = () => {
                             fontSize: '0.75rem',
                         }}
                     >
-                        <span style={{ color: 'var(--slate-500)' }}>Sessions</span>
-                        <span style={{ color: 'var(--slate-300)' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>Sessions</span>
+                        <span style={{ color: 'var(--text-main)' }}>
                             {diagnostic?.sessionCount ?? 0}
                         </span>
-                        <span style={{ color: 'var(--slate-500)' }}>Providers</span>
-                        <span style={{ color: 'var(--slate-300)' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>Providers</span>
+                        <span style={{ color: 'var(--text-main)' }}>
                             {diagnostic?.providerCount ?? 0}
                         </span>
-                        <span style={{ color: 'var(--slate-500)' }}>Active Issues</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Active Issues</span>
                         <span
                             style={{
                                 color:
@@ -263,7 +266,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Actions
@@ -303,7 +306,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Session Lookup
@@ -318,9 +321,9 @@ const DiagnosticPanel: React.FC = () => {
                                 flex: 1,
                                 padding: '0.4rem 0.6rem',
                                 borderRadius: 6,
-                                background: 'var(--bg-elevated)',
+                                background: 'var(--bg-panel)',
                                 border: '1px solid rgba(148,163,184,0.15)',
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 fontSize: '0.75rem',
                                 outline: 'none',
                             }}
@@ -353,7 +356,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Router Provider Health (kernel state)
@@ -394,7 +397,7 @@ const DiagnosticPanel: React.FC = () => {
                                             style={{
                                                 fontWeight: 700,
                                                 fontSize: '0.8rem',
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                             }}
                                         >
                                             {p.id}
@@ -417,7 +420,7 @@ const DiagnosticPanel: React.FC = () => {
                                             display: 'flex',
                                             gap: 12,
                                             fontSize: '0.65rem',
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                         }}
                                     >
                                         <span>TTFT: {p.avgTTFT.toFixed(0)}ms</span>
@@ -428,7 +431,7 @@ const DiagnosticPanel: React.FC = () => {
                             );
                         })}
                     </div>
-                    <div style={{ fontSize: '0.65rem', color: 'var(--slate-500)', marginTop: 6 }}>
+                    <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: 6 }}>
                         From router EWMA metrics (kernel state) — may differ from diagnostic scan
                         results
                     </div>
@@ -481,14 +484,14 @@ const DiagnosticPanel: React.FC = () => {
                                     <span
                                         style={{
                                             fontSize: '0.75rem',
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             flex: 1,
                                         }}
                                     >
                                         {issue.message}
                                     </span>
                                     <span
-                                        style={{ fontSize: '0.65rem', color: 'var(--slate-500)' }}
+                                        style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}
                                     >
                                         {new Date(issue.timestamp).toLocaleTimeString()}
                                     </span>
@@ -513,7 +516,7 @@ const DiagnosticPanel: React.FC = () => {
                     <div style={{ fontSize: '0.85rem', color: 'var(--success)', fontWeight: 600 }}>
                         All systems operational
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-500)' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                         No active issues detected
                     </div>
                 </div>
@@ -529,7 +532,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Session Issues ({sessionId.slice(0, 12)})
@@ -565,7 +568,7 @@ const DiagnosticPanel: React.FC = () => {
                                     <span
                                         style={{
                                             fontSize: '0.75rem',
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             flex: 1,
                                         }}
                                     >
@@ -588,7 +591,7 @@ const DiagnosticPanel: React.FC = () => {
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                             }}
                         >
                             Diagnostic History
@@ -607,7 +610,7 @@ const DiagnosticPanel: React.FC = () => {
                                     fontSize: '0.75rem',
                                 }}
                             >
-                                <span style={{ color: 'var(--slate-500)', width: 80 }}>
+                                <span style={{ color: 'var(--text-muted)', width: 80 }}>
                                     {new Date(r.timestamp).toLocaleTimeString()}
                                 </span>
                                 <span
@@ -619,10 +622,10 @@ const DiagnosticPanel: React.FC = () => {
                                 >
                                     {r.health}
                                 </span>
-                                <span style={{ color: 'var(--slate-400)' }}>
+                                <span style={{ color: 'var(--text-muted)' }}>
                                     Score: {(r.score * 100).toFixed(0)}%
                                 </span>
-                                <span style={{ color: 'var(--slate-500)' }}>
+                                <span style={{ color: 'var(--text-muted)' }}>
                                     {r.issueCount} issues
                                 </span>
                                 <span style={{ color: 'var(--slate-600)', fontSize: '0.65rem' }}>
@@ -632,6 +635,12 @@ const DiagnosticPanel: React.FC = () => {
                         ))}
                     </div>
                 </div>
+            )}
+
+            {DevRuntimeConfigInspection && (
+                <React.Suspense fallback={null}>
+                    <DevRuntimeConfigInspection />
+                </React.Suspense>
             )}
 
             <ModuleInfo

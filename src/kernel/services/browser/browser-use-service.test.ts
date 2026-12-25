@@ -208,6 +208,343 @@ describe('BrowserUseService (phase70)', () => {
         await svc.destroy();
     });
 
+    it('read-only semantic snapshot validates and bounds sidecar elements', async () => {
+        const fetchMock = vi.fn(async (url: string) => {
+            expect(url).toBe('http://localhost:3100/snapshot');
+            return jsonResponse({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                urlOrigin: 'https://example.com',
+                elements: [
+                    { ref: 'e1', role: 'button', name: 'Continue', disabled: false },
+                    { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, inputKind: 'text' },
+                    { ref: 'bad-ref', role: 'button', name: 'Ignored', disabled: false },
+                    { ref: 'e4', role: 'button', name: 'x'.repeat(121), disabled: false },
+                    { ref: 'e5', role: 'button', name: 'Disabled', disabled: true },
+                ],
+                truncated: false,
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const snapshot = await svc.snapshot();
+        expect(snapshot.snapshotId).toBe('0123456789abcdef0123456789abcdef');
+        expect(snapshot.urlOrigin).toBe('https://example.com');
+        expect(snapshot.elements).toEqual([
+            { ref: 'e1', role: 'button', name: 'Continue', disabled: false, untrusted: true },
+            { ref: 'e2', role: 'textbox', name: 'Search', disabled: false, inputKind: 'text', untrusted: true },
+            { ref: 'e5', role: 'button', name: 'Disabled', disabled: true, untrusted: true },
+        ]);
+        await svc.destroy();
+    });
+
+    it('cancels the bounded read-only operation-status lookup with the Assistant turn', async () => {
+        const controller = new AbortController();
+        const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+            const signal = init?.signal as AbortSignal;
+            return await new Promise<Response>((_resolve, reject) => {
+                signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const inspection = svc.inspectOperation('0123456789abcdef0123456789abcdef', { signal: controller.signal });
+        controller.abort();
+
+        await expect(inspection).rejects.toThrow(/inspection cancelled/i);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('readPage returns bounded visible text and validates the origin', async () => {
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            expect(url).toBe('http://localhost:3100/read');
+            expect(JSON.parse(String(init?.body))).toEqual({ maxChars: 12000 });
+            return jsonResponse({
+                urlOrigin: 'https://example.com',
+                text: 'Visible article text',
+                truncated: false,
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.readPage()).resolves.toEqual({
+            urlOrigin: 'https://example.com',
+            text: 'Visible article text',
+            truncated: false,
+        });
+        await svc.destroy();
+    });
+
+    it('readPage rejects malformed origins and text beyond the requested cap', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+            urlOrigin: 'https://example.com/path?secret=1',
+            text: 'x'.repeat(12001),
+            truncated: true,
+        })));
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.readPage()).rejects.toThrow(/invalid page-read result|invalid page-read origin/i);
+        await svc.destroy();
+    });
+
+    it('fillSemantic sends one exact approved field and value to the sidecar', async () => {
+        let observedOperationId = '';
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            observedOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+            expect(url).toBe('http://localhost:3100/fill');
+            expect(JSON.parse(String(init?.body))).toEqual({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                expectedRole: 'textbox',
+                expectedName: 'Search',
+                expectedOrigin: 'https://example.com',
+                expectedInputKind: 'text',
+                value: 'multi agent systems',
+                allowedDomains: undefined,
+            });
+            return jsonResponse({
+                ok: true,
+                output: "Filled textbox 'Search' (text, 19 characters); form was not submitted",
+                screenshot: 'iVBOR=',
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.fillSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e2',
+            'textbox',
+            'Search',
+            'https://example.com',
+            'text',
+            'multi agent systems',
+        )).resolves.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            ok: true,
+            via: 'sidecar',
+            action: 'semantic_fill',
+            output: "Filled textbox 'Search' (text, 19 characters); form was not submitted",
+            screenshot: 'iVBOR=',
+        });
+        expect(observedOperationId).toMatch(/^[a-f0-9]{32}$/);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('reconciles a response-body transport failure without replaying a browser mutation', async () => {
+        let operationId = '';
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            if (url.endsWith('/fill')) {
+                operationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+                return {
+                    ok: true,
+                    status: 200,
+                    text: async () => { throw new TypeError('response stream interrupted'); },
+                } as unknown as Response;
+            }
+            expect(url).toBe(`http://localhost:3100/operation/${operationId}`);
+            return jsonResponse({ operationId, status: 'completed' });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.fillSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e2',
+            'textbox',
+            'Search',
+            'https://example.com',
+            'text',
+            'multi agent systems',
+        )).rejects.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            message: expect.stringMatching(/response body unavailable; status=completed; inspect the page before retrying/i),
+        });
+        expect(operationId).toMatch(/^[a-f0-9]{32}$/);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[0]).toContain('/fill');
+        expect((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[0]).toContain('/operation/');
+        await svc.destroy();
+    });
+
+    it('rejects sensitive field kinds, invalid refs, and oversized values before transport', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const base = ['0123456789abcdef0123456789abcdef', 'e1', 'textbox', 'Search', 'https://example.com'] as const;
+        await expect(svc.fillSemantic(...base, 'password', 'secret')).rejects.toThrow(/invalid semantic/i);
+        await expect(svc.fillSemantic(...base, 'text', 'x'.repeat(2001))).rejects.toThrow(/invalid semantic/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+        await svc.destroy();
+    });
+
+    it('clickSemantic sends one exact approved link target to the sidecar', async () => {
+        let observedClickOperationId = '';
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            observedClickOperationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+            expect(url).toBe('http://localhost:3100/click');
+            expect(JSON.parse(String(init?.body))).toEqual({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                expectedRole: 'link',
+                expectedName: 'Documentation',
+                expectedOrigin: 'https://example.com',
+                expectedHrefPreview: 'https://example.com/docs',
+                allowedDomains: undefined,
+            });
+            return jsonResponse({
+                ok: true,
+                output: 'Activated same-origin link e2; current origin https://example.com',
+                screenshot: 'iVBOR=',
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.clickSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e2',
+            'link',
+            'Documentation',
+            'https://example.com',
+            'https://example.com/docs',
+        )).resolves.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            ok: true,
+            via: 'sidecar',
+            action: 'semantic_click',
+            output: 'Activated same-origin link e2; current origin https://example.com',
+            screenshot: 'iVBOR=',
+        });
+        expect(observedClickOperationId).toMatch(/^[a-f0-9]{32}$/);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('rejects non-link semantic click targets before contacting the sidecar', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.clickSemantic(
+            '0123456789abcdef0123456789abcdef',
+            'e1',
+            'button',
+            'Continue',
+            'https://example.com',
+            'https://example.com/continue',
+        )).rejects.toThrow(/invalid semantic/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+        await svc.destroy();
+    });
+
+    it('rejects malformed semantic refs before contacting the sidecar', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.resolveRef('bad-id', 'e1')).rejects.toThrow(/invalid semantic/i);
+        await expect(svc.resolveRef('0123456789abcdef0123456789abcdef', 'selector')).rejects.toThrow(/invalid semantic/i);
+        expect(fetchMock).not.toHaveBeenCalled();
+        await svc.destroy();
+    });
+    it('revalidates a semantic ref without performing a browser action', async () => {
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            expect(url).toBe('http://localhost:3100/resolve');
+            expect(JSON.parse(String(init?.body))).toEqual({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2',
+                allowedDomains: undefined,
+            });
+            return jsonResponse({
+                snapshotId: '0123456789abcdef0123456789abcdef',
+                ref: 'e2', role: 'button', name: 'Continue', valid: true,
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.resolveRef('0123456789abcdef0123456789abcdef', 'e2')).resolves.toEqual({
+            snapshotId: '0123456789abcdef0123456789abcdef',
+            ref: 'e2', role: 'button', name: 'Continue', valid: true,
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+    it('rejects stale semantic refs surfaced by the sidecar', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+            detail: 'element reference is ambiguous or stale; request a fresh snapshot',
+        }, 409)));
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.resolveRef('0123456789abcdef0123456789abcdef', 'e1')).rejects.toThrow(/stale/i);
+        await svc.destroy();
+    });
+    it('rejects a malformed snapshot origin and id', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+            snapshotId: 'not-a-snapshot-id',
+            urlOrigin: 'javascript:alert(1)',
+            elements: [],
+            truncated: false,
+        })));
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.snapshot()).rejects.toThrow(/invalid semantic snapshot/i);
+        await svc.destroy();
+    });
+
+    it('semantic snapshot abort propagates to the sidecar request', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+            requestSignal = init?.signal as AbortSignal;
+            return new Promise((_resolve, reject) => {
+                requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            });
+        }) as unknown as typeof fetch);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const pending = svc.snapshot({ signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        await svc.destroy();
+    });
+
     it('act: POSTs to /act with action+params and parses output/screenshot', async () => {
         const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
             const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
@@ -228,6 +565,7 @@ describe('BrowserUseService (phase70)', () => {
         const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(url).toBe('http://localhost:3100/act');
         expect(init.redirect).toBe('manual');
+        expect(new Headers(init.headers).get('X-Browser-Operation-Id')).toBe(res.operationId);
         await svc.destroy();
     });
 
@@ -259,9 +597,100 @@ describe('BrowserUseService (phase70)', () => {
             events: fakeBus(),
             getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
         });
-        await expect(svc.act('click_selector', { selector: '#buy' })).rejects.toThrow(
-            /npm run browser:sidecar/,
+        await expect(svc.act('click_selector', { selector: '#buy' })).rejects.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            message: expect.stringMatching(/npm run browser:sidecar/),
+        });
+        await svc.destroy();
+    });
+
+    it('act: surfaces sidecar action-level errors returned with HTTP 200', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => jsonResponse({
+                output: 'goto',
+                error: 'navigation timed out',
+                screenshot: 'iVBOR=',
+            })),
         );
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.act('goto', { url: 'https://example.com' })).rejects.toThrow(/navigation timed out/);
+        await svc.destroy();
+    });
+
+    it('act: keeps its linked abort signal active while reading the response body', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        let operationId = '';
+        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+            if (url.endsWith('/act')) {
+                requestSignal = init?.signal as AbortSignal;
+                operationId = new Headers(init?.headers).get('X-Browser-Operation-Id') ?? '';
+                return {
+                    ok: true,
+                    status: 200,
+                    text: async () => await new Promise<string>((_resolve, reject) => {
+                        requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+                    }),
+                } as Response;
+            }
+            expect(url).toBe(`http://localhost:3100/operation/${operationId}`);
+            return jsonResponse({ operationId, status: 'uncertain' });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+
+        const pending = svc.act('goto', { url: 'https://example.com' }, { signal: controller.signal });
+        await vi.waitFor(() => expect(requestSignal).toBeDefined());
+        await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        controller.abort();
+
+        await expect(pending).rejects.toMatchObject({
+            operationId: expect.stringMatching(/^[a-f0-9]{32}$/),
+            message: expect.stringMatching(/response body unavailable; status=uncertain/i),
+        });
+        expect(requestSignal?.aborted).toBe(true);
+        expect(fetchMock).toHaveBeenCalledTimes(2); // one mutation request, one read-only status lookup
+        expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[0]).toContain('/act');
+        expect((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[0]).toContain('/operation/');
+        await svc.destroy();
+    });
+
+    it('act: propagates Assistant cancellation to the sidecar request', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+            requestSignal = init?.signal as AbortSignal;
+            return new Promise((_resolve, reject) => {
+                requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            });
+        }) as unknown as typeof fetch);
+        const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+            requestSignal = init?.signal as AbortSignal;
+            return new Promise((_resolve, reject) => {
+                if (requestSignal?.aborted) {
+                    reject(new DOMException('aborted', 'AbortError'));
+                    return;
+                }
+                requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock as unknown as typeof fetch);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const pending = svc.act('goto', { url: 'https://example.com' }, { signal: controller.signal });
+        await vi.waitFor(() => expect(requestSignal).toBeDefined());
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
         await svc.destroy();
     });
 
@@ -287,4 +716,79 @@ describe('BrowserUseService (phase70)', () => {
         );
         await svc.destroy();
     });
+    it('aborts an in-flight browser sidecar task when the Assistant turn is stopped', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        vi.stubGlobal(
+            'fetch',
+            vi.fn((_url: string, init?: RequestInit) => {
+                requestSignal = init?.signal as AbortSignal;
+                return new Promise((_resolve, reject) => {
+                    requestSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+                });
+            }) as unknown as typeof fetch,
+        );
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        const pending = svc.execute('open https://example.com', { signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        await svc.destroy();
+    });
+
+    it('keeps Assistant cancellation active while reading the sidecar response body', async () => {
+        const controller = new AbortController();
+        let requestSignal: AbortSignal | undefined;
+        let markBodyStarted!: () => void;
+        const bodyStarted = new Promise<void>(resolve => { markBodyStarted = resolve; });
+        const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => ({
+            ok: true,
+            status: 200,
+            text: () => {
+                requestSignal = init?.signal as AbortSignal;
+                markBodyStarted();
+                return new Promise<string>((_resolve, reject) => {
+                    requestSignal?.addEventListener(
+                        'abort',
+                        () => reject(new DOMException('aborted', 'AbortError')),
+                        { once: true },
+                    );
+                });
+            },
+        } as unknown as Response));
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+
+        const pending = svc.execute('open https://example.com', { signal: controller.signal });
+        await bodyStarted;
+        controller.abort();
+
+        await expect(pending).rejects.toThrow(/aborted/i);
+        expect(requestSignal?.aborted).toBe(true);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
+
+    it('health checks the sidecar root when config contains the legacy /execute endpoint', async () => {
+        const fetchMock = vi.fn(async (url: string) => {
+            expect(url).toBe('http://localhost:3100/health');
+            return jsonResponse({ ok: true });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const svc = new BrowserUseService({
+            events: fakeBus(),
+            getConfig: () => ({ sidecarUrl: 'http://localhost:3100/execute' }),
+        });
+        await expect(svc.health()).resolves.toMatchObject({ ok: true, via: 'sidecar', detail: 'ready' });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await svc.destroy();
+    });
+
 });

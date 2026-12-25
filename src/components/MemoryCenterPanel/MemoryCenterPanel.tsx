@@ -173,7 +173,7 @@ const MemoryCenterPanel: React.FC = () => {
                     Memory Center — карта памяти системы
                 </h2>
             </div>
-            <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--slate-400)' }}>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Read-only обзор всех механизмов хранения. Данные остаются у владельцев — здесь только
                 карта, подсчёты и переходы к оригиналам.
             </p>
@@ -219,7 +219,7 @@ const MemoryCenterPanel: React.FC = () => {
                             .reduce((acc, c) => acc + (c.count ?? 0), 0);
                         return (
                             <div key={cat} style={{ marginBottom: '0.9rem' }}>
-                                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--slate-300)', marginBottom: 6 }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: 6 }}>
                                     {CATEGORY_LABEL[cat]} · {items.length} источников ·{' '}
                                     {catRows.toLocaleString()} записей
                                 </div>
@@ -238,7 +238,7 @@ const MemoryCenterPanel: React.FC = () => {
                 <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                         <thead>
-                            <tr style={{ color: 'var(--slate-400)', textAlign: 'left' }}>
+                            <tr style={{ color: 'var(--text-muted)', textAlign: 'left' }}>
                                 <th style={th}>Источник</th>
                                 <th style={th}>Хранилище</th>
                                 <th style={th}>Таблица</th>
@@ -249,7 +249,7 @@ const MemoryCenterPanel: React.FC = () => {
                         </thead>
                         <tbody>
                             {filtered.map((s) => (
-                                <tr key={s.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                                <tr key={s.id} style={{ borderTop: '1px solid var(--border)' }}>
                                     <td style={td}>{s.name}</td>
                                     <td style={td}>{s.storageType}</td>
                                     <td style={td}><code>{s.table ?? '—'}</code></td>
@@ -292,7 +292,7 @@ const MemoryCenterPanel: React.FC = () => {
                             <SourceRow key={s.id} source={s} count={countMap.get(s.id) ?? null} loading={loading} />
                         ))}
                         {filtered.length === 0 && (
-                            <div style={{ color: 'var(--slate-500)', padding: 16, textAlign: 'center' }}>
+                            <div style={{ color: 'var(--text-muted)', padding: 16, textAlign: 'center' }}>
                                 Ничего не найдено
                             </div>
                         )}
@@ -325,7 +325,7 @@ const MemoryCenterPanel: React.FC = () => {
                         </div>
                     )}
                     {hits.length === 0 && !searching && searchQuery && (
-                        <div style={{ color: 'var(--slate-500)', padding: 16, textAlign: 'center' }}>
+                        <div style={{ color: 'var(--text-muted)', padding: 16, textAlign: 'center' }}>
                             Ничего не найдено
                         </div>
                     )}
@@ -334,11 +334,11 @@ const MemoryCenterPanel: React.FC = () => {
                             <div key={i} style={card}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <b style={{ fontSize: '0.82rem' }}>{h.title}</b>
-                                    <span style={{ fontSize: '0.65rem', color: 'var(--slate-500)', whiteSpace: 'nowrap' }}>
+                                    <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                                         {h.source} · {h.matchedOn} · {(h.score * 100).toFixed(0)}%
                                     </span>
                                 </div>
-                                <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)', marginTop: 4 }}>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>
                                     {h.snippet}
                                 </div>
                             </div>
@@ -349,7 +349,7 @@ const MemoryCenterPanel: React.FC = () => {
 
             {tab === 'graph' && (
                 <div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', marginBottom: 8 }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>
                         Крупные узлы — категории; малые — источники. Клик по источнику открывает оригинал.
                         Колесо — масштаб, перетаскивание — панорамирование.
                     </div>
@@ -384,9 +384,9 @@ const MemoryCenterPanel: React.FC = () => {
 };
 
 const Stat: React.FC<{ label: string; value: string | number }> = ({ label, value }) => (
-    <div style={{ padding: '0.8rem', borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)', background: 'var(--bg-main)' }}>
+    <div style={{ padding: '0.8rem', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg-main)' }}>
         <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{value}</div>
-        <div style={{ fontSize: '0.72rem', color: 'var(--slate-400)' }}>{label}</div>
+        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{label}</div>
     </div>
 );
 
@@ -395,10 +395,10 @@ const SourceRow: React.FC<{ source: MemorySourceDescriptor; count: number | null
     count,
     loading,
 }) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0.6rem 0.8rem', borderRadius: 10, border: '1px solid rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.16)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0.6rem 0.8rem', borderRadius: 10, border: '1px solid var(--border)', background: 'rgba(0,0,0,0.16)' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{source.name}</div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--slate-400)' }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                 {source.owner} · {source.table ?? source.storageType}
             </div>
         </div>
@@ -419,10 +419,10 @@ const SourceRow: React.FC<{ source: MemorySourceDescriptor; count: number | null
 const card: React.CSSProperties = {
     padding: '0.7rem 0.9rem',
     borderRadius: 10,
-    border: '1px solid rgba(255,255,255,0.06)',
+    border: '1px solid var(--border)',
     background: 'rgba(0,0,0,0.16)',
     fontSize: '0.8rem',
-    color: 'var(--slate-300)',
+    color: 'var(--text-main)',
 };
 
 const tabBtn = (active: boolean): React.CSSProperties => ({
@@ -431,22 +431,22 @@ const tabBtn = (active: boolean): React.CSSProperties => ({
     gap: 5,
     padding: '0.45rem 0.85rem',
     borderRadius: 9,
-    border: active ? '1px solid rgba(139,92,246,0.4)' : '1px solid rgba(255,255,255,0.08)',
+    border: active ? '1px solid rgba(139,92,246,0.4)' : '1px solid var(--border)',
     background: active ? 'rgba(139,92,246,0.15)' : 'transparent',
-    color: active ? 'var(--slate-100)' : 'var(--slate-400)',
+    color: active ? 'var(--text-main)' : 'var(--text-muted)',
     fontWeight: 700,
     fontSize: '0.8rem',
     cursor: 'pointer',
 });
 
-const th: React.CSSProperties = { padding: '6px 10px', borderBottom: 'var(--1px solid var(--border-default))', whiteSpace: 'nowrap' };
+const th: React.CSSProperties = { padding: '6px 10px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' };
 const td: React.CSSProperties = { padding: '6px 10px', verticalAlign: 'top' };
 const selectStyle: React.CSSProperties = {
     padding: '0.45rem 0.6rem',
     borderRadius: 8,
-    border: 'var(--1px solid var(--border-default))',
-    background: 'var(--bg-elevated)',
-    color: 'var(--slate-200)',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-panel)',
+    color: 'var(--text-main)',
     fontSize: '0.8rem',
 };
 const searchBtn: React.CSSProperties = {
@@ -457,7 +457,7 @@ const searchBtn: React.CSSProperties = {
     borderRadius: 9,
     border: '1px solid rgba(139,92,246,0.4)',
     background: 'rgba(139,92,246,0.15)',
-    color: 'var(--slate-100)',
+    color: 'var(--text-main)',
     fontWeight: 700,
     fontSize: '0.8rem',
     cursor: 'pointer',

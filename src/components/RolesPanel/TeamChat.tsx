@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, AtSign, ArrowRight, X, MessageSquare } from 'lucide-react';
 import type { RoleTeam } from '../../kernel/contracts/role-team';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
+import { RoleCharacter } from '../Common/RoleCharacter';
 
 interface ChatMessage {
     id: string;
@@ -27,6 +29,17 @@ const ROLE_COLORS = [
     '#14b8a6',
     '#a855f7',
 ];
+
+function getRoleVisualKind(roleId: string): RoleVisualKind {
+    const role = roleId.toLowerCase();
+    if (/research|scientist|аналитик-исследоват/.test(role)) return 'research';
+    if (/chemist|chemistry|хим/.test(role)) return 'chemistry';
+    if (/cod|develop|engineer|програм|разработ/.test(role)) return 'coding';
+    if (/analys|critic|judge|аудит|аналит/.test(role)) return 'analysis';
+    if (/creat|design|writer|дизайн|автор/.test(role)) return 'creative';
+    if (/manag|lead|director|manager|руковод|менедж/.test(role)) return 'management';
+    return 'general';
+}
 
 const TeamChat: React.FC<TeamChatProps> = ({ team, onClose }) => {
     const [messages, setMessages] = useState<ChatMessage[]>([
@@ -225,6 +238,7 @@ const TeamChat: React.FC<TeamChatProps> = ({ team, onClose }) => {
                                 }}
                                 title={isActive ? 'Click to deactivate' : `Focus @${roleId}`}
                             >
+                                <RoleCharacter seed={roleId} kind={getRoleVisualKind(roleId)} size={24} label={roleId} />
                                 <AtSign size={10} />
                                 {roleId}
                                 {isActive && (
@@ -306,7 +320,12 @@ const TeamChat: React.FC<TeamChatProps> = ({ team, onClose }) => {
                                             flexShrink: 0,
                                         }}
                                     >
-                                        {msg.roleId[0]!.toUpperCase()}
+                                        <RoleCharacter
+                                            seed={msg.roleId}
+                                            kind={getRoleVisualKind(msg.roleId)}
+                                            size={28}
+                                            label={msg.roleId}
+                                        />
                                     </div>
                                 )}
                                 <div>

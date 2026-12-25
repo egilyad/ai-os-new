@@ -1,6 +1,7 @@
 import { Activity } from 'lucide-react';
 import { metricsService } from '../../kernel/instances';
 import { formatCost } from '../../shared/utils/format-cost';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import {
     flexColGap5,
     statCardDark,
@@ -16,6 +17,9 @@ type Props = Pick<AgentDetailPanelProps, 'agent' | 'agentStats'>;
 
 const AgentObservabilityTab: React.FC<Props> = ({ agent, agentStats }) => {
     const s = agentStats[agent.id];
+    const identity = resolveAgentIdentity(agent.id);
+    const displayName =
+        identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : agent.name;
     if (!s || s.calls === 0) {
         return (
             <div style={flexColGap5}>
@@ -345,7 +349,7 @@ const AgentObservabilityTab: React.FC<Props> = ({ agent, agentStats }) => {
                 <span className="agents-obs-entry-time">
                     [{new Date().toISOString().split('T')[1]!.slice(0, -1)}]
                 </span>
-                <span> ROUTER_REQ: {agent.id} - </span>
+                <span> ROUTER_REQ: {displayName} [{agent.id}] - </span>
                 <span className="agents-obs-entry-ok">200 OK</span>
                 <span> ({s.latency}ms)</span>
             </div>

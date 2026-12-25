@@ -87,7 +87,7 @@ export const BlindEvalPanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Blind Eval — {t('nav.blind_eval')}
@@ -108,9 +108,9 @@ export const BlindEvalPanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -133,7 +133,7 @@ export const BlindEvalPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 {blind ? <EyeOff size={22} color="#6366f1" /> : <Eye size={22} color="#6366f1" />}
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Blind Eval — {t('nav.blind_eval')}
                 </h2>
                 <span
@@ -160,7 +160,7 @@ export const BlindEvalPanel: React.FC = () => {
                     {blind ? 'Blind' : 'Open'}
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Judge arguments without knowing which agent made them. Scores based only on content:
                 length, evidence markers, rebuttal patterns, structure, numbers, confidence. No
                 halo, no identity.
@@ -171,9 +171,9 @@ export const BlindEvalPanel: React.FC = () => {
                     style={{
                         padding: 12,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -188,7 +188,7 @@ export const BlindEvalPanel: React.FC = () => {
                     alignItems: 'center',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(99,102,241,0.15)',
                 }}
             >
@@ -219,7 +219,7 @@ export const BlindEvalPanel: React.FC = () => {
                     style={{
                         marginLeft: 'auto',
                         fontSize: 12,
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 6,
@@ -242,15 +242,15 @@ export const BlindEvalPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -267,8 +267,8 @@ export const BlindEvalPanel: React.FC = () => {
                                 style={{
                                     padding: '8px 10px',
                                     borderRadius: 8,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                     borderLeft: `3px solid ${AGENT_COLORS[c.agentId] ?? '#6366f1'}`,
                                 }}
                             >
@@ -285,7 +285,7 @@ export const BlindEvalPanel: React.FC = () => {
                                 <div
                                     style={{
                                         fontSize: 12,
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                         lineHeight: 1.4,
                                     }}
                                 >
@@ -301,15 +301,15 @@ export const BlindEvalPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -325,8 +325,8 @@ export const BlindEvalPanel: React.FC = () => {
                                 style={{
                                     padding: '8px 10px',
                                     borderRadius: 8,
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--surface-alt)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 <div
@@ -341,7 +341,7 @@ export const BlindEvalPanel: React.FC = () => {
                                         style={{
                                             fontSize: 12,
                                             fontWeight: 700,
-                                            color: AGENT_COLORS[s.agentId] ?? 'var(--slate-200)',
+                                            color: AGENT_COLORS[s.agentId] ?? 'var(--text-main)',
                                         }}
                                     >
                                         {s.agentId}
@@ -384,7 +384,7 @@ export const BlindEvalPanel: React.FC = () => {
                                         gap: 8,
                                         marginTop: 6,
                                         fontSize: 11,
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                     }}
                                 >
                                     <span>argQ {(s.argumentQuality * 100).toFixed(0)}%</span>
@@ -399,7 +399,7 @@ export const BlindEvalPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             lineHeight: 1.4,
                         }}
                     >

@@ -55,7 +55,7 @@ export const GoTDeliberationPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <GitCommit size={22} color="#a855f7" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     GoT Deliberation — {t('nav.got_deliberation')}
                 </h2>
                 <span
@@ -82,7 +82,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Graph-of-Thoughts: generates 3 reasoning branches
                 (deductive/inductive/abductive/analogical/consequentialist) deterministically from
                 topic+perspective, synthesizes strongest by confidence+novelty, diversity score.
@@ -95,7 +95,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                     gap: 12,
                     padding: '12px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(168,85,247,0.15)',
                 }}
             >
@@ -105,7 +105,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Topic
@@ -115,9 +115,9 @@ export const GoTDeliberationPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -128,7 +128,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Perspective
@@ -138,9 +138,9 @@ export const GoTDeliberationPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -151,7 +151,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         gridColumn: '1 / -1',
                     }}
                 >
@@ -162,9 +162,9 @@ export const GoTDeliberationPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -223,7 +223,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
                         border: '1px dashed rgba(255,255,255,0.08)',
                         borderRadius: 8,
@@ -244,7 +244,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
+                            background: 'var(--bg-panel)',
                             border: '1px solid rgba(255,255,255,0.06)',
                         }}
                     >
@@ -252,7 +252,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -281,8 +281,8 @@ export const GoTDeliberationPanel: React.FC = () => {
                                             borderRadius: 10,
                                             background: isSelected
                                                 ? 'rgba(168,85,247,0.08)'
-                                                : 'rgba(255,255,255,0.03)',
-                                            border: `1px solid ${isSelected ? 'rgba(168,85,247,0.3)' : 'rgba(255,255,255,0.06)'}`,
+                                                : 'var(--surface-alt)',
+                                            border: `1px solid ${isSelected ? 'rgba(168,85,247,0.3)' : 'var(--border)'}`,
                                         }}
                                     >
                                         <div
@@ -323,7 +323,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                                                 style={{
                                                     marginLeft: 'auto',
                                                     fontSize: 11,
-                                                    color: 'var(--slate-500)',
+                                                    color: 'var(--text-muted)',
                                                 }}
                                             >
                                                 conf{' '}
@@ -351,7 +351,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontSize: 11,
-                                                color: 'var(--slate-400)',
+                                                color: 'var(--text-muted)',
                                                 lineHeight: 1.4,
                                                 marginBottom: 4,
                                             }}
@@ -361,11 +361,11 @@ export const GoTDeliberationPanel: React.FC = () => {
                                         <div
                                             style={{
                                                 fontSize: 12,
-                                                color: 'var(--slate-200)',
+                                                color: 'var(--text-main)',
                                                 fontWeight: 600,
                                                 padding: '6px 8px',
                                                 borderRadius: 6,
-                                                background: 'rgba(255,255,255,0.04)',
+                                                background: 'var(--surface-alt)',
                                                 border: '1px solid rgba(255,255,255,0.06)',
                                             }}
                                         >
@@ -381,7 +381,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
+                            background: 'var(--bg-panel)',
                             border: '1px solid rgba(255,255,255,0.06)',
                             display: 'flex',
                             flexDirection: 'column',
@@ -392,7 +392,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -407,7 +407,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                                 background: 'rgba(34,197,94,0.08)',
                                 border: 'var(--1px solid var(--success-tint))',
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 lineHeight: 1.5,
                             }}
                         >
@@ -416,7 +416,7 @@ export const GoTDeliberationPanel: React.FC = () => {
                         <div
                             style={{
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 6,
                                 alignItems: 'center',

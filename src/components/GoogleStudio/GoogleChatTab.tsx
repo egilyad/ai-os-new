@@ -20,7 +20,7 @@ export function GoogleChatTab({ model }: GoogleChatTabProps) {
     const [streaming, setStreaming] = useState(false);
     const [loading, setLoading] = useState(false);
     const [thinkingEnabled, setThinkingEnabled] = useState(false);
-    const [groundingEnabled, setGroundingEnabled] = useState(false);
+    const groundingEnabled = false;
     const [imageBase64, setImageBase64] = useState('');
     const [imageMime, setImageMime] = useState('');
     const [error, setError] = useState<string | null>(null);
@@ -239,10 +239,11 @@ export function GoogleChatTab({ model }: GoogleChatTabProps) {
                     >
                         <input
                             type="checkbox"
-                            checked={groundingEnabled}
-                            onChange={(e) => setGroundingEnabled(e.target.checked)}
+                            checked={false}
+                            disabled
+                            title="Google Search Grounding is unavailable on the Gemini API Free Tier"
                         />
-                        <Globe size={14} /> Google Search
+                        <Globe size={14} /> Google Search (Paid)
                     </label>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>

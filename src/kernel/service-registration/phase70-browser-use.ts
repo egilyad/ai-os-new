@@ -22,12 +22,15 @@ import type { IEventBus } from '../types/interfaces';
 import type { IToolRunnerService } from '../contracts/parity';
 import type { IBrowserHarnessService } from '../contracts/browser-harness';
 import { BrowserUseService } from '../services/browser/browser-use-service';
+import { BrowserSessionRegistry } from '../services/browser/browser-session-registry';
 
 function str(v: unknown): string {
     return typeof v === 'string' ? v : '';
 }
 
 export const registerPhase70: Phase = ({ register }) => {
+    register('browserSessionRegistry', () => new BrowserSessionRegistry());
+
     register('browserUseService', (c: IContainer) => {
         const svc = new BrowserUseService({
             events: c.get<IEventBus>('eventBus'),
@@ -49,7 +52,7 @@ export const registerPhase70: Phase = ({ register }) => {
                         'Run a browser automation task (navigate, click, type, screenshot) via the browser-use sidecar. ' +
                         'Requires HITL approval (AgemsApprovalService, risk=high). ' +
                         'Returns JSON with screenshot/actions/finalState. ' +
-                        'Without explicit config it tries the local sidecar at http://localhost:3100/execute.',
+                        'Legacy /execute is disabled by default in the Sidecar; explicit operator opt-in requires BROWSER_USE_LEGACY_EXECUTE_ENABLED=1.',
                     parameters: {
                         type: 'object',
                         properties: {

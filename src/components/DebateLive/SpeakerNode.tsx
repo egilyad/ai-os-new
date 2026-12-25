@@ -6,10 +6,25 @@ import {
 } from '../../kernel/contracts/debate-emotion';
 import type { TopologyNode } from '../../kernel/contracts/debate-runtime';
 import type { Avatar } from '../../kernel/services/agent-avatar-service';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { CountdownRing } from './CountdownRing';
 import { ThoughtBubble } from './ThoughtBubble';
 import { MemoryBubble } from './MemoryBubble';
+
+const DEBATE_ROLE_VISUAL: Record<string, RoleVisualKind> = {
+    pro: 'analysis',
+    con: 'analysis',
+    neutral: 'research',
+    judge: 'management',
+    attacker: 'coding',
+    defender: 'management',
+    analyst: 'analysis',
+    researcher: 'research',
+    structuredWriter: 'creative',
+    devilAdvocate: 'creative',
+};
 
 const EMOTION_ICONS: Record<string, string> = {
     joy: '😊',
@@ -35,10 +50,14 @@ interface Props {
 }
 
 export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive, sessionId }) => {
+    const identity = resolveAgentIdentity(node.id);
+    const visualKind = identity.avatar.visualKind ?? DEBATE_ROLE_VISUAL[node.role] ?? 'general';
     const displayName =
-        node.label ||
-        (node as { name?: string }).name ||
-        resolveAgentIdentity(node.id).displayName;
+        identity.displayName !== UNKNOWN_AGENT_LABEL
+            ? identity.displayName
+            : node.label?.trim() && node.label.trim() !== node.id
+              ? node.label.trim()
+              : UNKNOWN_AGENT_LABEL;
     const key = `${sessionId}:${node.id}`;
     const streamText = useDebateLiveStore((s) => s.streamingContent.get(key));
     const thinking = useDebateLiveStore((s) => s.currentThinking.get(key));
@@ -89,7 +108,11 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                         position: 'relative',
                     }}
                 >
-                    {avatar.emoji}
+                    {identity.avatar.url || visualKind ? (
+                        <AgentAvatar agentId={node.id} name={displayName} size={isActive ? 56 : 44}
+                            visualKind={identity.avatar.url ? undefined : visualKind} url={identity.avatar.url}
+                            color={identity.avatar.color} emoji={identity.avatar.emoji} />
+                    ) : avatar.emoji}
                 </motion.div>
 
                 {countdown && (
@@ -143,7 +166,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
             <div
                 style={{
                     fontSize: '0.7rem',
-                    color: isActive ? '#e2e8f0' : '#64748b',
+                    color: isActive ? 'var(--text-main)' : 'var(--text-muted)',
                     fontWeight: isActive ? 700 : 400,
                     textAlign: 'center',
                     maxWidth: 110,
@@ -156,7 +179,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                 {displayName}
             </div>
 
-            <div style={{ fontSize: '0.6rem', color: 'var(--slate-600)', textTransform: 'capitalize' }}>
+            <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>
                 {node.role}
             </div>
 
@@ -174,7 +197,7 @@ export const SpeakerNode: React.FC<Props> = ({ node, avatar, avatarCSS, isActive
                     animate={{ opacity: 1, y: 0 }}
                     style={{
                         fontSize: '0.6rem',
-                        color: isActive ? emotionColor : '#64748b',
+                        color: isActive ? emotionColor : 'var(--text-muted)',
                         maxWidth: 110,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',

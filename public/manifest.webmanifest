@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "SuperAgents OS",
+  "short_name": "SuperAgents",
+  "description": "A local-first workspace for agents, knowledge, research and collaboration.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

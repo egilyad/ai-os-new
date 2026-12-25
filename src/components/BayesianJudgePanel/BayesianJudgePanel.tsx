@@ -73,7 +73,7 @@ export const BayesianJudgePanel: React.FC = () => {
                             margin: 0,
                             fontSize: 18,
                             fontWeight: 700,
-                            color: 'var(--slate-50)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         Bayesian Judge — {t('nav.bayesian_judge')}
@@ -94,9 +94,9 @@ export const BayesianJudgePanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >
@@ -119,7 +119,7 @@ export const BayesianJudgePanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Scale size={22} color="#7c3aed" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Bayesian Judge — {t('nav.bayesian_judge')}
                 </h2>
                 <span
@@ -165,7 +165,7 @@ export const BayesianJudgePanel: React.FC = () => {
                     </span>
                 )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Each argument is evidence. Prior 0.5 → posterior via Bayes:
                 P(H|E)=P(E|H)P(H)/[P(E|H)P(H)+P(E|¬H)P(¬H)]. Strength −1…1 maps to likelihood via
                 logistic. Final score blends raw evaluator with posterior.
@@ -179,11 +179,11 @@ export const BayesianJudgePanel: React.FC = () => {
                     alignItems: 'center',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(124,58,237,0.15)',
                 }}
             >
-                <span style={{ fontSize: 13, color: 'var(--slate-300)', fontWeight: 600 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-main)', fontWeight: 600 }}>
                     Agent:
                 </span>
                 <select
@@ -192,9 +192,9 @@ export const BayesianJudgePanel: React.FC = () => {
                     style={{
                         padding: '6px 10px',
                         borderRadius: 8,
-                        background: 'var(--slate-900)',
-                        color: 'var(--slate-100)',
-                        border: 'var(--1px solid var(--border-default))',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
+                        border: '1px solid var(--border)',
                         fontSize: 13,
                     }}
                 >
@@ -207,7 +207,7 @@ export const BayesianJudgePanel: React.FC = () => {
                 <span
                     style={{
                         fontSize: 13,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         fontWeight: 600,
                         marginLeft: 8,
                     }}
@@ -232,7 +232,7 @@ export const BayesianJudgePanel: React.FC = () => {
                                 ? '#22c55e'
                                 : strength < 0
                                   ? '#ef4444'
-                                  : 'var(--slate-400)',
+                                  : 'var(--text-muted)',
                         minWidth: 40,
                     }}
                 >
@@ -244,7 +244,7 @@ export const BayesianJudgePanel: React.FC = () => {
                 <Button variant="ghost" onClick={handleReset}>
                     <RefreshCw size={14} /> Reset
                 </Button>
-                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--slate-500)' }}>
+                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
                     Round {round}
                 </span>
             </div>
@@ -262,8 +262,8 @@ export const BayesianJudgePanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
@@ -274,7 +274,7 @@ export const BayesianJudgePanel: React.FC = () => {
                             marginBottom: 10,
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                         }}
                     >
                         <TrendingUp size={16} color="#7c3aed" /> Beliefs — posterior
@@ -295,7 +295,7 @@ export const BayesianJudgePanel: React.FC = () => {
                                         borderRadius: 8,
                                         background: isSelected
                                             ? 'rgba(124,58,237,0.15)'
-                                            : 'rgba(255,255,255,0.03)',
+                                            : 'var(--surface-alt)',
                                         border: `1px solid ${isSelected ? 'rgba(124,58,237,0.4)' : 'rgba(255,255,255,0.06)'}`,
                                     }}
                                 >
@@ -303,7 +303,7 @@ export const BayesianJudgePanel: React.FC = () => {
                                         style={{
                                             fontSize: 12,
                                             fontWeight: 700,
-                                            color: 'var(--slate-200)',
+                                            color: 'var(--text-main)',
                                             width: 60,
                                         }}
                                     >
@@ -356,7 +356,7 @@ export const BayesianJudgePanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             minWidth: 40,
                                             textAlign: 'right',
                                         }}
@@ -376,11 +376,11 @@ export const BayesianJudgePanel: React.FC = () => {
                                 background: 'rgba(124,58,237,0.08)',
                                 border: '1px solid rgba(124,58,237,0.2)',
                                 fontSize: 12,
-                                color: 'var(--slate-300)',
+                                color: 'var(--text-main)',
                                 lineHeight: 1.5,
                             }}
                         >
-                            <strong style={{ color: 'var(--slate-100)' }}>Selected:</strong> prior
+                            <strong style={{ color: 'var(--text-main)' }}>Selected:</strong> prior
                             0.5 → posterior {selectedBelief.posterior.toFixed(3)} after{' '}
                             {selectedBelief.updates} updates. Adjusted score for raw 0.7 ={' '}
                             {judge.getAdjustedScore(agentId, 0.7).toFixed(3)} (blends with
@@ -394,15 +394,15 @@ export const BayesianJudgePanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -414,7 +414,7 @@ export const BayesianJudgePanel: React.FC = () => {
                             style={{
                                 marginLeft: 'auto',
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontWeight: 400,
                             }}
                         >
@@ -426,9 +426,9 @@ export const BayesianJudgePanel: React.FC = () => {
                             style={{
                                 padding: 24,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -443,8 +443,8 @@ export const BayesianJudgePanel: React.FC = () => {
                                 height: 120,
                                 padding: '8px 4px 4px',
                                 borderRadius: 8,
-                                background: 'rgba(255,255,255,0.03)',
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                background: 'var(--surface-alt)',
+                                border: '1px solid var(--border)',
                             }}
                         >
                             {history.map((h, i) => {
@@ -475,7 +475,7 @@ export const BayesianJudgePanel: React.FC = () => {
                                             }}
                                             title={`${h.agentId} strength ${h.strength} → ${h.posterior.toFixed(2)}`}
                                         />
-                                        <span style={{ fontSize: 9, color: 'var(--slate-500)' }}>
+                                        <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
                                             {h.round}
                                         </span>
                                     </div>
@@ -488,7 +488,7 @@ export const BayesianJudgePanel: React.FC = () => {
                             style={{
                                 marginTop: 8,
                                 fontSize: 11,
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 display: 'flex',
                                 gap: 8,
                                 alignItems: 'center',

@@ -151,6 +151,10 @@ export const EloLeaderboard: React.FC = () => {
                         const isTop3 = idx < 3;
                         const isExpanded = expandedId === entry.agentId;
                         const identity = resolveAgentIdentity(entry.agentId);
+                        const displayName =
+                            identity.displayName !== 'Unknown Agent'
+                                ? identity.displayName
+                                : entry.agentName?.trim() || identity.displayName;
                         return (
                             <React.Fragment key={entry.agentId}>
                                 <div
@@ -218,7 +222,7 @@ export const EloLeaderboard: React.FC = () => {
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            {identity.displayName}
+                                            {displayName}
                                         </span>
                                     </div>
                                     <div

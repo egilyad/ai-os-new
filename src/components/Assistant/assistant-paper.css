@@ -1,0 +1,40 @@
+/* Assistant cover and welcome surface. Keep conversation and controls functional. */
+.sa-assistant-paper .assistant-head {
+  border: 1px solid rgba(150, 101, 72, .24);
+  border-left: 4px solid #a85f43;
+  border-radius: 16px;
+  padding: 12px;
+  background: linear-gradient(135deg, #fffdf7, #f3e9dc);
+  color: #49352b;
+}
+.sa-assistant-paper .assistant-head h1 { color: #49352b; }
+.sa-assistant-paper .assistant-head__text p { color: #705748; }
+.sa-assistant-paper .assistant-empty {
+  border: 1px dashed rgba(150, 101, 72, .38);
+  border-radius: 16px;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: radial-gradient(rgba(130, 93, 70, .12) .8px, transparent .8px) 0 0 / 18px 18px, #fffaf2;
+  color: #49352b;
+}
+.sa-assistant-paper .assistant-empty p { color: #594334; }
+.sa-assistant-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  color: #934a30;
+  background: #f1e2d1;
+}
+.sa-assistant-paper .assistant-suggestions button {
+  border-color: rgba(150, 101, 72, .35);
+  color: #694431;
+  background: #fffdf7;
+}
+.sa-assistant-paper button:focus-visible,
+.sa-assistant-paper textarea:focus-visible,
+.sa-assistant-paper select:focus-visible {
+  outline: 2px solid #9a5035;
+  outline-offset: 2px;
+}

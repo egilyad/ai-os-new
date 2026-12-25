@@ -103,9 +103,17 @@ export async function idbPut(
                                 // request in oncomplete throws (inactive tx)
                                 // and leaves the promise hanging forever.
                                 const countReq = os.count();
-                                countReq.onsuccess = () =>
-                                    resolve(countReq.result as number);
+                                let count = 0;
+                                countReq.onsuccess = () => {
+                                    count = countReq.result as number;
+                                };
                                 countReq.onerror = () => reject(countReq.error);
+                                // Do not close the sidecar or reload the app until
+                                // the write transaction has actually committed.
+                                tx.oncomplete = () => {
+                                    db.close();
+                                    resolve(count);
+                                };
                                 tx.onerror = () => reject(tx.error);
                                 tx.onabort = () => reject(tx.error);
                             } catch (e) {
@@ -243,6 +251,71 @@ async function stubCompletions(route: Route) {
 export async function stubOpenRouter(page: Page) {
     await page.route('**/proxy/openrouter/api/v1/models', (r) => stubModels(r));
     await page.route('**/proxy/openrouter/api/v1/chat/completions', (r) => stubCompletions(r));
+}
+
+/**
+ * Stub Gemini's free-tier GenerateContent API. This keeps E2E chat traffic
+ * inside the same provider allowlist as production; no external request or key
+ * is used. The model-list probe is also stubbed because Gemini validates keys
+ * asynchronously before the first generation request.
+ */
+export const GEMINI_STUB_MODEL = 'gemini-3.8-flash';
+
+export async function stubGemini(page: Page) {
+    await page.route('**/proxy/gemini/v1beta/models', (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                models: [
+                    {
+                        name: `models/${GEMINI_STUB_MODEL}`,
+                        supportedGenerationMethods: ['generateContent', 'streamGenerateContent'],
+                    },
+                ],
+            }),
+        }),
+    );
+
+    await page.route('**/proxy/gemini/v1beta/models/**', (route) => {
+        const url = route.request().url();
+        const reply = 'GEMINI-PATH-42';
+        if (url.includes(':streamGenerateContent')) {
+            return route.fulfill({
+                status: 200,
+                contentType: 'text/event-stream',
+                body: [
+                    `data: ${JSON.stringify({
+                        candidates: [
+                            {
+                                content: { parts: [{ text: reply }] },
+                                finishReason: 'STOP',
+                            },
+                        ],
+                    })}`,
+                    '',
+                    '',
+                ].join('\n'),
+            });
+        }
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                candidates: [
+                    {
+                        content: { parts: [{ text: reply }] },
+                        finishReason: 'STOP',
+                    },
+                ],
+                usageMetadata: {
+                    promptTokenCount: 5,
+                    candidatesTokenCount: 3,
+                    totalTokenCount: 8,
+                },
+            }),
+        });
+    });
 }
 
 /**

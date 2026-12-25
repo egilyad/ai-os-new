@@ -1,0 +1,17 @@
+/* Paper onboarding: scoped to the first-run wizard. */
+.sa-onboarding {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+.sa-onboarding .sa-welcome { text-align:center; padding:.5rem 0; }
+.sa-onboarding .sa-welcome-mark { width:76px; height:76px; display:block; margin:0 auto 1.25rem; filter:drop-shadow(0 5px 10px rgba(139,85,52,.16)); }
+.sa-onboarding .sa-welcome h2 { font-size:1.4rem; font-weight:700; margin:0 0 .5rem; color:var(--text-primary); }
+.sa-onboarding .sa-welcome-subtitle { font-size:.9rem; color:var(--text-muted); margin:0 0 1.5rem; line-height:1.6; }
+.sa-onboarding .sa-welcome-features { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; text-align:left; margin-bottom:1.5rem; }
+.sa-onboarding .sa-welcome-feature { display:flex; align-items:center; gap:.5rem; padding:.65rem .75rem; background:var(--surface-alt, #f6eee3); border:1px solid var(--border-default, #d7c5b4); border-radius:10px; font-size:.8rem; color:var(--text-secondary); }
+.sa-onboarding .sa-welcome-feature svg { flex-shrink:0; color:#a65d40; }
+.sa-onboarding .sa-welcome-hint { font-size:.75rem; color:var(--text-muted); margin:0; }
+.sa-onboarding .sa-onboarding-primary { background:#a65d40 !important; color:#fffaf1 !important; box-shadow:none !important; }
+.sa-onboarding .sa-onboarding-primary:hover { background:#884a32 !important; }
+.sa-onboarding .sa-onboarding-primary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(max-width:380px) { .sa-onboarding .sa-welcome-features { grid-template-columns:1fr; } }

@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #f8fafc;
+  color: var(--text-main);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -155,7 +155,7 @@
 .debate-stat-value {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .debate-stat-value--sm {
@@ -174,7 +174,7 @@
 .debate-agent-name {
   font-size: 0.9rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .debate-secondary-text {
@@ -221,7 +221,7 @@
 .debate-topic-text {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   line-height: 1.5;
 }
 
@@ -364,9 +364,9 @@
 .provider-action-btn {
   padding: 0.4rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: white;
+   background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-main);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -374,7 +374,8 @@
 }
 
 .provider-action-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+   background: var(--accent-tint);
+  border-color: var(--accent-color);
 }
 
 .provider-action-btn--sandbox {
@@ -405,7 +406,7 @@
 
 .provider-action-btn--inactive:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #fafafa;
+  color: var(--text-main);
 }
 
 .provider-action-btn--remove {
@@ -493,12 +494,16 @@
 .provider-search-input {
   width: 100%;
   padding: 0.8rem 1rem 0.8rem 3rem;
-  background: rgba(255, 255, 255, 0.03);
+   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  color: white;
+  color: var(--text-main);
   font-size: 0.95rem;
   outline: none;
+}
+
+.provider-search-input::placeholder {
+  color: var(--text-muted);
 }
 
 .provider-search-input:focus {
@@ -779,8 +784,8 @@
   padding: 0.6rem;
   background: var(--bg-panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  color: white;
+   border-radius: 8px;
+  color: var(--text-main);
 }
 
 .provider-sla-fallback {
@@ -1181,7 +1186,7 @@
   font-size: 1.25rem;
   font-weight: 800;
   margin-bottom: 0.5rem;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .error-page-desc {
@@ -1444,7 +1449,7 @@
 .connector-name {
   font-size: 1.1rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   margin: 0 0 0.2rem;
 }
 
@@ -1799,7 +1804,7 @@
 .aquarium-footer-value {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   font-family: monospace;
 }
 
@@ -2090,7 +2095,7 @@
 .modal-sidebar-header-text {
   font-weight: 800;
   font-size: 0.9rem;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .modal-sidebar-footer {
@@ -2128,7 +2133,7 @@
 .modal-body-title {
   font-size: 1.2rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .modal-close-btn {
@@ -2324,7 +2329,7 @@
 .model-browser-title {
   font-size: 1.2rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   margin: 0;
   display: flex;
   align-items: center;
@@ -2427,7 +2432,7 @@
 .model-browser-item-name {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .model-browser-item-info {
@@ -2524,7 +2529,7 @@
 .vault-heading {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
   margin: 0;
 }
 
@@ -2631,7 +2636,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .tasks-heading-icon {
@@ -2739,7 +2744,7 @@
 .tasks-stat-value {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .tasks-search-wrapper {
@@ -2867,7 +2872,7 @@
   font-size: 1.1rem;
   font-weight: 800;
   margin: 0;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .tasks-item-details {
@@ -3039,7 +3044,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-header-icon {
@@ -3335,7 +3340,7 @@
   font-size: 1.15rem;
   font-weight: 800;
   margin: 0 0 0.2rem 0;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-card-role {
@@ -3439,7 +3444,7 @@
   font-size: 0.9rem;
   font-weight: 700;
   font-family: monospace;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-card-stat-value--good {
@@ -3633,7 +3638,7 @@
   font-weight: 800;
   margin: 0 0 0.3rem 0;
   letter-spacing: -0.02em;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-modal-header-meta {
@@ -3806,10 +3811,10 @@
 .agents-config-select {
   width: 100%;
   padding: 0.75rem 1rem;
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+   background: var(--surface-alt);
+  border: 1px solid var(--border);
   border-radius: 10px;
-  color: white;
+  color: var(--text-main);
   outline: none;
   font-size: 0.95rem;
   cursor: pointer;
@@ -3817,8 +3822,8 @@
 }
 
 .agents-config-select option {
-  background: #1e293b;
-  color: white;
+  background: var(--bg-panel);
+  color: var(--text-main);
 }
 
 .agents-permissions-panel {
@@ -3949,7 +3954,7 @@
 .agents-tool-name {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-tool-name--equipped {
@@ -4005,7 +4010,7 @@
 .agents-permission-name {
   font-size: 1rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-permission-desc {
@@ -4037,7 +4042,7 @@
 .agents-infra-label {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .agents-infra-value-badge {
@@ -4362,7 +4367,7 @@
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.12);
+  background: var(--surface-alt);
   font-size: 0.78rem;
 }
 
@@ -4377,10 +4382,28 @@
   min-width: 0;
   padding: 0.3rem 0.5rem;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--bg-panel);
   border: 1px solid var(--border);
   color: var(--text-main);
   font-size: 0.78rem;
+}
+
+.assistant-icon-btn.assistant-browser-toggle {
+  width: auto;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.65rem;
+  gap: 0.4rem;
+  white-space: nowrap;
+  background: var(--surface-alt);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.assistant-head__controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .assistant-icon-btn {
@@ -4768,4 +4791,1206 @@
 :focus-visible {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
+}
+
+
+/* Agent Presence SVG face — semantic states are shared with the runtime state machine. */
+.presence-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-color);
+  overflow: visible;
+}
+.presence-avatar svg { overflow: visible; }
+.presence-avatar__halo {
+  fill: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  stroke: color-mix(in srgb, var(--accent-color) 48%, transparent);
+  stroke-width: 1.5;
+}
+.presence-avatar__face {
+  fill: var(--bg-main);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.presence-avatar__eye {
+  fill: var(--text-main);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: presence-blink 6s ease-in-out infinite;
+}
+.presence-avatar__mouth {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: d 160ms ease, stroke 160ms ease;
+}
+.presence-avatar__orbit {
+  fill: var(--accent-color);
+  opacity: 0;
+  transform-origin: 32px 32px;
+}
+.presence-avatar--thinking .presence-avatar__orbit,
+.presence-avatar--researching .presence-avatar__orbit,
+.presence-avatar--reading_docs .presence-avatar__orbit,
+.presence-avatar--building_graph .presence-avatar__orbit {
+  opacity: 1;
+  animation: presence-orbit 1.8s linear infinite;
+}
+.presence-avatar--speaking .presence-avatar__mouth {
+  stroke: var(--accent-color);
+  animation: presence-speaking 240ms ease-in-out infinite alternate;
+}
+.presence-avatar--listening .presence-avatar__halo {
+  stroke: var(--accent-color);
+  stroke-width: 2.5;
+}
+.presence-avatar--awaiting_approval .presence-avatar__halo,
+.presence-avatar--diagnosing .presence-avatar__halo {
+  stroke: var(--warning, #f59e0b);
+}
+.presence-avatar--offline { opacity: 0.55; }
+.presence-avatar--milestone_reached .presence-avatar__mouth {
+  stroke: var(--success, #22c55e);
+}
+@keyframes presence-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+@keyframes presence-orbit {
+  from { transform: rotate(0deg) translateY(-26px) rotate(0deg); }
+  to { transform: rotate(360deg) translateY(-26px) rotate(-360deg); }
+}
+@keyframes presence-speaking {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presence-avatar *,
+  .presence-avatar *::before,
+  .presence-avatar *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Dedicated Agent Presence panel */
+.presence-panel { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem; min-height: 100%; color: var(--text-main); }
+.presence-panel__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.presence-panel__header h2 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.presence-panel__header p { margin: .35rem 0 0; color: var(--text-muted); font-size: .85rem; }
+.presence-panel__summary { display: flex; gap: .9rem; flex-wrap: wrap; color: var(--text-muted); font-size: .8rem; }
+.presence-panel__summary span { display: inline-flex; align-items: center; gap: .35rem; }
+.presence-panel__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: .8rem; }
+.presence-card { display: flex; align-items: center; gap: .85rem; min-width: 0; padding: .9rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card, var(--bg-main)); }
+.presence-card__details { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.presence-card__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
+.presence-card__state { color: var(--accent-color); font-size: .8rem; font-weight: 600; }
+.presence-card__reason, .presence-card__meta { color: var(--text-muted); font-size: .72rem; overflow-wrap: anywhere; }
+.presence-panel__empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; min-height: 240px; padding: 2rem; border: 1px dashed var(--border); border-radius: 14px; color: var(--text-muted); text-align: center; }
+.presence-panel__empty strong { color: var(--text-main); }
+@media (max-width: 600px) {
+  .presence-panel { padding: .85rem; }
+  .presence-panel__header { flex-direction: column; }
+  .presence-panel__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.presence-card__avatar-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+.presence-card__identity-avatar {
+  position: absolute;
+  right: -0.15rem;
+  bottom: -0.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-card, var(--bg-main));
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.presence-card__identity-meta { color: var(--text-muted); font-size: 0.7rem; overflow-wrap: anywhere; }
+
+.presence-panel__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.presence-panel__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.presence-panel__filter:hover,
+.presence-panel__filter.is-active {
+  border-color: var(--accent-color);
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--accent-color) 9%, var(--bg-panel));
+}
+.presence-panel__filter:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+
+/* Light-theme readability fixes for controls that previously kept dark-theme
+   translucent backgrounds while forcing white text. */
+[data-theme='light'] .provider-search-input,
+[data-theme='light'] .provider-sla-select,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .connector-input,
+[data-theme='light'] .modal-input,
+[data-theme='light'] .model-browser-search-input,
+[data-theme='light'] .agents-search-input,
+[data-theme='light'] .agents-config-input,
+[data-theme='light'] .agents-config-select {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .provider-search-input::placeholder,
+[data-theme='light'] .connector-search-input::placeholder,
+[data-theme='light'] .agents-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .provider-action-btn,
+[data-theme='light'] .provider-action-btn--inactive {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .provider-action-btn:hover,
+[data-theme='light'] .provider-action-btn--inactive:hover {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .agents-config-select option {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+
+
+/* Light theme: replace legacy dark-only panel surfaces while preserving
+   the dark theme's original appearance and semantic accent colors. */
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .connector-input,
+[data-theme='light'] .modal-input,
+[data-theme='light'] .model-browser-search-input,
+[data-theme='light'] .agents-search-input,
+[data-theme='light'] .agents-config-input,
+[data-theme='light'] .agents-config-textarea,
+[data-theme='light'] .tasks-search-input,
+[data-theme='light'] .assistant-history select {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-inject-bar,
+[data-theme='light'] .provider-table-wrapper,
+[data-theme='light'] .provider-modal-footer,
+[data-theme='light'] .provider-card-metric-grid,
+[data-theme='light'] .modal-sidebar,
+[data-theme='light'] .model-browser-header,
+[data-theme='light'] .tasks-controls,
+[data-theme='light'] .tasks-item-steps,
+[data-theme='light'] .agents-modal-header,
+[data-theme='light'] .agents-modal-sidebar,
+[data-theme='light'] .agents-tool-item,
+[data-theme='light'] .agents-permission-item,
+[data-theme='light'] .agents-infra-panel,
+[data-theme='light'] .agents-obs-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+[data-theme='light'] .debate-card,
+[data-theme='light'] .provider-sla-fallback,
+[data-theme='light'] .provider-sla-item,
+[data-theme='light'] .provider-table thead tr,
+[data-theme='light'] .provider-table tbody tr,
+[data-theme='light'] .provider-view-toggle,
+[data-theme='light'] .provider-browse-feature,
+[data-theme='light'] .model-browser-item,
+[data-theme='light'] .tasks-filter-btn,
+[data-theme='light'] .agents-card,
+[data-theme='light'] .agents-card-toggle-btn,
+[data-theme='light'] .agents-filter-btn,
+[data-theme='light'] .agents-view-toggle,
+[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .debate-label,
+[data-theme='light'] .debate-sub-label,
+[data-theme='light'] .debate-secondary-text,
+[data-theme='light'] .debate-synthesizing,
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .provider-action-btn--inactive,
+[data-theme='light'] .modal-close-btn,
+[data-theme='light'] .agents-filter-btn,
+[data-theme='light'] .tasks-search-input {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-progress-track,
+[data-theme='light'] .provider-card-metric-grid,
+[data-theme='light'] .agents-obs-panel {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-obs-panel {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .debate-inject-input::placeholder,
+[data-theme='light'] .debate-input::placeholder,
+[data-theme='light'] .connector-input::placeholder,
+[data-theme='light'] .connector-search-input::placeholder,
+[data-theme='light'] .modal-input::placeholder,
+[data-theme='light'] .model-browser-search-input::placeholder,
+[data-theme='light'] .agents-config-input::placeholder,
+[data-theme='light'] .agents-config-textarea::placeholder,
+[data-theme='light'] .tasks-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-inject-bar {
+  border-color: var(--border);
+}
+
+
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-progress-track,
+[data-theme='light'] .tasks-filter-btn,
+[data-theme='light'] .modal-close-btn,
+[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .tasks-filter-btn--active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--on-accent);
+}
+
+[data-theme='light'] .tasks-filter-btn--active:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+[data-theme='light'] .agents-modal-sidebar-btn:hover,
+[data-theme='light'] .agents-card-toggle-btn:hover {
+  background: var(--accent-tint);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input,
+[data-theme='light'] .connector-input,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .modal-input,
+[data-theme='light'] .model-browser-search-input,
+[data-theme='light'] .agents-search-input,
+[data-theme='light'] .agents-config-input,
+[data-theme='light'] .agents-config-textarea,
+[data-theme='light'] .tasks-search-input {
+  color: var(--text-main);
+}
+
+
+/* Remaining legacy surfaces that should follow the light palette. */
+[data-theme='light'] .error-page-detail {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .aquarium-energy-bar-bg {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .aquarium-close-btn {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .hive-core-badge {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .modal-close-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text-main);
+}
+
+
+/* Debate surfaces: keep the arena and its live controls readable in light mode. */
+[data-theme='light'] .debate-arena-root > div:first-child {
+  background: var(--bg-panel) !important;
+  border-bottom-color: var(--border) !important;
+}
+[data-theme='light'] .debate-live-panel select {
+  background: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+}
+[data-theme='light'] .debate-live-panel select option {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+[data-theme='light'] .debate-live-panel [style*="rgba(0,0,0"],
+[data-theme='light'] .debate-arena-root [style*="rgba(0, 0, 0"],
+[data-theme='light'] .debate-arena-root [style*="rgba(0,0,0"] {
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main);
+  border-color: var(--border);
+}
+[data-theme='light'] .debate-live-panel [style*="slate-200"],
+[data-theme='light'] .debate-live-panel [style*="slate-300"],
+[data-theme='light'] .debate-live-panel [style*="slate-400"] {
+  color: var(--text-main) !important;
+}
+[data-theme='light'] .debate-live-panel [style*="slate-500"] {
+  color: var(--text-muted) !important;
+}
+[data-theme='light'] .debate-panel-header,
+[data-theme='light'] .debate-topic-text,
+[data-theme='light'] .debate-agent-name,
+[data-theme='light'] .debate-stat-value {
+  color: var(--text-main);
+}
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-inject-bar {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+
+/* Light-theme pass: history strip should not retain its legacy dark tint. */
+[data-theme='light'] .assistant-history {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+
+/* Light theme: shared Debate Panel primitives use semantic surfaces. */
+[data-theme='light'] .debate-label,
+[data-theme='light'] .debate-sub-label {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+[data-theme='light'] .debate-input::placeholder,
+[data-theme='light'] .debate-inject-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+[data-theme='light'] .debate-input:focus,
+[data-theme='light'] .debate-inject-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+[data-theme='light'] .debate-card:hover {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .debate-card--selected {
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+}
+
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-secondary-text,
+[data-theme='light'] .debate-synthesizing {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .debate-progress-track {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .debate-active-thesis {
+  border-bottom-color: var(--border);
+}
+
+[data-theme='light'] .debate-inject-bar {
+  background: var(--surface-alt);
+  border-top-color: var(--border);
+}
+
+
+/* Light theme: Connector panel and shared error surfaces. */
+[data-theme='light'] .error-panel-title,
+[data-theme='light'] .connector-error,
+[data-theme='light'] .connector-error-close {
+  color: var(--error, #dc2626);
+}
+
+[data-theme='light'] .error-panel-message,
+[data-theme='light'] .error-page-desc,
+[data-theme='light'] .connector-subtitle,
+[data-theme='light'] .connector-loader,
+[data-theme='light'] .connector-type,
+[data-theme='light'] .connector-desc,
+[data-theme='light'] .connector-sync-badge,
+[data-theme='light'] .connector-security-text,
+[data-theme='light'] .connector-add-label {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .error-page-detail,
+[data-theme='light'] .connector-search-input,
+[data-theme='light'] .connector-input {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .connector-search-input::placeholder,
+[data-theme='light'] .connector-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+[data-theme='light'] .connector-tab-bar,
+[data-theme='light'] .connector-tab-bar[role='tablist'],
+[data-theme='light'] .connector-table th,
+[data-theme='light'] .connector-table td {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .connector-table th,
+[data-theme='light'] .connector-search-icon,
+[data-theme='light'] .connector-empty,
+[data-theme='light'] .connector-empty-state {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .connector-security-banner {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .connector-add-card {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .connector-add-card:hover {
+  background: var(--surface-alt);
+  border-color: var(--accent-color);
+}
+
+[data-theme='light'] .connector-error {
+  background: rgba(220, 38, 38, 0.06);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+[data-theme='light'] .error-reload-btn {
+  color: var(--error, #dc2626);
+  border-color: rgba(220, 38, 38, 0.2);
+  background: rgba(220, 38, 38, 0.06);
+}
+
+[data-theme='light'] .error-reload-btn:hover {
+  background: rgba(220, 38, 38, 0.12);
+}
+
+[data-theme='light'] .error-page-btn--secondary {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .error-page-btn--secondary:hover {
+  background: var(--bg-panel);
+}
+
+
+/* Light theme: shared dialogs and provider modals use readable semantic surfaces. */
+[data-theme='light'] .modal-panel,
+[data-theme='light'] .provider-modal-panel,
+[data-theme='light'] .connector-modal-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme='light'] .modal-sidebar,
+[data-theme='light'] .provider-modal-footer {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .modal-sidebar-footer-text,
+[data-theme='light'] .modal-step-label,
+[data-theme='light'] .connector-webhooks-subtitle {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .modal-close-btn,
+[data-theme='light'] .provider-modal-close-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .modal-close-btn:hover,
+[data-theme='light'] .provider-modal-close-btn:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .provider-modal-header,
+[data-theme='light'] .provider-modal-footer {
+  border-color: var(--border);
+}
+
+[data-theme='light'] .provider-modal-header h2,
+[data-theme='light'] .modal-sidebar-header-text,
+[data-theme='light'] .modal-body-title,
+[data-theme='light'] .connector-modal-title,
+[data-theme='light'] .connector-webhooks-title {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .provider-modal-sub,
+[data-theme='light'] .modal-field-label {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .provider-modal-backdrop,
+[data-theme='light'] .modal-overlay {
+  background: rgba(15, 23, 42, 0.38);
+}
+
+[data-theme='light'] .provider-table-wrapper {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .provider-browse-category--inactive:hover,
+[data-theme='light'] .provider-browse-feature {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .provider-browse-category--active {
+  color: var(--on-accent, #ffffff);
+}
+
+
+
+/* Light theme: Aquarium and Hive overlays stay readable without recoloring
+   their canvas/tank visualizations. */
+[data-theme='light'] .aquarium-subtitle,
+[data-theme='light'] .aquarium-fish-label,
+[data-theme='light'] .aquarium-legend-item,
+[data-theme='light'] .aquarium-legend-title,
+[data-theme='light'] .aquarium-hint,
+[data-theme='light'] .aquarium-footer-label,
+[data-theme='light'] .hive-subtitle,
+[data-theme='light'] .hive-loading-text,
+[data-theme='light'] .hive-empty-title,
+[data-theme='light'] .hive-empty-desc,
+[data-theme='light'] .hive-core-text {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .aquarium-speech-bubble,
+[data-theme='light'] .aquarium-info-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme='light'] .aquarium-energy-bar-bg {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .aquarium-footer-card,
+[data-theme='light'] .hive-core-badge,
+[data-theme='light'] .hive-inspector {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .aquarium-close-btn {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .aquarium-error-banner,
+[data-theme='light'] .hive-error-banner {
+  color: var(--error, #b91c1c);
+  background: rgba(220, 38, 38, 0.06);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+[data-theme='light'] .aquarium-error-close,
+[data-theme='light'] .hive-error-close {
+  color: var(--error, #b91c1c);
+}
+
+[data-theme='light'] .hive-status-badge {
+  color: var(--text-main);
+}
+
+
+/* Light theme: Tasks, Model Browser and Agents panels — legacy muted text
+   values were tuned for dark surfaces and need semantic contrast here. */
+[data-theme='light'] .tasks-subtitle,
+[data-theme='light'] .tasks-stat-label,
+[data-theme='light'] .tasks-item-details,
+[data-theme='light'] .tasks-item-steps-title,
+[data-theme='light'] .tasks-item-step-label--todo,
+[data-theme='light'] .tasks-item-step-duration,
+[data-theme='light'] .tasks-item-steps-empty,
+[data-theme='light'] .tasks-empty,
+[data-theme='light'] .tasks-empty-desc,
+[data-theme='light'] .tasks-loading {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .tasks-item-detail strong,
+[data-theme='light'] .tasks-item-step-label--active {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .tasks-item-steps {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .model-browser-subtitle,
+[data-theme='light'] .model-browser-item-info,
+[data-theme='light'] .model-browser-cap,
+[data-theme='light'] .model-browser-empty {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .model-browser-filter-pill {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .model-browser-filter-pill--active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--on-accent, #ffffff);
+}
+
+[data-theme='light'] .agents-header-subtitle,
+[data-theme='light'] .agents-templates-label,
+[data-theme='light'] .agents-search-icon,
+[data-theme='light'] .agents-filter-label,
+[data-theme='light'] .agents-card-role,
+[data-theme='light'] .agents-card-tag-more,
+[data-theme='light'] .agents-card-tag-empty,
+[data-theme='light'] .agents-card-stat-label,
+[data-theme='light'] .agents-card-engine-label,
+[data-theme='light'] .agents-empty-desc,
+[data-theme='light'] .agents-modal-header-role {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-card-desc,
+[data-theme='light'] .agents-card-engine-value {
+  color: var(--text-main);
+}
+
+[data-theme='light'] .agents-filter-btn,
+[data-theme='light'] .agents-view-btn {
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-filter-btn:hover,
+[data-theme='light'] .agents-view-btn:hover,
+[data-theme='light'] .agents-view-btn.is-active {
+  color: var(--text-main);
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+}
+
+
+/* Light theme: complete the Agents detail modal, permission and loading states. */
+[data-theme='light'] .agents-modal-sidebar-btn {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-modal-sidebar-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text-main);
+}
+
+[data-theme='light'] .agents-modal-sidebar-btn--active {
+  background: var(--accent-tint);
+  color: var(--accent-color);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-config-label,
+[data-theme='light'] .agents-infra-range,
+[data-theme='light'] .agents-permission-rules li,
+[data-theme='light'] .agents-tool-desc,
+[data-theme='light'] .agents-permission-desc {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-permission-rules code {
+  color: var(--text-main);
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .agents-tool-item,
+[data-theme='light'] .agents-permission-item,
+[data-theme='light'] .agents-infra-panel {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-tool-item:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-tool-item--equipped {
+  background: var(--accent-tint);
+  border-color: var(--accent-color);
+}
+
+[data-theme='light'] .agents-tool-name--equipped {
+  color: var(--accent-color);
+}
+
+[data-theme='light'] .agents-tool-icon {
+  background: var(--surface-alt);
+}
+
+[data-theme='light'] .agents-infra-slider {
+  background: var(--border);
+}
+
+[data-theme='light'] .agents-infra-value-badge {
+  background: var(--accent-tint);
+  color: var(--accent-color);
+}
+
+[data-theme='light'] .agents-obs-panel {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+  box-shadow: inset 0 0 12px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme='light'] .agents-obs-header {
+  color: #047857;
+}
+
+[data-theme='light'] .agents-obs-entry-time {
+  color: #1d4ed8;
+}
+
+[data-theme='light'] .agents-obs-entry-ok {
+  color: #047857;
+}
+
+[data-theme='light'] .agents-obs-entry-wait {
+  color: var(--text-muted);
+}
+
+[data-theme='light'] .agents-skeleton-avatar,
+[data-theme='light'] .agents-skeleton-line,
+[data-theme='light'] .agents-skeleton-line--short,
+[data-theme='light'] .agents-skeleton-body-line,
+[data-theme='light'] .agents-skeleton-tag {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .agents-toggle--checked {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+/* Warm light theme: debate surfaces and controls (dark theme unchanged). */
+[data-theme='light'] .debate-input,
+[data-theme='light'] .debate-inject-input {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+[data-theme='light'] .debate-input:focus,
+[data-theme='light'] .debate-inject-input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-tint);
+}
+[data-theme='light'] .debate-card,
+[data-theme='light'] .debate-stat,
+[data-theme='light'] .debate-badge,
+[data-theme='light'] .debate-participant,
+[data-theme='light'] .debate-status-badge,
+[data-theme='light'] .debate-active-thesis,
+[data-theme='light'] .debate-live-panel,
+[data-theme='light'] .debate-arena-root {
+  background: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+[data-theme='light'] .debate-card--selected {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+[data-theme='light'] .debate-label,
+[data-theme='light'] .debate-sub-label,
+[data-theme='light'] .debate-secondary-text,
+[data-theme='light'] .debate-synthesizing {
+  color: var(--text-muted);
+}
+[data-theme='light'] .debate-header-label { color: var(--accent); }
+[data-theme='light'] .debate-progress-track { background: var(--border); }
+
+
+/* ============================================================
+   Warm paper theme compatibility layer
+   Legacy panel classes with hard-coded dark surfaces must still
+   honor the global cream/terracotta light theme.
+   Intentional modal backdrops, terminal/log consoles and cinema
+   surfaces remain dark overlays by design.
+   ============================================================ */
+:root[data-theme='light'] .debate-input,
+:root[data-theme='light'] .debate-inject-input,
+:root[data-theme='light'] .connector-search-input,
+:root[data-theme='light'] .connector-input,
+:root[data-theme='light'] .modal-input,
+:root[data-theme='light'] .model-browser-search-input,
+:root[data-theme='light'] .tasks-search-input,
+:root[data-theme='light'] .agents-search-input,
+:root[data-theme='light'] .agents-config-input,
+:root[data-theme='light'] .agents-config-textarea {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-default) !important;
+  box-shadow: none;
+}
+:root[data-theme='light'] .debate-input::placeholder,
+:root[data-theme='light'] .debate-inject-input::placeholder,
+:root[data-theme='light'] .connector-search-input::placeholder,
+:root[data-theme='light'] .connector-input::placeholder,
+:root[data-theme='light'] .modal-input::placeholder,
+:root[data-theme='light'] .model-browser-search-input::placeholder,
+:root[data-theme='light'] .tasks-search-input::placeholder,
+:root[data-theme='light'] .agents-search-input::placeholder,
+:root[data-theme='light'] .agents-config-input::placeholder,
+:root[data-theme='light'] .agents-config-textarea::placeholder {
+  color: var(--text-muted);
+}
+:root[data-theme='light'] .debate-card,
+:root[data-theme='light'] .debate-participant,
+:root[data-theme='light'] .hive-inspector,
+:root[data-theme='light'] .hive-core-badge,
+:root[data-theme='light'] .agents-tool-item,
+:root[data-theme='light'] .agents-permission-item,
+:root[data-theme='light'] .agents-infra-panel,
+:root[data-theme='light'] .agents-skeleton-card {
+  background: var(--surface) !important;
+  color: var(--text-main);
+  border-color: var(--border-default) !important;
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme='light'] .debate-stat,
+:root[data-theme='light'] .debate-badge,
+:root[data-theme='light'] .debate-status-badge,
+:root[data-theme='light'] .debate-active-thesis,
+:root[data-theme='light'] .debate-inject-bar,
+:root[data-theme='light'] .provider-table-wrapper,
+:root[data-theme='light'] .provider-modal-footer,
+:root[data-theme='light'] .provider-card-metric-grid,
+:root[data-theme='light'] .provider-browse-feature,
+:root[data-theme='light'] .connector-table th,
+:root[data-theme='light'] .connector-add-card,
+:root[data-theme='light'] .modal-sidebar,
+:root[data-theme='light'] .model-browser-header,
+:root[data-theme='light'] .tasks-controls,
+:root[data-theme='light'] .tasks-item-steps,
+:root[data-theme='light'] .agents-view-toggle,
+:root[data-theme='light'] .agents-card-toggle-btn,
+:root[data-theme='light'] .agents-modal-header,
+:root[data-theme='light'] .agents-modal-sidebar {
+  background: var(--surface-alt) !important;
+  color: var(--text-main);
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .provider-action-btn--inactive,
+:root[data-theme='light'] .error-page-btn--secondary,
+:root[data-theme='light'] .modal-close-btn,
+:root[data-theme='light'] .aquarium-close-btn,
+:root[data-theme='light'] .model-browser-filter-pill,
+:root[data-theme='light'] .tasks-filter-btn,
+:root[data-theme='light'] .agents-filter-btn,
+:root[data-theme='light'] .agents-card-toggle-btn {
+  background: var(--surface-alt) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .debate-badge,
+:root[data-theme='light'] .provider-action-btn--inactive,
+:root[data-theme='light'] .model-browser-filter-pill,
+:root[data-theme='light'] .agents-filter-btn,
+:root[data-theme='light'] .tasks-filter-btn {
+  color: var(--text-muted) !important;
+}
+:root[data-theme='light'] .provider-view-toggle--active,
+:root[data-theme='light'] .provider-browse-category--active,
+:root[data-theme='light'] .model-browser-filter-pill--active,
+:root[data-theme='light'] .error-page-btn,
+:root[data-theme='light'] .aquarium-feed-btn,
+:root[data-theme='light'] .vault-submit-btn {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+:root[data-theme='light'] .provider-card-metric-cell--bordered,
+:root[data-theme='light'] .provider-table tbody tr,
+:root[data-theme='light'] .connector-tab-bar,
+:root[data-theme='light'] .connector-tab-bar[role='tablist'],
+:root[data-theme='light'] .connector-table td,
+:root[data-theme='light'] .provider-modal-footer,
+:root[data-theme='light'] .agents-header,
+:root[data-theme='light'] .agents-card-footer,
+:root[data-theme='light'] .agents-modal-sidebar {
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .error-page-detail,
+:root[data-theme='light'] .aquarium-energy-bar-bg {
+  background: var(--surface-alt) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .error-panel-title,
+:root[data-theme='light'] .error-reload-btn,
+:root[data-theme='light'] .connector-error,
+:root[data-theme='light'] .connector-error-close,
+:root[data-theme='light'] .tasks-error,
+:root[data-theme='light'] .tasks-error-close,
+:root[data-theme='light'] .agents-error,
+:root[data-theme='light'] .agents-error-close {
+  color: var(--error) !important;
+}
+:root[data-theme='light'] .tasks-item-detail strong,
+:root[data-theme='light'] .tasks-item-step-label--done,
+:root[data-theme='light'] .tasks-item-step-label--active,
+:root[data-theme='light'] .agents-card-engine-value,
+:root[data-theme='light'] .agents-permission-rules code,
+:root[data-theme='light'] .agents-modal-sidebar-btn:hover {
+  color: var(--text-main) !important;
+}
+:root[data-theme='light'] .agents-infra-slider::-webkit-slider-thumb {
+  background: var(--accent) !important;
+  border-color: var(--surface) !important;
+}
+
+
+/* Additional warm-theme refinements for legacy controls and floating panels. */
+:root[data-theme='light'] .aquarium-speech-bubble,
+:root[data-theme='light'] .aquarium-info-panel {
+  background: var(--surface) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+:root[data-theme='light'] .agents-toggle {
+  background: var(--surface-alt) !important;
+  border-color: var(--border-strong) !important;
+}
+:root[data-theme='light'] .agents-toggle--checked {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme='light'] .agents-toggle-knob {
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.18);
+}
+:root[data-theme='light'] .tasks-filter-btn--active,
+:root[data-theme='light'] .tasks-filter-btn--active:hover {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+:root[data-theme='light'] .agents-card-avatar--paused {
+  background: var(--surface-alt) !important;
+  border-color: var(--border-default) !important;
+}
+:root[data-theme='light'] .agents-modal-header-status--paused,
+:root[data-theme='light'] .agents-permission-effect--ask,
+:root[data-theme='light'] .agents-card-stat-value--warn {
+  color: var(--warning) !important;
+}
+:root[data-theme='light'] .agents-permission-effect--deny {
+  color: var(--error) !important;
+}
+:root[data-theme='light'] .agents-modal-sidebar-btn:hover {
+  background: var(--accent-tint) !important;
+}
+:root[data-theme='light'] .agents-toggle:focus-visible,
+:root[data-theme='light'] .provider-search-input:focus {
+  outline-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme='light'] .provider-tab-btn--active {
+  border-bottom-color: var(--accent) !important;
+}
+:root[data-theme='light'] .provider-rep-bar {
+  background: var(--surface-alt);
+}
+:root[data-theme='light'] .agents-obs-entry-time {
+  color: var(--accent) !important;
+}
+
+
+:root[data-theme='light'] .water-ripple {
+  border-color: var(--terracotta);
+}
+:root[data-theme='light'] .tasks-item-step-icon--dot {
+  border-color: var(--border-strong) !important;
+}
+:root[data-theme='light'] .provider-action-btn--remove:hover,
+:root[data-theme='light'] .provider-action-btn--danger {
+  color: var(--error) !important;
+}
+
+:root[data-theme='light'] .modal-error {
+  color: var(--error) !important;
+}
+
+
+/* Brand accents for legacy blue controls in the warm light theme. */
+:root[data-theme='light'] .provider-action-btn--sandbox,
+:root[data-theme='light'] .provider-action-btn--sandbox:hover,
+:root[data-theme='light'] .provider-highlight,
+:root[data-theme='light'] .connector-add-icon-box,
+:root[data-theme='light'] .modal-step-number,
+:root[data-theme='light'] .modal-dot--done,
+:root[data-theme='light'] .tasks-item-id,
+:root[data-theme='light'] .agents-filter-btn--active,
+:root[data-theme='light'] .agents-view-btn--active,
+:root[data-theme='light'] .agents-card-avatar--active,
+:root[data-theme='light'] .agents-modal-header-icon,
+:root[data-theme='light'] .agents-tool-item--equipped,
+:root[data-theme='light'] .agents-infra-value-badge {
+  background: var(--accent-tint) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+:root[data-theme='light'] .provider-sla-toggle,
+:root[data-theme='light'] .modal-dot--active,
+:root[data-theme='light'] .agents-tool-icon--equipped {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+:root[data-theme='light'] .modal-sidebar-header-icon,
+:root[data-theme='light'] .vault-icon-box {
+  background: linear-gradient(135deg, var(--terracotta), var(--accent)) !important;
+  border-color: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+:root[data-theme='light'] .modal-sidebar-footer-title,
+:root[data-theme='light'] .tasks-item-detail-highlight,
+:root[data-theme='light'] .agents-config-optimize,
+:root[data-theme='light'] .agents-tool-name--equipped {
+  color: var(--accent) !important;
+}
+:root[data-theme='light'] .connector-security-banner {
+  background: linear-gradient(135deg, var(--success-tint), var(--accent-tint)) !important;
+  border-color: var(--border-default) !important;
+}
+
+:root[data-theme='light'] .agents-tool-item--equipped {
+  color: var(--text-main) !important;
 }

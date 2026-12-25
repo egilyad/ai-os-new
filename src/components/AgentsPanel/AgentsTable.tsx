@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pause, Play, Copy, Trash2, Settings2 } from 'lucide-react';
 import { AgentAvatar } from './AgentAvatar';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import type { AgentWithStats } from './AgentsPanelContext';
 
 interface AgentsTableProps {
@@ -91,6 +91,9 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                         {agents.map((agent) => {
                             const stats = agentStats[agent.id];
                             const identity = resolveAgentIdentity(agent.id);
+                            const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+                                ? identity.displayName
+                                : agent.name;
                             const calls = stats?.calls ?? 0;
                             const latency = stats?.latency ?? 0;
                             const isActive = agent.status === 'active';
@@ -100,7 +103,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                     onClick={() => onSelect(agent.id)}
                                     role="button"
                                     tabIndex={0}
-                                    aria-label={`${agent.name} - ${agent.role} - ${agent.status}`}
+                                    aria-label={`${displayName} - ${agent.role} - ${agent.status}`}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault();
@@ -131,7 +134,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                         >
                                             <AgentAvatar
                                                 agentId={agent.id}
-                                                name={agent.name}
+                                                name={displayName}
                                                 size={40}
                                                 emoji={identity.avatar.emoji}
                                                 color={identity.avatar.color}
@@ -147,7 +150,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                                         textOverflow: 'ellipsis',
                                                     }}
                                                 >
-                                                    {agent.name}
+                                                    {displayName}
                                                 </div>
                                                 <div
                                                     style={{
@@ -207,7 +210,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                         {agent.providerId === 'Auto'
                                             ? 'Smart Router'
                                             : agent.providerId}
-                                        {agent.model !== 'auto'
+                                        {typeof agent.model === 'string' && agent.model !== 'auto'
                                             ? ` · ${agent.model.split('/').pop()?.split(':').pop()}`
                                             : ''}
                                     </td>
@@ -277,7 +280,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                             <button
                                                 onClick={() => onSelect(agent.id)}
                                                 title="Configure"
-                                                aria-label={`Configure ${agent.name}`}
+                                                aria-label={`Configure ${displayName}`}
                                                 style={{
                                                     width: 30,
                                                     height: 30,
@@ -302,8 +305,8 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                                 }
                                                 aria-label={
                                                     isActive
-                                                        ? `Pause ${agent.name}`
-                                                        : `Resume ${agent.name}`
+                                                        ? `Pause ${displayName}`
+                                                        : `Resume ${displayName}`
                                                 }
                                                 style={{
                                                     width: 30,
@@ -327,7 +330,7 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                             <button
                                                 onClick={() => onDuplicate(agent.id)}
                                                 title="Duplicate"
-                                                aria-label={`Duplicate ${agent.name}`}
+                                                aria-label={`Duplicate ${displayName}`}
                                                 style={{
                                                     width: 30,
                                                     height: 30,
@@ -345,11 +348,11 @@ export const AgentsTable: React.FC<AgentsTableProps> = ({
                                             </button>
                                             <button
                                                 onClick={() =>
-                                                    onDeleteRequest(agent.id, agent.name)
+                                                    onDeleteRequest(agent.id, displayName)
                                                 }
                                                 disabled={agent.system}
                                                 title={agent.system ? 'Built-in agent' : 'Delete'}
-                                                aria-label={`Delete ${agent.name}`}
+                                                aria-label={`Delete ${displayName}`}
                                                 style={{
                                                     width: 30,
                                                     height: 30,

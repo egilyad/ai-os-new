@@ -20,8 +20,11 @@ describe('wiki integrity', () => {
     it('resolves every [[slug]] reference', () => {
         const broken: string[] = [];
         for (const a of WIKI_ARTICLES) {
-            for (const m of a.body.matchAll(WIKI_LINK)) {
-                if (!slugSet.has(m[1])) broken.push(`${a.slug} -> ${m[1]}`);
+            // Code examples may contain literal double brackets, not wiki links.
+            const prose = a.body.replace(/^\s*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\s*\1\s*$/gm, '').replace(/`[^`\n]*`/g, '');
+            for (const m of prose.matchAll(WIKI_LINK)) {
+                // Only slug-shaped targets are wiki references; prose/code may contain [[...]].
+                if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(m[1]) && !slugSet.has(m[1])) broken.push(`${a.slug} -> ${m[1]}`);
             }
         }
         expect(broken).toEqual([]);

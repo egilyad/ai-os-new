@@ -8,8 +8,9 @@ import { orchestrator } from '../../kernel/instances';
 import { getStatusColor } from '../Common/status-vocabulary';
 import { EVENTS } from '../../kernel/events/event-names';
 import type { AgentHealth } from '../../kernel/contracts/agent-health';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 
 interface AgentLiveState {
     id: string;
@@ -22,7 +23,7 @@ interface AgentLiveState {
     tokens: number;
     lastStep?: string;
     toolsInUse: string[];
-    avatar: { emoji: string; color: string; url?: string };
+    avatar: { emoji: string; color: string; url?: string; visualKind?: RoleVisualKind };
     baseRole?: string;
 }
 
@@ -41,9 +42,9 @@ const getAgentsFromTopology = (): AgentLiveState[] => {
         return {
             id: n.id,
             name:
-                identity.displayName && identity.displayName !== n.id
+                identity.displayName !== UNKNOWN_AGENT_LABEL
                     ? identity.displayName
-                    : n.label || n.id,
+                    : n.label && n.label !== n.id ? n.label : UNKNOWN_AGENT_LABEL,
             status: orchestrator.isNodeDisabled?.(n.id) ? 'paused' : 'idle',
             health: 'healthy',
             model: n.config?.model || 'auto',
@@ -54,6 +55,7 @@ const getAgentsFromTopology = (): AgentLiveState[] => {
                 emoji: identity.avatar.emoji,
                 color: identity.avatar.color,
                 url: identity.avatar.url,
+                visualKind: identity.avatar.visualKind,
             },
             baseRole: identity.baseRole || undefined,
         };
@@ -187,6 +189,7 @@ const AgentLiveBoard: React.FC = () => {
                                     emoji={agent.avatar.emoji}
                                     color={agent.avatar.color}
                                     url={agent.avatar.url}
+                                    visualKind={agent.avatar.visualKind ?? 'general'}
                                 />
                                 {agent.status !== 'idle' && (
                                     <motion.div

@@ -5,7 +5,7 @@
 > Полная документация системы: панели, агенты, дебаты, память, провайдеры, диагностика, история разработки, архитектура и руководства для разработчиков.
 > Страницы автосгенерированы из корпуса Wiki (`scripts/gen-wiki-docs.mjs`). Та же документация доступна в приложении в панели «Wiki».
 
-Всего материалов: **482** в 16 разделах.
+Всего материалов: **491** в 16 разделах.
 
 > Разработчикам: начните с [Обзор для разработчиков](./dev-overview.md), затем [Структура](./dev-layout.md) и [Каталог компонентов](./dev-component-catalog.md).
 
@@ -13,8 +13,8 @@
 
 | Раздел | Материалов |
 | --- | --- |
-| Руководство | 11 |
-| Панели | 156 |
+| Руководство | 13 |
+| Панели | 157 |
 | Агенты | 2 |
 | Дебаты | 3 |
 | Знания и память | 5 |
@@ -28,9 +28,9 @@
 | Разработчикам | 77 |
 | Исследования и технологии | 80 |
 | Аудиты проекта | 8 |
-| Планы и спецификации исследований | 15 |
+| Планы и спецификации исследований | 21 |
 
-## Руководство (11)
+## Руководство (13)
 
 - [SuperAgents OS — полное описание (промт для дебатов/ИИ)](./system-audit-prompt.md) — _verified_
 - [Что такое SuperAgents OS](./what-is.md) — _documented_
@@ -40,13 +40,16 @@
 - [Возможности ОС](./capabilities.md) — _documented_
 - [Как пользоваться панелями](./panels-guide.md) — _verified_
 - [Режимы работы с информацией](./guide-work-modes.md) — _verified_
+- [Wiki-ссылки и связи между статьями](./wikilinks.md) — _verified_
+- [Единая палитра Warm Paper](./theme-warm-paper.md) — _verified_
 - [Карта документации](./docs-index.md) — _verified_
 - [Возможности и сценарии](./scenarios.md) — _verified_
 - [Резервное копирование и восстановление](./guide-backup-restore.md) — _verified_
 
-## Панели (156)
+## Панели (157)
 
 - [Graph Workbench](./panel-graph-workbench.md) — _verified_
+- [AI Graph Builder: пользовательские knowledge-графы](./panel-ai-graph-builder.md) — _documented_
 - [Deep Research](./panel-research-cockpit.md) — _verified_
 - [Панель: Чат](./panel-chat.md) — _verified_
 - [Панель: Обзор (Dashboard)](./panel-dashboard.md) — _verified_
@@ -450,6 +453,8 @@
 
 ## Исследования и технологии (80)
 
+- [Google SpannerCG: граф структуры кода для AI-агентов](./research-google-spannercg.md) — _needs-check_
+- [StarNet: локальная станция для команды AI-агентов](./research-starnet-agent-station.md) — _needs-check_
 - [Библиотека исследований и аналитики](./research-library-index.md) — _documented_
 - [Research Knowledge Map — тематическая карта исследований](./research-knowledge-map.md) — _documented_
 - [Herdr: серия интеграции рантайма](./research-hub-herdr.md) — _documented_
@@ -528,8 +533,6 @@
 - [SuperAgents OS как SaaS-продукт — технико-коммерческое исследование](./research-superagents-os-saas-feasibility-report-ru.md) — _documented_
 - [Herdr — Technology Graph Card](./research-technology-graph-card.md) — _documented_
 - [Теория ограничений Голдратта как когнитивный фреймворк для мультиагентных AI-систем](./research-toc-superagents-os.md) — _documented_
-- [Google SpannerCG: граф структуры кода для AI-агентов](./research-google-spannercg.md) — _needs-check_
-- [StarNet: локальная станция для команды AI-агентов](./research-starnet-agent-station.md) — _needs-check_
 
 ## Аудиты проекта (8)
 
@@ -542,7 +545,7 @@
 - [SuperAgents OS (ai-os-new): аудит и карта пробелов до полноценной мультиагентной системы](./research-gap-analysis-superagents-os.md) — _documented_
 - [OpenReach: Deep Technical Audit — адаптация для этичного education lead generation](./research-openreach-audit-ru-1.md) — _documented_
 
-## Планы и спецификации исследований (15)
+## Планы и спецификации исследований (21)
 
 - [06 — TARGET ARCHITECTURE (предлагаемая)](./research-06-target-architecture.md) — _documented_
 - [07 — SPEC: интеграция SuperAgents OS ↔ herdr-core](./research-07-spec.md) — _documented_
@@ -559,3 +562,9 @@
 - [MegaMemory — Integration Roadmap для SuperAgents OS](./research-megamemory-integration-roadmap.md) — _documented_
 - [SuperAgents OS — Роадмап развития: декабрь 2026 — май 2027](./research-superagents-os-roadmap.md) — _documented_
 - [Topic Graph: дорожная карта развития](./research-topicgraph-roadmap.md) — _documented_
+- [Stochastic Exclusion Search — исходное ТЗ](./component-spec-ses.md) — _documented_
+- [Role Stochastic Search — исходное ТЗ](./component-spec-role-stochastic-search.md) — _documented_
+- [Concept Blending — исходные документы](./component-spec-concept-blending.md) — _documented_
+- [Knowledge Gap Discovery + Enriched Knowledge — общий пакет ТЗ](./component-spec-kgd-ek.md) — _documented_
+- [Topic Research System — исходный пакет исследований](./component-spec-topic-research-system.md) — _documented_
+- [Agent Presence System — исходное исследование](./component-spec-agent-presence.md) — _documented_

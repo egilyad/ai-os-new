@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AgentAvatarService } from './agent-avatar-service';
+import { AgentAvatarService, generateDeterministicAvatar } from './agent-avatar-service';
 
 describe('AgentAvatarService', () => {
     function makeSvc() {
@@ -7,6 +7,14 @@ describe('AgentAvatarService', () => {
     }
 
     describe('generate', () => {
+        it('matches the shared canonical generator for default configuration', () => {
+            const svc = makeSvc();
+            const generated = svc.generate('agent-alpha');
+            expect({ emoji: generated.emoji, color: generated.color }).toEqual(
+                generateDeterministicAvatar('agent-alpha'),
+            );
+        });
+
         it('should produce deterministic avatars for the same agentId', () => {
             const svc = makeSvc();
             const a1 = svc.generate('agent-alpha');
@@ -118,14 +126,14 @@ describe('AgentAvatarService', () => {
             const svc = makeSvc();
             const emojis = svc.getAvailableEmojis();
             expect(emojis.length).toBeGreaterThan(0);
-            expect(emojis).toContain('🔴');
+            expect(emojis).toContain('🤖');
         });
 
         it('should return available colors', () => {
             const svc = makeSvc();
             const colors = svc.getAvailableColors();
             expect(colors.length).toBeGreaterThan(0);
-            expect(colors).toContain('#3498db');
+            expect(colors).toContain('#3b82f6');
         });
     });
 

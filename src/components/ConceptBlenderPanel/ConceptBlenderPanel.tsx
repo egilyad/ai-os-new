@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlaskConical, Zap, RefreshCw, GitMerge } from 'lucide-react';
 import { ConceptBlender } from '../../kernel/services/debate-runtime/concept-blender';
 import { useTranslation } from '../../i18n/useTranslation';
+import StandaloneConceptBlendingWorkspace from './StandaloneConceptBlendingWorkspace';
 import ModuleInfo from '../ModuleInfo';
 import { Button } from '../Common';
 import { useRealAgents } from '../../hooks/useRealAgents';
@@ -14,6 +15,7 @@ export const ConceptBlenderPanel: React.FC = () => {
     const blender = useMemo(() => new ConceptBlender(), []);
     const realAgents = useRealAgents();
     const agents = realAgents;
+    const [activeView, setActiveView] = useState<'debate' | 'standalone'>('debate');
     const [args, setArgs] = useState<BlendArg[]>([]);
     const { args: liveArgs, sessionId, hasLiveDebate } = useDebateArguments();
     const [topic, setTopic] = useState('');
@@ -60,6 +62,10 @@ export const ConceptBlenderPanel: React.FC = () => {
         setResult(r);
     };
 
+    if (activeView === 'standalone') {
+        return <StandaloneConceptBlendingWorkspace onBack={() => setActiveView('debate')} />;
+    }
+
     if (agents.length === 0) {
         return (
             <div style={{ padding: 20, maxWidth: 1100, margin: '0 auto' }}>
@@ -67,13 +73,18 @@ export const ConceptBlenderPanel: React.FC = () => {
                     style={{
                         padding: 24,
                         textAlign: 'center',
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         fontSize: 14,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 10,
                     }}
                 >
-                    No agents available — register agents in the topology to blend concepts.
+                    No agents available — the legacy debate helper requires registered agents.
+                    <div style={{ marginTop: 12 }}>
+                        <Button variant="primary" onClick={() => setActiveView('standalone')}>
+                            Open standalone six-phase workspace
+                        </Button>
+                    </div>
                 </div>
             </div>
         );
@@ -92,7 +103,7 @@ export const ConceptBlenderPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <FlaskConical size={22} color="#a855f7" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Concept Blender — {t('nav.concept_blender')}
                 </h2>
                 <span
@@ -101,7 +112,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                         padding: '2px 8px',
                         borderRadius: 6,
                         background: 'rgba(168,85,247,0.15)',
-                        color: '#c4b5fd',
+                        color: 'var(--text-main)',
                         fontWeight: 600,
                     }}
                 >
@@ -118,11 +129,12 @@ export const ConceptBlenderPanel: React.FC = () => {
                 >
                     Live
                 </span>
+                <Button variant="ghost" onClick={() => setActiveView('standalone')}>
+                    Standalone six-phase workflow
+                </Button>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
-                When deadlocked, invents new frameworks combining opposing concepts
-                (Efficiency+Equity → Regenerative Equilibrium). Detects stalemate via triggers
-                (`you're ignoring`, `as I already said`, `circular`, `irreconcilable`) + intensity.
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                Two complementary workflows: direct six-phase conceptual blending with persisted checkpoints, and the legacy debate-deadlock helper below.
             </p>
 
             <div
@@ -132,7 +144,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(168,85,247,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -143,7 +155,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -153,9 +165,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -172,7 +184,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -186,9 +198,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -199,7 +211,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         flex: 1,
                         minWidth: 300,
                     }}
@@ -211,9 +223,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -255,15 +267,15 @@ export const ConceptBlenderPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -277,9 +289,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -292,7 +304,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                                 padding: '10px 12px',
                                 borderRadius: 8,
                                 background: 'rgba(239,68,68,0.08)',
-                                border: 'var(--1px solid var(--error-tint))',
+                                border: '1px solid var(--error-tint)',
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: 6,
@@ -317,16 +329,16 @@ export const ConceptBlenderPanel: React.FC = () => {
                                 >
                                     DEADLOCK
                                 </span>
-                                <span style={{ fontSize: 11, color: 'var(--slate-400)' }}>
+                                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                     intensity {(deadlock.intensity * 100).toFixed(0)}% · stalemate{' '}
                                     {deadlock.stalemateRounds} rounds
                                 </span>
                             </div>
                             <div
-                                style={{ fontSize: 13, color: 'var(--slate-200)', fontWeight: 600 }}
+                                style={{ fontSize: 13, color: 'var(--text-main)', fontWeight: 600 }}
                             >
                                 {deadlock.clashingConcepts[0]}{' '}
-                                <span style={{ color: 'var(--slate-500)' }}>vs</span>{' '}
+                                <span style={{ color: 'var(--text-muted)' }}>vs</span>{' '}
                                 {deadlock.clashingConcepts[1]}
                             </div>
                             <div
@@ -345,15 +357,15 @@ export const ConceptBlenderPanel: React.FC = () => {
                                     }}
                                 />
                             </div>
-                            <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                 present: {deadlock.present ? 'true' : 'false'}
                             </div>
                         </div>
                     )}
-                    <div style={{ marginTop: 10, fontSize: 11, color: 'var(--slate-500)' }}>
+                    <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)' }}>
                         Triggers: `you're ignoring` / `as I already said` / `circular` /
                         `irreconcilable` + intensity = hits/6. See{' '}
-                        <code style={{ color: '#c4b5fd' }}>concept-blender.ts:8</code>.
+                        <code style={{ color: 'var(--text-main)' }}>concept-blender.ts:8</code>.
                     </div>
                 </div>
 
@@ -361,15 +373,15 @@ export const ConceptBlenderPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -384,9 +396,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -399,9 +411,9 @@ export const ConceptBlenderPanel: React.FC = () => {
                                     padding: '10px 12px',
                                     borderRadius: 8,
                                     background: 'rgba(34,197,94,0.08)',
-                                    border: 'var(--1px solid var(--success-tint))',
+                                    border: '1px solid var(--success-tint)',
                                     fontSize: 12,
-                                    color: 'var(--slate-300)',
+                                    color: 'var(--text-main)',
                                     lineHeight: 1.5,
                                 }}
                             >
@@ -414,8 +426,8 @@ export const ConceptBlenderPanel: React.FC = () => {
                                     style={{
                                         padding: '10px 12px',
                                         borderRadius: 8,
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        background: 'var(--surface-alt)',
+                                        border: '1px solid var(--border)',
                                     }}
                                 >
                                     <div
@@ -438,14 +450,14 @@ export const ConceptBlenderPanel: React.FC = () => {
                                         >
                                             {b.name}
                                         </span>
-                                        <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             {b.parentA} + {b.parentB}
                                         </span>
                                     </div>
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-300)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                             marginBottom: 4,
                                         }}
@@ -455,7 +467,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             fontStyle: 'italic',
                                         }}
                                     >
@@ -464,7 +476,7 @@ export const ConceptBlenderPanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginTop: 4,
                                         }}
                                     >

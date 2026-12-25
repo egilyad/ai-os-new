@@ -160,7 +160,7 @@ const CrystalVaultPanel: React.FC = () => {
             <div
                 style={{
                     padding: '1rem 1.25rem 0.6rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--border-subtle)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -169,11 +169,11 @@ const CrystalVaultPanel: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Gem size={18} color="#10b981" />
                     <span
-                        style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--slate-50)' }}
+                        style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)' }}
                     >
                         {t('lenses_crystal.title')}
                     </span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--slate-500)' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                         {crystals.length} {t('lenses_crystal.total')}
                     </span>
                 </div>
@@ -186,9 +186,9 @@ const CrystalVaultPanel: React.FC = () => {
                         style={{
                             padding: '0.45rem 0.8rem',
                             borderRadius: 7,
-                            border: 'var(--1px solid var(--border-default))',
+                            border: '1px solid var(--border-default)',
                             background: 'transparent',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-muted)',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
@@ -203,9 +203,9 @@ const CrystalVaultPanel: React.FC = () => {
                         style={{
                             padding: '0.45rem 0.8rem',
                             borderRadius: 7,
-                            border: 'var(--1px solid var(--border-default))',
+                            border: '1px solid var(--border-default)',
                             background: 'transparent',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-muted)',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
@@ -239,7 +239,7 @@ const CrystalVaultPanel: React.FC = () => {
             <div
                 style={{
                     padding: '0.5rem 1rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.03)',
+                    borderBottom: '1px solid var(--border-subtle)',
                     display: 'flex',
                     gap: 6,
                     alignItems: 'center',
@@ -268,7 +268,7 @@ const CrystalVaultPanel: React.FC = () => {
                                 fontSize: '0.72rem',
                                 fontWeight: 600,
                                 background: active ? `${color}20` : 'transparent',
-                                color: active ? color : 'var(--slate-500)',
+                                color: active ? color : 'var(--text-muted)',
                             }}
                         >
                             {s === 'all'
@@ -300,7 +300,7 @@ const CrystalVaultPanel: React.FC = () => {
                             background: 'none',
                             border: 'none',
                             outline: 'none',
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             fontSize: '0.75rem',
                             minWidth: 180,
                         }}
@@ -317,7 +317,7 @@ const CrystalVaultPanel: React.FC = () => {
                         background: 'rgba(239,68,68,0.08)',
                         border: '1px solid rgba(239,68,68,0.25)',
                         fontSize: '0.75rem',
-                        color: '#fca5a5',
+                        color: '#b91c1c',
                     }}
                 >
                     {error.slice(0, 200)}
@@ -328,7 +328,7 @@ const CrystalVaultPanel: React.FC = () => {
             <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem 1rem' }}>
                 {filtered.length === 0 ? (
                     <div
-                        style={{ textAlign: 'center', padding: '3rem', color: 'var(--slate-500)' }}
+                        style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}
                     >
                         <Gem size={40} opacity={0.25} style={{ marginBottom: '0.75rem' }} />
                         <div style={{ fontSize: '0.9rem' }}>{t('lenses_crystal.empty')}</div>
@@ -391,9 +391,9 @@ const SupersedeModal: React.FC<{
                 style={{
                     width: 460,
                     maxWidth: '90vw',
-                    background: 'var(--slate-800)',
+                    background: 'var(--bg-panel)',
                     borderRadius: 12,
-                    border: 'var(--1px solid var(--border-subtle))',
+                    border: '1px solid var(--border-subtle)',
                     padding: '1.25rem',
                 }}
             >
@@ -401,7 +401,7 @@ const SupersedeModal: React.FC<{
                     style={{
                         fontSize: '0.9rem',
                         fontWeight: 700,
-                        color: 'var(--slate-50)',
+                        color: 'var(--text-main)',
                         marginBottom: '0.75rem',
                     }}
                 >
@@ -410,7 +410,7 @@ const SupersedeModal: React.FC<{
                 <div
                     style={{
                         fontSize: '0.72rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         marginBottom: '0.5rem',
                     }}
                 >
@@ -425,10 +425,10 @@ const SupersedeModal: React.FC<{
                         width: '100%',
                         boxSizing: 'border-box',
                         background: 'var(--bg-elevated)',
-                        border: 'var(--1px solid var(--border-subtle))',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: 6,
                         padding: '0.5rem 0.6rem',
-                        color: 'var(--slate-200)',
+                        color: 'var(--text-main)',
                         fontSize: '0.8rem',
                         outline: 'none',
                         resize: 'vertical',
@@ -446,7 +446,7 @@ const SupersedeModal: React.FC<{
                             borderRadius: 7,
                             border: 'none',
                             background: 'var(--warning)',
-                            color: 'var(--slate-800)',
+                            color: '#022c22',
                             fontWeight: 700,
                             fontSize: '0.8rem',
                             cursor: 'pointer',
@@ -460,9 +460,9 @@ const SupersedeModal: React.FC<{
                         style={{
                             padding: '0.5rem 1rem',
                             borderRadius: 7,
-                            border: 'var(--1px solid var(--border-default))',
+                            border: '1px solid var(--border-default)',
                             background: 'transparent',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-muted)',
                             fontSize: '0.8rem',
                             cursor: 'pointer',
                         }}

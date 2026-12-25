@@ -23,18 +23,18 @@ button {
 
 /* ---- Common Utilities ---- */
 .glass-panel {
-  background: rgba(17, 17, 20, 0.5);
+  background: var(--header-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 [data-theme='light'] .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-md);
 }
 
 .pulsing {
@@ -74,23 +74,23 @@ button {
 
 .btn-primary {
   background: var(--accent-color);
-  color: white;
+  color: var(--on-accent);
   border: none;
   border-radius: 10px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 .btn-primary:hover {
-  background: #2563eb;
+  background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 6px 16px var(--accent-glow);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-alt);
   color: var(--text-main);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -100,8 +100,8 @@ button {
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: #3f3f46;
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
 }
 
 .btn {
@@ -124,45 +124,45 @@ button {
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-alt);
   color: var(--text-muted);
   border: 1px solid var(--border);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: #3f3f46;
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
-  background: #ef4444;
-  color: white;
+  background: var(--error);
+  color: var(--on-accent);
   border: none;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
 }
 
 .btn-danger:hover {
-  background: #dc2626;
+  background: var(--error-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
 }
 
 .btn-accent {
-  background: #f59e0b;
-  color: #0b1220;
+  background: var(--warning);
+  color: var(--on-warning);
   border: none;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
 }
 
 .btn-accent:hover {
-  background: #d97706;
+  background: var(--warning-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
 }
 
 .btn-warning {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
+  background: var(--warning-tint);
+  color: var(--text-main);
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
@@ -172,27 +172,27 @@ button {
 }
 
 .btn-neutral {
-  background: #64748b;
-  color: white;
+  background: var(--text-secondary);
+  color: var(--on-accent);
   border: none;
   box-shadow: 0 4px 12px rgba(100, 116, 139, 0.2);
 }
 
 .btn-neutral:hover {
-  background: #475569;
+  background: var(--text-main);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(100, 116, 139, 0.3);
 }
 
 .btn-success {
   background: var(--success);
-  color: white;
+  color: var(--on-accent);
   border: none;
   box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
 }
 
 .btn-success:hover {
-  background: #16a34a;
+  background: var(--success);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
 }
@@ -209,7 +209,7 @@ button {
 }
 
 .hover-bright:hover {
-  background: rgba(255, 255, 255, 0.02) !important;
+  background: var(--surface-alt) !important;
 }
 
 ::-webkit-scrollbar {
@@ -223,7 +223,7 @@ button {
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: var(--border-strong);
 }
 
 /* Animation Utilities */
@@ -270,7 +270,7 @@ button {
 
 /* Focus visible for keyboard nav */
 :focus-visible {
-  outline: 2px solid #a855f7;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -298,4 +298,44 @@ div:focus:not(:focus-visible) {
   .spinning {
     animation: none !important;
   }
+}
+
+
+/* TipTap editor surfaces follow the active semantic theme. */
+.rich-text-editor__content .tiptap {
+  min-height: 8rem;
+  color: var(--text-main);
+  background: var(--surface);
+  line-height: 1.6;
+  outline: none;
+}
+.rich-text-editor__content .tiptap p.is-editor-empty:first-child::before {
+  color: var(--text-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.rich-text-editor__content .tiptap pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  color: var(--text-main);
+  background: var(--surface-alt);
+}
+.rich-text-editor__content .tiptap code {
+  color: var(--text-main);
+  background: var(--surface-alt);
+  border-radius: 4px;
+  padding: 0.1rem 0.25rem;
+}
+.rich-text-editor__content .tiptap blockquote {
+  border-left: 3px solid var(--accent);
+  margin: 0.75rem 0;
+  padding-left: 0.9rem;
+  color: var(--text-secondary);
+}
+.rich-text-editor__content .tiptap hr {
+  border: 0;
+  border-top: 1px solid var(--border-default);
 }

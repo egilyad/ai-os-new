@@ -16,7 +16,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { eventBus, EVENTS } from '../../kernel/instances';
 import { glassPanel } from '../../styles/common';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 export interface ActivityEvent {
     id: string;
@@ -64,9 +64,11 @@ const lifecycleColors: Record<string, string> = {
     idle: '#8b5cf6',
 };
 
-const getAgentName = (id: string): string => {
+const getAgentName = (id: string, fallbackName?: string): string => {
     const identity = resolveAgentIdentity(id);
-    return identity.displayName || id;
+    if (identity.displayName !== UNKNOWN_AGENT_LABEL) return identity.displayName;
+    const fallback = fallbackName?.trim();
+    return fallback && fallback !== id ? fallback : UNKNOWN_AGENT_LABEL;
 };
 
 export const LiveActivityStream: React.FC = () => {
@@ -165,7 +167,7 @@ export const LiveActivityStream: React.FC = () => {
                 pushEvent({
                     type: 'spawn',
                     agentId: d.id,
-                    agentName: d.name || getAgentName(d.id),
+                    agentName: getAgentName(d.id, d.name),
                     message: `Agent spawned${d.name ? `: ${d.name}` : ''}`,
                     timestamp: Date.now(),
                     status: 'ready',
@@ -198,7 +200,7 @@ export const LiveActivityStream: React.FC = () => {
                         type: 'handoff',
                         agentId: d.from || 'unknown',
                         agentName: d.from ? getAgentName(d.from) : 'unknown',
-                        message: `Handoff ${d.from || '?'} → ${d.to || '?'}`,
+                        message: `Handoff ${d.from ? getAgentName(d.from) : '?'} → ${d.to ? getAgentName(d.to) : '?'}`,
                         detail: d.reason,
                         timestamp: Date.now(),
                     });

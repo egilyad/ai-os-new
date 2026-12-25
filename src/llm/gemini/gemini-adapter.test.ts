@@ -1,7 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
-import { GeminiAdapter } from './gemini-adapter';
+import { GeminiAdapter, resolveGeminiModel } from './gemini-adapter';
+import { GEMINI_MODEL_CONFIG } from '../../kernel/utils/provider-default-models';
 import { LLMHttpClient } from '../http/llm-http-client';
 import type { ChatMessage } from '../core/types';
+
+describe('GeminiAdapter model defaults', () => {
+    it('uses the central Free Tier chat model for empty and auto selections', () => {
+        expect(resolveGeminiModel('')).toBe(GEMINI_MODEL_CONFIG.chat);
+        expect(resolveGeminiModel('auto')).toBe(GEMINI_MODEL_CONFIG.chat);
+        expect(resolveGeminiModel('gemini-3.1-flash-lite')).toBe('gemini-3.1-flash-lite');
+    });
+});
 
 describe('GeminiAdapter', () => {
     const mockHttpClient = {

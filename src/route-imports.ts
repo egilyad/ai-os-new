@@ -4,8 +4,18 @@ import { PanelSkeleton } from './components/Common/Skeleton';
 import { TECHNIQUE_PANEL_COMPONENTS } from './components/TechniquePanels/technique-panels-bundle';
 
 // ── Lazy panels ───────────────────────────────────────────────────────────────
+const ComponentRegistryPageLazy = React.lazy(
+    () => import('./components/ComponentRegistry/ComponentRegistryPage'),
+);
+
 const StochasticSearchPanelLazy = React.lazy(
     () => import('./components/StochasticSearchPanel/StochasticSearchPanel'),
+);
+const StochasticExclusionSearchPanelLazy = React.lazy(
+    () => import('./components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel'),
+);
+const RoleStochasticSearchPanelLazy = React.lazy(
+    () => import('./components/RoleStochasticSearchPanel/RoleStochasticSearchPanel'),
 );
 const MissionControl = React.lazy(() => import('./components/LiveCognition/MissionControl'));
 const LiveWorkspace = React.lazy(() => import('./components/LiveCognition/LiveWorkspace'));
@@ -112,6 +122,7 @@ const DebateLivePanel = React.lazy(() => import('./components/DebateLive/DebateL
 const PolicyEditorPanelLazy = React.lazy(() => import('./components/PolicyEditorPanel'));
 const RolesConsortiaPanel = React.lazy(() => import('./components/RolesPanel/RolesConsortiaPanel'));
 const ResearchHubLazy = React.lazy(() => import('./components/ResearchHub'));
+const TopicResearchPanelLazy = React.lazy(() => import('./components/TopicResearchPanel/TopicResearchPanel'));
 const ResearchCockpitPanelLazy = React.lazy(
     () => import('./components/ResearchCockpit/ResearchCockpit'),
 );
@@ -234,6 +245,8 @@ const ProviderManagerLazy = React.lazy(
     () => import('./components/ProviderManager/ProviderManager'),
 );
 const AgentsPanelLazy = React.lazy(() => import('./components/AgentsPanel/AgentsPanel'));
+const PresencePanelLazy = React.lazy(() => import('./components/PresencePanel/PresencePanel'));
+const AIGraphBuilderPanelLazy = React.lazy(() => import('./components/AIGraphBuilderPanel/AIGraphBuilderPanel'));
 const AssistantPanelLazy = React.lazy(() => import('./components/Assistant/AssistantPanel'));
 const ToolsPanelLazy = React.lazy(() => import('./components/ToolsPanel/ToolsPanel'));
 const ConnectorsPanelLazy = React.lazy(
@@ -314,6 +327,8 @@ const IncentiveDetectorPanelLazy = React.lazy(
 const ConceptBlenderPanelLazy = React.lazy(
     () => import('./components/ConceptBlenderPanel/ConceptBlenderPanel'),
 );
+const KnowledgeGapDiscoveryPanelLazy = React.lazy(() => import('./components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel'));
+const EnrichedKnowledgePanelLazy = React.lazy(() => import('./components/EnrichedKnowledgePanel/EnrichedKnowledgePanel'));
 const SimilarityPanelLazy = React.lazy(
     () => import('./components/SimilarityPanel/SimilarityPanel'),
 );
@@ -358,6 +373,7 @@ const PluginMarketplacePanelLazy = React.lazy(() => import('./components/PluginM
 // Component map: nav id → React component (dashboard handled manually for onNavigate)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
+    'component-registry': ComponentRegistryPageLazy,
     ...TECHNIQUE_PANEL_COMPONENTS,
     analytics: AnalyticsPanelLazy,
     pricing: PricingPanel,
@@ -385,6 +401,16 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'debates-manager': DebatesManagerPanel,
     topics: TopicSuggesterPanel,
     agents: AgentsPanelLazy,
+    presence: PresencePanelLazy,
+    'component-stochastic-exclusion-search': StochasticExclusionSearchPanelLazy,
+    'component-role-stochastic-search': RoleStochasticSearchPanelLazy,
+    'component-concept-blending': ConceptBlenderPanelLazy,
+    'component-knowledge-gap-discovery': KnowledgeGapDiscoveryPanelLazy,
+    'component-enriched-knowledge': EnrichedKnowledgePanelLazy,
+    'component-topic-research-system': TopicResearchPanelLazy,
+    'component-agent-presence-system': PresencePanelLazy,
+    'component-ai-graph-builder': AIGraphBuilderPanelLazy,
+    'ai-graph-builder': AIGraphBuilderPanelLazy,
     assistant: AssistantPanelLazy,
     roles: RolesPanelLazy,
     'roles-consortia': RolesConsortiaPanel,
@@ -453,7 +479,10 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'obs-gaps': ObsGaps,
     'debate-system-research': DebateSystemResearch,
     'research-engine': ResearchHubLazy,
+    'topic-research': TopicResearchPanelLazy,
     'stochastic-search': StochasticSearchPanelLazy,
+    'stochastic-exclusion-search': StochasticExclusionSearchPanelLazy,
+    'role-stochastic-search': RoleStochasticSearchPanelLazy,
     'research-cockpit': ResearchCockpitPanelLazy,
     skills: SkillsPanelLazy,
     tools: ToolsPanelLazy,
@@ -550,6 +579,7 @@ export const PANEL_COMPONENTS: Record<string, React.ComponentType<any>> = {
     'meta-agent': MetaAgentPanelLazy,
     'outcome-forecaster': OutcomeForecasterPanelLazy,
     'concept-blender': ConceptBlenderPanelLazy,
+    'knowledge-gap-discovery': KnowledgeGapDiscoveryPanelLazy,
     'belief-mining': BeliefMiningPanelLazy,
     'minimax-planner': MinimaxPlannerPanelLazy,
     'expert-witness': ExpertWitnessPanelLazy,
@@ -592,3 +622,4 @@ export const PanelLoader: React.FC<{ name: string; children: React.ReactNode }> 
         children: inner,
     });
 };
+

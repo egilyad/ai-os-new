@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { AlertCircle, Brain, Circle, Thermometer } from 'lucide-react';
+import { AlertCircle, Brain, Thermometer } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import type {
     DebateSessionSnapshot,
@@ -9,6 +9,8 @@ import type {
 import { TopologyDiagram } from './TopologyDiagram';
 import { PhaseTimeline } from './PhaseTimeline';
 import { AGENT_COLORS } from './debate-runtime-constants';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 import { grid2, h3Section, iconMarginRight, textSecondary } from '../../styles/common';
 
 interface SessionOverviewTabProps {
@@ -25,6 +27,9 @@ export function SessionOverviewTab({
     cognitivePressure,
 }: SessionOverviewTabProps) {
     const { t } = useTranslation();
+    const thinkingAgentName = thinkingAgentId
+        ? resolveAgentIdentity(thinkingAgentId).displayName
+        : undefined;
     return (
         <div style={grid2}>
             <div>
@@ -77,7 +82,9 @@ export function SessionOverviewTab({
                                 }}
                             />
                             {t('debate_runtime.thinking', {
-                                agent: thinkingAgentId,
+                                agent: thinkingAgentName === UNKNOWN_AGENT_LABEL
+                                    ? UNKNOWN_AGENT_LABEL
+                                    : thinkingAgentName ?? UNKNOWN_AGENT_LABEL,
                             })}
                         </motion.span>
                     )}
@@ -89,7 +96,10 @@ export function SessionOverviewTab({
                         gap: '0.4rem',
                     }}
                 >
-                    {selected.agentStates.map((a) => (
+                    {selected.agentStates.map((a) => {
+                        const identity = resolveAgentIdentity(a.agentId);
+                        const displayName = identity.displayName;
+                        return (
                         <div
                             key={a.agentId}
                             style={{
@@ -101,10 +111,15 @@ export function SessionOverviewTab({
                                 background: `${AGENT_COLORS[a.phase]}10`,
                             }}
                         >
-                            <Circle
-                                size={8}
-                                fill={AGENT_COLORS[a.phase]}
-                                color={AGENT_COLORS[a.phase]}
+                            <AgentAvatar
+                                agentId={a.agentId}
+                                name={identity.displayName}
+                                size={26}
+                                visualKind={identity.avatar.visualKind ?? 'general'}
+                                url={identity.avatar.url}
+                                color={identity.avatar.color}
+                                emoji={identity.avatar.emoji}
+                                status={a.phase === 'errored' || a.phase === 'rate-limited' || a.phase === 'timed-out' ? 'error' : a.phase === 'thinking' || a.phase === 'streaming' ? 'active' : undefined}
                             />
                             <span
                                 style={{
@@ -113,7 +128,7 @@ export function SessionOverviewTab({
                                     fontWeight: 500,
                                 }}
                             >
-                                {a.agentId}
+                                {displayName}
                             </span>
                             <span
                                 style={{
@@ -132,7 +147,8 @@ export function SessionOverviewTab({
                                 </span>
                             )}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
 

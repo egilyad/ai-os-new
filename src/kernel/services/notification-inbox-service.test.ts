@@ -19,10 +19,10 @@ function fakeDb() {
     const store = new Map<string, unknown>();
     return {
         store,
-        getKv: vi.fn(async <T>(id: string): Promise<T | null> => (store.get(id) as T) ?? null),
-        setKv: vi.fn(async <T>(id: string, value: T): Promise<void> => {
+        getKv: async <T>(id: string): Promise<T | null> => (store.get(id) as T) ?? null,
+        setKv: async <T>(id: string, value: T): Promise<void> => {
             store.set(id, value);
-        }),
+        },
     };
 }
 

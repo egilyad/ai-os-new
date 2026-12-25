@@ -53,7 +53,7 @@ function RuleCard({
     return (
         <div
             style={{
-                background: rule.enabled ? 'rgba(168,85,247,0.04)' : 'rgba(0,0,0,0.02)',
+                background: rule.enabled ? 'rgba(168,85,247,0.04)' : 'var(--surface-alt)',
                 border: `1px solid ${rule.enabled ? 'rgba(168,85,247,0.15)' : 'rgba(0,0,0,0.06)'}`,
                 borderRadius: 10,
                 padding: 12,
@@ -580,7 +580,7 @@ export default function SmartRoutingPanel() {
                                 style={{
                                     fontSize: '0.8rem',
                                     padding: '6px 10px',
-                                    background: 'rgba(0,0,0,0.02)',
+                                    background: 'var(--surface-alt)',
                                     borderRadius: 6,
                                     display: 'flex',
                                     justifyContent: 'space-between',
@@ -630,7 +630,7 @@ const inputStyle: React.CSSProperties = {
     borderRadius: 6,
     padding: '6px 10px',
     fontSize: '0.85rem',
-    background: 'rgba(0,0,0,0.02)',
+    background: 'var(--surface-alt)',
     color: 'inherit',
     width: '100%',
     marginTop: 4,

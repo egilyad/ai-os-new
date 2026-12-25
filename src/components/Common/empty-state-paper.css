@@ -1,0 +1,19 @@
+/* Shared empty-state surface. Keep illustrations decorative and text readable. */
+.sa-empty-state {
+  text-align:center; padding:2.5rem 1rem; color:var(--text-muted);
+}
+.sa-empty-state__icon {
+  display:flex; justify-content:center; align-items:center;
+  width:56px; height:56px; margin:0 auto .85rem;
+  color:var(--accent, #a65d40); background:var(--surface-alt, #f5eadc);
+  border:1px solid var(--border-default, #d7c5b4); border-radius:16px;
+}
+.sa-empty-state__title { font-size:.9rem; font-weight:600; color:var(--text-primary); margin-bottom:.3rem; }
+.sa-empty-state__description { font-size:.8rem; line-height:1.5; margin:.25rem auto 0; max-width:360px; }
+.sa-empty-state__action {
+  margin-top:.8rem; padding:.45rem .95rem; border-radius:8px;
+  border:1px solid var(--border-default); background:var(--surface-alt);
+  color:var(--text-primary); cursor:pointer; font-size:.8rem; font-weight:600;
+}
+.sa-empty-state__action:hover { border-color:var(--accent, #a65d40); }
+.sa-empty-state__action:focus-visible { outline:2px solid var(--accent, #a65d40); outline-offset:3px; }

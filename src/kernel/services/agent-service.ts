@@ -103,27 +103,29 @@ export class AgentService implements IAgentResolver {
         this.deps = deps;
     }
 
-    private _initialized = false;
+    private initPromise: Promise<void> | null = null;
 
-    async init() {
-        if (this._initialized) return;
-        this._initialized = true;
+    init(): Promise<void> {
+        if (this.initPromise) return this.initPromise;
         this.setupListeners();
-        await this.load();
-        await this.loadGroups();
-        await this.loadTopologyOverrides();
-        if (typeof window !== 'undefined') {
-            this._onUnload = () => {
-                this.deps.database.setKv(STATS_KEY, Object.fromEntries(this.stats));
-                this.deps.database.setKv(GROUPS_KEY, this.groups);
-                this.persistTopology(true);
-            };
-            window.addEventListener('beforeunload', this._onUnload);
-        }
+        this.initPromise = (async () => {
+            await this.load();
+            await this.loadGroups();
+            await this.loadTopologyOverrides();
+            if (typeof window !== 'undefined') {
+                this._onUnload = () => {
+                    this.deps.database.setKv(STATS_KEY, Object.fromEntries(this.stats));
+                    this.deps.database.setKv(GROUPS_KEY, this.groups);
+                    this.persistTopology(true);
+                };
+                window.addEventListener('beforeunload', this._onUnload);
+            }
+        })();
+        return this.initPromise;
     }
 
     destroy() {
-        this._initialized = false;
+        this.initPromise = null;
         this.unsubs.forEach((u) => u());
         if (this.persistDebounceTimer) {
             clearTimeout(this.persistDebounceTimer);
@@ -604,6 +606,7 @@ export class AgentService implements IAgentResolver {
         const avatar: ResolvedAgentAvatar | undefined =
             avatarCfg && typeof avatarCfg === 'object'
                 ? {
+                      visualKind: typeof avatarCfg.visualKind === 'string' && ['general', 'research', 'chemistry', 'coding', 'analysis', 'creative', 'management'].includes(avatarCfg.visualKind) ? avatarCfg.visualKind : undefined,
                       emoji: typeof avatarCfg.emoji === 'string' ? avatarCfg.emoji : undefined,
                       color: typeof avatarCfg.color === 'string' ? avatarCfg.color : undefined,
                       url: typeof avatarCfg.url === 'string' ? avatarCfg.url : undefined,

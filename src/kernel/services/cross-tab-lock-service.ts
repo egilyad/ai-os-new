@@ -64,7 +64,7 @@ export class DistributedLockService implements IDistributedLock {
     private _ownerId: string;
     private _listeners: LockListener[] = [];
     // 4.6: track TTL per held lock so the auto-heartbeat below can refresh.
-    private _heldLocks = new Map<string, LockAcquisition>();
+    private _heldLocks = new Map<string, { resourceId: LockResource; ttl: number; fencingToken: number }>();
     private _heartbeatTimer: ReturnType<typeof setInterval> | null = null;
     private _unloadHandler: (() => void) | null = null;
 
@@ -98,11 +98,17 @@ export class DistributedLockService implements IDistributedLock {
         const db = getDexieDb();
         for (const [key, info] of [...this._heldLocks]) {
             try {
-                const raw = await db.keyValue.get(key);
-                const existing = parseLockRecord(raw?.value);
-                if (existing && existing.ownerId === this._ownerId) {
-                    await db.keyValue.delete(key);
-                }
+                await db.transaction('rw', db.keyValue, async () => {
+                    const raw = await db.keyValue.get(key);
+                    const existing = parseLockRecord(raw?.value);
+                    if (
+                        existing &&
+                        existing.ownerId === this._ownerId &&
+                        existing.fencingToken === info.fencingToken
+                    ) {
+                        await db.keyValue.delete(key);
+                    }
+                });
             } catch {
                 /* best-effort on unload */
             }
@@ -146,16 +152,24 @@ export class DistributedLockService implements IDistributedLock {
             }
             return;
         }
-        for (const [key, lock] of this._heldLocks) {
-            const ok = await this.heartbeat(lock);
+        for (const [key, info] of this._heldLocks) {
+            const ok = await this.heartbeat({
+                resourceId: info.resourceId,
+                ownerId: this._ownerId,
+                acquiredAt: 0,
+                ttl: info.ttl,
+                heartbeatAt: 0,
+                fencingToken: info.fencingToken,
+            });
             // heartbeat() already drops taken-over locks + notifies; the
             // extra delete covers paths where it returned false early.
             if (!ok) this._heldLocks.delete(key);
-            else this._heldLocks.set(key, { ...lock, heartbeatAt: Date.now() });
         }
     }
 
-    private async _readLock(resourceId: LockResource): Promise<LockRecord | null> {
+    private async _readLock(
+        resourceId: LockResource,
+    ): Promise<LockRecord | null> {
         const raw = await getDexieDb().keyValue.get(lockKey(resourceId));
         return parseLockRecord(raw?.value);
     }
@@ -206,7 +220,7 @@ export class DistributedLockService implements IDistributedLock {
                             heartbeatAt: updated.heartbeatAt,
                             fencingToken: existing.fencingToken,
                         };
-                        this._heldLocks.set(key, lock);
+                        this._heldLocks.set(key, { resourceId, ttl: existing.ttl, fencingToken: existing.fencingToken });
                         this._ensureHeartbeat();
                         return { lock };
                     }
@@ -233,7 +247,7 @@ export class DistributedLockService implements IDistributedLock {
                     heartbeatAt: record.heartbeatAt,
                     fencingToken,
                 };
-                this._heldLocks.set(key, lock);
+                this._heldLocks.set(key, { resourceId, ttl, fencingToken });
                 this._ensureHeartbeat();
                 this._notify({
                     resourceId,

@@ -113,6 +113,15 @@ vi.mock('../../kernel/instances', () => ({
     rootLogger: { child: vi.fn().mockReturnValue({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }) },
 }));
 
+vi.mock('../../kernel/services/agent-identity', () => ({
+    UNKNOWN_AGENT_LABEL: 'Unknown Agent',
+    resolveAgentIdentity: (id: string) => ({
+        id,
+        displayName: ({ a1: 'Agent A', a2: 'Agent B' } as Record<string, string>)[id] ?? 'Unknown Agent',
+        avatar: { emoji: '🤖', color: '#64748b' },
+    }),
+}));
+
 vi.mock('../../stores/debateLiveStore', () => ({
     useDebateLiveStore: Object.assign(
         vi.fn(() => ({
@@ -524,8 +533,8 @@ describe('SessionOverviewTab', () => {
                 cognitivePressure={null}
             />,
         );
-        expect(screen.getByText('a1')).toBeDefined();
-        expect(screen.getByText('a2')).toBeDefined();
+        expect(screen.getAllByText('Agent A').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Agent B').length).toBeGreaterThan(0);
         expect(screen.getByText('thinking')).toBeDefined();
         expect(screen.getByText('idle')).toBeDefined();
     });

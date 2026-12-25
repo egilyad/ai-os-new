@@ -94,15 +94,15 @@ const CollabDebatePanel: React.FC<Props> = ({ session }) => {
             style={{
                 borderTop: '1px solid rgba(255,255,255,0.05)',
                 padding: '1rem 2rem',
-                background: 'rgba(0,0,0,0.15)',
+                background: 'var(--surface-alt)',
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.75rem' }}>
                 <Users size={16} color="#a855f7" />
-                <span style={{ fontWeight: 700, color: 'var(--slate-200)', fontSize: '0.9rem' }}>
+                <span style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.9rem' }}>
                     Collaborative Mode
                 </span>
-                <span style={{ fontSize: '0.8rem', color: 'var(--slate-500)' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                     {participants.length} human participant{participants.length !== 1 ? 's' : ''}
                 </span>
             </div>
@@ -123,9 +123,9 @@ const CollabDebatePanel: React.FC<Props> = ({ session }) => {
                         style={{
                             padding: '0.4rem 0.75rem',
                             borderRadius: 8,
-                            border: 'var(--1px solid var(--border-default))',
-                            background: 'var(--bg-elevated)',
-                            color: 'var(--slate-200)',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
                             fontSize: '0.85rem',
                             width: 140,
                         }}
@@ -178,7 +178,7 @@ const CollabDebatePanel: React.FC<Props> = ({ session }) => {
                                 padding: '0.4rem 0.75rem',
                                 borderRadius: 8,
                                 background: 'var(--error-tint)',
-                                border: 'var(--1px solid var(--error-tint))',
+                                border: '1px solid var(--error-tint)',
                                 color: 'var(--error)',
                                 fontSize: '0.75rem',
                             }}
@@ -240,9 +240,9 @@ const CollabDebatePanel: React.FC<Props> = ({ session }) => {
                                         flex: 1,
                                         padding: '0.4rem 0.75rem',
                                         borderRadius: 8,
-                                        border: 'var(--1px solid var(--border-default))',
-                                        background: 'var(--bg-elevated)',
-                                        color: 'var(--slate-200)',
+                                        border: '1px solid var(--border)',
+                                        background: 'var(--bg-panel)',
+                                        color: 'var(--text-main)',
                                         fontSize: '0.85rem',
                                     }}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -273,7 +273,7 @@ const CollabDebatePanel: React.FC<Props> = ({ session }) => {
                             borderRadius: 8,
                             cursor: 'pointer',
                             background: 'var(--error-tint)',
-                            border: 'var(--1px solid var(--error-tint))',
+                            border: '1px solid var(--error-tint)',
                             color: 'var(--error)',
                             fontSize: '0.75rem',
                             display: 'flex',

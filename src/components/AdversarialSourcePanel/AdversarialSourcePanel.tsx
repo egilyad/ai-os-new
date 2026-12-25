@@ -106,7 +106,7 @@ export const AdversarialSourcePanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Shield size={22} color="#8b5cf6" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Adversarial Source — {t('nav.adversarial_source')}
                 </h2>
                 <span
@@ -152,7 +152,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                     </span>
                 )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Verifies opponent source citations in real-time: extract URLs → fetch (5s timeout,
                 max 3) → strip HTML → Jaccard word-set (&gt;3 chars) →{' '}
                 <code style={{ color: 'var(--error)' }}>score &lt;0.15 = distorted</code> → inject
@@ -167,7 +167,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(139,92,246,0.18)',
                     flexWrap: 'wrap',
                 }}
@@ -175,7 +175,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                 <span
                     style={{
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                         fontWeight: 600,
                         paddingBottom: 6,
                     }}
@@ -223,8 +223,8 @@ export const AdversarialSourcePanel: React.FC = () => {
                 style={{
                     padding: 14,
                     borderRadius: 12,
-                    background: 'rgba(15,23,42,0.6)',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    background: 'var(--bg-panel)',
+                    border: '1px solid var(--border)',
                 }}
             >
                 <textarea
@@ -236,8 +236,8 @@ export const AdversarialSourcePanel: React.FC = () => {
                         width: '100%',
                         padding: '10px 12px',
                         borderRadius: 8,
-                        background: 'var(--slate-900)',
-                        color: 'var(--slate-100)',
+                        background: 'var(--bg-panel)',
+                        color: 'var(--text-main)',
                         border: 'var(--1px solid var(--border-default))',
                         fontSize: 13,
                         resize: 'vertical',
@@ -248,7 +248,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                     style={{
                         marginTop: 8,
                         fontSize: 11,
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         display: 'flex',
                         gap: 6,
                         alignItems: 'center',
@@ -273,15 +273,15 @@ export const AdversarialSourcePanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -340,9 +340,9 @@ export const AdversarialSourcePanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -397,7 +397,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                         >
                                             DISTORTED
                                         </span>
-                                        <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                             score {(r.matchScore * 100).toFixed(1)}% &lt;15%
                                         </span>
                                         <a
@@ -419,7 +419,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 4,
                                         }}
                                     >
@@ -428,7 +428,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-200)',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                             marginBottom: 6,
                                             whiteSpace: 'pre-wrap',
@@ -439,7 +439,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 11,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 4,
                                         }}
                                     >
@@ -448,12 +448,12 @@ export const AdversarialSourcePanel: React.FC = () => {
                                     <div
                                         style={{
                                             fontSize: 12,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             lineHeight: 1.4,
                                             padding: '6px 8px',
                                             borderRadius: 6,
-                                            background: 'var(--slate-900)',
-                                            border: '1px solid rgba(255,255,255,0.06)',
+                                            background: 'var(--bg-panel)',
+                                            border: '1px solid var(--border)',
                                             whiteSpace: 'pre-wrap',
                                         }}
                                     >
@@ -484,7 +484,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -505,8 +505,8 @@ export const AdversarialSourcePanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 8,
@@ -516,7 +516,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -529,9 +529,9 @@ export const AdversarialSourcePanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -546,7 +546,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                         margin: 0,
                                         padding: '10px 12px',
                                         borderRadius: 8,
-                                        background: 'var(--slate-900)',
+                                        background: 'var(--bg-panel)',
                                         color: '#fca5a5',
                                         fontSize: 11,
                                         whiteSpace: 'pre-wrap',
@@ -558,7 +558,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                 </pre>
                             ))
                         )}
-                        <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             Injected by{' '}
                             <code style={{ color: 'var(--purple-muted)' }}>
                                 debate-llm-prompt-context.ts:179
@@ -571,15 +571,15 @@ export const AdversarialSourcePanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -593,9 +593,9 @@ export const AdversarialSourcePanel: React.FC = () => {
                                 style={{
                                     padding: 12,
                                     textAlign: 'center',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     fontSize: 12,
-                                    border: '1px dashed rgba(255,255,255,0.08)',
+                                    border: '1px dashed var(--border)',
                                     borderRadius: 8,
                                 }}
                             >
@@ -622,8 +622,8 @@ export const AdversarialSourcePanel: React.FC = () => {
                                             style={{
                                                 padding: '6px 8px',
                                                 borderRadius: 6,
-                                                background: 'rgba(255,255,255,0.03)',
-                                                border: '1px solid rgba(255,255,255,0.06)',
+                                                background: 'var(--surface-alt)',
+                                                border: '1px solid var(--border)',
                                                 cursor: 'pointer',
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -631,7 +631,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                             }}
                                         >
                                             <span
-                                                style={{ fontSize: 11, color: 'var(--slate-500)' }}
+                                                style={{ fontSize: 11, color: 'var(--text-muted)' }}
                                             >
                                                 {new Date(h.at).toLocaleTimeString()}
                                             </span>
@@ -639,7 +639,7 @@ export const AdversarialSourcePanel: React.FC = () => {
                                                 style={{
                                                     flex: 1,
                                                     fontSize: 11,
-                                                    color: 'var(--slate-400)',
+                                                    color: 'var(--text-muted)',
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
@@ -666,14 +666,14 @@ export const AdversarialSourcePanel: React.FC = () => {
                         style={{
                             padding: 12,
                             borderRadius: 10,
-                            background: 'rgba(15,23,42,0.4)',
-                            border: '1px solid rgba(255,255,255,0.04)',
+                            background: 'var(--surface-alt)',
+                            border: '1px solid var(--border)',
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             lineHeight: 1.5,
                         }}
                     >
-                        <strong style={{ color: 'var(--slate-300)' }}>Flow:</strong> opponent cites
+                        <strong style={{ color: 'var(--text-main)' }}>Flow:</strong> opponent cites
                         URL → next agent&apos;s prompt includes last 3 opponent turns →{' '}
                         <code style={{ color: 'var(--purple-muted)' }}>verifyClaims()</code> fetches
                         up to 3 sources (5s each) → if Jaccard &lt;0.15, warning injected. Private

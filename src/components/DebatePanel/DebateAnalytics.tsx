@@ -17,7 +17,7 @@ import QualityMetricsSection from './QualityMetricsSection';
 import ActivitySection from './ActivitySection';
 import RoundTimeline from './RoundTimeline';
 import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
-import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { AgentDisplay } from '../Common/AgentDisplay';
 
 interface DebateAnalyticsProps {
     session: DebateSession;
@@ -109,7 +109,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                         <div
                             style={{
                                 fontSize: '0.8rem',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 marginTop: '0.75rem',
                                 textAlign: 'right',
                                 fontWeight: 600,
@@ -153,7 +153,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                     textAlign: 'center',
                                     padding: '0.3rem',
                                     borderRadius: 6,
-                                    background: 'rgba(255,255,255,0.03)',
+                                    background: 'var(--surface-alt)',
                                 }}
                             >
                                 <div
@@ -172,7 +172,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                 <div
                                     style={{
                                         fontSize: '0.65rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         marginTop: '0.35rem',
                                     }}
                                 >
@@ -190,7 +190,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                 <div
                                     style={{
                                         fontSize: '0.65rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         marginTop: '0.2rem',
                                     }}
                                 >
@@ -235,7 +235,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                         >
                                             <span
                                                 style={{
-                                                    color: 'var(--slate-200)',
+                                                    color: 'var(--text-main)',
                                                     fontWeight: 600,
                                                     textTransform: 'capitalize',
                                                 }}
@@ -248,7 +248,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                             style={{
                                                 height: 6,
                                                 borderRadius: 3,
-                                                background: 'rgba(255,255,255,0.05)',
+                                                background: 'var(--surface-alt)',
                                                 overflow: 'hidden',
                                             }}
                                         >
@@ -267,7 +267,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                                 display: 'flex',
                                                 gap: '0.75rem',
                                                 marginTop: '0.25rem',
-                                                color: 'var(--slate-500)',
+                                                color: 'var(--text-muted)',
                                                 fontSize: '0.65rem',
                                             }}
                                         >
@@ -301,7 +301,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                     <p
                         style={{
                             fontSize: '0.78rem',
-                            color: 'var(--slate-400)',
+                            color: 'var(--text-muted)',
                             lineHeight: 1.5,
                             margin: '0.75rem 0',
                         }}
@@ -322,7 +322,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                             }}
                         >
                             <Zap size={14} color="#ef4444" />
-                            <div style={{ fontSize: '0.72rem', color: 'var(--slate-200)' }}>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-main)' }}>
                                 <strong>{t('debate.disagreement_peak')}</strong>{' '}
                                 {t('debate.at_round')}{' '}
                                 {session.interpretation.disagreementPeak.round} (
@@ -342,7 +342,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                     display: 'flex',
                                     gap: '0.5rem',
                                     fontSize: '0.72rem',
-                                    color: 'var(--slate-300)',
+                                    color: 'var(--text-muted)',
                                     alignItems: 'flex-start',
                                 }}
                             >
@@ -363,7 +363,7 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                 style={{
                     padding: '1.5rem',
                     borderRadius: 24,
-                    border: '1px solid rgba(255,255,255,0.05)',
+                    border: '1px solid var(--border)',
                     flex: 1,
                 }}
             >
@@ -380,8 +380,9 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                             return acc;
                         }, [])
                         .map((p, idx) => {
-                            const agentCount = args.filter((a) => a.agentId === p.id).length;
-                            const identity = resolveAgentIdentity(p.id);
+                            const displayAgentId = p.agentId ?? p.id;
+                            const agentCount = args.filter((a) => a.agentId === displayAgentId).length;
+                            const identity = resolveAgentIdentity(displayAgentId);
                             return (
                                 <motion.div
                                     key={`${p.id}-${idx}`}
@@ -391,20 +392,19 @@ const DebateAnalytics: React.FC<DebateAnalyticsProps> = ({ session, getAgentLabe
                                     transition={{ type: 'spring', delay: idx * 0.1 }}
                                     className="debate-participant"
                                 >
-                                    <AgentAvatar
-                                        agentId={p.id}
-                                        name={identity.displayName}
+                                    <AgentDisplay
+                                        agentId={displayAgentId}
+                                        variant="compact"
                                         size={44}
-                                        emoji={identity.avatar.emoji}
-                                        color={identity.avatar.color}
-                                        url={identity.avatar.url}
+                                        showModel={false}
+                                        showProvider={false}
                                     />
                                     <div style={{ flex: 1 }}>
                                         <div
                                             className="debate-agent-name"
                                             style={{ fontSize: '0.95rem' }}
                                         >
-                                            {identity.displayName || getAgentLabel(p.id)}
+                                            {identity.displayName || getAgentLabel(displayAgentId)}
                                         </div>
                                         <div className="debate-secondary-text">
                                             {identity.baseRole ? `${identity.baseRole} · ` : ''}

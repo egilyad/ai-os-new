@@ -131,7 +131,7 @@ const ArchitectureReview: React.FC = () => {
             <div
                 style={{
                     padding: '1.5rem 1.5rem 0.75rem',
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--border)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -139,7 +139,7 @@ const ArchitectureReview: React.FC = () => {
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <Zap size={20} color="#a855f7" />
-                    <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--slate-50)' }}>
+                    <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)' }}>
                         {t('arch_review.title')}
                     </span>
                 </div>
@@ -182,7 +182,7 @@ const ArchitectureReview: React.FC = () => {
 
                     <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem 1.25rem' }}>
                         {loading ? (
-                            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--slate-500)' }}>
+                            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
                                 <Loader2 size={20} />
                             </div>
                         ) : findings.length === 0 && !scanning ? (
@@ -190,7 +190,7 @@ const ArchitectureReview: React.FC = () => {
                                 style={{
                                     textAlign: 'center',
                                     padding: '3rem',
-                                    color: 'var(--slate-600)',
+                                    color: 'var(--text-muted)',
                                     fontSize: '0.85rem',
                                 }}
                             >
@@ -201,7 +201,7 @@ const ArchitectureReview: React.FC = () => {
                                 style={{
                                     textAlign: 'center',
                                     padding: '3rem',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     gap: 8,

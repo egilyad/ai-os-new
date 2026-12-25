@@ -79,6 +79,7 @@ import type { IInvocationEngineService } from '../contracts/invocation';
 import type { ICrewService, IAgentForgeService } from '../contracts/crew';
 import type { ICouncilService } from '../contracts/council';
 import type { IGraphService } from '../contracts/graph';
+import type { IGraphBuilderService } from '../contracts/graph-builder';
 import type { ILtMemoryService, ISharedContextService } from '../contracts/persona';
 import type { PersonaRepository } from '../dal/persona-repository';
 import type {
@@ -463,6 +464,10 @@ export const browserHarnessService =
     lazyService<import('../contracts/browser-harness').IBrowserHarnessService>(
         'browserHarnessService',
     );
+export const browserSessionRegistry =
+    lazyService<import('../contracts/browser-execution').BrowserSessionRegistry>(
+        'browserSessionRegistry',
+    );
 export const browserUseService =
     lazyService<import('../services/browser/browser-use-service').BrowserUseService>(
         'browserUseService',
@@ -665,6 +670,7 @@ export const collaborativeService = lazyService<CollaborativeService>('collabora
 export const debateApiService = lazyService<DebateApiService>('debateApiService');
 export const debateKnowledgeSync = lazyService<DebateKnowledgeSyncService>('debateKnowledgeSync');
 export const hypothesisService = lazyService<IHypothesisService>('hypothesisService');
+export const graphBuilderService = lazyService<IGraphBuilderService>('graphBuilderService');
 
 // ── Research Run Service (direct re-export + lazyService) ──
 export { ResearchRunService, type ResearchRun } from '../services/research-run-service';
@@ -711,6 +717,13 @@ export const stochasticSearchService =
 export const stochasticSearchAnalysisService = lazyService<
     import('../services/stochastic-search/stochastic-analysis-service').StochasticSearchAnalysisService
 >('stochasticSearchAnalysisService');
+export const sesSessionService = lazyService<import('../services/ses/ses-session-service').SesSessionService>('sesSessionService');
+export const roleExperimentRunner = lazyService<import('../services/role-stochastic-search/role-experiment-runner').RoleExperimentRunner>('roleExperimentRunner');
+export const conceptBlendingService = lazyService<import('../services/concept-blending/concept-blending-session-service').ConceptBlendingSessionService>('conceptBlendingService');
+export const kgdService = lazyService<import('../services/kgd/kgd-service').KgdService>('kgdService');
+export const kgdPipeline = lazyService<import('../services/kgd/kgd-pipeline').KgdPipeline>('kgdPipeline');
+export const ekMaterialStore = lazyService<import('../services/ek/dexie-ek-material-store').EkMaterialStore>('ekMaterialStore');
+export const roleExperimentStore = lazyService<import('../services/role-stochastic-search/role-experiment-store').DexieRoleExperimentStore>('roleExperimentStore');
 export const geminiResearchService = lazyService<IGeminiResearchService>('geminiResearchService');
 export const audienceService = lazyService<IAudienceService>('audienceService');
 export const tutorialService = lazyService<ITutorialService>('tutorialService');
@@ -790,3 +803,5 @@ export {
     resetAllSettings,
     getTechniques,
 } from '../services/debate-runtime/quality-settings-store';
+
+export const ekWorkflow = lazyService<import('../services/ek/ek-workflow').EkWorkflow>('ekWorkflow');

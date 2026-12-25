@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { DistributedLockService } from './cross-tab-lock-service';
+import { getDexieDb } from '../services/database-service';
 
 describe('DistributedLockService unload release (P-MED-8)', () => {
     let svc: DistributedLockService;
@@ -39,6 +40,23 @@ describe('DistributedLockService unload release (P-MED-8)', () => {
         expect(await svc.isFenceValid(first.lock!)).toBe(false);
         expect(await other.isFenceValid(takeover.lock!)).toBe(true);
         await other.destroy();
+    });
+
+    it('does not release a newer fence on unload', async () => {
+        const acquired = await svc.acquire('chat:fence', { maxRetries: 0 });
+        expect(acquired.lock).not.toBeNull();
+        const db = getDexieDb();
+        const key = 'distlock:chat:fence';
+        const row = await db.keyValue.get(key);
+        expect(row).toBeDefined();
+        const record = JSON.parse(String(row!.value));
+        record.fencingToken += 1;
+        await db.keyValue.put({ id: key, value: JSON.stringify(record) });
+
+        await svc.destroy();
+        const remaining = await db.keyValue.get(key);
+        expect(JSON.parse(String(remaining?.value)).fencingToken).toBe(record.fencingToken);
+        await db.keyValue.delete(key);
     });
 
     it('destroy() detaches the unload listener', async () => {

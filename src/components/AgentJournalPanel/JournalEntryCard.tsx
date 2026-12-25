@@ -19,6 +19,12 @@ export const JournalEntryCard: React.FC<JournalEntryCardProps> = memo(
     ({ entry, totalTasks, onFilterByAgent, onDelete }) => {
         const { t } = useTranslation();
         const identity = resolveAgentIdentity(entry.agentId);
+        const displayName =
+            identity.displayName !== 'Unknown Agent'
+                ? identity.displayName
+                : entry.agentName?.trim() && entry.agentName !== entry.agentId
+                  ? entry.agentName
+                  : identity.displayName;
         return (
             <motion.div
                 key={entry.id}
@@ -59,14 +65,15 @@ export const JournalEntryCard: React.FC<JournalEntryCardProps> = memo(
                         </span>
                         <AgentAvatar
                             agentId={entry.agentId}
-                            name={identity.displayName}
+                            name={displayName}
                             size={20}
+                            visualKind={identity.avatar.visualKind ?? 'general'}
                             emoji={identity.avatar.emoji}
                             color={identity.avatar.color}
                             url={identity.avatar.url}
                         />
                         <span style={{ ...textWhiteXs, fontSize: '0.85rem' }}>
-                            {identity.displayName}
+                            {displayName}
                         </span>
                         <span style={{ ...textMutedXs, fontSize: '0.7rem' }}>
                             · {entry.taskType}

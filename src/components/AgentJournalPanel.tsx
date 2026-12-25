@@ -17,6 +17,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from '../i18n/useTranslation';
 import { eventBus, EVENTS } from '../kernel/instances';
 import { agentJournalService } from '../kernel/instances';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../kernel/services/agent-identity';
 import type { JournalEntry } from '../kernel/services/agent-journal-service';
 import { errorContainer, dismissBtnRed } from '../styles/common';
 import { useConfirm } from '../hooks/useConfirm';
@@ -171,6 +172,18 @@ const AgentJournalPanel: React.FC = () => {
             clearError();
         }
     }, [t, confirm, clearError]);
+
+    const activeAgentEntry = activeAgent
+        ? entries.find((entry) => entry.agentId === activeAgent)
+        : undefined;
+    const activeAgentIdentity = activeAgent ? resolveAgentIdentity(activeAgent) : null;
+    const activeAgentLabel = activeAgent
+        ? activeAgentIdentity?.displayName !== UNKNOWN_AGENT_LABEL && activeAgentIdentity
+            ? activeAgentIdentity.displayName
+            : activeAgentEntry?.agentName?.trim() && activeAgentEntry.agentName.trim() !== activeAgent
+              ? activeAgentEntry.agentName.trim()
+              : UNKNOWN_AGENT_LABEL
+        : '';
 
     const allTags = service.getAllTags();
     const totalEntries = service.count();
@@ -386,7 +399,7 @@ const AgentJournalPanel: React.FC = () => {
                             fontSize: '0.7rem',
                         }}
                     >
-                        ✕ {entries.find((e) => e.agentId === activeAgent)?.agentName || activeAgent}
+                        ✕ {activeAgentLabel}
                     </button>
                 )}
             </div>

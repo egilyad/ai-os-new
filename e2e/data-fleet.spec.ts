@@ -18,10 +18,20 @@ test.describe('AI-OS Data Fleet', () => {
         await dismissWizard(page);
 
         await page.getByRole('button', { name: 'Load demo' }).click();
+        // The panel auto-clears transient errors; capture the actionable cause
+        // before the message disappears instead of waiting only for the seed.
+        await page.waitForTimeout(500);
+        const seedError = page.getByRole('alert');
+        if (await seedError.isVisible().catch(() => false)) {
+            throw new Error(`Crew demo seed failed: ${await seedError.innerText()}`);
+        }
 
-        await expect(page.getByText('Демо: утренняя газета').first()).toBeVisible({
-            timeout: 60000,
-        });
+        try {
+            await expect(page.getByText('Демо: утренняя газета').first()).toBeVisible({ timeout: 20000 });
+        } catch {
+            const ui = await page.locator('main').innerText().catch(() => '(main unavailable)');
+            throw new Error(`Crew demo seed did not appear. Current UI: ${ui.slice(-2500)}`);
+        }
     });
 
     test('demo context and goal seed into persona tab', async ({ page }) => {

@@ -5,6 +5,7 @@ import { keyService } from '../../kernel/instances';
 import { useKeyList } from '../../stores/useKeyStore';
 import type { ApiKey } from '../../kernel/types/metrics-types';
 import { MODELS_CATALOG } from '../../llm/catalog/models-catalog-detail';
+import { GEMINI_FREE_TEXT_MODELS } from '../../kernel/utils/provider-default-models';
 import PanelLoader from '../PanelLoader';
 import { input } from '../../styles/common';
 
@@ -91,9 +92,26 @@ const ModelExplorerContent: React.FC = () => {
         if (!selectedKey) return [];
         const providers = catalogProvidersForKey(selectedKey);
         if (!providers.length) return [];
-        return MODELS_CATALOG.filter((m) => providers.includes(m.provider) && !m.deprecated).sort(
+        const isGeminiCatalog = providers.includes('google') || providers.includes('gemini');
+        return MODELS_CATALOG.filter(
+            (m) =>
+                providers.includes(m.provider) &&
+                !m.deprecated &&
+                (!isGeminiCatalog || GEMINI_FREE_TEXT_MODELS.includes(m.model)),
+        ).sort(
             (a, b) => a.name.localeCompare(b.name),
         );
+    }, [selectedKey]);
+
+    const availableModels = useMemo(() => {
+        if (!selectedKey?.availableModels?.length) return [];
+        const providers = catalogProvidersForKey(selectedKey);
+        const isGeminiCatalog = providers.includes('google') || providers.includes('gemini');
+        if (!isGeminiCatalog) return selectedKey.availableModels;
+        return selectedKey.availableModels.filter((model) => {
+            const normalized = model.replace(/^models\//, '').replace(/^google\//, '');
+            return GEMINI_FREE_TEXT_MODELS.includes(normalized);
+        });
     }, [selectedKey]);
 
     const refreshModels = async () => {
@@ -244,7 +262,7 @@ const ModelExplorerContent: React.FC = () => {
                                             : '1px solid var(--border)',
                                         background: active
                                             ? 'rgba(167,139,250,0.10)'
-                                            : 'rgba(0,0,0,0.20)',
+                                            : 'var(--surface-alt)',
                                         color: 'var(--text-main)',
                                         cursor: 'pointer',
                                         fontSize: '0.8rem',
@@ -312,7 +330,7 @@ const ModelExplorerContent: React.FC = () => {
                                     padding: '0.7rem 0.9rem',
                                     borderRadius: 10,
                                     border: '1px solid var(--border)',
-                                    background: 'rgba(0,0,0,0.20)',
+                                    background: 'var(--surface-alt)',
                                     color: 'var(--text-main)',
                                     cursor: 'pointer',
                                     fontSize: '0.8rem',
@@ -360,11 +378,11 @@ const ModelExplorerContent: React.FC = () => {
                 ) : (
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                         Для {selectedKey.provider} нет записей в каталоге моделей.
-                        {selectedKey.availableModels?.length ? (
+                        {availableModels.length ? (
                             <>
                                 {' '}
                                 Доступные модели провайдера:{' '}
-                                {selectedKey.availableModels.map((m) => (
+                                {availableModels.map((m) => (
                                     <button
                                         key={m}
                                         onClick={() => openChat(m)}

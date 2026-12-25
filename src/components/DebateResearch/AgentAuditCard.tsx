@@ -1,11 +1,20 @@
 import type { AuditedAgentPrompt } from '../../kernel/contracts/prompt-audit';
 import { GROUP_COLORS } from './prompt-audit-constants';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface Props {
     agent: AuditedAgentPrompt;
 }
 
 const AgentAuditCard: React.FC<Props> = ({ agent }) => {
+    // Role prompt IDs are not agent IDs; only topology records use canonical identity.
+    const canonicalName = agent.source === 'topology'
+        ? resolveAgentIdentity(agent.id).displayName
+        : UNKNOWN_AGENT_LABEL;
+    const fallbackName = agent.name?.trim();
+    const displayName = canonicalName !== UNKNOWN_AGENT_LABEL
+        ? canonicalName
+        : fallbackName && fallbackName !== agent.id ? fallbackName : UNKNOWN_AGENT_LABEL;
     const tempColor =
         agent.temperature < 0.2
             ? '#3b82f6'
@@ -22,7 +31,7 @@ const AgentAuditCard: React.FC<Props> = ({ agent }) => {
                 padding: '0.6rem 0.8rem',
                 borderRadius: 8,
                 background: 'var(--bg-main)',
-                border: '1px solid rgba(255,255,255,0.03)',
+                border: '1px solid var(--border)',
             }}
         >
             <div
@@ -41,16 +50,16 @@ const AgentAuditCard: React.FC<Props> = ({ agent }) => {
                         background: GROUP_COLORS[agent.group] || '#64748b',
                     }}
                 />
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--slate-200)' }}>
-                    {agent.name}
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                    {displayName}
                 </span>
                 <span
                     style={{
                         fontSize: '0.62rem',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         padding: '0.1rem 0.35rem',
                         borderRadius: 3,
-                        background: 'rgba(255,255,255,0.04)',
+                        background: 'var(--surface-alt)',
                     }}
                 >
                     {agent.group}
@@ -58,7 +67,7 @@ const AgentAuditCard: React.FC<Props> = ({ agent }) => {
                 <span style={{ fontSize: '0.62rem', color: tempColor, fontWeight: 600 }}>
                     T:{agent.temperature}
                 </span>
-                <span style={{ fontSize: '0.62rem', color: 'var(--slate-500)' }}>{agent.wordCount}w</span>
+                <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{agent.wordCount}w</span>
                 {agent.hasTools && (
                     <span
                         style={{
@@ -90,7 +99,7 @@ const AgentAuditCard: React.FC<Props> = ({ agent }) => {
                 style={{
                     margin: 0,
                     fontSize: '0.72rem',
-                    color: 'var(--slate-400)',
+                    color: 'var(--text-secondary)',
                     lineHeight: 1.4,
                 }}
             >

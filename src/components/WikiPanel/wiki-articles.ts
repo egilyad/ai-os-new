@@ -20,6 +20,7 @@ import { MEMORY_AUDIT_ARTICLES } from './wiki-memory-audit';
 import { ASSISTANT_ARTICLES } from './wiki-assistant';
 import { SYSTEM_AUDIT_PROMPT_ARTICLE } from './wiki-system-audit-prompt';
 import { GRAPH_WORKBENCH_ARTICLE } from './wiki-graph-workbench';
+import { AI_GRAPH_BUILDER_ARTICLE } from './wiki-ai-graph-builder';
 import { RESEARCH_DEEP_ARTICLE } from './wiki-research-deep';
 import { RESEARCH_MULTIAGENT_ARTICLE } from './wiki-research-multiagent';
 import { RESEARCH_INDEX_ARTICLE } from './wiki-research-index';
@@ -30,6 +31,8 @@ import { SKILL_EVALUATOR_ARTICLE } from './wiki-skillevaluator';
 import { BACKUP_GUIDE_ARTICLE } from './wiki-backup-guide';
 import type { WikiArticle, WikiFreshness, WikiSection } from './wiki-types';
 import { RESEARCH_ARTICLES } from './wiki-research-imports';
+import { COMPONENT_SPEC_ARTICLES } from './wiki-component-specs';
+
 import { SPANNERCG_ARTICLE } from './wiki-research-spannercg';
 import { STARNET_ARTICLE } from './wiki-research-starnet';
 
@@ -4978,6 +4981,59 @@ Health-панели провайдеров, трейсы и timeline, DLQ (dead-
 Ничего из этого не начато. Это заметки, а не обещания.`,
     },
     {
+        slug: 'wikilinks',
+        title: 'Wiki-ссылки и связи между статьями',
+        section: 'guide',
+        tags: ['wiki', 'ссылки', 'навигация', 'граф знаний'],
+        freshness: 'verified',
+        sources: ['src/component-registry/wiki-link-resolver.ts', 'src/components/WikiPanel/wiki-articles.ts'],
+        related: ['panel-wiki', 'panel-wiki-brain', 'architecture'],
+        body: `## Что такое Wiki-ссылки
+
+Wiki-ссылка — это внутренняя ссылка на статью по её стабильному slug, записываемая в формате \`[[slug]]\`. Например, \`[[panel-wiki]]\` открывает описание Wiki-панели.
+
+## Как это работает
+
+- Slug идентифицирует статью независимо от её заголовка.
+- Ссылки разрешаются по реестру статей Wiki.
+- Связи между статьями помогают переходить от обзора к компонентам, панелям и техническим материалам.
+- Граф знаний может использовать эти связи для навигации и исследования.
+
+## Важное различие
+
+Слово «wikilinks» в обычном техническом тексте не является ссылкой. Для буквального упоминания синтаксиса используйте inline-code: \`[[slug]]\`. Реальная ссылка должна указывать на существующий slug.
+
+## Проверка целостности
+
+Тест \`wiki-integrity.test.ts\` проверяет уникальность slug, разрешимость внутренних ссылок, корректность related-связей и наличие Wiki-статей для известных панелей.`,
+    },
+    {
+        slug: 'theme-warm-paper',
+        title: 'Единая палитра Warm Paper',
+        section: 'guide',
+        tags: ['дизайн-система', 'светлая тема', 'цвета', 'CSS-токены'],
+        freshness: 'verified',
+        sources: ['src/styles/variables.css', 'src/styles/tokens.ts', 'src/styles/panels.css'],
+        related: ['wikilinks', 'panel-settings'],
+        body: `## Основная палитра
+
+SuperAgents OS использует мягкую кремово-терракотовую гамму: бумажный фон \`#FAF9F5\`, вторичные поверхности \`#F4F2EC\`, графитовый текст \`#141413\` и терракотовые акценты \`#D97757\` / \`#C96442\`.
+
+## Семантические токены
+
+Основные роли задаются в \`src/styles/variables.css\`: \`--paper\`, \`--cream\`, \`--graphite\`, \`--terracotta\`, \`--terracotta-strong\`. TypeScript-зеркало находится в \`src/styles/tokens.ts\`.
+
+Карточки, поля, кнопки и панели используют токены поверхностей, текста, границ и акцентов. На терракотовых кнопках применяется графитовый текст через \`--on-accent\` для читаемого контраста. Статусы успеха, предупреждения и ошибки сохраняют собственные семантические цвета.
+
+## Совместимость
+
+Светлая совместимость старых CSS-классов поддерживается в конце \`src/styles/panels.css\`. Тёмные оверлеи, терминальные/лог-поверхности и cinema-режим остаются намеренными исключениями. Альтернативные темы не должны перекрываться правилами Warm Paper.
+
+## Проверка
+
+Тест \`src/styles/tokens.test.ts\` проверяет алиасы палитры. Полная визуальная проверка всех панелей в браузере остаётся отдельным этапом.`,
+    },
+    {
         slug: 'for-developers',
         title: 'Разработчикам: структура и ворота',
         section: 'dev',
@@ -5008,8 +5064,11 @@ Health-панели провайдеров, трейсы и timeline, DLQ (dead-
 
 /** Full corpus: hand-written core articles + per-zone audit articles + dev handbook. */
 export const WIKI_ARTICLES: WikiArticle[] = [
+    SPANNERCG_ARTICLE,
+    STARNET_ARTICLE,
     SYSTEM_AUDIT_PROMPT_ARTICLE,
     GRAPH_WORKBENCH_ARTICLE,
+    AI_GRAPH_BUILDER_ARTICLE,
     RESEARCH_DEEP_ARTICLE,
     RESEARCH_MULTIAGENT_ARTICLE,
     RESEARCH_INDEX_ARTICLE,
@@ -5034,8 +5093,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     SKILL_EVALUATOR_ARTICLE,
     BACKUP_GUIDE_ARTICLE,
     ...RESEARCH_ARTICLES,
-    SPANNERCG_ARTICLE,
-    STARNET_ARTICLE,
+    ...COMPONENT_SPEC_ARTICLES,
 ];
 
 export function getAllArticles(): WikiArticle[] {

@@ -19,7 +19,17 @@ export type AssistantActionGroup = 'research' | 'navigation' | 'work' | 'coordin
  */
 export type AssistantVerification = 'declared' | 'discovered' | 'verified';
 
+/** Safe, bounded browser activity for the live Assistant UI only. */
+export interface BrowserActivityStep {
+    index: number;
+    kind: 'navigation' | 'action';
+    label: string;
+    origin?: string;
+}
+
 export interface AssistantActionResult {
+    /** Opaque sidecar operation ID for browser reconciliation; never a page or form payload. */
+    operationId?: string;
     /** Did the action succeed? */
     ok: boolean;
     /** Short human-readable outcome. */
@@ -31,6 +41,15 @@ export interface AssistantActionResult {
     evidence?: string;
     /** Trust level of the executed capability. */
     verification?: AssistantVerification;
+    /** Ephemeral visual result for the Assistant UI; never sent back to the model or persisted in chat history. */
+    browserPreview?: { dataUrl: string; alt?: string };
+    /** Sanitized live-only browser activity; never sent to the model or persisted. */
+    browserActivity?: BrowserActivityStep[];
+}
+
+export interface AssistantActionRunContext {
+    /** Cancels the active action when the Assistant turn is stopped. */
+    signal?: AbortSignal;
 }
 
 export interface AssistantAction {
@@ -42,8 +61,19 @@ export interface AssistantAction {
     parameters: Record<string, unknown>;
     /** Permission class the waterfall checks. */
     action: 'tool:read' | 'tool:write' | 'tool:exec' | 'tool:net' | 'tool:mcp' | 'tool:memory';
+    /** When true, always require a ToolApprovalService approval, even if the permission profile allows execution. */
+    approvalRequired?: boolean;
+    /** Optional action-specific text shown in the approval dialog. */
+    approvalReason?: (args: Record<string, unknown>) => string;
+    /** Optional bounded projection of action arguments shown for approval. */
+    approvalInput?: (args: Record<string, unknown>) => unknown;
+    /**
+     * Non-reversible, complete binding projection for durable browser approval.
+     * Sensitive argument values must be represented by a digest, never plaintext.
+     */
+    approvalBindingInput?: (args: Record<string, unknown>) => unknown | Promise<unknown>;
     /** Run the action. Must not throw — return a failed result instead. */
-    run(args: Record<string, unknown>): Promise<AssistantActionResult>;
+    run(args: Record<string, unknown>, context?: AssistantActionRunContext): Promise<AssistantActionResult>;
 }
 
 /** A navigation request from the assistant to the UI. */

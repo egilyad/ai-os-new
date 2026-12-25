@@ -25,6 +25,9 @@ import type {
     AssistantTurnResult,
 } from '../../contracts/assistant';
 import type { IToolApprovalService } from '../../contracts/tool-approval';
+import { digestApprovalInput } from '../agems-approval-service';
+import type { AgemsApprovalService } from '../agems-approval-service';
+import type { IDistributedLock, LockAcquisition } from '../../contracts/cross-tab-lock';
 import type { IEventBus } from '../../types/interfaces';
 import { EVENTS } from '../../events/event-names';
 import {
@@ -76,6 +79,199 @@ const LOGGER = rootLogger.child('Assistant');
 
 const MAX_ROUNDS = 5;
 
+/** Minimal local quarantine marker; deliberately excludes URLs, page text, and form values. */
+const BROWSER_UNCERTAIN_STORAGE_KEY = 'assistant.browser.uncertain.v2';
+const LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY = 'assistant.browser.uncertain.v1';
+
+interface BrowserUncertainMarker {
+    version: 2;
+    action: string;
+    operationId?: string;
+    recordedAt: number;
+}
+
+let inMemoryBrowserUncertainMarker: BrowserUncertainMarker | null = null;
+
+function readBrowserUncertainMarker(): BrowserUncertainMarker | null {
+    try {
+        if (typeof localStorage === 'undefined') {
+            return inMemoryBrowserUncertainMarker ?? { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+        }
+        // Any legacy marker remains authoritative quarantine, even if a v2 key also exists.
+        if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) {
+            return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+        }
+        const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (!raw) return inMemoryBrowserUncertainMarker;
+        const parsed = JSON.parse(raw) as Partial<BrowserUncertainMarker>;
+        if (parsed.version !== 2 || typeof parsed.action !== 'string' ||
+            !/^assistant\.browser\.(navigate|click|fill)$/.test(parsed.action) ||
+            (parsed.operationId !== undefined &&
+                (typeof parsed.operationId !== 'string' || !/^[a-f0-9]{32}$/i.test(parsed.operationId))) ||
+            typeof parsed.recordedAt !== 'number' || !Number.isSafeInteger(parsed.recordedAt) || parsed.recordedAt < 0) {
+            // Legacy v1, corrupt, or unknown state remains quarantined; never silently discard it.
+            return { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+        }
+        return parsed as BrowserUncertainMarker;
+    } catch {
+        // Storage access/parse failures must not turn a prior uncertain operation into permission.
+        return inMemoryBrowserUncertainMarker ?? { version: 2, action: 'assistant.browser.unknown', recordedAt: 0 };
+    }
+}
+
+/** Safe metadata view for the read-only browser recovery inspection action. */
+export interface BrowserUncertainInspection {
+    action: string;
+    operationId?: string;
+    recordedAt: number;
+    markerVersion: 2;
+    markerRevision: string;
+}
+
+function browserMarkerRevision(marker: BrowserUncertainMarker): string {
+    return [marker.version, marker.action, marker.operationId ?? 'missing', marker.recordedAt].join(':');
+}
+
+export function inspectBrowserUncertainMarker(): BrowserUncertainInspection | null {
+    const marker = readBrowserUncertainMarker() ?? (typeof localStorage === 'undefined'
+        ? { version: 2 as const, action: 'assistant.browser.unknown', recordedAt: 0 }
+        : null);
+    if (!marker) return null;
+    return {
+        action: marker.action,
+        ...(marker.operationId ? { operationId: marker.operationId } : {}),
+        recordedAt: marker.recordedAt,
+        markerVersion: 2,
+        markerRevision: browserMarkerRevision(marker),
+    };
+}
+
+/** Clear only the exact inspected v2 marker; legacy, corrupt, or ID-less markers cannot be released. */
+export function clearBrowserUncertainMarker(expectedRevision: string): boolean {
+    try {
+        const marker = readBrowserUncertainMarker();
+        if (!marker?.operationId || browserMarkerRevision(marker) !== expectedRevision) return false;
+        if (typeof localStorage === 'undefined') {
+            // A failed durable write leaves an exact in-memory quarantine marker.
+            // It may be cleared only by the same revision-bound recovery flow.
+            if (!inMemoryBrowserUncertainMarker ||
+                browserMarkerRevision(inMemoryBrowserUncertainMarker) !== expectedRevision) return false;
+            inMemoryBrowserUncertainMarker = null;
+            return true;
+        }
+        if (localStorage.getItem(LEGACY_BROWSER_UNCERTAIN_STORAGE_KEY)) return false;
+        const raw = localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (!raw && inMemoryBrowserUncertainMarker &&
+            browserMarkerRevision(inMemoryBrowserUncertainMarker) === expectedRevision) {
+            inMemoryBrowserUncertainMarker = null;
+            return true;
+        }
+        localStorage.removeItem(BROWSER_UNCERTAIN_STORAGE_KEY);
+        if (localStorage.getItem(BROWSER_UNCERTAIN_STORAGE_KEY) !== null) return false;
+        inMemoryBrowserUncertainMarker = null;
+        return readBrowserUncertainMarker() === null;
+    } catch {
+        return false;
+    }
+}
+
+/** Shared in-runtime queue for browser mutations across Assistant instances. */
+let browserMutationLaneTail: Promise<void> = Promise.resolve();
+
+/** Serializes mutations across AssistantService instances in this JS runtime. */
+async function acquireBrowserMutationLane(): Promise<() => void> {
+    const previous = browserMutationLaneTail;
+    let release!: () => void;
+    browserMutationLaneTail = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await previous;
+    let released = false;
+    return () => {
+        if (released) return;
+        released = true;
+        release();
+    };
+}
+
+/** Run a recovery-state transition under the same in-tab lane and cross-tab lease as browser mutations. */
+export async function withBrowserMutationSerialization<T>(
+    lockService: IDistributedLock | undefined,
+    operation: (assertLease: () => Promise<void>) => Promise<T>,
+): Promise<T> {
+    if (!lockService) throw new Error('Browser recovery blocked: cross-tab serialization is unavailable.');
+    if (!canPersistBrowserUncertainMarker()) {
+        throw new Error('Browser recovery blocked: durable quarantine storage is unavailable.');
+    }
+    const releaseLocalLane = await acquireBrowserMutationLane();
+    let lock: LockAcquisition | null = null;
+    try {
+        const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
+            ttl: 120_000,
+            retryMs: 100,
+            maxRetries: 20,
+        });
+        if (!acquired.lock) {
+            throw new Error('Browser recovery blocked: another tab holds the browser mutation lock.');
+        }
+        lock = acquired.lock;
+        const assertLease = async () => {
+            if (!lock || !(await lockService.isFenceValid(lock))) {
+                throw new Error('Browser recovery blocked: browser mutation lease is no longer valid.');
+            }
+        };
+        await assertLease();
+        return await operation(assertLease);
+    } finally {
+        if (lock) {
+            try {
+                await lockService.release(lock);
+            } catch (error) {
+                LOGGER.warn('Assistant', 'browser recovery lock release failed', {
+                    error: error instanceof Error ? error.message : String(error),
+                });
+            }
+        }
+        releaseLocalLane();
+    }
+}
+
+/** Verify quarantine metadata can be persisted before allowing a browser mutation. */
+export function canPersistBrowserUncertainMarker(): boolean {
+    try {
+        if (typeof localStorage === 'undefined') return false;
+        const nonce = `${Date.now()}:${Math.random().toString(36).slice(2)}`;
+        const key = `assistant.browser.uncertain.probe.${nonce}`;
+        const previous = localStorage.getItem(key);
+        const probe = `probe:${nonce}`;
+        localStorage.setItem(key, probe);
+        const writable = localStorage.getItem(key) === probe;
+        if (previous === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+        return writable;
+    } catch {
+        return false;
+    }
+}
+
+function persistBrowserUncertainMarker(action: string, operationId?: string): void {
+    const marker: BrowserUncertainMarker = {
+        version: 2, action,
+        ...(typeof operationId === 'string' && /^[a-f0-9]{32}$/i.test(operationId) ? { operationId } : {}),
+        recordedAt: Date.now(),
+    };
+    try {
+        if (typeof localStorage === 'undefined') throw new Error('localStorage unavailable');
+        localStorage.setItem(BROWSER_UNCERTAIN_STORAGE_KEY, JSON.stringify(marker));
+    } catch (e) {
+        inMemoryBrowserUncertainMarker = marker;
+        LOGGER.warn('Assistant', 'could not persist browser mutation quarantine; in-memory guard remains active', {
+            error: e instanceof Error ? e.message : String(e),
+        });
+    }
+}
+
+
 export interface AssistantServiceDeps {
     llm: ILLMClientService;
     actions: AssistantActionRegistry;
@@ -90,6 +286,10 @@ export interface AssistantServiceDeps {
     lifecycle?: { status(agentId: string): string };
     permissionService?: AgentPermissionService;
     approvalService?: IToolApprovalService;
+    /** Durable one-use authority for browser mutations; required for browser writes. */
+    browserApprovalAuthority?: Pick<AgemsApprovalService, 'requestApproval' | 'resolve' | 'claimBound'>;
+    /** Cross-tab lease protecting browser mutations from concurrent Assistant turns. */
+    browserMutationLock?: IDistributedLock;
     /** The trust ledger — what is verified vs only documented. */
     trust?: CapabilityTrustService;
     /** The assistant's own experience log. */
@@ -140,7 +340,11 @@ export interface AssistantServiceDeps {
 }
 
 export class AssistantService {
-    constructor(private readonly deps: AssistantServiceDeps) {}
+    private browserOutcomeUncertain = false;
+
+    constructor(private readonly deps: AssistantServiceDeps) {
+        this.browserOutcomeUncertain = readBrowserUncertainMarker() !== null;
+    }
 
     /** The system prompt of the assistant (identity + rules). */
     systemPrompt(): string {
@@ -333,7 +537,9 @@ export class AssistantService {
     private async gate(
         action: AssistantAction,
         args: Record<string, unknown>,
+        signal?: AbortSignal,
     ): Promise<AssistantActionResult | null> {
+        if (signal?.aborted) return { ok: false, detail: 'Action cancelled before approval.' };
         // Pausing the agent in the admin must mean something: a paused
         // assistant still answers, but it does not act.
         const lifecycle = this.deps.lifecycle?.status(this.deps.agentId);
@@ -344,12 +550,14 @@ export class AssistantService {
             };
         }
         const permissions = this.deps.permissionService;
-        if (!permissions) return null;
-        const decision = await permissions.evaluate(this.deps.agentId, action.action, action.id);
-        if (decision.effect === 'allow') return null;
+        const decision = permissions
+            ? await permissions.evaluate(this.deps.agentId, action.action, action.id)
+            : { effect: action.approvalRequired ? 'ask' as const : 'allow' as const, reason: 'approval required' };
+        if (signal?.aborted) return { ok: false, detail: 'Action cancelled before approval.' };
         if (decision.effect === 'deny') {
             return { ok: false, detail: `Permission denied: ${decision.reason}` };
         }
+        if (decision.effect === 'allow' && !action.approvalRequired) return null;
         const approval = this.deps.approvalService;
         if (!approval) {
             return { ok: false, detail: `Permission required: ${decision.reason}` };
@@ -359,11 +567,84 @@ export class AssistantService {
             agentId: this.deps.agentId,
             action: action.action,
             resource: action.id,
-            reason: decision.reason,
-            input: args,
+            reason: action.approvalReason?.(args) ?? decision.reason,
+            input: action.approvalInput?.(args) ?? args,
         });
-        if (verdict === 'allow') return null;
-        return { ok: false, detail: 'The user did not allow this action.' };
+        if (signal?.aborted) return { ok: false, detail: 'Action cancelled after approval; execution was not started.' };
+        if (verdict !== 'allow') return { ok: false, detail: 'The user did not allow this action.' };
+
+        // Browser writes need a second, durable proof after the existing human
+        // approval UI has returned allow. The binding is created by kernel code,
+        // never from model-supplied approval IDs or digests.
+        if (/^assistant\.browser\.(navigate|click|fill)$/.test(action.id) && action.approvalBindingInput) {
+            const authority = this.deps.browserApprovalAuthority;
+            if (!authority) {
+                return { ok: false, detail: 'Browser action blocked: durable approval authority is unavailable.' };
+            }
+            try {
+                const bindingInput = await action.approvalBindingInput(args);
+                const request = await authority.requestApproval({
+                    agentId: this.deps.agentId,
+                    toolName: action.id,
+                    toolInput: bindingInput,
+                    category: 'browser',
+                    riskLevel: 'high',
+                    description: `Human-approved Assistant browser mutation: ${action.id}`,
+                    expiresAt: Date.now() + 120_000,
+                });
+                if (!Number.isSafeInteger(request.id) || (request.id as number) < 1) {
+                    throw new Error('durable approval did not return a valid request ID');
+                }
+                await authority.resolve(request.id as number, 'APPROVED', undefined, 'ui:direct:assistant-approval');
+                await authority.claimBound({
+                    approvalRequestId: request.id as number,
+                    expectedAgentId: this.deps.agentId,
+                    expectedToolName: action.id,
+                    expectedInputDigest: await digestApprovalInput(bindingInput),
+                });
+            } catch (error) {
+                LOGGER.warn('Assistant', 'browser action blocked because durable approval could not be claimed', {
+                    action: action.id,
+                    error: error instanceof Error ? error.message : String(error),
+                });
+                return { ok: false, detail: 'Browser action blocked: durable approval could not be verified and consumed.' };
+            }
+        }
+        return null;
+    }
+
+    /** Browser mutations require a durable audit intent before the sidecar is invoked. */
+    private async appendBrowserMutationIntent(
+        action: AssistantAction,
+        args: Record<string, unknown>,
+    ): Promise<AssistantActionResult | null> {
+        if (!/^assistant\.browser\.(navigate|click|fill)$/.test(action.id)) return null;
+        if (!this.deps.audit) {
+            return { ok: false, detail: 'Browser action blocked: audit service is unavailable.' };
+        }
+        try {
+            const projected = action.approvalInput?.(args);
+            let safeInput: Record<string, unknown> = {};
+            if (projected && typeof projected === 'object' && !Array.isArray(projected)) {
+                safeInput = { ...(projected as Record<string, unknown>) };
+            }
+            // Never persist field contents, even in escaped approval previews.
+            delete safeInput['value'];
+            delete safeInput['valueJson'];
+            await this.deps.audit.append(
+                this.deps.agentId,
+                'assistant:browser:approved-intent',
+                action.id,
+                JSON.stringify(safeInput).slice(0, 1200),
+            );
+            return null;
+        } catch (error) {
+            LOGGER.warn('Assistant', 'browser action blocked because audit intent could not be persisted', {
+                action: action.id,
+                error: error instanceof Error ? error.message : String(error),
+            });
+            return { ok: false, detail: 'Browser action blocked: audit intent could not be persisted.' };
+        }
     }
 
     /**
@@ -458,6 +739,9 @@ export class AssistantService {
     async ask(req: AssistantTurnRequest): Promise<AssistantTurnResult> {
         const requestId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const startedAt = Date.now();
+        // Duplicate detection is turn-local; uncertain outcomes are quarantined across turns.
+        const attemptedBrowserMutations = new Set<string>();
+        this.browserOutcomeUncertain = readBrowserUncertainMarker() !== null;
         await this.ensurePermissionState();
         const context = await this.buildContext(req.text, req.sessionId);
         const messages: ToolLoopMessage[] = [
@@ -515,39 +799,164 @@ export class AssistantService {
                         args,
                         status: 'started',
                     });
-                    const blocked = await this.gate(action, args);
-                    const result = blocked ?? (await this.deps.actions.run(name, args));
-                    used.push(name);
-                    // M0.2 — hash-chained audit for write/exec actions.
-                    if (result.ok && this.deps.audit && action.group !== 'research') {
-                        try {
-                            await this.deps.audit.append(
-                                this.deps.agentId,
-                                `assistant:${name}`,
-                                name,
-                                JSON.stringify(args).slice(0, 500),
-                            );
-                        } catch (e) {
-                            LOGGER.warn('Assistant', 'audit append failed', {
-                                error: e instanceof Error ? e.message : String(e),
-                            });
-                        }
+                    const browserMutation = /^assistant\.browser\.(navigate|click|fill)$/.test(name);
+                    // Tool arguments are flat JSON objects. Sort keys so equivalent calls
+                    // with different property order cannot bypass the duplicate guard.
+                    const mutationKey = browserMutation
+                        ? JSON.stringify([name, Object.entries(args).sort(([a], [b]) => a.localeCompare(b))])
+                        : null;
+                    const duplicate = mutationKey !== null && attemptedBrowserMutations.has(mutationKey);
+                    if (mutationKey !== null && !duplicate) attemptedBrowserMutations.add(mutationKey);
+                    const persistedQuarantine = browserMutation ? readBrowserUncertainMarker() : null;
+                    const quarantineStorageWritable = browserMutation && canPersistBrowserUncertainMarker();
+                    let blocked = req.signal?.aborted
+                        ? { ok: false, detail: 'Action cancelled before approval.' }
+                        : browserMutation && !quarantineStorageWritable
+                        ? { ok: false, detail: 'Browser mutation blocked: durable quarantine storage is unavailable.' }
+                        : browserMutation && !this.deps.browserMutationLock
+                        ? { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' }
+                        : browserMutation && (this.browserOutcomeUncertain || persistedQuarantine)
+                        ? { ok: false, detail: 'Browser mutation blocked: previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.' }
+                        : duplicate
+                        ? { ok: false, detail: 'Duplicate browser mutation blocked for this turn; inspect the current page before retrying.' }
+                        : await this.gate(action, args, req.signal);
+                    if (!blocked && req.signal?.aborted) {
+                        blocked = { ok: false, detail: 'Action cancelled after approval; execution was not started.' };
                     }
-                    this.deps.events.emit(EVENTS.ASSISTANT_TOOL_CALL, {
-                        requestId,
-                        action: name,
-                        group: action.group,
-                        args,
-                        status: result.ok ? 'done' : 'error',
-                        detail: result.detail,
-                    });
-                    return [
-                        result.ok ? 'OK' : 'FAILED',
-                        result.detail,
-                        result.evidence ? `evidence: ${result.evidence}` : '',
-                    ]
-                        .filter(Boolean)
-                        .join('\n');
+                    let browserLock: LockAcquisition | null = null;
+                    let releaseLocalBrowserLane: (() => void) | null = null;
+                    try {
+                        if (browserMutation && !blocked) {
+                            releaseLocalBrowserLane = await acquireBrowserMutationLane();
+                            const lockService = this.deps.browserMutationLock;
+                            if (!lockService) {
+                                blocked = { ok: false, detail: 'Browser mutation blocked: cross-tab serialization is unavailable.' };
+                            } else {
+                                try {
+                                    const acquired = await lockService.acquire('chat:assistant-browser-mutations', {
+                                        ttl: 120_000,
+                                        retryMs: 100,
+                                        maxRetries: 20,
+                                    });
+                                    if (!acquired.lock) {
+                                        blocked = { ok: false, detail: 'Browser mutation blocked: another Assistant turn holds the browser mutation lock, or the lock store is unavailable.' };
+                                    } else {
+                                        browserLock = acquired.lock;
+                                        const latestMarker = readBrowserUncertainMarker();
+                                        const fenceValid = await lockService.isFenceValid(browserLock);
+                                        if (this.browserOutcomeUncertain || latestMarker || !fenceValid) {
+                                            this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
+                                            blocked = {
+                                                ok: false,
+                                                detail: latestMarker || this.browserOutcomeUncertain
+                                                    ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
+                                                    : 'Browser mutation blocked: the cross-tab lock lease is no longer valid.',
+                                            };
+                                        }
+                                    }
+                                } catch (error) {
+                                    blocked = {
+                                        ok: false,
+                                        detail: 'Browser mutation blocked: cross-tab lock acquisition or validation failed closed. ' +
+                                            (error instanceof Error ? error.message : String(error)),
+                                    };
+                                }
+                            }
+                        }
+                        const cancelledBeforeAudit = req.signal?.aborted === true;
+                        const auditBlocked = blocked || cancelledBeforeAudit
+                            ? null
+                            : await this.appendBrowserMutationIntent(action, args);
+                        const cancelled = req.signal?.aborted === true
+                            ? { ok: false, detail: 'Action cancelled before execution.' }
+                            : null;
+                        if (browserMutation && !blocked && !auditBlocked && !cancelled) {
+                            try {
+                                const latestMarker = readBrowserUncertainMarker();
+                                const lockService = this.deps.browserMutationLock;
+                                const fenceValid = !!lockService && !!browserLock &&
+                                    await lockService.isFenceValid(browserLock);
+                                if (latestMarker || !fenceValid) {
+                                    this.browserOutcomeUncertain = this.browserOutcomeUncertain || !!latestMarker;
+                                    blocked = {
+                                        ok: false,
+                                        detail: latestMarker || this.browserOutcomeUncertain
+                                            ? 'Browser mutation blocked: a previous outcome is unknown. Inspect the page using read-only tools; do not retry automatically.'
+                                            : 'Browser mutation blocked: the cross-tab lock lease expired before dispatch.',
+                                    };
+                                }
+                            } catch (error) {
+                                blocked = {
+                                    ok: false,
+                                    detail: 'Browser mutation blocked: final lock validation failed closed. ' +
+                                        (error instanceof Error ? error.message : String(error)),
+                                };
+                            }
+                        }
+                        const dispatched = !blocked && !auditBlocked && !cancelled;
+                        let result: AssistantActionResult;
+                        try {
+                            result = blocked ?? auditBlocked ?? cancelled ??
+                                (await this.deps.actions.run(name, args, { signal: req.signal }));
+                        } catch (e) {
+                            if (browserMutation && dispatched) {
+                                this.browserOutcomeUncertain = true;
+                                persistBrowserUncertainMarker(name);
+                            }
+                            throw e;
+                        }
+                        if (browserMutation && dispatched && !result.ok) {
+                            this.browserOutcomeUncertain = true;
+                            persistBrowserUncertainMarker(name, result.operationId);
+                            result.detail = 'Browser action outcome unknown. Inspect the current page using read-only tools; further mutations are blocked across Assistant turns. ' + result.detail;
+                        }
+                        used.push(name);
+                        // M0.2 — hash-chained audit for write/exec actions.
+                        if (result.ok && this.deps.audit && action.group !== 'research') {
+                            try {
+                                await this.deps.audit.append(
+                                    this.deps.agentId,
+                                    `assistant:${name}`,
+                                    name,
+                                    /^assistant\.browser\.(navigate|click|fill)$/.test(name)
+                                        ? 'Browser action completed.'
+                                        : JSON.stringify(args).slice(0, 500),
+                                );
+                            } catch (e) {
+                                LOGGER.warn('Assistant', 'audit append failed', {
+                                    error: e instanceof Error ? e.message : String(e),
+                                });
+                            }
+                        }
+                        this.deps.events.emit(EVENTS.ASSISTANT_TOOL_CALL, {
+                            requestId,
+                            action: name,
+                            group: action.group,
+                            args,
+                            status: result.ok ? 'done' : 'error',
+                            detail: result.detail,
+                            browserPreview: result.browserPreview,
+                            browserActivity: result.browserActivity,
+                        });
+                        return [
+                            result.ok ? 'OK' : 'FAILED',
+                            result.detail,
+                            result.evidence ? `evidence: ${result.evidence}` : '',
+                        ]
+                            .filter(Boolean)
+                            .join('\n');
+                    } finally {
+                        if (browserLock) {
+                            try {
+                                await this.deps.browserMutationLock?.release(browserLock);
+                            } catch (error) {
+                                LOGGER.warn('Assistant', 'browser mutation lock release failed', {
+                                    error: error instanceof Error ? error.message : String(error),
+                                });
+                            }
+                        }
+                        releaseLocalBrowserLane?.();
+                    }
                 },
             },
         );

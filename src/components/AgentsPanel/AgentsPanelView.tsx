@@ -16,6 +16,7 @@ import {
 import { ModalShell } from '../ModalShell';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { agentService } from '../../kernel/instances';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 import ModuleInfo from '../ModuleInfo';
 import { AgentWizard } from './AgentWizard';
 import { AgentDetailPanel } from './AgentDetailPanel';
@@ -63,6 +64,14 @@ const AgentsPanelView: React.FC = () => {
         id: string;
         name: string;
     } | null>(null);
+
+    const requestAgentDelete = (id: string, fallbackName: string) => {
+        const identity = resolveAgentIdentity(id);
+        const name = identity.displayName !== UNKNOWN_AGENT_LABEL
+            ? identity.displayName
+            : fallbackName;
+        setDeleteConfirmAgent({ id, name });
+    };
 
     const handleDeleteAgent = (id: string) => {
         try {
@@ -490,7 +499,7 @@ const AgentsPanelView: React.FC = () => {
                                 onSelect={onSetSelectedAgentId}
                                 onToggleStatus={onToggleStatus}
                                 onDuplicate={onDuplicateAgent}
-                                onDeleteRequest={(id, name) => setDeleteConfirmAgent({ id, name })}
+                                onDeleteRequest={requestAgentDelete}
                                 t={t}
                             />
                         ))}
@@ -537,7 +546,7 @@ const AgentsPanelView: React.FC = () => {
                         onResetAgentStats={onResetAgentStats}
                         onToggleStatus={onToggleStatus}
                         onClose={() => onSetSelectedAgentId(null)}
-                        onDeleteRequest={(a) => setDeleteConfirmAgent(a)}
+                        onDeleteRequest={(a) => requestAgentDelete(a.id, a.name)}
                         t={t}
                     />
                 )}

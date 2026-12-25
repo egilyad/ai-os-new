@@ -617,9 +617,17 @@ export class DebateSyncManager {
                 topic: session.topic,
                 participants: (session.participants ?? []).map((p) => ({
                     id: p.id,
+                    agentId: p.agentId ?? p.id,
                     name: p.name,
                 })),
-                args: session.arguments ?? [],
+                args: (session.arguments ?? []).map((a) => ({
+                    id: a.id,
+                    agentId: a.agentId,
+                    agentName: a.agentName,
+                    content: a.content,
+                    confidence: a.confidence,
+                    position: a.position,
+                })),
                 consensus: session.consensus,
                 currentRound: session.currentRound,
                 convergenceScore: session.convergenceScore,

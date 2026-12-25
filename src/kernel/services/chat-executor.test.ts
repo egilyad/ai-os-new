@@ -137,8 +137,8 @@ function createMockDeps(overrides: Partial<ChatServiceDeps> = {}): ChatServiceDe
 function makeRequest(overrides: Partial<QueuedRequest> = {}): QueuedRequest {
     return {
         requestId: 'req-1',
-        provider: 'openai',
-        model: 'gpt-4',
+        provider: 'gemini',
+        model: 'gemini-3.8-flash',
         messages: [{ role: 'user', content: 'Hello' }],
         keyId: 'key-1',
         options: { temperature: 0.7, maxTokens: 100 },

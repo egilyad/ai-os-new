@@ -3,6 +3,9 @@ import { useAutoClearError } from '../../hooks/useAutoClearError';
 import { useTranslation } from '../../i18n/useTranslation';
 import { useNavItems } from '../../hooks/useNavItems';
 import { CrossPanelLinks } from '../Common/CrossPanelLinks';
+import { AgentDisplay } from '../Common/AgentDisplay';
+import { RoleCharacter } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 import { useCrewStore } from '../../stores/crewStore';
 import { useCouncilStore } from '../../stores/councilStore';
 import { useGraphStore } from '../../stores/graphStore';
@@ -61,6 +64,17 @@ import { seedCrewsDemo } from '../../kernel/services/crew/crews-demo-seed';
 import { seedPersonaDemo } from '../../kernel/services/persona/persona-demo-seed';
 import { seedInteropDemo } from '../../kernel/services/interop/interop-demo-seed';
 import { seedFrontierDemo } from '../../kernel/services/frontier/frontier-demo-seed';
+
+function crewRoleVisualKind(roleText: string): RoleVisualKind {
+    const role = roleText.toLowerCase();
+    if (/research|scientist|исслед/.test(role)) return 'research';
+    if (/chemist|chemistry|хим/.test(role)) return 'chemistry';
+    if (/cod|develop|engineer|програм|разработ/.test(role)) return 'coding';
+    if (/analys|critic|audit|аналит|аудит/.test(role)) return 'analysis';
+    if (/creat|design|writer|дизайн|автор/.test(role)) return 'creative';
+    if (/manag|lead|director|руковод|менедж/.test(role)) return 'management';
+    return 'general';
+}
 
 type FleetTab =
     | 'crews'
@@ -195,7 +209,7 @@ function CrewsTab() {
 
     return (
         <div>
-            {error && <p style={{ color: 'var(--error)' }}>{error}</p>}
+            {error && <p role="alert" style={{ color: 'var(--error)' }}>{error}</p>}
             <Section title={t('fleet.forge_title')}>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <input
@@ -218,6 +232,48 @@ function CrewsTab() {
                             {c.process} · {c.status} · {c.roles.length} roles · {c.taskIds.length}{' '}
                             tasks
                         </div>
+                        {c.roles.length > 0 && (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    flexWrap: 'wrap',
+                                    gap: '0.45rem',
+                                    marginTop: '0.55rem',
+                                }}
+                                aria-label="Crew roles"
+                            >
+                                {c.roles.map((role) => (
+                                    <div
+                                        key={role.id}
+                                        title={role.role}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '0.3rem',
+                                            padding: '0.2rem 0.45rem 0.2rem 0.2rem',
+                                            border: '1px solid var(--border-default)',
+                                            borderRadius: 999,
+                                            background: 'var(--surface-alt)',
+                                            fontSize: '0.75rem',
+                                        }}
+                                    >
+                                        {role.agentId ? (
+                                            <AgentDisplay agentId={role.agentId} variant="compact" size={28} showModel={false} />
+                                        ) : (
+                                            <>
+                                                <RoleCharacter
+                                                    seed={role.id}
+                                                    kind={crewRoleVisualKind(role.role)}
+                                                    size={28}
+                                                    label={role.name}
+                                                />
+                                                <span style={{ fontWeight: 600 }}>{role.name}</span>
+                                            </>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                         <div style={{ marginTop: '0.4rem' }}>
                             <button style={btn} onClick={() => void run(c.id)} disabled={busy}>
                                 {t('fleet.run')}

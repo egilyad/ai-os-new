@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import type { TeamExecution, TeamStrategy, RoleOutput } from '../../kernel/contracts/role-team';
 import { STRATEGY_COLORS } from '../../kernel/contracts/role-team';
+import { RoleCharacter } from '../Common/RoleCharacter';
+import type { RoleVisualKind } from '../../kernel/types/role-types';
 
 interface TeamPipelineProps {
     execution: TeamExecution;
@@ -48,6 +50,17 @@ const STATUS_CONFIG: Record<string, { icon: React.ReactNode; color: string; bg: 
 };
 
 const statusIcon = (status: string) => STATUS_CONFIG[status] || STATUS_CONFIG.pending;
+
+function pipelineRoleVisualKind(roleId: string): RoleVisualKind {
+    const role = roleId.toLowerCase();
+    if (/research|scientist|исслед/.test(role)) return 'research';
+    if (/chemist|chemistry|хим/.test(role)) return 'chemistry';
+    if (/cod|develop|engineer|програм|разработ/.test(role)) return 'coding';
+    if (/analys|critic|audit|judge|аналит|аудит/.test(role)) return 'analysis';
+    if (/creat|design|writer|дизайн|автор/.test(role)) return 'creative';
+    if (/manag|lead|director|руковод|менедж/.test(role)) return 'management';
+    return 'general';
+}
 
 const TeamPipeline: React.FC<TeamPipelineProps> = ({ execution, strategy, onReRunRole }) => {
     const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
@@ -92,17 +105,37 @@ const TeamPipeline: React.FC<TeamPipelineProps> = ({ execution, strategy, onReRu
                 >
                     <div
                         style={{
-                            width: 24,
-                            height: 24,
-                            borderRadius: 6,
-                            background: cfg!.color + '20',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            position: 'relative',
+                            width: 34,
+                            height: 34,
                             flexShrink: 0,
                         }}
                     >
-                        {cfg!.icon}
+                        <RoleCharacter
+                            seed={output.roleId}
+                            kind={pipelineRoleVisualKind(output.roleId)}
+                            size={34}
+                            label={output.roleId}
+                        />
+                        <span
+                            title={output.status}
+                            style={{
+                                position: 'absolute',
+                                right: -3,
+                                bottom: -3,
+                                width: 17,
+                                height: 17,
+                                borderRadius: 9,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: cfg!.color,
+                                background: 'var(--surface-raised)',
+                                border: '1px solid var(--border-default)',
+                            }}
+                        >
+                            {cfg!.icon}
+                        </span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <div

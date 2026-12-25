@@ -71,9 +71,6 @@
 - Панель `anchoring` → маршрут `/anchoring`
   - Компонент: `src/components/AnchoringPanel/AnchoringPanel`
   - Тесты: `src/components/AnchoringPanel/AnchoringPanel.test.tsx`
-- Панель `concept-blender` → маршрут `/concept-blender`
-  - Компонент: `src/components/ConceptBlenderPanel/ConceptBlenderPanel`
-  - Тесты: `src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx`
 - Панель `belief-mining` → маршрут `/belief-mining`
   - Компонент: `src/components/BeliefMiningPanel/BeliefMiningPanel`
   - Тесты: `src/components/BeliefMiningPanel/BeliefMiningPanel.test.tsx`
@@ -107,6 +104,9 @@
 - Панель `logical-form` → маршрут `/logical-form`
   - Компонент: `src/components/LogicalFormPanel/LogicalFormPanel`
   - Тесты: `src/components/LogicalFormPanel/LogicalFormPanel.test.tsx`
+- Панель `concept-blender` → маршрут `/concept-blender`
+  - Компонент: `src/components/ConceptBlenderPanel/ConceptBlenderPanel`
+  - Тесты: `src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx`
 
 См. также: [Каталог панелей](./panels-catalog.md) · [Каталог компонентов OS](./dev-component-catalog.md).
 

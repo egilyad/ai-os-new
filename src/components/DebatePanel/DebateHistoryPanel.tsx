@@ -82,7 +82,7 @@ const DebateHistoryPanel: React.FC<DebateHistoryPanelProps> = ({
                 flexDirection: 'column',
                 overflow: 'auto',
                 borderRadius: 24,
-                border: '1px solid rgba(255,255,255,0.05)',
+                border: '1px solid var(--border)',
             }}
         >
             <HistoryHeader
@@ -123,7 +123,7 @@ const DebateHistoryPanel: React.FC<DebateHistoryPanelProps> = ({
                             padding: '1rem',
                             background: 'none',
                             border: 'none',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             fontSize: '0.85rem',
                             fontWeight: 600,
                             cursor: 'pointer',

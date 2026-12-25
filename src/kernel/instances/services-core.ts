@@ -57,7 +57,7 @@ import type { AgentEvalDriver } from '../services/eval/agent-eval-driver';
 import type { IProvenanceLinker } from '../contracts/provenance-link';
 import type { IBuilderNodeCatalog } from '../contracts/builder-node';
 
-export { database, keyService, adapterRegistry } from './core-references';
+export { database, keyService, adapterRegistry, topicResearchSessionStore } from './core-references';
 
 export const settingsService = lazyService<SettingsService>('settingsService', {
     getSettings: () => ({
@@ -69,6 +69,16 @@ export const settingsService = lazyService<SettingsService>('settingsService', {
     subscribe: () => () => {},
 });
 
+export const topicResearchSessionService = lazyService<import('../contracts/topic-research-persistence').TopicResearchSessionCommandService>('topicResearchSessionService');
+export const researchFollowUpReviewCoordinator = lazyService<
+    import('../services/topic-research/research-follow-up-review-coordinator').ResearchFollowUpReviewCoordinator
+>('researchFollowUpReviewCoordinator');
+export const researchFollowUpCycleExecutionLifecycle = lazyService<
+    import('../services/topic-research/research-follow-up-cycle-execution-lifecycle').ResearchFollowUpCycleExecutionLifecycle
+>('researchFollowUpCycleExecutionLifecycle');
+export const researchFollowUpCycleFinalizationCoordinator = lazyService<
+    import('../services/topic-research/research-follow-up-cycle-finalization-coordinator').ResearchFollowUpCycleFinalizationCoordinator
+>('researchFollowUpCycleFinalizationCoordinator');
 export const memoryService = lazyService<IMemoryEngine>('memoryService');
 export const mcpService = lazyService<MCPService>('mcpService');
 export const routerService = lazyService<RouterService>('routerService');
@@ -325,3 +335,12 @@ export const kernel = lazyService<{
     ): Array<{ provider: string; reason: string; matchScore: number }>;
 }>('kernel');
 export const providerTracker = lazyService<ProviderTracker>('providerTracker');
+
+
+// ── Agent Presence ──
+import type { PresenceStore as PresenceStoreType } from '../services/presence/presence-store';
+export const presenceStore = lazyService<PresenceStoreType>('presenceStore');
+
+export const topicResearchRunService = lazyService<
+    import('../services/topic-research/topic-research-run-service').TopicResearchRunService
+>('topicResearchRunService');

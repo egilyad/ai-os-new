@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import './assistant-paper.css';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
     Mic,
@@ -13,6 +14,8 @@ import {
     BookOpen,
     History,
     Plus,
+    Globe,
+    RefreshCw,
 } from 'lucide-react';
 import { useAssistantStore, type AssistantMessage } from '../../stores/assistant-store';
 import { useKeyStore } from '../../stores/useKeyStore';
@@ -24,10 +27,15 @@ import { buildExceptionVeto } from '../ExceptionsPanel/exception-veto';
 import {
     assistantNavigationService,
     capabilityTrustService,
+    presenceStore,
 } from '../../kernel/instances/services-core';
 import { eventBus, EVENTS } from '../../kernel/instances';
 import { ensureAssistantWiring } from './assistant-wiring';
 import { useSpeech } from './use-speech';
+import PresenceAvatarRenderer, { type AssistantFaceStyle } from './PresenceAvatarRenderer';
+import { ASSISTANT_AGENT_ID } from '../../kernel/services/assistant/assistant-agent';
+import type { PresenceState } from '../../kernel/contracts/presence';
+import { browserUseService } from '../../kernel/instances/services-extras';
 
 type FaceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 
@@ -37,13 +45,8 @@ interface TrustRow {
     stale: boolean;
 }
 
-const AssistantFace: React.FC<{ state: FaceState }> = ({ state }) => (
-    <div className={`assistant-face assistant-face--${state}`} aria-hidden="true">
-        <span className="assistant-face__eye assistant-face__eye--left" />
-        <span className="assistant-face__eye assistant-face__eye--right" />
-        <span className="assistant-face__mouth" />
-        <span className="assistant-face__ring" />
-    </div>
+const AssistantFace: React.FC<{ state: PresenceState; faceStyle: AssistantFaceStyle }> = ({ state, faceStyle }) => (
+    <PresenceAvatarRenderer state={state} faceStyle={faceStyle} label="Project assistant presence" />
 );
 
 const ActionChips: React.FC<{ actions: AssistantMessage['actions'] }> = ({ actions }) => {
@@ -69,6 +72,7 @@ const SUGGESTIONS = [
     'Сколько у меня ключей и все ли они живы?',
     'Кто сейчас в топологии агентов?',
     'Открой панель агентов',
+    'Прочитай текущую страницу в Browser Use',
 ];
 
 const AssistantPanel: React.FC = () => {
@@ -84,7 +88,23 @@ const AssistantPanel: React.FC = () => {
     const loadSession = useAssistantStore((s) => s.loadSession);
     const newSession = useAssistantStore((s) => s.newSession);
     const deleteSession = useAssistantStore((s) => s.deleteSession);
+    const [faceStyle, setFaceStyle] = useState<AssistantFaceStyle>(() => {
+        try {
+            const saved = localStorage.getItem('assistant.faceStyle');
+            return saved === 'robot' || saved === 'orb' || saved === 'muse' || saved === 'anthropic' ? saved : 'classic';
+        } catch { return 'classic'; }
+    });
+    useEffect(() => {
+        try { localStorage.setItem('assistant.faceStyle', faceStyle); } catch { /* storage unavailable */ }
+    }, [faceStyle]);
     const [showHistory, setShowHistory] = useState(false);
+    const [showBrowserControls, setShowBrowserControls] = useState(false);
+    const [browserSidecarUrl, setBrowserSidecarUrl] = useState(() => {
+        try { return localStorage.getItem('browserUse.sidecarUrl') || 'http://localhost:3100/execute'; }
+        catch { return 'http://localhost:3100/execute'; }
+    });
+    const [browserHealth, setBrowserHealth] = useState<{ ok: boolean; via: string; detail?: string } | null>(null);
+    const [browserChecking, setBrowserChecking] = useState(false);
     const keys = useKeyStore((s) => s.keys);
     const [input, setInput] = useState('');
     const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
@@ -194,6 +214,34 @@ const AssistantPanel: React.FC = () => {
         submitRef.current = submit;
     }, [submit]);
 
+    const checkBrowserConnection = useCallback(async () => {
+        const candidate = browserSidecarUrl.trim();
+        let parsed: URL;
+        try { parsed = new URL(candidate); }
+        catch { setBrowserHealth({ ok: false, via: 'sidecar', detail: 'Укажи корректный адрес sidecar.' }); return; }
+        if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password || parsed.search || parsed.hash) {
+            setBrowserHealth({ ok: false, via: 'sidecar', detail: 'Нужен HTTP(S)-адрес без логина, пароля, query и fragment.' });
+            return;
+        }
+        setBrowserChecking(true);
+        try {
+            localStorage.setItem('browserUse.sidecarUrl', candidate);
+            const health = await browserUseService.health();
+            setBrowserHealth(health);
+        } catch (cause) {
+            setBrowserHealth({ ok: false, via: 'sidecar', detail: cause instanceof Error ? cause.message : String(cause) });
+        } finally {
+            setBrowserChecking(false);
+        }
+    }, [browserSidecarUrl]);
+
+    const readCurrentBrowserPage = useCallback(() => {
+        setShowBrowserControls(false);
+        submit('Прочитай текущую страницу в Browser Use. Используй только read-only чтение и кратко сообщи, какая страница открыта и что на ней видно.');
+    }, [submit]);
+
+
+
     const lastAssistant = useMemo(
         () => [...messages].reverse().find((m) => m.role === 'assistant' && !m.pending),
         [messages],
@@ -219,9 +267,23 @@ const AssistantPanel: React.FC = () => {
             : error
               ? 'error'
               : 'idle';
+    const presenceSnapshots = useSyncExternalStore(
+        presenceStore.subscribe,
+        presenceStore.getSnapshot,
+        presenceStore.getSnapshot,
+    );
+    const assistantPresence = presenceSnapshots.find(
+        (snapshot) => snapshot.agentId === ASSISTANT_AGENT_ID,
+    );
+    const visualState: PresenceState =
+        faceState === 'error'
+            ? 'diagnosing'
+            : faceState === 'idle' && assistantPresence
+              ? assistantPresence.state
+              : faceState;
 
     return (
-        <div className="assistant-panel">
+        <div className="assistant-panel sa-assistant-paper">
             <div className="assistant-keybar">
                 <span className="assistant-keybar__label">Ключ</span>
                 <select
@@ -250,7 +312,7 @@ const AssistantPanel: React.FC = () => {
                 />
             </div>
             <header className="assistant-head">
-                <AssistantFace state={faceState} />
+                <AssistantFace state={visualState} faceStyle={faceStyle} />
                 <div className="assistant-head__text">
                     <h1>Помощник проекта</h1>
                     <p>
@@ -276,6 +338,17 @@ const AssistantPanel: React.FC = () => {
                     )}
                 </div>
                 <div className="assistant-head__controls">
+                    <label>
+                        Лицо
+                        <select aria-label="Лицо ассистента" value={faceStyle}
+                            onChange={(e) => setFaceStyle(e.target.value as AssistantFaceStyle)}>
+                            <option value="classic">Classic</option>
+                            <option value="robot">Robot</option>
+                            <option value="orb">Orb</option>
+                            <option value="muse">Muse</option>
+                            <option value="anthropic">Anthropic</option>
+                        </select>
+                    </label>
                     <button
                         className={`assistant-icon-btn${speech.supported ? '' : ' is-disabled'}`}
                         onClick={speech.toggleListening}
@@ -333,6 +406,16 @@ const AssistantPanel: React.FC = () => {
                         <History size={18} />
                     </button>
                     <button
+                        className="assistant-icon-btn assistant-browser-toggle"
+                        onClick={() => setShowBrowserControls((value) => !value)}
+                        aria-label="Browser Use"
+                        aria-expanded={showBrowserControls}
+                        title={browserHealth?.ok ? 'Browser Use подключён' : 'Открыть управление Browser Use'}
+                    >
+                        <Globe size={18} />
+                        <span>Browser Use</span>
+                    </button>
+                    <button
                         className="assistant-icon-btn"
                         onClick={() => void newSession()}
                         aria-label="Новый диалог"
@@ -351,6 +434,41 @@ const AssistantPanel: React.FC = () => {
                     </button>
                 </div>
             </header>
+
+            {showBrowserControls && (
+                <section
+                    className="assistant-browser-controls"
+                    aria-label="Управление Browser Use"
+                    style={{ padding: 12, margin: '8px 0', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg-panel)' }}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                        <strong style={{ display: 'flex', alignItems: 'center', gap: 7 }}><Globe size={16} /> Browser Use</strong>
+                        <span role="status" aria-live="polite" style={{ fontSize: 12, color: browserHealth?.ok ? 'var(--success, #16803c)' : 'var(--text-muted, #777)' }}>
+                            {browserChecking ? 'Проверка…' : browserHealth?.ok ? 'Подключён · ' + browserHealth.via : browserHealth ? 'Нет соединения · ' + (browserHealth.detail || 'ошибка') : 'Не проверено'}
+                        </span>
+                    </div>
+                    <label style={{ display: 'block', marginTop: 10, fontSize: 12, color: 'var(--text-muted, #777)' }} htmlFor="assistant-browser-sidecar-url">Адрес Browser Use sidecar</label>
+                    <input
+                        id="assistant-browser-sidecar-url"
+                        value={browserSidecarUrl}
+                        onChange={(event) => { setBrowserSidecarUrl(event.target.value); setBrowserHealth(null); }}
+                        placeholder="http://localhost:3100/execute"
+                        spellCheck={false}
+                        style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, padding: '9px 10px', border: '1px solid var(--border)', borderRadius: 7, background: 'var(--bg-panel)', color: 'var(--text-main)' }}
+                    />
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                        <button type="button" className="assistant-icon-btn" onClick={() => void checkBrowserConnection()} disabled={browserChecking} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 'auto', padding: '7px 10px' }}>
+                            <RefreshCw size={14} /> {browserChecking ? 'Проверяю…' : 'Сохранить и проверить'}
+                        </button>
+                        <button type="button" className="assistant-icon-btn" onClick={readCurrentBrowserPage} disabled={!browserHealth?.ok || busy} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 'auto', padding: '7px 10px' }}>
+                            <Globe size={14} /> Прочитать текущую страницу
+                        </button>
+                    </div>
+                    <p style={{ margin: '9px 0 0', fontSize: 12, color: 'var(--text-muted, #777)' }}>
+                        Чтение страницы не меняет её. Переходы по ссылкам и заполнение полей выполняются Assistant отдельно и требуют подтверждения каждого действия.
+                    </p>
+                </section>
+            )}
 
             {showHistory && (
                 <div className="assistant-history">
@@ -382,7 +500,8 @@ const AssistantPanel: React.FC = () => {
 
             <div className="assistant-thread" ref={scrollRef}>
                 {messages.length === 0 && (
-                    <div className="assistant-empty">
+                    <div className="assistant-empty" role="region" aria-label="Начало диалога">
+                        <div className="sa-assistant-empty-mark" aria-hidden="true"><BookOpen size={22} /></div>
                         <p>Я знаю этот проект: панели, роуты, компоненты, тесты и статьи.</p>
                         <p>
                             Могу открыть панель, создать агента, проверить ключи, найти решение в
@@ -407,6 +526,34 @@ const AssistantPanel: React.FC = () => {
                     >
                         {m.role === 'assistant' && <ActionChips actions={m.actions} />}
                         <div className="assistant-msg__body">
+                            {m.browserActivity && m.browserActivity.length > 0 && (
+                                <details className="assistant-browser-activity" style={{ margin: '8px 0', fontSize: 12 }}>
+                                    <summary style={{ cursor: 'pointer', opacity: 0.8 }}>
+                                        Действия браузера · {m.browserActivity.length}
+                                    </summary>
+                                    <ol style={{ margin: '6px 0 6px 18px', padding: 0 }}>
+                                        {m.browserActivity.map((step) => (
+                                            <li key={step.index} style={{ margin: '3px 0' }}>
+                                                {step.label}
+                                                {step.origin && (
+                                                    <span style={{ opacity: 0.7 }}> · {step.origin}</span>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </details>
+                            )}
+                            {m.browserPreview && (
+                                <figure className="assistant-browser-preview" style={{ margin: '12px 0', maxWidth: '100%' }}>
+                                    <img
+                                        src={m.browserPreview.dataUrl}
+                                        alt={m.browserPreview.alt ?? 'Скриншот браузера'}
+                                        loading="lazy"
+                                        style={{ display: 'block', maxWidth: '100%', maxHeight: 480, objectFit: 'contain', borderRadius: 8, border: '1px solid var(--border-color, #888)' }}
+                                    />
+                                    <figcaption style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>Последний скриншот браузера</figcaption>
+                                </figure>
+                            )}
                             {m.content ? (
                                 m.role === 'assistant' ? (
                                     <MarkdownRenderer content={m.content} isStreaming={m.pending} />

@@ -15,12 +15,15 @@ import { eventBus } from '../kernel/instances/events';
 import { getDexieDb } from '../kernel/instances';
 import { EVENTS } from '../kernel/events/event-names';
 import type { ChatEntry, ChatSession } from '../kernel/contracts/storage/session-store';
+import type { BrowserActivityStep } from '../kernel/contracts/assistant';
 
 export interface AssistantActionTrace {
     action: string;
     group: string;
     status: 'started' | 'done' | 'error' | 'denied';
     detail?: string;
+    browserPreview?: { dataUrl: string; alt?: string };
+    browserActivity?: BrowserActivityStep[];
 }
 
 export interface AssistantMessage {
@@ -28,6 +31,10 @@ export interface AssistantMessage {
     role: 'user' | 'assistant';
     content: string;
     actions: AssistantActionTrace[];
+    /** Ephemeral screenshot from the latest browser action; intentionally excluded from persistence. */
+    browserPreview?: { dataUrl: string; alt?: string };
+    /** Ephemeral activity; intentionally excluded from toChatEntry(). */
+    browserActivity?: BrowserActivityStep[];
     pending?: boolean;
 }
 
@@ -254,6 +261,8 @@ function ensureSubscribed(set: (fn: (s: AssistantState) => Partial<AssistantStat
                         detail: payload.detail,
                     },
                 ],
+                browserPreview: payload.action.startsWith('assistant.browser') ? payload.browserPreview : m.browserPreview,
+                browserActivity: payload.action.startsWith('assistant.browser') ? payload.browserActivity : m.browserActivity,
             })),
         }));
     });

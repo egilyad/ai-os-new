@@ -1,0 +1,2 @@
+item_id,corpus_id,condition,source_type,candidate_text,expert_label,reason,reviewer_id,reviewed_at
+example-only,example-corpus,A+B,ST-1,Example candidate,real,Illustrative row only,example,2026-12-20T00:00:00Z

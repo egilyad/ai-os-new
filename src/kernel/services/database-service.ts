@@ -85,6 +85,7 @@ import type { KnowledgeSource, TrainGuide } from '../types/parity-types';
 import type { ScopedMem } from '../types/rival2-types';
 import type { AgentLoop, GroupChat, MemoryBlock, QueuedRun } from '../types/rival-types';
 import type { GraphThread } from '../types/graph-types';
+import { KnowledgeGraphSchema, KnowledgeGraphVersionSchema, type KnowledgeGraph, type KnowledgeGraphVersion } from '../contracts/graph/types';
 import type {
     Project,
     ProjectTask,
@@ -170,6 +171,8 @@ const TABLE_SCHEMA_MAP: Record<string, z.ZodType<unknown>> = {
     debateOverrides: DebateOverrideSchema,
     sessionLinks: SessionLinkSchema,
     eventLog: EventLogEntrySchema,
+    knowledgeGraphs: KnowledgeGraphSchema,
+    knowledgeGraphVersions: KnowledgeGraphVersionSchema,
 };
 
 const DEFAULT_INTEGRITY_SCAN_MS = 30 * 60 * 1000;
@@ -430,6 +433,12 @@ export class DatabaseService implements IDatabaseService {
     }
     get graphs(): Table<GraphRecord> {
         return getDexieDb().graphs;
+    }
+    get knowledgeGraphs(): Table<KnowledgeGraph> {
+        return getDexieDb().knowledgeGraphs;
+    }
+    get knowledgeGraphVersions(): Table<KnowledgeGraphVersion> {
+        return getDexieDb().knowledgeGraphVersions;
     }
     get graphRuns(): Table<GraphRunRecord> {
         return getDexieDb().graphRuns;
@@ -759,6 +768,8 @@ export class DatabaseService implements IDatabaseService {
             debateOverrides,
             sessionLinks,
             eventLog,
+            knowledgeGraphs,
+            knowledgeGraphVersions,
         ] = await Promise.all([
             getDexieDb().notes.toArray(),
             getDexieDb().memories.toArray(),
@@ -776,6 +787,8 @@ export class DatabaseService implements IDatabaseService {
             getDexieDb().debateOverrides.toArray(),
             getDexieDb().sessionLinks.toArray(),
             getDexieDb().eventLog.toArray(),
+            getDexieDb().knowledgeGraphs.toArray(),
+            getDexieDb().knowledgeGraphVersions.toArray(),
         ]);
         const exportedKeys = includeSecrets
             ? apiKeys
@@ -800,6 +813,8 @@ export class DatabaseService implements IDatabaseService {
             debateOverrides,
             sessionLinks,
             eventLog,
+            knowledgeGraphs,
+            knowledgeGraphVersions,
         };
     }
 
@@ -852,6 +867,8 @@ export class DatabaseService implements IDatabaseService {
             debateOverrides: getDexieDb().debateOverrides,
             sessionLinks: getDexieDb().sessionLinks,
             eventLog: getDexieDb().eventLog,
+            knowledgeGraphs: getDexieDb().knowledgeGraphs,
+            knowledgeGraphVersions: getDexieDb().knowledgeGraphVersions,
         };
         const tables = Object.values(tableMap);
         await getDexieDb().transaction('rw', tables, async () => {

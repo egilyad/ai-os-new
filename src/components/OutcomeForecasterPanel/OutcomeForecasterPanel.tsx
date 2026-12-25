@@ -68,7 +68,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <TrendingUp size={22} color="#06b6d4" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Outcome Forecaster — {t('nav.outcome_forecaster')}
                 </h2>
                 <span
@@ -95,7 +95,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Predicts judge score impact for 8 argument angles (Empirical, Moral, Pragmatic, Bold
                 Prediction…), selects max-expected-value. Novelty vs opponent strengths + trend +
                 risk bias.
@@ -108,7 +108,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                     gap: 12,
                     padding: '12px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(6,182,214,0.15)',
                 }}
             >
@@ -118,7 +118,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Previous scores (comma, 0-1)
@@ -128,9 +128,9 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -141,7 +141,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Topic
@@ -151,9 +151,9 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         style={{
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -164,7 +164,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent role
@@ -174,9 +174,9 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -191,7 +191,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Opponents (выбери агентов)
@@ -204,9 +204,9 @@ export const OutcomeForecasterPanel: React.FC = () => {
                             style={{
                                 padding: '6px 10px',
                                 borderRadius: 8,
-                                background: 'var(--slate-900)',
-                                color: 'var(--slate-100)',
-                                border: 'var(--1px solid var(--border-default))',
+                                background: 'var(--bg-panel)',
+                                color: 'var(--text-main)',
+                                border: '1px solid var(--border)',
                                 fontSize: 13,
                                 flex: 1,
                             }}
@@ -258,7 +258,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         </div>
                     )}
                     {availableAgents.length === 0 && opponents.length === 0 && (
-                        <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             Готовых агентов нет — можно добавить позже.
                         </span>
                     )}
@@ -271,7 +271,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                 <span
                     style={{
                         fontSize: 11,
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         alignSelf: 'center',
                         display: 'flex',
                         alignItems: 'center',
@@ -329,15 +329,15 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -366,11 +366,11 @@ export const OutcomeForecasterPanel: React.FC = () => {
                                 {result.recommendedLabel}
                             </div>
                             <div
-                                style={{ fontSize: 12, color: 'var(--slate-300)', lineHeight: 1.4 }}
+                                style={{ fontSize: 12, color: 'var(--text-main)', lineHeight: 1.4 }}
                             >
                                 {result.recommendedAngle}
                             </div>
-                            <div style={{ marginTop: 8, fontSize: 11, color: 'var(--slate-500)' }}>
+                            <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
                                 Expected gain{' '}
                                 {typeof result.expectedScoreGain === 'number' &&
                                 Number.isFinite(result.expectedScoreGain)
@@ -383,15 +383,15 @@ export const OutcomeForecasterPanel: React.FC = () => {
                         style={{
                             padding: 14,
                             borderRadius: 12,
-                            background: 'rgba(15,23,42,0.6)',
-                            border: '1px solid rgba(255,255,255,0.06)',
+                            background: 'var(--bg-panel)',
+                            border: '1px solid var(--border)',
                         }}
                     >
                         <div
                             style={{
                                 fontWeight: 700,
                                 fontSize: 13,
-                                color: 'var(--slate-200)',
+                                color: 'var(--text-main)',
                                 marginBottom: 10,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -413,7 +413,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                                         background:
                                             v.label === result.recommendedLabel
                                                 ? 'rgba(6,182,214,0.08)'
-                                                : 'rgba(255,255,255,0.03)',
+                                                : 'var(--surface-alt)',
                                         border: `1px solid ${v.label === result.recommendedLabel ? 'rgba(6,182,214,0.2)' : 'rgba(255,255,255,0.06)'}`,
                                     }}
                                 >
@@ -421,7 +421,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                                         style={{
                                             fontSize: 11,
                                             fontWeight: 700,
-                                            color: 'var(--slate-200)',
+                                            color: 'var(--text-main)',
                                             minWidth: 110,
                                             whiteSpace: 'nowrap',
                                             overflow: 'hidden',
@@ -457,7 +457,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                                             color:
                                                 v.label === result.recommendedLabel
                                                     ? '#22d3ee'
-                                                    : 'var(--slate-400)',
+                                                    : 'var(--text-muted)',
                                             minWidth: 36,
                                             textAlign: 'right',
                                         }}
@@ -467,7 +467,7 @@ export const OutcomeForecasterPanel: React.FC = () => {
                                     <span
                                         style={{
                                             fontSize: 10,
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             minWidth: 50,
                                             textAlign: 'right',
                                         }}
@@ -485,9 +485,9 @@ export const OutcomeForecasterPanel: React.FC = () => {
                     style={{
                         padding: 16,
                         textAlign: 'center',
-                        color: 'var(--slate-500)',
+                        color: 'var(--text-muted)',
                         fontSize: 13,
-                        border: '1px dashed rgba(255,255,255,0.08)',
+                        border: '1px dashed var(--border)',
                         borderRadius: 8,
                     }}
                 >

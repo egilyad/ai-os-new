@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI, type GenerativeModel, type Part } from '@google/generative-ai';
 import { rootLogger } from './logger-service';
+import { GEMINI_FREE_TIER_ONLY, GEMINI_MODEL_CONFIG } from '../utils/provider-default-models';
 import type {
     ChatMessage,
     SendMessageOptions,
@@ -119,7 +120,7 @@ export class GoogleGenAIService {
         this.#lastKeyFetch = Date.now();
     }
 
-    #model(modelName = 'gemini-3.1-flash-lite', options?: SendMessageOptions): GenerativeModel {
+    #model(modelName: string = GEMINI_MODEL_CONFIG.chat, options?: SendMessageOptions): GenerativeModel {
         if (!this.#client) throw new Error('GoogleGenAI not configured — call setApiKey() first');
         const generationConfig: Record<string, unknown> = {};
         if (options?.temperature !== undefined) generationConfig.temperature = options.temperature;
@@ -139,10 +140,12 @@ export class GoogleGenAIService {
             model: modelName,
             generationConfig,
         };
-        if (options?.googleSearchGrounding) {
+        if (options?.googleSearchGrounding && !GEMINI_FREE_TIER_ONLY) {
             modelParams.tools = [{ googleSearch: {} }];
+        } else if (options?.googleSearchGrounding && GEMINI_FREE_TIER_ONLY) {
+            LOGGER.warn('GoogleGenAI', 'Blocked Google Search Grounding by Free Tier policy');
         }
-        if (options?.vertexSearchGrounding) {
+        if (options?.vertexSearchGrounding && !GEMINI_FREE_TIER_ONLY) {
             const tools = (modelParams.tools as Array<Record<string, unknown>>) || [];
             const vs: VertexSearchConfig =
                 typeof options.vertexSearchGrounding === 'object'
@@ -171,6 +174,9 @@ export class GoogleGenAIService {
             }
             modelParams.tools = tools as never;
         }
+        if (options?.vertexSearchGrounding && GEMINI_FREE_TIER_ONLY) {
+            LOGGER.warn('GoogleGenAI', 'Blocked Vertex Search Grounding by Free Tier policy');
+        }
         if (options?.safetySettings) {
             modelParams.safetySettings = options.safetySettings;
         }
@@ -179,7 +185,7 @@ export class GoogleGenAIService {
 
     async generateContent(
         messages: ChatMessage[],
-        model = 'gemini-3.1-flash-lite',
+        model: string = GEMINI_MODEL_CONFIG.chat,
         options?: SendMessageOptions,
         signal?: AbortSignal,
     ): Promise<ProviderResponse> {
@@ -229,7 +235,7 @@ export class GoogleGenAIService {
     async streamContent(
         messages: ChatMessage[],
         onChunk: (text: string) => void,
-        model = 'gemini-3.1-flash-lite',
+        model: string = GEMINI_MODEL_CONFIG.chat,
         options?: SendMessageOptions,
         signal?: AbortSignal,
     ): Promise<ProviderResponse> {
@@ -282,7 +288,7 @@ export class GoogleGenAIService {
         }
     }
 
-    async countTokens(text: string, model = 'gemini-3.1-flash-lite'): Promise<number> {
+    async countTokens(text: string, model: string = GEMINI_MODEL_CONFIG.chat): Promise<number> {
         await this.ensureConfigured();
         try {
             const m = this.#model(model);
@@ -297,6 +303,9 @@ export class GoogleGenAIService {
         prompt: string,
         options?: { aspectRatio?: string; personGeneration?: string; safetyFilterLevel?: string },
     ): Promise<{ images: string[]; mimeType: string }> {
+        if (GEMINI_FREE_TIER_ONLY) {
+            throw new Error('Gemini image generation is blocked by the Free Tier policy');
+        }
         await this.ensureConfigured();
         if (!this.#client) throw new Error('GoogleGenAI not configured');
         const imagenConfig: Record<string, unknown> = {
@@ -337,7 +346,7 @@ export class GoogleGenAIService {
         await this.ensureConfigured();
         if (!this.#client) throw new Error('GoogleGenAI not configured');
         try {
-            const m = this.#client.getGenerativeModel({ model: 'text-embedding-004' });
+            const m = this.#client.getGenerativeModel({ model: GEMINI_MODEL_CONFIG.embedding });
             const result = await m.embedContent(text);
             const embedding = result.embedding?.values;
             return embedding ?? [];
@@ -412,7 +421,7 @@ export class GoogleGenAIService {
     async getModels(): Promise<string[]> {
         await this.ensureConfigured();
         const apiKey = this.#apiKey;
-        if (!apiKey) return ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+        if (!apiKey) return [GEMINI_MODEL_CONFIG.chat, ...GEMINI_MODEL_CONFIG.chatFallbacks];
         try {
             const res = await fetch('https://generativelanguage.googleapis.com/v1/models', {
                 headers: { 'x-goog-api-key': apiKey },
@@ -420,7 +429,7 @@ export class GoogleGenAIService {
             });
             if (!res.ok) {
                 res.body?.cancel()?.catch(() => {});
-                return ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+                return [GEMINI_MODEL_CONFIG.chat, ...GEMINI_MODEL_CONFIG.chatFallbacks];
             }
             const data = (await res.json()) as {
                 models?: Array<{ name?: string }>;
@@ -430,9 +439,9 @@ export class GoogleGenAIService {
                 .filter((m) => m.length > 0);
             // gemini-3.1-flash is NOT available via the v1beta generateContent API
             // (live 404s) — keep only models actually returned by the API.
-            return models.length > 0 ? models : ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+            return models.length > 0 ? models : [GEMINI_MODEL_CONFIG.chat, ...GEMINI_MODEL_CONFIG.chatFallbacks];
         } catch {
-            return ['gemini-3.1-flash-lite', 'gemini-3.1-pro'];
+            return [GEMINI_MODEL_CONFIG.chat, ...GEMINI_MODEL_CONFIG.chatFallbacks];
         }
     }
 }

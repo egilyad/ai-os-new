@@ -241,28 +241,48 @@ describe('ChatExecutor auto-routing', () => {
         expect(res.error).toContain('No providers available');
     });
 
-    it('should NOT call getRankedProviders when provider is explicitly set', async () => {
+    it('should not auto-route an explicitly selected Gemini provider', async () => {
+        const resPromise = waitForResponse();
+        mockEventBus.emit(EVENTS.SEND_MESSAGE, {
+            provider: 'Gemini',
+            model: 'gemini-3.1-flash-lite',
+            messages: [{ role: 'user', content: 'Hello' }],
+            requestId: 'test-explicit-1',
+        });
+        const res = await resPromise;
+        expect(mockRouterService.getRankedProviders).not.toHaveBeenCalled();
+        expect(res.provider).toBe('Gemini');
+    });
+
+    it('should route an explicitly selected Groq provider through the free-tier router', async () => {
         const resPromise = waitForResponse();
         mockEventBus.emit(EVENTS.SEND_MESSAGE, {
             provider: 'Groq',
             model: 'llama-3.3-70b',
             messages: [{ role: 'user', content: 'Hello' }],
-            requestId: 'test-explicit-1',
+            requestId: 'test-groq-policy-1',
         });
-        await resPromise;
-        expect(mockRouterService.getRankedProviders).not.toHaveBeenCalled();
+        const res = await resPromise;
+        expect(mockRouterService.getRankedProviders).toHaveBeenCalled();
+        expect(res.provider).toBe('Gemini');
     });
 
-    it('should route to explicitly provided provider without auto-routing', async () => {
-        const resPromise = waitForResponse();
+    it('should reject a provider outside the free-tier routing policy', async () => {
+        const errorPromise = new Promise<{ error?: string }>((resolve) => {
+            const unsub = mockEventBus.on(EVENTS.STREAM_ERROR, (res: unknown) => {
+                unsub();
+                resolve((res ?? {}) as { error?: string });
+            });
+        });
         mockEventBus.emit(EVENTS.SEND_MESSAGE, {
             provider: 'OpenRouter',
             model: 'anthropic/claude-3.5-sonnet',
             messages: [{ role: 'user', content: 'Hello' }],
-            requestId: 'test-explicit-provider-1',
+            requestId: 'test-blocked-provider-1',
         });
-        const res = await resPromise;
-        expect(res.provider).toBe('OpenRouter');
+        const res = await errorPromise;
+        expect(res.error).toContain('blocked by the current free-only routing policy');
+        expect(mockRouterService.getRankedProviders).not.toHaveBeenCalled();
     });
 
     it('should concatenate all message contents for prompt text', async () => {

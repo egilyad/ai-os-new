@@ -10,7 +10,7 @@ function withEnv(key, value, fn) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
         try {
-            await fn();
+            return await fn();
         } finally {
             if (prev === undefined) delete process.env[key];
             else process.env[key] = prev;
@@ -80,16 +80,17 @@ describe('browser-use adapter (phase70)', () => {
                     Buffer.from(JSON.stringify({ screenshot: 'iVBORw0KGgo=', actions: ['goto'] })),
             };
         };
-        const out = await a.execute(
+        const out = await withEnv('BROWSER_USE_TOKEN', 'sidecar-secret', async () => a.execute(
             { input: { task: 'open https://example.com and screenshot', ticketId: 'sbx-1' }, run: {} },
             { sidecarUrl: 'http://localhost:3100/execute', maxSteps: 5 },
-        );
+        ))();
         assert.ok(out.stdout.includes('iVBORw0KGgo='));
         assert.equal(seen.url, 'http://localhost:3100/execute');
         const body = JSON.parse(seen.init.body);
         assert.equal(body.task, 'open https://example.com and screenshot');
         assert.equal(body.ticketId, 'sbx-1');
         assert.equal(body.maxSteps, 5);
+        assert.equal(seen.init.headers.Authorization, 'Bearer sidecar-secret');
         assert.equal(seen.init.redirect, 'manual');
     });
 

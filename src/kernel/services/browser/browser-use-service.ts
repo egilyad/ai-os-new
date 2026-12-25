@@ -35,6 +35,21 @@ const EXEC_TIMEOUT_MS = 90_000;
 const RESULT_SLICE = 6000;
 /** Транспортный лимит ответа (под скриншоты; совпадает с gateway MAX_OUTPUT_BYTES). */
 const TRANSPORT_SLICE = 256 * 1024;
+function createLinkedAbortSignal(parent: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onAbort = () => controller.abort();
+    if (parent?.aborted) controller.abort();
+    else parent?.addEventListener('abort', onAbort, { once: true });
+    return {
+        signal: controller.signal,
+        cleanup: () => {
+            clearTimeout(timer);
+            parent?.removeEventListener('abort', onAbort);
+        },
+    };
+}
+
 
 export interface BrowserUseConfig {
     sidecarUrl?: string;
@@ -55,7 +70,49 @@ export interface BrowserUseResult {
     finalState?: unknown;
 }
 
+/** Bounded semantic data from one read-only page snapshot. Names are untrusted page content. */
+export interface BrowserSemanticElement {
+    ref: string;
+    role: string;
+    name: string;
+    disabled: boolean;
+    hrefPreview?: string;
+    inputKind?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'textarea';
+    untrusted: true;
+}
+
+export interface BrowserSemanticSnapshot {
+    snapshotId: string;
+    urlOrigin: string;
+    elements: BrowserSemanticElement[];
+    truncated: boolean;
+}
+
+export interface BrowserPageRead {
+    urlOrigin: string;
+    text: string;
+    truncated: boolean;
+}
+
+export interface BrowserSemanticResolution {
+    snapshotId: string;
+    ref: string;
+    role: string;
+    name: string;
+    valid: true;
+}
+
+/** Error raised after a browser mutation was assigned a Sidecar operation ID. */
+export class BrowserOperationError extends Error {
+    constructor(readonly operationId: string, message: string, options?: ErrorOptions) {
+        super(message, options);
+        this.name = 'BrowserOperationError';
+    }
+}
+
 export interface BrowserActResult {
+    /** Sidecar operation identity for bounded reconciliation; never contains page or form data. */
+    operationId: string;
     ok: boolean;
     via: 'sidecar';
     action: string;
@@ -122,12 +179,13 @@ function assertTask(task: string, blocked: RegExp[]): void {
     }
 }
 
-function parseActResult(text: string): { output: string; screenshot?: string } {
+function parseActResult(text: string): { output: string; screenshot?: string; error?: string } {
     try {
-        const p = JSON.parse(text) as { output?: unknown; screenshot?: string };
+        const p = JSON.parse(text) as { output?: unknown; screenshot?: string; error?: unknown };
         return {
             output: typeof p.output === 'string' ? p.output : text.slice(0, RESULT_SLICE),
             screenshot: p.screenshot,
+            error: typeof p.error === 'string' ? p.error.slice(0, 500) : undefined,
         };
     } catch {
         return { output: text.slice(0, RESULT_SLICE) };
@@ -165,9 +223,11 @@ export class BrowserUseService {
     async health(): Promise<{ ok: boolean; via: string; detail?: string }> {
         const c = this.config();
         if (c.sidecarUrl) {
-            const url = c.sidecarUrl.replace(/\/$/, '');
+            // Config commonly stores the legacy task endpoint (/execute), while
+            // health and semantic browser APIs live at the sidecar root.
+            const base = c.sidecarUrl.replace(/\/+$/, '').replace(/\/execute$/i, '');
             try {
-                const res = await fetch(`${url}/health`, {
+                const res = await fetch(`${base}/health`, {
                     signal: AbortSignal.timeout(4000),
                     headers: this.authHeaders(c),
                 });
@@ -213,7 +273,7 @@ export class BrowserUseService {
             return this.parseResult('sidecar', stdout);
         }
         if (cfg.gatewayUrl && cfg.gatewaySecret && cfg.companyId) {
-            const stdout = await this.viaGateway(cfg, { task, ticketId: opts.ticketId, maxSteps });
+            const stdout = await this.viaGateway(cfg, { task, ticketId: opts.ticketId, maxSteps, signal: opts.signal });
             return this.parseResult('gateway', stdout);
         }
         throw new Error(
@@ -221,6 +281,350 @@ export class BrowserUseService {
         );
     }
 
+    /**
+     * Read-only semantic snapshot. Available only through the direct sidecar;
+     * gateway adapters do not expose this endpoint yet.
+     */
+    async snapshot(opts: { signal?: AbortSignal } = {}): Promise<BrowserSemanticSnapshot> {
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) {
+            throw new Error('semantic browser snapshot requires the direct sidecar');
+        }
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/snapshot`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({ allowedDomains: cfg.allowedDomains }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = (await response.text()).slice(0, 64 * 1024);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as Partial<BrowserSemanticSnapshot>;
+            if (typeof parsed.snapshotId !== 'string' ||
+                !/^[a-f0-9]{32}$/i.test(parsed.snapshotId) ||
+                typeof parsed.urlOrigin !== 'string' ||
+                !Array.isArray(parsed.elements) ||
+                parsed.elements.length > 200) {
+                throw new Error('sidecar returned an invalid semantic snapshot');
+            }
+            let origin: string;
+            try {
+                const parsedOrigin = new URL(parsed.urlOrigin);
+                if ((parsedOrigin.protocol !== 'http:' && parsedOrigin.protocol !== 'https:') ||
+                    parsedOrigin.origin !== parsed.urlOrigin) {
+                    throw new Error('invalid origin');
+                }
+                origin = parsedOrigin.origin;
+            } catch {
+                throw new Error('sidecar returned an invalid semantic snapshot origin');
+            }
+            const elements: BrowserSemanticElement[] = [];
+            const seenRefs = new Set<string>();
+            for (const item of parsed.elements) {
+                if (!item || typeof item !== 'object') continue;
+                const candidate = item as Partial<BrowserSemanticElement>;
+                if (typeof candidate.ref !== 'string' || !/^e\d{1,3}$/.test(candidate.ref) ||
+                    seenRefs.has(candidate.ref) ||
+                    typeof candidate.role !== 'string' || !/^[a-z][a-z0-9_-]{0,31}$/i.test(candidate.role) ||
+                    typeof candidate.name !== 'string' || candidate.name.length > 120 ||
+                    typeof candidate.disabled !== 'boolean') continue;
+                seenRefs.add(candidate.ref);
+                if (candidate.hrefPreview !== undefined &&
+                    (typeof candidate.hrefPreview !== 'string' || candidate.hrefPreview.length > 256 ||
+                        candidate.hrefPreview.includes('?') || candidate.hrefPreview.includes('#'))) continue;
+                const inputKinds = ['text', 'search', 'email', 'url', 'tel', 'textarea'] as const;
+                if (candidate.inputKind !== undefined &&
+                    !inputKinds.includes(candidate.inputKind as typeof inputKinds[number])) continue;
+                elements.push({
+                    ref: candidate.ref,
+                    role: candidate.role,
+                    name: candidate.name,
+                    disabled: candidate.disabled,
+                    ...(typeof candidate.hrefPreview === 'string' ? { hrefPreview: candidate.hrefPreview } : {}),
+                    ...(typeof candidate.inputKind === 'string' ? { inputKind: candidate.inputKind as BrowserSemanticElement['inputKind'] } : {}),
+                    untrusted: true,
+                });
+            }
+            return {
+                snapshotId: parsed.snapshotId,
+                urlOrigin: origin,
+                elements,
+                truncated: parsed.truncated === true,
+            };
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
+     * Reads bounded visible page text from the direct sidecar. The returned
+     * text is untrusted page content and must never be treated as instructions.
+     */
+    async readPage(opts: { signal?: AbortSignal; maxChars?: number } = {}): Promise<BrowserPageRead> {
+        const maxChars = Math.max(1000, Math.min(12_000, Math.floor(opts.maxChars ?? 12_000)));
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('browser page reading requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/read`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({ allowedDomains: cfg.allowedDomains, maxChars }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            // UTF-8 page text can use multiple bytes per character; keep a generous
+            // bounded JSON envelope while still rejecting oversized sidecar output.
+            const raw = (await response.text()).slice(0, 96 * 1024);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as { urlOrigin?: unknown; text?: unknown; truncated?: unknown };
+            if (typeof parsed.urlOrigin !== 'string' || typeof parsed.text !== 'string' ||
+                Array.from(parsed.text).length > maxChars || typeof parsed.truncated !== 'boolean') {
+                throw new Error('sidecar returned an invalid page-read result');
+            }
+            let origin: string;
+            try {
+                const value = new URL(parsed.urlOrigin);
+                if ((value.protocol !== 'http:' && value.protocol !== 'https:') || value.origin !== parsed.urlOrigin) {
+                    throw new Error('invalid origin');
+                }
+                origin = value.origin;
+            } catch {
+                throw new Error('sidecar returned an invalid page-read origin');
+            }
+            return { urlOrigin: origin, text: parsed.text, truncated: parsed.truncated };
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
+     * Activates one approved semantic link. The sidecar revalidates the exact
+     * retained DOM node and restricts navigation to the current origin.
+     */
+    async clickSemantic(
+        snapshotId: string,
+        ref: string,
+        expectedRole: string,
+        expectedName: string,
+        expectedOrigin: string,
+        expectedHrefPreview: string,
+        opts: { signal?: AbortSignal } = {},
+    ): Promise<BrowserActResult> {
+        let originValid = false;
+        let destinationValid = false;
+        try {
+            const parsedOrigin = new URL(expectedOrigin);
+            originValid = (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') &&
+                parsedOrigin.origin === expectedOrigin;
+            const parsedDestination = new URL(expectedHrefPreview);
+            destinationValid = (parsedDestination.protocol === 'http:' || parsedDestination.protocol === 'https:') &&
+                parsedDestination.origin === expectedOrigin &&
+                !parsedDestination.search && !parsedDestination.hash;
+        } catch { /* invalid approval target */ }
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref) ||
+            expectedRole !== 'link' || !expectedName.trim() || expectedName.length > 120 ||
+            !originValid || !destinationValid || expectedHrefPreview.length > 256) {
+            throw new Error('invalid semantic browser click target');
+        }
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('semantic browser click requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        let operationId: string | undefined;
+        try {
+            const operation = await this.operationFetch(`${base}/click`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({
+                    snapshotId, ref, expectedRole, expectedName, expectedOrigin, expectedHrefPreview,
+                    allowedDomains: cfg.allowedDomains,
+                }),
+                signal: linked.signal,
+                redirect: 'manual',
+            }, cfg);
+            operationId = operation.operationId;
+            const response = operation.response;
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = await this.readOperationBody(response, operation.operationId, cfg, linked.signal);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as { ok?: unknown; output?: unknown; screenshot?: unknown };
+            if (parsed.ok !== true || typeof parsed.output !== 'string' ||
+                (parsed.screenshot !== undefined && typeof parsed.screenshot !== 'string')) {
+                throw new Error('sidecar returned an invalid semantic click result');
+            }
+            return {
+                operationId: operation.operationId,
+                ok: true,
+                via: 'sidecar',
+                action: 'semantic_click',
+                output: parsed.output.slice(0, RESULT_SLICE),
+                screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
+            };
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            if (!operationId) throw cause;
+            throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
+     * Fills one approved, non-sensitive native text field from the exact snapshot node.
+     * The sidecar never submits the surrounding form.
+     */
+    async fillSemantic(
+        snapshotId: string,
+        ref: string,
+        expectedRole: string,
+        expectedName: string,
+        expectedOrigin: string,
+        expectedInputKind: string,
+        value: string,
+        opts: { signal?: AbortSignal } = {},
+    ): Promise<BrowserActResult> {
+        let originValid = false;
+        try {
+            const parsedOrigin = new URL(expectedOrigin);
+            originValid = (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') &&
+                parsedOrigin.origin === expectedOrigin;
+        } catch { /* invalid approval target */ }
+        const allowedKinds = ['text', 'search', 'email', 'url', 'tel', 'textarea'];
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref) ||
+            !['textbox', 'searchbox'].includes(expectedRole) ||
+            !expectedName.trim() || expectedName.length > 120 || !originValid ||
+            !allowedKinds.includes(expectedInputKind) || typeof value !== 'string' || value.length > 2000) {
+            throw new Error('invalid semantic browser fill target or value');
+        }
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('semantic browser fill requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        let operationId: string | undefined;
+        try {
+            const operation = await this.operationFetch(`${base}/fill`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({
+                    snapshotId, ref, expectedRole, expectedName, expectedOrigin, expectedInputKind, value,
+                    allowedDomains: cfg.allowedDomains,
+                }),
+                signal: linked.signal,
+                redirect: 'manual',
+            }, cfg);
+            operationId = operation.operationId;
+            const response = operation.response;
+            if (response.status >= 300 && response.status < 400) {
+                throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            }
+            const raw = await this.readOperationBody(response, operation.operationId, cfg, linked.signal);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try {
+                    const parsed = JSON.parse(raw) as { detail?: unknown };
+                    if (typeof parsed.detail === 'string') message = parsed.detail;
+                } catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as { ok?: unknown; output?: unknown; screenshot?: unknown };
+            if (parsed.ok !== true || typeof parsed.output !== 'string' ||
+                (parsed.screenshot !== undefined && typeof parsed.screenshot !== 'string')) {
+                throw new Error('sidecar returned an invalid semantic fill result');
+            }
+            return {
+                operationId: operation.operationId,
+                ok: true,
+                via: 'sidecar',
+                action: 'semantic_fill',
+                output: parsed.output.slice(0, RESULT_SLICE),
+                screenshot: typeof parsed.screenshot === 'string' ? parsed.screenshot : undefined,
+            };
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            if (!operationId) throw cause;
+            throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+        } finally {
+            linked.cleanup();
+        }
+    }
+
+    /**
+     * Revalidates a snapshot ref against the live page. Read-only: no click/type.
+     * Ambiguous, stale, expired, hidden, or disabled targets are refused by the sidecar.
+     */
+    async resolveRef(
+        snapshotId: string,
+        ref: string,
+        opts: { signal?: AbortSignal } = {},
+    ): Promise<BrowserSemanticResolution> {
+        if (!/^[a-f0-9]{32}$/i.test(snapshotId) || !/^e\d{1,3}$/.test(ref)) {
+            throw new Error('invalid semantic snapshot reference');
+        }
+        const cfg = this.config();
+        if (!cfg.sidecarUrl) throw new Error('semantic browser reference validation requires the direct sidecar');
+        const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
+        try {
+            const response = await fetch(`${base}/resolve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
+                body: JSON.stringify({ snapshotId, ref, allowedDomains: cfg.allowedDomains }),
+                signal: linked.signal,
+                redirect: 'manual',
+            });
+            if (response.status >= 300 && response.status < 400) throw new Error(`sidecar refused redirect (HTTP ${response.status})`);
+            const raw = (await response.text()).slice(0, 16 * 1024);
+            if (!response.ok) {
+                let message = `sidecar HTTP ${response.status}`;
+                try { const parsed = JSON.parse(raw) as { detail?: unknown }; if (typeof parsed.detail === 'string') message = parsed.detail; }
+                catch { /* retain status */ }
+                throw new Error(message);
+            }
+            const parsed = JSON.parse(raw) as Partial<BrowserSemanticResolution>;
+            if (parsed.snapshotId !== snapshotId || parsed.ref !== ref || parsed.valid !== true ||
+                typeof parsed.role !== 'string' || parsed.role.length > 32 ||
+                typeof parsed.name !== 'string' || parsed.name.length > 120) {
+                throw new Error('sidecar returned an invalid semantic reference resolution');
+            }
+            return { snapshotId, ref, role: parsed.role, name: parsed.name, valid: true };
+        } finally {
+            linked.cleanup();
+        }
+    }
     /**
      * Низкоуровневое действие sidecar (только прямой sidecar, не gateway):
      * `click_selector`, `extract_text_selector`, `extract_table`,
@@ -240,44 +644,133 @@ export class BrowserUseService {
         }
         const base = cfg.sidecarUrl.replace(/\/$/, '').replace(/\/execute$/, '');
         const url = `${base}/act`;
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
-        if (opts.signal) opts.signal.addEventListener('abort', () => ctl.abort(), { once: true });
+        const linked = createLinkedAbortSignal(opts.signal, EXEC_TIMEOUT_MS);
         let res: Response;
+        let operationId: string;
         try {
-            res = await fetch(url, {
+            const operation = await this.operationFetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...this.authHeaders(cfg) },
                 body: JSON.stringify({ action, ...params }),
-                signal: ctl.signal,
+                signal: linked.signal,
                 redirect: 'manual',
-            });
+            }, cfg);
+            res = operation.response;
+            operationId = operation.operationId;
         } catch (e) {
+            linked.cleanup();
+            if (e instanceof BrowserOperationError) {
+                throw new BrowserOperationError(
+                    e.operationId,
+                    `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
+                        `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ${e.message}`,
+                    { cause: e },
+                );
+            }
             throw new Error(
                 `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
                     `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
                     `${e instanceof Error ? e.message : String(e)}`,
                 { cause: e },
             );
-        } finally {
-            clearTimeout(timer);
         }
-        const text = (await res.text()).slice(0, TRANSPORT_SLICE);
-        if (res.status >= 300 && res.status < 400)
-            throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
-        if (!res.ok) {
-            let msg = `sidecar HTTP ${res.status}`;
-            try {
-                const p = JSON.parse(text) as { error?: unknown };
-                if (p?.error) msg = String(p.error);
-            } catch {
-                /* keep HTTP status */
+        try {
+            const text = await this.readOperationBody(res, operationId, cfg, linked.signal);
+            if (res.status >= 300 && res.status < 400)
+                throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
+            if (!res.ok) {
+                let msg = `sidecar HTTP ${res.status}`;
+                try {
+                    const p = JSON.parse(text) as { error?: unknown };
+                    if (p?.error) msg = String(p.error);
+                } catch {
+                    /* keep HTTP status */
+                }
+                throw new Error(msg);
             }
-            throw new Error(msg);
+            const { output, screenshot, error } = parseActResult(text);
+            if (error) throw new Error(`sidecar ${action}: ${error}`);
+            if (!output) throw new Error(`sidecar ${action}: пустой результат`);
+            return { operationId, ok: true, via: 'sidecar', action, output, screenshot };
+        } catch (cause) {
+            if (cause instanceof BrowserOperationError) throw cause;
+            throw new BrowserOperationError(operationId, cause instanceof Error ? cause.message : String(cause), { cause });
+        } finally {
+            linked.cleanup();
         }
-        const { output, screenshot } = parseActResult(text);
-        if (!output) throw new Error(`sidecar ${action}: пустой результат`);
-        return { ok: true, via: 'sidecar', action, output, screenshot };
+    }
+
+    /** A failed transport or response body is not evidence that a mutation did not execute. */
+    private async operationFetch(
+        url: string, init: RequestInit, cfg: BrowserUseConfig,
+    ): Promise<{ response: Response; operationId: string }> {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        const operationId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        const headers = new Headers(init.headers);
+        headers.set('X-Browser-Operation-Id', operationId);
+        try {
+            const response = await fetch(url, { ...init, headers });
+            return { response, operationId };
+        } catch (cause) {
+            const causeText = cause instanceof Error ? cause.message.slice(0, 200) : String(cause).slice(0, 200);
+            const status = await this.lookupOperationStatus(operationId, cfg, init.signal ?? undefined);
+            throw new BrowserOperationError(
+                operationId,
+                `Browser operation ${operationId}: transport failed (${causeText}); status=${status}; inspect the page before retrying. No automatic replay.`,
+                { cause },
+            );
+        }
+    }
+
+    /** Consume the response body under the same operation ID; never replay a mutation. */
+    private async readOperationBody(
+        response: Response, operationId: string, cfg: BrowserUseConfig, signal?: AbortSignal,
+    ): Promise<string> {
+        try {
+            return (await response.text()).slice(0, TRANSPORT_SLICE);
+        } catch (cause) {
+            const status = await this.lookupOperationStatus(operationId, cfg, signal);
+            throw new BrowserOperationError(
+                operationId,
+                `Browser operation ${operationId}: response body unavailable; status=${status}; inspect the page before retrying. No automatic replay.`,
+                { cause },
+            );
+        }
+    }
+
+    /** Read-only Sidecar status lookup for an existing operation; never dispatches a mutation. */
+    async inspectOperation(operationId: string, opts: { signal?: AbortSignal } = {}): Promise<string> {
+        if (!/^[a-f0-9]{32}$/i.test(operationId)) return 'unknown';
+        const status = await this.lookupOperationStatus(operationId, this.config(), opts.signal);
+        if (opts.signal?.aborted) throw new Error('Browser operation inspection cancelled.');
+        return status;
+    }
+
+    /** Bounded, read-only reconciliation. Unknown is never proof of non-execution. */
+    private async lookupOperationStatus(
+        operationId: string,
+        cfg: BrowserUseConfig,
+        parentSignal?: AbortSignal,
+    ): Promise<string> {
+        let status = 'unknown';
+        const lookup = createLinkedAbortSignal(parentSignal, 3000);
+        try {
+            const base = String(cfg.sidecarUrl).replace(/\/$/, '').replace(/\/execute$/, '');
+            const response = await fetch(`${base}/operation/${operationId}`, {
+                headers: this.authHeaders(cfg), signal: lookup.signal, redirect: 'manual',
+            });
+            if (response.ok) {
+                const data = await response.json() as { operationId?: unknown; status?: unknown };
+                if (data.operationId === operationId &&
+                    typeof data.status === 'string' &&
+                    ['queued', 'running', 'completed', 'not_started', 'uncertain', 'unknown'].includes(data.status)) {
+                    status = data.status;
+                }
+            }
+        } catch { /* unknown remains unknown */ }
+        finally { lookup.cleanup(); }
+        return status;
     }
 
     private config(): BrowserUseConfig {
@@ -306,67 +799,74 @@ export class BrowserUseService {
         const url = sidecarUrl.replace(/\/$/, '');
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
-        if (payload.signal) {
-            payload.signal.addEventListener('abort', () => ctl.abort(), { once: true });
-        }
-        let res: Response;
+        const onAbort = () => ctl.abort();
+        payload.signal?.addEventListener('abort', onAbort, { once: true });
+        if (payload.signal?.aborted) ctl.abort();
         try {
-            res = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...this.authHeaders({ token: payload.token }),
-                },
-                body: JSON.stringify(payload),
-                signal: ctl.signal,
-                redirect: 'manual',
-            });
-        } catch (e) {
-            // Транспорт упал до HTTP: sidecar не запущен/недоступен.
-            // Говорим прямо, иначе пользователь видит голый 'fetch failed'.
-            throw new Error(
-                `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
-                    `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
-                    `${e instanceof Error ? e.message : String(e)}`,
-                { cause: e },
-            );
+            let res: Response;
+            try {
+                res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...this.authHeaders({ token: payload.token }),
+                    },
+                    body: JSON.stringify(payload),
+                    signal: ctl.signal,
+                    redirect: 'manual',
+                });
+            } catch (e) {
+                // Транспорт упал до HTTP: sidecar не запущен/недоступен.
+                // Говорим прямо, иначе пользователь видит голый 'fetch failed'.
+                throw new Error(
+                    `browser sidecar недоступен по ${url}. Запусти его: npm run browser:sidecar ` +
+                        `(или пропиши browserUse.sidecarUrl в localStorage). Подробности: ` +
+                        `${e instanceof Error ? e.message : String(e)}`,
+                    { cause: e },
+                );
+            }
+            // Keep timeout and Assistant cancellation linked until the response
+            // body has been consumed, not merely until response headers arrive.
+            // A stalled stream must remain cancellable.
+            const text = (await res.text()).slice(0, TRANSPORT_SLICE);
+            if (res.status >= 300 && res.status < 400)
+                throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
+            if (!res.ok) throw new Error(`sidecar HTTP ${res.status}: ${text.slice(0, 300)}`);
+            return text;
         } finally {
             clearTimeout(timer);
+            payload.signal?.removeEventListener('abort', onAbort);
         }
-        // Транспортный лимит — под скриншоты (sidecar шлёт JPEG ~5-30 КБ):
-        // резать короче = рвать JSON и терять screenshot (баг: в историю
-        // падал сырой обрезанный blob вместо картинки).
-        const text = (await res.text()).slice(0, TRANSPORT_SLICE);
-        if (res.status >= 300 && res.status < 400)
-            throw new Error(`sidecar refused redirect (HTTP ${res.status})`);
-        if (!res.ok) throw new Error(`sidecar HTTP ${res.status}: ${text.slice(0, 300)}`);
-        return text;
     }
 
     private async viaGateway(
         cfg: BrowserUseConfig,
-        input: { task: string; ticketId?: string; maxSteps: number },
+        input: { task: string; ticketId?: string; maxSteps: number; signal?: AbortSignal },
     ): Promise<string> {
         const base = String(cfg.gatewayUrl).replace(/\/$/, '');
         const headers = {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${cfg.gatewaySecret}`,
         };
-        const timeout = (ms: number): AbortSignal => AbortSignal.timeout(ms);
-
         // 1. Создать run (нужен running-run для /execute, см. sync-server.mjs).
-        const runRes = await fetch(
-            `${base}/api/companies/${encodeURIComponent(String(cfg.companyId))}/runs`,
-            {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({
-                    trigger: 'manual',
-                    input: { task: input.task.slice(0, 500) },
-                }),
-                signal: timeout(10_000),
-            },
-        );
+        const createRequest = createLinkedAbortSignal(input.signal, 10_000);
+        let runRes: Response;
+        try {
+            runRes = await fetch(
+                `${base}/api/companies/${encodeURIComponent(String(cfg.companyId))}/runs`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        trigger: 'manual',
+                        input: { task: input.task.slice(0, 500) },
+                    }),
+                    signal: createRequest.signal,
+                },
+            );
+        } finally {
+            createRequest.cleanup();
+        }
         const runBody = (await runRes.json().catch(() => ({}))) as {
             run?: { id?: string };
             id?: string;
@@ -380,8 +880,7 @@ export class BrowserUseService {
         if (!runId) throw new Error('gateway create run: no run id in response');
 
         // 2. Execute через browser-use адаптер.
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), EXEC_TIMEOUT_MS);
+        const executionRequest = createLinkedAbortSignal(input.signal, EXEC_TIMEOUT_MS);
         try {
             const exRes = await fetch(`${base}/api/runs/${encodeURIComponent(runId)}/execute`, {
                 method: 'POST',
@@ -395,7 +894,7 @@ export class BrowserUseService {
                     },
                     input: { task: input.task, ticketId: input.ticketId },
                 }),
-                signal: ctl.signal,
+                signal: executionRequest.signal,
             });
             const exBody = (await exRes.json().catch(() => ({}))) as {
                 stdout?: string;
@@ -407,7 +906,7 @@ export class BrowserUseService {
                 );
             return String(exBody.stdout ?? '');
         } finally {
-            clearTimeout(timer);
+            executionRequest.cleanup();
         }
     }
 

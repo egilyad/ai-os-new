@@ -10,6 +10,7 @@
  * This makes services overridable for testing via container.override().
  */
 import type { Phase } from './helpers';
+import { SecurityService } from '../security';
 import type { IEventBus, IDatabaseService, ISecurityService } from '../types/interfaces';
 import type { DatabaseService } from '../services/database-service';
 import type { StorageLayer, KeyStore } from '../contracts/storage/storage-layer';
@@ -46,6 +47,9 @@ const LOGGER = rootLogger.child('Phase1Foundation');
 
 export const registerPhase1: Phase = (helpers, ctx) => {
     const { register, asDeps } = helpers;
+
+    // SecurityService is a foundation dependency of KeyService and bootstrap key migration.
+    register('securityService', () => new SecurityService());
 
     // A-04: Pull storageLayer/keyStore/configStore once for use in factories.
     // These are cheap (synchronous get() of pre-registered singletons).

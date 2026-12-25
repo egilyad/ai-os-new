@@ -74,6 +74,7 @@ export class CouncilService implements ICouncilService {
         const id = genId('council');
         const participants: CouncilParticipant[] = (input.participants ?? []).map((p) => ({
             id: genId('cmember'),
+            agentId: p.agentId,
             name: p.name,
             kind: p.kind,
             lensId: p.lensId,
@@ -108,6 +109,7 @@ export class CouncilService implements ICouncilService {
         };
         const judges = (input.judges ?? [{ name: 'Blind Judge' }]).map((j) => ({
             id: genId('judge'),
+            agentId: j.agentId,
             name: j.name,
             dimensions: j.dimensions ?? ['logic', 'evidence', 'clarity'],
             weight: j.weight ?? 1,

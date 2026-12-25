@@ -1,8 +1,9 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import {
     THEME_STORAGE_KEY,
     applyThemeToDocument,
     isTheme,
+    initializeThemePreference,
     readStoredTheme,
     resolveInitialTheme,
     setTheme,
@@ -27,6 +28,20 @@ describe('theme preference', () => {
         expect(document.documentElement.getAttribute('data-theme')).toBe('ocean');
         expect(readStoredTheme()).toBe('ocean');
         expect(resolveInitialTheme()).toBe('ocean');
+    });
+
+    it('migrates the former persisted dark default to light exactly once', () => {
+        localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+        expect(initializeThemePreference()).toBe('light');
+        expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+        setTheme('dark');
+        expect(initializeThemePreference()).toBe('dark');
+    });
+
+    it('uses light by default regardless of the operating-system preference', () => {
+        vi.stubGlobal('matchMedia', () => ({ matches: true }));
+        expect(resolveInitialTheme()).toBe('light');
+        vi.unstubAllGlobals();
     });
 
     it('невалидное значение не ломает чтение', () => {

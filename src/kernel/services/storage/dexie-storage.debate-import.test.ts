@@ -15,7 +15,9 @@ const sess = (id: string): DebateSessionRecord => ({
     agentStates: '{}',
     arguments: '[]',
     topology: '{}',
-    participants: '[]',
+    participants: JSON.stringify([
+        { agentId: `agent-${id}`, nodeId: `node-${id}`, role: 'pro', provider: 'gemini', modelId: 'flash' },
+    ]),
     memory: '{}',
     startedAt: 1,
     updatedAt: 2,
@@ -54,6 +56,24 @@ describe('DexieDebateStore import (round-trip)', () => {
 
         const all = await store.listAllSessions();
         expect(all.map((s) => s.id).sort()).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('round-trips canonical participant identity and configuration on imported sessions', async () => {
+        const store = createDexieStorage().debates;
+        const source = sess('identity');
+        const imported = await store.importSessions([source]);
+
+        expect(imported).toEqual({ imported: 1, skipped: 0 });
+        const restored = await store.getSnapshot('identity');
+        expect(JSON.parse(restored!.participants)).toEqual([
+            {
+                agentId: 'agent-identity',
+                nodeId: 'node-identity',
+                role: 'pro',
+                provider: 'gemini',
+                modelId: 'flash',
+            },
+        ]);
     });
 
     it('importSessions ignores malformed records', async () => {

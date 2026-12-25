@@ -71,6 +71,8 @@ describe('AssistantActionRegistry', () => {
         expect(registry.list('research').map((a) => a.id)).toEqual([
             'diary.recent',
             'memory.search',
+            'research.ek.materials',
+            'research.kgd.list',
             'system.capabilities',
             'system.checkup',
             'system.describe',
@@ -82,7 +84,7 @@ describe('AssistantActionRegistry', () => {
             'system.review',
             'system.self',
         ]);
-        expect(registry.groups().research).toBe(12);
+        expect(registry.groups().research).toBe(14);
         expect(registry.groups().work).toBeGreaterThan(0);
         expect(() => registry.register(registry.list()[0]!)).toThrow(/already registered/);
     });

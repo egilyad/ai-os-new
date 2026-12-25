@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RunProvenanceLinkService } from './run-provenance-link-service';
 import type { RunHistoryRecord } from '../../contracts/run-history';
+import type { AddEdgeInput, AddNodeInput } from './project-graph-service';
+import type { ProjectGraphEdge, ProjectGraphNode } from '../../types/project-types';
 
 function record(): RunHistoryRecord {
     return {
@@ -35,21 +37,27 @@ function record(): RunHistoryRecord {
 }
 
 function fakeDeps(getResult: RunHistoryRecord | null = record()) {
-    const nodes: Array<Record<string, unknown>> = [];
-    const edges: Array<Record<string, unknown>> = [];
+    const nodes: ProjectGraphNode[] = [];
+    const edges: AddEdgeInput[] = [];
     return {
         nodes,
         edges,
         history: { get: vi.fn(async () => getResult) },
         graph: {
-            upsertNode: vi.fn(async (input: Record<string, unknown>) => {
-                const node = { ...input, id: `node-${nodes.length + 1}` };
+            upsertNode: vi.fn(async (input: AddNodeInput): Promise<ProjectGraphNode> => {
+                const now = nodes.length + 1;
+                const node: ProjectGraphNode = {
+                    ...input,
+                    id: `node-${now}`,
+                    createdAt: now,
+                    updatedAt: now,
+                };
                 nodes.push(node);
-                return node as never;
+                return node;
             }),
-            link: vi.fn(async (input: Record<string, unknown>) => {
+            link: vi.fn(async (input: AddEdgeInput): Promise<ProjectGraphEdge | undefined> => {
                 edges.push(input);
-                return input as never;
+                return undefined;
             }),
         },
     };
@@ -64,12 +72,12 @@ describe('RunProvenanceLinkService', () => {
         const result = await svc.link('run-1', 'project-1');
 
         expect(result).toEqual({ linked: 2, failures: 1 });
-        expect(deps.nodes.filter((n) => n['refType'] === 'run-artifact')).toHaveLength(3);
-        expect(deps.nodes.filter((n) => n['refType'] === 'run-source')).toHaveLength(2);
-        expect(deps.nodes.filter((n) => n['refType'] === 'run-failure')).toHaveLength(1);
-        expect(deps.edges.map((e) => e['relation'])).toEqual(['supports', 'cites']);
-        expect(deps.edges.map((e) => e['label'])).toEqual(['hypothesis', 'parsed']);
-        expect(deps.nodes.find((n) => n['refType'] === 'run-failure')?.['payload']).toMatchObject({
+        expect(deps.nodes.filter((n) => n.refType === 'run-artifact')).toHaveLength(3);
+        expect(deps.nodes.filter((n) => n.refType === 'run-source')).toHaveLength(2);
+        expect(deps.nodes.filter((n) => n.refType === 'run-failure')).toHaveLength(1);
+        expect(deps.edges.map((e) => e.relation)).toEqual(['supports', 'cites']);
+        expect(deps.edges.map((e) => e.label)).toEqual(['hypothesis', 'parsed']);
+        expect(deps.nodes.find((n) => n.refType === 'run-failure')?.payload).toMatchObject({
             error: 'timeout',
         });
     });

@@ -24,7 +24,7 @@ const tabStyle = (active: boolean, color: string): React.CSSProperties => ({
     alignItems: 'center',
     gap: 5,
     background: active ? `${color}18` : 'transparent',
-    color: active ? color : 'var(--slate-500)',
+    color: active ? color : 'var(--text-muted)',
     transition: 'all 0.15s',
 });
 
@@ -42,7 +42,7 @@ const FilterBar: React.FC<FilterBarProps> = ({
         <div
             style={{
                 padding: '0.5rem 1rem',
-                borderBottom: '1px solid rgba(255,255,255,0.03)',
+                borderBottom: '1px solid var(--border)',
                 display: 'flex',
                 gap: 4,
                 flexWrap: 'wrap',

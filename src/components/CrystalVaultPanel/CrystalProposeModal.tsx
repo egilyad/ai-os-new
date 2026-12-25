@@ -97,9 +97,9 @@ const CrystalProposeModal: React.FC<CrystalProposeModalProps> = ({ onClose, onPr
                     maxWidth: '90vw',
                     maxHeight: '85vh',
                     overflowY: 'auto',
-                    background: 'var(--slate-800)',
+                    background: 'var(--bg-panel)',
                     borderRadius: 12,
-                    border: 'var(--1px solid var(--border-subtle))',
+                    border: '1px solid var(--border-subtle)',
                     padding: '1.25rem',
                 }}
             >
@@ -112,7 +112,7 @@ const CrystalProposeModal: React.FC<CrystalProposeModalProps> = ({ onClose, onPr
                     }}
                 >
                     <span
-                        style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--slate-50)' }}
+                        style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)' }}
                     >
                         {t('lenses_crystal.propose')}
                     </span>
@@ -121,7 +121,7 @@ const CrystalProposeModal: React.FC<CrystalProposeModalProps> = ({ onClose, onPr
                         style={{
                             background: 'none',
                             border: 'none',
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             cursor: 'pointer',
                             padding: 4,
                         }}
@@ -232,9 +232,9 @@ const CrystalProposeModal: React.FC<CrystalProposeModalProps> = ({ onClose, onPr
                             style={{
                                 padding: '0.5rem 1rem',
                                 borderRadius: 7,
-                                border: 'var(--1px solid var(--border-default))',
+                                border: '1px solid var(--border-default)',
                                 background: 'transparent',
-                                color: 'var(--slate-400)',
+                                color: 'var(--text-muted)',
                                 fontSize: '0.8rem',
                                 cursor: 'pointer',
                             }}
@@ -254,15 +254,15 @@ const labelStyle: React.CSSProperties = {
     gap: 4,
     fontSize: '0.72rem',
     fontWeight: 600,
-    color: 'var(--slate-400)',
+    color: 'var(--text-muted)',
 };
 
 const inputStyle: React.CSSProperties = {
     background: 'var(--bg-elevated)',
-    border: 'var(--1px solid var(--border-subtle))',
+    border: '1px solid var(--border-subtle)',
     borderRadius: 6,
     padding: '0.45rem 0.6rem',
-    color: 'var(--slate-200)',
+    color: 'var(--text-main)',
     fontSize: '0.8rem',
     outline: 'none',
     fontFamily: 'inherit',

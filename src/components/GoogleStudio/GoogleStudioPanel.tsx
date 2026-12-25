@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { googleGenAIService } from '../../kernel/instances';
 import { Shield, Brain, Image, Send, Globe, Building2, Loader2 } from 'lucide-react';
-import { GEMINI_FREE_MODELS } from '../../kernel/utils/provider-default-models';
+import { GEMINI_FREE_TEXT_MODELS } from '../../kernel/utils/provider-default-models';
 import { GoogleChatTab } from './GoogleChatTab';
 import { GoogleGroundingTab } from './GoogleGroundingTab';
 import { GoogleThinkingTab } from './GoogleThinkingTab';
@@ -16,7 +16,7 @@ export function GoogleStudioPanel() {
     const [autoConfiguring, setAutoConfiguring] = useState(true);
     const [configError, setConfigError] = useState('');
     const [activeTab, setActiveTab] = useState<TabId>('chat');
-    const [model, setModel] = useState(GEMINI_FREE_MODELS[0]!);
+    const [model, setModel] = useState(GEMINI_FREE_TEXT_MODELS[0]!);
     const [apiKey, setApiKey] = useState('');
 
     useEffect(() => {
@@ -166,7 +166,7 @@ export function GoogleStudioPanel() {
                 <div>
                     <h2 style={{ margin: 0 }}>Google Studio</h2>
                     <p style={{ margin: '2px 0 0', color: '#888', fontSize: 12 }}>
-                        SDK v0.24.1 · {model}
+                        Google GenAI · {model}
                     </p>
                 </div>
                 <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -182,7 +182,7 @@ export function GoogleStudioPanel() {
                             fontSize: 13,
                         }}
                     >
-                    {GEMINI_FREE_MODELS.map((m) => (
+                    {GEMINI_FREE_TEXT_MODELS.map((m) => (
                         <option key={m} value={m}>
                             Gemini {m.replace(/^gemini-/, '')}
                         </option>
@@ -211,15 +211,17 @@ export function GoogleStudioPanel() {
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                 {[
                     { id: 'chat' as const, label: 'Chat', icon: Send },
-                    { id: 'grounding' as const, label: 'Grounding', icon: Globe },
+                    { id: 'grounding' as const, label: 'Grounding (Paid)', icon: Globe, disabled: true },
                     { id: 'thinking' as const, label: 'Thinking', icon: Brain },
                     { id: 'multimodal' as const, label: 'Multimodal', icon: Image },
-                    { id: 'imagen' as const, label: 'Imagen', icon: Image },
-                    { id: 'vertex' as const, label: 'Vertex Search', icon: Building2 },
+                    { id: 'imagen' as const, label: 'Imagen (Paid)', icon: Image, disabled: true },
+                    { id: 'vertex' as const, label: 'Vertex Search (Paid)', icon: Building2, disabled: true },
                 ].map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
+                        disabled={'disabled' in tab && tab.disabled}
+                        title={'disabled' in tab && tab.disabled ? 'Not available in the Gemini API Free Tier' : undefined}
                         style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -230,7 +232,8 @@ export function GoogleStudioPanel() {
                             background:
                                 activeTab === tab.id ? 'rgba(66,133,244,0.1)' : 'transparent',
                             color: activeTab === tab.id ? '#4285F4' : '#888',
-                            cursor: 'pointer',
+                            cursor: 'disabled' in tab && tab.disabled ? 'not-allowed' : 'pointer',
+                            opacity: 'disabled' in tab && tab.disabled ? 0.55 : 1,
                             fontSize: 13,
                             fontWeight: activeTab === tab.id ? 600 : 400,
                         }}

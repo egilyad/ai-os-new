@@ -1,3 +1,5 @@
+import { RoleCharacter } from '../Common/RoleCharacter';
+import './roles-paper.css';
 import { motion } from 'framer-motion';
 import {
     Copy,
@@ -47,6 +49,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
     t,
 }) => (
     <motion.div
+        className="sa-role-card"
         layoutId={role.id}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -95,7 +98,9 @@ export const RoleCard: React.FC<RoleCardProps> = ({
                         border: `1px solid ${catColor}30`,
                     }}
                 >
-                    {role.icon ? (
+                    {role.metadata.visualKind ? (
+                        <RoleCharacter seed={role.id} kind={role.metadata.visualKind} size={40} label={role.name} />
+                    ) : role.icon ? (
                         <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>{role.icon}</span>
                     ) : (
                         <ProceduralAvatar
@@ -108,6 +113,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
                 </div>
                 <div>
                     <h3
+                        className="sa-role-card__name"
                         style={{
                             fontSize: '1.15rem',
                             fontWeight: 800,
@@ -189,7 +195,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             </div>
         </div>
 
-        <p style={{ fontSize: '0.9rem', color: 'var(--slate-300)', lineHeight: 1.5, margin: 0, flex: 1 }}>
+        <p className="sa-role-card__description" style={{ fontSize: '0.9rem', color: 'var(--slate-300)', lineHeight: 1.5, margin: 0, flex: 1 }}>
             {role.description}
         </p>
 

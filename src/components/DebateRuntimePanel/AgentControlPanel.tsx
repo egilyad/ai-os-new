@@ -21,7 +21,7 @@ const LOGGER = rootLogger.child('AgentControlPanel');
 import { eventBus } from '../../kernel/instances';
 import { EVENTS } from '../../kernel/events/event-names';
 import type { DebateSessionSnapshot } from '../../kernel/instances';
-import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
+import { UNKNOWN_AGENT_LABEL, resolveAgentIdentity } from '../../kernel/services/agent-identity';
 import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
 
 interface AgentControlPanelProps {
@@ -131,9 +131,14 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                     return;
                 }
                 const agent = agents.find((a) => a.id === agentId);
+                const identityName = agent ? resolveAgentIdentity(agent.id).displayName : UNKNOWN_AGENT_LABEL;
+                const sourceName = agent?.name?.trim();
+                const speakerName = identityName !== UNKNOWN_AGENT_LABEL
+                    ? identityName
+                    : sourceName && sourceName !== agentId ? sourceName : UNKNOWN_AGENT_LABEL;
                 await debateHumanService.addArgument(
                     activeSession,
-                    `User → ${agent?.name || agentId}`,
+                    `User → ${speakerName}`,
                     text,
                     1.0,
                     { position: 'neutral' },
@@ -177,7 +182,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
             <div
                 style={{
                     padding: '1rem',
-                    color: 'var(--slate-500)',
+                    color: 'var(--text-muted)',
                     fontSize: '0.85rem',
                     textAlign: 'center',
                 }}
@@ -195,7 +200,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                     style={{
                         fontSize: '0.75rem',
                         fontWeight: 700,
-                        color: 'var(--slate-400)',
+                        color: 'var(--text-muted)',
                         marginBottom: 8,
                         display: 'flex',
                         alignItems: 'center',
@@ -215,9 +220,9 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                 border: '1px solid rgba(139,92,246,0.25)',
                                 background:
                                     presetApplied === preset.id
-                                        ? 'rgba(16,185,129,0.15)'
-                                        : 'rgba(139,92,246,0.08)',
-                                color: presetApplied === preset.id ? '#10b981' : '#a78bfa',
+                                        ? 'var(--success-tint, rgba(16,185,129,0.12))'
+                                        : 'var(--purple-tint)',
+                                color: presetApplied === preset.id ? 'var(--success)' : 'var(--purple)',
                                 cursor: 'pointer',
                                 fontSize: '0.72rem',
                                 fontWeight: 600,
@@ -254,7 +259,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                 borderRadius: 10,
                                 background: isPaused
                                     ? 'rgba(100,116,139,0.06)'
-                                    : 'rgba(255,255,255,0.03)',
+                                    : 'var(--bg-panel)',
                                 border: `1px solid ${isPaused ? 'rgba(100,116,139,0.15)' : 'var(--border)'}`,
                                 opacity: isPaused ? 0.6 : 1,
                             }}
@@ -290,24 +295,25 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                     emoji={identity.avatar.emoji}
                                     color={identity.avatar.color}
                                     url={identity.avatar.url}
+                                    visualKind={identity.avatar.visualKind ?? 'general'}
                                 />
                                 <span
                                     style={{
                                         fontSize: '0.82rem',
                                         fontWeight: 600,
-                                        color: 'var(--slate-200)',
+                                        color: 'var(--text-main)',
                                         flex: 1,
                                     }}
                                 >
-                                    {identity.displayName || agent.name}
+                                    {identity.displayName !== UNKNOWN_AGENT_LABEL ? identity.displayName : agent.name?.trim() && agent.name.trim() !== agent.id ? agent.name.trim() : UNKNOWN_AGENT_LABEL}
                                 </span>
                                 <span
                                     style={{
                                         fontSize: '0.65rem',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         padding: '2px 6px',
                                         borderRadius: 4,
-                                        background: 'rgba(255,255,255,0.04)',
+                                        background: 'var(--surface-alt)',
                                     }}
                                 >
                                     {identity.baseRole || agent.role}
@@ -341,7 +347,7 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                         borderRadius: 6,
                                         border: '1px solid rgba(100,116,139,0.2)',
                                         background: 'transparent',
-                                        color: 'var(--slate-500)',
+                                        color: 'var(--text-muted)',
                                         cursor: restarting === agent.id ? 'not-allowed' : 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -371,14 +377,14 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             fontSize: '0.65rem',
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 2,
                                         }}
                                     >
                                         <span>
                                             <Thermometer size={10} /> Temperature
                                         </span>
-                                        <span style={{ fontWeight: 600, color: 'var(--slate-200)' }}>
+                                        <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                                             {temp.toFixed(1)}
                                         </span>
                                     </div>
@@ -400,14 +406,14 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             fontSize: '0.65rem',
-                                            color: 'var(--slate-500)',
+                                            color: 'var(--text-muted)',
                                             marginBottom: 2,
                                         }}
                                     >
                                         <span>
                                             <FileText size={10} /> Max Tokens
                                         </span>
-                                        <span style={{ fontWeight: 600, color: 'var(--slate-200)' }}>
+                                        <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                                             {maxTokens}
                                         </span>
                                     </div>
@@ -446,14 +452,14 @@ export const AgentControlPanel: React.FC<AgentControlPanelProps> = ({ session })
                                         )
                                             handleInject(agent.id);
                                     }}
-                                    placeholder={`Message to ${agent.name}...`}
+                                    placeholder={`Message to ${identity.displayName || agent.name}...`}
                                     style={{
                                         flex: 1,
                                         padding: '0.3rem 0.5rem',
                                         borderRadius: 6,
                                         border: '1px solid rgba(100,116,139,0.2)',
-                                        background: 'rgba(15,23,42,0.4)',
-                                        color: 'var(--slate-200)',
+                                        background: 'var(--bg-panel)',
+                                        color: 'var(--text-main)',
                                         fontSize: '0.75rem',
                                         outline: 'none',
                                     }}

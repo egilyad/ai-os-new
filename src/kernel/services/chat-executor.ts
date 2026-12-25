@@ -10,6 +10,7 @@ import { LLMError } from '../errors';
 import type { ChatServiceDeps } from '../contracts/chat';
 import { runToolLoop, type ToolLoopMessage, type ToolLoopTool } from './tool-loop/tool-loop';
 import { rootLogger } from './logger-service';
+import { FREE_TIER_ROUTING_PROVIDERS } from '../utils/provider-default-models';
 import { redactPii } from '../utils/pii-redact';
 
 const LOGGER = rootLogger.child('ChatExecutor');
@@ -347,10 +348,24 @@ export class ChatExecutor {
                 }
 
                 let resolvedProvider = req.provider;
+                const requestedProvider = resolvedProvider?.toLowerCase();
+                if (
+                    requestedProvider &&
+                    requestedProvider !== 'auto' &&
+                    requestedProvider !== 'race' &&
+                    !FREE_TIER_ROUTING_PROVIDERS.some((provider) => provider === requestedProvider)
+                ) {
+                    this.emitError(
+                        req,
+                        `Provider ${resolvedProvider} is blocked by the current free-only routing policy`,
+                    );
+                    return;
+                }
                 if (
                     !resolvedProvider ||
                     resolvedProvider.toLowerCase() === 'auto' ||
-                    resolvedProvider.toLowerCase() === 'race'
+                    resolvedProvider.toLowerCase() === 'race' ||
+                    requestedProvider === 'groq'
                 ) {
                     const sessionId = req.options?.sessionId;
                     const ranked = this.deps.routerService.getRankedProviders(
@@ -399,7 +414,10 @@ export class ChatExecutor {
                         continue;
                     }
 
-                    const effectiveModel = req.model || 'default';
+                    const effectiveModel =
+                        requestedProvider === 'groq' && currentProvider === 'gemini'
+                            ? 'default'
+                            : req.model || 'default';
                     const effectiveMessages = messages;
 
                     const startTime = performance.now();

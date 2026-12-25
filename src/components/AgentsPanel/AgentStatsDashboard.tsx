@@ -2,6 +2,7 @@ import { useNow } from '../../hooks/useNow';
 import { BarChart3, TrendingUp, Activity, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from '../../i18n/useTranslation';
+import { resolveAgentIdentity, UNKNOWN_AGENT_LABEL } from '../../kernel/services/agent-identity';
 
 interface AgentStatsDashboardProps {
     agentStats: Record<
@@ -256,7 +257,12 @@ export const AgentStatsDashboard: React.FC<AgentStatsDashboardProps> = ({ agentS
                         Calls per Agent
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        {topAgents.map((a) => (
+                        {topAgents.map((a) => {
+                            const identity = resolveAgentIdentity(a.id);
+                            const displayName = identity.displayName !== UNKNOWN_AGENT_LABEL
+                                ? identity.displayName
+                                : a.name;
+                            return (
                             <div
                                 key={a.id}
                                 style={{ display: 'flex', alignItems: 'center', gap: 8 }}
@@ -271,7 +277,7 @@ export const AgentStatsDashboard: React.FC<AgentStatsDashboardProps> = ({ agentS
                                         whiteSpace: 'nowrap',
                                     }}
                                 >
-                                    {a.name}
+                                    {displayName}
                                 </span>
                                 <div style={{ flex: 1 }}>
                                     <MiniBar value={a.stats.calls} max={maxCalls} color="#3b82f6" />
@@ -287,7 +293,8 @@ export const AgentStatsDashboard: React.FC<AgentStatsDashboardProps> = ({ agentS
                                     {a.stats.calls}
                                 </span>
                             </div>
-                        ))}
+                        );
+                        })}
                         {topAgents.length === 0 && (
                             <div
                                 style={{

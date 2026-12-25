@@ -1,6 +1,8 @@
 import { Clock, Zap } from 'lucide-react';
 import type { DebateSession } from '../../kernel/instances';
 import { glassPanelRounded24 } from '../../styles/common';
+import { AgentAvatar } from '../AgentsPanel/AgentAvatar';
+import { resolveAgentIdentity } from '../../kernel/services/agent-identity';
 
 interface RoundTimelineProps {
     session: DebateSession;
@@ -72,7 +74,7 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                                     <div
                                         style={{
                                             fontSize: '0.6rem',
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             whiteSpace: 'nowrap',
                                         }}
                                     >
@@ -85,7 +87,7 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                                             flex: 1,
                                             height: 4,
                                             borderRadius: 2,
-                                            background: 'rgba(255,255,255,0.04)',
+                                            background: 'var(--surface-alt)',
                                             overflow: 'hidden',
                                         }}
                                     >
@@ -107,27 +109,57 @@ const RoundTimeline: React.FC<RoundTimelineProps> = ({ session, args, t }) => {
                                 </div>
                                 <div
                                     style={{
-                                        fontSize: '0.58rem',
-                                        color: 'var(--slate-500)',
-                                        marginTop: '0.1rem',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        whiteSpace: 'nowrap',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '0.3rem',
+                                        marginTop: '0.2rem',
+                                        minWidth: 0,
                                     }}
                                 >
-                                    {agentIds
-                                        .map(
-                                            (id) =>
-                                                session.participants.find((p) => p.id === id)
-                                                    ?.name || id,
-                                        )
-                                        .join(', ')}
+                                    <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                                        {agentIds.slice(0, 6).map((id) => {
+                                            const identity = resolveAgentIdentity(id);
+                                            const participant = session.participants.find((p) => p.id === id);
+                                            return (
+                                                <div key={id} title={participant?.name || identity.displayName} style={{ marginLeft: -4, border: '1px solid var(--surface)', borderRadius: '50%' }}>
+                                                    <AgentAvatar
+                                                        agentId={id}
+                                                        name={participant?.name || identity.displayName}
+                                                        visualKind={identity.avatar.visualKind ?? 'general'}
+                                                        url={identity.avatar.url}
+                                                        emoji={identity.avatar.emoji}
+                                                        color={identity.avatar.color}
+                                                        size={22}
+                                                    />
+                                                </div>
+                                            );
+                                        })}
+                                        {agentIds.length > 6 && (
+                                            <span style={{ fontSize: '0.55rem', color: 'var(--text-muted)', marginLeft: 4 }}>
+                                                +{agentIds.length - 6}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div
+                                        style={{
+                                            fontSize: '0.58rem',
+                                            color: 'var(--text-muted)',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            minWidth: 0,
+                                        }}
+                                    >
+                                        {agentIds
+                                            .map((id) => session.participants.find((p) => p.id === id)?.name || id)
+                                            .join(', ')}
+                                    </div>
                                 </div>
                             </div>
                             <div
                                 style={{
                                     fontSize: '0.6rem',
-                                    color: 'var(--slate-500)',
+                                    color: 'var(--text-muted)',
                                     flexShrink: 0,
                                     textAlign: 'right',
                                 }}

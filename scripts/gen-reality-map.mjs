@@ -91,7 +91,7 @@ parts.push('');
 parts.push('# Карта реальности проекта');
 parts.push('');
 parts.push(
-    `> Раздел: **Разработчикам** · Свежесть: verified · Дата генерации: ${new Date().toISOString().slice(0, 10)}`,
+    '> Раздел: **Разработчикам** · Свежесть: verified · Метрики исходников и сгенерированных файлов',
 );
 parts.push('');
 parts.push(

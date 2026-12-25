@@ -36,12 +36,12 @@ const SECTION_HEADER: React.CSSProperties = {
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: '0.08em',
-    color: 'var(--slate-500)',
+    color: 'var(--text-muted)',
     marginBottom: '0.75rem',
 };
 
 const CARD: React.CSSProperties = {
-    background: 'rgba(15,23,42,0.6)',
+    background: 'var(--bg-panel)',
     border: '1px solid rgba(148,163,184,0.1)',
     borderRadius: 12,
     padding: '1rem',
@@ -52,9 +52,9 @@ const INPUT: React.CSSProperties = {
     width: '100%',
     padding: '0.5rem 0.75rem',
     borderRadius: 8,
-    background: 'var(--bg-elevated)',
+    background: 'var(--bg-panel)',
     border: '1px solid rgba(148,163,184,0.15)',
-    color: 'var(--slate-200)',
+    color: 'var(--text-main)',
     fontSize: '0.8rem',
     outline: 'none',
     boxSizing: 'border-box',
@@ -147,12 +147,12 @@ const WhatIfPanel: React.FC = () => {
                 <Shuffle size={22} color="#8b5cf6" />
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>What-If Simulation</h2>
             </div>
-            <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.8rem', color: 'var(--slate-500)' }}>
+            <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                 Simulate topology, participant, budget, provider, and strategy changes
             </p>
 
             {error && (
-                <div role="alert" style={{ padding: '0.6rem 0.9rem', borderRadius: 10, background: 'rgba(239,68,68,0.08)', border: 'var(--1px solid var(--error-tint))', color: '#fca5a5', fontSize: '0.82rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: '1rem' }}>
+                <div role="alert" style={{ padding: '0.6rem 0.9rem', borderRadius: 10, background: 'rgba(239,68,68,0.08)', border: '1px solid var(--error-tint)', color: '#fca5a5', fontSize: '0.82rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: '1rem' }}>
                     <span>{error}</span>
                     <button onClick={() => setError(null)} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '0.85rem', flexShrink: 0 }} aria-label="Dismiss error">✕</button>
                 </div>
@@ -451,9 +451,9 @@ const WhatIfPanel: React.FC = () => {
                             onClick={() => setResults([])}
                             style={{
                                 ...BTN,
-                                background: 'rgba(255,255,255,0.05)',
-                                color: 'var(--slate-400)',
-                                border: 'var(--1px solid var(--border-default))',
+                                background: 'var(--surface-alt)',
+                                color: 'var(--text-muted)',
+                                border: '1px solid var(--border)',
                             }}
                         >
                             <RotateCcw size={14} /> Clear
@@ -485,7 +485,7 @@ const WhatIfPanel: React.FC = () => {
                                     >
                                         {r.type}
                                     </span>
-                                    <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>
+                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                         {r.label}
                                     </span>
                                 </div>
@@ -496,7 +496,7 @@ const WhatIfPanel: React.FC = () => {
                                             'repeat(auto-fill, minmax(140px, 1fr))',
                                         gap: 4,
                                         fontSize: '0.75rem',
-                                        color: 'var(--slate-300)',
+                                        color: 'var(--text-main)',
                                         marginBottom: 6,
                                     }}
                                 >
@@ -504,7 +504,7 @@ const WhatIfPanel: React.FC = () => {
                                         .filter(([k]) => k !== 'recommendation')
                                         .map(([k, v]) => (
                                             <div key={k}>
-                                                <span style={{ color: 'var(--slate-500)' }}>{k}: </span>
+                                                <span style={{ color: 'var(--text-muted)' }}>{k}: </span>
                                                 <span>
                                                     {typeof v === 'number'
                                                         ? v.toFixed(3)
@@ -520,9 +520,9 @@ const WhatIfPanel: React.FC = () => {
                                             gap: 6,
                                             alignItems: 'flex-start',
                                             fontSize: '0.75rem',
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             paddingTop: 6,
-                                            borderTop: '1px solid rgba(255,255,255,0.05)',
+                                            borderTop: '1px solid var(--border)',
                                         }}
                                     >
                                         <AlertTriangle

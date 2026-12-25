@@ -1,3 +1,4 @@
+import type { RoleVisualKind } from '../types/role-types';
 /**
  * Canonical Agent Identity resolver for the UI.
  *
@@ -17,6 +18,7 @@ import { PROVIDER_DISPLAY_NAMES } from '../utils/provider-default-models';
 import { AgentAvatarService } from './agent-avatar-service';
 
 export interface AgentAvatarView {
+    visualKind?: RoleVisualKind;
     emoji: string;
     color: string;
     /** Optional persistent image; when present the UI renders an <img>. */
@@ -58,6 +60,15 @@ export interface ResolveAgentIdentityDeps {
 let _defaultResolver: IAgentResolver | undefined;
 export function setAgentIdentityResolver(resolver: IAgentResolver | undefined): void {
     _defaultResolver = resolver;
+}
+
+type RoleVisualLookup = (agentId: string) => RoleVisualKind | undefined;
+let roleVisualLookup: RoleVisualLookup | undefined;
+export function setRoleVisualLookup(lookup: RoleVisualLookup | undefined): void {
+    roleVisualLookup = lookup;
+}
+export function clearRoleVisualLookup(lookup: RoleVisualLookup): void {
+    if (roleVisualLookup === lookup) roleVisualLookup = undefined;
 }
 
 const NEUTRAL_AVATAR = { emoji: '🤖', color: 'var(--slate-500)' };
@@ -125,6 +136,9 @@ export function resolveAgentIdentity(
     } else {
         avatar = { emoji: fallback.emoji, color: fallback.color };
     }
+
+    // Explicit agent appearance wins; otherwise use the assigned role outfit.
+    avatar.visualKind = cfgAvatar?.visualKind ?? roleVisualLookup?.(id);
 
     const lensIds = resolved.lensIds ?? [];
     const lensNames = lensIds.map((lid) => {

@@ -1,0 +1,27 @@
+/* Local to the desktop: a quiet paper surface, not a global theme override. */
+.sa-desktop-paper {
+  padding: clamp(0.65rem, 2vw, 1.25rem);
+  border-radius: 22px;
+  background-color: #f8f4ed;
+  background-image: radial-gradient(rgba(130, 93, 70, 0.15) 0.8px, transparent 0.8px);
+  background-size: 18px 18px;
+}
+.sa-desktop-paper .sa-desktop-tile {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+@media (hover: hover) {
+  .sa-desktop-paper .sa-desktop-tile:hover {
+    transform: translateY(-2px);
+    border-color: rgba(168, 95, 67, 0.4) !important;
+    box-shadow: 0 8px 20px rgba(118, 78, 53, 0.12) !important;
+  }
+}
+.sa-desktop-paper button:focus-visible,
+.sa-desktop-paper input:focus-visible {
+  outline: 2px solid #9a5035 !important;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-desktop-paper .sa-desktop-tile { transition: none; }
+  .sa-desktop-paper .sa-desktop-tile:hover { transform: none; }
+}

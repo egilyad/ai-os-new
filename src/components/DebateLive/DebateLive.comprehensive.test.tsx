@@ -88,8 +88,9 @@ vi.mock('../../kernel/services/debate-runtime/quality-settings-store', () => ({
 }));
 
 vi.mock('../../kernel/services/agent-identity', () => ({
+    UNKNOWN_AGENT_LABEL: 'Unknown Agent',
     resolveAgentIdentity: (id: string) => ({
-        displayName: id.replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
+        displayName: id === 'agent-1' ? 'Unknown Agent' : id.replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
         avatar: { emoji: '🤖', color: '#8b5cf6', url: '' },
         baseRole: 'agent',
     }),

@@ -124,6 +124,7 @@ vi.mock('../../kernel/events/event-bus', () => ({
 }));
 
 vi.mock('../../kernel/services/agent-identity', () => ({
+    UNKNOWN_AGENT_LABEL: 'Unknown Agent',
     // The panel resolves the display name through the canonical identity seam.
     // Without a resolver the panel falls back to "Unknown Agent".
     resolveAgentIdentity: vi.fn((id: string) => {

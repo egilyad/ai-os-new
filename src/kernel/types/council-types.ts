@@ -32,6 +32,8 @@ export type CouncilChannel = 'forum' | 'whisper';
 
 export interface CouncilParticipant {
     id: string;
+    /** Stable link to the canonical agent identity; absent for role-only participants. */
+    agentId?: string;
     name: string;
     kind: CouncilRoleKind;
     /** Analytical lens id (council-lenses.ts). */
@@ -42,6 +44,8 @@ export interface CouncilParticipant {
 
 export interface CouncilJudge {
     id: string;
+    /** Canonical agent identity for this judge, when assigned. */
+    agentId?: string;
     name: string;
     /** Independent judging dimensions, e.g. ['logic','evidence','clarity']. */
     dimensions: string[];

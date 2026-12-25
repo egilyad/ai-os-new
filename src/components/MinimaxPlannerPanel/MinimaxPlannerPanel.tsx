@@ -117,7 +117,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <GitMerge size={22} color="#f97316" />
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--slate-50)' }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                     Minimax Planner — {t('nav.minimax_planner')}
                 </h2>
                 <span
@@ -144,7 +144,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                     Live
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--slate-400)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Strategic move planning via 2-ply minimax on the argument graph: generates 5
                 candidate types (attack high centrality / low support, defend weak, support strong,
                 challenge unattacked), evaluates with centrality + support ratio, simulates opponent
@@ -173,7 +173,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                     alignItems: 'end',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(15,23,42,0.5)',
+                    background: 'var(--bg-panel)',
                     border: '1px solid rgba(249,115,22,0.15)',
                     flexWrap: 'wrap',
                 }}
@@ -184,7 +184,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Agent
@@ -194,9 +194,9 @@ export const MinimaxPlannerPanel: React.FC = () => {
                         style={{
                             padding: '6px 10px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     >
@@ -213,7 +213,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                         flexDirection: 'column',
                         gap: 4,
                         fontSize: 12,
-                        color: 'var(--slate-300)',
+                        color: 'var(--text-main)',
                     }}
                 >
                     Round
@@ -227,9 +227,9 @@ export const MinimaxPlannerPanel: React.FC = () => {
                             width: 70,
                             padding: '6px 8px',
                             borderRadius: 8,
-                            background: 'var(--slate-900)',
-                            color: 'var(--slate-100)',
-                            border: 'var(--1px solid var(--border-default))',
+                            background: 'var(--bg-panel)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border)',
                             fontSize: 13,
                         }}
                     />
@@ -254,7 +254,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                 >
                     <RefreshCw size={14} /> Clear
                 </Button>
-                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--slate-500)' }}>
+                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)' }}>
                     {graphInfo.count} nodes ·{' '}
                     {graphInfo.initialized ? 'initialized' : 'heuristic fallback'} · 2-ply minimax
                 </span>
@@ -272,15 +272,15 @@ export const MinimaxPlannerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -294,9 +294,9 @@ export const MinimaxPlannerPanel: React.FC = () => {
                             style={{
                                 padding: 16,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 13,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -332,7 +332,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                                 >
                                     {TYPE_LABEL[best.type] ?? best.type}
                                 </span>
-                                <span style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                     score {(best.score * 100).toFixed(0)}% · dmg{' '}
                                     {(best.expectedDamage * 100).toFixed(0)}%
                                 </span>
@@ -340,26 +340,26 @@ export const MinimaxPlannerPanel: React.FC = () => {
                             <div
                                 style={{
                                     fontSize: 12,
-                                    color: 'var(--slate-200)',
+                                    color: 'var(--text-main)',
                                     fontWeight: 600,
                                     marginBottom: 4,
                                 }}
                             >
                                 {best.targetClaim.slice(0, 120)}
                             </div>
-                            <div style={{ fontSize: 11, color: 'var(--slate-500)' }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                 ID {best.targetNodeId}
                             </div>
                             <div
                                 style={{
                                     fontSize: 12,
-                                    color: 'var(--slate-300)',
+                                    color: 'var(--text-main)',
                                     lineHeight: 1.4,
                                     marginTop: 8,
                                     padding: '8px 10px',
                                     borderRadius: 6,
-                                    background: 'var(--slate-900)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
+                                    background: 'var(--bg-panel)',
+                                    border: '1px solid var(--border)',
                                 }}
                             >
                                 {best.rationale}
@@ -370,7 +370,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                         style={{
                             marginTop: 10,
                             fontSize: 11,
-                            color: 'var(--slate-500)',
+                            color: 'var(--text-muted)',
                             display: 'flex',
                             gap: 6,
                             alignItems: 'center',
@@ -386,15 +386,15 @@ export const MinimaxPlannerPanel: React.FC = () => {
                     style={{
                         padding: 14,
                         borderRadius: 12,
-                        background: 'rgba(15,23,42,0.6)',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border)',
                     }}
                 >
                     <div
                         style={{
                             fontWeight: 700,
                             fontSize: 13,
-                            color: 'var(--slate-200)',
+                            color: 'var(--text-main)',
                             marginBottom: 10,
                             display: 'flex',
                             alignItems: 'center',
@@ -408,9 +408,9 @@ export const MinimaxPlannerPanel: React.FC = () => {
                             style={{
                                 padding: 12,
                                 textAlign: 'center',
-                                color: 'var(--slate-500)',
+                                color: 'var(--text-muted)',
                                 fontSize: 12,
-                                border: '1px dashed rgba(255,255,255,0.08)',
+                                border: '1px dashed var(--border)',
                                 borderRadius: 8,
                             }}
                         >
@@ -431,7 +431,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                                         background:
                                             c!.type === best?.type
                                                 ? 'rgba(249,115,22,0.12)'
-                                                : 'rgba(255,255,255,0.03)',
+                                                : 'var(--surface-alt)',
                                         border: `1px solid ${c!.type === best?.type ? 'rgba(249,115,22,0.3)' : 'rgba(255,255,255,0.06)'}`,
                                     }}
                                 >
@@ -453,7 +453,7 @@ export const MinimaxPlannerPanel: React.FC = () => {
                                         style={{
                                             flex: 1,
                                             fontSize: 11,
-                                            color: 'var(--slate-400)',
+                                            color: 'var(--text-muted)',
                                             whiteSpace: 'nowrap',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
