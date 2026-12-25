@@ -66,7 +66,9 @@ function fakeDeps(getResult: RunHistoryRecord | null = record()) {
 describe('RunProvenanceLinkService', () => {
     it('строит рёбра утверждение → источник по типу provenance', async () => {
         const deps = fakeDeps();
-        const svc = new RunProvenanceLinkService(deps);
+        const svc = new RunProvenanceLinkService(
+            deps as unknown as ConstructorParameters<typeof RunProvenanceLinkService>[0],
+        );
         const result = await svc.link('run-1', 'project-1');
 
         expect(result).toEqual({ linked: 2, failures: 1 });
@@ -82,7 +84,9 @@ describe('RunProvenanceLinkService', () => {
 
     it('не делает ничего для неизвестного запуска', async () => {
         const deps = fakeDeps(null);
-        const svc = new RunProvenanceLinkService(deps);
+        const svc = new RunProvenanceLinkService(
+            deps as unknown as ConstructorParameters<typeof RunProvenanceLinkService>[0],
+        );
         await expect(svc.link('missing', 'project-1')).resolves.toEqual({
             linked: 0,
             failures: 0,

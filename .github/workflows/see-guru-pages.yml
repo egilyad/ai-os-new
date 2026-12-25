@@ -7,6 +7,13 @@ on:
       - "see-guru-landing/**"
       - "see-guru-media-hub/**"
       - "speak-english-gulf/**"
+      - "seeguru-articles/**"
+      - "website/**"
+      - "seeguru/**"
+      - "seegurushcool/**"
+      - "index.html"
+      - "sitemap.xml"
+      - "robots.txt"
       - ".github/workflows/see-guru-pages.yml"
       - "package.json"
       - "package-lock.json"
@@ -59,13 +66,18 @@ jobs:
         run: |
           find dist -name '*.map' -delete
           node scripts/gen-wiki-site.mjs
-          mkdir -p dist/wiki dist/see-guru
+          mkdir -p dist/wiki dist/see-guru dist/see-guru-media-hub
           cp -R wiki-site/. dist/wiki/
           cp -R see-guru-landing/. dist/see-guru/
-          mkdir -p dist/see-guru-media-hub
           cp -R see-guru-media-hub/. dist/see-guru-media-hub/
-          mkdir -p dist/speak-english-gulf
+          mkdir -p dist/speak-english-gulf dist/seeguru-articles
           cp -R speak-english-gulf/. dist/speak-english-gulf/
+          cp -R seeguru-articles/. dist/seeguru-articles/
+          mkdir -p dist/website dist/seeguru dist/seegurushcool
+          cp -R website/. dist/website/
+          cp -R seeguru/. dist/seeguru/
+          cp -R seegurushcool/. dist/seegurushcool/
+          cp sitemap.xml robots.txt dist/
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
