@@ -295,3 +295,11 @@ Next implementation slice: create a CSP-compatible shared external share asset, 
 - This is a focused test-only correction. It has been committed to the PR branch as `78b8af1e31805236e10ec3f5762d4e3ee6645dce`.
 - CI workflow review confirms both `main` and PR workflow set `NODE_VERSION: '22'`; setup-node resolves the current Node 22 line. The PR's `pdfjs-dist@5.4.394` engine range still excludes Node 22.0–22.2, while root `engines.node` says `>=22.0.0`. This remains a declared-support mismatch for consumers pinning early Node 22 releases; choose either a root minimum of `>=22.3.0` or a compatible pdfjs version after checking the actual deployment/support policy. No engine or dependency change was made in this checkpoint.
 - No local checkout/test runner is available in this session, so the updated fixture has not been executed here. No CI run has been observed for the new commit yet. No merge/rebase or three-way merge simulation was performed.
+
+
+## Node engine metadata alignment — 2026-12-25
+
+- The repository CI selects the current Node 22 release line, while `pdfjs-dist@5.4.394` declares `>=20.16.0 || >=22.3.0`. The root manifest and lockfile had advertised `>=22.0.0`, overstating support for Node 22.0–22.2.
+- Aligned `package.json` and the root `packages[""].engines` metadata in `package-lock.json` to `>=22.3.0`. The pdfjs dependency itself was not changed.
+- Commits: `d51800319a99660711a73f3204ba0a34e0a998fe` (manifest) and `b53a90dde94db913af531a8553abcfd60203e150` (lockfile).
+- This metadata-only compatibility correction has not been validated by `npm ci`, type-check, tests, or build in this session. The PR branch still needs a fresh CI run and an actual three-way merge validation before merging.
