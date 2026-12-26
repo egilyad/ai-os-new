@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knowledge Search — SuperAgents OS</title><meta name="description" content="Единый поиск по Wiki, компонентам, исследованиям и решениям SuperAgents OS.">
+<meta name="theme-color" content="#FAF9F5"><link rel="icon" type="image/svg+xml" href="../../superagents-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#FAF9F5;--cream:#F4F2EC;--white:#fffefa;--ink:#141413;--muted:#77756e;--line:#e7e3da;--terra:#D97757;--terra2:#C96442}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 Manrope,system-ui,sans-serif}a{color:var(--terra2);text-decoration:none}.wrap{max-width:1050px;margin:auto;padding:26px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:48px}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800}.brand img{width:36px;height:36px}.nav{font-size:12px;font-weight:750}.eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--terra2);font-weight:800}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.12;letter-spacing:-1.8px;margin:8px 0}.hero p{color:var(--muted);max-width:720px;margin:0}.searchbox{display:flex;gap:9px;margin:26px 0 12px}.searchbox input{flex:1;min-width:0;padding:16px 17px;border:1px solid var(--line);border-radius:14px;background:var(--white);font:inherit;font-size:15px;outline:none}.searchbox input:focus{border-color:var(--terra);box-shadow:0 0 0 3px #d9775720}.searchbox button{border:0;border-radius:12px;padding:0 20px;background:var(--ink);color:white;font-weight:800}.hint,.summary{font-size:11px;color:var(--muted)}.filters{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0}.filter{border:1px solid var(--line);background:var(--white);border-radius:99px;padding:7px 12px;font:inherit;font-size:11px;font-weight:750;color:var(--muted)}.filter[aria-pressed=true]{background:#f8e9e2;border-color:#e6b9a8;color:var(--terra2)}.summary{margin:12px 0}.results{display:grid;gap:10px}.result{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:16px 18px}.result h2{font-size:14px;line-height:1.4;margin:5px 0}.result p{font-size:12px;color:var(--muted);margin:5px 0 0}.meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted)}.tag{padding:3px 8px;border-radius:99px;background:var(--cream)}.result a{color:var(--ink)}.result a:hover{color:var(--terra2)}.empty{padding:35px;text-align:center;background:var(--white);border:1px dashed var(--line);border-radius:15px;color:var(--muted)}.footer{margin-top:35px;padding-top:17px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}@media(max-width:560px){.top{margin-bottom:32px}.searchbox{display:grid}.searchbox button{padding:13px}.wrap{padding:18px 14px 40px}}
+</style></head><body><div class="wrap">
+<header class="top"><a class="brand" href="./"><img src="../../superagents-mark.svg" alt="">SuperAgents OS · Dev Hub</a><nav class="nav"><a href="./">← Обзор Dev Hub</a></nav></header>
+<section class="hero"><div class="eyebrow">Unified knowledge index</div><h1>Поиск по знаниям проекта</h1><p>Один поиск по статьям Wiki, паспортам компонентов, исследованиям, аудитам и зафиксированным решениям. Результаты ведут к первоисточникам.</p></section>
+<form class="searchbox" id="searchForm"><input id="query" type="search" placeholder="Например: browser session, память, debate history…" autocomplete="off" aria-label="Поиск по знаниям SuperAgents OS"><button type="submit">Найти</button></form>
+<div class="hint">Нажмите / для перехода к поиску · Esc для очистки</div>
+<div class="filters" role="group" aria-label="Тип источника"><button class="filter" data-filter="all" aria-pressed="true">Все источники</button><button class="filter" data-filter="wiki" aria-pressed="false">Wiki</button><button class="filter" data-filter="component" aria-pressed="false">Компоненты</button><button class="filter" data-filter="record" aria-pressed="false">Исследования и решения</button></div>
+<div class="summary" id="summary" aria-live="polite">Загружаем индекс знаний…</div><section class="results" id="results"><div class="empty">Подготавливаем поиск…</div></section>
+<footer class="footer"><a href="https://egilyad.github.io/ai-os-new/wiki/">Wiki</a> · <a href="./component-registry.html">Component Registry</a> · <a href="./records/index.html">Research & Decision Records</a> · <a href="./">Dev Hub</a></footer>
+</div><script>
+const sources={wiki:'../../wiki/search-index.json',components:'./data/components.json',records:'./records/index.json'};
+let entries=[],active='all';
+const el=id=>document.getElementById(id);
+const norm=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function wikiUrl(url){if(!url)return '../../wiki/';return url.startsWith('./')?'../../wiki/'+url.slice(2):url}
+async function load(){
+ const settled=await Promise.allSettled([
+  fetch(sources.wiki).then(r=>{if(!r.ok)throw Error('Wiki '+r.status);return r.json()}),
+  fetch(sources.components).then(r=>{if(!r.ok)throw Error('Components '+r.status);return r.json()}),
+  fetch(sources.records).then(r=>{if(!r.ok)throw Error('Records '+r.status);return r.json()})
+ ]);
+ const [w,c,d]=settled;
+ if(w.status==='fulfilled'&&Array.isArray(w.value))for(const x of w.value)entries.push({kind:'wiki',type:x.type||'article',title:x.title||x.slug,section:x.section||'Wiki',text:x.text||'',url:wikiUrl(x.url),slug:x.slug});
+ if(c.status==='fulfilled'&&Array.isArray(c.value.components))for(const x of c.value.components)entries.push({kind:'component',type:'component',title:x.name||x.id,section:x.category||'Component Registry',text:[x.id,x.name,x.category,x.lifecycle,x.documentation,x.repositoryAudit,x.implementation,x.menu,(x.evidence||[]).map(e=>[e.label,e.path,e.url].join(' ')).join(' ')].join(' '),url:'./component-registry.html#'+encodeURIComponent(x.id),status:x.implementation||x.lifecycle});
+ if(d.status==='fulfilled'&&Array.isArray(d.value.records))for(const x of d.value.records)entries.push({kind:'record',type:x.type||'record',title:x.title||x.recordId,section:'Research & Decision Records',text:[x.recordId,x.summary,x.status,x.evidenceLevel,(x.componentIds||[]).join(' ')].join(' '),url:'./records/'+encodeURIComponent(x.path),status:x.status,date:x.date});
+ const failed=settled.filter(x=>x.status==='rejected').length;
+ el('summary').textContent=entries.length+' записей в индексе'+(failed?' · не удалось загрузить источников: '+failed:'');
+ render();
+}
+function score(x,terms){const title=norm(x.title),body=norm([x.text,x.section,x.slug].join(' '));let n=0;for(const t of terms){if(title===t)n+=18;else if(title.startsWith(t))n+=10;else if(title.includes(t))n+=7;if(body.includes(t))n+=2;}return n}
+function render(){
+ const terms=norm(el('query').value).split(' ').filter(Boolean);
+ let list=entries.filter(x=>active==='all'||x.kind===active);
+ if(terms.length)list=list.map(x=>({...x,score:score(x,terms)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'ru'));else list=list.slice(0,12);
+ const count=list.length;list=list.slice(0,60);
+ el('summary').textContent=terms.length?count+' результатов'+(count>60?' · показаны первые 60':''):'Быстрый доступ · '+count+' записей';
+ if(!list.length){el('results').innerHTML='<div class="empty"><strong>Ничего не найдено</strong><br>Попробуйте другое слово или выберите «Все источники».</div>';return}
+ el('results').innerHTML=list.map(x=>'<article class="result"><div class="meta"><span class="tag">'+safe(x.kind==='wiki'?'Wiki':x.kind==='component'?'Component Registry':'Decision Record')+'</span><span>'+safe(x.section)+'</span>'+(x.status?'<span class="tag">'+safe(x.status)+'</span>':'')+(x.date?'<span>'+safe(x.date)+'</span>':'')+'</div><h2><a href="'+safe(x.url)+'">'+safe(x.title)+'</a></h2><p>'+safe((x.text||'').slice(0,230))+'</p></article>').join('');
+}
+el('searchForm').addEventListener('submit',e=>{e.preventDefault();render()});
+el('query').addEventListener('input',render);
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==el('query')){e.preventDefault();el('query').focus()}if(e.key==='Escape'){el('query').value='';el('query').blur();render()}});
+const initial=new URLSearchParams(location.search).get('q');if(initial)el('query').value=initial;
+load();
+</script></body></html>
