@@ -3,6 +3,7 @@ import type {
     RoleExperimentRecord,
     RoleRunRecord,
     RoleRunAttempt,
+    RoleDriftDetection,
 } from '../../contracts/role-stochastic-search';
 import { getDexieDb } from '../database-service';
 
@@ -48,6 +49,21 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             throw new Error(`Role experiment not found: ${experimentId}`);
         }
         await table.update(experimentId, changes);
+    }
+
+    /** Atomically pause scheduling and preserve the detected role drift. */
+    async pauseForRoleDrift(experimentId: string, detection: RoleDriftDetection): Promise<boolean> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.roleExperiments, async () => {
+            const current = await db.roleExperiments.get(experimentId);
+            if (!current || !['created', 'running'].includes(current.status)) return false;
+            if (current.pendingRoleDrift) return true;
+            await db.roleExperiments.update(experimentId, {
+                status: 'paused_role_drift',
+                pendingRoleDrift: detection,
+            });
+            return true;
+        });
     }
 
     /** Persist stop intent before signalling local workers. */
