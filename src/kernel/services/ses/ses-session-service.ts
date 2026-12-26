@@ -271,7 +271,11 @@ export class SesSessionService {
       throw new Error('Resumed maxAttemptsPerStep must exceed attempts already used in the current step.');
     }
 
-    await this.store.save({ ...current, config, status: 'paused', updatedAt: this.now() });
-    return this.runSession(sessionId, signal);
+    const ownerId = createSesRunOwnerId();
+    const claimed = await this.store.claimForResume(
+      sessionId, current.runLease?.fencingEpoch ?? 0, config, this.now(), ownerId,
+    );
+    if (!claimed) throw new Error('SES resume was rejected because the session changed in another tab.');
+    return this.executeClaimedSession(claimed, ownerId, signal);
   }
 }
