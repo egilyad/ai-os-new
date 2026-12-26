@@ -140,10 +140,12 @@ describe('KeyVault интеграционный путь: legacy профиль 
 
     it('отказ шифрования не перезаписывает сохранённые записи', async () => {
         const { store, vault } = await migratedProfile();
-        const before = await store.listKeys();
         const { deps, eventBus } = createDeps(store, vault);
         const registry = new KeyRegistry(deps);
         await registry.loadKeys();
+        // Loading may converge legacy records to encrypted storage. Capture the
+        // baseline after that successful operation, before injecting failure.
+        const before = await store.listKeys();
         deps.vault.encryptAllKeys = async (keys: ApiKey[]) => keys;
         store.bulkPut.mockClear();
         store.deleteKey.mockClear();
