@@ -242,7 +242,7 @@ for (const list of bySection.values()) list.sort((x, y) => x.title.localeCompare
 
 // ---- nav + page shell ----
 function navHtml(activeSlug) {
-    const parts = ['<nav class="nav"><a class="home" href="./index.html">Wiki SuperAgents OS</a>', '<div class="portal-links"><a href="../website/dev-hub/">Главный портал Dev Hub ↗</a><a href="../website/dev-hub/component-registry.html">Реестр компонентов</a><a href="../website/dev-hub/records/index.html">Исследования и решения</a></div>'];
+    const parts = ['<nav class="nav"><a class="home" href="./index.html">Wiki SuperAgents OS</a>', '<div class="portal-links"><a href="../website/dev-hub/">Главный портал Dev Hub ↗</a><a href="../website/dev-hub/search.html">Единый поиск знаний</a><a href="../website/dev-hub/component-registry.html">Реестр компонентов</a><a href="../website/dev-hub/records/index.html">Исследования и решения</a></div>'];
     parts.push('<a class="agent-link" href="./manifest.json">manifest.json · данные для агентов</a>');
     parts.push('<a class="arch-link" href="./architecture-graph.html">Карта архитектуры (интерактивная)</a>');
     for (const [section, list] of bySection) {
