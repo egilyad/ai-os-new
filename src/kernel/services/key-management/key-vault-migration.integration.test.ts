@@ -142,9 +142,9 @@ describe('KeyVault интеграционный путь: legacy профиль 
         const { store, vault } = await migratedProfile();
         const before = await store.listKeys();
         const { deps, eventBus } = createDeps(store, vault);
-        deps.vault.encryptAllKeys = async (keys: ApiKey[]) => keys;
         const registry = new KeyRegistry(deps);
         await registry.loadKeys();
+        deps.vault.encryptAllKeys = async (keys: ApiKey[]) => keys;
         store.bulkPut.mockClear();
         store.deleteKey.mockClear();
 
