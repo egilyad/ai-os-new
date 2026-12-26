@@ -70,7 +70,7 @@ describe('StandaloneConceptBlendingWorkspace', () => {
         fireEvent.change(screen.getByPlaceholderText('What should the combined concept achieve?'), {
             target: { value: 'Build a self-evolving knowledge memory.' },
         });
-        fireEvent.change(screen.getByLabelText('Input concepts (one per line)'), {
+        fireEvent.change(screen.getByLabelText('Input concepts (2–4, one per line)'), {
             target: { value: 'Ebbinghaus decay\nGit DAG' },
         });
         fireEvent.change(screen.getByPlaceholderText('Exact model ID'), {
