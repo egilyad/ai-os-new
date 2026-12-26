@@ -916,3 +916,13 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - The runner allows Node with arbitrary arguments. A working-directory restriction and reduced environment are not OS isolation: code may still access files and network with the process privileges. Do not describe this as a security sandbox. Process-tree termination, symlink confinement, resource limits and network isolation remain open.
 - Proxy strips authorization and API-key headers; authenticated provider requests through it require separate review. No end-to-end provider success or security isolation verified here.
 - Fresh CI and focused regression tests for these changes are pending. No Wiki synchronization required.
+
+
+### Secret storage and KeyVault — boundary audit (2026-12-26)
+
+- LocalSecretStore currently writes plaintext to the app KV store. Its label is not evidence of encryption. KeyVault is a separate passphrase-based service; do not claim all external secrets are encrypted.
+- KeyVault now rejects unlock when its verifier is absent or malformed (7353ac87); regression tests added (c589ca36). Creation must precede unlock. CI not yet verified.
+- Remaining: inspect onboarding callers for compatibility; design explicit migration of existing local secrets with atomic write and recovery, without silently losing or exposing values. Do not auto-migrate until the vault is unlocked.
+- Secret-storage utility moves a limited set of legacy keys to sessionStorage; sessionStorage is not encrypted at rest. Other keys may still use localStorage. Review callers and UI before claiming coverage.
+- KeyVault bulk operations can return plaintext when locked or encryption fails; callers must enforce fail-closed persistence. Audit all write paths before changing this contract; existing integration tests explicitly cover the legacy behavior.
+- No Wiki auto-sync required.
