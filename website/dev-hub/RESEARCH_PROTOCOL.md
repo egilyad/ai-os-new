@@ -66,3 +66,7 @@ Include raw measurements or links to reproducible artifacts.
 - Record negative results; do not silently discard failed approaches.
 - Keep source URLs, commit SHAs, workflow run IDs and test commands.
 - Do not publish credentials, access tokens or personal data.
+
+## Публикация результатов
+
+Для первичной отправки используй [Contribution Protocol](./CONTRIBUTION_PROTOCOL.md) и [форму GitHub Issue](https://github.com/egilyad/ai-os-new/issues/new?template=dev-hub-contribution.yml). Для долговременного результата создай Markdown-файл в [records](./records/README.md) и свяжи его с Issue, PR и CI-run.
