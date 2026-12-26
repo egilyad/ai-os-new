@@ -30,3 +30,7 @@ GitHub Pages: `/website/dev-hub/`
 ### Правило актуальности
 
 Канонический источник компонентных статусов — `src/component-registry/registry.ts`. JSON в `data/components.json` — публичный snapshot, а не второй источник истины. При изменении паспортов snapshot обновляется в том же изменении. Статус `verified` допустим только при наличии фактического результата соответствующих проверок.
+
+- [Contribution Protocol](./CONTRIBUTION_PROTOCOL.md) — единый формат входящих материалов от людей и ИИ.
+- [Submit contribution](https://github.com/egilyad/ai-os-new/issues/new?template=dev-hub-contribution.yml) — публичная GitHub Issue Form.
+- [Records](./records/README.md) — шаблон долговременных записей аудитов, исследований, экспериментов и решений.
