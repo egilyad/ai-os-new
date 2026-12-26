@@ -9,7 +9,7 @@ import type {
 } from '../../contracts/role-stochastic-search';
 import { freezeRoleExperimentConfig } from '../../contracts/role-stochastic-search';
 import type { AdapterMessage } from '../../contracts/provider-adapter';
-import { RoleSnapshotBuilder, RoleApplier } from './role-snapshot-builder';
+import { RoleSnapshotBuilder, RoleApplier, detectRolePromptDrift } from './role-snapshot-builder';
 import { RoleSchedulePlanner } from './role-schedule-planner';
 import type { StochasticRunExecutor } from '../stochastic-search/stochastic-run-executor';
 import { RoleBudgetTracker, type RoleBudgetUsage } from './role-budget-tracker';
@@ -30,6 +30,13 @@ export interface RoleExperimentRunnerDeps {
 interface RunExecutionContext {
     lease: WorkerLeaseRecord;
     budgetTracker: RoleBudgetTracker;
+}
+
+export class RolePromptDriftError extends Error {
+    constructor(readonly roleId: string, readonly slotSeq: number) {
+        super(`Role instructions changed during experiment; paused before slot ${slotSeq}.`);
+        this.name = 'RolePromptDriftError';
+    }
 }
 
 export class RoleBudgetExceededError extends Error {
@@ -248,6 +255,7 @@ export class RoleExperimentRunner {
                             budgetTracker,
                         });
                     } catch (error) {
+                        if (error instanceof RolePromptDriftError) return;
                         if (error instanceof RoleBudgetExceededError) {
                             budgetExceededReason = error.reason;
                             return;
@@ -349,6 +357,25 @@ export class RoleExperimentRunner {
         lease: WorkerLeaseRecord,
         budgetTracker: RoleBudgetTracker,
     ): Promise<RoleRunRecord> {
+        if (existing.roleId !== null) {
+            const currentSnapshot = await this.deps.snapshotBuilder.build(existing.agentId, existing.roleId, {
+                provider: existing.providerId,
+                model: existing.modelId,
+            });
+            const drift = detectRolePromptDrift(existing, currentSnapshot);
+            if (drift) {
+                await this.deps.store.pauseForRoleDrift(experiment.experimentId, {
+                    ...drift,
+                    detectedAtSlot: existing.slotSeq,
+                    detectedAt: iso(this.now),
+                });
+                throw new RolePromptDriftError(drift.roleId, existing.slotSeq);
+            }
+        }
+        const latestExperiment = await this.deps.store.getExperiment(experiment.experimentId);
+        if (!latestExperiment || latestExperiment.status === 'paused_role_drift') {
+            throw new Error('Role experiment is paused pending a role-drift decision.');
+        }
         const messages = JSON.parse(existing.promptSent) as AdapterMessage[];
         const estimatedInputTokens = estimateTokens(existing.promptSent);
         const estimatedOutputTokens = experiment.config.generation.maxOutputTokens;
