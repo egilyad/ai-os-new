@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "source": "src/component-registry/registry.ts",
+  "generatedFrom": "main",
+  "note": "Status snapshot copied from the canonical Component Registry. The source registry remains authoritative; update this snapshot whenever passport statuses change.",
+  "components": [
+    {
+      "id": "stochastic-exclusion-search",
+      "name": "Stochastic Exclusion Search (SES)",
+      "category": "cognitive-research",
+      "lifecycle": "proposed",
+      "documentation": "draft",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "role-stochastic-search",
+      "name": "Role Stochastic Search",
+      "category": "cognitive-research",
+      "lifecycle": "proposed",
+      "documentation": "draft",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "concept-blending",
+      "name": "Concept Blending",
+      "category": "cognitive-tools",
+      "lifecycle": "active",
+      "documentation": "draft",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "knowledge-gap-discovery",
+      "name": "Knowledge Gap Discovery (KGD)",
+      "category": "knowledge-engineering",
+      "lifecycle": "proposed",
+      "documentation": "draft",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "enriched-knowledge",
+      "name": "Enriched Knowledge (EK)",
+      "category": "knowledge-engineering",
+      "lifecycle": "proposed",
+      "documentation": "draft",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "topic-research-system",
+      "name": "Topic Research System",
+      "category": "topic-intelligence",
+      "lifecycle": "proposed",
+      "documentation": "research",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "agent-presence-system",
+      "name": "Agent Presence System",
+      "category": "agent-experience",
+      "lifecycle": "proposed",
+      "documentation": "research",
+      "repositoryAudit": "completed",
+      "implementation": "partially-implemented",
+      "menu": "visible"
+    },
+    {
+      "id": "ai-graph-builder",
+      "name": "AI Graph Builder",
+      "category": "knowledge-engineering",
+      "lifecycle": "active",
+      "documentation": "spec-ready",
+      "repositoryAudit": "completed",
+      "implementation": "implemented",
+      "menu": "visible"
+    }
+  ]
+}
