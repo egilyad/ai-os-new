@@ -12,7 +12,34 @@
       "documentation": "draft",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/StochasticExclusionSearchPanel/StochasticExclusionSearchPanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/kernel/services/ses/ses-loop-engine.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/ses/ses-session-service.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/ses/dexie-ses-session-store.test.ts"
+        },
+        {
+          "kind": "document",
+          "label": "Audit 1",
+          "url": "https://github.com/egilyad/ai-os-new/blob/main/docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md"
+        }
+      ]
     },
     {
       "id": "role-stochastic-search",
@@ -22,7 +49,34 @@
       "documentation": "draft",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/components/RoleStochasticSearchPanel/RoleStochasticSearchPanel.test.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/role-service.lifecycle.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/contracts/role-stochastic-search.test.ts"
+        },
+        {
+          "kind": "document",
+          "label": "Audit 1",
+          "url": "https://github.com/egilyad/ai-os-new/blob/main/docs/sessions/2026-12-20-ses-role-stochastic-integration-r0.md"
+        }
+      ]
     },
     {
       "id": "concept-blending",
@@ -32,7 +86,29 @@
       "documentation": "draft",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/ConceptBlenderPanel/ConceptBlenderPanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/components/ConceptBlenderPanel/ConceptBlenderPanel.test.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/components/ConceptBlenderPanel/StandaloneConceptBlendingWorkspace.test.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/concept-blending/concept-blending-pipeline.test.ts"
+        }
+      ]
     },
     {
       "id": "knowledge-gap-discovery",
@@ -42,7 +118,29 @@
       "documentation": "draft",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/KnowledgeGapDiscoveryPanel/KnowledgeGapDiscoveryPanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/kernel/services/kgd/kgd.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/kgd/kgd-service.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/kgd/kgd-claims-extractor.test.ts"
+        }
+      ]
     },
     {
       "id": "enriched-knowledge",
@@ -52,7 +150,29 @@
       "documentation": "draft",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/components/EnrichedKnowledgePanel/EnrichedKnowledgePanel.test.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/ek/kgd-enrichment-coordinator.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/ek/ek-workflow.test.ts"
+        }
+      ]
     },
     {
       "id": "topic-research-system",
@@ -62,7 +182,29 @@
       "documentation": "research",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/TopicResearchPanel/TopicResearchPanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/components/TopicResearchPanel/TopicResearchPanel.test.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/topic-graph/topic-graph-service.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/topic-graph/topic-graph-quality.test.ts"
+        }
+      ]
     },
     {
       "id": "agent-presence-system",
@@ -72,7 +214,29 @@
       "documentation": "research",
       "repositoryAudit": "completed",
       "implementation": "partially-implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/PresencePanel/PresencePanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/kernel/services/presence/presence-state-machine.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/presence/presence-event-adapter.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/presence/presence-store.test.ts"
+        }
+      ]
     },
     {
       "id": "ai-graph-builder",
@@ -82,7 +246,29 @@
       "documentation": "spec-ready",
       "repositoryAudit": "completed",
       "implementation": "implemented",
-      "menu": "visible"
+      "menu": "visible",
+      "evidence": [
+        {
+          "kind": "implementation",
+          "label": "Panel source",
+          "path": "src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx"
+        },
+        {
+          "kind": "test",
+          "label": "Test 1",
+          "path": "src/kernel/dal/graph-builder-repository.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 2",
+          "path": "src/kernel/services/graph-builder/graph-builder-service.test.ts"
+        },
+        {
+          "kind": "test",
+          "label": "Test 3",
+          "path": "src/kernel/services/graph-builder/graph-source-merger.test.ts"
+        }
+      ]
     }
   ]
 }
