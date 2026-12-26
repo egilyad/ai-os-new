@@ -12,6 +12,7 @@ The public Dev Hub is the central entry point for the project's knowledge and de
 - **Project Wiki:** `/wiki/`
 - **Component Registry:** `/website/dev-hub/component-registry.html`
 - **Research & Decision Records:** `/website/dev-hub/records/index.html`
+- **Unified Knowledge Search:** `/website/dev-hub/search.html`
 - **Project website:** `/website/`
 
 ## Canonical sources
@@ -23,6 +24,10 @@ The public Dev Hub is the central entry point for the project's knowledge and de
 | Component passports | `src/component-registry/registry.ts` | Generated `website/dev-hub/data/components.json` |
 | Research and decisions | Markdown records plus `website/dev-hub/records/index.json` | Public searchable records page |
 | Portal navigation | Dev Hub HTML and `scripts/gen-wiki-site.mjs` | GitHub Pages |
+
+## Unified search
+
+The public search page loads three published sources at runtime: the Wiki `search-index.json`, generated `data/components.json`, and `records/index.json`. It ranks title matches above body matches, supports source filters, accepts a `?q=` query parameter, and links directly to the source article, component passport, or Markdown decision record. No duplicate corpus is maintained.
 
 ## Navigation contract
 
