@@ -107,6 +107,21 @@ export class RoleSnapshotBuilder {
     }
 }
 
+/** Compare a frozen role instruction with a freshly captured role.
+ * This is a pure comparison, not a pause or a user decision. Baseline slots
+ * have no role instruction and are outside role-drift detection.
+ */
+export function detectRolePromptDrift(
+    frozen: Pick<RoleExecutionSnapshot, 'roleId' | 'rolePromptHash'>,
+    current: Pick<RoleExecutionSnapshot, 'roleId' | 'rolePromptHash'>,
+): { roleId: string; oldHash: string; newHash: string } | null {
+    if (frozen.roleId !== current.roleId) {
+        throw new Error('Cannot compare snapshots of different roles.');
+    }
+    if (frozen.roleId === null || frozen.rolePromptHash === current.rolePromptHash) return null;
+    return { roleId: frozen.roleId, oldHash: frozen.rolePromptHash, newHash: current.rolePromptHash };
+}
+
 /**
  * Builds a per-run message pair from an immutable slot snapshot.
  * The original query is passed through byte-for-byte; no global agent or role
