@@ -834,3 +834,10 @@ KGD и EK ссылаются на 11 общих документов пакет�
 - Removed unused identity imports in the first two files; provided a non-undefined fallback for the thinking-agent translation parameter in SessionOverviewTab. No changes to identity keys or runtime actions.
 - Fix commits: f4c7faa46204cfbda8f9ccb52805671132deae41, 91a1240d4d643852f20363a17e5531d62ce4aae1, 1fe79e5dce8b4aa5847ec6a9074d1ac63c8fe5f0.
 - Await fresh CI before declaring success. Merge conflicts and PR decomposition remain open; no merge performed.
+
+
+## SES — atomic resume boundary (2026-12-26)
+
+Review of the current main implementation found a stale-write window: resumeSession previously saved a paused snapshot unconditionally before claiming execution. A second tab could claim or finish the session between the read and save. The resume path now uses claimForResume in a single Dexie read/write transaction, checking paused/failed status and the expected fencing epoch, applying the budget and acquiring the next owner together. A stale request is rejected; existing checkpoint ownership fencing remains in place. Added focused store regression coverage for stale budgets and old owners, and updated the service test double. This is not a real multi-tab browser verification. CI was pending at the time of the change; SES remains partially implemented until checks and browser verification pass. No Wiki sync is required.
+
+Commits: 00113e5d (contract), 033a614c (store), b1a9faff (service), 7fc56201 and 6c59941f (tests).
