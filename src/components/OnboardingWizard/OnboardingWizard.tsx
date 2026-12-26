@@ -47,12 +47,18 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ t }) => {
         setSaving(true);
         setError('');
         try {
-            await keyService.addKey({
+            const savedKey = await keyService.addKey({
                 provider: selectedProvider,
                 key: apiKey.trim(),
                 label: `${selectedProvider} (onboarding)`,
                 status: 'pending' as const,
             });
+            if (!savedKey) {
+                setError(t('onboarding.error_generic'));
+                clearError();
+                return;
+            }
+            setApiKey('');
             setStep(2);
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : t('onboarding.error_generic'));
