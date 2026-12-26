@@ -108,6 +108,21 @@ describe('DexieSesSessionStore', () => {
     });
   });
 
+  it('claims a resumed budget only once for the expected epoch', async () => {
+    const store = new DexieSesSessionStore();
+    await store.create(session);
+    const first = await store.claimForRun('ses-1', '2026-12-21T10:01:00.000Z', 'tab-a');
+    await store.saveOwned({ ...first!, status: 'paused' }, 'tab-a', 1);
+    const config = { ...session.config, maxTotalAttempts: 8 };
+    const resumed = await store.claimForResume('ses-1', 1, config, '2026-12-21T10:02:00.000Z', 'tab-b');
+    expect(resumed).toMatchObject({ status: 'running', config, runLease: { ownerId: 'tab-b', fencingEpoch: 2 } });
+    expect(await store.claimForResume('ses-1', 1, session.config, '2026-12-21T10:03:00.000Z', 'tab-c')).toBeNull();
+    expect(await store.saveOwned({ ...first!, status: 'failed' }, 'tab-a', 1)).toBe(false);
+    await store.saveOwned({ ...resumed!, status: 'paused' }, 'tab-b', 2);
+    expect(await store.claimForResume('ses-1', 1, session.config, '2026-12-21T10:04:00.000Z', 'tab-c')).toBeNull();
+    expect(await store.get('ses-1')).toMatchObject({ status: 'paused', config });
+  });
+
   it('saves checkpoints with a monotonically increasing row version', async () => {
     const store = new DexieSesSessionStore();
     await store.create(session);
