@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IAgentResolver } from '../../contracts/conversation/agent-resolver';
 import type { Role } from '../../types/role-types';
-import { RoleApplier, RoleSnapshotBuilder } from './role-snapshot-builder';
+import { detectRolePromptDrift, RoleApplier, RoleSnapshotBuilder } from './role-snapshot-builder';
 
 function makeRole(overrides: Partial<Role> = {}): Role {
     return {
@@ -152,5 +152,29 @@ describe('RoleSnapshotBuilder', () => {
         expect(messages[1]).toEqual({ role: 'user', content: query });
         expect(Object.isFrozen(messages)).toBe(true);
         expect(Object.isFrozen(messages[0])).toBe(true);
+    });
+});
+
+describe('role prompt drift comparison', () => {
+    it('detects changed prompts without changing the frozen snapshot', async () => {
+        const role = makeRole();
+        const { builder } = makeBuilder(role);
+        const frozen = await builder.build('agent-a', 'role-critic');
+        role.systemPrompt = 'A different perspective.';
+        const current = await builder.build('agent-a', 'role-critic');
+        expect(detectRolePromptDrift(frozen, current)).toEqual({
+            roleId: 'role-critic', oldHash: frozen.rolePromptHash, newHash: current.rolePromptHash,
+        });
+        expect(frozen.roleSystemPrompt).toBe('Inspect assumptions and identify edge cases.');
+        expect(detectRolePromptDrift(frozen, frozen)).toBeNull();
+    });
+
+    it('rejects comparisons between different roles and ignores baseline', () => {
+        expect(() => detectRolePromptDrift(
+            { roleId: 'a', rolePromptHash: '1' }, { roleId: 'b', rolePromptHash: '2' },
+        )).toThrow();
+        expect(detectRolePromptDrift(
+            { roleId: null, rolePromptHash: '1' }, { roleId: null, rolePromptHash: '2' },
+        )).toBeNull();
     });
 });
