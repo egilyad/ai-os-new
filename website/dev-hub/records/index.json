@@ -2,5 +2,26 @@
   "schemaVersion": 1,
   "source": "website/dev-hub/records/",
   "generatedFrom": "main",
-  "records": []
+  "records": [
+    {
+      "recordId": "REC-2026-0001",
+      "title": "Bug: Preserve completed debate history before the history view is opened",
+      "path": "2026-12-26-completed-debate-history-before-view.md",
+      "date": "2026-12-26",
+      "type": "bug",
+      "status": "needs-validation",
+      "componentIds": [
+        "cross-cutting"
+      ],
+      "baseCommit": "412a89adc1e3adbf1266dc55e877794346b221e1",
+      "evidenceLevel": "E2",
+      "summary": "Documents the fix and regression test for persisting a completed debate when history has never been opened.",
+      "confidence": "high",
+      "sourceUrls": [
+        "https://github.com/egilyad/ai-os-new/commit/311ce743f3c77f5aa1009771e443af39e151be9f",
+        "https://github.com/egilyad/ai-os-new/commit/cc3b28cb8156d080a92e68cdfae6697dbd340bd5"
+      ],
+      "validation": "Source and regression test reviewed on main; full CI for base commit 412a89a was still in progress when recorded."
+    }
+  ]
 }
