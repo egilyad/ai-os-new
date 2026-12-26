@@ -78,6 +78,12 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
             const current = experiments.get(id);
             if (current) experiments.set(id, { ...current, ...changes });
         },
+        pauseForRoleDrift: async (id, detection) => {
+            const current = experiments.get(id);
+            if (!current || !['created', 'running'].includes(current.status)) return false;
+            experiments.set(id, { ...current, status: 'paused_role_drift', pendingRoleDrift: detection });
+            return true;
+        },
         requestStop: async (id) => {
             const current = experiments.get(id);
             if (!current || !['created', 'running'].includes(current.status)) return false;
