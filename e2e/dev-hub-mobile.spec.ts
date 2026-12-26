@@ -20,7 +20,9 @@ for (const pagePath of PAGES) {
   for (const viewport of VIEWPORTS) {
     test(`${pagePath} has no horizontal page overflow at ${viewport.width}px (${viewport.label})`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.goto(pagePath, { waitUntil: 'domcontentloaded' });
+      const response = await page.goto(pagePath, { waitUntil: 'domcontentloaded' });
+      expect(response, `${pagePath}: navigation returned no response`).not.toBeNull();
+      expect(response?.ok(), `${pagePath}: HTTP ${response?.status()}`).toBeTruthy();
       await expect(page.locator('body')).toBeVisible();
 
       const dimensions = await page.evaluate(() => ({
@@ -43,7 +45,9 @@ test('mobile Dev Hub form controls have usable touch height', async ({ page }) =
   await page.setViewportSize({ width: 360, height: 800 });
 
   for (const pagePath of PAGES) {
-    await page.goto(pagePath, { waitUntil: 'domcontentloaded' });
+    const response = await page.goto(pagePath, { waitUntil: 'domcontentloaded' });
+      expect(response, `${pagePath}: navigation returned no response`).not.toBeNull();
+      expect(response?.ok(), `${pagePath}: HTTP ${response?.status()}`).toBeTruthy();
     const controls = page.locator('button:visible, input:visible, select:visible, textarea:visible');
     const count = await controls.count();
 
