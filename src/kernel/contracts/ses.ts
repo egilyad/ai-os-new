@@ -130,6 +130,10 @@ export interface SesSessionStore {
   save(session: SesPersistedSession): Promise<void>;
   /** Atomically claims a non-running session; returns null when another worker owns it. */
   claimForRun(sessionId: string, startedAt: string, ownerId?: string): Promise<SesPersistedSession | null>;
+  /** Atomically applies a resumed budget and claims the same paused/failed epoch. */
+  claimForResume(
+    sessionId: string, expectedEpoch: number, config: SesConfig, startedAt: string, ownerId: string,
+  ): Promise<SesPersistedSession | null>;
   /** Explicit takeover of a stuck running session. The expected epoch prevents stale UI recovery. */
   recoverRunningSession?(
     sessionId: string, expectedEpoch: number, startedAt: string, ownerId: string,
