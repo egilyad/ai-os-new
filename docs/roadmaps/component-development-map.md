@@ -841,3 +841,10 @@ KGD и EK ссылаются на 11 общих документов пакет�
 Review of the current main implementation found a stale-write window: resumeSession previously saved a paused snapshot unconditionally before claiming execution. A second tab could claim or finish the session between the read and save. The resume path now uses claimForResume in a single Dexie read/write transaction, checking paused/failed status and the expected fencing epoch, applying the budget and acquiring the next owner together. A stale request is rejected; existing checkpoint ownership fencing remains in place. Added focused store regression coverage for stale budgets and old owners, and updated the service test double. This is not a real multi-tab browser verification. CI was pending at the time of the change; SES remains partially implemented until checks and browser verification pass. No Wiki sync is required.
 
 Commits: 00113e5d (contract), 033a614c (store), b1a9faff (service), 7fc56201 and 6c59941f (tests).
+
+
+## RSS — execution boundary follow-up (2026-12-26)
+
+Current main inspection: role experiment creation freezes role prompts and materializes planned slots; runner has lease/fencing, budget tracking, explicit retry and durable stop. The runner recognizes paused_role_drift but does not currently detect role prompt drift or expose a decision transition. RoleDriftDecision is a contract, not proof of an implemented workflow.
+
+Next: design and test a drift gate before claiming a planned slot, comparing current role prompt hash with the frozen snapshot; pause durably before provider calls on mismatch. Define explicit keep_snapshot / switch_to_new / stop_experiment semantics, including how future planned slots are updated without altering historical attempts. Ensure finalization cannot overwrite a drift pause and protect transitions under the current lease/fencing model. Do not infer a decision automatically. Verify with concurrent workers and stale-owner tests. No implementation or runtime validation claimed by this audit.
