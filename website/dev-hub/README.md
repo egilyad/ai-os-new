@@ -19,3 +19,14 @@
 
 ## Публикация
 GitHub Pages: `/website/dev-hub/`
+
+## Публичные инженерные данные
+
+- [Component Registry](./component-registry.html) — поиск и фильтрация по восьми компонентным паспортам.
+- [Component snapshot](./data/components.json) — опубликованный срез статусов из `src/component-registry/registry.ts`.
+- [Development Map](./DEVELOPMENT_MAP.md) — текущие направления и правила ведения статусов.
+- [Research Protocol](./RESEARCH_PROTOCOL.md) — единый формат исследований и экспериментов.
+
+### Правило актуальности
+
+Канонический источник компонентных статусов — `src/component-registry/registry.ts`. JSON в `data/components.json` — публичный snapshot, а не второй источник истины. При изменении паспортов snapshot обновляется в том же изменении. Статус `verified` допустим только при наличии фактического результата соответствующих проверок.
