@@ -67,7 +67,7 @@ for (const passport of Object.values(COMPONENT_REGISTRY)) {
   for (const [index, repoPath] of (implementation.servicePaths ?? []).slice(0, 3).entries()) {
     await addPath('implementation', `Service ${index + 1}`, repoPath);
   }
-  for (const [index, repoPath] of (implementation.testPaths ?? []).slice(0, 5).entries()) {
+  for (const [index, repoPath] of (implementation.testPaths ?? []).entries()) {
     await addPath('test', `Test ${index + 1}`, repoPath);
   }
 
