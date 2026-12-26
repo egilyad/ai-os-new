@@ -6,6 +6,7 @@ import type {
     RoleRunAttempt,
     RoleRunRecord,
     RoleInstructionsSnapshotEntry,
+    RoleDriftAction,
 } from '../../contracts/role-stochastic-search';
 import { freezeRoleExperimentConfig } from '../../contracts/role-stochastic-search';
 import type { AdapterMessage } from '../../contracts/provider-adapter';
@@ -179,6 +180,49 @@ export class RoleExperimentRunner {
      */
     async requestStop(experimentId: string): Promise<boolean> {
         return this.deps.store.requestStop(experimentId);
+    }
+
+    /** Resolve a role-drift pause after previous workers have released their lease. */
+    async resolveRoleDrift(experimentId: string, action: RoleDriftAction): Promise<boolean> {
+        const experiment = await this.deps.store.getExperiment(experimentId);
+        const pending = experiment?.pendingRoleDrift;
+        if (!experiment || experiment.status !== 'paused_role_drift' || !pending) {
+            throw new Error('Experiment has no pending role-drift decision.');
+        }
+        const acquired = await this.deps.leaseCoordinator.acquire(experimentId, this.ownerId);
+        if (!acquired.acquired || !acquired.lease) {
+            throw new Error('Role experiment is still owned by an active worker; decide after it releases the lease.');
+        }
+        const lease = acquired.lease;
+        try {
+            const runs = await this.deps.store.listRuns(experimentId);
+            if (runs.some((run) => run.status === 'running')) throw new Error('Resolve running slot claims before deciding role drift.');
+            const decision = {
+                roleId: pending.roleId, oldHash: pending.oldHash, newHash: pending.newHash,
+                detectedAtSlot: pending.detectedAtSlot, action, decidedBy: 'user' as const,
+            };
+            if (action !== 'switch_to_new') return this.deps.store.resolveRoleDrift(experimentId, decision);
+            if (pending.newHash === 'unavailable') throw new Error('The changed role is unavailable and cannot be applied.');
+            const snapshot = await this.deps.snapshotBuilder.build(experiment.config.agentId, pending.roleId, {
+                provider: experiment.config.providerId, model: experiment.config.modelId,
+            });
+            if (snapshot.rolePromptHash !== pending.newHash) {
+                throw new Error('The role changed again after detection. Refresh the drift decision before switching.');
+            }
+            const plannedRuns = runs.filter((run) => run.roleId === pending.roleId && run.status === 'planned').map((run) => ({
+                ...run, roleName: snapshot.roleName, roleVersion: snapshot.roleMetadataVersion,
+                rolePromptHash: snapshot.rolePromptHash,
+                promptSent: JSON.stringify(this.applier.apply(snapshot, run.query)),
+            }));
+            const roleInstruction: RoleInstructionsSnapshotEntry = {
+                roleId: snapshot.roleId!, name: snapshot.roleName, instruction: snapshot.roleSystemPrompt,
+                ...(snapshot.roleMetadataVersion !== undefined ? { version: snapshot.roleMetadataVersion } : {}),
+                promptHash: snapshot.rolePromptHash,
+            };
+            return this.deps.store.resolveRoleDrift(experimentId, decision, { roleInstruction, plannedRuns });
+        } finally {
+            await this.deps.leaseCoordinator.release(experimentId, this.ownerId, lease.fencingEpoch);
+        }
     }
 
     /** Resume only planned slots. Failed/cancelled slots are never retried implicitly. */
@@ -376,7 +420,11 @@ export class RoleExperimentRunner {
                 throw new RolePromptDriftError(existing.roleId, existing.slotSeq);
             }
             const drift = detectRolePromptDrift(existing, currentSnapshot);
-            if (drift) {
+            const explicitlyKeptFrozenSnapshot = drift && experiment.roleDriftDecisions.some((decision) =>
+                decision.action === 'keep_snapshot' && decision.roleId === drift.roleId &&
+                decision.oldHash === drift.oldHash && decision.newHash === drift.newHash,
+            );
+            if (drift && !explicitlyKeptFrozenSnapshot) {
                 await this.deps.store.pauseForRoleDrift(experiment.experimentId, {
                     ...drift,
                     detectedAtSlot: existing.slotSeq,
