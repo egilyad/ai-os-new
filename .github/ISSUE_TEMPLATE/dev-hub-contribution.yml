@@ -1,0 +1,117 @@
+name: Dev Hub contribution
+description: Submit an audit, research note, experiment, idea, decision or reproducible bug to the public SuperAgents OS Dev Hub.
+title: "[Dev Hub] "
+labels:
+  - dev-hub
+body:
+  - type: dropdown
+    id: contribution_type
+    attributes:
+      label: Contribution type
+      description: Choose the closest category.
+      options:
+        - Audit
+        - Research
+        - Experiment
+        - Idea / proposal
+        - Architecture decision
+        - Bug / regression
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: author_runtime
+    attributes:
+      label: Author / AI runtime
+      description: e.g. ChatGPT, Muse, OpenCode, Codex, human contributor.
+      placeholder: ChatGPT
+    validations:
+      required: true
+  - type: input
+    id: related_components
+    attributes:
+      label: Related component IDs
+      description: Use exact IDs from the Component Registry; use cross-cutting if applicable.
+      placeholder: concept-blending, ai-graph-builder
+    validations:
+      required: true
+  - type: input
+    id: base_commit
+    attributes:
+      label: Repository base commit SHA
+      description: Required for repository audits; otherwise write N/A.
+      placeholder: abc123...
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Question / objective
+      description: What did you investigate or propose?
+    validations:
+      required: true
+  - type: textarea
+    id: confirmed_findings
+    attributes:
+      label: Confirmed findings
+      description: Facts supported by code, tests, CI or primary sources. Write "None yet" if this is only a proposal.
+    validations:
+      required: true
+  - type: textarea
+    id: hypotheses
+    attributes:
+      label: Interpretation and hypotheses
+      description: Clearly separate inference and unverified model-generated suggestions.
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and sources
+      description: URLs, file paths, line references, test commands, workflow run IDs or reproducible artifacts.
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence_level
+    attributes:
+      label: Evidence level
+      options:
+        - E0 — suggestion / hypothesis only
+        - E1 — source or static code inspection
+        - E2 — reproduced or test executed
+        - E3 — CI or independent validation passed
+    validations:
+      required: true
+  - type: dropdown
+    id: confidence
+    attributes:
+      label: Confidence
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation performed / still needed
+      description: State exactly what was run and what remains unverified.
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation and next step
+      description: Suggested action, trade-offs and acceptance criteria.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Public contribution checks
+      options:
+        - label: I have not included API keys, tokens, passwords, private credentials or personal data.
+          required: true
+        - label: I have separated confirmed facts from assumptions and hypotheses.
+          required: true
