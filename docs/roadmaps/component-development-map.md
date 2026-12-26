@@ -848,3 +848,14 @@ Commits: 00113e5d (contract), 033a614c (store), b1a9faff (service), 7fc56201 and
 Current main inspection: role experiment creation freezes role prompts and materializes planned slots; runner has lease/fencing, budget tracking, explicit retry and durable stop. The runner recognizes paused_role_drift but does not currently detect role prompt drift or expose a decision transition. RoleDriftDecision is a contract, not proof of an implemented workflow.
 
 Next: design and test a drift gate before claiming a planned slot, comparing current role prompt hash with the frozen snapshot; pause durably before provider calls on mismatch. Define explicit keep_snapshot / switch_to_new / stop_experiment semantics, including how future planned slots are updated without altering historical attempts. Ensure finalization cannot overwrite a drift pause and protect transitions under the current lease/fencing model. Do not infer a decision automatically. Verify with concurrent workers and stale-owner tests. No implementation or runtime validation claimed by this audit.
+
+## Role Stochastic Search — role-drift execution gate
+
+- The runner now rebuilds the current role snapshot immediately before reserving budget or claiming a run.
+- A changed role prompt is recorded as `pendingRoleDrift` and atomically moves the experiment to `paused_role_drift`.
+- The provider is not called for the affected slot; the frozen prompt and planned run remain unchanged.
+- The Dexie pause transaction is the cross-tab scheduling barrier. Existing in-flight provider calls may finish, but the store's claim gate rejects new slots after the pause is committed.
+- Normal experiment finalization does not overwrite `paused_role_drift`.
+- Added a runner test asserting that prompt drift pauses before provider execution and preserves the planned slots.
+- Explicit decision handling (keep frozen snapshot / switch remaining slots / stop) remains the next part of this component; a paused experiment is not auto-resumed.
+- CI was triggered for the implementation commits; results are pending at the time of this note.
