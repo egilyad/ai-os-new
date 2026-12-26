@@ -113,17 +113,19 @@ const API='https://api.github.com/repos/egilyad/ai-os-new';
 async function get(path){const r=await fetch(API+path,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('GitHub API '+r.status);return r.json()}
 function short(s){return s?s.slice(0,7):'—'}
 function ago(d){const n=Math.max(1,Math.floor((Date.now()-new Date(d).getTime())/60000));return n<60?n+' мин. назад':n<1440?Math.floor(n/60)+' ч. назад':Math.floor(n/1440)+' дн. назад'}
-async function load(){try{
-const [branch,issues,prs,runs,commits]=await Promise.all([get('/branches/main'),get('/issues?state=open&per_page=100'),get('/pulls?state=open&per_page=100'),get('/actions/runs?per_page=1'),get('/commits?per_page=5')]);
-document.getElementById('branchsha').textContent='HEAD '+short(branch.commit.sha);
-document.getElementById('issues').textContent=issues.filter(x=>!x.pull_request).length;
-document.getElementById('prs').textContent=prs.length;
-const run=runs.workflow_runs?.[0];document.getElementById('ci').textContent=run?(run.conclusion==='success'?'PASS':run.status==='in_progress'?'RUN':run.conclusion==='failure'?'FAIL':'—'):'—';
-document.getElementById('ciinfo').textContent=run?run.name+' · '+ago(run.updated_at):'Нет доступных запусков';
-document.getElementById('updated').textContent='Обновлено '+new Date().toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'});
-document.getElementById('feed').innerHTML=commits.map(c=>'<div class="feeditem"><i data-lucide="git-commit-horizontal"></i><div>'+escapeHtml(c.commit.message.split('\n')[0])+'<small>'+short(c.sha)+' · '+ago(c.commit.author.date)+'</small></div></div>').join('');
-if(window.lucide)lucide.createIcons();
-}catch(e){document.getElementById('updated').textContent='GitHub API временно недоступен';document.getElementById('branchsha').textContent='Нет соединения';}}
+async function load(){
+const el=id=>document.getElementById(id);
+const jobs=[
+['branch',()=>get('/branches/main'),v=>{el('branchsha').textContent='HEAD '+short(v.commit.sha)},()=>{el('branchsha').textContent='Статус недоступен'}],
+['issues',()=>get('/issues?state=open&per_page=100'),v=>{const n=v.filter(x=>!x.pull_request).length;el('issues').textContent=v.length===100?n+'+':n},()=>{el('issues').textContent='—'}],
+['prs',()=>get('/pulls?state=open&per_page=100'),v=>{el('prs').textContent=v.length===100?'100+':v.length},()=>{el('prs').textContent='—'}],
+['ci',()=>get('/actions/runs?branch=main&per_page=1'),v=>{const r=v.workflow_runs?.[0];el('ci').textContent=r?(r.status!=='completed'?'RUN':r.conclusion==='success'?'PASS':r.conclusion==='failure'?'FAIL':'—'):'—';el('ciinfo').textContent=r?r.name+' · '+ago(r.updated_at):'Нет доступных запусков'},()=>{el('ci').textContent='—';el('ciinfo').textContent='Статус недоступен'}],
+['commits',()=>get('/commits?sha=main&per_page=5'),v=>{el('feed').innerHTML=v.map(c=>'<div class="feeditem"><i data-lucide="git-commit-horizontal"></i><div>'+escapeHtml(c.commit.message.split('\\n')[0])+'<small>'+short(c.sha)+' · '+ago(c.commit.author.date)+'</small></div></div>').join('');if(window.lucide)lucide.createIcons()},()=>{el('feed').textContent='История временно недоступна'}]
+];
+let failed=0;
+await Promise.all(jobs.map(async ([name,fetcher,render,fallback])=>{try{render(await fetcher())}catch(e){failed++;fallback()}}));
+el('updated').textContent=failed?'Часть данных GitHub недоступна':'Обновлено '+new Date().toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'});
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelectorAll('.nav').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));a.classList.add('active')}));
 if(window.lucide)lucide.createIcons();load();setInterval(load,300000);
