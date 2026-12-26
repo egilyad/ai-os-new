@@ -27,6 +27,18 @@ function memoryStore(): SesSessionStore {
       records.set(id, claimed);
       return claimed;
     },
+    async claimForResume(id, expectedEpoch, config, startedAt, ownerId) {
+      const current = records.get(id);
+      if (!current || (current.status !== 'paused' && current.status !== 'failed') ||
+          (current.runLease?.fencingEpoch ?? 0) !== expectedEpoch) return null;
+      const claimed = {
+        ...current, config, status: 'running' as const, errorMessage: undefined, stopReason: undefined,
+        runLease: { ownerId, fencingEpoch: expectedEpoch + 1, acquiredAt: startedAt },
+        updatedAt: startedAt,
+      };
+      records.set(id, claimed);
+      return claimed;
+    },
     async recoverRunningSession(id, expectedEpoch, startedAt, ownerId) {
       const current = records.get(id);
       if (!current || current.status !== 'running' ||
