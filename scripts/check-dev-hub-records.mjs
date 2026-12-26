@@ -26,7 +26,7 @@ function fail(message) {
 }
 
 function isRealDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
@@ -49,6 +49,7 @@ const componentData = JSON.parse(componentsRaw);
 
 if (index.schemaVersion !== 1 || !Array.isArray(index.records)) {
   fail('index.json must use schemaVersion 1 and contain a records array.');
+  process.exit(1);
 }
 if (!Array.isArray(componentData.components)) {
   fail('component inventory is missing its components array.');
@@ -82,7 +83,7 @@ for (const [position, record] of (index.records ?? []).entries()) {
   }
 
   if (typeof record?.path === 'string') {
-    const normalized = record.path.replaceAll('\\\\', '/');
+    const normalized = record.path.replaceAll(String.fromCharCode(92), '/');
     if (isAbsolute(normalized) || normalized.split('/').some((part) => part === '..') || !normalized.endsWith('.md')) {
       fail(`${label}: path must be a relative Markdown file inside records/.`);
     } else {
@@ -100,7 +101,10 @@ for (const [position, record] of (index.records ?? []).entries()) {
     }
   }
 
-  for (const sourceUrl of record?.sourceUrls ?? []) {
+  if (record?.sourceUrls !== undefined && !Array.isArray(record.sourceUrls)) {
+    fail(`${label}: sourceUrls must be an array when provided.`);
+  }
+  for (const sourceUrl of Array.isArray(record?.sourceUrls) ? record.sourceUrls : []) {
     try {
       const url = new URL(sourceUrl);
       if (!['http:', 'https:'].includes(url.protocol)) throw new Error('unsupported protocol');
