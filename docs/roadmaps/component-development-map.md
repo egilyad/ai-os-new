@@ -932,5 +932,5 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 
 - Commit b7cad3d9 adds a post-encryption guard: when a vault exists, reject nonempty unencrypted keys before persistence. This covers encryption fallback and a vault locking during the asynchronous operation.
 - Legacy no-vault behavior remains unchanged. This is not a migration of LocalSecretStore.
-- Regression test for encryption fallback is still required; CI not verified. Existing integration tests cover locked-vault persistence and migration.
+- Regression test for encryption fallback added (612004d8, e1fa9e06): checks rejection, no bulk write or deletion, and unchanged stored records. CI not verified.
 - Next: test encryption failure, inspect remaining API-key write paths, and verify onboarding after the verifier change.
