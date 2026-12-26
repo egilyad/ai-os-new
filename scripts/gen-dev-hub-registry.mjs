@@ -6,7 +6,7 @@
  */
 import { readFile, writeFile, access } from 'node:fs/promises';
 import { resolve, dirname, relative, isAbsolute } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import * as ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
