@@ -672,6 +672,16 @@ jobs:
                   mkdir -p dist/wiki
                   cp -r wiki-site/. dist/wiki/
 
+            - name: Publish public website and Dev Hub
+              # Keep the public portal alongside the app and generated Wiki.
+              run: |
+                  test -f website/dev-hub/index.html
+                  mkdir -p dist/website
+                  cp -a website/. dist/website/
+                  test -f dist/website/dev-hub/index.html
+                  test -f dist/website/dev-hub/search.html
+                  test -f dist/website/dev-hub/component-registry.html
+
             - name: Upload Pages artifact
               uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
               with:
