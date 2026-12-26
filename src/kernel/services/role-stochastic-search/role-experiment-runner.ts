@@ -358,10 +358,23 @@ export class RoleExperimentRunner {
         budgetTracker: RoleBudgetTracker,
     ): Promise<RoleRunRecord> {
         if (existing.roleId !== null) {
-            const currentSnapshot = await this.deps.snapshotBuilder.build(existing.agentId, existing.roleId, {
-                provider: existing.providerId,
-                model: existing.modelId,
-            });
+            let currentSnapshot: Awaited<ReturnType<RoleSnapshotBuilder['build']>>;
+            try {
+                currentSnapshot = await this.deps.snapshotBuilder.build(existing.agentId, existing.roleId, {
+                    provider: existing.providerId,
+                    model: existing.modelId,
+                });
+            } catch (error) {
+                await this.deps.store.pauseForRoleDrift(experiment.experimentId, {
+                    roleId: existing.roleId,
+                    oldHash: existing.rolePromptHash,
+                    newHash: 'unavailable',
+                    detectedAtSlot: existing.slotSeq,
+                    detectedAt: iso(this.now),
+                    reason: error instanceof Error ? error.message : 'Current role snapshot is unavailable.',
+                });
+                throw new RolePromptDriftError(existing.roleId, existing.slotSeq);
+            }
             const drift = detectRolePromptDrift(existing, currentSnapshot);
             if (drift) {
                 await this.deps.store.pauseForRoleDrift(experiment.experimentId, {
