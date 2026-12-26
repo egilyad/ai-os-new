@@ -32,6 +32,17 @@ export function rankCandidates(session: ConceptBlendingSession): BlendingCandida
 export class ConceptBlendingPipeline {
   constructor(private readonly llm: ConceptBlendingLlmPort, private readonly now: () => string = () => new Date().toISOString()) {}
 
+  // Checkpoints are compared by updatedAt in the store. Even a fast phase or a
+  // frozen clock must produce a distinct, increasing revision.
+  private nextUpdatedAt(previous: string): string {
+    const current = Date.parse(this.now());
+    const prior = Date.parse(previous);
+    if (!Number.isFinite(current) || !Number.isFinite(prior)) {
+      throw new Error('Concept Blending checkpoint timestamp is invalid.');
+    }
+    return new Date(Math.max(current, prior + 1)).toISOString();
+  }
+
   createSession(input: { id: string; goal: string; inputConcepts: readonly string[]; providerId?: string; modelId?: string }): ConceptBlendingSession {
     const concepts = input.inputConcepts.map((item) => item.trim()).filter(Boolean);
     if (!input.id.trim() || !input.goal.trim()) throw new Error('Concept Blending requires a session ID and goal.');
@@ -51,10 +62,10 @@ export class ConceptBlendingPipeline {
     options?: { signal?: AbortSignal; onCheckpoint?: (session: ConceptBlendingSession) => Promise<void> | void },
   ): Promise<ConceptBlendingSession> {
     validateSession(initialSession);
-    let session: ConceptBlendingSession = { ...initialSession, status: 'running', updatedAt: this.now(), errorMessage: undefined };
+    let session: ConceptBlendingSession = { ...initialSession, status: 'running', updatedAt: this.nextUpdatedAt(initialSession.updatedAt), errorMessage: undefined };
     for (let idx = session.currentPhaseIndex; idx < BLENDING_PHASE_ORDER.length; idx += 1) {
       if (options?.signal?.aborted) {
-        session = { ...session, status: 'paused', currentPhaseIndex: idx, updatedAt: this.now() };
+        session = { ...session, status: 'paused', currentPhaseIndex: idx, updatedAt: this.nextUpdatedAt(session.updatedAt) };
         await options.onCheckpoint?.(session);
         return session;
       }
@@ -72,12 +83,12 @@ export class ConceptBlendingPipeline {
         }];
         session = {
           ...session, currentPhaseIndex: idx + 1, phaseOutputs,
-          candidates: result.candidates ?? session.candidates, updatedAt: this.now(),
+          candidates: result.candidates ?? session.candidates, updatedAt: this.nextUpdatedAt(session.updatedAt),
         };
       } catch (err) {
         session = {
           ...session, status: options?.signal?.aborted ? 'paused' : 'failed', currentPhaseIndex: idx,
-          errorMessage: err instanceof Error ? err.message : String(err), updatedAt: this.now(),
+          errorMessage: err instanceof Error ? err.message : String(err), updatedAt: this.nextUpdatedAt(session.updatedAt),
         };
         await options?.onCheckpoint?.(session);
         return session;
@@ -86,7 +97,7 @@ export class ConceptBlendingPipeline {
       await options?.onCheckpoint?.(session);
     }
     const ranked = rankCandidates(session);
-    session = { ...session, status: 'completed', selectedCandidateId: session.selectedCandidateId ?? ranked[0]?.id, updatedAt: this.now() };
+    session = { ...session, status: 'completed', selectedCandidateId: session.selectedCandidateId ?? ranked[0]?.id, updatedAt: this.nextUpdatedAt(session.updatedAt) };
     await options?.onCheckpoint?.(session);
     return session;
   }
