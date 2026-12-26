@@ -207,6 +207,40 @@ describe('RoleExperimentRunner', () => {
         expect((await state.store.getRun(runId))?.promptSent).toContain('Preserve my exact query');
     });
 
+    it('pauses before provider execution when a frozen role prompt has drifted', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        (state.snapshotBuilder.build as ReturnType<typeof vi.fn>).mockImplementation(
+            async (_agentId: string, roleId: string | null) => ({
+                agentId: 'agent-a',
+                agentName: 'Agent A',
+                agentSystemPrompt: 'Agent system prompt',
+                provider: 'provider-a',
+                model: 'model-a',
+                roleId,
+                roleName: roleId ?? 'Agent baseline',
+                roleSystemPrompt: roleId ? `Updated instruction ${roleId}` : '',
+                rolePromptHash: roleId === 'role-a' ? 'changed-hash' : `hash-${roleId}`,
+                roleMetadataVersion: 'v2',
+                capturedAt: 2,
+            }),
+        );
+
+        const summary = await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        const persisted = await state.store.getExperiment(experiment.experimentId);
+
+        expect(state.executor.execute).not.toHaveBeenCalled();
+        expect(summary.notStarted).toBe(2);
+        expect(persisted?.status).toBe('paused_role_drift');
+        expect(persisted?.pendingRoleDrift).toMatchObject({
+            roleId: 'role-a',
+            oldHash: 'hash-role-a',
+            newHash: 'changed-hash',
+            detectedAtSlot: 1,
+        });
+        expect((await state.store.listRuns(experiment.experimentId)).every((run) => run.status === 'planned')).toBe(true);
+    });
+
     it('never exceeds the configured concurrency while executing the experiment', async () => {
         const state = setup();
         const input = config();
