@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 const PAGES = [
-  '/website/dev-hub/',
-  '/website/dev-hub/search.html',
-  '/website/dev-hub/component-registry.html',
-  '/website/dev-hub/component-status.html',
-  '/website/dev-hub/records/',
-  '/website/dev-hub/initiatives.html',
+  '/ai-os-new/website/dev-hub/',
+  '/ai-os-new/website/dev-hub/search.html',
+  '/ai-os-new/website/dev-hub/component-registry.html',
+  '/ai-os-new/website/dev-hub/component-status.html',
+  '/ai-os-new/website/dev-hub/records/',
+  '/ai-os-new/website/dev-hub/initiatives.html',
 ];
 
 const VIEWPORTS = [
