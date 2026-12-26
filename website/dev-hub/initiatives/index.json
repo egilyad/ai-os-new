@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "source": "website/dev-hub/initiatives/",
+  "initiatives": [
+    {
+      "initiativeId": "INIT-2026-0001",
+      "title": "Mobile-first Dev Hub experience",
+      "path": "2026-12-26-mobile-first-dev-hub.md",
+      "date": "2026-12-26",
+      "status": "researching",
+      "priority": "high",
+      "componentIds": ["cross-cutting"],
+      "baseCommit": "7520e4c7445f26db3959c074c518785ff5160cc6",
+      "summary": "Make the public Dev Hub comfortable on phones with touch-friendly navigation, readable cards, responsive filters and no horizontal page overflow.",
+      "acceptance": [
+        "No page-level horizontal overflow at 360px viewport width.",
+        "Cards and filters use a single-column layout on narrow screens.",
+        "Primary controls have touch-friendly target heights.",
+        "Desktop layout remains intact."
+      ]
+    }
+  ]
+}
