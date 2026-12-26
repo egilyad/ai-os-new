@@ -1,16 +1,10 @@
-name: GitHub Pages (recovery)
+name: GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - "see-guru-landing/**"
-      - "see-guru-media-hub/**"
-      - "speak-english-gulf/**"
-      - "seeguru-articles/**"
       - "website/**"
-      - "seeguru/**"
-      - "seegurushcool/**"
       - "index.html"
       - "sitemap.xml"
       - "robots.txt"
@@ -66,17 +60,10 @@ jobs:
         run: |
           find dist -name '*.map' -delete
           node scripts/gen-wiki-site.mjs
-          mkdir -p dist/wiki dist/see-guru dist/see-guru-media-hub
+          mkdir -p dist/wiki
           cp -R wiki-site/. dist/wiki/
-          cp -R see-guru-landing/. dist/see-guru/
-          cp -R see-guru-media-hub/. dist/see-guru-media-hub/
-          mkdir -p dist/speak-english-gulf dist/seeguru-articles
-          cp -R speak-english-gulf/. dist/speak-english-gulf/
-          cp -R seeguru-articles/. dist/seeguru-articles/
-          mkdir -p dist/website dist/seeguru dist/seegurushcool
+          mkdir -p dist/website
           cp -R website/. dist/website/
-          cp -R seeguru/. dist/seeguru/
-          cp -R seegurushcool/. dist/seegurushcool/
           cp sitemap.xml robots.txt dist/
           touch dist/.nojekyll
 
