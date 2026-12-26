@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Component Status — SuperAgents OS</title>
+<meta name="description" content="Публичная панель состояния компонентов SuperAgents OS: реализация, документация, аудит, меню и подтверждающие ссылки на код и тесты.">
+<meta name="theme-color" content="#FAF9F5">
+<link rel="icon" type="image/svg+xml" href="../../superagents-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#FAF9F5;--cream:#F4F2EC;--white:#fffefa;--ink:#141413;--muted:#77756e;--line:#e7e3da;--terra:#D97757;--terra2:#C96442;--green:#39866b;--amber:#b98136;--red:#b95e54}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 Manrope,system-ui,sans-serif}a{color:var(--terra2);text-decoration:none}.wrap{max-width:1240px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:35px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink)}.brand img{width:34px;height:34px}.links{font-size:12px;font-weight:700}.hero{margin-bottom:25px}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra2);font-weight:800}.hero h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.4px;margin:8px 0}.hero p{color:var(--muted);max-width:800px;margin:0}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0}.stat,.card{background:var(--white);border:1px solid var(--line);border-radius:17px}.stat{padding:16px}.stat strong{font-size:25px;display:block;letter-spacing:-.7px}.stat span{font-size:11px;color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.search,.filter{border:1px solid var(--line);border-radius:11px;background:var(--white);padding:11px 13px;color:var(--ink);font:inherit}.search{flex:1;min-width:220px}.filter{min-width:185px}.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;margin:10px 2px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.card{padding:18px}.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card h2{font-size:15px;margin:0 0 4px}.id{font:10px ui-monospace,monospace;color:var(--muted)}.category{font-size:10px;color:var(--muted);margin-top:6px}.tag{font-size:10px;font-weight:800;border-radius:99px;padding:4px 9px;background:#f8f0e2;color:var(--amber);white-space:nowrap}.tag.good{background:#edf4ef;color:var(--green)}.tag.bad{background:#f8e9e6;color:var(--red)}.statuses{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.status{background:var(--cream);border-radius:10px;padding:9px}.status small{display:block;color:var(--muted);font-size:10px}.status b{font-size:11px;overflow-wrap:anywhere}.evidence{border-top:1px solid var(--line);margin-top:13px;padding-top:10px;font-size:10px}.evidence strong{display:block;margin-bottom:5px}.evidence a{display:inline-block;margin:3px 8px 3px 0;font-weight:700}.empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--muted);background:var(--white);border:1px solid var(--line);border-radius:16px}.note{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:var(--cream);color:var(--muted);font-size:11px}.foot{margin-top:28px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:10px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}.meta{display:block}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><a class="brand" href="./"><img src="../../superagents-mark.svg" alt="SuperAgents OS"><span>SuperAgents OS / Component Status</span></a><nav class="links"><a href="./">Dev Hub</a> · <a href="./component-registry.html">Паспорта</a> · <a href="./search.html">Поиск</a> · <a href="./records/index.html">Решения</a> · <a href="https://egilyad.github.io/ai-os-new/wiki/">Wiki</a></nav></header>
+<section class="hero"><div class="eyebrow">Live view · canonical component passports</div><h1>Состояние компонентов</h1><p>Операционная сводка по компонентам SuperAgents OS. Все четыре измерения независимы: наличие кода не означает завершённость, наличие теста не означает его успешное прохождение, а видимость в меню не доказывает готовность.</p></section>
+<section class="stats">
+<div class="stat"><strong id="total">—</strong><span>Всего компонентов</span></div>
+<div class="stat"><strong id="implemented">—</strong><span>Реализовано / проверено</span></div>
+<div class="stat"><strong id="partial">—</strong><span>Частичная реализация</span></div>
+<div class="stat"><strong id="audited">—</strong><span>Аудит завершён</span></div>
+<div class="stat"><strong id="tests">—</strong><span>Ссылок на тесты</span></div>
+</section>
+<div class="toolbar">
+<input class="search" id="search" type="search" placeholder="Поиск по названию или ID…" aria-label="Поиск компонентов">
+<select class="filter" id="category" aria-label="Фильтр по категории"><option value="">Все категории</option></select>
+<select class="filter" id="implementation" aria-label="Фильтр по реализации"><option value="">Любой статус реализации</option></select>
+<select class="filter" id="audit" aria-label="Фильтр по аудиту"><option value="">Любой статус аудита</option></select>
+</div>
+<div class="meta"><span id="source">Загрузка канонического снимка…</span><span id="count"></span></div>
+<section class="grid" id="components"><div class="empty">Загружаем публичный реестр компонентов…</div></section>
+<div class="note">Важно: эта панель показывает статусы из паспортов и наличие зарегистрированных evidence-ссылок. Она не запускает тесты и не подменяет CI. Результат тестирования следует считать подтверждённым только по актуальному запуску GitHub Actions.</div>
+<footer class="foot">Источник истины: <a href="https://github.com/egilyad/ai-os-new/blob/main/src/component-registry/registry.ts">src/component-registry/registry.ts</a>. Данные создаются скриптом <a href="https://github.com/egilyad/ai-os-new/blob/main/scripts/gen-dev-hub-registry.mjs">gen-dev-hub-registry.mjs</a> при публикации Pages. <a href="https://github.com/egilyad/ai-os-new">GitHub ↗</a></footer>
+</main>
+<script>
+const REPO='https://github.com/egilyad/ai-os-new';
+const labels={implemented:'Реализовано',verified:'Проверено','partially-implemented':'Частично реализовано','in-progress':'В работе',planned:'Запланировано','not-started':'Не начато',blocked:'Заблокировано',deprecated:'Устарело'};
+const docs={missing:'Нет документации',research:'Исследование',draft:'Черновик','spec-ready':'Спецификация готова',approved:'Утверждено',superseded:'Заменено'};
+const audits={'not-started':'Не начинался','in-progress':'В процессе',completed:'Завершён',blocked:'Заблокирован',stale:'Устарел'};
+const menus={hidden:'Скрыт',planned:'Запланирован',visible:'Виден'};
+let all=[];
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function human(v,map){return map[v]||v||'Не указано';}
+function linkFor(item){return item.url|| (item.path?REPO+'/blob/main/'+item.path:'#');}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),cat=$('category').value,impl=$('implementation').value,audit=$('audit').value;
+ const rows=all.filter(x=>(!q||(x.name+' '+x.id).toLowerCase().includes(q))&&(!cat||x.category===cat)&&(!impl||x.implementation===impl)&&(!audit||x.repositoryAudit===audit));
+ $('count').textContent=rows.length+' из '+all.length+' компонентов';
+ $('components').innerHTML=rows.length?rows.map(x=>{
+  const tests=(x.evidence||[]).filter(e=>e.kind==='test'),implLinks=(x.evidence||[]).filter(e=>e.kind==='implementation'),docsLinks=(x.evidence||[]).filter(e=>e.kind==='document');
+  const stateClass=x.implementation==='verified'||x.implementation==='implemented'?'good':x.implementation==='blocked'?'bad':'';
+  const evidence=[...implLinks,...tests,...docsLinks].map(e=>'<a href="'+esc(linkFor(e))+'" target="_blank" rel="noreferrer">'+esc(e.label)+'</a>').join('');
+  return '<article class="card" id="'+esc(x.id)+'"><div class="head"><div><h2>'+esc(x.name)+'</h2><div class="id">'+esc(x.id)+'</div><div class="category">'+esc(x.category)+' · '+esc(x.lifecycle)+'</div></div><span class="tag '+stateClass+'">'+esc(human(x.implementation,labels))+'</span></div><div class="statuses"><div class="status"><small>Документация</small><b>'+esc(human(x.documentation,docs))+'</b></div><div class="status"><small>Аудит репозитория</small><b>'+esc(human(x.repositoryAudit,audits))+'</b></div><div class="status"><small>Видимость в меню</small><b>'+esc(human(x.menu,menus))+'</b></div><div class="status"><small>Зарегистрированные тесты</small><b>'+tests.length+'</b></div></div><div class="evidence"><strong>Подтверждающие ссылки</strong>'+(evidence||'<span>В паспорте пока нет зарегистрированных ссылок.</span>')+'</div></article>';
+ }).join(''):'<div class="empty">По заданным фильтрам ничего не найдено.</div>';
+}
+function fillOptions(id,values,map){const el=$(id);[...new Set(values.filter(Boolean))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=map?human(v,map):v;el.appendChild(o);});}
+async function load(){
+ try{
+  const response=await fetch('./data/components.json',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();if(!Array.isArray(data.components))throw new Error('Неверная структура components.json');
+  all=data.components;
+  $('total').textContent=all.length;
+  $('implemented').textContent=all.filter(x=>['implemented','verified'].includes(x.implementation)).length;
+  $('partial').textContent=all.filter(x=>x.implementation==='partially-implemented').length;
+  $('audited').textContent=all.filter(x=>x.repositoryAudit==='completed').length;
+  $('tests').textContent=all.reduce((n,x)=>n+(x.evidence||[]).filter(e=>e.kind==='test').length,0);
+  fillOptions('category',all.map(x=>x.category));
+  fillOptions('implementation',all.map(x=>x.implementation),labels);
+  fillOptions('audit',all.map(x=>x.repositoryAudit),audits);
+  $('source').textContent='Источник: '+(data.source||'Component Registry')+' · schema v'+(data.schemaVersion||'?');
+  render();
+ }catch(error){$('source').textContent='Не удалось загрузить снимок: '+error.message;$('components').innerHTML='<div class="empty">Публичный снимок реестра временно недоступен. Попробуйте обновить страницу.</div>';}
+}
+['search','category','implementation','audit'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+load();
+</script></body></html>
