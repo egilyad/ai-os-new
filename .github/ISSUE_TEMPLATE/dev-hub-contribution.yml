@@ -1,8 +1,6 @@
 name: Dev Hub contribution
 description: Submit an audit, research note, experiment, idea, decision or reproducible bug to the public SuperAgents OS Dev Hub.
 title: "[Dev Hub] "
-labels:
-  - dev-hub
 body:
   - type: dropdown
     id: contribution_type
