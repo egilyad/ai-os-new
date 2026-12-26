@@ -285,6 +285,8 @@ describe('KeyService', () => {
     it('exportKeys refuses while vault is locked, works after unlock', async () => {
         const { svc } = makeService();
         await svc.addKey(keyInput({ provider: 'openai', key: OPENAI_KEY, label: 'main' }));
+        await expect(svc.createVault('secret')).resolves.toBe(true);
+        await svc.lockVault();
         await expect(svc.exportKeys()).rejects.toThrow(/Vault locked/);
         await expect(svc.unlockVaultWithPassphrase('secret')).resolves.toBe(true);
         const exported = await svc.exportKeys();
