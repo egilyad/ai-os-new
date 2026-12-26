@@ -20,6 +20,11 @@ function mockStore<T extends Record<string, unknown>>() {
         deleteSession: vi.fn(async (id: string) => {
             data.delete(id);
         }),
+        listSessions: vi.fn(async (filter?: { status?: string; limit?: number }) =>
+            [...data.values()]
+                .filter((r) => !filter?.status || r.phase === filter.status)
+                .slice(0, filter?.limit),
+        ),
         listAllSessions: vi.fn(async () => [...data.values()]),
     };
 }
@@ -180,6 +185,18 @@ describe('SessionManagerService', () => {
         it('getTerminalHistory is empty when nothing terminal was saved', async () => {
             await expect(ctx.service.getTerminalHistory()).resolves.toEqual([]);
         });
+    });
+
+    it('persists a completed debate before history has ever been opened', async () => {
+        ctx.service.saveToDebateHistory(
+            terminalSession({ id: 'first-completed', status: 'completed', topic: 'first run' }),
+        );
+        await vi.waitFor(() => {
+            expect(ctx.debateStore.saveSnapshot).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'first-completed', topic: 'first run', phase: 'completed' }),
+            );
+        });
+        expect(ctx.service.getDebateHistory().map((s) => s.id)).toContain('first-completed');
     });
 
     describe('create', () => {
