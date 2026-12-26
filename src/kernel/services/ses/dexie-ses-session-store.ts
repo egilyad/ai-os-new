@@ -52,6 +52,27 @@ export class DexieSesSessionStore implements SesSessionStore {
     });
   }
 
+  async claimForResume(
+    sessionId: string, expectedEpoch: number, config: import('../../contracts/ses').SesConfig,
+    startedAt: string, ownerId: string,
+  ): Promise<SesPersistedSession | null> {
+    const db = getDexieDb();
+    return db.transaction('rw', db.keyValue, async () => {
+      const id = PREFIX + sessionId;
+      const row = await db.keyValue.get(id);
+      const current = row?.value as SesPersistedSession | undefined;
+      if (!row || !current || (current.status !== 'paused' && current.status !== 'failed') ||
+          (current.runLease?.fencingEpoch ?? 0) !== expectedEpoch) return null;
+      const claimed: SesPersistedSession = {
+        ...current, config, status: 'running', errorMessage: undefined, stopReason: undefined,
+        runLease: { ownerId, fencingEpoch: expectedEpoch + 1, acquiredAt: startedAt },
+        updatedAt: startedAt,
+      };
+      await db.keyValue.put({ ...row, value: claimed, version: (row.version ?? 0) + 1 });
+      return claimed;
+    });
+  }
+
   /**
    * Explicit recovery is intentionally user-triggered rather than time-based:
    * a long provider call or a throttled background tab must not be mistaken for a dead worker.
