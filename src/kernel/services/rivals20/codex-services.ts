@@ -17,7 +17,8 @@ export class CodexService implements ICodexService {
         if (this.llm) { try { const r=await this.llm.chat([{role:'system',content:'Generate unified diff, 3 lines.'},{role:'user',content:prompt.slice(0,1000)}],{temperature:0.2,maxTokens:300}); if(!r.error) diff=r.content; } catch { /* best-effort */ } }
         await this.dal.kv.set(`codex/${Date.now()}`, diff.slice(0,2000));
         try{ this.events?.emit(EVENTS.CODEX_PROMPT, { prompt: prompt.slice(0,200) }); }catch{ /* best-effort */ }
-        return { diff: diff.slice(0,2000), applied: true };
+        // This adapter stores a proposed diff only; it never applies it to a workspace.
+        return { diff: diff.slice(0,2000), applied: false };
     }
 }
 export class GeminiCliService implements IGeminiCliService {
