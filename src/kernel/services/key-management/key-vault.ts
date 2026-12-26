@@ -56,7 +56,7 @@ export class KeyVault implements IKeyVaultService {
 
     async verifyPassphrase(passphrase: string): Promise<boolean> {
         const verifier = this.readVerifier();
-        if (!verifier) return true; // vault ещё не создан — первый вход
+        if (!verifier) return false; // отсутствующий или повреждённый верификатор не разрешает unlock
         return verify(passphrase, verifier);
     }
 
