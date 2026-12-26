@@ -21,6 +21,10 @@ import fs from 'node:fs';
 const PORT = Number(process.env.CODE_RUNNER_PORT || 3102);
 const HOST = process.env.CODE_RUNNER_HOST || '127.0.0.1';
 const TOKEN = process.env.CODE_RUNNER_TOKEN || '';
+// Never accept an empty bearer credential when authentication is required.
+if (!TOKEN && (process.env.NODE_ENV === 'production' || HOST !== '127.0.0.1')) {
+    throw new Error('CODE_RUNNER_TOKEN is required for production or non-loopback binding');
+}
 const MAX_BODY = 64 * 1024;
 const MAX_OUTPUT = 256 * 1024;
 const DEFAULT_TIMEOUT_MS = 20_000;
