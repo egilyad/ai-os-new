@@ -64,6 +64,9 @@ function parsePhaseResult(rawContent: string, phase: string): {
     const candidates = Array.isArray(parsed.candidates)
         ? parsed.candidates.map((candidate, index) => parseCandidate(candidate, phase, index))
         : undefined;
+    if (candidates && new Set(candidates.map((candidate) => candidate.id)).size !== candidates.length) {
+        throw new Error(`Concept Blending phase ${phase} returned duplicate candidate IDs.`);
+    }
     return {
         content: parsed.content,
         ...(structuredData ? { structuredData } : {}),
