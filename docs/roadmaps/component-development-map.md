@@ -926,3 +926,11 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Secret-storage utility moves a limited set of legacy keys to sessionStorage; sessionStorage is not encrypted at rest. Other keys may still use localStorage. Review callers and UI before claiming coverage.
 - KeyVault bulk operations can return plaintext when locked or encryption fails; callers must enforce fail-closed persistence. Audit all write paths before changing this contract; existing integration tests explicitly cover the legacy behavior.
 - No Wiki auto-sync required.
+
+
+### KeyRegistry — persistence guard (2026-12-26)
+
+- Commit b7cad3d9 adds a post-encryption guard: when a vault exists, reject nonempty unencrypted keys before persistence. This covers encryption fallback and a vault locking during the asynchronous operation.
+- Legacy no-vault behavior remains unchanged. This is not a migration of LocalSecretStore.
+- Regression test for encryption fallback is still required; CI not verified. Existing integration tests cover locked-vault persistence and migration.
+- Next: test encryption failure, inspect remaining API-key write paths, and verify onboarding after the verifier change.
