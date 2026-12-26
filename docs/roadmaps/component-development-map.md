@@ -859,3 +859,13 @@ Next: design and test a drift gate before claiming a planned slot, comparing cur
 - Added a runner test asserting that prompt drift pauses before provider execution and preserves the planned slots.
 - Explicit decision handling (keep frozen snapshot / switch remaining slots / stop) remains the next part of this component; a paused experiment is not auto-resumed.
 - CI was triggered for the implementation commits; results are pending at the time of this note.
+
+### Role Stochastic Search — explicit role-drift decisions
+
+- Added `RoleExperimentRunner.resolveRoleDrift(experimentId, action)` for the three explicit actions.
+- Every decision requires the experiment to be paused, acquires the experiment lease, and refuses while any slot claim remains running.
+- `keep_snapshot` records the exact old/new hash decision and permits the existing frozen prompts to continue; a later, different role hash still triggers a new pause.
+- `switch_to_new` rebuilds the current role snapshot, verifies it still matches the detected hash, and atomically replaces prompts only for remaining planned slots of that role. Historical/succeeded/failed slots are not rewritten.
+- `stop_experiment` records the decision and transitions to stopped without invoking a provider.
+- The Dexie transaction verifies the pending detection identity and refuses stale decisions or unresolved running claims.
+- Added runner tests for all three actions. CI verification is pending; do not mark RSS complete until type-check, focused tests, and full CI pass.
