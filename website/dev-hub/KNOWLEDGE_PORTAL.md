@@ -1,0 +1,43 @@
+# SuperAgents OS — Unified Knowledge Portal
+
+> Public architecture decision · 2026-12-26
+
+## Decision
+
+The public Dev Hub is the central entry point for the project's knowledge and development environment. The existing Wiki remains the canonical article library and keeps its own stable public route. We connect the two through shared navigation and cross-links instead of moving or duplicating the Wiki corpus.
+
+## Public entry points
+
+- **Knowledge & Development portal:** `/website/dev-hub/`
+- **Project Wiki:** `/wiki/`
+- **Component Registry:** `/website/dev-hub/component-registry.html`
+- **Research & Decision Records:** `/website/dev-hub/records/index.html`
+- **Project website:** `/website/`
+
+## Canonical sources
+
+| Content | Source of truth | Published representation |
+|---|---|---|
+| Wiki articles | `src/components/WikiPanel/wiki-articles.ts` | `docs/wiki/` → generated `wiki-site/` |
+| Wiki structure and links | `docs/manifest.json`, `docs/graph.json` | Wiki manifest, search index and architecture graph |
+| Component passports | `src/component-registry/registry.ts` | Generated `website/dev-hub/data/components.json` |
+| Research and decisions | Markdown records plus `website/dev-hub/records/index.json` | Public searchable records page |
+| Portal navigation | Dev Hub HTML and `scripts/gen-wiki-site.mjs` | GitHub Pages |
+
+## Navigation contract
+
+- Dev Hub links to the Wiki, Component Registry and Research & Decision Records.
+- Wiki pages link back to the Dev Hub and directly to the Component Registry and Records.
+- Component Registry and Records pages link to the Wiki and back to the Dev Hub.
+- Existing direct URLs and Wiki article slugs remain valid.
+- The Wiki generator copies the canonical SuperAgents mark into its generated assets and uses the shared light warm-paper palette.
+
+## Publishing
+
+The existing GitHub Pages workflow remains the single publishing pipeline. It generates the component snapshot, validates decision-record metadata, generates the Wiki site, and publishes both `/wiki/` and `/website/` from the same Pages artifact.
+
+The Wiki source and generated Markdown mirror remain separate from code validation. Do not introduce a requirement to commit generated Wiki mirrors merely to satisfy the portal navigation.
+
+## Next phase
+
+Add a unified search index across Wiki articles, components and Research & Decision Records. Reuse the existing Wiki search index and generated component/record data; keep source ownership with the canonical registries. Add only evidence-backed cross-links—never infer article/component relationships from similar names alone.
