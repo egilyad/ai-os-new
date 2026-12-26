@@ -73,8 +73,8 @@ const StandaloneConceptBlendingWorkspace: React.FC<{ onBack: () => void }> = ({ 
     const handleCreate = async () => {
         if (busy) return;
         const inputConcepts = conceptText.split(/[\n,;]+/).map((item) => item.trim()).filter(Boolean);
-        if (!goal.trim() || inputConcepts.length < 2 || !providerId.trim() || !modelId.trim()) {
-            setError('Enter a goal, at least two concepts, and an explicit provider/model.');
+        if (!goal.trim() || inputConcepts.length < 2 || inputConcepts.length > 4 || !providerId.trim() || !modelId.trim()) {
+            setError('Enter a goal, two to four concepts, and an explicit provider/model.');
             return;
         }
         setBusy(true);
@@ -192,7 +192,7 @@ const StandaloneConceptBlendingWorkspace: React.FC<{ onBack: () => void }> = ({ 
                             placeholder="What should the combined concept achieve?" style={inputStyle} />
                     </label>
                     <label style={{ display: 'grid', gap: 5 }}>
-                        Input concepts (one per line)
+                        Input concepts (2–4, one per line)
                         <textarea value={conceptText} onChange={(event) => setConceptText(event.target.value)} rows={3}
                             placeholder={'Ebbinghaus decay\nGit DAG'} style={inputStyle} />
                     </label>
