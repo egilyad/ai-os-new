@@ -229,6 +229,11 @@ export type RoleExperimentStatus =
     | 'failed'
     | 'cancelled';
 
+export interface RoleDriftResolutionPlan {
+    roleInstruction?: RoleInstructionsSnapshotEntry;
+    plannedRuns?: RoleRunRecord[];
+}
+
 export interface RoleDriftDetection {
     roleId: string;
     oldHash: string;
