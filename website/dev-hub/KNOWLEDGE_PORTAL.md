@@ -11,6 +11,7 @@ The public Dev Hub is the central entry point for the project's knowledge and de
 - **Knowledge & Development portal:** `/website/dev-hub/`
 - **Project Wiki:** `/wiki/`
 - **Component Registry:** `/website/dev-hub/component-registry.html`
+- **Component Status Dashboard:** `/website/dev-hub/component-status.html`
 - **Research & Decision Records:** `/website/dev-hub/records/index.html`
 - **Unified Knowledge Search:** `/website/dev-hub/search.html`
 - **Project website:** `/website/`
@@ -43,6 +44,12 @@ The existing GitHub Pages workflow remains the single publishing pipeline. It ge
 
 The Wiki source and generated Markdown mirror remain separate from code validation. Do not introduce a requirement to commit generated Wiki mirrors merely to satisfy the portal navigation.
 
+## Component status dashboard
+
+The public Component Status Dashboard at `/website/dev-hub/component-status.html` reads the generated `data/components.json` snapshot. It summarizes implementation, documentation, repository audit, menu visibility and registered test references. Filters are derived from the values present in the snapshot rather than a second manually maintained list.
+
+The dashboard deliberately distinguishes **registered test references** from **passing tests**. It does not execute tests or infer CI success from the presence of a test file. The canonical status fields remain in `src/component-registry/registry.ts`; the snapshot is generated during Pages publishing.
+
 ## Next phase
 
-Add a unified search index across Wiki articles, components and Research & Decision Records. Reuse the existing Wiki search index and generated component/record data; keep source ownership with the canonical registries. Add only evidence-backed cross-links—never infer article/component relationships from similar names alone.
+Validate the deployed unified search and component dashboard against the Pages artifact, then improve the dashboard with evidence-backed links to recent Research & Decision Records. Do not duplicate component status or infer test success from source-file existence.
