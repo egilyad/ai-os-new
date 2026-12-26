@@ -22,7 +22,7 @@ if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(resolve(outDir, 'assets'), { recursive: true });
 
 // Reuse the same CSP-compatible share assets as the application homepage.
-for (const asset of ['share.js', 'share.css']) {
+for (const asset of ['share.js', 'share.css', 'superagents-mark.svg']) {
     const source = resolve(root, 'public', asset);
     if (existsSync(source)) copyFileSync(source, resolve(outDir, 'assets', asset));
     else throw new Error(`Required shared asset is missing: public/${asset}`);
@@ -242,7 +242,7 @@ for (const list of bySection.values()) list.sort((x, y) => x.title.localeCompare
 
 // ---- nav + page shell ----
 function navHtml(activeSlug) {
-    const parts = ['<nav class="nav"><a class="home" href="./index.html">Wiki SuperAgents OS</a>'];
+    const parts = ['<nav class="nav"><a class="home" href="./index.html">Wiki SuperAgents OS</a>', '<div class="portal-links"><a href="../website/dev-hub/">Главный портал Dev Hub ↗</a><a href="../website/dev-hub/component-registry.html">Реестр компонентов</a><a href="../website/dev-hub/records/index.html">Исследования и решения</a></div>'];
     parts.push('<a class="agent-link" href="./manifest.json">manifest.json · данные для агентов</a>');
     parts.push('<a class="arch-link" href="./architecture-graph.html">Карта архитектуры (интерактивная)</a>');
     for (const [section, list] of bySection) {
@@ -302,13 +302,13 @@ function page({ title, contentHtml, activeSlug, metaHtml = '', extraHead = '', b
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 <title>${escHtml(title)} — Wiki SuperAgents OS</title>
 <link rel="stylesheet" href="./assets/style.css">
-<link rel="stylesheet" href="./assets/share.css">
+<link rel="stylesheet" href="./assets/share.css">\n<link rel="icon" type="image/svg+xml" href="./assets/superagents-mark.svg">
 ${extraHead}
 </head>
 <body>
 <header class="topbar">
   <button class="menu-toggle" aria-label="меню">≡</button>
-  <a class="brand" href="./index.html">Wiki SuperAgents OS</a>
+  <a class="brand" href="./index.html"><img src="./assets/superagents-mark.svg" alt="" width="28" height="28">Wiki SuperAgents OS</a>
   <div class="search">
     <input id="q" type="search" placeholder="Поиск по вики…" autocomplete="off">
     <div id="results" class="results" hidden></div>
@@ -515,13 +515,13 @@ writeFileSync(resolve(outDir, 'assets/architecture-graph.js'), ARCH_JS, 'utf8');
 writeFileSync(resolve(outDir, '.nojekyll'), '', 'utf8');
 
 // ---- assets ----
-const CSS = `:root{--bg:#fff;--fg:#1f2933;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--code-bg:#f3f4f6;--nav-bg:#f8fafc}
+const CSS = `:root{color-scheme:light;--bg:#FAF9F5;--fg:#141413;--muted:#77756e;--line:#e7e3da;--accent:#C96442;--code-bg:#F4F2EC;--nav-bg:#F4F2EC}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg)}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{font-weight:700;color:var(--fg)}
+.brand{font-weight:800;color:var(--fg);display:flex;align-items:center;gap:9px}.brand img{object-fit:contain;flex:none}
 .menu-toggle{display:none;font-size:22px;line-height:1;background:none;border:0;cursor:pointer}
 .search{position:relative;margin-left:auto}
 .search input{width:min(360px,60vw);padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
@@ -532,7 +532,7 @@ a:hover{text-decoration:underline}
 .layout{display:flex;align-items:flex-start;max-width:1200px;margin:0 auto}
 .sidebar{flex:0 0 280px;position:sticky;top:57px;max-height:calc(100vh - 57px);overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--nav-bg)}
 .nav .home{display:block;font-weight:700;margin-bottom:12px}
-.nav .agent-link{display:block;font-size:12px;color:var(--muted);margin:-6px 0 10px}
+.nav .portal-links{display:grid;gap:5px;padding:9px 0 12px;margin:0 0 10px;border-bottom:1px solid var(--line)}\n.nav .portal-links a{display:block;padding:6px 8px;border-radius:6px;font-size:12px;font-weight:650;color:var(--accent)}\n.nav .portal-links a:hover{background:#fffefa;text-decoration:none}\n.nav .agent-link{display:block;font-size:12px;color:var(--muted);margin:-6px 0 10px}
 .nav-title{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px}
 .nav ul{list-style:none;margin:0;padding:0}
 .nav li a{display:block;padding:3px 8px;border-radius:6px;color:var(--fg)}
