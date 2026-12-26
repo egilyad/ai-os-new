@@ -12,6 +12,9 @@ on:
       - "package.json"
       - "package-lock.json"
       - "scripts/gen-wiki-site.mjs"
+      - "scripts/gen-dev-hub-registry.mjs"
+      - "src/component-registry/registry.ts"
+      - "src/component-registry/types.ts"
       - "docs/wiki/**"
   workflow_dispatch:
 
@@ -58,6 +61,7 @@ jobs:
 
       - name: Assemble Pages site
         run: |
+          node scripts/gen-dev-hub-registry.mjs
           find dist -name '*.map' -delete
           node scripts/gen-wiki-site.mjs
           mkdir -p dist/wiki
