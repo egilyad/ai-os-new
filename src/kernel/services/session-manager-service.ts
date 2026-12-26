@@ -505,6 +505,9 @@ export class SessionManagerService implements ISessionManager {
         const stripped = SessionManagerService.stripArgumentContent(snapshot);
         if (!this._historyLoaded && this._pendingHistorySaves.length >= 0) {
             this._pendingHistorySaves.push(stripped);
+            // A debate can finish before any history UI has been opened.
+            // Start the load here too, so buffered saves reach durable storage.
+            void this.ensureHistoryLoaded();
             return;
         }
         this.completedSessions.unshift(stripped);
