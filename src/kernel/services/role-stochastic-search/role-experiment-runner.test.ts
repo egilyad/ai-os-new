@@ -84,6 +84,21 @@ function setup(response: { content: string; usage?: { totalTokens?: number } } =
             experiments.set(id, { ...current, status: 'paused_role_drift', pendingRoleDrift: detection });
             return true;
         },
+        resolveRoleDrift: async (id, decision, plan) => {
+            const current = experiments.get(id), pending = current?.pendingRoleDrift;
+            if (!current || current.status !== 'paused_role_drift' || !pending ||
+                pending.roleId !== decision.roleId || pending.oldHash !== decision.oldHash ||
+                pending.newHash !== decision.newHash || pending.detectedAtSlot !== decision.detectedAtSlot) return false;
+            if ([...runs.values()].some((run) => run.experimentId === id && run.status === 'running')) return false;
+            if (decision.action === 'switch_to_new') {
+                if (!plan?.roleInstruction || !plan.plannedRuns) throw new Error('missing replacement plan');
+                for (const replacement of plan.plannedRuns) runs.set(replacement.runId, replacement);
+                const roleInstructions = current.roleInstructions.filter((entry) => entry.roleId !== decision.roleId);
+                roleInstructions.push(plan.roleInstruction);
+                experiments.set(id, { ...current, roleInstructions, roleDriftDecisions: [...current.roleDriftDecisions, decision], pendingRoleDrift: undefined, status: 'created' });
+            } else experiments.set(id, { ...current, roleDriftDecisions: [...current.roleDriftDecisions, decision], pendingRoleDrift: undefined, status: decision.action === 'stop_experiment' ? 'stopped' : 'created' });
+            return true;
+        },
         requestStop: async (id) => {
             const current = experiments.get(id);
             if (!current || !['created', 'running'].includes(current.status)) return false;
@@ -239,6 +254,59 @@ describe('RoleExperimentRunner', () => {
             detectedAtSlot: 1,
         });
         expect((await state.store.listRuns(experiment.experimentId)).every((run) => run.status === 'planned')).toBe(true);
+    });
+
+    it('keeps the frozen snapshot only after an explicit keep_snapshot decision', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        (state.snapshotBuilder.build as ReturnType<typeof vi.fn>).mockImplementation(async (_agentId: string, roleId: string | null) => ({
+            agentId: 'agent-a', agentName: 'Agent A', agentSystemPrompt: 'Agent system prompt',
+            provider: 'provider-a', model: 'model-a', roleId, roleName: roleId ?? 'Agent baseline',
+            roleSystemPrompt: roleId ? `Updated instruction ${roleId}` : '',
+            rolePromptHash: roleId === 'role-a' ? 'changed-hash' : `hash-${roleId}`,
+            roleMetadataVersion: 'v2', capturedAt: 2,
+        }));
+        await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(await state.runner.resolveRoleDrift(experiment.experimentId, 'keep_snapshot')).toBe(true);
+        const resumed = await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(resumed.succeeded).toBe(2);
+        expect((await state.store.getExperiment(experiment.experimentId))?.roleDriftDecisions).toMatchObject([
+            { action: 'keep_snapshot', decidedBy: 'user', roleId: 'role-a' },
+        ]);
+    });
+
+    it('switches remaining planned slots to the newly accepted role snapshot', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        (state.snapshotBuilder.build as ReturnType<typeof vi.fn>).mockImplementation(async (_agentId: string, roleId: string | null) => ({
+            agentId: 'agent-a', agentName: 'Agent A', agentSystemPrompt: 'Agent system prompt',
+            provider: 'provider-a', model: 'model-a', roleId, roleName: roleId ?? 'Agent baseline',
+            roleSystemPrompt: roleId ? `Updated instruction ${roleId}` : '',
+            rolePromptHash: roleId === 'role-a' ? 'changed-hash' : `hash-${roleId}`,
+            roleMetadataVersion: 'v2', capturedAt: 2,
+        }));
+        await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(await state.runner.resolveRoleDrift(experiment.experimentId, 'switch_to_new')).toBe(true);
+        const run = await state.store.getRun(`${experiment.experimentId}:slot:1`);
+        expect(run?.rolePromptHash).toBe('changed-hash');
+        expect(run?.promptSent).toContain('Updated instruction role-a');
+        expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('created');
+    });
+
+    it('stops a drift-paused experiment only after an explicit stop decision', async () => {
+        const state = setup();
+        const experiment = await state.runner.createExperiment(config());
+        (state.snapshotBuilder.build as ReturnType<typeof vi.fn>).mockImplementation(async (_agentId: string, roleId: string | null) => ({
+            agentId: 'agent-a', agentName: 'Agent A', agentSystemPrompt: 'Agent system prompt',
+            provider: 'provider-a', model: 'model-a', roleId, roleName: roleId ?? 'Agent baseline',
+            roleSystemPrompt: roleId ? `Updated instruction ${roleId}` : '',
+            rolePromptHash: roleId === 'role-a' ? 'changed-hash' : `hash-${roleId}`,
+            roleMetadataVersion: 'v2', capturedAt: 2,
+        }));
+        await state.runner.executeExperiment(experiment.experimentId, new AbortController().signal);
+        expect(await state.runner.resolveRoleDrift(experiment.experimentId, 'stop_experiment')).toBe(true);
+        expect((await state.store.getExperiment(experiment.experimentId))?.status).toBe('stopped');
+        expect(state.executor.execute).not.toHaveBeenCalled();
     });
 
     it('never exceeds the configured concurrency while executing the experiment', async () => {
