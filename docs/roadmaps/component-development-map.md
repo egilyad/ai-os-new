@@ -934,3 +934,10 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Legacy no-vault behavior remains unchanged. This is not a migration of LocalSecretStore.
 - Regression test for encryption fallback added (612004d8, e1fa9e06): checks rejection, no bulk write or deletion, and unchanged stored records. CI not verified.
 - Next: test encryption failure, inspect remaining API-key write paths, and verify onboarding after the verifier change.
+
+
+### Onboarding — rejected key registration (2026-12-26)
+
+- Commit 9d5714eb: onboarding now checks the nullable result of addKey before advancing. A duplicate or rejected key no longer displays completion; the input is cleared only after success.
+- KeyRegistry.addKey rolls back its in-memory insertion on a persistence exception. Onboarding handles the exception in its existing error path.
+- No-vault storage and LocalSecretStore remain plaintext; no claim of universal encryption. Focused UI regression and CI verification remain pending.
