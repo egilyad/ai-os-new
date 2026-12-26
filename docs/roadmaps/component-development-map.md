@@ -894,3 +894,5 @@ The earlier baseline in section 3.3 is historical. Main already contains a separ
 - Dexie checkpoint writes now require a strictly advancing timestamp as well as matching the expected previous revision. The pipeline and session service generate advancing revisions.
 - Regression tests cover duplicate IDs and unchanged/older revisions. Commits: 0a3afdba, 45f6b0ac, 44165408, 8360ebe7. Fresh CI pending.
 - Still open: independent judging (current scores are model-generated), explicit source provenance and safe recovery of a session potentially running in another tab. Recovery currently requires explicit confirmation and warns that a phase may repeat; this is not proof of cross-tab liveness. Do not mark these capabilities complete.
+
+- Candidate replacement in a later phase now clears a selection whose ID is no longer present; completion ranks the current candidates instead. Regression test added. Commits: 884a51b0, a850e2b4. CI run 3766 pending at audit time.
