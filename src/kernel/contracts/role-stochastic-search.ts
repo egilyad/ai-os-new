@@ -229,6 +229,14 @@ export type RoleExperimentStatus =
     | 'failed'
     | 'cancelled';
 
+export interface RoleDriftDetection {
+    roleId: string;
+    oldHash: string;
+    newHash: string;
+    detectedAtSlot: number;
+    detectedAt: string;
+}
+
 export interface RoleExperimentRecord {
     experimentId: string;
     createdAt: string;
@@ -237,6 +245,7 @@ export interface RoleExperimentRecord {
     scheduleSnapshot: ScheduleSnapshot;
     roleInstructions: RoleInstructionsSnapshotEntry[];
     roleDriftDecisions: RoleDriftDecision[];
+    pendingRoleDrift?: RoleDriftDetection;
     analysisVersion: number;
     budgetUsage?: {
         runs: number;
