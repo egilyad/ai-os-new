@@ -896,3 +896,14 @@ The earlier baseline in section 3.3 is historical. Main already contains a separ
 - Still open: independent judging (current scores are model-generated), explicit source provenance and safe recovery of a session potentially running in another tab. Recovery currently requires explicit confirmation and warns that a phase may repeat; this is not proof of cross-tab liveness. Do not mark these capabilities complete.
 
 - Candidate replacement in a later phase now clears a selection whose ID is no longer present; completion ranks the current candidates instead. Regression test added. Commits: 884a51b0, a850e2b4. CI run 3766 pending at audit time.
+
+## Claude audit d977aac — initial verification (2026-12-26)
+
+Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pending; the following is not a complete audit.
+
+- Confirmed deploy lacked full-tests in needs. Commit 15babbe9 adds the full matrix as a deployment dependency; CI result pending.
+- Confirmed CodexService.prompt stores a proposed diff but does not apply it. Commit 4afd9dc4 changes applied to false. No workspace modification is performed by this adapter.
+- Confirmed LiteLlmService.proxy returns an echo, not a model response; classify as simulated. LangfuseService.eval returns 0.85 with no scores; this is a default, not a measured score.
+- Confirmed local-secret-store writes plaintext; vault integration and migration require separate design and tests. Do not claim encryption at rest for this backend.
+- Nvidia enterprise service contains static compliance and region data; distinguish defaults from verified live status. Distillation service explicitly identifies itself as mock.
+- Next: complete per-service inventory with code references, verify UI labels, inspect code-runner and proxy on current main. Run typecheck, lint and affected tests after changes. No Wiki sync requirement.
