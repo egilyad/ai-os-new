@@ -608,6 +608,18 @@ export class KeyRegistry {
             });
             throw e;
         }
+        // The vault may lock or encryption may fail after the initial check.
+        // Never persist an unencrypted fallback when a vault is configured.
+        if (
+            this.deps.vault.hasVault?.() === true &&
+            keysToSave.some((k) => !!k.key && k.isEncrypted !== true)
+        ) {
+            this.deps.eventBus.emit(EVENTS.NOTIFICATION, {
+                message: 'Vault encryption failed — keys were not saved',
+                type: 'error',
+            });
+            throw new Error('KeyRegistry: refusing to persist unencrypted keys');
+        }
         try {
             // Compute stale set BEFORE bulkPut to eliminate the async gap.
             // If we computed after bulkPut, a concurrent addKey could create
