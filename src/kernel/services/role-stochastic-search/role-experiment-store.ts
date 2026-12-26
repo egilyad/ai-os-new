@@ -4,6 +4,8 @@ import type {
     RoleRunRecord,
     RoleRunAttempt,
     RoleDriftDetection,
+    RoleDriftDecision,
+    RoleDriftResolutionPlan,
 } from '../../contracts/role-stochastic-search';
 import { getDexieDb } from '../database-service';
 
@@ -61,6 +63,52 @@ export class DexieRoleExperimentStore implements IRoleExperimentStore {
             await db.roleExperiments.update(experimentId, {
                 status: 'paused_role_drift',
                 pendingRoleDrift: detection,
+            });
+            return true;
+        });
+    }
+
+    /** Apply an explicit drift decision atomically; no running slot may remain. */
+    async resolveRoleDrift(experimentId: string, decision: RoleDriftDecision, plan?: RoleDriftResolutionPlan): Promise<boolean> {
+        const db = getDexieDb();
+        return db.transaction('rw', db.roleExperiments, db.roleRuns, async () => {
+            const current = await db.roleExperiments.get(experimentId);
+            const pending = current?.pendingRoleDrift;
+            if (!current || current.status !== 'paused_role_drift' || !pending ||
+                pending.roleId !== decision.roleId || pending.oldHash !== decision.oldHash ||
+                pending.newHash !== decision.newHash || pending.detectedAtSlot !== decision.detectedAtSlot) return false;
+            const runs = await db.roleRuns.where('experimentId').equals(experimentId).toArray();
+            if (runs.some((run) => run.status === 'running')) return false;
+            if (decision.action === 'switch_to_new') {
+                if (!plan?.roleInstruction || !plan.plannedRuns) throw new Error('Switching requires a replacement snapshot and planned runs.');
+                const planned = runs.filter((run) => run.roleId === decision.roleId && run.status === 'planned');
+                const replacements = new Map(plan.plannedRuns.map((run) => [run.runId, run]));
+                if (planned.length !== replacements.size || planned.some((run) => !replacements.has(run.runId))) {
+                    throw new Error('Replacement plan must cover every remaining planned slot for the changed role.');
+                }
+                for (const run of planned) {
+                    const replacement = replacements.get(run.runId)!;
+                    if (replacement.roleId !== run.roleId || replacement.experimentId !== experimentId ||
+                        replacement.slotSeq !== run.slotSeq || !replacement.promptSent) {
+                        throw new Error('Replacement run does not match its frozen slot identity.');
+                    }
+                    await db.roleRuns.update(run.runId, {
+                        roleName: replacement.roleName, roleVersion: replacement.roleVersion,
+                        rolePromptHash: replacement.rolePromptHash, promptSent: replacement.promptSent,
+                    });
+                }
+                const roleInstructions = current.roleInstructions.filter((entry) => entry.roleId !== decision.roleId);
+                roleInstructions.push(plan.roleInstruction);
+                await db.roleExperiments.update(experimentId, {
+                    roleInstructions, roleDriftDecisions: [...current.roleDriftDecisions, decision],
+                    pendingRoleDrift: undefined, status: 'created',
+                });
+                return true;
+            }
+            await db.roleExperiments.update(experimentId, {
+                roleDriftDecisions: [...current.roleDriftDecisions, decision],
+                pendingRoleDrift: undefined,
+                status: decision.action === 'stop_experiment' ? 'stopped' : 'created',
             });
             return true;
         });
