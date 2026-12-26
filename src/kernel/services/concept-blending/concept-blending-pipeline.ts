@@ -5,8 +5,8 @@ import {
 
 function validateSession(session: ConceptBlendingSession): void {
   if (!session.id.trim() || !session.goal.trim()) throw new Error('Concept Blending session requires an ID and goal.');
-  if (session.inputConcepts.length < 2 || session.inputConcepts.some((item) => !item.trim())) {
-    throw new Error('Concept Blending requires at least two non-empty concepts.');
+  if (session.inputConcepts.length < 2 || session.inputConcepts.length > 4 || session.inputConcepts.some((item) => !item.trim())) {
+    throw new Error('Concept Blending requires two to four non-empty concepts.');
   }
   if (!Number.isInteger(session.currentPhaseIndex) || session.currentPhaseIndex < 0 ||
       session.currentPhaseIndex > BLENDING_PHASE_ORDER.length) {
@@ -46,7 +46,7 @@ export class ConceptBlendingPipeline {
   createSession(input: { id: string; goal: string; inputConcepts: readonly string[]; providerId?: string; modelId?: string }): ConceptBlendingSession {
     const concepts = input.inputConcepts.map((item) => item.trim()).filter(Boolean);
     if (!input.id.trim() || !input.goal.trim()) throw new Error('Concept Blending requires a session ID and goal.');
-    if (concepts.length < 2) throw new Error('Concept Blending requires at least 2 non-empty input concepts.');
+    if (concepts.length < 2 || concepts.length > 4) throw new Error('Concept Blending requires two to four non-empty input concepts.');
     const ts = this.now();
     return {
       id: input.id, goal: input.goal.trim(), inputConcepts: concepts,
