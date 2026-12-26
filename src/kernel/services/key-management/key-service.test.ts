@@ -1,4 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { ssrSafeStorage } from '../../utils/ssr-storage';
 import { KeyService, type KeyServiceDeps } from './key-service';
 import { EVENTS } from '../../events/event-names';
 import type { ApiKey } from '../../types/metrics-types';
@@ -117,6 +118,12 @@ function keyInput(partial: {
 }
 
 describe('KeyService', () => {
+    // The vault verifier persists outside the service instance. Isolate tests
+    // that create a vault from subsequent tests using a fresh locked vault.
+    afterEach(() => {
+        ssrSafeStorage.removeItem('key-vault:verifier');
+    });
+
     it('clearAllData очищает все таблицы Dexie, а не только 16', async () => {
         const { svc, eventBus } = makeService();
         const db = getDexieDb();
