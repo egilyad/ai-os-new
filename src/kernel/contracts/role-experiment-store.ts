@@ -3,6 +3,8 @@ import type {
     RoleRunRecord,
     RoleRunAttempt,
     RoleDriftDetection,
+    RoleDriftDecision,
+    RoleDriftResolutionPlan,
 } from './role-stochastic-search';
 
 export interface RoleRunLeaseProof {
@@ -23,6 +25,7 @@ export interface IRoleExperimentStore {
     ): Promise<void>;
     requestStop(experimentId: string): Promise<boolean>;
     pauseForRoleDrift(experimentId: string, detection: RoleDriftDetection): Promise<boolean>;
+    resolveRoleDrift(experimentId: string, decision: RoleDriftDecision, plan?: RoleDriftResolutionPlan): Promise<boolean>;
     finalizeExperiment(experimentId: string, status: 'stopped' | 'completed' | 'completed_with_errors' | 'budget_exhausted'): Promise<void>;
     resumeStoppedExperiment(experimentId: string): Promise<boolean>;
     createRuns(records: RoleRunRecord[]): Promise<void>;
