@@ -58,6 +58,8 @@ The dashboard also reads `records/index.json` and displays the six most recent p
 
 The public Initiatives & Tasks page reads `initiatives/index.json` and links each entry to its Markdown brief. Initiative status and acceptance criteria are separate from GitHub Issue, PR and CI states; the register does not imply that a task is implemented or validated. The page uses a single-column layout on narrow screens, full-width search and filters, wrapped metadata, and touch-friendly controls. The landing navigation gains larger tap targets and horizontal scroll snapping on small screens.
 
+The same mobile baseline is now applied to Component Registry, Component Status, Research & Decision Records, and Unified Knowledge Search: viewport-fit support, page-level horizontal overflow guards, responsive single-column layouts, full-width controls, wrapped long identifiers/metadata, and approximately 42–48px minimum interactive control heights. CSS/source checks confirm these rules are present; physical-device/browser viewport validation is still pending.
+
 ## Next phase
 
-Validate the initiative register and existing Dev Hub pages at 360px, 390px and desktop widths. Check for page-level horizontal overflow, cramped navigation, clipped metadata and small touch targets. Continue recording initiative changes in Markdown and keep component-specific evidence distinct from cross-cutting work.
+Run browser/device validation of the landing page, initiative register, Component Registry, Component Status, Records and Unified Search at 360px, 390px and desktop widths. Check page-level horizontal overflow, cramped navigation, clipped metadata, keyboard focus and touch targets. Continue recording initiative changes in Markdown and keep component-specific evidence distinct from cross-cutting work.
