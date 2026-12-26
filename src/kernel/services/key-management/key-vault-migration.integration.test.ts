@@ -138,6 +138,28 @@ describe('KeyVault интеграционный путь: legacy профиль 
         expect(await store.listKeys()).toEqual(encryptedBefore);
     });
 
+    it('отказ шифрования не перезаписывает сохранённые записи', async () => {
+        const { store, vault } = await migratedProfile();
+        const before = await store.listKeys();
+        const { deps, eventBus } = createDeps(store, vault);
+        deps.vault.encryptAllKeys = async (keys: ApiKey[]) => keys;
+        const registry = new KeyRegistry(deps);
+        await registry.loadKeys();
+        store.bulkPut.mockClear();
+        store.deleteKey.mockClear();
+
+        await expect(registry.saveKeys()).rejects.toThrow(/unencrypted keys/i);
+        expect(store.bulkPut).not.toHaveBeenCalled();
+        expect(store.deleteKey).not.toHaveBeenCalled();
+        expect(await store.listKeys()).toEqual(before);
+        expect(eventBus.emit).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ type: 'error' }),
+        );
+        registry.destroy();
+        vault.lock();
+    });
+
     it('экспорт не раскрывает секрет: разблокирован — зашифрован, заблокирован — отказан', async () => {
         const { registry, vault } = await migratedProfile();
 
