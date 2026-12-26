@@ -40,7 +40,7 @@ if (errors.length) {
   throw new Error(ts.formatDiagnosticsWithColorAndContext(errors, {
     getCurrentDirectory: () => root,
     getCanonicalFileName: (name) => name,
-    getNewLine: () => '\\n',
+    getNewLine: () => String.fromCharCode(10),
   }));
 }
 
@@ -104,7 +104,7 @@ const output = JSON.stringify({
   generatedBy: 'scripts/gen-dev-hub-registry.mjs',
   note: 'Generated from canonical Component Registry passports during the Pages build. Do not edit manually.',
   components,
-}, null, 2) + '\\n';
+}, null, 2) + String.fromCharCode(10);
 
 if (checkOnly) {
   let current = '';
