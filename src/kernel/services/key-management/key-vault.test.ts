@@ -14,6 +14,18 @@ describe('KeyVault (SPEC_01)', () => {
         expect(vault.isLocked()).toBe(true);
     });
 
+    it('без верификатора разблокировка запрещена', async () => {
+        expect(await vault.verifyPassphrase('any')).toBe(false);
+        expect(await vault.unlockWithPassphrase('any')).toBe(false);
+        expect(vault.isLocked()).toBe(true);
+    });
+
+    it('повреждённый верификатор не разрешает разблокировку', async () => {
+        localStorage.setItem('key-vault:verifier', '{invalid');
+        expect(await vault.unlockWithPassphrase('any')).toBe(false);
+        expect(vault.isLocked()).toBe(true);
+    });
+
     it('createVault + unlockWithPassphrase с верным паролем', async () => {
         expect(vault.hasVault()).toBe(false);
         expect(await vault.createVault('my-passphrase')).toBe(true);
