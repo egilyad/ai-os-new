@@ -37,6 +37,19 @@ html,body{max-width:100%;overflow-x:clip}
  .rowitem span:last-child{white-space:normal}
  .brand .mark{width:38px;height:38px}
 }
+
+/* Mobile navigation: all destinations visible, no horizontal scrolling. */
+@media(max-width:900px){
+ .navwrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;scroll-snap-type:none;margin:0;padding:0}
+ .nav{min-width:0;white-space:normal;overflow-wrap:anywhere;justify-content:center;text-align:center;flex-direction:column;gap:4px;min-height:58px;margin:0;padding:8px 4px;background:var(--white);border:1px solid var(--line);font-size:11px;line-height:1.25}
+ .nav.active{box-shadow:inset 0 -2px var(--terra)}
+ .nav i,.nav svg{width:17px;height:17px;flex:none}
+}
+@media(max-width:600px){
+ .side{padding:12px 14px}
+ .navwrap{margin:0;padding:0}
+ .nav{min-height:52px}
+}
 </style>
 </head>
 <body><div class="shell">
