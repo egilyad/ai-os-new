@@ -17,6 +17,19 @@ test.describe('AI-OS Data Chat', () => {
     });
 
     test('chat send via mocked provider persists history', async ({ page }) => {
+        const providerRequests: string[] = [];
+        const providerResponses: string[] = [];
+        page.on('request', (request) => {
+            if (request.url().includes('/proxy/gemini/')) providerRequests.push(request.method() + ' ' + request.url());
+        });
+        page.on('response', (response) => {
+            if (response.url().includes('/proxy/gemini/')) providerResponses.push(response.status() + ' ' + response.url());
+        });
+        page.on('pageerror', (error) => console.error('[data-chat pageerror]', error.message));
+        page.on('console', (message) => {
+            if (message.type() === 'error') console.error('[data-chat console]', message.text());
+        });
+
         await idbPut(page, 'apiKeys', {
             id: 'e2e-or-chat',
             provider: 'Gemini',
@@ -52,7 +65,9 @@ test.describe('AI-OS Data Chat', () => {
         // Either transport marker proves the mocked provider reply rendered
         // (SSE-PATH-42 via streaming, JSON-PATH-42 via plain JSON).
         // 240s: slow runners cold-start Vite preview + first chat round-trip.
-        await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 240000 });
+        await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 45000 }).catch((error) => {
+            throw new Error(error.message + '\nGemini requests: ' + (providerRequests.join(' | ') || 'none') + '\nGemini responses: ' + (providerResponses.join(' | ') || 'none'));
+        });
 
         await page.reload();
         await boot(page);
