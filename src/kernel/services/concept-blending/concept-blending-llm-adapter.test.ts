@@ -64,4 +64,13 @@ describe('ConceptBlendingLlmAdapter', () => {
             providerId: 'openai', modelId: 'gpt-test',
         })).rejects.toThrow('invalid noveltyScore');
     });
+    it('rejects duplicate candidate identities', async () => {
+        const candidate = { id: 'same', title: 'Blend', summary: 'Summary', noveltyScore: 0.5, feasibilityScore: 0.5, coherenceScore: 0.5, risks: [] };
+        const mock = executorWith(JSON.stringify({ content: 'done', candidates: [candidate, candidate] }));
+        const adapter = new ConceptBlendingLlmAdapter(mock.port);
+        await expect(adapter.runPhase({
+            phase: 'elaboration', goal: 'g', inputConcepts: ['A', 'B'], previousOutputs: [],
+            providerId: 'openai', modelId: 'gpt-test',
+        })).rejects.toThrow('duplicate candidate IDs');
+    });
 });
