@@ -907,3 +907,12 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Confirmed local-secret-store writes plaintext; vault integration and migration require separate design and tests. Do not claim encryption at rest for this backend.
 - Nvidia enterprise service contains static compliance and region data; distinguish defaults from verified live status. Distillation service explicitly identifies itself as mock.
 - Next: complete per-service inventory with code references, verify UI labels, inspect code-runner and proxy on current main. Run typecheck, lint and affected tests after changes. No Wiki sync requirement.
+
+
+### Local execution and proxy boundary (2026-12-26)
+
+- `scripts/cors-proxy.mjs` previously called listen without a host, exposing the listener on unspecified interfaces. It now binds to 127.0.0.1 (e9317de0). This is not authentication; origin checks do not protect against local clients.
+- `server/code-runner-sidecar.mjs` now refuses startup without a token in production or with non-loopback binding (6f51c273). Previously an empty token could match an empty bearer credential.
+- The runner allows Node with arbitrary arguments. A working-directory restriction and reduced environment are not OS isolation: code may still access files and network with the process privileges. Do not describe this as a security sandbox. Process-tree termination, symlink confinement, resource limits and network isolation remain open.
+- Proxy strips authorization and API-key headers; authenticated provider requests through it require separate review. No end-to-end provider success or security isolation verified here.
+- Fresh CI and focused regression tests for these changes are pending. No Wiki synchronization required.
