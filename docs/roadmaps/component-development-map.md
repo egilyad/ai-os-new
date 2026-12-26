@@ -869,3 +869,10 @@ Next: design and test a drift gate before claiming a planned slot, comparing cur
 - `stop_experiment` records the decision and transitions to stopped without invoking a provider.
 - The Dexie transaction verifies the pending detection identity and refuses stale decisions or unresolved running claims.
 - Added runner tests for all three actions. CI verification is pending; do not mark RSS complete until type-check, focused tests, and full CI pass.
+
+
+### Verification and lease boundary (2026-12-26)
+
+- CI #3752 (commit d977aacb): all 31 jobs succeeded, including type-check, full unit tests, build and security. This verifies that revision, not subsequent commits.
+- Follow-up: await the role-drift store transaction before releasing the experiment lease in the runner's finally block (commit c8b75e68). A returned promise without await would release the lease before the transaction settles. Fresh CI required for this change.
+- RSS remains partially implemented: real cross-tab verification and user-facing decision controls are still outstanding. No automatic Wiki synchronization is required.
