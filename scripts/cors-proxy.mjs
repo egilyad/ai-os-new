@@ -185,7 +185,8 @@ const server = http.createServer(async (req, res) => {
     proxyReq.end();
 });
 
-server.listen(PORT, () => {
+// Keep the local relay off external interfaces by default.
+server.listen(PORT, '127.0.0.1', () => {
     console.log(`[cors-proxy] Listening on http://localhost:${PORT}`);
     console.log(`[cors-proxy] Allowed: ${ALLOWED_DOMAINS.join(', ')}`);
 });
