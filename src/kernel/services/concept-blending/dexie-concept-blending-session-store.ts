@@ -49,6 +49,11 @@ export class DexieConceptBlendingSessionStore implements ConceptBlendingSessionS
             if (current.updatedAt !== expectedUpdatedAt) {
                 throw new Error('Concept Blending checkpoint changed in another worker; stale write refused.');
             }
+            if (!Number.isFinite(Date.parse(session.updatedAt)) ||
+                !Number.isFinite(Date.parse(current.updatedAt)) ||
+                Date.parse(session.updatedAt) <= Date.parse(current.updatedAt)) {
+                throw new Error('Concept Blending checkpoint revision must advance.');
+            }
             if (session.currentPhaseIndex < current.currentPhaseIndex) {
                 throw new Error('Stale Concept Blending checkpoint cannot move the phase index backwards.');
             }
