@@ -62,6 +62,7 @@ jobs:
       - name: Assemble Pages site
         run: |
           node scripts/gen-dev-hub-registry.mjs
+          node scripts/check-dev-hub-records.mjs
           find dist -name '*.map' -delete
           node scripts/gen-wiki-site.mjs
           mkdir -p dist/wiki
