@@ -201,7 +201,7 @@ export class RoleExperimentRunner {
                 roleId: pending.roleId, oldHash: pending.oldHash, newHash: pending.newHash,
                 detectedAtSlot: pending.detectedAtSlot, action, decidedBy: 'user' as const,
             };
-            if (action !== 'switch_to_new') return this.deps.store.resolveRoleDrift(experimentId, decision);
+            if (action !== 'switch_to_new') return await this.deps.store.resolveRoleDrift(experimentId, decision);
             if (pending.newHash === 'unavailable') throw new Error('The changed role is unavailable and cannot be applied.');
             const snapshot = await this.deps.snapshotBuilder.build(experiment.config.agentId, pending.roleId, {
                 provider: experiment.config.providerId, model: experiment.config.modelId,
@@ -219,7 +219,7 @@ export class RoleExperimentRunner {
                 ...(snapshot.roleMetadataVersion !== undefined ? { version: snapshot.roleMetadataVersion } : {}),
                 promptHash: snapshot.rolePromptHash,
             };
-            return this.deps.store.resolveRoleDrift(experimentId, decision, { roleInstruction, plannedRuns });
+            return await this.deps.store.resolveRoleDrift(experimentId, decision, { roleInstruction, plannedRuns });
         } finally {
             await this.deps.leaseCoordinator.release(experimentId, this.ownerId, lease.fencingEpoch);
         }
