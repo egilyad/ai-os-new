@@ -67,4 +67,17 @@ describe('ConceptBlendingPipeline', () => {
     })).rejects.toThrow('storage unavailable');
     expect(checkpoints).toEqual([1]);
   });
+  it('uses strictly increasing checkpoint revisions even with a frozen clock', async () => {
+    const pipeline = new ConceptBlendingPipeline(
+      { async runPhase({ phase }) { return { content: phase }; } },
+      () => '2026-12-26T00:00:00.000Z',
+    );
+    const session = pipeline.createSession({ id: 'cb-clock', goal: 'test', inputConcepts: ['A', 'B'] });
+    const revisions: number[] = [Date.parse(session.updatedAt)];
+    await pipeline.runFromCheckpoint(session, {
+      onCheckpoint(checkpoint) { revisions.push(Date.parse(checkpoint.updatedAt)); },
+    });
+    expect(revisions).toHaveLength(8);
+    expect(revisions.every((revision, index) => index === 0 || revision > revisions[index - 1]!)).toBe(true);
+  });
 });
