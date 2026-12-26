@@ -50,6 +50,8 @@ The public Component Status Dashboard at `/website/dev-hub/component-status.html
 
 The dashboard deliberately distinguishes **registered test references** from **passing tests**. It does not execute tests or infer CI success from the presence of a test file. The canonical status fields remain in `src/component-registry/registry.ts`; the snapshot is generated during Pages publishing.
 
+The dashboard also reads `records/index.json` and displays the six most recent published Research & Decision Records. This is a global activity feed: a record marked `cross-cutting` is not falsely assigned to every individual component. Component-specific record links remain available through the Records page's `?component=<componentId>` filter.
+
 ## Next phase
 
-Validate the deployed unified search and component dashboard against the Pages artifact, then improve the dashboard with evidence-backed links to recent Research & Decision Records. Do not duplicate component status or infer test success from source-file existence.
+Validate the deployed unified search and component dashboard against the Pages artifact, including the recent-record feed. Continue adding only evidence-backed records and keep cross-cutting records distinct from component-specific records.
