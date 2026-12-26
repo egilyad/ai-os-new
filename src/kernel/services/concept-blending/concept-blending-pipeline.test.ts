@@ -89,4 +89,21 @@ describe('ConceptBlendingPipeline', () => {
     expect(() => pipeline.createSession({ ...input, inputConcepts: tooMany })).toThrow('two to four');
     await expect(pipeline.runFromCheckpoint({ ...session, inputConcepts: tooMany })).rejects.toThrow('two to four');
   });
+
+  it('drops a previous selection when a later phase replaces candidates', async () => {
+    const candidate = { id: 'old', title: 'Old', summary: 'S', noveltyScore: 0.5, feasibilityScore: 0.5, coherenceScore: 0.5, risks: [] };
+    const replacement = { ...candidate, id: 'new', title: 'New' };
+    const pipeline = new ConceptBlendingPipeline({
+      async runPhase({ phase }) {
+        return { content: phase, ...(phase === 'unblending' ? { candidates: [replacement] } : {}) };
+      },
+    });
+    const session = pipeline.createSession({ id: 'cb-replace', goal: 'test', inputConcepts: ['A', 'B'] });
+    const checkpoints: Array<{ selected?: string }> = [];
+    const completed = await pipeline.runFromCheckpoint({
+      ...session, candidates: [candidate], selectedCandidateId: 'old',
+    }, { onCheckpoint(checkpoint) { checkpoints.push({ selected: checkpoint.selectedCandidateId }); } });
+    expect(checkpoints[checkpoints.length - 2]?.selected).toBeUndefined();
+    expect(completed.selectedCandidateId).toBe('new');
+  });
 });
