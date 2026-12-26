@@ -25,6 +25,12 @@
 
 These values are a snapshot of the canonical registry at the date above, not a claim that all end-to-end acceptance checks have passed.
 
+## Evidence model
+
+The public Component Registry now exposes direct links to each passport's panel source and representative tests; linked repository-audit documents are shown where the passport contains them. The canonical passport in `src/component-registry/registry.ts` remains authoritative and contains the complete `testPaths` list. The public `website/dev-hub/data/components.json` is a display snapshot, not an independent source of truth.
+
+A status change must be backed by a concrete artifact: source path, focused test, integration/E2E run, CI run, or a dated audit record. A panel link proves that a UI entry point exists; it does not by itself prove end-to-end completion. A unit test proves only the behavior covered by that test. Keep implementation, documentation, repository-audit and menu statuses independent.
+
 ## Operating rules
 
 - Work directly on `main` after the consolidated integration.
