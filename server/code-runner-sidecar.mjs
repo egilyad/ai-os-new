@@ -1,5 +1,7 @@
 /**
- * Code-runner sidecar — isolated command execution for agent code artifacts.
+ * Code-runner sidecar — local command execution for agent code artifacts.
+ * NOT an OS security sandbox: Node code retains the process user's filesystem
+ * and network privileges. Do not run untrusted code without external isolation.
  *
  * Run: node server/code-runner-sidecar.mjs  (loopback :3102 by default)
  * API: POST /run { cmd, args?, cwd?, timeoutMs? } -> { ok, stdout, stderr, exitCode, durationMs }
@@ -8,7 +10,7 @@
  *  - loopback binding by default; optional bearer token for non-health requests;
  *  - Origin check (loopback only, or absent for server-to-server);
  *  - strict command allowlist — no shell, no pipe, no arbitrary binaries;
- *  - cwd confined to a dedicated sandboxed directory under the repo;
+ *  - cwd lexically restricted to a dedicated working directory (not filesystem isolation);
  *  - bounded timeout, bounded output, bounded concurrent runs.
  */
 import http from 'node:http';
@@ -143,7 +145,7 @@ async function runCommand(body) {
 
 const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://localhost:${PORT}`);
-    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true, sandbox: WORK_ROOT });
+    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true, workRoot: WORK_ROOT, isolation: 'none', securitySandbox: false });
     if (req.method === 'POST' && url.pathname === '/run') {
         if (!authorized(req)) return send(res, 401, { error: 'unauthorized' });
         let raw = '';
@@ -170,5 +172,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-    console.log(`[code-runner] listening on http://${HOST}:${PORT} sandbox=${WORK_ROOT}`);
+    console.log(`[code-runner] listening on http://${HOST}:${PORT} workRoot=${WORK_ROOT} (no OS isolation)`);
 });
