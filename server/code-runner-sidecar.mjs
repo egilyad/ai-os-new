@@ -145,7 +145,7 @@ async function runCommand(body) {
 
 const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://localhost:${PORT}`);
-    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true, workRoot: WORK_ROOT, isolation: 'none', securitySandbox: false });
+    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true, sandbox: WORK_ROOT, workRoot: WORK_ROOT, isolation: 'none', securitySandbox: false });
     if (req.method === 'POST' && url.pathname === '/run') {
         if (!authorized(req)) return send(res, 401, { error: 'unauthorized' });
         let raw = '';
