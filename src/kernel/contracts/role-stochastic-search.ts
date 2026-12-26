@@ -235,6 +235,7 @@ export interface RoleDriftDetection {
     newHash: string;
     detectedAtSlot: number;
     detectedAt: string;
+    reason?: string;
 }
 
 export interface RoleExperimentRecord {
