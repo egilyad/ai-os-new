@@ -80,4 +80,13 @@ describe('ConceptBlendingPipeline', () => {
     expect(revisions).toHaveLength(8);
     expect(revisions.every((revision, index) => index === 0 || revision > revisions[index - 1]!)).toBe(true);
   });
+  it('rejects more than four concepts at creation and checkpoint resume', async () => {
+    const pipeline = new ConceptBlendingPipeline({ async runPhase() { return { content: 'x' }; } });
+    const input = { id: 'cb-bounds', goal: 'test', inputConcepts: ['A', 'B', 'C', 'D'] };
+    const session = pipeline.createSession(input);
+    expect(session.inputConcepts).toHaveLength(4);
+    const tooMany = [...input.inputConcepts, 'E'];
+    expect(() => pipeline.createSession({ ...input, inputConcepts: tooMany })).toThrow('two to four');
+    await expect(pipeline.runFromCheckpoint({ ...session, inputConcepts: tooMany })).rejects.toThrow('two to four');
+  });
 });
