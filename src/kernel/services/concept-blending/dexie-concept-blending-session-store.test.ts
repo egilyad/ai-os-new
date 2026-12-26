@@ -79,4 +79,13 @@ describe('DexieConceptBlendingSessionStore', () => {
         await expect(store.create(first)).rejects.toThrow('already exists');
         await expect(store.saveCheckpoint(session('missing'), first.updatedAt)).rejects.toThrow('not found');
     });
+    it('refuses writes with unchanged or older revisions', async () => {
+        const store = new DexieConceptBlendingSessionStore();
+        const first = session('cb-revision');
+        await store.create(first);
+        await expect(store.saveCheckpoint(first, first.updatedAt)).rejects.toThrow('revision must advance');
+        await expect(store.saveCheckpoint({ ...first, updatedAt: '2026-12-20T00:00:00.000Z' }, first.updatedAt))
+            .rejects.toThrow('revision must advance');
+        expect(await store.get(first.id)).toEqual(first);
+    });
 });
