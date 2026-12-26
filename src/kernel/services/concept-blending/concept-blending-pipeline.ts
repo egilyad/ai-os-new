@@ -81,9 +81,14 @@ export class ConceptBlendingPipeline {
           phase, content: result.content, ...(result.structuredData ? { structuredData: result.structuredData } : {}),
           completedAt: this.now(),
         }];
+        const candidates = result.candidates ?? session.candidates;
+        // A later phase may replace the candidate set. Never retain a selection
+        // that no longer exists in the current checkpoint.
+        const selectedCandidateId = candidates.some((candidate) => candidate.id === session.selectedCandidateId)
+          ? session.selectedCandidateId : undefined;
         session = {
           ...session, currentPhaseIndex: idx + 1, phaseOutputs,
-          candidates: result.candidates ?? session.candidates, updatedAt: this.nextUpdatedAt(session.updatedAt),
+          candidates, selectedCandidateId, updatedAt: this.nextUpdatedAt(session.updatedAt),
         };
       } catch (err) {
         session = {
