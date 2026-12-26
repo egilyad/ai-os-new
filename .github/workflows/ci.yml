@@ -541,6 +541,7 @@ jobs:
         # Real panel captures via Playwright (Этап C). Not gated: PNG bytes
         # differ across runner images, so this only refreshes and uploads the
         # images for review — the committed ones are refreshed with `npm run gen:demos`.
+        continue-on-error: true
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-24.04
         timeout-minutes: 30
