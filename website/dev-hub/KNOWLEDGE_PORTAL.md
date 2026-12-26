@@ -12,6 +12,7 @@ The public Dev Hub is the central entry point for the project's knowledge and de
 - **Project Wiki:** `/wiki/`
 - **Component Registry:** `/website/dev-hub/component-registry.html`
 - **Component Status Dashboard:** `/website/dev-hub/component-status.html`
+- **Initiatives & Tasks:** `/website/dev-hub/initiatives.html`
 - **Research & Decision Records:** `/website/dev-hub/records/index.html`
 - **Unified Knowledge Search:** `/website/dev-hub/search.html`
 - **Project website:** `/website/`
@@ -24,6 +25,7 @@ The public Dev Hub is the central entry point for the project's knowledge and de
 | Wiki structure and links | `docs/manifest.json`, `docs/graph.json` | Wiki manifest, search index and architecture graph |
 | Component passports | `src/component-registry/registry.ts` | Generated `website/dev-hub/data/components.json` |
 | Research and decisions | Markdown records plus `website/dev-hub/records/index.json` | Public searchable records page |
+| Initiatives | Markdown initiative briefs plus `website/dev-hub/initiatives/index.json` | Responsive public initiative register |
 | Portal navigation | Dev Hub HTML and `scripts/gen-wiki-site.mjs` | GitHub Pages |
 
 ## Unified search
@@ -52,6 +54,10 @@ The dashboard deliberately distinguishes **registered test references** from **p
 
 The dashboard also reads `records/index.json` and displays the six most recent published Research & Decision Records. This is a global activity feed: a record marked `cross-cutting` is not falsely assigned to every individual component. Component-specific record links remain available through the Records page's `?component=<componentId>` filter.
 
+## Mobile-first initiative register
+
+The public Initiatives & Tasks page reads `initiatives/index.json` and links each entry to its Markdown brief. Initiative status and acceptance criteria are separate from GitHub Issue, PR and CI states; the register does not imply that a task is implemented or validated. The page uses a single-column layout on narrow screens, full-width search and filters, wrapped metadata, and touch-friendly controls. The landing navigation gains larger tap targets and horizontal scroll snapping on small screens.
+
 ## Next phase
 
-Validate the deployed unified search and component dashboard against the Pages artifact, including the recent-record feed. Continue adding only evidence-backed records and keep cross-cutting records distinct from component-specific records.
+Validate the initiative register and existing Dev Hub pages at 360px, 390px and desktop widths. Check for page-level horizontal overflow, cramped navigation, clipped metadata and small touch targets. Continue recording initiative changes in Markdown and keep component-specific evidence distinct from cross-cutting work.
