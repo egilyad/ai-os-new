@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import type { TranslationKey } from '../i18n/translations';
 import { sectionVisual } from '../navigation-visuals';
-import { getNavigationSections } from '../route-registry';
+import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
+import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
 import {
     getPinned,
     savePinned,
@@ -49,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     useNavBadgeSubscriptions();
 
-    const navSections = getNavigationSections();
+    const navWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
 
     const toggleSection = (sectionId: string) => {
         setCollapsedSections((prev) => {
@@ -199,7 +200,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 )}
 
                 <nav className="sidebar-nav">
-                    {navSections.map((section) => {
+                    {navWorkspaces.map((workspace) => (
+                    <React.Fragment key={workspace.id}>
+                    {!isCollapsed && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{workspace.label}</div>}
+                    {workspace.sections.map((section) => {
                         const sectionCollapsed = collapsedSections.has(section.id);
                         const q = sidebarSearchQuery.toLowerCase();
                         const hasSearch = q.length > 0;
@@ -242,7 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     >
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                                             {React.createElement(sectionVisual(section.id).icon, { size: 18, color: sectionVisual(section.id).color, strokeWidth: 1.8 })}
-                                            {t(section.labelKey)}
+                                            {section.label ?? t(section.labelKey)}
                                         </span>
                                         <ChevronDown
                                             size={14}
@@ -372,6 +376,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             </React.Fragment>
                         );
                     })}
+                    </React.Fragment>
+                    ))}
                 </nav>
 
                 <div className="sidebar-footer">
