@@ -130,3 +130,15 @@ The two Stochastic Search deliverables were absent as standalone files in the ex
 ## 8. VisualMind and AI Graph Builder competitor source — 27 December 2026
 
 The 20 December attachment from Gmail thread `1a293abf91900b64` was recovered and preserved in [VisualMind AI MindMap research](visualmind/VisualMind_AI_MindMap_Research_2026-12-20.md). It contains the original product review, competitor comparison, multi-agent map architecture, incremental node expansion, and scale/cost notes. It is distinct from the AI Graph Builder specification already imported; the two should be cross-referenced, not merged. A separate Inbox record was added. Product metrics and external claims remain unverified.
+
+
+## 10. Cognitive component engineering specifications — 27 December 2026
+
+Four complete self-sent email bodies were preserved as standalone source documents:
+
+- [Knowledge Gap Discovery + Enriched Knowledge](cognitive-specs/Knowledge_Gap_Discovery_and_Enriched_Knowledge_Engineering_Spec_2026-12-17.md) — 17 December, Gmail thread `1a28328e6cd0ad40`.
+- [Stochastic Exclusion Search](stochastic-search/Stochastic_Exclusion_Search_Research_and_Spec_2026-12-17.md) — 17 December, thread `1a2830508e9a9bb6`.
+- [Failure Mode Catalog](cognitive-specs/Failure_Mode_Catalog_Engineering_Spec_2026-12-22.md) — 22 December, thread `1a29f366129f4ff9`.
+- [Internal Browser Agent](browser/Internal_Browser_Agent_Engineering_Spec_2026-12-21.md) — 21 December, thread `1a296e07c4c438dd`.
+
+The source specifications explicitly contain audit-unverified assumptions. They are retained as source history, not implementation claims. Existing Concept Blending, DeepSeek/UPGS, Persistent Agents and Abacus AI source documents were verified in the library and not duplicated.
