@@ -89,6 +89,7 @@ A curated set of materials from 70 self-sent Gmail threads dated within the prev
 - [Complete import and deduplication index](email-2026-12-27-import-index.md)
 - [Historical catalogue and Stochastic Search deliverables](email-2026-12-27-historical-and-stochastic-search.md)
 - [VisualMind — AI MindMap research](email-2026-12-27-visualmind.md)
+- [Cognitive component specifications batch](email-2026-12-27-cognitive-specs-batch.md)
 
 All six records use Inbox moderation state `review`, document lifecycle `analyzing`, author attribution `Email archive`, and contribution outcome `proposed`. They are grouped intake records, not six claims of agent activity. No material was automatically accepted or transferred to Knowledge Vault.
 
