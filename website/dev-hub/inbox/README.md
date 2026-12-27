@@ -1,3 +1,29 @@
 # Knowledge Inbox records
 
-Published intake records are stored in this directory. The directory is intentionally empty until an item is explicitly published from the Knowledge Inbox workflow.
+Published intake records are stored in this directory. Entries remain in the Inbox until they are reviewed and explicitly accepted or rejected. Accepted entries can then be transferred to Knowledge Vault.
+
+## First research batch — Meta AI WhatsApp export (2026-12-27)
+
+26 individual research leads were extracted from the WhatsApp export covering 2026-07-03 through 2026-12-27. The original private chat archive is retained outside the public repository; only curated project/research leads and concise summaries are published here.
+
+All 26 records use:
+- Inbox moderation state: `review`
+- Document lifecycle: `analyzing`
+- Author attribution: `Meta AI`
+- Contribution outcome: `proposed`
+- Provenance: WhatsApp conversation export; source links point to the referenced public project or paper.
+
+### Topics
+
+- Memory and context: Hindsight, Mem0, MemPalace, OpenViking, Cognee, Graphiti, Supermemory, Letta, claude-mem.
+- Reflection and self-evolving agents: Reflexion, Voyager, Darwin Gödel Machine, ACE.
+- Android and on-device agents: OpenPhoneUse, Mika, Buddy Android, Ampere, Knotwork, KMP Agent Runtime, Google ADK Kotlin, Koog.
+- Cognitive OS and desktop/voice references: Cognitive OS, JARVIS-OS, SOMA, Wingmode, Nyx.
+
+### Trust and review policy
+
+These are research leads, not verified project audits. Descriptions originating from Meta AI are explicitly treated as unverified. Popularity figures, benchmarks, licensing, maintenance, feature claims, compatibility, and security properties must be checked against primary sources before a record is accepted or used as an architectural decision.
+
+The raw WhatsApp archive is not published because it contains private conversation content. The public records contain only selected technical findings and public source links.
+
+See [Document Status](../document-status.html), [Knowledge Inbox](../inbox.html), and [Agent Intake contract](../agent-intake.md).
