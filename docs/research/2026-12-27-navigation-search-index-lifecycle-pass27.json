@@ -1,0 +1,86 @@
+{
+  "pass": 27,
+  "title": "Search Index Lifecycle, Freshness and Cross-Tab Consistency",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only audit and architecture proposal",
+  "no_runtime_changes": true,
+  "verified_findings": {
+    "wiki_bm25": [
+      "WikiIngestService explicitly refreshes index and upserts search adapter",
+      "WikiDexieStore direct put/bulkPut/delete/deleteSource methods do not depend on or notify search adapter",
+      "WikiSearchAdapter lazy BM25 invalidation occurs in upsertPages/removeBySlugs only"
+    ],
+    "wiki_embeddings": [
+      "Persisted records contain pageId/model/dim/vector/createdAt",
+      "Loaded vectors are not validated against current content hash/revision or active model/dimensions",
+      "WikiEditService commit writes page and emits WIKI_EDIT_COMMITTED but does not invoke searchAdapter.upsertPages",
+      "deletePage/deleteSource do not directly invoke vector cleanup"
+    ],
+    "message_index": [
+      "Persisted KV message_index_v1",
+      "Debounced CAS persistence with up to three attempts",
+      "1000 message retention cap, 500 pending buffer",
+      "In-memory search snapshot; no cross-tab invalidation confirmed in inspected wiring"
+    ],
+    "cross_tab": [
+      "BroadcastChannel with localStorage fallback and heartbeat",
+      "Current protocol covers provider state, debates, keys, kernel, chat session and settings",
+      "No search-index invalidation message in inspected CrossTabStateMessage type",
+      "DistributedLockService supports TTL, heartbeat and fencing token"
+    ]
+  },
+  "risk_register": [
+    {
+      "risk": "BM25 not invalidated on every Wiki mutation",
+      "severity": "high"
+    },
+    {
+      "risk": "Same-ID Wiki edit can reuse stale embedding",
+      "severity": "high"
+    },
+    {
+      "risk": "Embedding model/dimension mismatch not enforced",
+      "severity": "high"
+    },
+    {
+      "risk": "Orphan vectors after deletion",
+      "severity": "medium"
+    },
+    {
+      "risk": "Message search in-memory state may lag across tabs",
+      "severity": "medium"
+    },
+    {
+      "risk": "Bounded message coverage may be misunderstood",
+      "severity": "medium"
+    },
+    {
+      "risk": "Search rebuild concurrency not specifically coordinated",
+      "severity": "medium"
+    }
+  ],
+  "proposed_contract": [
+    "upsert(ref,revision,projection)",
+    "remove(ref,revision)",
+    "invalidate(scope,revision)",
+    "getHealth(sourceRevision,indexedRevision,lag,pending,lastError)",
+    "rebuild(cursor?)",
+    "validate candidates against authoritative storage"
+  ],
+  "lifecycle_principles": [
+    "authoritative write first",
+    "durable outbox/event",
+    "idempotent revision-aware index update",
+    "versioned tombstones for deletion",
+    "content hash + model + dimensions for embeddings",
+    "lexical fallback on semantic failure",
+    "cross-tab notification carries refs/revisions only",
+    "startup reconciliation from IndexedDB",
+    "resumable rebuild with fencing token where exclusive work is required"
+  ],
+  "wiki_repair_steps": 8,
+  "message_index_repair_steps": 7,
+  "acceptance_criteria": 12,
+  "next_pass_recommendation": "Pass 28 — search quality, ranking and deduplication"
+}
