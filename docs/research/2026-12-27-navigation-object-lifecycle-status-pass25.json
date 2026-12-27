@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "superagents-object-lifecycle-status-model-pass25",
+  "date": "2026-12-27",
+  "status": "architecture-audit-proposal-no-runtime-changes",
+  "principle": "Each object may have several independent status dimensions. Domain-specific state machines remain authoritative; a shared projection supports cross-workspace display and filtering without replacing native enums.",
+  "audit": [
+    [
+      "src/component-registry/types.ts",
+      "Component Registry already separates documentation, repository audit, implementation and menu statuses. This is the strongest existing pattern."
+    ],
+    [
+      "src/kernel/types/agems-task.ts",
+      "AGEMS task has ten native workflow states, including review, testing, verified and approval; status history is separate."
+    ],
+    [
+      "src/kernel/services/task-state-machine.ts",
+      "AGEMS task transitions are guarded by an explicit transition map."
+    ],
+    [
+      "src/kernel/types/project-types.ts",
+      "Project, ProjectTask and ProjectRun have distinct status enums; ProjectGraph nodes/edges also have lifecycle status."
+    ],
+    [
+      "src/kernel/types/agems-agent.ts",
+      "Agent definition status differs from AgentExecution status; presence is separate again."
+    ],
+    [
+      "src/kernel/types/crystal-types.ts",
+      "Crystal lifecycle is separate from confidence, evidence, debate validation, reviewers and humanApproved."
+    ],
+    [
+      "src/components/Common/status-vocabulary.tsx",
+      "A generic status-to-color map exists, but it is a presentation helper, not semantic status authority."
+    ],
+    [
+      "src/kernel/services/provider-runtime/provider-state.ts",
+      "Provider active/dead/backoff/idle are transient runtime states, not provider configuration lifecycle."
+    ],
+    [
+      "src/kernel/services/presence/presence-state-machine.ts",
+      "Presence is a time/event-derived projection with TTL and event deduplication."
+    ],
+    [
+      "src/kernel/services/agems-skill-lifecycle.ts",
+      "Skills have ACTIVE/STALE/ARCHIVED; stale detection currently archives based on last use, so semantics need review before changes."
+    ],
+    [
+      "src/kernel/services/topic-research/contradiction-state-projection.ts",
+      "Contradiction state is projected from append-only history without rewriting immutable answer revisions."
+    ]
+  ],
+  "dimensions": [
+    {
+      "key": "attention",
+      "label": "Просмотр / внимание",
+      "values": [
+        "unseen",
+        "seen",
+        "reviewed",
+        "watching"
+      ],
+      "meaning": "User awareness only; does not change lifecycle."
+    },
+    {
+      "key": "workflow",
+      "label": "Рабочий процесс",
+      "values": [
+        "inbox",
+        "queued",
+        "in_progress",
+        "waiting",
+        "blocked",
+        "in_review",
+        "completed",
+        "cancelled"
+      ],
+      "meaning": "Work progress; native state machine remains authoritative."
+    },
+    {
+      "key": "lifecycle",
+      "label": "Жизненный цикл",
+      "values": [
+        "draft",
+        "proposed",
+        "active",
+        "paused",
+        "deprecated",
+        "superseded",
+        "archived"
+      ],
+      "meaning": "Object maturity/retirement."
+    },
+    {
+      "key": "validation",
+      "label": "Проверка",
+      "values": [
+        "not_checked",
+        "checking",
+        "passed",
+        "failed",
+        "needs_revision",
+        "not_applicable"
+      ],
+      "meaning": "Named validation outcome with evidence and timestamp."
+    },
+    {
+      "key": "approval",
+      "label": "Одобрение",
+      "values": [
+        "not_required",
+        "pending",
+        "approved",
+        "rejected",
+        "revoked"
+      ],
+      "meaning": "Explicit human or policy decision."
+    },
+    {
+      "key": "epistemic",
+      "label": "Достоверность знания",
+      "values": [
+        "unknown",
+        "candidate",
+        "supported",
+        "contested",
+        "refuted"
+      ],
+      "meaning": "Claim/evidence state; numeric confidence remains separate."
+    },
+    {
+      "key": "availability",
+      "label": "Доступность",
+      "values": [
+        "available",
+        "degraded",
+        "unavailable",
+        "missing",
+        "permission_denied"
+      ],
+      "meaning": "Can it be opened/used now?"
+    },
+    {
+      "key": "freshness",
+      "label": "Актуальность",
+      "values": [
+        "current",
+        "stale",
+        "expired",
+        "superseded"
+      ],
+      "meaning": "Time/version relevance; stale is not false."
+    },
+    {
+      "key": "implementation",
+      "label": "Готовность реализации",
+      "values": [
+        "not_started",
+        "planned",
+        "in_progress",
+        "partially_implemented",
+        "implemented",
+        "verified"
+      ],
+      "meaning": "Engineering progress backed by evidence."
+    }
+  ],
+  "rules": [
+    "Dimensions are optional; missing means not tracked/not applicable, not a default.",
+    "Persist native domain status unchanged; shared values are projections only.",
+    "Each projection records source domain, source field, mapping version and observation time.",
+    "Never infer approval from validation, truth from lifecycle, or availability from lifecycle.",
+    "Do not fabricate history from snapshots.",
+    "Unknown native values remain visible with neutral fallback.",
+    "All mutations go through the owning domain service/state machine."
+  ],
+  "mappings": [
+    {
+      "object": "Documents/research",
+      "dimensions": [
+        "attention",
+        "workflow",
+        "lifecycle",
+        "validation",
+        "approval",
+        "claim-level epistemic"
+      ],
+      "note": "A document itself is not true/false; assess its claims and evidence."
+    },
+    {
+      "object": "Tasks",
+      "dimensions": [
+        "native workflow",
+        "optional lifecycle",
+        "validation",
+        "approval"
+      ],
+      "note": "Keep ProjectTask and AGEMS task models distinct; do not force one transition graph."
+    },
+    {
+      "object": "Agent definition",
+      "dimensions": [
+        "lifecycle",
+        "availability"
+      ],
+      "note": "Separate from execution status and presence."
+    },
+    {
+      "object": "Agent execution/run",
+      "dimensions": [
+        "workflow",
+        "optional output validation"
+      ],
+      "note": "Does not mutate agent definition lifecycle."
+    },
+    {
+      "object": "Knowledge/Crystal",
+      "dimensions": [
+        "native crystal lifecycle",
+        "epistemic",
+        "validation",
+        "approval",
+        "freshness"
+      ],
+      "note": "humanApproved is explicit; confidence and evidence remain separate."
+    },
+    {
+      "object": "Component passport",
+      "dimensions": [
+        "component lifecycle",
+        "documentation",
+        "repository audit",
+        "implementation",
+        "menu visibility"
+      ],
+      "note": "Existing passport model already separates these."
+    },
+    {
+      "object": "Provider/plugin",
+      "dimensions": [
+        "configuration lifecycle",
+        "runtime availability",
+        "connection state",
+        "permissions/approval"
+      ],
+      "note": "Runtime health is not configuration lifecycle."
+    }
+  ],
+  "ui": {
+    "cards": "One type-appropriate primary status plus compact secondary indicators.",
+    "detail": "Show applicable dimensions, native raw status, last transition, actor/reason and evidence.",
+    "filters": [
+      "Needs attention",
+      "Unseen",
+      "In progress",
+      "Waiting / blocked",
+      "Under review",
+      "Validated",
+      "Awaiting approval",
+      "Active / current",
+      "Stale / expired",
+      "Failed / unavailable",
+      "Archived / superseded"
+    ],
+    "color": "Reuse existing color vocabulary only for presentation; neutral fallback for unknown values; never color alone.",
+    "actions": "Mark seen/reviewed changes attention only. Other transitions invoke owning domain service."
+  },
+  "rollout": [
+    "Inventory domain status fields, enums, transitions, history and owning services.",
+    "Define status envelope and read-only mappings; do not migrate stored values.",
+    "Add exhaustive mapping tests and unknown-value fallback tests.",
+    "Expose cross-workspace cards and filters in read-only mode.",
+    "Show history only where reliable transition events exist.",
+    "After explicit approval, add per-user attention metadata in a separate table keyed by stable object ref.",
+    "Do not add generic write API until guards and permissions are mapped."
+  ],
+  "acceptance": [
+    "A seen document can remain draft, in progress and unverified.",
+    "Native enums and transition guards remain unchanged.",
+    "Agent definition, execution and presence are independent.",
+    "ProjectTask and AGEMS workflows remain distinct.",
+    "Knowledge evidence, validation, approval, confidence and freshness remain distinct.",
+    "Component documentation, audit, implementation and menu visibility remain independent.",
+    "Provider runtime health is not provider configuration lifecycle.",
+    "Every projection identifies source field and mapping version.",
+    "Unknown values never become success states.",
+    "Attention actions cannot mutate lifecycle/workflow/approval.",
+    "No history is fabricated from snapshots.",
+    "Cross-workspace filters return consistent projections."
+  ],
+  "openQuestions": [
+    "Is attention state global per user/object or tracked per workspace?",
+    "Is in_review only a shared projection, or should native review substates remain visible?",
+    "Is staleness a computed projection or a domain-owned transition?"
+  ]
+}
