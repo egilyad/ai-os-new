@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search, X, PanelRightOpen, PanelRightClose, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
@@ -60,6 +60,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     (item.label ?? t(item.labelKey)).toLocaleLowerCase().includes(query)),
             })).filter(section => section.items.length > 0),
         })).filter(workspace => workspace.sections.length > 0);
+
+    // Reveal the current destination after navigation, without preventing
+    // the user from subsequently collapsing its section.
+    const activeSectionId = navWorkspaces.flatMap(w => w.sections)
+        .find(section => section.items.some(item =>
+            item.id === activeTab || (item.path && item.path === location.pathname)))?.id;
+    useEffect(() => {
+        if (!activeSectionId) return;
+        setCollapsedSections(previous => {
+            if (!previous.has(activeSectionId)) return previous;
+            const next = new Set(previous);
+            next.delete(activeSectionId);
+            saveCollapsedSections(next);
+            return next;
+        });
+    }, [activeSectionId, location.pathname]);
 
     const toggleSection = (sectionId: string) => {
         setCollapsedSections((prev) => {
