@@ -1,0 +1,85 @@
+{
+  "pass": 44,
+  "date": "2026-12-28",
+  "title": "WP-01 Targeted Trace: Plugin Panel Registration & Full Panel-Key Inventory",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "read-only-source-trace-documentation-only",
+  "runtimeChanges": false,
+  "panelInventory": {
+    "source": "src/route-imports.ts:PANEL_COMPONENTS and src/components/TechniquePanels/technique-panels-bundle.tsx:TECHNIQUE_PANEL_COMPONENTS",
+    "explicitKeys": 232,
+    "explicitUnique": 232,
+    "techniqueKeys": 58,
+    "techniqueUnique": 58,
+    "overlap": 0,
+    "combinedKeys": 290,
+    "combinedUnique": 290,
+    "duplicates": 0,
+    "componentPrefixedKeys": [
+      "component-registry",
+      "component-stochastic-exclusion-search",
+      "component-role-stochastic-search",
+      "component-concept-blending",
+      "component-knowledge-gap-discovery",
+      "component-enriched-knowledge",
+      "component-topic-research-system",
+      "component-agent-presence-system",
+      "component-ai-graph-builder"
+    ],
+    "passportAliases": [
+      "component-stochastic-exclusion-search",
+      "component-role-stochastic-search",
+      "component-concept-blending",
+      "component-knowledge-gap-discovery",
+      "component-enriched-knowledge",
+      "component-topic-research-system",
+      "component-agent-presence-system",
+      "component-ai-graph-builder"
+    ],
+    "auxiliaryKeys": [
+      "model-distillation",
+      "deploy",
+      "health-sla"
+    ]
+  },
+  "pluginTrace": {
+    "manifestPanelsContract": "src/kernel/contracts/plugin.ts:PluginPanelContribution and PluginManifest.contributes.panels",
+    "hostRegistration": "src/kernel/services/plugins/plugin-host.ts:PluginHost.registerPanels",
+    "hostSnapshot": "src/kernel/services/plugins/plugin-host.ts:PluginHost.listPanels",
+    "loader": "src/kernel/services/plugins/plugin-loader.ts:PluginLoader.load",
+    "loaderHostContractHasRegisterPanels": false,
+    "loaderCallsRegisterPanels": false,
+    "loaderCallsUnregisterAllOnUnload": true,
+    "unregisterAllRemovesPanels": true,
+    "managerLoadsThroughPluginLoader": true,
+    "routeReadsPluginHostListPanels": true,
+    "dynamicNavId": "plugin:<panelId>",
+    "dynamicPath": "/plugin/<panelId>",
+    "integrationTestIncludesPanelContribution": false,
+    "integrationTestAssertsPanelRegistration": false,
+    "finding": "Built-in PluginLoader path does not register manifest panel contributions. Dynamic navigation reflects only observed PluginHost panel registrations.",
+    "scopeCaveat": "No claim that every external/custom caller is impossible; repository code-search endpoint did not yield usable matches. Inspected loader, manager, route, host, service references and integration test."
+  },
+  "identityLayers": [
+    "canonical feature ID",
+    "route ID/path",
+    "panel key",
+    "passport ID",
+    "plugin manifest ID",
+    "plugin panel ID"
+  ],
+  "implementationBoundary": {
+    "projectorPluginInput": "Observed registered PluginHost panel snapshot, never PluginRegistry manifest list alone.",
+    "pureProjectorStillFeasible": true,
+    "compositionImportsRuntimeSingletons": false,
+    "pluginLifecycleFixOutOfScope": true
+  },
+  "verification": {
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false
+  },
+  "nextPass": "Pass45 — route compatibility source trace and canonical feature ↔ route ↔ panel reconciliation; read-only."
+}
