@@ -1,5 +1,36 @@
 {
   "schema": "superagents-document-status-records-v1",
   "version": 1,
-  "records": {}
+  "records": {
+    "docs/research/sources/Memory_Projects_First_Pass_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "ChatGPT research audit",
+      "lifecycleNote": "Первичный аудит репозиториев и README выполнен; требуется углублённая проверка исходного кода, зависимостей и применимости.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "ChatGPT research audit",
+          "note": "Начат первичный аудит источников."
+        }
+      ]
+    },
+    "docs/research/sources/Self_Evolving_Projects_First_Pass_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "ChatGPT research audit",
+      "lifecycleNote": "Первичный аудит репозиториев и README выполнен; требуется углублённая проверка исходного кода, зависимостей и применимости.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "ChatGPT research audit",
+          "note": "Начат первичный аудит источников."
+        }
+      ]
+    }
+  }
 }
