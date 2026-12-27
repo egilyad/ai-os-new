@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 1,
+  "pass": 52,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Main Navigation Information Architecture and Menu Hierarchy Blueprint",
+  "status": "design-blueprint-not-implemented",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "invariants": {
+    "canonicalFeatureCount": 281,
+    "workspaceCount": 6,
+    "tabCount": 28,
+    "featureLossAllowed": 0,
+    "featureMergeAllowed": false,
+    "canonicalUrlsPreserved": true,
+    "passportDetailRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "dynamicPluginNamespace": "/plugin/{panelId}"
+  },
+  "workspaces": [
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "homePath": "/",
+      "count": 32,
+      "role": "Единое рабочее пространство: обзор, ассистент, работа, выполнение, коммуникации и голос",
+      "tabs": [
+        {
+          "workspaceId": "workspace",
+          "tabId": "home",
+          "label": "Обзор",
+          "count": 1,
+          "featureIds": [
+            "dashboard"
+          ]
+        },
+        {
+          "workspaceId": "workspace",
+          "tabId": "assistant",
+          "label": "Ассистент",
+          "count": 1,
+          "featureIds": [
+            "assistant"
+          ]
+        },
+        {
+          "workspaceId": "workspace",
+          "tabId": "work",
+          "label": "Работа",
+          "count": 9,
+          "featureIds": [
+            "director",
+            "projects",
+            "bookmarks",
+            "scratchpad",
+            "live",
+            "tools",
+            "editors",
+            "aquarium",
+            "files"
+          ]
+        },
+        {
+          "workspaceId": "workspace",
+          "tabId": "execution",
+          "label": "Задачи и процессы",
+          "count": 10,
+          "featureIds": [
+            "scheduler",
+            "planner",
+            "sop",
+            "run-queue",
+            "issues",
+            "runs",
+            "agent-tasks",
+            "workflows",
+            "batch",
+            "tasks"
+          ]
+        },
+        {
+          "workspaceId": "workspace",
+          "tabId": "communication",
+          "label": "Коммуникации",
+          "count": 9,
+          "featureIds": [
+            "forum",
+            "room",
+            "channels",
+            "group-chat",
+            "chat",
+            "chat-sessions",
+            "session-hub",
+            "team-collaboration",
+            "community-hub"
+          ]
+        },
+        {
+          "workspaceId": "workspace",
+          "tabId": "voice-live",
+          "label": "Live и голос",
+          "count": 2,
+          "featureIds": [
+            "gemini-live",
+            "voice-input"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cognitive-lab",
+      "label": "Cognitive Lab",
+      "homePath": "/synthesis",
+      "count": 131,
+      "role": "Исследовательское и когнитивное ядро: дебаты, рассуждение, исследования, стратегия, техники и конструктор",
+      "tabs": [
+        {
+          "workspaceId": "cognitive-lab",
+          "tabId": "debate-studio",
+          "label": "Дебаты и синтез",
+          "count": 17,
+          "featureIds": [
+            "synthesis",
+            "dyad",
+            "debate",
+            "debate-live",
+            "debate-workspace",
+            "debate-replay",
+            "debate-tournament",
+            "audience",
+            "argument-graph",
+            "strategy-builder",
+            "debate-analysis",
+            "debate-history",
+            "debates-manager",
+            "topics",
+            "debate-templates",
+            "debate-quality",
+            "quality-impact"
+          ]
+        },
+        {
+          "workspaceId": "cognitive-lab",
+          "tabId": "reasoning",
+          "label": "Рассуждение и эпистемика",
+          "count": 30,
+          "featureIds": [
+            "experimental",
+            "steelman",
+            "bayesian-judge",
+            "blind-eval",
+            "credibility",
+            "calibration",
+            "consistency",
+            "frame-tracker",
+            "stance-drift",
+            "insight-bus",
+            "entanglement",
+            "anchoring",
+            "belief-mining",
+            "expert-witness",
+            "rhetoric",
+            "bias-profiler",
+            "incentive-detector",
+            "stakeholder",
+            "persona-mixer",
+            "bop-tracker",
+            "got-deliberation",
+            "shadow-opponent",
+            "adversarial-source",
+            "vuln-targeting",
+            "justification",
+            "logical-form",
+            "what-if",
+            "counterfactual",
+            "simulation",
+            "gov-stress-test"
+          ]
+        },
+        {
+          "workspaceId": "cognitive-lab",
+          "tabId": "research",
+          "label": "Исследования и открытия",
+          "count": 21,
+          "featureIds": [
+            "knowledge-generator",
+            "research-gemini",
+            "stochastic-search",
+            "stochastic-exclusion-search",
+            "role-stochastic-search",
+            "research-engine",
+            "component-enriched-knowledge",
+            "topic-research",
+            "concept-blender",
+            "research-cockpit",
+            "debate-system-research",
+            "research-reports",
+            "research-advanced",
+            "hypothesis-gen",
+            "rival-labs",
+            "rivals-catalog",
+            "eval-datasets",
+            "routing-experiments",
+            "playground",
+            "ab-testing",
+            "prompt-audit"
+          ]
+        },
+        {
+          "workspaceId": "cognitive-lab",
+          "tabId": "strategy",
+          "label": "Стратегия и прогнозирование",
+          "count": 4,
+          "featureIds": [
+            "outcome-forecaster",
+            "minimax-planner",
+            "similarity",
+            "drift-detector"
+          ]
+        },
+        {
+          "workspaceId": "cognitive-lab",
+          "tabId": "techniques",
+          "label": "Библиотека техник",
+          "count": 58,
+          "featureIds": [
+            "cross-examination",
+            "delta-focusing",
+            "vulnerability-targeting",
+            "agreement-anchoring",
+            "graph-minimax",
+            "burden-of-proof",
+            "consistency-check",
+            "credibility-scoring",
+            "causal-graph",
+            "pre-publish-critic",
+            "fact-checking",
+            "epistemic-calibration",
+            "socratic-pivot",
+            "concession-engine",
+            "bayesian-judges",
+            "dpo-sampler",
+            "critic",
+            "pivot",
+            "concession",
+            "triangulation",
+            "empathy",
+            "heat",
+            "sentinel",
+            "redundancy",
+            "replay",
+            "enthymeme",
+            "multi-hop",
+            "bias-exploit",
+            "interrupt",
+            "frame",
+            "rhetorical-device",
+            "narrative-arc",
+            "abstraction-ladder",
+            "role-reversal",
+            "fog-of-war",
+            "evidence-revelation",
+            "humor",
+            "status-dynamics",
+            "style-matching",
+            "dynamic-persona",
+            "strategist",
+            "whisper-channels",
+            "alliance",
+            "prediction-market",
+            "rtom",
+            "strategy-fingerprint",
+            "objection-anticipation",
+            "evidence-triangulation",
+            "hegelian-synthesis",
+            "uncertainty-propagation",
+            "rhetoric-safety",
+            "blind-evaluation",
+            "bidding-time",
+            "adaptive-order",
+            "executable-evidence",
+            "hidden-incentives",
+            "semantic-blending",
+            "judge-deliberation"
+          ]
+        },
+        {
+          "workspaceId": "cognitive-lab",
+          "tabId": "builder",
+          "label": "Конструктор",
+          "count": 1,
+          "featureIds": [
+            "builder"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agents",
+      "homePath": "/agents",
+      "count": 24,
+      "role": "Каталог агентов, идентичность, runtime, команды и экосистема",
+      "tabs": [
+        {
+          "workspaceId": "agents",
+          "tabId": "directory",
+          "label": "Каталог и идентичность",
+          "count": 6,
+          "featureIds": [
+            "agents",
+            "roles",
+            "agent-comparison",
+            "agent-protocol",
+            "persona-picker",
+            "skills"
+          ]
+        },
+        {
+          "workspaceId": "agents",
+          "tabId": "runtime",
+          "label": "Работа агентов",
+          "count": 6,
+          "featureIds": [
+            "autonomy",
+            "presence",
+            "agent-journal",
+            "assistant-admin",
+            "mission",
+            "meta-agent"
+          ]
+        },
+        {
+          "workspaceId": "agents",
+          "tabId": "teams",
+          "label": "Команды и флот",
+          "count": 9,
+          "featureIds": [
+            "roles-consortia",
+            "fleet",
+            "fleet-crews",
+            "fleet-councils",
+            "fleet-graphs",
+            "fleet-persona",
+            "fleet-interop",
+            "fleet-frontier",
+            "companies"
+          ]
+        },
+        {
+          "workspaceId": "agents",
+          "tabId": "ecosystem",
+          "label": "Экосистема",
+          "count": 3,
+          "featureIds": [
+            "agent-marketplace",
+            "persona-marketplace",
+            "leaderboard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge",
+      "homePath": "/knowledge",
+      "count": 18,
+      "role": "База знаний, графы, память и provenance",
+      "tabs": [
+        {
+          "workspaceId": "knowledge",
+          "tabId": "library",
+          "label": "База знаний",
+          "count": 6,
+          "featureIds": [
+            "knowledge",
+            "wiki",
+            "wiki-brain",
+            "knowledge-gap-discovery",
+            "provenance",
+            "tutorials"
+          ]
+        },
+        {
+          "workspaceId": "knowledge",
+          "tabId": "graphs",
+          "label": "Графы знаний",
+          "count": 7,
+          "featureIds": [
+            "ai-graph-builder",
+            "topic-graph",
+            "nav-graph",
+            "graph-studio",
+            "universal-graph",
+            "crystals",
+            "junctions"
+          ]
+        },
+        {
+          "workspaceId": "knowledge",
+          "tabId": "memory",
+          "label": "Память",
+          "count": 5,
+          "featureIds": [
+            "memory-center",
+            "memory",
+            "memory-palace",
+            "federated-memory",
+            "memory-export-import"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "homePath": "/project-os",
+      "count": 32,
+      "role": "Архитектура проекта, наблюдаемость, надёжность, платформа и расширения",
+      "tabs": [
+        {
+          "workspaceId": "engineering",
+          "tabId": "architecture",
+          "label": "Архитектура и проект",
+          "count": 8,
+          "featureIds": [
+            "project-os",
+            "dependency-map",
+            "architecture-map",
+            "service-registry",
+            "topology-templates",
+            "arch-review",
+            "contribution-graph",
+            "component-registry"
+          ]
+        },
+        {
+          "workspaceId": "engineering",
+          "tabId": "observability",
+          "label": "Наблюдаемость",
+          "count": 17,
+          "featureIds": [
+            "graph-workbench",
+            "defect-map",
+            "logs",
+            "debugger",
+            "router-trace",
+            "health",
+            "system-health",
+            "docs-health",
+            "pressure",
+            "runtime-pressure",
+            "diagnostics",
+            "state-inspector",
+            "performance-profiler",
+            "shadow",
+            "causal-debugger",
+            "obs-gaps",
+            "custom-metrics"
+          ]
+        },
+        {
+          "workspaceId": "engineering",
+          "tabId": "reliability",
+          "label": "Надёжность и SRE",
+          "count": 3,
+          "featureIds": [
+            "lenses",
+            "exceptions",
+            "sre"
+          ]
+        },
+        {
+          "workspaceId": "engineering",
+          "tabId": "platform",
+          "label": "Платформа и расширения",
+          "count": 4,
+          "featureIds": [
+            "cache",
+            "plugin-sdk",
+            "adapters",
+            "portability"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "label": "Administration",
+      "homePath": "/keys",
+      "count": 44,
+      "role": "Провайдеры, расходы, интеграции, безопасность и настройки",
+      "tabs": [
+        {
+          "workspaceId": "administration",
+          "tabId": "providers",
+          "label": "Провайдеры и модели",
+          "count": 15,
+          "featureIds": [
+            "keys",
+            "google-studio",
+            "google-cache",
+            "pools",
+            "groups",
+            "key-notes",
+            "rotations",
+            "smart-routing",
+            "routing",
+            "provider-dashboard",
+            "model-explorer",
+            "provider-marketplace",
+            "groq-speed",
+            "nvidia-enterprise",
+            "openrouter"
+          ]
+        },
+        {
+          "workspaceId": "administration",
+          "tabId": "usage",
+          "label": "Использование и расходы",
+          "count": 8,
+          "featureIds": [
+            "analytics",
+            "pricing",
+            "budget",
+            "cost-analytics",
+            "cost-optimization",
+            "budget-alerts",
+            "costs",
+            "key-usage-analytics"
+          ]
+        },
+        {
+          "workspaceId": "administration",
+          "tabId": "integrations",
+          "label": "Интеграции и плагины",
+          "count": 7,
+          "featureIds": [
+            "template-sharing",
+            "session-bindings",
+            "connectors",
+            "mcp",
+            "webhooks",
+            "plugins",
+            "plugin-marketplace"
+          ]
+        },
+        {
+          "workspaceId": "administration",
+          "tabId": "security",
+          "label": "Безопасность и управление",
+          "count": 8,
+          "featureIds": [
+            "guardians",
+            "policies",
+            "policy-editor",
+            "audit",
+            "governance",
+            "guardrails",
+            "security",
+            "approvals"
+          ]
+        },
+        {
+          "workspaceId": "administration",
+          "tabId": "settings",
+          "label": "Настройки и данные",
+          "count": 6,
+          "featureIds": [
+            "settings",
+            "history",
+            "export-import",
+            "time-machine",
+            "prompts",
+            "prompt-versions"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationLayers": [
+    {
+      "id": "workspace-switcher",
+      "level": 1,
+      "role": "six canonical workspaces",
+      "owner": "workspace-shell",
+      "behavior": "select one active workspace; each workspace has a defined home route"
+    },
+    {
+      "id": "workspace-tabs",
+      "level": 2,
+      "role": "28 primary tabs",
+      "owner": "active-workspace",
+      "behavior": "show tabs for the selected workspace; tabs group features and do not create new feature identities"
+    },
+    {
+      "id": "feature-navigation",
+      "level": 3,
+      "role": "281 canonical feature destinations",
+      "owner": "workspace-tab",
+      "behavior": "feature row retains canonical featureId and existing route; tabs may show a list, grouped tiles, or search-filtered list"
+    },
+    {
+      "id": "global-utility",
+      "level": "global",
+      "role": "cross-workspace actions and utilities",
+      "owner": "application-shell",
+      "items": [
+        "global command/navigation entry point",
+        "global notifications/approvals",
+        "assistant access",
+        "user Quick Access",
+        "global search as a future decision"
+      ],
+      "behavior": "available without changing feature ownership"
+    },
+    {
+      "id": "contextual-navigation",
+      "level": "contextual",
+      "role": "related feature/deep links",
+      "owner": "source-domain-feature",
+      "behavior": "secondary links from dashboards, agents, tasks, projects, debates and knowledge objects; never duplicate canonical ownership"
+    },
+    {
+      "id": "component-passports",
+      "level": "catalogue",
+      "role": "component documentation and status",
+      "owner": "Component Registry",
+      "count": 8,
+      "routePattern": "/components/{passportId}",
+      "behavior": "link from relevant feature or registry; not counted as workspace features"
+    },
+    {
+      "id": "plugin-contributions",
+      "level": "extension",
+      "role": "dynamic plugin navigation",
+      "owner": "plugin",
+      "routePattern": "/plugin/{panelId}",
+      "behavior": "render in a separately identified extension area or relevant workspace only when plugin metadata explicitly declares placement; no forced static assignment"
+    },
+    {
+      "id": "compatibility-routes",
+      "level": "compatibility",
+      "role": "existing direct URLs, redirects, nested and legacy routes",
+      "owner": "router",
+      "behavior": "preserve independently from visual menu hierarchy"
+    }
+  ],
+  "workspaceSwitcher": {
+    "type": "six-item primary navigation",
+    "defaultWorkspace": "workspace",
+    "homeRoutes": {
+      "workspace": "/",
+      "cognitive-lab": "/synthesis",
+      "agents": "/agents",
+      "knowledge": "/knowledge",
+      "engineering": "/project-os",
+      "administration": "/keys"
+    },
+    "desktop": "persistent left rail or compact workspace switcher plus workspace tabs",
+    "mobile": "workspace selector plus dedicated tab drawer/sheet; BottomNav remains a small shortcut bar and must not replace full navigation"
+  },
+  "tabPresentation": {
+    "desktop": "workspace header with tab strip or grouped secondary navigation; active workspace only",
+    "mobile": "workspace selector followed by tab list; feature list in page/sheet",
+    "defaultTab": "workspace-defined home tab",
+    "persistence": "active workspace/tab UI preference is a proposal; do not reuse domain chat/debate/project session state"
+  },
+  "globalUtilities": {
+    "commandPalette": {
+      "target": "one canonical global command/navigation surface",
+      "currentState": "two overlapping implementations detected in Pass51",
+      "proposal": "consolidate or explicitly separate before rollout",
+      "status": "not approved"
+    },
+    "searchCenter": {
+      "targetPath": "/search",
+      "currentState": "not registered per Pass45",
+      "proposal": "global cross-source search utility, not a seventh workspace",
+      "status": "not approved"
+    },
+    "quickAccess": {
+      "currentState": "pinned/recent IDs in local UI state",
+      "proposal": "retain as user shortcut layer independent of ownership",
+      "status": "preserve concept; implementation details not approved"
+    },
+    "assistantDock": {
+      "currentState": "ChatDock global shell surface",
+      "proposal": "retain as global assistant access, independent of workspace hierarchy"
+    }
+  },
+  "presentationPrinciples": [
+    "Every canonical feature has exactly one primary workspace/tab owner.",
+    "A feature may have multiple contextual links without acquiring multiple owners.",
+    "Canonical featureId and existing URL remain stable; visible label and grouping can change independently.",
+    "Visibility, route reachability, passport visibility and implementation readiness are independent dimensions.",
+    "Plugin entries remain dynamic and plugin-owned unless an explicit placement contract exists.",
+    "Mobile navigation is a responsive presentation of the same ownership model, not a reduced feature inventory.",
+    "Quick Access, command palette, breadcrumbs and contextual links are entry mechanisms, not registries of feature ownership."
+  ],
+  "preservedCompatibility": {
+    "canonicalRoutes": 281,
+    "passportDetailRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic /plugin/{panelId}",
+    "redirectTargets": [
+      {
+        "from": "/dashboard",
+        "to": "/",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/events",
+        "to": "/timeline",
+        "targetKind": "legacy"
+      },
+      {
+        "from": "/message-search",
+        "to": "/chat",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/chat-export",
+        "to": "/chat",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/debate-runtime",
+        "to": "/debate?mode=runtime",
+        "targetKind": "canonical-path-with-query",
+        "pathPart": "/debate",
+        "query": "mode=runtime"
+      },
+      {
+        "from": "/topic-suggester",
+        "to": "/topics",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/debates/live",
+        "to": "/debates/arena",
+        "targetKind": "nested"
+      }
+    ]
+  },
+  "decisionsNotApproved": [
+    "Final desktop visual arrangement (persistent rail vs expandable workspace selector).",
+    "Whether workspace tabs render as top horizontal tabs, secondary sidebar sections, or both responsively.",
+    "Whether Search Center /search is added.",
+    "Whether CommandPalette implementations are consolidated into one component or separated by explicit roles.",
+    "Plugin workspace placement metadata and fallback area.",
+    "Active workspace/tab persistence policy.",
+    "Which five or fewer mobile shortcuts belong in BottomNav."
+  ],
+  "evidence": {
+    "basedOn": [
+      "Pass47 full 281-feature workspace/tab matrix",
+      "Pass50 menu-route reconciliation",
+      "Pass51 surface ownership/reachability audit"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  }
+}
