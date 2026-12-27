@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-project-control-dashboard",
   "id": "email-2026-12-27-project-control-dashboard",
   "title": "Self-sent email archive — Development Dashboard concept and historical project menu",
   "author": "Email archive",
