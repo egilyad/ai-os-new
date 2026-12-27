@@ -1,0 +1,121 @@
+{
+  "pass": 61,
+  "title": "Workspace Identity & Iconography System",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "proposal-not-approved-documentation-only",
+  "sourcePasses": [
+    56,
+    60
+  ],
+  "inventory": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "groupedTechniques": 58
+  },
+  "workspaces": [
+    {
+      "id": "workspace",
+      "name": "Workspace",
+      "tabs": 6,
+      "features": 32,
+      "routeReference": "/",
+      "concept": "Daily work and active flow",
+      "iconCandidate": "panels-top-left",
+      "accentToken": "workspace",
+      "accentReference": "#6486A8"
+    },
+    {
+      "id": "cognitive-lab",
+      "name": "Cognitive Lab",
+      "tabs": 6,
+      "features": 131,
+      "routeReference": "/synthesis",
+      "concept": "Inquiry, reasoning, synthesis",
+      "iconCandidate": "brain-circuit",
+      "accentToken": "cognitive",
+      "accentReference": "#9476B8"
+    },
+    {
+      "id": "agents",
+      "name": "Agents",
+      "tabs": 4,
+      "features": 24,
+      "routeReference": "/agents",
+      "concept": "Agent identities and coordinated action",
+      "iconCandidate": "bot",
+      "accentToken": "agents",
+      "accentReference": "#568F83"
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge",
+      "tabs": 3,
+      "features": 18,
+      "routeReference": "/knowledge",
+      "concept": "Connected knowledge and memory",
+      "iconCandidate": "network",
+      "accentToken": "knowledge",
+      "accentReference": "#78966B"
+    },
+    {
+      "id": "engineering",
+      "name": "Engineering",
+      "tabs": 4,
+      "features": 32,
+      "routeReference": "/project-os",
+      "concept": "Architecture and system construction",
+      "iconCandidate": "blocks",
+      "accentToken": "engineering",
+      "accentReference": "#6F8298"
+    },
+    {
+      "id": "administration",
+      "name": "Administration",
+      "tabs": 5,
+      "features": 44,
+      "routeReference": "/keys",
+      "concept": "Control plane and configuration",
+      "iconCandidate": "sliders-horizontal",
+      "accentToken": "administration",
+      "accentReference": "#B18A55"
+    }
+  ],
+  "productFoundation": {
+    "canvas": "#FAF9F5",
+    "secondarySurface": "#F4F2EC",
+    "primaryInk": "#141413",
+    "brandAccent": "#D97757",
+    "brandAccentStrong": "#C96442"
+  },
+  "rules": {
+    "identityOnly": "Workspace colors and icons are navigation identity, not status semantics or global themes.",
+    "colorNotSoleSignal": true,
+    "iconFamily": "Lucide",
+    "geometry": "Consistent squircle-like surfaces",
+    "responsive": "Same identity semantics across desktop, tablet, and mobile",
+    "routeAuthority": "URL/router metadata remains authoritative",
+    "plugins": "Dynamic plugin contributions remain outside the static 281-feature inventory"
+  },
+  "openDecisions": [
+    "Final icon choices",
+    "Final accent values and contrast verification",
+    "Desktop rail dimensions and collapse behavior",
+    "Tablet compact rail versus overlay",
+    "Mobile drill-in versus accordion",
+    "Motion tokens and metadata density",
+    "Runtime implementation approval"
+  ],
+  "verification": {
+    "sourceChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2ERun": false,
+    "inventoryReconciled": true
+  }
+}
