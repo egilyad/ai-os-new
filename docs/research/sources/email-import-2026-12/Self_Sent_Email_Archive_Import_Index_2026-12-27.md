@@ -113,3 +113,15 @@ This index is the canonical map from the self-sent email batch to the material n
 ## 6. Attachment access reconciliation — 27 December 2026
 
 The temporary copies of several attachments had expired, but the original Gmail attachments were successfully re-read. The [attachment access register](EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md) records the recovered Droidance and Claude audit notes, the 28-file full-audit ZIP, the 39-file Gemini component package, Gemini research and specification ZIPs, AgentPark exports, and duplicate handling. **No SuperAgents OS-relevant attachment is currently confirmed inaccessible.** Raw/private or See Guru-only material remains deliberately excluded; this is not an unavailable queue.
+
+
+## 7. Additional recovered material — 27 December 2026
+
+The second completeness pass found four canonical source documents that were not listed in the first index version:
+
+- [Discussion history summary, 2 November–5 December](architecture/Discussion_History_Summary_2026-11-02_to_12-05.md) — historical project context and recovered discussion topics; not a current-state report.
+- [AI projects and tools catalog, 5 November–5 December](architecture/AI_Projects_and_Tools_Catalog_2026-11-05_to_12-05.md) — catalogue of discussed systems and tools; not a verified inventory.
+- [Stochastic Search deep technical research](stochastic-search/STOCHASTIC_SEARCH_DEEP_TECHNICAL_RESEARCH_RU.md) — full final report section recovered from the 15 December email body.
+- [Stochastic Search architecture and implementation specification v2.0](stochastic-search/STOCHASTIC_SEARCH_ARCHITECTURE_AND_IMPLEMENTATION_SPEC_RU.md) — full final specification section recovered from the same email body.
+
+The two Stochastic Search deliverables were absent as standalone files in the existing email-import folder despite related SES/Role Stochastic documents being present. They are now retained separately to avoid conflating distinct artifacts. One grouped Inbox record was added; all four sources remain review/analyzing.

@@ -1126,6 +1126,81 @@
           "note": "Проверены вложения Gmail; доступные источники восстановлены, очередь недоступных OS-материалов пуста."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/architecture/Discussion_History_Summary_2026-11-02_to_12-05.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Материал восстановлен из self-sent Gmail и сохранён как исторический источник. Требуется тематическая проверка и сверка с текущим main; не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Выполнен дополнительный проход полноты импорта; источник добавлен в Inbox/Research."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/architecture/AI_Projects_and_Tools_Catalog_2026-11-05_to_12-05.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Материал восстановлен из self-sent Gmail и сохранён как исторический источник. Требуется тематическая проверка и сверка с текущим main; не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Выполнен дополнительный проход полноты импорта; источник добавлен в Inbox/Research."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/stochastic-search/STOCHASTIC_SEARCH_DEEP_TECHNICAL_RESEARCH_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Материал восстановлен из self-sent Gmail и сохранён как исторический источник. Требуется тематическая проверка и сверка с текущим main; не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Выполнен дополнительный проход полноты импорта; источник добавлен в Inbox/Research."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/stochastic-search/STOCHASTIC_SEARCH_ARCHITECTURE_AND_IMPLEMENTATION_SPEC_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Материал восстановлен из self-sent Gmail и сохранён как исторический источник. Требуется тематическая проверка и сверка с текущим main; не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Выполнен дополнительный проход полноты импорта; источник добавлен в Inbox/Research."
+        }
+      ]
+    },
+    "website/dev-hub/inbox/email-2026-12-27-historical-and-stochastic-search.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Материал восстановлен из self-sent Gmail и сохранён как исторический источник. Требуется тематическая проверка и сверка с текущим main; не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Выполнен дополнительный проход полноты импорта; источник добавлен в Inbox/Research."
+        }
+      ]
     }
   }
 }

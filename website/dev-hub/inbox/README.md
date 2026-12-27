@@ -79,7 +79,7 @@ The chronology distinguishes user-confirmed historical intent from Meta AI's gen
 
 A curated set of materials from 70 self-sent Gmail threads dated within the previous 30 days has been added. The complete scope, duplicate handling, existing-library matches and exclusions are documented in [the email archive import index](../../../docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md).
 
-### Six new intake records
+### Seven new intake records
 
 - [Cognitive components and research systems](email-2026-12-27-cognitive-components.md)
 - [Android, desktop and agent platforms](email-2026-12-27-agent-platforms.md)
@@ -87,6 +87,7 @@ A curated set of materials from 70 self-sent Gmail threads dated within the prev
 - [Project audits and architecture reviews](email-2026-12-27-project-audits.md)
 - [Gemini code and implementation-spec archives](email-2026-12-27-reference-archives.md)
 - [Complete import and deduplication index](email-2026-12-27-import-index.md)
+- [Historical catalogue and Stochastic Search deliverables](email-2026-12-27-historical-and-stochastic-search.md)
 
 All six records use Inbox moderation state `review`, document lifecycle `analyzing`, author attribution `Email archive`, and contribution outcome `proposed`. They are grouped intake records, not six claims of agent activity. No material was automatically accepted or transferred to Knowledge Vault.
 
