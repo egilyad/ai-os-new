@@ -26,6 +26,8 @@
       "date": "2026-12-27",
       "taskId": "task-example-123",
       "state": "review",
+      "lifecycleStatus": "analyzing",
+      "lifecycleStatus": "analyzing",
       "contribution": {
         "kind": "research",
         "outcome": "completed",
@@ -42,7 +44,9 @@
 - `taskId` — необязательный ID существующей задачи Agent Work Queue. При импорте проверяется по текущему публичному списку задач.
 - `title`, `author`, `type`, `source`, `direction`, `summary`, `value`, `date` — обязательные поля.
 - `type`: `github`, `news`, `research`, `email`, `response`, `other`.
-- `state`: `new`, `review`, `accepted`, `rejected`; по умолчанию `review`.
+- `state`: `new`, `review`, `accepted`, `rejected`; по умолчанию `review`. Это статус обработки Inbox.
+- `lifecycleStatus` — необязательный общий статус материала: `new`, `viewed`, `analyzing`, `in_development`, `in_review`, `current`, `needs_update`, `blocked`, `outdated`, `archived`; по умолчанию `new`. Это статус обработки Inbox.
+- `lifecycleStatus` — необязательный общий статус материала: `new`, `viewed`, `analyzing`, `in_development`, `in_review`, `current`, `needs_update`, `blocked`, `outdated`, `archived`; по умолчанию `new`.
 - необязательный `contribution`: `kind` — `research`, `audit`, `implementation`, `review`, `documentation`, `experiment`; `outcome` — `proposed`, `completed`, `verified`; `evidence` — до 10 HTTP(S)-ссылок на PR, commit, отчёт, тест или артефакт.
 
 Пакет может содержать массив до 50 элементов. Импортёр проверяет обязательные поля, типы, HTTP(S)-источник, длину текста, допустимый статус, существование `taskId` в Work Queue и дубли по ID/URL. Невалидные элементы пропускаются с отчётом; валидные сохраняются как локальные черновики. Поле `contribution` необязательно и не меняет обязательные поля Agent Intake v1.
