@@ -151,6 +151,21 @@
           "note": "Импортировано в Dev Hub; ожидает проверки первоисточников."
         }
       ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Technical_Chronology_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Техническая хронология переписки: debate system, quality patterns, agent capabilities, computer-use и направления PC/Android; исторический контекст, не текущая спецификация.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано в Dev Hub; отделены пользовательские заявления от AI-интерпретаций."
+        }
+      ]
     }
   }
 }
