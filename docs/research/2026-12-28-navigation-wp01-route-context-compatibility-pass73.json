@@ -1,0 +1,81 @@
+{
+  "pass": 73,
+  "status": "proposal-only",
+  "scope": "WP01 navigation",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "inputs": [
+    "pass71 inventory and ownership",
+    "pass72 descriptor review",
+    "src/routes.tsx",
+    "src/route-registry.tsx"
+  ],
+  "rules": [
+    {
+      "kind": "primary",
+      "rule": "Resolve registered route using router matching semantics; project feature ownership from descriptor."
+    },
+    {
+      "kind": "redirect",
+      "rule": "Let router perform existing redirect; resolve resulting location. Record source separately only if observed."
+    },
+    {
+      "kind": "nested",
+      "rule": "Use explicit Pass72 route-to-panel mapping; ambiguous ownership remains unresolved."
+    },
+    {
+      "kind": "passport",
+      "rule": "Resolve passport ID through passport registry; do not treat detail as a new feature."
+    },
+    {
+      "kind": "plugin",
+      "rule": "Resolve dynamic panel ID through plugin registry; missing plugin remains unavailable."
+    },
+    {
+      "kind": "legacy",
+      "rule": "Keep chat-admin and timeline reachable; ownership unresolved pending decision."
+    },
+    {
+      "kind": "unknown",
+      "rule": "Use existing not-found behavior; never infer ownership from path prefix."
+    }
+  ],
+  "context": {
+    "fields": [
+      "location.pathname",
+      "location.search",
+      "location.hash",
+      "routeKind",
+      "featureId?",
+      "workspaceId?",
+      "tabId?",
+      "panelId?",
+      "passportId?",
+      "pluginId?",
+      "diagnostics"
+    ],
+    "authority": "router location; read-only projections",
+    "unknownOwnership": null
+  },
+  "constraints": [
+    "No synthetic routes or /search",
+    "No seventh workspace or last-route persistence",
+    "Menu visibility, reachability, readiness, flags and runtime availability are independent",
+    "Do not promise query/hash preservation across existing redirects; verify actual router behavior",
+    "No runtime changes before NAV-027 approval"
+  ],
+  "checks": [
+    "Primary route and direct deep link",
+    "Redirect including /debate-runtime?mode=runtime",
+    "Nested /diagnostics/memory ownership",
+    "Passport detail and unknown passport",
+    "Installed and missing plugin",
+    "Legacy /timeline and /chat-admin",
+    "Unknown path and browser back/forward",
+    "Query/hash and redirect behavior"
+  ],
+  "verification": "Documentation only; runtime tests not run"
+}
