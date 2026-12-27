@@ -114,7 +114,7 @@
 | `/services/connectors` | direct `ConnectorsPanel` lazy component | nested |
 | `/services/mcp` | direct `MCPPanel` lazy component | nested |
 
-Итого: 17 nested path records, включая отдельный redirect `/debates/live` в общей compatibility inventory.
+Итого: 17 nested panel paths. Redirect `/debates/live` учитывается отдельно среди 7 redirect records.
 
 Эти пути не создают новые feature IDs. Некоторые используют `Panel(key)`, другие напрямую рендерят lazy components; значит route→panel mapping нельзя выводить только из `PANEL_COMPONENTS`.
 
@@ -182,7 +182,7 @@ Pass44 установил, что встроенный `PluginLoader.load()` н�
 | Root special route | 1 (`/`) |
 | `/search` | absent |
 
-Число 17 для nested compatibility включает path `/debates/live`, который технически реализован как redirect; поэтому в типизированном route inventory его следует классифицировать как `redirect` с nested path namespace, а не как panel route.
+Число 17 для nested panel paths не включает `/debates/live`: этот URL учитывается отдельно как redirect. В типизированном route inventory его следует классифицировать как `redirect` с nested path namespace, а не как panel route.
 
 ## 12. Verification & implementation boundary
 
