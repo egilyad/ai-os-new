@@ -1,0 +1,250 @@
+{
+  "pass": 72,
+  "title": "Navigation Descriptor Contract & Ownership Review",
+  "status": "documentation-proposal",
+  "inputs": {
+    "pass71": "d4c60fec024c58b53c39c46afc05a909f31c4478",
+    "routes": "e9ebeb242f6faed2dbd51ffbd69b9d25f046216d",
+    "registry": "d1aff5fb6c2a7ac749920502ee5b9e404c4d6cf9"
+  },
+  "componentRegistry": {
+    "featureId": "component-registry",
+    "registeredPath": "/components",
+    "priorBlueprintPath": "/component-registry",
+    "resolution": "Source registry declares /components; no alias established by this review.",
+    "source": "src/route-registry.tsx:12-24",
+    "workspaceId": "engineering",
+    "tabId": "architecture"
+  },
+  "nested": [
+    {
+      "path": "/debates/arena",
+      "panelTarget": "debate",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/debates/replay",
+      "panelTarget": "debate-replay",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/debates/tournament",
+      "panelTarget": "debate-tournament",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/debates/history",
+      "panelTarget": "debate-history",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/debates/analysis",
+      "panelTarget": "debate-analysis",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/debates/graph",
+      "panelTarget": "argument-graph",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/debates/topics",
+      "panelTarget": "topics",
+      "workspaceId": "cognitive-lab",
+      "tabId": "debate-studio",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/diagnostics/logs",
+      "panelTarget": "logs",
+      "workspaceId": "engineering",
+      "tabId": "observability",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/diagnostics/health",
+      "panelTarget": "health",
+      "workspaceId": "engineering",
+      "tabId": "observability",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/diagnostics/system",
+      "panelTarget": "system-health",
+      "workspaceId": "engineering",
+      "tabId": "observability",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/diagnostics/traces",
+      "panelTarget": "debugger",
+      "workspaceId": "engineering",
+      "tabId": "observability",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/diagnostics/memory",
+      "panelTarget": "memory",
+      "workspaceId": "knowledge",
+      "tabId": "memory",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/diagnostics/aquarium",
+      "panelTarget": "aquarium",
+      "workspaceId": "workspace",
+      "tabId": "work",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/services/keys",
+      "panelTarget": "keys",
+      "workspaceId": "administration",
+      "tabId": "providers",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/services/groups",
+      "panelTarget": "groups",
+      "workspaceId": "administration",
+      "tabId": "providers",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/services/connectors",
+      "panelTarget": "connectors",
+      "workspaceId": "administration",
+      "tabId": "integrations",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    },
+    {
+      "path": "/services/mcp",
+      "panelTarget": "mcp",
+      "workspaceId": "administration",
+      "tabId": "integrations",
+      "contextStatus": "proposed-by-panel-target",
+      "evidence": "src/routes.tsx",
+      "note": "Panel target is not proof of identical session or redirect semantics."
+    }
+  ],
+  "legacy": [
+    {
+      "path": "/chat-admin",
+      "context": "unresolved",
+      "reason": "Direct ChatAdminPanel; no canonical feature ownership established."
+    },
+    {
+      "path": "/timeline",
+      "context": "unresolved",
+      "reason": "Direct EventsTimeline; no canonical feature ownership established."
+    }
+  ],
+  "redirects": [
+    {
+      "from": "/dashboard",
+      "to": "/",
+      "kind": "redirect"
+    },
+    {
+      "from": "/events",
+      "to": "/timeline",
+      "kind": "redirect"
+    },
+    {
+      "from": "/message-search",
+      "to": "/chat",
+      "kind": "redirect"
+    },
+    {
+      "from": "/chat-export",
+      "to": "/chat",
+      "kind": "redirect"
+    },
+    {
+      "from": "/debate-runtime",
+      "to": "/debate?mode=runtime",
+      "kind": "redirect"
+    },
+    {
+      "from": "/topic-suggester",
+      "to": "/topics",
+      "kind": "redirect"
+    },
+    {
+      "from": "/debates/live",
+      "to": "/debates/arena",
+      "kind": "nested redirect"
+    }
+  ],
+  "contract": {
+    "feature": [
+      "featureId",
+      "workspaceId",
+      "tabId",
+      "registeredPath",
+      "panelBinding",
+      "componentId"
+    ],
+    "route": [
+      "routeClass",
+      "path",
+      "target",
+      "contextEvidence"
+    ],
+    "rules": [
+      "Read-only projection; no registry mutation.",
+      "Separate feature, panel, passport and route identities.",
+      "Router location authoritative; no URL generation from IDs.",
+      "Nested panel target provides candidate context only.",
+      "Preserve query/hash behavior as implemented; verify before cutover.",
+      "Plugin placement dynamic; unknown routes have no guessed owner."
+    ]
+  },
+  "implementationApproved": false,
+  "sourceChanges": false,
+  "runtimeTested": false
+}
