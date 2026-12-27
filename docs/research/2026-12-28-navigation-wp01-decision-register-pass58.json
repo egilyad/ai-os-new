@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 1,
+  "pass": 58,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Navigation Decision Register",
+  "status": "consolidated-decision-register-documentation-only",
+  "sourcePasses": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic"
+  },
+  "statusDefinitions": {
+    "baseline-confirmed": "Reconciled inventory or explicit preserved scope; not a claim of runtime implementation.",
+    "architecture-invariant": "A constraint that future implementation must preserve.",
+    "target-structure-confirmed": "Agreed target hierarchy, with detailed presentation still open.",
+    "design-direction-confirmed": "Design direction is established; exact tokens/layout still require implementation review.",
+    "architecture-invariant-with-label-review": "Core data source rule established; presentation details remain open.",
+    "target-requirement": "Acceptance requirement for future implementation.",
+    "proposal-unapproved": "Candidate or design proposal; requires explicit approval.",
+    "explicitly-not-approved": "Must not be implemented unless separately approved.",
+    "not-approved": "Implementation gate remains closed.",
+    "pending-implementation": "Verification has not been performed; becomes actionable after approval and implementation."
+  },
+  "decisions": [
+    {
+      "id": "NAV-001",
+      "area": "Information architecture",
+      "title": "Six workspaces / 28 tabs / 281 canonical features",
+      "status": "baseline-confirmed",
+      "decision": "Preserve the frozen six-workspace, 28-tab, 281-feature manifest without deleting, merging, or reassigning entries.",
+      "evidence": [
+        "Pass47 matrix",
+        "Pass52–57 reconciliations"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-002",
+      "area": "Information architecture",
+      "title": "58 techniques remain grouped",
+      "status": "baseline-confirmed",
+      "decision": "Keep all 58 generated techniques under Cognitive Lab → Technique Library; do not flatten into top-level workspace navigation.",
+      "evidence": [
+        "Pass47",
+        "Pass52",
+        "Pass56"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-003",
+      "area": "Route authority",
+      "title": "URL/router is authoritative",
+      "status": "architecture-invariant",
+      "decision": "Resolve active workspace, tab, and feature from route metadata and current location; do not infer ownership from pathname segments.",
+      "evidence": [
+        "Pass42–43",
+        "Pass53",
+        "Pass54",
+        "Pass55",
+        "Pass57"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-004",
+      "area": "Route compatibility",
+      "title": "Preserve existing route classes",
+      "status": "architecture-invariant",
+      "decision": "Retain canonical routes, aliases, redirects, nested and legacy routes, passports, and dynamic plugin routes with separate identity.",
+      "evidence": [
+        "Pass50",
+        "Pass52",
+        "Pass53",
+        "Pass57"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-005",
+      "area": "Ownership",
+      "title": "Navigation grouping does not redefine domain ownership",
+      "status": "architecture-invariant",
+      "decision": "Keep project/task/run/agent/chat/debate and other domain ownership in their specialized registries; navigation is a read-only presentation projection.",
+      "evidence": [
+        "Pass24–25",
+        "Pass32–34",
+        "Pass42–43",
+        "Pass54"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-006",
+      "area": "Feature descriptor",
+      "title": "Read-only descriptor projection",
+      "status": "architecture-invariant",
+      "decision": "Feature Descriptor is a projection of specialized registries, not a mutable mega-registry or new source of domain truth.",
+      "evidence": [
+        "Pass42–43",
+        "Pass54"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-007",
+      "area": "Global utilities",
+      "title": "Global utilities stay outside six workspaces",
+      "status": "architecture-invariant",
+      "decision": "Palette, notifications/approvals, assistant, and Quick Access are cross-workspace utilities; Search Center remains future/unapproved.",
+      "evidence": [
+        "Pass52",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-008",
+      "area": "Visual hierarchy",
+      "title": "Workspace → tab → feature hierarchy",
+      "status": "target-structure-confirmed",
+      "decision": "Present six peer workspaces, only active workspace tabs, and selected tab features; desktop/tablet/mobile share the same destinations.",
+      "evidence": [
+        "Pass52",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-009",
+      "area": "Theme",
+      "title": "Light default and warm-paper visual direction",
+      "status": "design-direction-confirmed",
+      "decision": "Retain light default and warm-paper/terracotta reference direction; Pass55 color values are design references, not applied theme changes.",
+      "evidence": [
+        "User project preferences",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-010",
+      "area": "Workspace entry",
+      "title": "Six workspace entry destinations",
+      "status": "proposal-unapproved",
+      "decision": "Pass56/57 list existing route references (/ , /synthesis, /agents, /knowledge, /project-os, /keys); final workspace-switch behavior still needs approval.",
+      "evidence": [
+        "Pass52",
+        "Pass56",
+        "Pass57"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-011",
+      "area": "Tab behavior",
+      "title": "28 tab destination behaviors",
+      "status": "proposal-unapproved",
+      "decision": "Pass56/57 candidate routes use first manifest feature only as a deterministic candidate. Decide per tab: explicit destination or grouping-only expander.",
+      "evidence": [
+        "Pass53",
+        "Pass56",
+        "Pass57"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-012",
+      "area": "Persistence",
+      "title": "Last workspace/tab/route restoration",
+      "status": "proposal-unapproved",
+      "decision": "Pass57 proposes no implicit persistence. Decide later whether workspace switching always opens its primary route or restores a last valid destination; keep preference state separate from domain sessions.",
+      "evidence": [
+        "Pass31",
+        "Pass36",
+        "Pass53",
+        "Pass57"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-013",
+      "area": "Desktop layout",
+      "title": "Persistent rail vs compact selector/header",
+      "status": "proposal-unapproved",
+      "decision": "Choose final desktop arrangement, rail width, collapsed behavior, and workspace/tab presentation.",
+      "evidence": [
+        "Pass52",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-014",
+      "area": "Tablet layout",
+      "title": "Tablet navigation mode",
+      "status": "proposal-unapproved",
+      "decision": "Choose compact rail, overlay, or another responsive mode while preserving route context.",
+      "evidence": [
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-015",
+      "area": "Mobile layout",
+      "title": "Mobile accordion vs drill-in sheet",
+      "status": "proposal-unapproved",
+      "decision": "Choose the navigation sheet interaction pattern; preserve same feature inventory and destinations as desktop.",
+      "evidence": [
+        "Pass51",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-016",
+      "area": "Mobile shortcuts",
+      "title": "BottomShortcutBar membership",
+      "status": "proposal-unapproved",
+      "decision": "Decide the curated shortcut set; BottomShortcutBar remains secondary and never replaces the full navigation hierarchy.",
+      "evidence": [
+        "Pass51",
+        "Pass52",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-017",
+      "area": "Command palette",
+      "title": "Single canonical palette host and shortcut owner",
+      "status": "proposal-unapproved",
+      "decision": "Target one global palette host/keyboard owner or explicitly separate roles; Pass51 detected two overlapping implementations, but runtime interaction was not tested.",
+      "evidence": [
+        "Pass30",
+        "Pass51",
+        "Pass52",
+        "Pass53",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-018",
+      "area": "Quick Access",
+      "title": "Quick Access placement and behavior",
+      "status": "proposal-unapproved",
+      "decision": "Preserve pinned/recent canonical feature IDs and resolve through canonical ID-to-route mapping; choose visual placement and final limits/presentation.",
+      "evidence": [
+        "Pass51",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-019",
+      "area": "Breadcrumbs",
+      "title": "Breadcrumb hierarchy and metadata source",
+      "status": "architecture-invariant-with-label-review",
+      "decision": "Build breadcrumbs from resolved route metadata, never pathname guessing; review final labels and whether all levels display on compact screens.",
+      "evidence": [
+        "Pass36",
+        "Pass53",
+        "Pass54",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-020",
+      "area": "Plugins",
+      "title": "Plugin placement metadata and fallback",
+      "status": "proposal-unapproved",
+      "decision": "Keep plugin routes dynamic and separate from the static 281 baseline; decide optional workspace/tab metadata and neutral Extensions fallback.",
+      "evidence": [
+        "Pass34",
+        "Pass50",
+        "Pass51",
+        "Pass53",
+        "Pass54"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-021",
+      "area": "Search",
+      "title": "Search Center /search",
+      "status": "explicitly-not-approved",
+      "decision": "Do not add /search or a seventh workspace unless separately approved; global search remains a future utility concept.",
+      "evidence": [
+        "Pass26",
+        "Pass30",
+        "Pass45",
+        "Pass52",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-022",
+      "area": "Component Registry",
+      "title": "Registry and passports are catalogue context",
+      "status": "architecture-invariant",
+      "decision": "Component Registry/passport detail routes remain catalogue/documentation context, not additional canonical workspace features.",
+      "evidence": [
+        "Pass18",
+        "Pass47",
+        "Pass50",
+        "Pass52",
+        "Pass56"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-023",
+      "area": "Feature status",
+      "title": "Do not normalize readiness and availability",
+      "status": "architecture-invariant",
+      "decision": "Menu visibility, feature flags, implementation readiness, runtime availability, passport status, and domain statuses remain distinct.",
+      "evidence": [
+        "Pass25",
+        "Pass34",
+        "Pass42",
+        "Pass50",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-024",
+      "area": "Navigation state",
+      "title": "Separate UI navigation state from domain sessions",
+      "status": "architecture-invariant",
+      "decision": "Workspace/tab/menu preferences must not reuse chat, debate, project, task, or agent execution session state; Workbench persistence remains a separate design.",
+      "evidence": [
+        "Pass23",
+        "Pass32",
+        "Pass37",
+        "Pass53",
+        "Pass57"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-025",
+      "area": "Accessibility",
+      "title": "Keyboard, focus, touch, reduced motion",
+      "status": "target-requirement",
+      "decision": "Implement semantic controls, accessible names, predictable Escape/focus restoration, touch targets, contrast, and reduced-motion behavior.",
+      "evidence": [
+        "Pass53",
+        "Pass55"
+      ],
+      "blocksImplementation": false
+    },
+    {
+      "id": "NAV-026",
+      "area": "Motion and visual detail",
+      "title": "Motion tokens, metadata density, semantic color mapping",
+      "status": "proposal-unapproved",
+      "decision": "Choose animation durations, feature metadata density, category color mapping, and final semantic token mapping; do not hardcode theme changes in this pass.",
+      "evidence": [
+        "Pass55"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-027",
+      "area": "Implementation",
+      "title": "Approval gate for runtime changes",
+      "status": "not-approved",
+      "decision": "All passes through Pass58 are documentation/design work. Runtime implementation requires separate explicit approval and a bounded file/test plan.",
+      "evidence": [
+        "Pass40",
+        "Pass43",
+        "Pass54–57"
+      ],
+      "blocksImplementation": true
+    },
+    {
+      "id": "NAV-028",
+      "area": "Verification",
+      "title": "Navigation acceptance and browser evidence",
+      "status": "pending-implementation",
+      "decision": "Before rollout, verify all 281 routes, 28 tab behaviors, deep links, Back/Forward, query/hash, redirects, passports, plugins, keyboard, and responsive context in tests/browser E2E.",
+      "evidence": [
+        "Pass38",
+        "Pass53",
+        "Pass55",
+        "Pass57"
+      ],
+      "blocksImplementation": true
+    }
+  ],
+  "summary": {
+    "total": 28,
+    "baselineOrInvariant": 14,
+    "unapprovedOrPending": 14,
+    "implementationBlocking": [
+      "NAV-010",
+      "NAV-011",
+      "NAV-012",
+      "NAV-013",
+      "NAV-014",
+      "NAV-015",
+      "NAV-016",
+      "NAV-017",
+      "NAV-018",
+      "NAV-020",
+      "NAV-026",
+      "NAV-027",
+      "NAV-028"
+    ]
+  },
+  "releaseGate": {
+    "implementationApproved": false,
+    "requiredBeforeImplementation": [
+      "NAV-010",
+      "NAV-011",
+      "NAV-013",
+      "NAV-014",
+      "NAV-015",
+      "NAV-016",
+      "NAV-017",
+      "NAV-018",
+      "NAV-020",
+      "NAV-026",
+      "NAV-027"
+    ],
+    "requiredBeforeRollout": [
+      "NAV-028"
+    ],
+    "note": "The register is not a user approval form. No decision is promoted to approved merely by being documented."
+  },
+  "invariants": [
+    "Preserve all 281 canonical features, six workspaces, and 28 tabs.",
+    "Keep 58 techniques grouped in Cognitive Lab > Technique Library.",
+    "URL/router is authoritative for active navigation context.",
+    "Use explicit registered paths; never derive paths from feature IDs.",
+    "Keep plugin and passport routes outside the static 281 feature count.",
+    "Keep /search unapproved.",
+    "Do not merge specialized domain registries or status models.",
+    "No runtime changes in Pass58."
+  ],
+  "verification": {
+    "sourceFilesRead": 6,
+    "decisions": 28,
+    "uniqueDecisionIds": 28,
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "documentationOnly": true
+  }
+}
