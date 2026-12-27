@@ -14,10 +14,10 @@ Date: 2026-12-27. Planning/audit only; no runtime changes.
 ## Proposed ownership totals
 
 - **workspace**: 32
-- **cognitive-lab**: 130
+- **cognitive-lab**: 131
 - **agents**: 24
 - **knowledge**: 18
-- **engineering**: 33
+- **engineering**: 32
 - **administration**: 44
 
 ## Complete route list
@@ -34,10 +34,10 @@ Date: 2026-12-27. Planning/audit only; no runtime changes.
 ### cognitive-lab
 
 - **cognitive-lab** (53): synthesis, knowledge-generator, dyad, experimental, steelman, bayesian-judge, blind-eval, credibility, calibration, consistency, frame-tracker, stance-drift, insight-bus, entanglement, anchoring, belief-mining, expert-witness, rhetoric, bias-profiler, incentive-detector, stakeholder, persona-mixer, bop-tracker, got-deliberation, shadow-opponent, adversarial-source, vuln-targeting, justification, logical-form, what-if, counterfactual, research-gemini, stochastic-search, stochastic-exclusion-search, role-stochastic-search, research-engine, component-enriched-knowledge, topic-research, concept-blender, research-cockpit, debate-system-research, research-reports, research-advanced, hypothesis-gen, rival-labs, rivals-catalog, eval-datasets, routing-experiments, playground, ab-testing, prompt-audit, simulation, gov-stress-test
+- **cognitive-building** (1): builder
 - **debates** (15): debate, debate-live, debate-workspace, debate-replay, debate-tournament, audience, argument-graph, strategy-builder, debate-analysis, debate-history, debates-manager, topics, debate-templates, debate-quality, quality-impact
 - **strategy** (4): outcome-forecaster, minimax-planner, similarity, drift-detector
 - **techniques** (58): cross-examination, delta-focusing, vulnerability-targeting, agreement-anchoring, graph-minimax, burden-of-proof, consistency-check, credibility-scoring, causal-graph, pre-publish-critic, fact-checking, epistemic-calibration, socratic-pivot, concession-engine, bayesian-judges, dpo-sampler, critic, pivot, concession, triangulation, empathy, heat, sentinel, redundancy, replay, enthymeme, multi-hop, bias-exploit, interrupt, frame, rhetorical-device, narrative-arc, abstraction-ladder, role-reversal, fog-of-war, evidence-revelation, humor, status-dynamics, style-matching, dynamic-persona, strategist, whisper-channels, alliance, prediction-market, rtom, strategy-fingerprint, objection-anticipation, evidence-triangulation, hegelian-synthesis, uncertainty-propagation, rhetoric-safety, blind-evaluation, bidding-time, adaptive-order, executable-evidence, hidden-incentives, semantic-blending, judge-deliberation
-
 ### agents
 
 - **agents** (23): autonomy, agents, presence, roles, roles-consortia, agent-journal, assistant-admin, agent-marketplace, agent-comparison, agent-protocol, persona-marketplace, persona-picker, skills, leaderboard, meta-agent, fleet, fleet-crews, fleet-councils, fleet-graphs, fleet-persona, fleet-interop, fleet-frontier, companies
@@ -51,8 +51,7 @@ Date: 2026-12-27. Planning/audit only; no runtime changes.
 
 - **engineering** (30): project-os, lenses, exceptions, defect-map, sre, logs, debugger, router-trace, health, system-health, docs-health, pressure, runtime-pressure, dependency-map, diagnostics, state-inspector, performance-profiler, shadow, causal-debugger, obs-gaps, custom-metrics, architecture-map, service-registry, topology-templates, cache, plugin-sdk, adapters, portability, arch-review, contribution-graph
 - **observability** (1): graph-workbench
-- **developer-tools** (2): builder, component-registry
-
+- **developer-tools** (1): component-registry
 ### administration
 
 - **providers** (2): keys, model-explorer
@@ -67,6 +66,7 @@ Date: 2026-12-27. Planning/audit only; no runtime changes.
 - `graph-studio`, `universal-graph`, `ai-graph-builder`, `topic-graph`, `nav-graph`, `crystals`, `junctions` → Knowledge / graphs.
 - `model-explorer` → Administration / providers; Engineering may link to it but does not own it.
 - `component-registry` → Engineering / developer-tools.
+- `builder` → Cognitive Lab / cognitive-building; `PANEL_COMPONENTS.builder` is `CognitiveBuilder`.
 - All 58 generated technique routes → Cognitive Lab / techniques; priority metadata remains intact.
 
 ## Guardrails before implementation
@@ -78,6 +78,10 @@ Date: 2026-12-27. Planning/audit only; no runtime changes.
 5. Keep a pure ownership resolver and test exactly-one-owner, no-orphan, no-duplicate-ID, and plugin fallback invariants.
 6. Dashboard special rendering and all navigation consumers (sidebar, desktop, navigation graph) must be checked before changing shell composition.
 7. This map is proposed classification, not proof that every panel is currently reachable or healthy.
+
+## Pass 16 correction
+
+The component map in `src/route-imports.ts` shows `builder: CognitiveBuilder`; therefore `builder` is reassigned from Engineering / developer-tools to Cognitive Lab / cognitive-building. This corrects a name-based classification from pass 15.
 
 ## Next pass
 
