@@ -44,13 +44,14 @@
       "assignee": "chatgpt",
       "kind": "research",
       "priority": "high",
-      "status": "backlog",
+      "status": "analyzing",
       "due": null,
       "description": "Сопоставить SES, RSS, Concept Blending, KGD/EK и исследовательские компоненты с кодом.",
       "acceptance": "Матрица: реализовано / частично / отсутствует, пути и тесты.",
-      "result": "",
+      "result": "Первичная инвентаризация выполнена: найдены runtime-компоненты и тестовые файлы SES/RSS, Concept Blending, KGD/EK, Topic Research, Graph Builder. Presence и Failure Mode Catalog требуют дальнейшей проверки. Тесты не запускались; полная сверка спецификаций не завершена.",
       "evidence": [
-        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-cognitive-components.md"
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-cognitive-components.md",
+        "https://github.com/egilyad/ai-os-new/blob/main/docs/research/2026-12-27-cognitive-components-audit-pass1.md"
       ],
       "createdAt": "2026-12-27T00:00:00Z",
       "updatedAt": "2026-12-27T00:00:00Z"
