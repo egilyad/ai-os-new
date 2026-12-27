@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "superagents-object-context-provenance-pass24",
+  "date": "2026-12-27",
+  "status": "architecture-audit-proposal-no-runtime-changes",
+  "scope": "Cross-domain identity, context handoff, provenance, evidence and knowledge maturity.",
+  "auditFindings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "area": "Provenance architecture",
+      "files": [
+        "src/kernel/services/trust/provenance-linker.ts",
+        "src/kernel/services/trust/provenance-service.ts",
+        "src/kernel/services/project-graph/project-graph-service.ts"
+      ],
+      "finding": "Three overlapping graph mechanisms exist: in-memory ProvenanceLinker, durable temporal Trust ProvenanceService, and project-scoped ProjectGraphService. Their node/edge contracts and storage/lifecycle differ.",
+      "implication": "Do not add a fourth graph. Define a canonical facade/read model over existing stores and an explicit migration/bridge plan."
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "area": "Persistence and identity",
+      "files": [
+        "src/kernel/services/trust/provenance-linker.ts",
+        "src/kernel/dal/trust-repository.ts",
+        "src/kernel/services/trust/unified-provenance-bridge.ts"
+      ],
+      "finding": "ProvenanceLinker stores links in memory with JSON export/import only. Durable TrustRepository stores nodes/edges in Dexie. UnifiedProvenanceBridge caches ref→node ID only in memory; TrustRepository exposes lookup by node ID but no lookup by stable ref.",
+      "implication": "After restart the bridge cannot reuse cached mappings from its own state; duplicate-node prevention needs durable stable-ref lookup or idempotent upsert."
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "area": "Event coverage",
+      "files": [
+        "src/kernel/services/trust/unified-provenance-bridge.ts",
+        "src/kernel/services/trust/provenance-collector.ts"
+      ],
+      "finding": "Unified bridge currently mirrors selected project/task/wiki/debate/goal events. The legacy collector mirrors selected debate verdict, crystal, memory and synthesis events. The inspected bridge does not yet form a complete agent→task→run→artifact→research→document→knowledge chain.",
+      "implication": "Add event coverage only after canonical event contracts and stable object references are mapped; don't infer links from titles."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Project/task duplication",
+      "files": [
+        "src/kernel/types/project-types.ts",
+        "src/kernel/types/agems-task.ts",
+        "src/kernel/dal/project-repository.ts",
+        "src/kernel/dal/task-repository.ts"
+      ],
+      "finding": "Two task representations coexist: project-scoped ProjectTask and AGEMS AgemsTask. ProjectTask has projectId/agentId/result; AgemsTask has richer lifecycle, assignee/creator/parent/goal and status history.",
+      "implication": "Use explicit typed references and adapters; do not assume identical IDs or silently merge task stores."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Artifact lineage",
+      "files": [
+        "src/kernel/types/project-types.ts",
+        "src/kernel/types/artifact-types.ts",
+        "src/kernel/services/project-graph/run-provenance-link-service.ts"
+      ],
+      "finding": "Project files can record lastModifiedBy and lastTaskId; project artifacts and build artifacts have distinct models. RunProvenanceLinkService creates graph artifacts and source nodes from run step inputs, but this is project-graph-specific.",
+      "implication": "A unified object view should link to the authoritative artifact/file/run record and retain source step IDs; avoid duplicating payloads."
+    },
+    {
+      "id": "F6",
+      "severity": "high",
+      "area": "Knowledge maturity",
+      "files": [
+        "src/kernel/types/crystal-types.ts",
+        "src/kernel/services/crystal-vault/crystal-vault-service.ts"
+      ],
+      "finding": "Crystals have explicit origin, contributing agents/models, evidence references, validation debate, reviewers, humanApproved, confidence, version, content hash and statuses semi/crystal/superseded/refuted. Current crystallize() promotes a semi crystal without enforcing humanApproved=true.",
+      "implication": "The UI must show lifecycle facts separately. A crystal status must not be presented as proof of human approval; approval policy requires a separate explicit decision."
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "area": "Provenance relation semantics",
+      "files": [
+        "src/kernel/contracts/provenance-link.ts",
+        "src/kernel/types/trust-types.ts",
+        "src/kernel/services/trust/provenance-service.ts"
+      ],
+      "finding": "Two provenance relation vocabularies exist. Temporal provenance supports source→derived outcome tracing and time validity; the simpler linker has influenced/derived_from/evidenced_by/contradicts/synthesized_into.",
+      "implication": "Define a documented relation map and direction convention before bridging records; preserve original relation and source metadata."
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "area": "Evidence and trust presentation",
+      "files": [
+        "src/kernel/types/crystal-types.ts",
+        "src/kernel/contracts/artifact-verifier.ts",
+        "src/kernel/types/project-types.ts"
+      ],
+      "finding": "Evidence citations, crystal confidence/status, artifact verifier verdict/score, project graph proposed/active/superseded status and temporal provenance are separate signals.",
+      "implication": "Do not collapse these into a single confidence or verified badge. Display evidence quality, validation state, provenance completeness and implementation status as separate dimensions."
+    }
+  ],
+  "canonicalModel": {
+    "principle": "One canonical cross-domain reference vocabulary and provenance facade; existing domain repositories remain owners of their data.",
+    "objectRef": {
+      "fields": [
+        "kind",
+        "id",
+        "domain",
+        "canonicalRef",
+        "labelSnapshot?",
+        "createdAt?",
+        "version?",
+        "contentHash?"
+      ],
+      "identityRule": "Stable domain-qualified identity. Display labels are never keys. Keep source-specific IDs and refs; no silent ID coercion."
+    },
+    "relationship": {
+      "fields": [
+        "id",
+        "fromRef",
+        "toRef",
+        "relation",
+        "directionMeaning",
+        "sourceEvent?",
+        "sourceSystem",
+        "createdAt",
+        "validFrom?",
+        "validTo?",
+        "observedAt?",
+        "confidence?",
+        "evidenceRefs?",
+        "actorRef?",
+        "runRef?",
+        "metadata?",
+        "supersedesEdgeId?"
+      ],
+      "direction": "For derived_from, edge points from source/input to derived/output; trace upstream from output follows incoming edges."
+    },
+    "relationshipVocabulary": [
+      {
+        "relation": "contains",
+        "meaning": "Container owns or includes object."
+      },
+      {
+        "relation": "assigned_to",
+        "meaning": "Task or responsibility assigned to agent."
+      },
+      {
+        "relation": "executed_by",
+        "meaning": "Run/action performed by agent."
+      },
+      {
+        "relation": "produced",
+        "meaning": "Run/agent produced artifact."
+      },
+      {
+        "relation": "derived_from",
+        "meaning": "Output was derived from source; edge source→output."
+      },
+      {
+        "relation": "evidenced_by",
+        "meaning": "Claim or decision is supported by evidence."
+      },
+      {
+        "relation": "cites",
+        "meaning": "Document/research object cites source."
+      },
+      {
+        "relation": "supports",
+        "meaning": "Evidence or claim supports another claim."
+      },
+      {
+        "relation": "contradicts",
+        "meaning": "Two claims conflict; direction is not an endorsement."
+      },
+      {
+        "relation": "validated_by",
+        "meaning": "Object passed a named validation process."
+      },
+      {
+        "relation": "supersedes",
+        "meaning": "New version replaces prior version without erasing history."
+      },
+      {
+        "relation": "references",
+        "meaning": "Non-causal contextual link where stronger semantics are not justified."
+      }
+    ],
+    "objectKinds": [
+      "agent",
+      "project",
+      "goal",
+      "task",
+      "run",
+      "tool_call",
+      "research",
+      "hypothesis",
+      "debate",
+      "decision",
+      "artifact",
+      "file",
+      "document",
+      "knowledge_item",
+      "memory",
+      "crystal",
+      "provider",
+      "external_source"
+    ],
+    "sourceOfTruth": {
+      "agent": "Agent registry/runtime identity store.",
+      "project": "Project repository.",
+      "task": "ProjectTask or AGEMS task repository; keep domain discriminator.",
+      "run": "Run history/project run repository.",
+      "research": "Owning research/research-run repository; do not substitute generated report.",
+      "artifact": "Artifact/project artifact repository.",
+      "document": "Document/wiki/file owner repository.",
+      "knowledge_item": "Knowledge/crystal/memory owner store, distinguished by kind and status.",
+      "provenance": "Durable temporal provenance store, exposed through canonical facade."
+    }
+  },
+  "contextHandoff": {
+    "payloadFields": [
+      "handoffId",
+      "sourceRef",
+      "targetRef?",
+      "contextPurpose",
+      "summary",
+      "inputRefs[]",
+      "outputRefs[]",
+      "constraints[]",
+      "assumptions[]",
+      "openQuestions[]",
+      "requestedAction",
+      "createdByRef",
+      "createdAt",
+      "status",
+      "provenanceEdgeRefs[]"
+    ],
+    "rules": [
+      "Pass references plus a compact task-specific summary, not an indiscriminate full conversation dump.",
+      "Keep source object immutable; handoff creates a new event/record with its own ID.",
+      "Preserve project/task/run/agent IDs and source citations.",
+      "Record what was intentionally omitted or redacted when relevant.",
+      "Receiving agent/tool acknowledges the received context and reports missing references.",
+      "Cross-workspace navigation opens the canonical owner while retaining the originating object in breadcrumbs/recent context."
+    ],
+    "flows": [
+      {
+        "from": "Research",
+        "to": "Knowledge",
+        "handoff": "Research output → evidence-backed candidate knowledge; preserve source URLs, citations, run and agent refs."
+      },
+      {
+        "from": "Knowledge",
+        "to": "Cognitive Lab",
+        "handoff": "Selected claims/evidence → debate or synthesis; retain crystal version and evidence refs."
+      },
+      {
+        "from": "Workspace",
+        "to": "Agents",
+        "handoff": "Task + project constraints + relevant files → assigned agent; avoid sending unrelated project data."
+      },
+      {
+        "from": "Agents",
+        "to": "Engineering",
+        "handoff": "Run/tool events + outputs + errors → telemetry and provenance; redact secrets."
+      },
+      {
+        "from": "Engineering",
+        "to": "Administration",
+        "handoff": "Provider/runtime issue → provider configuration or policy context; no secret values in provenance."
+      },
+      {
+        "from": "Administration",
+        "to": "Engineering",
+        "handoff": "Policy/approval decision → traceable event and runtime enforcement reference."
+      }
+    ]
+  },
+  "knowledgeLifecycle": {
+    "candidate": "Raw observation, import, research result or generated output. Not yet trusted knowledge.",
+    "proposed": "Structured claim with source refs, origin, creator and initial confidence.",
+    "under_review": "Evidence/contradiction review or debate in progress.",
+    "validated": "A specified validation procedure completed; record reviewer, method, date and outcome.",
+    "approved": "Explicit human/policy approval, if required; never infer from validation alone.",
+    "active": "Eligible for retrieval/use under its applicability bounds.",
+    "superseded": "Replaced by a newer version; retain history and superseding link.",
+    "refuted": "Evidence indicates the claim is false; retain reason and counter-evidence.",
+    "expired": "Time/context validity ended; distinct from refuted."
+  },
+  "statusDimensions": [
+    "object lifecycle",
+    "evidence quality",
+    "validation outcome",
+    "human approval",
+    "provenance completeness",
+    "applicability/freshness",
+    "runtime/implementation readiness"
+  ],
+  "uiPresentation": {
+    "objectHeader": [
+      "Canonical title and type",
+      "Owning workspace",
+      "Lifecycle status",
+      "Version and updated time"
+    ],
+    "contextPanel": [
+      "Created by/agent/model",
+      "Parent project/task/run",
+      "Inputs and cited sources",
+      "Outputs and derived objects",
+      "Evidence and counter-evidence",
+      "Validation/review history",
+      "Related objects"
+    ],
+    "actions": [
+      "Open source",
+      "Trace upstream",
+      "Show downstream outputs",
+      "Create handoff",
+      "Compare versions",
+      "Mark contradiction or supersession where supported"
+    ],
+    "warnings": [
+      "Missing source reference",
+      "Unresolved object",
+      "Stale/expired evidence",
+      "Validation absent",
+      "Human approval absent",
+      "Conflicting claims",
+      "Partial provenance"
+    ]
+  },
+  "migration": {
+    "phase1": "Inventory and document all provenance stores, relation vocabularies, event emitters and stable refs.",
+    "phase2": "Add canonical ref resolver and relation mapping in read-only mode; preserve all source records.",
+    "phase3": "Add durable idempotent ref→provenance-node mapping and bridge restart tests.",
+    "phase4": "Expand event coverage for agent/run/artifact/research/document/knowledge only where event payloads contain stable IDs.",
+    "phase5": "Add typed handoff record with references and compact context summary.",
+    "phase6": "Build unified object inspector and provenance trace as read-only projections.",
+    "phase7": "Only after parity tests, consolidate duplicate writers; do not delete legacy stores during initial rollout."
+  },
+  "acceptanceChecks": [
+    "Every object reference resolves to one authoritative domain record or an explicit unresolved state.",
+    "ProjectTask and AGEMS task IDs remain domain-qualified.",
+    "Restarting the app does not create duplicate provenance nodes for the same stable ref.",
+    "Repeated event delivery is idempotent for nodes and edges.",
+    "Every edge preserves source system/event and correct direction semantics.",
+    "Upstream trace of an output reaches its input/source objects.",
+    "Temporal links respect validFrom/validTo and historical asOf queries.",
+    "Handoffs contain bounded relevant context and stable references, not full unfiltered histories.",
+    "Knowledge lifecycle never implies human approval unless explicit approval is recorded.",
+    "Confidence, evidence, validation, approval and provenance completeness remain separate.",
+    "Closing or deleting a UI tab does not delete objects or provenance.",
+    "Missing/deleted source objects remain traceable as unresolved references, not silently removed.",
+    "Secrets and approval tokens never enter graph labels, summaries or handoff payloads."
+  ],
+  "openQuestions": [
+    "Which provenance store becomes the canonical write path: durable Trust ProvenanceService, with project graph and legacy linker as adapters/read models?",
+    "Should Work Session handoffs be persisted as first-class records, or begin as event-linked immutable payloads?",
+    "Should active knowledge require explicit human approval, or can policy-defined validation promote some knowledge automatically?"
+  ]
+}
