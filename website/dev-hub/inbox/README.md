@@ -39,3 +39,11 @@ The first-pass source check of ACE, Reflexion, Voyager and Darwin Gödel Machine
 ## Deep source audit — ACE
 
 The selected ACE source-code audit is documented in [`docs/research/sources/ACE_Source_Audit_2026-12-27.md`](../../../docs/research/sources/ACE_Source_Audit_2026-12-27.md). Important correction: the inspected implementation applies ADD operations only; general UPDATE/MERGE/DELETE are TODO. ACE is a design reference, not a drop-in runtime.
+
+## Memory systems — deeper source audit
+
+The source-level comparison of Hindsight, MemPalace and Cognee is documented in [`docs/research/sources/Memory_Projects_Deep_Audit_2026-12-27.md`](../../../docs/research/sources/Memory_Projects_Deep_Audit_2026-12-27.md). Important correction: Cognee defaults to SQLite + Ladybug + LanceDB, not PostgreSQL; Hindsight's embedded mode starts a PostgreSQL daemon. Neither is proposed as a core dependency.
+
+## OS-native Memory Evidence Contract
+
+A design proposal grounded in existing Dexie/MemoryEntry/SessionMemory contracts is documented in [`docs/research/sources/Memory_Evidence_Contract_2026-12-27.md`](../../../docs/research/sources/Memory_Evidence_Contract_2026-12-27.md). It proposes immutable source episodes, evidence pointers, temporal facts, reviewable proposals and derived-index lifecycle. No code or Dexie migration has been implemented in this design phase.
