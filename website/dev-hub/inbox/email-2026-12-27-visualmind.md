@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-visualmind",
   "id": "email-2026-12-27-visualmind",
   "title": "VisualMind — AI MindMap and multi-agent graph research",
   "author": "Email archive",
