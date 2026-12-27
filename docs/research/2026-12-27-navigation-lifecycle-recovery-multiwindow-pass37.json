@@ -1,0 +1,89 @@
+{
+  "pass": 37,
+  "title": "Navigation Lifecycle, Recovery & Multi-Window Consistency",
+  "date": "2026-12-27",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "mode": "read-only audit and architecture specification",
+  "runtime_changes": false,
+  "auditedFiles": [
+    "src/kernel/services/cross-tab-state.ts",
+    "src/kernel/contracts/cross-tab-state.ts",
+    "src/kernel/services/cross-tab-lock-service.ts",
+    "src/kernel/contracts/cross-tab-lock.ts",
+    "src/kernel/services/dexie-schema.ts",
+    "src/kernel/services/dexie/schema-versions.ts",
+    "src/kernel/services/dexie/migration-guard.ts",
+    "src/kernel/services/dexie-schema-versioning.test.ts",
+    "src/kernel/services/cross-tab-lock-service.test.ts",
+    "src/hooks/useVisibilityInterval.ts",
+    "src/utils/visibility-interval.ts",
+    "src/kernel/services/session-manager-service.ts",
+    "src/kernel/services/session-manager-service.test.ts"
+  ],
+  "currentState": {
+    "dexieLatestVersion": 46,
+    "crossTabChannel": "provider-state-sync",
+    "crossTabTransport": [
+      "BroadcastChannel",
+      "localStorage storage-event fallback"
+    ],
+    "crossTabMessageTypes": [
+      "circuit-breaker",
+      "rate-limit",
+      "error",
+      "sync",
+      "heartbeat",
+      "debate-update",
+      "key-update",
+      "kernel-state-update",
+      "chat-session-update",
+      "settings-update"
+    ],
+    "workbenchInvalidation": false,
+    "lockResources": [
+      "debate",
+      "chat",
+      "config",
+      "settings",
+      "keys"
+    ],
+    "lockTtlMs": 30000,
+    "lockHeartbeatMs": 10000,
+    "lockFencingTokens": true,
+    "unloadRelease": "best-effort",
+    "migrationGuard": "warns on dropped tables and logs index changes",
+    "visibility": "polling pause/resume helpers exist",
+    "workbenchRepository": "not found in inspected paths"
+  },
+  "risks": [
+    "No Workbench persistence contract in inspected files",
+    "No Workbench cross-tab invalidation message",
+    "No WorkSession revision/CAS contract",
+    "beforeunload cannot guarantee async persistence",
+    "Fencing token must be checked atomically with protected write",
+    "Heartbeat absence is not proof that a window is dead",
+    "Migration guard is not semantic migration validation",
+    "Recovery of corrupt/partial WorkSession is undefined"
+  ],
+  "recommendedPolicy": {
+    "sourceOfTruth": "Dexie",
+    "crossTabTransport": "invalidation only; reread authoritative record from Dexie",
+    "concurrency": "optimistic CAS with monotonic revision",
+    "locks": "only for rare exclusive operations; not each focus/tab action",
+    "unload": "best effort only",
+    "recovery": "last confirmed revision; current URL remains usable if Workbench restore fails",
+    "unknownSchema": "read-only recovery; never overwrite unknown future data",
+    "domainIsolation": "Workbench stores typed refs only; domain stores remain authoritative",
+    "crossDeviceSync": "out of scope for local v1"
+  },
+  "testCriteria": 22,
+  "openDecisions": [
+    "Approve CAS as primary WorkSession concurrency policy",
+    "Approve Dexie source of truth and cross-tab invalidation-only messages",
+    "Checkpoint cadence and WorkSession retention policy",
+    "Conflict UI vs deterministic merge behavior",
+    "Confirm cross-device sync out of scope for local v1"
+  ],
+  "nextPass": "Pass38 — Navigation Observability, Diagnostics & Acceptance Test Strategy"
+}
