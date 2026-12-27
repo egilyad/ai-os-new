@@ -36,4 +36,6 @@
 ## Provenance
 Curated from self-sent Gmail material dated within 27 November–27 December 2026. See the [complete import and deduplication index](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md).
 
+Additional preserved source: [full Gemini integration specification](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/gemini/TZ_Google_Gemini_Update_RU.md).
+
 This record is an intake entry, not an acceptance decision. Source claims remain dated and unverified unless a linked primary-source audit says otherwise.
