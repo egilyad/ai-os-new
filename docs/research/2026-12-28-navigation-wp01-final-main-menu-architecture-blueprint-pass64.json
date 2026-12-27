@@ -1,0 +1,195 @@
+{
+  "pass": 64,
+  "title": "Final Main Menu Architecture Blueprint",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "architecture-documented-decisions-pending-runtime-not-approved",
+  "sources": [
+    54,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "inventory": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "groupedTechniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic-outside-static-281"
+  },
+  "workspaceFeatureCounts": {
+    "workspace": 32,
+    "cognitiveLab": 131,
+    "agents": 24,
+    "knowledge": 18,
+    "engineering": 32,
+    "administration": 44
+  },
+  "workspaceTabCounts": {
+    "workspace": 6,
+    "cognitiveLab": 6,
+    "agents": 4,
+    "knowledge": 3,
+    "engineering": 4,
+    "administration": 5
+  },
+  "architecture": {
+    "hierarchy": [
+      "workspace",
+      "tab",
+      "canonical-feature",
+      "existing-registered-route"
+    ],
+    "globalUtilities": [
+      "Command Palette",
+      "Notifications/Approvals",
+      "Assistant entry",
+      "Quick Access",
+      "Extensions"
+    ],
+    "desktop": [
+      "workspace rail",
+      "contextual tab/feature pane",
+      "existing FeatureOutlet",
+      "global utility/header row"
+    ],
+    "tablet": "compact workspace selector plus contextual overlay/panel",
+    "mobile": "full-height or near-full-height drill-in sheet",
+    "sourceOfTruth": "URL/router and explicit route metadata",
+    "descriptor": "read-only projection over specialized registries",
+    "persistence": "none in v1 unless separately approved"
+  },
+  "componentResponsibilities": [
+    "NavigationShell",
+    "WorkspaceSwitcher",
+    "WorkspaceTabNavigator",
+    "FeatureNavigator",
+    "GlobalUtilityBar",
+    "CommandPaletteHost",
+    "QuickAccessPanel",
+    "BreadcrumbTrail",
+    "MobileNavigationSheet",
+    "BottomShortcutBar",
+    "NavigationDescriptorAdapter",
+    "RouteContextResolver"
+  ],
+  "workspaceIdentity": [
+    {
+      "id": "workspace",
+      "icon": "panels-top-left",
+      "accent": "#6486A8"
+    },
+    {
+      "id": "cognitive-lab",
+      "icon": "brain-circuit",
+      "accent": "#9476B8"
+    },
+    {
+      "id": "agents",
+      "icon": "bot",
+      "accent": "#568F83"
+    },
+    {
+      "id": "knowledge",
+      "icon": "network",
+      "accent": "#78966B"
+    },
+    {
+      "id": "engineering",
+      "icon": "blocks",
+      "accent": "#6F8298"
+    },
+    {
+      "id": "administration",
+      "icon": "sliders-horizontal",
+      "accent": "#B18A55"
+    }
+  ],
+  "decisionStatuses": [
+    {
+      "id": "NAV-010",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-011",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-012",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-013",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-014",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-015",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-016",
+      "status": "deferred"
+    },
+    {
+      "id": "NAV-017",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-018",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-020",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-026",
+      "status": "pending"
+    },
+    {
+      "id": "NAV-027",
+      "status": "not-approved"
+    }
+  ],
+  "implementationPhases": [
+    "P0 decision lock",
+    "P1 baseline characterization",
+    "P2 read-only descriptor projection",
+    "P3 route context resolver",
+    "P4 desktop shell",
+    "P5 tablet/mobile",
+    "P6 global utilities",
+    "P7 parity cutover and cleanup"
+  ],
+  "nonGoals": [
+    "no new workspace/features",
+    "no synthetic tab routes",
+    "no /search",
+    "no implicit persistence",
+    "no URL generation from IDs",
+    "no plugin runtime redesign",
+    "no domain status/session unification",
+    "no removal before parity"
+  ],
+  "verification": {
+    "sourceChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2ERun": false,
+    "inventoryReconciled": true
+  }
+}
