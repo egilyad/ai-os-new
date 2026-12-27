@@ -27,3 +27,7 @@ These are research leads, not verified project audits. Descriptions originating 
 The raw WhatsApp archive is not published because it contains private conversation content. The public records contain only selected technical findings and public source links.
 
 See [Document Status](../document-status.html), [Knowledge Inbox](../inbox.html), and [Agent Intake contract](../agent-intake.md).
+
+## First verification report
+
+The first-pass primary-source check of the nine memory/context projects is documented in [`docs/research/sources/Memory_Projects_First_Pass_2026-12-27.md`](../../../docs/research/sources/Memory_Projects_First_Pass_2026-12-27.md). This is a README/repository-metadata pass, not a code audit; the nine Inbox records remain in review/analyzing status.
