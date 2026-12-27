@@ -1,0 +1,99 @@
+{
+  "pass": 29,
+  "title": "Search Security, Visibility and Safe Actions",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only audit and architecture proposal",
+  "no_runtime_changes": true,
+  "findings": [
+    {
+      "area": "KeyVault",
+      "status": "implemented_with_scope_limits",
+      "details": [
+        "Passphrase vault supports encrypt/decrypt and locked-state redaction",
+        "KeyService integrates vault lifecycle for API keys",
+        "First-run before vault creation remains plaintext by documented design",
+        "Never index key values, ciphertext, verifier or passphrases"
+      ]
+    },
+    {
+      "area": "ExternalSecrets",
+      "status": "plaintext_at_rest",
+      "details": [
+        "LocalSecretStore stores values directly in app KV",
+        "Source comment explicitly says plaintext at rest",
+        "Label 'Local Encrypted Vault' can misrepresent implementation",
+        "Secret path/error metadata may also be sensitive"
+      ]
+    },
+    {
+      "area": "AgentSecurityGuard",
+      "status": "pattern_based_partial",
+      "details": [
+        "Detects selected API key, Telegram, Bearer, Slack and PEM patterns",
+        "Regex is not complete DLP",
+        "Field classification/source exclusion required"
+      ]
+    },
+    {
+      "area": "Authorization",
+      "status": "fragmented_optional_integration",
+      "details": [
+        "AuthorizationService defaults deny",
+        "Middleware dependency is optional",
+        "AgentPermissionService has separate modes/presets and catch-all base allow",
+        "assertAllowed throws only on deny; ask is not equivalent to approval"
+      ]
+    },
+    {
+      "area": "ToolApproval",
+      "status": "fail_closed",
+      "details": [
+        "Unattended, timeout, destroy deny",
+        "Unknown IDs cannot be resolved",
+        "Actions need fresh action-specific authorization and approval"
+      ]
+    },
+    {
+      "area": "MessageSearch",
+      "status": "content_exposure_review_required",
+      "details": [
+        "Message index stores raw content",
+        "MessageSearchPanel exports JSON results",
+        "No redaction in inspected indexing/export path was verified"
+      ]
+    }
+  ],
+  "permissions": [
+    "search:list",
+    "search:read_metadata",
+    "search:read_content",
+    "search:read_snippet",
+    "search:open",
+    "search:export",
+    "search:act:<verb>"
+  ],
+  "visibility_states": [
+    "public",
+    "metadata_only",
+    "content_allowed",
+    "hidden"
+  ],
+  "redaction_states": [
+    "clean",
+    "redacted",
+    "unavailable"
+  ],
+  "principles": [
+    "Authorize at source before aggregation",
+    "Never index secrets or credential/config fields",
+    "Redact before snippets/highlights/embeddings/logs/exports",
+    "Unknown actor/policy error fails closed",
+    "Reauthorize open/export/action at execution time",
+    "ask is never implicit allow",
+    "No existence leakage through counts/facets/autocomplete"
+  ],
+  "required_tests": 15,
+  "implementation_order": 10,
+  "next_pass_recommendation": "Pass 30 — Search Center interaction model and accessible UX"
+}
