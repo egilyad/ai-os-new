@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-historical-and-stochastic-search",
   "id": "email-2026-12-27-historical-and-stochastic-search",
   "title": "Self-sent email archive — historical catalogue and Stochastic Search deliverables",
   "author": "Email archive",
