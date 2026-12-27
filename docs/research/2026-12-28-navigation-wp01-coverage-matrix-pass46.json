@@ -1,0 +1,266 @@
+{
+  "pass": 46,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "WP-01 Route-to-Feature Coverage Matrix",
+  "status": "read-only-audit-documentation-only",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "staticFeatures": 222,
+    "generatedTechniques": 58,
+    "componentRegistryNavEntry": 1,
+    "uniquePanelMappings": 290,
+    "componentPassports": 8,
+    "workspaces": 6,
+    "tabs": 28
+  },
+  "extractedSourceCounts": {
+    "literalIdDeclarationsAcrossCoreSystemContent": 242,
+    "sectionIds": 20,
+    "staticFeatureIds": 222,
+    "duplicateLiteralStaticFeatureIds": 0,
+    "techniquePanelEntries": 58,
+    "literalOnlyPanelObjectEntries": 137,
+    "warning": "Literal-only panel extraction is incomplete; Pass44 authoritative source trace counted 232 PANEL_COMPONENTS keys plus 58 technique keys."
+  },
+  "matrixClasses": [
+    {
+      "class": "static-registry-features",
+      "count": 222,
+      "routeRule": "item.path ?? item.id",
+      "rendererRule": "PANEL_COMPONENTS[item.id] else ComponentInfoPage(item.componentId), omitted if neither",
+      "coverage": "IDs confirmed; complete row-level route/workspace/tab matrix not persisted"
+    },
+    {
+      "class": "generated-techniques",
+      "count": 58,
+      "routeRule": "Technique nav metadata; defaults to technique ID",
+      "rendererRule": "TECHNIQUE_PANEL_COMPONENTS[techniqueId]",
+      "coverage": "58 IDs and panel entries confirmed; workspace/tab row mapping not independently persisted"
+    },
+    {
+      "class": "component-registry-entry",
+      "count": 1,
+      "path": "/components",
+      "renderer": "Component Registry panel",
+      "coverage": "confirmed"
+    },
+    {
+      "class": "passport-detail",
+      "count": 8,
+      "pathPattern": "/components/{passportId}",
+      "renderer": "ComponentInfoPage(passport.id)",
+      "coverage": "confirmed; gated by statuses.menu !== hidden"
+    },
+    {
+      "class": "plugin-contributions",
+      "count": "dynamic",
+      "pathPattern": "/plugin/{panelId}",
+      "renderer": "PluginHost panel snapshot to sandboxed frame",
+      "coverage": "runtime-dependent; built-in loader registration gap"
+    },
+    {
+      "class": "root-dashboard",
+      "count": 1,
+      "path": "/",
+      "renderer": "DashboardWrapper -> DashboardPanel",
+      "coverage": "confirmed special route"
+    }
+  ],
+  "compatibility": {
+    "redirects": [
+      {
+        "from": "/dashboard",
+        "to": "/",
+        "replace": true
+      },
+      {
+        "from": "/events",
+        "to": "/timeline",
+        "replace": true
+      },
+      {
+        "from": "/message-search",
+        "to": "/chat",
+        "replace": true
+      },
+      {
+        "from": "/chat-export",
+        "to": "/chat",
+        "replace": true
+      },
+      {
+        "from": "/debate-runtime",
+        "to": "/debate?mode=runtime",
+        "replace": true
+      },
+      {
+        "from": "/topic-suggester",
+        "to": "/topics",
+        "replace": true
+      },
+      {
+        "from": "/debates/live",
+        "to": "/debates/arena",
+        "replace": true
+      }
+    ],
+    "nestedRoutes": [
+      {
+        "path": "/debates/arena",
+        "renderer": "panel:debate"
+      },
+      {
+        "path": "/debates/replay",
+        "renderer": "panel:debate-replay"
+      },
+      {
+        "path": "/debates/tournament",
+        "renderer": "panel:debate-tournament"
+      },
+      {
+        "path": "/debates/history",
+        "renderer": "panel:debate-history"
+      },
+      {
+        "path": "/debates/analysis",
+        "renderer": "panel:debate-analysis"
+      },
+      {
+        "path": "/debates/graph",
+        "renderer": "panel:argument-graph"
+      },
+      {
+        "path": "/debates/topics",
+        "renderer": "panel:topics"
+      },
+      {
+        "path": "/diagnostics/logs",
+        "renderer": "panel:logs"
+      },
+      {
+        "path": "/diagnostics/health",
+        "renderer": "panel:health"
+      },
+      {
+        "path": "/diagnostics/system",
+        "renderer": "panel:system-health"
+      },
+      {
+        "path": "/diagnostics/traces",
+        "renderer": "panel:debugger"
+      },
+      {
+        "path": "/diagnostics/memory",
+        "renderer": "panel:memory"
+      },
+      {
+        "path": "/diagnostics/aquarium",
+        "renderer": "panel:aquarium"
+      },
+      {
+        "path": "/services/keys",
+        "renderer": "direct:ProviderManager"
+      },
+      {
+        "path": "/services/groups",
+        "renderer": "direct:GroupsPanel"
+      },
+      {
+        "path": "/services/connectors",
+        "renderer": "direct:ConnectorsPanel"
+      },
+      {
+        "path": "/services/mcp",
+        "renderer": "direct:MCPPanel"
+      }
+    ],
+    "legacyDirectRoutes": [
+      {
+        "path": "/chat-admin",
+        "renderer": "direct:ChatAdminPanel"
+      },
+      {
+        "path": "/timeline",
+        "renderer": "direct:EventsTimeline"
+      }
+    ]
+  },
+  "unresolved": [
+    {
+      "id": "F46-01",
+      "severity": "high",
+      "title": "No persisted 281-row workspace/tab manifest",
+      "detail": "Pass39 artifacts expose counts and tab names, not the row-level featureId/workspaceId/tabId assignment."
+    },
+    {
+      "id": "F46-02",
+      "severity": "high",
+      "title": "Feature/panel identities cannot be joined by equality",
+      "detail": "Primary route fallback uses componentId and ComponentInfoPage."
+    },
+    {
+      "id": "F46-03",
+      "severity": "medium",
+      "title": "Heterogeneous renderer paths",
+      "detail": "Nested service routes use direct lazy components; others use Panel(key)."
+    },
+    {
+      "id": "F46-04",
+      "severity": "high",
+      "title": "Plugin runtime coverage is dynamic",
+      "detail": "Manifest contribution does not prove PluginHost registration."
+    },
+    {
+      "id": "F46-05",
+      "severity": "medium",
+      "title": "Passport detail route gated by menu status",
+      "detail": "Route registration filters statuses.menu !== hidden."
+    },
+    {
+      "id": "F46-06",
+      "severity": "informational",
+      "title": "Search Center route absent",
+      "detail": "/search is not registered and remains an unapproved decision."
+    }
+  ],
+  "requiredMatrixFields": [
+    "featureId",
+    "workspaceId",
+    "tabId",
+    "routeKind",
+    "canonicalPath",
+    "panelKey",
+    "rendererKind",
+    "rendererRef",
+    "sourceRef",
+    "compatibilityRefs",
+    "coverageStatus",
+    "diagnostics"
+  ],
+  "verification": {
+    "inspectedFiles": [
+      "src/routes.tsx",
+      "src/route-registry.tsx",
+      "src/route-registry-core.ts",
+      "src/route-registry-system.ts",
+      "src/route-registry-content.ts",
+      "src/route-imports.ts",
+      "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "Pass39 JSON/Markdown",
+      "Pass45 JSON"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  },
+  "nextPass": "Pass47 — Recover original Pass33 row-level feature/workspace/tab manifest and construct deterministic 281-row join"
+}
