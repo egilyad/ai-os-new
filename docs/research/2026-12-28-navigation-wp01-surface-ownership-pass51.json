@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "pass": 51,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Navigation Surface Ownership and Reachability Matrix",
+  "status": "read-only-source-audit",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "workspaces": 6,
+    "tabs": 28,
+    "passportDetailRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "dynamicPluginRoutes": true
+  },
+  "plannedWorkspaceOwnership": {
+    "counts": {
+      "workspace": 32,
+      "administration": 44,
+      "knowledge": 18,
+      "engineering": 32,
+      "cognitive-lab": 131,
+      "agents": 24
+    },
+    "tabs": [
+      {
+        "workspaceId": "workspace",
+        "tabId": "home",
+        "count": 1
+      },
+      {
+        "workspaceId": "workspace",
+        "tabId": "assistant",
+        "count": 1
+      },
+      {
+        "workspaceId": "administration",
+        "tabId": "providers",
+        "count": 15
+      },
+      {
+        "workspaceId": "knowledge",
+        "tabId": "library",
+        "count": 6
+      },
+      {
+        "workspaceId": "knowledge",
+        "tabId": "graphs",
+        "count": 7
+      },
+      {
+        "workspaceId": "engineering",
+        "tabId": "architecture",
+        "count": 8
+      },
+      {
+        "workspaceId": "engineering",
+        "tabId": "reliability",
+        "count": 3
+      },
+      {
+        "workspaceId": "knowledge",
+        "tabId": "memory",
+        "count": 5
+      },
+      {
+        "workspaceId": "engineering",
+        "tabId": "observability",
+        "count": 17
+      },
+      {
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio",
+        "count": 17
+      },
+      {
+        "workspaceId": "cognitive-lab",
+        "tabId": "research",
+        "count": 21
+      },
+      {
+        "workspaceId": "workspace",
+        "tabId": "communication",
+        "count": 9
+      },
+      {
+        "workspaceId": "cognitive-lab",
+        "tabId": "builder",
+        "count": 1
+      },
+      {
+        "workspaceId": "workspace",
+        "tabId": "work",
+        "count": 9
+      },
+      {
+        "workspaceId": "workspace",
+        "tabId": "execution",
+        "count": 10
+      },
+      {
+        "workspaceId": "agents",
+        "tabId": "runtime",
+        "count": 6
+      },
+      {
+        "workspaceId": "administration",
+        "tabId": "usage",
+        "count": 8
+      },
+      {
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning",
+        "count": 30
+      },
+      {
+        "workspaceId": "cognitive-lab",
+        "tabId": "strategy",
+        "count": 4
+      },
+      {
+        "workspaceId": "agents",
+        "tabId": "directory",
+        "count": 6
+      },
+      {
+        "workspaceId": "agents",
+        "tabId": "teams",
+        "count": 9
+      },
+      {
+        "workspaceId": "agents",
+        "tabId": "ecosystem",
+        "count": 3
+      },
+      {
+        "workspaceId": "workspace",
+        "tabId": "voice-live",
+        "count": 2
+      },
+      {
+        "workspaceId": "administration",
+        "tabId": "integrations",
+        "count": 7
+      },
+      {
+        "workspaceId": "engineering",
+        "tabId": "platform",
+        "count": 4
+      },
+      {
+        "workspaceId": "administration",
+        "tabId": "security",
+        "count": 8
+      },
+      {
+        "workspaceId": "administration",
+        "tabId": "settings",
+        "count": 6
+      },
+      {
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques",
+        "count": 58
+      }
+    ],
+    "source": "Pass47 manifest; ownershipStatus remains proposed and has not been implemented as workspace shell"
+  },
+  "currentSurfaces": [
+    {
+      "surface": "Primary desktop/tablet Sidebar",
+      "role": "primary static navigation",
+      "source": "src/components/Sidebar.tsx -> getNavigationSections()",
+      "coverage": "281 static canonical entries + dynamic plugin panel entries, subject to registration and de-duplication",
+      "authority": "navigation projection, not route source of truth"
+    },
+    {
+      "surface": "Mobile BottomNav",
+      "role": "five mobile shortcuts",
+      "source": "src/components/Layout/BottomNav.tsx",
+      "entries": [
+        {
+          "id": "home",
+          "target": "/dashboard",
+          "behavior": "redirect to /"
+        },
+        {
+          "id": "agents",
+          "target": "/agents"
+        },
+        {
+          "id": "tasks",
+          "target": "/tasks"
+        },
+        {
+          "id": "inbox",
+          "target": "/chat-sessions"
+        },
+        {
+          "id": "chat",
+          "target": "/chat"
+        }
+      ],
+      "coverage": "5 shortcuts only; not a complete mobile menu"
+    },
+    {
+      "surface": "Sidebar Quick Access",
+      "role": "user-pinned and recent shortcuts",
+      "source": "src/components/Sidebar/QuickAccess.tsx and sidebar-utils.ts",
+      "limits": {
+        "pinnedDisplayed": 5,
+        "recentDisplayed": 4,
+        "storageKeys": [
+          "mavis:sidebar:pinned",
+          "mavis:palette:recent"
+        ]
+      },
+      "authority": "shortcut overlay over existing feature IDs; not ownership"
+    },
+    {
+      "surface": "Sidebar local filter",
+      "role": "filter visible sidebar items by display label",
+      "source": "src/components/Sidebar.tsx",
+      "coverage": "current getNavigationSections projection",
+      "limitations": [
+        "label matching only in inspected implementation",
+        "featureFlags prop is passed but not read in Sidebar",
+        "no cross-domain content search"
+      ]
+    },
+    {
+      "surface": "Main Command Palette",
+      "role": "global quick navigation and actions",
+      "source": "src/components/CommandPalette.tsx",
+      "coverage": "static NAV_SECTIONS + common actions + dynamic agent/topic/run-failure items",
+      "limitations": [
+        "uses NAV_SECTIONS, not plugin nav projection",
+        "plugin-contributed panels absent from static item construction"
+      ]
+    },
+    {
+      "surface": "Common Command Palette",
+      "role": "second global keyboard palette",
+      "source": "src/components/Common/CommandPalette.tsx",
+      "coverage": "static NAV_SECTIONS + agents + debate sessions + crystals",
+      "limitations": [
+        "separate implementation and Ctrl/Cmd+K listener",
+        "plugin-contributed panels absent",
+        "overlaps with main Command Palette implementation"
+      ]
+    },
+    {
+      "surface": "Dashboard / Overview Hubs",
+      "role": "contextual entry cards and quick actions",
+      "source": "DashboardPanel, OverviewHubs, DashboardHeader, GetStartedPanel",
+      "coverage": "selected task/status-based links, not a complete feature inventory"
+    },
+    {
+      "surface": "Component Registry",
+      "role": "catalogue/registry entry point",
+      "source": "NAV_SECTIONS component-registry item path /components",
+      "coverage": "passport registry and component discovery"
+    },
+    {
+      "surface": "Component passport detail",
+      "role": "component documentation and status detail",
+      "source": "AppRoutes + listComponentPassports + ComponentInfoPage",
+      "coverage": "8 visible passport detail routes /components/{passportId}",
+      "authority": "documentation/status surface, not canonical workspace ownership"
+    },
+    {
+      "surface": "Direct canonical URL",
+      "role": "deep link to a canonical panel",
+      "source": "AppRoutes",
+      "coverage": "281 canonical routes (Dashboard special root); route compatibility routes separately retained"
+    },
+    {
+      "surface": "Plugin panel URL",
+      "role": "dynamic contributed panel deep link",
+      "source": "getPluginPanelRoutes() / PluginHost.listPanels()",
+      "coverage": "/plugin/{panelId}, runtime registration-dependent"
+    },
+    {
+      "surface": "404 suggestions",
+      "role": "recovery/navigation suggestions",
+      "source": "NotFound in src/routes.tsx",
+      "coverage": "static NAV_SECTIONS only",
+      "limitations": [
+        "does not include plugin panels",
+        "navigates by /{item.id}, not item.path, so explicit path overrides are not represented in suggestions"
+      ]
+    }
+  ],
+  "keyFindings": [
+    {
+      "id": "F51-01",
+      "severity": "high",
+      "title": "Six-workspace/28-tab ownership is still a proposed manifest",
+      "detail": "Pass47 assigns all 281 features with zero gaps to six workspaces and 28 tabs, but the live sidebar still renders legacy NAV_SECTIONS. The new workspace shell is not established by these files.",
+      "status": "proposed-plan-not-runtime"
+    },
+    {
+      "id": "F51-02",
+      "severity": "high",
+      "title": "Two distinct CommandPalette implementations are mounted",
+      "detail": "App.tsx mounts Common/CommandPalette globally. AppLayout separately lazy-loads CommandPalette.tsx and has its own open state and Ctrl/Cmd+K hook. They are overlapping navigation surfaces with separate static lists; this audit did not execute the browser to reproduce simultaneous opening.",
+      "status": "source-confirmed-runtime-overlap-risk"
+    },
+    {
+      "id": "F51-03",
+      "severity": "high",
+      "title": "Mobile BottomNav is a shortcut strip, not a mobile workspace navigator",
+      "detail": "It contains five fixed destinations: dashboard, agents, tasks, chat-sessions, chat. It does not expose the six workspace hierarchy or 28 tabs.",
+      "status": "source-confirmed"
+    },
+    {
+      "id": "F51-04",
+      "severity": "medium",
+      "title": "Feature flag prop is not consumed by Sidebar",
+      "detail": "AppLayout supplies featureFlags to Sidebar, but inspected Sidebar code does not read the prop when projecting items. Do not assume sidebar visibility is currently feature-flag gated.",
+      "status": "source-confirmed"
+    },
+    {
+      "id": "F51-05",
+      "severity": "medium",
+      "title": "Quick Access is user-specific shortcut state, not canonical ownership",
+      "detail": "Pinned and recent IDs are stored separately in local storage. QuickAccess shows up to five pinned and four recent items, filtering out the current tab.",
+      "status": "source-confirmed"
+    },
+    {
+      "id": "F51-06",
+      "severity": "medium",
+      "title": "Search surfaces have inconsistent source coverage",
+      "detail": "Sidebar uses filtered navigation projection; both command palettes and 404 suggestions use static NAV_SECTIONS. The primary palette adds agents/topics/run failures; the common palette adds agents/debate sessions/crystals. Dynamic plugin panels are not in either static list.",
+      "status": "source-confirmed"
+    },
+    {
+      "id": "F51-07",
+      "severity": "medium",
+      "title": "Passport detail is a documentation surface separate from feature placement",
+      "detail": "The registry lists component passports and detail pages expose documentation, audit, implementation and menu status. These pages should be linked from relevant features/workspaces without treating them as additional workspace features.",
+      "status": "source-confirmed"
+    }
+  ],
+  "ownershipModelProposedNotApproved": {
+    "workspace": "sole canonical owner of each feature in the six-workspace/28-tab layout",
+    "tab": "primary grouping within its owning workspace",
+    "contextualEntry": "secondary deep link from dashboards, related panels, tasks or agents; never a second owner",
+    "quickAccess": "user-pinned/recent shortcut state; no ownership implication",
+    "passport": "component documentation/status record; linked to feature identity where a passport exists",
+    "directRoute": "stable compatibility/deep-link surface; not a menu ownership claim",
+    "plugin": "dynamic namespace with plugin ownership; no forced assignment into the 281 static-feature manifest unless explicitly decided"
+  },
+  "recommendationsNotApproved": [
+    "Keep the six-workspace/28-tab matrix as the canonical target layout while retaining all 281 IDs and their canonical URLs.",
+    "Treat Sidebar/workspace navigation as primary ownership, BottomNav as a small mobile shortcut surface, Quick Access as personal shortcuts, contextual links as secondary entry points, and passports as documentation.",
+    "Consolidate or explicitly distinguish the two CommandPalette implementations before redesigning global search/navigation.",
+    "Decide whether dynamic plugins should be discoverable in both command palettes and 404 recovery.",
+    "Do not treat featureFlags, passport menu status, or implementation status as enforced Sidebar visibility until a dedicated contract is implemented and tested.",
+    "Preserve all compatibility and plugin routes independently of workspace presentation."
+  ],
+  "decisions": {
+    "sixWorkspaceShellImplemented": false,
+    "ownershipAssignmentsApproved": false,
+    "featureRemovalOrMergeApproved": false,
+    "searchCenterApproved": false,
+    "commandPaletteConsolidationApproved": false
+  },
+  "verification": {
+    "sourceFiles": [
+      "src/components/AppLayout.tsx",
+      "src/components/Sidebar.tsx",
+      "src/components/Sidebar/QuickAccess.tsx",
+      "src/components/Sidebar/sidebar-utils.ts",
+      "src/components/Layout/BottomNav.tsx",
+      "src/components/CommandPalette.tsx",
+      "src/components/Common/CommandPalette.tsx",
+      "src/routes.tsx",
+      "src/route-registry.tsx",
+      "src/components/ComponentRegistry/ComponentInfoPage.tsx",
+      "src/component-registry/selectors.ts",
+      "src/types/routing.ts"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "sourceBlobShas": {
+      "src/components/AppLayout.tsx": "02600c9bb385379dbeedaa0e384dd0240e7d80ef",
+      "src/components/Sidebar.tsx": "43067ab78faf7508214450ffa4cdc9733f153f8d",
+      "src/components/Sidebar/QuickAccess.tsx": "b70bec253b3cb51b141d5ebbb38bcd89ad0d41fb",
+      "src/components/Sidebar/sidebar-utils.ts": "8b250c7836be1727d3fbdc49c905c5e9a937117b",
+      "src/components/Layout/BottomNav.tsx": "0df7e0f34462611fb63fc346f9252041ec0ed358",
+      "src/components/CommandPalette.tsx": "51c6d99ecffd2eef438cc291154fa1311b736db7",
+      "src/components/Common/CommandPalette.tsx": "55e5f1791719c48d4b4db3fa1bc7e8457bf4adf0",
+      "src/routes.tsx": "e9ebeb242f6faed2dbd51ffbd69b9d25f046216d",
+      "src/route-registry.tsx": "d1aff5fb6c2a7ac749920502ee5b9e404c4d6cf9",
+      "src/components/ComponentRegistry/ComponentInfoPage.tsx": "3830a4332b13c047035105b22eaba43c3ffe83b0",
+      "src/component-registry/selectors.ts": "5bdf1f2fab473d793745cd7ba92761a9d04cae08",
+      "src/types/routing.ts": "e66c188215f1e8d00ad8e9b0a8f15ebaeb2bb5ef"
+    }
+  },
+  "nextPass": "Pass52 — Main Navigation Information Architecture and Menu Hierarchy Blueprint"
+}
