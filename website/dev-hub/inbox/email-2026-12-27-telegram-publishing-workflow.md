@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-telegram-publishing-workflow",
   "id": "email-2026-12-27-telegram-publishing-workflow",
   "title": "Self-sent email archive — Telegram publishing workflow reference",
   "author": "Email archive",
