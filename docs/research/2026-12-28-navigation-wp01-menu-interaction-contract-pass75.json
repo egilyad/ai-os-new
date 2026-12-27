@@ -1,0 +1,68 @@
+{
+  "pass": 75,
+  "status": "proposal-only",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "approval": "NAV-027 pending",
+  "rules": [
+    {
+      "area": "desktop",
+      "contract": "Workspace groups expand to reveal tabs and feature entries; active route is visibly marked. Expansion alone does not navigate."
+    },
+    {
+      "area": "active",
+      "contract": "Derive active workspace and tab from resolved route ownership; unknown ownership shows no fabricated active item."
+    },
+    {
+      "area": "navigation",
+      "contract": "Selecting a navigable entry uses its registered route and router history. Do not construct URLs from labels or IDs."
+    },
+    {
+      "area": "mobile",
+      "contract": "Use a dismissible navigation drawer with the same hierarchy; close after successful selection. Preserve access to all visible entries."
+    },
+    {
+      "area": "keyboard",
+      "contract": "Use semantic buttons for expansion and links for navigation; expose expanded state, focus visibility and keyboard operation."
+    },
+    {
+      "area": "legacy",
+      "contract": "Keep existing deep links and redirects; no menu entry is required for every reachable route."
+    },
+    {
+      "area": "plugins",
+      "contract": "Show installed eligible plugin entries from runtime registry; do not count them as static features."
+    },
+    {
+      "area": "state",
+      "contract": "Expansion and drawer state are presentation state; no last-route persistence. URL remains authoritative."
+    },
+    {
+      "area": "visual",
+      "contract": "Light theme by default; retain existing OS logo and warm palette. Do not conflate visual redesign with route migration."
+    }
+  ],
+  "open": [
+    "Exact responsive breakpoint and drawer implementation",
+    "Whether multiple workspace groups may remain expanded",
+    "Legacy route ownership",
+    "Final visual design and accessibility verification"
+  ],
+  "acceptance": [
+    "Active state follows direct links and back/forward",
+    "Keyboard focus remains usable on drawer open and close",
+    "Hidden entries do not disable routes",
+    "No synthetic routes or seventh workspace",
+    "Existing router behavior verified before migration"
+  ],
+  "inputs": [
+    "Pass71",
+    "Pass72",
+    "Pass73",
+    "Pass74"
+  ],
+  "verification": "Documentation only; no runtime changes or tests executed"
+}
