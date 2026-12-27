@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-agent-platforms",
   "id": "email-2026-12-27-agent-platforms",
   "title": "Self-sent email archive — Android, desktop and agent platforms",
   "author": "Email archive",
