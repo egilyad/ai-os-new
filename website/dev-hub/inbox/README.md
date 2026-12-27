@@ -77,9 +77,9 @@ The chronology distinguishes user-confirmed historical intent from Meta AI's gen
 
 ## Self-sent Gmail archive import — 27 December 2026
 
-A curated set of materials from 70 self-sent Gmail threads dated within the previous 30 days has been added. The complete scope, duplicate handling, existing-library matches and exclusions are documented in [the email archive import index](../../../docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md).
+A curated set of materials from 71 unique self-sent Gmail threads dated within the previous 30 days has been added. The complete scope, duplicate handling, existing-library matches and exclusions are documented in [the email archive import index](../../../docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md).
 
-### Eight new intake records
+### Eleven new intake records
 
 - [Cognitive components and research systems](email-2026-12-27-cognitive-components.md)
 - [Android, desktop and agent platforms](email-2026-12-27-agent-platforms.md)
@@ -90,8 +90,10 @@ A curated set of materials from 70 self-sent Gmail threads dated within the prev
 - [Historical catalogue and Stochastic Search deliverables](email-2026-12-27-historical-and-stochastic-search.md)
 - [VisualMind — AI MindMap research](email-2026-12-27-visualmind.md)
 - [Cognitive component specifications batch](email-2026-12-27-cognitive-specs-batch.md)
+- [Project Control Center and historical menu](email-2026-12-27-project-control-dashboard.md)
+- [Telegram publishing workflow reference](email-2026-12-27-telegram-publishing-workflow.md)
 
-All six records use Inbox moderation state `review`, document lifecycle `analyzing`, author attribution `Email archive`, and contribution outcome `proposed`. They are grouped intake records, not six claims of agent activity. No material was automatically accepted or transferred to Knowledge Vault.
+All eleven records use Inbox moderation state `review`, document lifecycle `analyzing`, author attribution `Email archive`, and contribution outcome `proposed`. They are grouped intake records, not six claims of agent activity. No material was automatically accepted or transferred to Knowledge Vault.
 
 ### Deduplication and privacy
 
