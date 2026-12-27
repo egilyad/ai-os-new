@@ -31,6 +31,21 @@
           "note": "Начат первичный аудит источников."
         }
       ]
+    },
+    "docs/research/sources/ACE_Source_Audit_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "ChatGPT research audit",
+      "lifecycleNote": "Выполнен выборочный аудит исходников ACE; выводы зафиксированы, требуется сверка с тестами и более глубокий аудит безопасности/эксплуатации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "ChatGPT research audit",
+          "note": "Начат и выполнен первый source-level проход."
+        }
+      ]
     }
   }
 }
