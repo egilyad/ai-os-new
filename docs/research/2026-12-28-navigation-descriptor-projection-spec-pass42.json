@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "pass": 42,
+  "title": "Descriptor Projection Specification & Test Vectors",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "specification-ready-read-only",
+  "runtimeChanges": false,
+  "testsExecuted": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "staticFeatures": 222,
+    "generatedTechniques": 58,
+    "componentRegistryNavEntry": 1,
+    "explicitPanelKeys": 232,
+    "generatedTechniquePanelMappings": 58,
+    "uniquePanelMappings": 290,
+    "componentPassports": 8,
+    "workspaces": 6,
+    "tabs": 28,
+    "workspaceAssignmentsStatus": "proposed"
+  },
+  "sourceShape": {
+    "routeMeta": {
+      "required": [
+        "id",
+        "labelKey",
+        "icon",
+        "color"
+      ],
+      "optional": [
+        "path",
+        "lazy",
+        "featureFlag",
+        "experimental",
+        "status",
+        "componentId",
+        "label"
+      ],
+      "status": [
+        "live",
+        "beta",
+        "planned"
+      ]
+    },
+    "componentPassport": {
+      "identity": "id",
+      "lifecycle": [
+        "proposed",
+        "active",
+        "paused",
+        "deprecated"
+      ],
+      "statuses": [
+        "documentation",
+        "repositoryAudit",
+        "implementation",
+        "menu"
+      ]
+    },
+    "techniquePanel": "TECHNIQUE_PANEL_COMPONENTS is a Record<string, React.ComponentType>; values must never enter DTO"
+  },
+  "contracts": {
+    "WorkspaceId": [
+      "workspace",
+      "cognitive-lab",
+      "agents",
+      "knowledge",
+      "engineering",
+      "administration"
+    ],
+    "FeatureKind": [
+      "static-feature",
+      "generated-technique",
+      "component-registry-entry",
+      "plugin-contribution"
+    ],
+    "FeatureDescriptorV1": {
+      "schemaVersion": 1,
+      "featureId": "string",
+      "kind": "static-feature|generated-technique|component-registry-entry",
+      "source": {
+        "registry": "string",
+        "file": "string",
+        "key": "string",
+        "fingerprint": "optional string"
+      },
+      "workspace": {
+        "id": "WorkspaceId",
+        "tabId": "string",
+        "assignmentStatus": "proposed|approved",
+        "assignmentSource": "string"
+      },
+      "route": {
+        "canonicalPath": "optional string",
+        "compatibilityRefs": "string[]",
+        "rendererKind": "panel|dashboard|special"
+      },
+      "presentation": {
+        "labelKey": "optional string",
+        "label": "optional string",
+        "iconRef": "optional string",
+        "sourceColor": "optional string",
+        "colorToken": "optional string",
+        "experimental": "optional boolean",
+        "declaredStatus": "live|beta|planned"
+      },
+      "runtime": {
+        "panelBindingIds": "string[]",
+        "lazy": "optional boolean",
+        "featureFlagId": "optional string"
+      },
+      "componentPassportRef": "optional string",
+      "diagnostics": "DiagnosticRefV1[]"
+    },
+    "PluginFeatureDescriptorV1": {
+      "schemaVersion": 1,
+      "featureId": "source-qualified string",
+      "kind": "plugin-contribution",
+      "source": "SourceRefV1",
+      "plugin": {
+        "pluginId": "optional string",
+        "panelId": "string",
+        "currentNavId": "string",
+        "currentPath": "string"
+      },
+      "workspace": "optional WorkspacePlacementV1",
+      "route": "FeatureRouteV1",
+      "presentation": "FeaturePresentationV1",
+      "runtime": "FeatureRuntimeV1",
+      "diagnostics": "DiagnosticRefV1[]"
+    },
+    "PanelBindingDescriptorV1": {
+      "schemaVersion": 1,
+      "bindingId": "string",
+      "panelKey": "string",
+      "bindingKind": [
+        "canonical",
+        "generated-technique",
+        "passport-alias",
+        "auxiliary-panel"
+      ],
+      "source": "SourceRefV1",
+      "targetFeatureId": "optional string",
+      "componentRef": "symbolic string"
+    },
+    "RouteCompatibilityDescriptorV1": {
+      "schemaVersion": 1,
+      "routeRecordId": "string",
+      "kind": [
+        "canonical",
+        "alias",
+        "redirect",
+        "nested",
+        "legacy",
+        "special-renderer",
+        "plugin"
+      ],
+      "path": "string",
+      "targetFeatureId": "optional string",
+      "targetPath": "optional string",
+      "replace": "optional boolean"
+    },
+    "DiagnosticRefV1": {
+      "code": [
+        "DUPLICATE_FEATURE_ID",
+        "DUPLICATE_ROUTE_PATH",
+        "MISSING_PANEL_BINDING",
+        "UNRESOLVED_PANEL_TARGET",
+        "UNKNOWN_WORKSPACE",
+        "UNKNOWN_TAB",
+        "MISSING_ROUTE",
+        "PLUGIN_SOURCE_UNAVAILABLE",
+        "PLUGIN_PANEL_COLLISION",
+        "PASSPORT_REFERENCE_UNRESOLVED",
+        "UNSUPPORTED_SOURCE_VALUE"
+      ],
+      "severity": [
+        "info",
+        "warning",
+        "error",
+        "fatal"
+      ],
+      "sourceRef": "optional string",
+      "subjectId": "optional string",
+      "messageKey": "string"
+    }
+  },
+  "testVectors": [
+    {
+      "id": "TV-01",
+      "name": "static assistant",
+      "input": {
+        "featureId": "assistant",
+        "source": "CORE_SECTIONS"
+      },
+      "expected": {
+        "kind": "static-feature",
+        "workspace": "workspace",
+        "tab": "Assistant",
+        "assignmentStatus": "proposed",
+        "preserveMissingPath": true
+      }
+    },
+    {
+      "id": "TV-02",
+      "name": "dashboard special renderer",
+      "input": {
+        "featureId": "dashboard",
+        "canonicalPath": "/",
+        "rendererKind": "dashboard"
+      },
+      "expected": {
+        "workspace": "workspace",
+        "tab": "Overview",
+        "panelBindingOptional": true,
+        "redirectDashboardSeparate": true
+      }
+    },
+    {
+      "id": "TV-03",
+      "name": "generated technique",
+      "input": {
+        "featureId": "cross-examination",
+        "source": "TECHNIQUE_NAV_ITEMS+TECHNIQUE_PANEL_COMPONENTS"
+      },
+      "expected": {
+        "kind": "generated-technique",
+        "workspace": "cognitive-lab",
+        "tab": "Technique Library",
+        "bindingKind": "generated-technique",
+        "oneFeature": true
+      }
+    },
+    {
+      "id": "TV-04",
+      "name": "passport alias",
+      "input": {
+        "passportId": "stochastic-exclusion-search",
+        "panelKey": "component-stochastic-exclusion-search"
+      },
+      "expected": {
+        "bindingKind": "passport-alias",
+        "noNewCanonicalFeature": true,
+        "passportStatusesIndependent": true,
+        "targetOnlyIfExplicit": true
+      }
+    },
+    {
+      "id": "TV-05",
+      "name": "auxiliary panel",
+      "input": {
+        "panelKeys": [
+          "model-distillation",
+          "deploy",
+          "health-sla"
+        ]
+      },
+      "expected": {
+        "bindingKind": "auxiliary-panel",
+        "noAutomaticFeature": true,
+        "canonicalCount": 281
+      }
+    },
+    {
+      "id": "TV-06",
+      "name": "plugin contribution",
+      "input": {
+        "pluginId": "fixture.notes",
+        "panelId": "notes",
+        "currentNavId": "plugin:notes",
+        "currentPath": "/plugin/notes",
+        "syntheticFixture": true
+      },
+      "expected": {
+        "separatePluginCollection": true,
+        "workspaceOptional": true,
+        "collisionDiagnostic": true
+      }
+    },
+    {
+      "id": "TV-07",
+      "name": "redirect records",
+      "input": {
+        "routes": [
+          {
+            "path": "/dashboard",
+            "targetPath": "/"
+          },
+          {
+            "path": "/chat-export",
+            "targetPath": "/chat"
+          }
+        ]
+      },
+      "expected": {
+        "kind": "redirect",
+        "noFeatureCreation": true,
+        "replaceFromSource": true
+      }
+    }
+  ],
+  "negativeVectors": [
+    {
+      "id": "NEG-01",
+      "input": "duplicate canonical feature ID",
+      "expected": "FATAL DUPLICATE_FEATURE_ID"
+    },
+    {
+      "id": "NEG-02",
+      "input": "duplicate canonical route path",
+      "expected": "ERROR DUPLICATE_ROUTE_PATH"
+    },
+    {
+      "id": "NEG-03",
+      "input": "panel renderer missing binding",
+      "expected": "WARNING MISSING_PANEL_BINDING; keep feature"
+    },
+    {
+      "id": "NEG-04",
+      "input": "dashboard missing panel binding",
+      "expected": "no missing-panel diagnostic"
+    },
+    {
+      "id": "NEG-05",
+      "input": "alias target unresolved",
+      "expected": "WARNING UNRESOLVED_PANEL_TARGET"
+    },
+    {
+      "id": "NEG-06",
+      "input": "unknown workspace",
+      "expected": "ERROR UNKNOWN_WORKSPACE"
+    },
+    {
+      "id": "NEG-07",
+      "input": "unknown tab",
+      "expected": "ERROR UNKNOWN_TAB"
+    },
+    {
+      "id": "NEG-08",
+      "input": "PluginHost unavailable",
+      "expected": "WARNING PLUGIN_SOURCE_UNAVAILABLE; static set intact"
+    },
+    {
+      "id": "NEG-09",
+      "input": "two plugins same panelId",
+      "expected": "ERROR PLUGIN_PANEL_COLLISION; no winner selected"
+    },
+    {
+      "id": "NEG-10",
+      "input": "passport ref missing",
+      "expected": "WARNING PASSPORT_REFERENCE_UNRESOLVED"
+    },
+    {
+      "id": "NEG-11",
+      "input": "unknown declared status",
+      "expected": "WARNING UNSUPPORTED_SOURCE_VALUE"
+    },
+    {
+      "id": "NEG-12",
+      "input": "missing optional presentation metadata",
+      "expected": "omit field"
+    }
+  ],
+  "api": [
+    "projectFeatureDescriptors(input): DescriptorSnapshotV1",
+    "validateDescriptorSnapshot(snapshot): DiagnosticRefV1[]",
+    "normalizeDescriptorSnapshot(snapshot): stable payload excluding generatedAt/snapshotId"
+  ],
+  "acceptanceTests": [
+    "222 static features",
+    "58 generated techniques",
+    "1 component registry nav entry",
+    "281 canonical total",
+    "232 explicit panel keys",
+    "58 technique mappings",
+    "290 unique panel mappings",
+    "8 passports",
+    "no duplicate canonical IDs",
+    "deep source immutability",
+    "stable normalized output",
+    "missing fields remain absent",
+    "dashboard special renderer exception",
+    "aliases/auxiliary don't inflate canonical count",
+    "plugin unavailable state explicit",
+    "plugin collisions fail",
+    "unknown workspace/tab diagnostics",
+    "redirects separate from features",
+    "no React/function/DOM values serialized",
+    "serialization round trip"
+  ],
+  "implementationBoundary": {
+    "allowedOnlyIfApproved": [
+      "isolated navigation-descriptors types",
+      "pure projector",
+      "validators",
+      "source snapshot adapters after feasibility review",
+      "focused unit tests",
+      "generated baseline report"
+    ],
+    "forbidden": [
+      "edit route registries",
+      "edit route-imports or routes",
+      "change PANEL_COMPONENTS or technique bundle",
+      "edit Component Registry records",
+      "change PluginHost lifecycle",
+      "edit AppLayout Sidebar BottomNav",
+      "Dexie/preferences/domain stores",
+      "CI/Wiki policy"
+    ],
+    "rollback": "remove isolated module, tests and generated report"
+  },
+  "nextPass": "Pass43 — WP-01 Preflight: Source Adapter Feasibility & Exact File Plan (read-only)"
+}
