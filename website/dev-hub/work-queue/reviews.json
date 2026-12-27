@@ -1,6 +1,42 @@
 {
   "schema": "superagents-agent-reviews-v1",
   "version": 1,
-  "updatedAt": null,
-  "reviews": []
+  "updatedAt": "2026-12-27T00:00:00Z",
+  "reviews": [
+    {
+      "taskId": "task-mobile-hub-validation",
+      "reviewId": "rev-mobile-hub-initial",
+      "revision": 1,
+      "supersedes": null,
+      "reviewedAt": "2026-12-27T00:00:00Z",
+      "reviewer": "ChatGPT (source review)",
+      "verdict": "changes_requested",
+      "summary": "Initial review of the task definition only. Browser evidence is missing; no viewport test has been run. Supply screenshots or test results before acceptance.",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/initiatives/2026-12-26-mobile-first-dev-hub.md"
+      ],
+      "criteria": [
+        {
+          "criterion": "No horizontal page overflow at 360px",
+          "status": "not_checked",
+          "evidence": ""
+        },
+        {
+          "criterion": "Navigation and filters remain usable at 390px",
+          "status": "not_checked",
+          "evidence": ""
+        },
+        {
+          "criterion": "Desktop layout remains intact",
+          "status": "not_checked",
+          "evidence": ""
+        },
+        {
+          "criterion": "Record viewport, browser and evidence for each check",
+          "status": "not_checked",
+          "evidence": ""
+        }
+      ]
+    }
+  ]
 }
