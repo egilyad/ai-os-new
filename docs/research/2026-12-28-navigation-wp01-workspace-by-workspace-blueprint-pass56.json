@@ -1,0 +1,2723 @@
+{
+  "schemaVersion": 1,
+  "pass": 56,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Workspace-by-Workspace Navigation Blueprint",
+  "status": "documentation-blueprint-proposed-not-implemented",
+  "runtimeChanges": false,
+  "sourceChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58
+  },
+  "reconciliation": {
+    "sourcePass": 47,
+    "sourceBlobSha": "9ad48d870ed3ffbeaa426ea0716f7653a9923a39",
+    "workspaceCount": 6,
+    "tabCount": 28,
+    "featureCount": 281,
+    "missing": 0,
+    "duplicateFeatureIds": 0
+  },
+  "navigationRules": [
+    "Workspace selection changes only the workspace context; the URL/router remains authoritative.",
+    "Workspace landing paths are references to existing primary routes and do not introduce new routes.",
+    "Tab landingCandidate is a candidate derived from the first manifest row only; it is not an approved landing destination.",
+    "Feature destinations use exact canonicalPath values from the Pass47 manifest; never derive paths from IDs.",
+    "The 58 generated techniques remain grouped in Cognitive Lab > Technique Library.",
+    "Component Registry remains a catalogue/passport entry, not a new workspace or extra feature.",
+    "Passport detail routes and dynamic plugin contributions remain outside the 281 static feature baseline.",
+    "Workspace/tab placement is navigation presentation and does not redefine domain ownership.",
+    "Feature readiness, menu visibility, feature flags, runtime availability, and passport status remain separate.",
+    "No features are removed, merged, renamed, or reassigned in this pass."
+  ],
+  "workspaces": [
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "featureCount": 32,
+      "role": "Повседневная рабочая среда: обзор, ассистент, работа, выполнение задач, коммуникации и live-инструменты.",
+      "workspaceLanding": {
+        "path": "/",
+        "featureId": "dashboard",
+        "status": "existing-primary-route-reference-not-a-new-route"
+      },
+      "tabs": [
+        {
+          "id": "home",
+          "label": "Обзор",
+          "featureCount": 1,
+          "landingCandidate": {
+            "featureId": "dashboard",
+            "path": "/",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "dashboard",
+              "path": "/",
+              "kind": "static-route",
+              "panelKey": null,
+              "rendererKind": "special-dashboard",
+              "coverageStatus": "source-traced-special-route"
+            }
+          ]
+        },
+        {
+          "id": "assistant",
+          "label": "Ассистент",
+          "featureCount": 1,
+          "landingCandidate": {
+            "featureId": "assistant",
+            "path": "/assistant",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "assistant",
+              "path": "/assistant",
+              "kind": "static-route",
+              "panelKey": "assistant",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Работа",
+          "featureCount": 9,
+          "landingCandidate": {
+            "featureId": "director",
+            "path": "/director",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "director",
+              "path": "/director",
+              "kind": "static-route",
+              "panelKey": "director",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "projects",
+              "path": "/projects",
+              "kind": "static-route",
+              "panelKey": "projects",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bookmarks",
+              "path": "/bookmarks",
+              "kind": "static-route",
+              "panelKey": "bookmarks",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "scratchpad",
+              "path": "/scratchpad",
+              "kind": "static-route",
+              "panelKey": "scratchpad",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "live",
+              "path": "/live",
+              "kind": "static-route",
+              "panelKey": "live",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "tools",
+              "path": "/tools",
+              "kind": "static-route",
+              "panelKey": "tools",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "editors",
+              "path": "/editors",
+              "kind": "static-route",
+              "panelKey": "editors",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "aquarium",
+              "path": "/aquarium",
+              "kind": "static-route",
+              "panelKey": "aquarium",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "files",
+              "path": "/files",
+              "kind": "static-route",
+              "panelKey": "files",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "execution",
+          "label": "Задачи и процессы",
+          "featureCount": 10,
+          "landingCandidate": {
+            "featureId": "scheduler",
+            "path": "/scheduler",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "scheduler",
+              "path": "/scheduler",
+              "kind": "static-route",
+              "panelKey": "scheduler",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "planner",
+              "path": "/planner",
+              "kind": "static-route",
+              "panelKey": "planner",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "sop",
+              "path": "/sop",
+              "kind": "static-route",
+              "panelKey": "sop",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "run-queue",
+              "path": "/run-queue",
+              "kind": "static-route",
+              "panelKey": "run-queue",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "issues",
+              "path": "/issues",
+              "kind": "static-route",
+              "panelKey": "issues",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "runs",
+              "path": "/runs",
+              "kind": "static-route",
+              "panelKey": "runs",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "agent-tasks",
+              "path": "/agent-tasks",
+              "kind": "static-route",
+              "panelKey": "agent-tasks",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "workflows",
+              "path": "/workflows",
+              "kind": "static-route",
+              "panelKey": "workflows",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "batch",
+              "path": "/batch",
+              "kind": "static-route",
+              "panelKey": "batch",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "tasks",
+              "path": "/tasks",
+              "kind": "static-route",
+              "panelKey": "tasks",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "communication",
+          "label": "Коммуникации",
+          "featureCount": 9,
+          "landingCandidate": {
+            "featureId": "forum",
+            "path": "/forum",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "forum",
+              "path": "/forum",
+              "kind": "static-route",
+              "panelKey": "forum",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "room",
+              "path": "/room",
+              "kind": "static-route",
+              "panelKey": "room",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "channels",
+              "path": "/channels",
+              "kind": "static-route",
+              "panelKey": "channels",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "group-chat",
+              "path": "/group-chat",
+              "kind": "static-route",
+              "panelKey": "group-chat",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "chat",
+              "path": "/chat",
+              "kind": "static-route",
+              "panelKey": "chat",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "chat-sessions",
+              "path": "/chat-sessions",
+              "kind": "static-route",
+              "panelKey": "chat-sessions",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "session-hub",
+              "path": "/session-hub",
+              "kind": "static-route",
+              "panelKey": "session-hub",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "team-collaboration",
+              "path": "/team-collaboration",
+              "kind": "static-route",
+              "panelKey": "team-collaboration",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "community-hub",
+              "path": "/community-hub",
+              "kind": "static-route",
+              "panelKey": "community-hub",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "voice-live",
+          "label": "Live и голос",
+          "featureCount": 2,
+          "landingCandidate": {
+            "featureId": "gemini-live",
+            "path": "/gemini-live",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "gemini-live",
+              "path": "/gemini-live",
+              "kind": "static-route",
+              "panelKey": "gemini-live",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "voice-input",
+              "path": "/voice-input",
+              "kind": "static-route",
+              "panelKey": "voice-input",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cognitive-lab",
+      "label": "Cognitive Lab",
+      "featureCount": 131,
+      "role": "Лаборатория когнитивных процессов: дебаты, рассуждение, исследования, стратегии, техники и конструктор.",
+      "workspaceLanding": {
+        "path": "/synthesis",
+        "featureId": "synthesis",
+        "status": "existing-primary-route-reference-not-a-new-route"
+      },
+      "tabs": [
+        {
+          "id": "debate-studio",
+          "label": "Дебаты и синтез",
+          "featureCount": 17,
+          "landingCandidate": {
+            "featureId": "synthesis",
+            "path": "/synthesis",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "synthesis",
+              "path": "/synthesis",
+              "kind": "static-route",
+              "panelKey": "synthesis",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "dyad",
+              "path": "/dyad",
+              "kind": "static-route",
+              "panelKey": "dyad",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate",
+              "path": "/debate",
+              "kind": "static-route",
+              "panelKey": "debate",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-live",
+              "path": "/debate-live",
+              "kind": "static-route",
+              "panelKey": "debate-live",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-workspace",
+              "path": "/debate-workspace",
+              "kind": "static-route",
+              "panelKey": "debate-workspace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-replay",
+              "path": "/debate-replay",
+              "kind": "static-route",
+              "panelKey": "debate-replay",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-tournament",
+              "path": "/debate-tournament",
+              "kind": "static-route",
+              "panelKey": "debate-tournament",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "audience",
+              "path": "/audience",
+              "kind": "static-route",
+              "panelKey": "audience",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "argument-graph",
+              "path": "/argument-graph",
+              "kind": "static-route",
+              "panelKey": "argument-graph",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "strategy-builder",
+              "path": "/strategy-builder",
+              "kind": "static-route",
+              "panelKey": "strategy-builder",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-analysis",
+              "path": "/debate-analysis",
+              "kind": "static-route",
+              "panelKey": "debate-analysis",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-history",
+              "path": "/debate-history",
+              "kind": "static-route",
+              "panelKey": "debate-history",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debates-manager",
+              "path": "/debates-manager",
+              "kind": "static-route",
+              "panelKey": "debates-manager",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "topics",
+              "path": "/topics",
+              "kind": "static-route",
+              "panelKey": "topics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-templates",
+              "path": "/debate-templates",
+              "kind": "static-route",
+              "panelKey": "debate-templates",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-quality",
+              "path": "/debate-quality",
+              "kind": "static-route",
+              "panelKey": "debate-quality",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "quality-impact",
+              "path": "/quality-impact",
+              "kind": "static-route",
+              "panelKey": "quality-impact",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "reasoning",
+          "label": "Рассуждение и эпистемика",
+          "featureCount": 30,
+          "landingCandidate": {
+            "featureId": "experimental",
+            "path": "/experimental",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "experimental",
+              "path": "/experimental",
+              "kind": "static-route",
+              "panelKey": "experimental",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "steelman",
+              "path": "/steelman",
+              "kind": "static-route",
+              "panelKey": "steelman",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bayesian-judge",
+              "path": "/bayesian-judge",
+              "kind": "static-route",
+              "panelKey": "bayesian-judge",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "blind-eval",
+              "path": "/blind-eval",
+              "kind": "static-route",
+              "panelKey": "blind-eval",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "credibility",
+              "path": "/credibility",
+              "kind": "static-route",
+              "panelKey": "credibility",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "calibration",
+              "path": "/calibration",
+              "kind": "static-route",
+              "panelKey": "calibration",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "consistency",
+              "path": "/consistency",
+              "kind": "static-route",
+              "panelKey": "consistency",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "frame-tracker",
+              "path": "/frame-tracker",
+              "kind": "static-route",
+              "panelKey": "frame-tracker",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "stance-drift",
+              "path": "/stance-drift",
+              "kind": "static-route",
+              "panelKey": "stance-drift",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "insight-bus",
+              "path": "/insight-bus",
+              "kind": "static-route",
+              "panelKey": "insight-bus",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "entanglement",
+              "path": "/entanglement",
+              "kind": "static-route",
+              "panelKey": "entanglement",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "anchoring",
+              "path": "/anchoring",
+              "kind": "static-route",
+              "panelKey": "anchoring",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "belief-mining",
+              "path": "/belief-mining",
+              "kind": "static-route",
+              "panelKey": "belief-mining",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "expert-witness",
+              "path": "/expert-witness",
+              "kind": "static-route",
+              "panelKey": "expert-witness",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rhetoric",
+              "path": "/rhetoric",
+              "kind": "static-route",
+              "panelKey": "rhetoric",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bias-profiler",
+              "path": "/bias-profiler",
+              "kind": "static-route",
+              "panelKey": "bias-profiler",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "incentive-detector",
+              "path": "/incentive-detector",
+              "kind": "static-route",
+              "panelKey": "incentive-detector",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "stakeholder",
+              "path": "/stakeholder",
+              "kind": "static-route",
+              "panelKey": "stakeholder",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "persona-mixer",
+              "path": "/persona-mixer",
+              "kind": "static-route",
+              "panelKey": "persona-mixer",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bop-tracker",
+              "path": "/bop-tracker",
+              "kind": "static-route",
+              "panelKey": "bop-tracker",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "got-deliberation",
+              "path": "/got-deliberation",
+              "kind": "static-route",
+              "panelKey": "got-deliberation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "shadow-opponent",
+              "path": "/shadow-opponent",
+              "kind": "static-route",
+              "panelKey": "shadow-opponent",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "adversarial-source",
+              "path": "/adversarial-source",
+              "kind": "static-route",
+              "panelKey": "adversarial-source",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "vuln-targeting",
+              "path": "/vuln-targeting",
+              "kind": "static-route",
+              "panelKey": "vuln-targeting",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "justification",
+              "path": "/justification",
+              "kind": "static-route",
+              "panelKey": "justification",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "logical-form",
+              "path": "/logical-form",
+              "kind": "static-route",
+              "panelKey": "logical-form",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "what-if",
+              "path": "/what-if",
+              "kind": "static-route",
+              "panelKey": "what-if",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "counterfactual",
+              "path": "/counterfactual",
+              "kind": "static-route",
+              "panelKey": "counterfactual",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "simulation",
+              "path": "/simulation",
+              "kind": "static-route",
+              "panelKey": "simulation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "gov-stress-test",
+              "path": "/gov-stress-test",
+              "kind": "static-route",
+              "panelKey": "gov-stress-test",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "research",
+          "label": "Исследования и открытия",
+          "featureCount": 21,
+          "landingCandidate": {
+            "featureId": "knowledge-generator",
+            "path": "/knowledge-generator",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "knowledge-generator",
+              "path": "/knowledge-generator",
+              "kind": "static-route",
+              "panelKey": "knowledge-generator",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "research-gemini",
+              "path": "/research-gemini",
+              "kind": "static-route",
+              "panelKey": "research-gemini",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "stochastic-search",
+              "path": "/stochastic-search",
+              "kind": "static-route",
+              "panelKey": "stochastic-search",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "stochastic-exclusion-search",
+              "path": "/stochastic-exclusion-search",
+              "kind": "static-route",
+              "panelKey": "stochastic-exclusion-search",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "role-stochastic-search",
+              "path": "/role-stochastic-search",
+              "kind": "static-route",
+              "panelKey": "role-stochastic-search",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "research-engine",
+              "path": "/research-engine",
+              "kind": "static-route",
+              "panelKey": "research-engine",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "component-enriched-knowledge",
+              "path": "/component-enriched-knowledge",
+              "kind": "static-route",
+              "panelKey": "component-enriched-knowledge",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "topic-research",
+              "path": "/topic-research",
+              "kind": "static-route",
+              "panelKey": "topic-research",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "concept-blender",
+              "path": "/concept-blender",
+              "kind": "static-route",
+              "panelKey": "concept-blender",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "research-cockpit",
+              "path": "/research-cockpit",
+              "kind": "static-route",
+              "panelKey": "research-cockpit",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debate-system-research",
+              "path": "/debate-system-research",
+              "kind": "static-route",
+              "panelKey": "debate-system-research",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "research-reports",
+              "path": "/research-reports",
+              "kind": "static-route",
+              "panelKey": "research-reports",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "research-advanced",
+              "path": "/research-advanced",
+              "kind": "static-route",
+              "panelKey": "research-advanced",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "hypothesis-gen",
+              "path": "/hypothesis-gen",
+              "kind": "static-route",
+              "panelKey": "hypothesis-gen",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rival-labs",
+              "path": "/rival-labs",
+              "kind": "static-route",
+              "panelKey": "rival-labs",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rivals-catalog",
+              "path": "/rivals-catalog",
+              "kind": "static-route",
+              "panelKey": "rivals-catalog",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "eval-datasets",
+              "path": "/eval-datasets",
+              "kind": "static-route",
+              "panelKey": "eval-datasets",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "routing-experiments",
+              "path": "/routing-experiments",
+              "kind": "static-route",
+              "panelKey": "routing-experiments",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "playground",
+              "path": "/playground",
+              "kind": "static-route",
+              "panelKey": "playground",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "ab-testing",
+              "path": "/ab-testing",
+              "kind": "static-route",
+              "panelKey": "ab-testing",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "prompt-audit",
+              "path": "/prompt-audit",
+              "kind": "static-route",
+              "panelKey": "prompt-audit",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "strategy",
+          "label": "Стратегия и прогнозирование",
+          "featureCount": 4,
+          "landingCandidate": {
+            "featureId": "outcome-forecaster",
+            "path": "/outcome-forecaster",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "outcome-forecaster",
+              "path": "/outcome-forecaster",
+              "kind": "static-route",
+              "panelKey": "outcome-forecaster",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "minimax-planner",
+              "path": "/minimax-planner",
+              "kind": "static-route",
+              "panelKey": "minimax-planner",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "similarity",
+              "path": "/similarity",
+              "kind": "static-route",
+              "panelKey": "similarity",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "drift-detector",
+              "path": "/drift-detector",
+              "kind": "static-route",
+              "panelKey": "drift-detector",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "techniques",
+          "label": "Библиотека техник",
+          "featureCount": 58,
+          "landingCandidate": {
+            "featureId": "cross-examination",
+            "path": "/cross-examination",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "cross-examination",
+              "path": "/cross-examination",
+              "kind": "generated-technique",
+              "panelKey": "cross-examination",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "delta-focusing",
+              "path": "/delta-focusing",
+              "kind": "generated-technique",
+              "panelKey": "delta-focusing",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "vulnerability-targeting",
+              "path": "/vulnerability-targeting",
+              "kind": "generated-technique",
+              "panelKey": "vulnerability-targeting",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "agreement-anchoring",
+              "path": "/agreement-anchoring",
+              "kind": "generated-technique",
+              "panelKey": "agreement-anchoring",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "graph-minimax",
+              "path": "/graph-minimax",
+              "kind": "generated-technique",
+              "panelKey": "graph-minimax",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "burden-of-proof",
+              "path": "/burden-of-proof",
+              "kind": "generated-technique",
+              "panelKey": "burden-of-proof",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "consistency-check",
+              "path": "/consistency-check",
+              "kind": "generated-technique",
+              "panelKey": "consistency-check",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "credibility-scoring",
+              "path": "/credibility-scoring",
+              "kind": "generated-technique",
+              "panelKey": "credibility-scoring",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "causal-graph",
+              "path": "/causal-graph",
+              "kind": "generated-technique",
+              "panelKey": "causal-graph",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "pre-publish-critic",
+              "path": "/pre-publish-critic",
+              "kind": "generated-technique",
+              "panelKey": "pre-publish-critic",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fact-checking",
+              "path": "/fact-checking",
+              "kind": "generated-technique",
+              "panelKey": "fact-checking",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "epistemic-calibration",
+              "path": "/epistemic-calibration",
+              "kind": "generated-technique",
+              "panelKey": "epistemic-calibration",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "socratic-pivot",
+              "path": "/socratic-pivot",
+              "kind": "generated-technique",
+              "panelKey": "socratic-pivot",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "concession-engine",
+              "path": "/concession-engine",
+              "kind": "generated-technique",
+              "panelKey": "concession-engine",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bayesian-judges",
+              "path": "/bayesian-judges",
+              "kind": "generated-technique",
+              "panelKey": "bayesian-judges",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "dpo-sampler",
+              "path": "/dpo-sampler",
+              "kind": "generated-technique",
+              "panelKey": "dpo-sampler",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "critic",
+              "path": "/critic",
+              "kind": "generated-technique",
+              "panelKey": "critic",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "pivot",
+              "path": "/pivot",
+              "kind": "generated-technique",
+              "panelKey": "pivot",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "concession",
+              "path": "/concession",
+              "kind": "generated-technique",
+              "panelKey": "concession",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "triangulation",
+              "path": "/triangulation",
+              "kind": "generated-technique",
+              "panelKey": "triangulation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "empathy",
+              "path": "/empathy",
+              "kind": "generated-technique",
+              "panelKey": "empathy",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "heat",
+              "path": "/heat",
+              "kind": "generated-technique",
+              "panelKey": "heat",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "sentinel",
+              "path": "/sentinel",
+              "kind": "generated-technique",
+              "panelKey": "sentinel",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "redundancy",
+              "path": "/redundancy",
+              "kind": "generated-technique",
+              "panelKey": "redundancy",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "replay",
+              "path": "/replay",
+              "kind": "generated-technique",
+              "panelKey": "replay",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "enthymeme",
+              "path": "/enthymeme",
+              "kind": "generated-technique",
+              "panelKey": "enthymeme",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "multi-hop",
+              "path": "/multi-hop",
+              "kind": "generated-technique",
+              "panelKey": "multi-hop",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bias-exploit",
+              "path": "/bias-exploit",
+              "kind": "generated-technique",
+              "panelKey": "bias-exploit",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "interrupt",
+              "path": "/interrupt",
+              "kind": "generated-technique",
+              "panelKey": "interrupt",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "frame",
+              "path": "/frame",
+              "kind": "generated-technique",
+              "panelKey": "frame",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rhetorical-device",
+              "path": "/rhetorical-device",
+              "kind": "generated-technique",
+              "panelKey": "rhetorical-device",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "narrative-arc",
+              "path": "/narrative-arc",
+              "kind": "generated-technique",
+              "panelKey": "narrative-arc",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "abstraction-ladder",
+              "path": "/abstraction-ladder",
+              "kind": "generated-technique",
+              "panelKey": "abstraction-ladder",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "role-reversal",
+              "path": "/role-reversal",
+              "kind": "generated-technique",
+              "panelKey": "role-reversal",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fog-of-war",
+              "path": "/fog-of-war",
+              "kind": "generated-technique",
+              "panelKey": "fog-of-war",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "evidence-revelation",
+              "path": "/evidence-revelation",
+              "kind": "generated-technique",
+              "panelKey": "evidence-revelation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "humor",
+              "path": "/humor",
+              "kind": "generated-technique",
+              "panelKey": "humor",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "status-dynamics",
+              "path": "/status-dynamics",
+              "kind": "generated-technique",
+              "panelKey": "status-dynamics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "style-matching",
+              "path": "/style-matching",
+              "kind": "generated-technique",
+              "panelKey": "style-matching",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "dynamic-persona",
+              "path": "/dynamic-persona",
+              "kind": "generated-technique",
+              "panelKey": "dynamic-persona",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "strategist",
+              "path": "/strategist",
+              "kind": "generated-technique",
+              "panelKey": "strategist",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "whisper-channels",
+              "path": "/whisper-channels",
+              "kind": "generated-technique",
+              "panelKey": "whisper-channels",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "alliance",
+              "path": "/alliance",
+              "kind": "generated-technique",
+              "panelKey": "alliance",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "prediction-market",
+              "path": "/prediction-market",
+              "kind": "generated-technique",
+              "panelKey": "prediction-market",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rtom",
+              "path": "/rtom",
+              "kind": "generated-technique",
+              "panelKey": "rtom",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "strategy-fingerprint",
+              "path": "/strategy-fingerprint",
+              "kind": "generated-technique",
+              "panelKey": "strategy-fingerprint",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "objection-anticipation",
+              "path": "/objection-anticipation",
+              "kind": "generated-technique",
+              "panelKey": "objection-anticipation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "evidence-triangulation",
+              "path": "/evidence-triangulation",
+              "kind": "generated-technique",
+              "panelKey": "evidence-triangulation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "hegelian-synthesis",
+              "path": "/hegelian-synthesis",
+              "kind": "generated-technique",
+              "panelKey": "hegelian-synthesis",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "uncertainty-propagation",
+              "path": "/uncertainty-propagation",
+              "kind": "generated-technique",
+              "panelKey": "uncertainty-propagation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rhetoric-safety",
+              "path": "/rhetoric-safety",
+              "kind": "generated-technique",
+              "panelKey": "rhetoric-safety",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "blind-evaluation",
+              "path": "/blind-evaluation",
+              "kind": "generated-technique",
+              "panelKey": "blind-evaluation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "bidding-time",
+              "path": "/bidding-time",
+              "kind": "generated-technique",
+              "panelKey": "bidding-time",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "adaptive-order",
+              "path": "/adaptive-order",
+              "kind": "generated-technique",
+              "panelKey": "adaptive-order",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "executable-evidence",
+              "path": "/executable-evidence",
+              "kind": "generated-technique",
+              "panelKey": "executable-evidence",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "hidden-incentives",
+              "path": "/hidden-incentives",
+              "kind": "generated-technique",
+              "panelKey": "hidden-incentives",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "semantic-blending",
+              "path": "/semantic-blending",
+              "kind": "generated-technique",
+              "panelKey": "semantic-blending",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "judge-deliberation",
+              "path": "/judge-deliberation",
+              "kind": "generated-technique",
+              "panelKey": "judge-deliberation",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "builder",
+          "label": "Конструктор",
+          "featureCount": 1,
+          "landingCandidate": {
+            "featureId": "builder",
+            "path": "/builder",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "builder",
+              "path": "/builder",
+              "kind": "static-route",
+              "panelKey": "builder",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agents",
+      "featureCount": 24,
+      "role": "Каталог, идентичность, runtime, команды и экосистема агентов.",
+      "workspaceLanding": {
+        "path": "/agents",
+        "featureId": "agents",
+        "status": "existing-primary-route-reference-not-a-new-route"
+      },
+      "tabs": [
+        {
+          "id": "directory",
+          "label": "Каталог и идентичность",
+          "featureCount": 6,
+          "landingCandidate": {
+            "featureId": "agents",
+            "path": "/agents",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "agents",
+              "path": "/agents",
+              "kind": "static-route",
+              "panelKey": "agents",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "roles",
+              "path": "/roles",
+              "kind": "static-route",
+              "panelKey": "roles",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "agent-comparison",
+              "path": "/agent-comparison",
+              "kind": "static-route",
+              "panelKey": "agent-comparison",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "agent-protocol",
+              "path": "/agent-protocol",
+              "kind": "static-route",
+              "panelKey": "agent-protocol",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "persona-picker",
+              "path": "/persona-picker",
+              "kind": "static-route",
+              "panelKey": "persona-picker",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "skills",
+              "path": "/skills",
+              "kind": "static-route",
+              "panelKey": "skills",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "runtime",
+          "label": "Работа агентов",
+          "featureCount": 6,
+          "landingCandidate": {
+            "featureId": "autonomy",
+            "path": "/autonomy",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "autonomy",
+              "path": "/autonomy",
+              "kind": "static-route",
+              "panelKey": "autonomy",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "presence",
+              "path": "/presence",
+              "kind": "static-route",
+              "panelKey": "presence",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "agent-journal",
+              "path": "/agent-journal",
+              "kind": "static-route",
+              "panelKey": "agent-journal",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "assistant-admin",
+              "path": "/assistant-admin",
+              "kind": "static-route",
+              "panelKey": "assistant-admin",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "mission",
+              "path": "/mission",
+              "kind": "static-route",
+              "panelKey": "mission",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "meta-agent",
+              "path": "/meta-agent",
+              "kind": "static-route",
+              "panelKey": "meta-agent",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "teams",
+          "label": "Команды и флот",
+          "featureCount": 9,
+          "landingCandidate": {
+            "featureId": "roles-consortia",
+            "path": "/roles-consortia",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "roles-consortia",
+              "path": "/roles-consortia",
+              "kind": "static-route",
+              "panelKey": "roles-consortia",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet",
+              "path": "/fleet",
+              "kind": "static-route",
+              "panelKey": "fleet",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet-crews",
+              "path": "/fleet-crews",
+              "kind": "static-route",
+              "panelKey": "fleet-crews",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet-councils",
+              "path": "/fleet-councils",
+              "kind": "static-route",
+              "panelKey": "fleet-councils",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet-graphs",
+              "path": "/fleet-graphs",
+              "kind": "static-route",
+              "panelKey": "fleet-graphs",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet-persona",
+              "path": "/fleet-persona",
+              "kind": "static-route",
+              "panelKey": "fleet-persona",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet-interop",
+              "path": "/fleet-interop",
+              "kind": "static-route",
+              "panelKey": "fleet-interop",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "fleet-frontier",
+              "path": "/fleet-frontier",
+              "kind": "static-route",
+              "panelKey": "fleet-frontier",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "companies",
+              "path": "/companies",
+              "kind": "static-route",
+              "panelKey": "companies",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "ecosystem",
+          "label": "Экосистема",
+          "featureCount": 3,
+          "landingCandidate": {
+            "featureId": "agent-marketplace",
+            "path": "/agent-marketplace",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "agent-marketplace",
+              "path": "/agent-marketplace",
+              "kind": "static-route",
+              "panelKey": "agent-marketplace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "persona-marketplace",
+              "path": "/persona-marketplace",
+              "kind": "static-route",
+              "panelKey": "persona-marketplace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "leaderboard",
+              "path": "/leaderboard",
+              "kind": "static-route",
+              "panelKey": "leaderboard",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge",
+      "featureCount": 18,
+      "role": "База знаний, графы и память.",
+      "workspaceLanding": {
+        "path": "/knowledge",
+        "featureId": "knowledge",
+        "status": "existing-primary-route-reference-not-a-new-route"
+      },
+      "tabs": [
+        {
+          "id": "library",
+          "label": "База знаний",
+          "featureCount": 6,
+          "landingCandidate": {
+            "featureId": "knowledge",
+            "path": "/knowledge",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "knowledge",
+              "path": "/knowledge",
+              "kind": "static-route",
+              "panelKey": "knowledge",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "wiki",
+              "path": "/wiki",
+              "kind": "static-route",
+              "panelKey": "wiki",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "wiki-brain",
+              "path": "/wiki-brain",
+              "kind": "static-route",
+              "panelKey": "wiki-brain",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "knowledge-gap-discovery",
+              "path": "/knowledge-gap-discovery",
+              "kind": "static-route",
+              "panelKey": "knowledge-gap-discovery",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "provenance",
+              "path": "/provenance",
+              "kind": "static-route",
+              "panelKey": "provenance",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "tutorials",
+              "path": "/tutorials",
+              "kind": "static-route",
+              "panelKey": "tutorials",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "graphs",
+          "label": "Графы знаний",
+          "featureCount": 7,
+          "landingCandidate": {
+            "featureId": "ai-graph-builder",
+            "path": "/ai-graph-builder",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "ai-graph-builder",
+              "path": "/ai-graph-builder",
+              "kind": "static-route",
+              "panelKey": "ai-graph-builder",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "topic-graph",
+              "path": "/topic-graph",
+              "kind": "static-route",
+              "panelKey": "topic-graph",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "nav-graph",
+              "path": "/nav-graph",
+              "kind": "static-route",
+              "panelKey": "nav-graph",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "graph-studio",
+              "path": "/graph-studio",
+              "kind": "static-route",
+              "panelKey": "graph-studio",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "universal-graph",
+              "path": "/universal-graph",
+              "kind": "static-route",
+              "panelKey": "universal-graph",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "crystals",
+              "path": "/crystals",
+              "kind": "static-route",
+              "panelKey": "crystals",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "junctions",
+              "path": "/junctions",
+              "kind": "static-route",
+              "panelKey": "junctions",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "label": "Память",
+          "featureCount": 5,
+          "landingCandidate": {
+            "featureId": "memory-center",
+            "path": "/memory-center",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "memory-center",
+              "path": "/memory-center",
+              "kind": "static-route",
+              "panelKey": "memory-center",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "memory",
+              "path": "/memory",
+              "kind": "static-route",
+              "panelKey": "memory",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "memory-palace",
+              "path": "/memory-palace",
+              "kind": "static-route",
+              "panelKey": "memory-palace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "federated-memory",
+              "path": "/federated-memory",
+              "kind": "static-route",
+              "panelKey": "federated-memory",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "memory-export-import",
+              "path": "/memory-export-import",
+              "kind": "static-route",
+              "panelKey": "memory-export-import",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "featureCount": 32,
+      "role": "Архитектура проекта, наблюдаемость, надёжность, платформа и расширения.",
+      "workspaceLanding": {
+        "path": "/project-os",
+        "featureId": "project-os",
+        "status": "existing-primary-route-reference-not-a-new-route"
+      },
+      "tabs": [
+        {
+          "id": "architecture",
+          "label": "Архитектура и проект",
+          "featureCount": 8,
+          "landingCandidate": {
+            "featureId": "project-os",
+            "path": "/project-os",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "project-os",
+              "path": "/project-os",
+              "kind": "static-route",
+              "panelKey": "project-os",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "dependency-map",
+              "path": "/dependency-map",
+              "kind": "static-route",
+              "panelKey": "dependency-map",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "architecture-map",
+              "path": "/architecture-map",
+              "kind": "static-route",
+              "panelKey": "architecture-map",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "service-registry",
+              "path": "/service-registry",
+              "kind": "static-route",
+              "panelKey": "service-registry",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "topology-templates",
+              "path": "/topology-templates",
+              "kind": "static-route",
+              "panelKey": "topology-templates",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "arch-review",
+              "path": "/arch-review",
+              "kind": "static-route",
+              "panelKey": "arch-review",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "contribution-graph",
+              "path": "/contribution-graph",
+              "kind": "static-route",
+              "panelKey": "contribution-graph",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "component-registry",
+              "path": "/component-registry",
+              "kind": "component-passport",
+              "panelKey": "component-registry",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "observability",
+          "label": "Наблюдаемость",
+          "featureCount": 17,
+          "landingCandidate": {
+            "featureId": "graph-workbench",
+            "path": "/graph-workbench",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "graph-workbench",
+              "path": "/graph-workbench",
+              "kind": "static-route",
+              "panelKey": "graph-workbench",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "defect-map",
+              "path": "/defect-map",
+              "kind": "static-route",
+              "panelKey": "defect-map",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "logs",
+              "path": "/logs",
+              "kind": "static-route",
+              "panelKey": "logs",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "debugger",
+              "path": "/debugger",
+              "kind": "static-route",
+              "panelKey": "debugger",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "router-trace",
+              "path": "/router-trace",
+              "kind": "static-route",
+              "panelKey": "router-trace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "health",
+              "path": "/health",
+              "kind": "static-route",
+              "panelKey": "health",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "system-health",
+              "path": "/system-health",
+              "kind": "static-route",
+              "panelKey": "system-health",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "docs-health",
+              "path": "/docs-health",
+              "kind": "static-route",
+              "panelKey": "docs-health",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "pressure",
+              "path": "/pressure",
+              "kind": "static-route",
+              "panelKey": "pressure",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "runtime-pressure",
+              "path": "/runtime-pressure",
+              "kind": "static-route",
+              "panelKey": "runtime-pressure",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "diagnostics",
+              "path": "/diagnostics",
+              "kind": "static-route",
+              "panelKey": "diagnostics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "state-inspector",
+              "path": "/state-inspector",
+              "kind": "static-route",
+              "panelKey": "state-inspector",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "performance-profiler",
+              "path": "/performance-profiler",
+              "kind": "static-route",
+              "panelKey": "performance-profiler",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "shadow",
+              "path": "/shadow",
+              "kind": "static-route",
+              "panelKey": "shadow",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "causal-debugger",
+              "path": "/causal-debugger",
+              "kind": "static-route",
+              "panelKey": "causal-debugger",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "obs-gaps",
+              "path": "/obs-gaps",
+              "kind": "static-route",
+              "panelKey": "obs-gaps",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "custom-metrics",
+              "path": "/custom-metrics",
+              "kind": "static-route",
+              "panelKey": "custom-metrics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "reliability",
+          "label": "Надёжность и SRE",
+          "featureCount": 3,
+          "landingCandidate": {
+            "featureId": "lenses",
+            "path": "/lenses",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "lenses",
+              "path": "/lenses",
+              "kind": "static-route",
+              "panelKey": "lenses",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "exceptions",
+              "path": "/exceptions",
+              "kind": "static-route",
+              "panelKey": "exceptions",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "sre",
+              "path": "/sre",
+              "kind": "static-route",
+              "panelKey": "sre",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "platform",
+          "label": "Платформа и расширения",
+          "featureCount": 4,
+          "landingCandidate": {
+            "featureId": "cache",
+            "path": "/cache",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "cache",
+              "path": "/cache",
+              "kind": "static-route",
+              "panelKey": "cache",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "plugin-sdk",
+              "path": "/plugin-sdk",
+              "kind": "static-route",
+              "panelKey": "plugin-sdk",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "adapters",
+              "path": "/adapters",
+              "kind": "static-route",
+              "panelKey": "adapters",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "portability",
+              "path": "/portability",
+              "kind": "static-route",
+              "panelKey": "portability",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "label": "Administration",
+      "featureCount": 44,
+      "role": "Провайдеры, модели, использование, интеграции, безопасность, настройки и данные.",
+      "workspaceLanding": {
+        "path": "/keys",
+        "featureId": "keys",
+        "status": "existing-primary-route-reference-not-a-new-route"
+      },
+      "tabs": [
+        {
+          "id": "providers",
+          "label": "Провайдеры и модели",
+          "featureCount": 15,
+          "landingCandidate": {
+            "featureId": "keys",
+            "path": "/keys",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "keys",
+              "path": "/keys",
+              "kind": "static-route",
+              "panelKey": "keys",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "google-studio",
+              "path": "/google-studio",
+              "kind": "static-route",
+              "panelKey": "google-studio",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "google-cache",
+              "path": "/google-cache",
+              "kind": "static-route",
+              "panelKey": "google-cache",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "pools",
+              "path": "/pools",
+              "kind": "static-route",
+              "panelKey": "pools",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "groups",
+              "path": "/groups",
+              "kind": "static-route",
+              "panelKey": "groups",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "key-notes",
+              "path": "/key-notes",
+              "kind": "static-route",
+              "panelKey": "key-notes",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "rotations",
+              "path": "/rotations",
+              "kind": "static-route",
+              "panelKey": "rotations",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "smart-routing",
+              "path": "/smart-routing",
+              "kind": "static-route",
+              "panelKey": "smart-routing",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "routing",
+              "path": "/routing",
+              "kind": "static-route",
+              "panelKey": "routing",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "provider-dashboard",
+              "path": "/provider-dashboard",
+              "kind": "static-route",
+              "panelKey": "provider-dashboard",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "model-explorer",
+              "path": "/model-explorer",
+              "kind": "static-route",
+              "panelKey": "model-explorer",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "provider-marketplace",
+              "path": "/provider-marketplace",
+              "kind": "static-route",
+              "panelKey": "provider-marketplace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "groq-speed",
+              "path": "/groq-speed",
+              "kind": "static-route",
+              "panelKey": "groq-speed",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "nvidia-enterprise",
+              "path": "/nvidia-enterprise",
+              "kind": "static-route",
+              "panelKey": "nvidia-enterprise",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "openrouter",
+              "path": "/openrouter",
+              "kind": "static-route",
+              "panelKey": "openrouter",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "usage",
+          "label": "Использование и расходы",
+          "featureCount": 8,
+          "landingCandidate": {
+            "featureId": "analytics",
+            "path": "/analytics",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "analytics",
+              "path": "/analytics",
+              "kind": "static-route",
+              "panelKey": "analytics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "pricing",
+              "path": "/pricing",
+              "kind": "static-route",
+              "panelKey": "pricing",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "budget",
+              "path": "/budget",
+              "kind": "static-route",
+              "panelKey": "budget",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "cost-analytics",
+              "path": "/cost-analytics",
+              "kind": "static-route",
+              "panelKey": "cost-analytics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "cost-optimization",
+              "path": "/cost-optimization",
+              "kind": "static-route",
+              "panelKey": "cost-optimization",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "budget-alerts",
+              "path": "/budget-alerts",
+              "kind": "static-route",
+              "panelKey": "budget-alerts",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "costs",
+              "path": "/costs",
+              "kind": "static-route",
+              "panelKey": "costs",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "key-usage-analytics",
+              "path": "/key-usage-analytics",
+              "kind": "static-route",
+              "panelKey": "key-usage-analytics",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "integrations",
+          "label": "Интеграции и плагины",
+          "featureCount": 7,
+          "landingCandidate": {
+            "featureId": "template-sharing",
+            "path": "/template-sharing",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "template-sharing",
+              "path": "/template-sharing",
+              "kind": "static-route",
+              "panelKey": "template-sharing",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "session-bindings",
+              "path": "/session-bindings",
+              "kind": "static-route",
+              "panelKey": "session-bindings",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "connectors",
+              "path": "/connectors",
+              "kind": "static-route",
+              "panelKey": "connectors",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "mcp",
+              "path": "/mcp",
+              "kind": "static-route",
+              "panelKey": "mcp",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "webhooks",
+              "path": "/webhooks",
+              "kind": "static-route",
+              "panelKey": "webhooks",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "plugins",
+              "path": "/plugins",
+              "kind": "static-route",
+              "panelKey": "plugins",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "plugin-marketplace",
+              "path": "/plugin-marketplace",
+              "kind": "static-route",
+              "panelKey": "plugin-marketplace",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "security",
+          "label": "Безопасность и управление",
+          "featureCount": 8,
+          "landingCandidate": {
+            "featureId": "guardians",
+            "path": "/guardians",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "guardians",
+              "path": "/guardians",
+              "kind": "static-route",
+              "panelKey": "guardians",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "policies",
+              "path": "/policies",
+              "kind": "static-route",
+              "panelKey": "policies",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "policy-editor",
+              "path": "/policy-editor",
+              "kind": "static-route",
+              "panelKey": "policy-editor",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "audit",
+              "path": "/audit",
+              "kind": "static-route",
+              "panelKey": "audit",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "governance",
+              "path": "/governance",
+              "kind": "static-route",
+              "panelKey": "governance",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "guardrails",
+              "path": "/guardrails",
+              "kind": "static-route",
+              "panelKey": "guardrails",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "security",
+              "path": "/security",
+              "kind": "static-route",
+              "panelKey": "security",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "approvals",
+              "path": "/approvals",
+              "kind": "static-route",
+              "panelKey": "approvals",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "label": "Настройки и данные",
+          "featureCount": 6,
+          "landingCandidate": {
+            "featureId": "settings",
+            "path": "/settings",
+            "decisionStatus": "candidate-only-not-approved"
+          },
+          "features": [
+            {
+              "featureId": "settings",
+              "path": "/settings",
+              "kind": "static-route",
+              "panelKey": "settings",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "history",
+              "path": "/history",
+              "kind": "static-route",
+              "panelKey": "history",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "export-import",
+              "path": "/export-import",
+              "kind": "static-route",
+              "panelKey": "export-import",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "time-machine",
+              "path": "/time-machine",
+              "kind": "static-route",
+              "panelKey": "time-machine",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "prompts",
+              "path": "/prompts",
+              "kind": "static-route",
+              "panelKey": "prompts",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            },
+            {
+              "featureId": "prompt-versions",
+              "path": "/prompt-versions",
+              "kind": "static-route",
+              "panelKey": "prompt-versions",
+              "rendererKind": "panel",
+              "coverageStatus": "manifest-join-verified-source-route-not-runtime-tested"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "openDecisions": [
+    "Approve or revise each workspace landing behavior.",
+    "Choose explicit tab landing destinations or grouping-only tabs; candidates in this file are not decisions.",
+    "Decide whether each workspace overview is an existing screen, a navigation grouping surface, or a future design-only proposal.",
+    "Approve final ordering and naming only after reviewing all 281 feature entries.",
+    "Approve implementation separately; this pass changes documentation only."
+  ],
+  "verification": {
+    "manifestRows": 281,
+    "workspaceFeatureSum": 281,
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "documentationOnly": true
+  }
+}
