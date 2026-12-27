@@ -440,6 +440,7 @@
     "requiredBeforeImplementation": [
       "NAV-010",
       "NAV-011",
+      "NAV-012",
       "NAV-013",
       "NAV-014",
       "NAV-015",
