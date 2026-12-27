@@ -1,0 +1,74 @@
+{
+  "pass": 77,
+  "title": "Navigation Menu Prototype & Layout States",
+  "status": "proposal-only",
+  "approval": "NAV-027 pending",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "inputs": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76
+  ],
+  "states": [
+    {
+      "id": "desktop-expanded",
+      "trigger": "Desktop shell expanded",
+      "behavior": "Show logo, search, quick access, workspace groups and eligible entries; scroll navigation independently."
+    },
+    {
+      "id": "desktop-compact",
+      "trigger": "Collapse control",
+      "behavior": "Show icon rail with accessible names and tooltips; workspace control reveals entries without navigation; active ancestor remains visible."
+    },
+    {
+      "id": "workspace-open",
+      "trigger": "Workspace disclosure",
+      "behavior": "Toggle children only; no route change. Multiple-open versus accordion remains undecided."
+    },
+    {
+      "id": "route-active",
+      "trigger": "Router location changes",
+      "behavior": "Resolve active feature and ancestors from registered ownership; unknown owner has no fabricated highlight."
+    },
+    {
+      "id": "mobile-closed",
+      "trigger": "Responsive shell mobile",
+      "behavior": "Hide drawer, expose menu opener and current content."
+    },
+    {
+      "id": "mobile-open",
+      "trigger": "Menu opener",
+      "behavior": "Show dismissible drawer with same eligible hierarchy; close on selection, Escape or backdrop; restore focus appropriately."
+    },
+    {
+      "id": "search",
+      "trigger": "Search input",
+      "behavior": "Filter visible entries without changing URL; preserve keyboard access and clear empty state."
+    },
+    {
+      "id": "focus",
+      "trigger": "Keyboard navigation",
+      "behavior": "Visible focus, semantic disclosure buttons and links, current-page and expanded semantics; respect reduced motion."
+    },
+    {
+      "id": "legacy-unknown",
+      "trigger": "Unresolved ownership",
+      "behavior": "Keep route reachable without invented active workspace; no synthetic route."
+    }
+  ],
+  "open": [
+    "Multiple open workspaces versus accordion",
+    "Exact responsive breakpoint",
+    "Compact rail disclosure placement",
+    "Final colors and contrast",
+    "Legacy ownership"
+  ],
+  "verification": "Documentation only; runtime unchanged; tests not executed."
+}
