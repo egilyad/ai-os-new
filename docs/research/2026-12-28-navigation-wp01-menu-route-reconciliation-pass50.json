@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "pass": 50,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Navigation Projection vs Router Route-Set Reconciliation",
+  "status": "read-only-source-audit",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "passportDetailRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "staticDeclaredRouteRecords": 315,
+    "pluginRoutes": "dynamic"
+  },
+  "staticNavigation": {
+    "coreExplicit": 89,
+    "system": 36,
+    "content": 97,
+    "techniques": 58,
+    "componentRegistry": 1,
+    "total": 281,
+    "uniqueIds": 281,
+    "manifestRows": 281,
+    "missingCanonicalFeatures": [],
+    "extraNavigationIds": [],
+    "duplicateItemIds": 0,
+    "menuRouteParity": "All 281 canonical IDs match the Pass47 manifest; Pass48 independently confirms renderer coverage."
+  },
+  "projection": {
+    "source": "src/route-registry.tsx:getNavigationSections",
+    "combines": [
+      "NAV_SECTIONS",
+      "getPluginNavSections()"
+    ],
+    "deduplication": [
+      "item.id",
+      "normalizeAppRoute(item.path ?? item.id)"
+    ],
+    "filters": [
+      "duplicate IDs",
+      "duplicate normalized paths",
+      "empty sections after filtering"
+    ],
+    "doesNotFilter": [
+      "passport status",
+      "implementation readiness",
+      "planned status",
+      "missing panel/component renderer"
+    ],
+    "devGuard": "NAV_SECTIONS checks duplicate IDs only; it does not check duplicate paths"
+  },
+  "router": {
+    "source": "src/routes.tsx:AppRoutes",
+    "staticSource": "NAV_SECTIONS.flatMap(...)",
+    "primaryRouteCondition": "PANEL_COMPONENTS[item.id] exists OR item.componentId exists; otherwise no Route is emitted",
+    "dashboard": "special root route '/'",
+    "passportDetails": {
+      "count": 8,
+      "visibleEntries": [
+        {
+          "id": "stochastic-exclusion-search",
+          "menu": "visible"
+        },
+        {
+          "id": "role-stochastic-search",
+          "menu": "visible"
+        },
+        {
+          "id": "concept-blending",
+          "menu": "visible"
+        },
+        {
+          "id": "knowledge-gap-discovery",
+          "menu": "visible"
+        },
+        {
+          "id": "enriched-knowledge",
+          "menu": "visible"
+        },
+        {
+          "id": "topic-research-system",
+          "menu": "visible"
+        },
+        {
+          "id": "agent-presence-system",
+          "menu": "visible"
+        },
+        {
+          "id": "ai-graph-builder",
+          "menu": "visible"
+        }
+      ],
+      "pattern": "/components/{passportId}",
+      "topLevelMenuEntries": false
+    },
+    "plugins": "getPluginPanelRoutes() from PluginHost.listPanels(); dynamic /plugin/{panelId}",
+    "routeCompatibility": {
+      "redirects": [
+        {
+          "from": "/dashboard",
+          "to": "/",
+          "targetKind": "canonical"
+        },
+        {
+          "from": "/events",
+          "to": "/timeline",
+          "targetKind": "legacy"
+        },
+        {
+          "from": "/message-search",
+          "to": "/chat",
+          "targetKind": "canonical"
+        },
+        {
+          "from": "/chat-export",
+          "to": "/chat",
+          "targetKind": "canonical"
+        },
+        {
+          "from": "/debate-runtime",
+          "to": "/debate?mode=runtime",
+          "targetKind": "canonical-path-with-query",
+          "pathPart": "/debate",
+          "query": "mode=runtime"
+        },
+        {
+          "from": "/topic-suggester",
+          "to": "/topics",
+          "targetKind": "canonical"
+        },
+        {
+          "from": "/debates/live",
+          "to": "/debates/arena",
+          "targetKind": "nested"
+        }
+      ],
+      "nestedRoutes": [
+        {
+          "path": "/debates/arena",
+          "renderer": "Panel('debate')"
+        },
+        {
+          "path": "/debates/replay",
+          "renderer": "Panel('debate-replay')"
+        },
+        {
+          "path": "/debates/tournament",
+          "renderer": "Panel('debate-tournament')"
+        },
+        {
+          "path": "/debates/history",
+          "renderer": "Panel('debate-history')"
+        },
+        {
+          "path": "/debates/analysis",
+          "renderer": "Panel('debate-analysis')"
+        },
+        {
+          "path": "/debates/graph",
+          "renderer": "Panel('argument-graph)"
+        },
+        {
+          "path": "/debates/topics",
+          "renderer": "Panel('topics')"
+        },
+        {
+          "path": "/diagnostics/logs",
+          "renderer": "Panel('logs')"
+        },
+        {
+          "path": "/diagnostics/health",
+          "renderer": "Panel('health')"
+        },
+        {
+          "path": "/diagnostics/system",
+          "renderer": "Panel('system-health')"
+        },
+        {
+          "path": "/diagnostics/traces",
+          "renderer": "Panel('debugger')"
+        },
+        {
+          "path": "/diagnostics/memory",
+          "renderer": "Panel('memory')"
+        },
+        {
+          "path": "/diagnostics/aquarium",
+          "renderer": "Panel('aquarium')"
+        },
+        {
+          "path": "/services/keys",
+          "renderer": "ProviderManager"
+        },
+        {
+          "path": "/services/groups",
+          "renderer": "GroupsPanel"
+        },
+        {
+          "path": "/services/connectors",
+          "renderer": "ConnectorsPanel"
+        },
+        {
+          "path": "/services/mcp",
+          "renderer": "MCPPanel"
+        }
+      ],
+      "legacy": [
+        {
+          "path": "/chat-admin",
+          "renderer": "ChatAdminPanel"
+        },
+        {
+          "path": "/timeline",
+          "renderer": "EventsTimeline"
+        }
+      ],
+      "passport": {
+        "pattern": "/components/{passportId}",
+        "count": 8,
+        "renderer": "ComponentInfoPage",
+        "separateFromCanonicalFeatures": true
+      },
+      "plugin": {
+        "pattern": "/plugin/{panelId}",
+        "dynamic": true,
+        "canonicalNamespaceCollisions": 0,
+        "registrationDependent": true
+      }
+    }
+  },
+  "crossSurfaceFindings": [
+    {
+      "id": "F50-01",
+      "severity": "high",
+      "title": "Navigation projection and router do not share the same filtered route set",
+      "detail": "getNavigationSections filters duplicate IDs and normalized paths, but AppRoutes maps raw NAV_SECTIONS. Current Pass49 collision audit reports zero canonical path collisions, so no current canonical feature is lost. Future duplicate additions could make menu and router disagree.",
+      "status": "current-risk-no-current-collision"
+    },
+    {
+      "id": "F50-02",
+      "severity": "medium",
+      "title": "404 suggestions omit dynamic plugin panels",
+      "detail": "NotFound builds suggestions and search results from NAV_SECTIONS only. Plugin panels can appear in getNavigationSections and be routed through getPluginPanelRoutes, but are not included in the 404 suggestion/search list.",
+      "status": "confirmed-source-asymmetry"
+    },
+    {
+      "id": "F50-03",
+      "severity": "medium",
+      "title": "Menu visibility is not implementation readiness",
+      "detail": "getNavigationSections does not filter status or passport readiness. A route entry marked status='planned' remains in the navigation projection when present in NAV_SECTIONS. Menu presence must not be interpreted as implementation completion.",
+      "status": "confirmed-source-behavior"
+    },
+    {
+      "id": "F50-04",
+      "severity": "medium",
+      "title": "Plugin navigation and route surfaces are dynamically registration-dependent",
+      "detail": "Both getPluginNavSections and getPluginPanelRoutes read PluginHost.listPanels. The nav helper catches an early ServiceNotRegisteredError and returns no plugin section; the route helper has no matching catch. This is a source-level early-boot asymmetry, not a reproduced runtime failure.",
+      "status": "potential-runtime-risk-not-tested"
+    },
+    {
+      "id": "F50-05",
+      "severity": "low",
+      "title": "Passport detail routes remain a separate navigation layer",
+      "detail": "Eight passport records have menu status visible and produce /components/{passportId} detail routes. They are not additional top-level canonical feature rows; Component Registry is the top-level navigation entry.",
+      "status": "confirmed-source-and-pass48"
+    }
+  ],
+  "reconciliation": {
+    "canonicalFeatures": 281,
+    "staticMenuEntries": 281,
+    "primaryCanonicalRoutes": 281,
+    "missingMenuFeatures": [],
+    "extraMenuIds": [],
+    "passportDetailRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic",
+    "currentCanonicalMenuRouteDivergence": 0
+  },
+  "recommendationsNotApproved": [
+    "Use one shared validated static route-set projection for both navigation and route construction, or run the same validator before route construction.",
+    "Decide whether 404 suggestions should include dynamic plugin entries.",
+    "Keep menu visibility, route reachability, passport visibility, and implementation readiness as separate fields in the new navigation model.",
+    "Preserve all 281 canonical features, 8 passport detail routes, 7 redirects, 17 nested routes, 2 legacy direct routes, and dynamic plugin routes."
+  ],
+  "decisions": {
+    "runtimeImplementationApproved": false,
+    "searchCenterRouteApproved": false,
+    "removeOrMergeFeatures": false
+  },
+  "verification": {
+    "sourceFiles": [
+      "src/route-registry-core.ts",
+      "src/route-registry-system.ts",
+      "src/route-registry-content.ts",
+      "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "src/route-registry.tsx",
+      "src/routes.tsx",
+      "src/plugin-panels.tsx",
+      "src/component-registry/registry.ts"
+    ],
+    "sourceArtifacts": [
+      "Pass47 feature-workspace-tab matrix",
+      "Pass48 renderer verification",
+      "Pass49 route collision/canonical URL audit"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "sourceBlobShas": {
+      "src/route-registry-core.ts": "10fe24f33fbc976411add41ffd4a6a1741e33b7e",
+      "src/route-registry-system.ts": "5b61fb719e570c1a00df3effb66a39acbbcce765",
+      "src/route-registry-content.ts": "7aa398437258a42dbed4c7b1f5865633b57561cd",
+      "src/components/TechniquePanels/technique-panels-bundle.tsx": "b5e11768af4a6ed099f1b51ea64f1a9be8dcf347",
+      "src/route-registry.tsx": "d1aff5fb6c2a7ac749920502ee5b9e404c4d6cf9",
+      "src/routes.tsx": "e9ebeb242f6faed2dbd51ffbd69b9d25f046216d",
+      "src/plugin-panels.tsx": "8c190f0a6cecd3b2ba175260497e7d5c759946bd",
+      "src/component-registry/registry.ts": "559eb26339a4217284f1ed10bf616b0a4284c64d"
+    }
+  },
+  "nextPass": "Pass51 — Navigation Surface Ownership and Reachability Matrix"
+}
