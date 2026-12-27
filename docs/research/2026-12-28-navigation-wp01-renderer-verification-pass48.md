@@ -11,10 +11,10 @@ All 281 canonical rows resolve to a renderer branch in the current source-level 
 | Renderer class | Rows |
 |---|---:|
 | Ordinary panel-map routes | 222 |
-| Generated technique routes | 0 |
+| Generated technique routes | 58 |
 | Special root Dashboard | 1 |
 | ComponentInfoPage fallback | 0 |
-| Missing renderer | 58 |
+| Missing renderer | 0 |
 | **Total** | **281** |
 
 The panel source reconciles to 232 explicit `PANEL_COMPONENTS` keys plus 58 generated technique mappings = 290 unique keys. Ten keys are outside the canonical 281 inventory. Dashboard is the one canonical feature without an ordinary panel key because it uses the special root route.
@@ -29,6 +29,8 @@ The decisive logic is in `src/routes.tsx`:
 4. Only when the panel is absent and `item.componentId` exists does it render `ComponentInfoPage(componentId)`.
 5. If neither exists, the route is omitted.
 
+The technique bundle is spread into `PANEL_COMPONENTS`; all 58 technique keys therefore follow the same primary route builder.
+
 This precedence matters: `componentId` metadata does not override a matching panel-map entry.
 
 ## 3. Passport and alias separation
@@ -40,7 +42,8 @@ This precedence matters: `componentId` metadata does not override a matching pan
 
 ## 4. Coverage boundaries
 
-- The 281-row source join is complete at the route-builder / panel-map selection level.
+- All 281 rows have a source-confirmed renderer branch: 222 ordinary panel-map routes, 58 technique routes and one special Dashboard route.
+- Some route metadata also has `componentId`, but a matching panel-map entry takes precedence; the passport fallback branch is not used for those rows.
 - This does not prove every lazy import resolves successfully or that every panel mounts without runtime errors.
 - Redirects, nested aliases and legacy direct routes remain their own compatibility inventory from Pass45.
 - Plugin routes remain dynamic and depend on actual PluginHost registration.
