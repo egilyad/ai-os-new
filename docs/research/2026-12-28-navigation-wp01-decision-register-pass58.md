@@ -260,6 +260,7 @@ This register consolidates decisions and open questions from Pass52–57. It dis
 Runtime implementation is **not approved** by this register. The following decisions remain blockers for a coherent implementation scope:
 - **NAV-010 — Six workspace entry destinations:** proposal-unapproved.
 - **NAV-011 — 28 tab destination behaviors:** proposal-unapproved.
+- **NAV-012 — Last workspace/tab/route restoration:** proposal-unapproved.
 - **NAV-013 — Persistent rail vs compact selector/header:** proposal-unapproved.
 - **NAV-014 — Tablet navigation mode:** proposal-unapproved.
 - **NAV-015 — Mobile accordion vs drill-in sheet:** proposal-unapproved.
