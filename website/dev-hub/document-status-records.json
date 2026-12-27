@@ -1306,6 +1306,21 @@
           "note": "Документ импортирован в Research и сгруппирован в Inbox; автоматического принятия нет."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-tools/Telegram_Publishing_Workflow_Reference_2026-12-21.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive import",
+      "lifecycleNote": "Исторический workflow публикаций в Telegram и проектное предложение собственного Bot API контура; интеграция 1Social не была подключена, реализация не подтверждена.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive import",
+          "note": "Сохранён полный текст письма; требуется отдельная оценка применимости и архитектурных границ."
+        }
+      ]
     }
   }
 }
