@@ -22,6 +22,22 @@
         "https://github.com/egilyad/ai-os-new/commit/cc3b28cb8156d080a92e68cdfae6697dbd340bd5"
       ],
       "validation": "Source and regression test reviewed on main; full CI for base commit 412a89a was still in progress when recorded."
+    },
+    {
+      "recordId": "REC-2026-0002",
+      "title": "Experiment: Semantic Convergence Validation",
+      "path": "2026-12-27-semantic-convergence-validation.md",
+      "date": "2026-12-27",
+      "type": "experiment",
+      "status": "proposed",
+      "componentIds": [
+        "cross-cutting"
+      ],
+      "baseCommit": "ada792e32c2b34c02f6838164d9d5f626cebe680",
+      "evidenceLevel": "E0",
+      "summary": "Proposed independent interpretation and falsification checks before convergence; no runtime validation yet.",
+      "confidence": "low",
+      "validation": "Hypothesis only; implementation and tests not yet audited."
     }
   ]
 }
