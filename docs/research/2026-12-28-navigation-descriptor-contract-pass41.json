@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "pass": 41,
+  "title": "Navigation Descriptor Contract & Baseline Revalidation",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "mainCommitBeforePass41": "a26bc32a68fd210fd8e78d1b576ac24bd4b882a0",
+  "status": "read-only-contract-finalized-baseline-verified",
+  "runtimeChanges": false,
+  "testsExecuted": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "staticFeatures": 222,
+    "generatedTechniques": 58,
+    "componentRegistryNavEntry": 1,
+    "explicitPanelKeys": 232,
+    "generatedTechniquePanelMappings": 58,
+    "uniquePanelMappings": 290,
+    "componentPassports": 8,
+    "workspaces": 6,
+    "tabs": 28,
+    "featureCounts": {
+      "workspace": 32,
+      "cognitive-lab": 131,
+      "agents": 24,
+      "knowledge": 18,
+      "engineering": 32,
+      "administration": 44
+    },
+    "validation": {
+      "staticIds": {
+        "expected": 222,
+        "actual": 222,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicates": 0
+      },
+      "techniqueIds": {
+        "expected": 58,
+        "actual": 58,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicates": 0
+      },
+      "explicitPanelKeys": {
+        "expected": 232,
+        "actual": 232,
+        "duplicates": 0
+      },
+      "componentPassports": {
+        "expected": 8,
+        "actual": 8
+      },
+      "overall": "verified-static-structure-only"
+    }
+  },
+  "sources": [
+    {
+      "path": "src/route-registry-core.ts",
+      "blobSha": "10fe24f33fbc976411add41ffd4a6a1741e33b7e"
+    },
+    {
+      "path": "src/route-registry-system.ts",
+      "blobSha": "5b61fb719e570c1a00df3effb66a39acbbcce765"
+    },
+    {
+      "path": "src/route-registry-content.ts",
+      "blobSha": "7aa398437258a42dbed4c7b1f5865633b57561cd"
+    },
+    {
+      "path": "src/route-registry.tsx",
+      "blobSha": "d1aff5fb6c2a7ac749920502ee5b9e404c4d6cf9"
+    },
+    {
+      "path": "src/route-imports.ts",
+      "blobSha": "1953913ec88d418b962fc068745034629259c27b"
+    },
+    {
+      "path": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "blobSha": "b5e11768af4a6ed099f1b51ea64f1a9be8dcf347"
+    },
+    {
+      "path": "src/component-registry/registry.ts",
+      "blobSha": "559eb26339a4217284f1ed10bf616b0a4284c64d"
+    },
+    {
+      "path": "src/types/routing.ts",
+      "blobSha": "e66c188215f1e8d00df1e8d0b9a8f15ebaeb2bb5ef"
+    },
+    {
+      "path": "docs/research/2026-12-27-navigation-migration-manifest-pass20.json",
+      "blobSha": "55764221efe597edcb8b3705da2e41ae0704c66b"
+    },
+    {
+      "path": "docs/research/2026-12-28-navigation-six-workspace-rollout-migration-pass39.json",
+      "blobSha": "42d953f23adb09b88ac9b970b2736548dc1a9edb"
+    }
+  ],
+  "contracts": {
+    "FeatureDescriptorV1": {
+      "schemaVersion": "1",
+      "featureId": "stable canonical feature ID",
+      "kind": [
+        "static-feature",
+        "generated-technique",
+        "component-registry-entry",
+        "plugin-contribution"
+      ],
+      "source": {
+        "registry": "string",
+        "file": "repository-relative path",
+        "key": "original source key"
+      },
+      "workspace": {
+        "id": "one of six workspace IDs",
+        "assignmentStatus": [
+          "proposed",
+          "approved"
+        ]
+      },
+      "tab": {
+        "id": "one of 28 tab IDs"
+      },
+      "route": {
+        "canonicalPath": "optional; dashboard is / special renderer",
+        "compatibilityRefs": "route record references"
+      },
+      "presentation": {
+        "labelKey": "optional",
+        "label": "optional fallback",
+        "iconRef": "optional symbolic reference; never ReactNode",
+        "colorToken": "optional token/reference",
+        "experimental": "optional source boolean",
+        "declaredStatus": [
+          "live",
+          "beta",
+          "planned"
+        ]
+      },
+      "runtime": {
+        "panelBindings": "array of binding IDs",
+        "lazy": "optional source boolean",
+        "featureFlag": "optional source flag"
+      },
+      "componentPassportRef": "optional explicit ComponentId",
+      "provenance": {
+        "observedAt": "timestamp",
+        "sourceFingerprints": "source hashes"
+      },
+      "diagnostics": "typed diagnostic references"
+    },
+    "PanelBindingDescriptorV1": {
+      "panelKey": "stable source key",
+      "bindingKind": [
+        "canonical",
+        "generated-technique",
+        "passport-alias",
+        "auxiliary-panel"
+      ],
+      "targetFeatureId": "optional; absent for auxiliary-only bindings",
+      "sourceFile": "path",
+      "componentRef": "symbolic panel key only"
+    },
+    "RouteCompatibilityDescriptorV1": {
+      "kind": [
+        "canonical",
+        "alias",
+        "redirect",
+        "nested",
+        "legacy",
+        "special-renderer",
+        "plugin"
+      ],
+      "path": "existing URL",
+      "targetFeatureId": "optional",
+      "targetRoute": "optional"
+    }
+  },
+  "mergeRules": [
+    "Read static registry sections in declared source order",
+    "Add Component Registry nav entry as its own canonical feature",
+    "Add generated techniques in stable catalog order",
+    "Join panel bindings by explicit key only; no fuzzy matching",
+    "Attach passport refs only through explicit IDs",
+    "Keep plugin contributions in a separate dynamic collection",
+    "Attach redirects/aliases/legacy/special renderer records separately",
+    "Emit diagnostics for duplicate IDs, duplicate paths, unresolved panel keys and ownership gaps",
+    "Preserve source order unless an explicit deterministic sort is specified"
+  ],
+  "invariants": [
+    "Feature IDs are immutable",
+    "Exactly one canonical workspace assignment per feature",
+    "Workspace assignment is not domain object ownership or permission",
+    "No ReactNode/component/service instance/domain object in descriptor",
+    "Missing values remain missing",
+    "Unknown values produce diagnostics, not silent filtering",
+    "Projection performs no registration, navigation, chunk import or plugin activation"
+  ],
+  "exceptions": {
+    "outsideCanonicalInventoryPanelKeys": 10,
+    "passportAliases": 8,
+    "auxiliaryPanels": [
+      "model-distillation",
+      "deploy",
+      "health-sla"
+    ],
+    "note": "Alias and extra counts overlap in source manifest accounting; do not sum as disjoint sets."
+  },
+  "plugin": {
+    "currentNavIdPattern": "plugin:<panelId>",
+    "currentRoutePattern": "/plugin/<panelId>",
+    "dynamicNotIn281": true,
+    "knownRisk": "panel-ID-only route namespace; collision/ownership diagnostics required",
+    "migration": "not part of WP-01"
+  },
+  "workspaceAssignments": [
+    {
+      "id": "workspace",
+      "featureCount": 32,
+      "home": "dashboard",
+      "tabs": 6
+    },
+    {
+      "id": "cognitive-lab",
+      "featureCount": 131,
+      "home": "synthesis",
+      "tabs": 6
+    },
+    {
+      "id": "agents",
+      "featureCount": 24,
+      "home": "agents",
+      "tabs": 4
+    },
+    {
+      "id": "knowledge",
+      "featureCount": 18,
+      "home": "knowledge",
+      "tabs": 3
+    },
+    {
+      "id": "engineering",
+      "featureCount": 32,
+      "home": "project-os",
+      "tabs": 4
+    },
+    {
+      "id": "administration",
+      "featureCount": 44,
+      "home": "keys",
+      "tabs": 5
+    }
+  ],
+  "validation": {
+    "L0": [
+      "unique IDs",
+      "281 exact coverage",
+      "222+58+1 composition",
+      "290 panel mapping count",
+      "aliases and auxiliary panels separate",
+      "workspace counts and 28 tabs",
+      "all source references resolve"
+    ],
+    "L1FutureTests": [
+      "deterministic output",
+      "source immutability",
+      "collision diagnostics",
+      "missing panel binding does not hide feature",
+      "alias does not create feature",
+      "stable technique identity",
+      "plugin early-boot unavailable state",
+      "passport statuses independent",
+      "dashboard special renderer explicit",
+      "unknown status diagnostic"
+    ],
+    "failurePolicy": {
+      "canonicalIdCollision": "fail validation",
+      "duplicateRoutePath": "fail or classify explicitly",
+      "missingPanel": "retain feature with unresolved binding diagnostic",
+      "pluginHostUnavailable": "empty dynamic snapshot plus unavailable diagnostic",
+      "missingOptionalPresentation": "omit",
+      "invalidWorkspaceTab": "block shell activation for affected feature"
+    }
+  },
+  "implementationBoundary": {
+    "approved": false,
+    "allowedIfApproved": [
+      "typed contracts",
+      "pure read-only projection",
+      "deterministic validation",
+      "focused unit tests",
+      "generated baseline report"
+    ],
+    "forbidden": [
+      "NAV_SECTIONS behavior change",
+      "PANEL_COMPONENTS or technique bundle change",
+      "route/redirect/alias/URL change",
+      "Sidebar/BottomNav/AppLayout changes",
+      "PluginHost lifecycle change",
+      "Component Registry mutation",
+      "Dexie/preferences/domain repository changes",
+      "CI/Wiki policy changes"
+    ],
+    "rollback": "remove isolated descriptor module/tests/report"
+  },
+  "nextPass": "Pass42 — Descriptor Projection Implementation Specification & Test Vectors (read-only)"
+}
