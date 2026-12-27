@@ -8,6 +8,11 @@
 <label>Направление<input id="direction" required placeholder="Agent Runtime"></label>
 <label>Краткое содержание<textarea id="summary" required></textarea></label><label>Польза для SuperAgents OS<textarea id="value" required></textarea></label>
 <label>Дата обнаружения<input id="date" type="date" required></label>
+<details style="border:1px solid #e7e3da;border-radius:10px;padding:10px;margin:10px 0"><summary><strong>Результат работы агента (необязательно)</strong></summary>
+<label>Тип вклада<select id="contributionKind"><option value="">Не классифицировано</option><option value="research">Исследование</option><option value="audit">Аудит</option><option value="implementation">Реализация</option><option value="review">Проверка / ревью</option><option value="documentation">Документация</option><option value="experiment">Эксперимент</option></select></label>
+<label>Статус результата<select id="contributionOutcome"><option value="">Не указан</option><option value="proposed">Предложено</option><option value="completed">Выполнено</option><option value="verified">Проверено</option></select></label>
+<label>Подтверждения (URL, по одному на строку)<textarea id="contributionEvidence" placeholder="Ссылка на PR, commit, отчёт, тест или публичный результат"></textarea></label>
+<p class="muted">«Выполнено» и «Проверено» — заявления автора записи; добавляйте ссылки на PR, commit, тесты или артефакты. Не выдавайте предложение за реализацию.</p></details>
 <label>Статус<select id="state"><option value="new">Новое</option><option value="review">На проверке</option><option value="accepted">Принято</option><option value="rejected">Отклонено</option></select></label>
 <p class="muted">Не включайте личные данные, секреты и закрытую переписку. Публикация выполняется только после проверки.</p>
 <div class="row"><button class="primary">Сохранить локальный черновик</button><button type="button" id="publish">Опубликовать в Inbox</button><button type="button" id="reset">Очистить</button></div></form><p id="msg" role="status"></p></section>
@@ -19,11 +24,11 @@ const states={new:'Новое',review:'На проверке',accepted:'Прин
 let drafts=[],remote=[],vaultEntries=[],editing=null;try{drafts=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}if(!Array.isArray(drafts))drafts=[];
 const node=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
 function save(){localStorage.setItem(key,JSON.stringify(drafts))}
-function read(){return Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]))}
+function read(){const r=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));const kind=$('contributionKind').value,outcome=$('contributionOutcome').value,evidence=$('contributionEvidence').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);if(kind||outcome||evidence.length)r.contribution={kind,outcome,evidence};return r}
 function norm(s){try{const u=new URL(s);u.hash='';u.searchParams.sort();return u.href.replace(/\/$/,'')}catch(e){return s}}
 function dup(r){return [...drafts,...remote].some(x=>x.id!==editing&&norm(x.source)===norm(r.source))}
 function reset(){editing=null;$('form').reset();$('date').value=new Date().toISOString().slice(0,10)}
-function fill(r){editing=r.id;for(const k of fields)$(k).value=r[k]||''; $('title').focus()}
+function fill(r){editing=r.id;for(const k of fields)$(k).value=r[k]||'';const c=r.contribution||{};$('contributionKind').value=c.kind||'';$('contributionOutcome').value=c.outcome||'';$('contributionEvidence').value=(c.evidence||[]).join('\\n');$('title').focus()}
 function markdown(r){return '---\n'+JSON.stringify({schema:'superagents-inbox-v1',...r},null,2)+'\n---\n# '+r.title+'\n\n## Содержание\n'+r.summary+'\n\n## Польза для OS\n'+r.value+'\n'}
 function parse(s){const m=s.match(/^---\r?\n([\s\S]*?)\r?\n---/);return m?JSON.parse(m[1]):null}
 function valid(){return $('form').reportValidity()&&/^https?:\/\//i.test($('source').value)}
@@ -38,7 +43,7 @@ function importAgentPayload(){const status=$('agentMsg');let data;try{data=JSON.
 const items=Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:[data]);if(!items.length){status.textContent='Нет материалов для импорта.';return}
 const allowed=new Set(fields),prepared=[],errors=[];
 items.forEach((raw,i)=>{if(!raw||typeof raw!=='object'||Array.isArray(raw)){errors.push((i+1)+': ожидается объект');return}
-const r={};for(const k of allowed)if(raw[k]!==undefined)r[k]=String(raw[k]).trim();
+const r={};for(const k of allowed)if(raw[k]!==undefined)r[k]=String(raw[k]).trim();if(raw.contribution!==undefined){const c=raw.contribution;if(!c||typeof c!=='object'||Array.isArray(c)){errors.push((i+1)+': contribution должен быть объектом');return}const kinds=['research','audit','implementation','review','documentation','experiment'],outcomes=['proposed','completed','verified'];if((c.kind&&!kinds.includes(c.kind))||(c.outcome&&!outcomes.includes(c.outcome))||!Array.isArray(c.evidence||[])||(c.evidence||[]).length>10||(c.evidence||[]).some(u=>typeof u!=='string'||!/^https?:\\/\\//i.test(u))){errors.push((i+1)+': некорректный contribution');return}r.contribution={kind:c.kind||'',outcome:c.outcome||'',evidence:c.evidence||[]}}
 if(!r.title||!r.author||!r.type||!r.source||!r.direction||!r.summary||!r.value||!r.date){errors.push((i+1)+': заполните title, author, type, source, direction, summary, value и date');return}
 if(!Object.hasOwn(types,r.type)){errors.push((i+1)+': неизвестный type');return}
 if(!/^https?:\/\//i.test(r.source)){errors.push((i+1)+': source должен быть HTTP(S) URL');return}
