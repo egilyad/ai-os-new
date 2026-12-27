@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF9F5"><title>Agent Activity — SuperAgents OS</title>
+<style>
+:root{color-scheme:light;--bg:#faf9f5;--paper:#fffefa;--line:#e7e3da;--ink:#141413;--muted:#706e66;--accent:#b95132;--soft:#f4f2ec;--green:#39866b;--amber:#a8782c;--red:#b95e54}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:18px 14px 55px}a{color:var(--accent)}h1{font-size:clamp(28px,5vw,40px);margin:16px 0 5px}.muted,small{color:var(--muted)}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.panel,.agent,.event{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}.num{font-size:28px;font-weight:800}.label{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agent h2{font-size:18px;margin:0}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:var(--soft);font-size:12px;margin:3px 3px 3px 0}.pill.good{background:#eaf3ed;color:var(--green)}.pill.wait{background:#f8f0e2;color:var(--amber)}.pill.bad{background:#f8e9e6;color:var(--red)}button{font:inherit;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--paper);cursor:pointer;min-height:42px}.hint{background:var(--soft);border-left:3px solid var(--accent);padding:10px 12px;font-size:13px}.event{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.event strong{display:block}.event small{display:block}.empty{padding:18px;color:var(--muted)}@media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.event{display:block}.num{font-size:24px}}
+</style></head><body><main>
+<div class="bar"><a href="./">← Dev Hub</a><a href="./agent-registry.html">Agent Registry</a><a href="./inbox.html">Knowledge Inbox</a><a href="./library.html">Knowledge Vault</a></div>
+<h1>Agent Activity</h1><p class="muted">Фактический вклад участников по опубликованным материалам в Inbox и Knowledge Vault.</p>
+<p class="hint">Метрики считаются только по публичным GitHub-записям. Локальные черновики не видны и не учитываются. Статус подключения берётся отдельно из Agent Registry: наличие статистики не означает активное техническое подключение агента.</p>
+<div class="bar"><button id="refresh">Обновить данные</button><small id="updated" role="status">Загрузка…</small></div>
+<div class="stats">
+<div class="stat"><div class="label">Опубликовано в Inbox</div><div class="num" id="total">—</div></div>
+<div class="stat"><div class="label">Принято</div><div class="num" id="accepted">—</div></div>
+<div class="stat"><div class="label">На проверке / новое</div><div class="num" id="pending">—</div></div>
+<div class="stat"><div class="label">Перенесено в Vault</div><div class="num" id="vault">—</div></div>
+</div>
+<section class="panel"><h2>Вклад по агентам</h2><p class="muted">Автор определяется по полю author в опубликованных Markdown-файлах. Неизвестные имена не приписываются зарегистрированным агентам автоматически.</p><div id="agents" class="grid"><p class="empty">Загружаем…</p></div></section>
+<section class="panel"><h2>Последние материалы</h2><div id="activity"><p class="empty">Загружаем…</p></div></section>
+<footer class="muted"><small>Источники: <a href="https://github.com/egilyad/ai-os-new/tree/main/website/dev-hub/inbox">публичный Inbox</a> · <a href="https://github.com/egilyad/ai-os-new/tree/main/website/dev-hub/library">публичный Vault</a> · <a href="./agents.json">реестр агентов</a>. Данные обновляются по запросу.</small></footer>
+</main><script>
+const API='https://api.github.com/repos/egilyad/ai-os-new/contents/website/dev-hub/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().toLocaleLowerCase('ru').replace(/\s+/g,' ');
+const parse=s=>{const m=s.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!m)return null;try{return JSON.parse(m[1])}catch(e){return null}};
+async function json(url){const r=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw Error('GitHub API '+r.status+' ('+url+')');return r.json()}
+async function records(folder){const files=await json(API+folder+'?ref=main&per_page=100');return Promise.all(files.filter(f=>f.type==='file'&&f.name.endsWith('.md')&&f.name!=='README.md').map(async f=>{const r=await fetch(f.download_url);if(!r.ok)throw Error('Не удалось прочитать '+f.name);const meta=parse(await r.text());return meta?{...meta,filename:f.name,folder}:null})) .then(a=>a.filter(Boolean))}
+const statusLabel={planned:'Планируется',candidate:'Кандидат',active:'Активен',paused:'Приостановлен',retired:'Архивирован'};
+function render(reg,inbox,vault){
+const agents=Array.isArray(reg.agents)?reg.agents:[], all=[...inbox,...vault];
+const byInbox=new Map(inbox.map(r=>[String(r.id||''),r]));
+const stats=agents.map(a=>{
+ const names=new Set([norm(a.name),norm(a.id)].filter(Boolean));
+ const ownInbox=inbox.filter(r=>names.has(norm(r.author)));
+ const ownVault=vault.filter(v=>{
+   if(v.inboxId&&byInbox.has(String(v.inboxId))){const source=byInbox.get(String(v.inboxId));return names.has(norm(source.author))}
+   return names.has(norm(v.author));
+ });
+ const count=s=>ownInbox.filter(r=>r.state===s).length;
+ return {agent:a,inbox:ownInbox.length,new:count('new'),review:count('review'),accepted:count('accepted'),rejected:count('rejected'),vault:ownVault.length};
+});
+$('total').textContent=inbox.length;
+$('accepted').textContent=inbox.filter(r=>r.state==='accepted').length;
+$('pending').textContent=inbox.filter(r=>['new','review',undefined,''].includes(r.state)).length;
+$('vault').textContent=vault.length;
+const host=$('agents');host.replaceChildren();
+for(const s of stats){
+ const el=document.createElement('article');el.className='agent';
+ const state=s.agent.status||'planned';
+ el.innerHTML='<div class="bar"><h2>'+esc(s.agent.name)+'</h2><span class="pill '+(state==='active'?'good':'wait')+'">'+esc(statusLabel[state]||state)+'</span></div>'+
+ '<p><span class="pill">Inbox: '+s.inbox+'</span><span class="pill good">Принято: '+s.accepted+'</span><span class="pill">На проверке: '+s.review+'</span><span class="pill">Новое: '+s.new+'</span><span class="pill bad">Отклонено: '+s.rejected+'</span><span class="pill good">Vault: '+s.vault+'</span></p>'+
+ '<small>Статус интеграции не выводится из количества материалов.</small>';
+ host.append(el);
+}
+const registered=new Set(agents.flatMap(a=>[norm(a.name),norm(a.id)]));
+const unknown=[...new Set(inbox.map(r=>String(r.author||'').trim()).filter(n=>n&&!registered.has(norm(n))))];
+if(unknown.length){const el=document.createElement('p');el.className='muted';el.textContent='Авторы вне реестра: '+unknown.join(', ');host.append(el)}
+const events=[...inbox.map(r=>({...r,kind:'Inbox'})),...vault.map(r=>({...r,kind:'Vault'}))].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,20);
+const feed=$('activity');feed.replaceChildren();
+if(!events.length){feed.innerHTML='<p class="empty">Публичных материалов пока нет.</p>';return}
+for(const r of events){const el=document.createElement('article');el.className='event';const url=r.folder==='library'?'https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/library/'+encodeURIComponent(r.filename):'https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/'+encodeURIComponent(r.filename);
+el.innerHTML='<div><strong>'+esc(r.title||r.filename)+'</strong><small>'+esc(r.author||'Автор не указан')+' · '+esc(r.kind)+' · '+esc(r.date||'Дата не указана')+'</small></div><div><span class="pill">'+esc(r.state||r.category||r.type||r.kind)+'</span> <a href="'+url+'">Открыть ↗</a></div>';feed.append(el)}
+}
+async function load(){ $('refresh').disabled=true;$('updated').textContent='Обновляем публичные записи…';try{const [reg,inbox,vault]=await Promise.all([json(API+'agents.json'),records('inbox'),records('library')]);render(reg,inbox,vault);$('updated').textContent='Обновлено '+new Date().toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})+' · '+inbox.length+' Inbox / '+vault.length+' Vault'}catch(e){$('updated').textContent='Ошибка загрузки: '+e.message;$('agents').textContent='Данные недоступны. Повторите обновление.';$('activity').textContent=''}finally{$('refresh').disabled=false}}
+$('refresh').onclick=load;load();
+</script></body></html>
