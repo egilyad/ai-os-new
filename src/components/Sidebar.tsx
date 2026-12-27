@@ -211,7 +211,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <nav className="sidebar-nav">
                     {navWorkspaces.map((workspace) => (
                     <React.Fragment key={workspace.id}>
-                    {!isCollapsed && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{workspace.label}</div>}
+                    {!isCollapsed && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{t(workspace.label)}</div>}
                     {workspace.sections.map((section) => {
                         const sectionCollapsed = collapsedSections.has(section.id);
                         const hasSearch = query.length > 0;
@@ -247,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     >
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                                             {React.createElement(sectionVisual(section.id).icon, { size: 18, color: sectionVisual(section.id).color, strokeWidth: 1.8 })}
-                                            {section.label ?? t(section.labelKey)}
+                                            {section.label ? t(section.label) : t(section.labelKey)}
                                         </span>
                                         <ChevronDown
                                             size={14}
