@@ -1,4 +1,5 @@
 export type Locale = 'en' | 'ru';
+import { workspaceNavEn, workspaceNavRu } from './workspaces';
 import { techniqueNavEn, techniqueNavRu } from './techniques';
 export type TranslationKey = string;
 
@@ -8,10 +9,10 @@ export async function loadLocale(locale: Locale): Promise<Record<string, string>
     if (_loaded[locale]) return _loaded[locale]!;
     if (locale === 'ru') {
         const mod = await import('./ru');
-        _loaded.ru = { ...mod.ru, ...techniqueNavRu };
+        _loaded.ru = { ...mod.ru, ...techniqueNavRu, ...workspaceNavRu };
     } else {
         const mod = await import('./en');
-        _loaded.en = { ...mod.en, ...techniqueNavEn };
+        _loaded.en = { ...mod.en, ...techniqueNavEn, ...workspaceNavEn };
     }
     // P-LOW-5: notify subscribers (useTranslation re-renders) — first paint
     // after reload otherwise shows raw keys until some unrelated update.
