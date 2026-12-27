@@ -61,5 +61,7 @@ Enabled collections:
 | Project Roadmaps | `docs/roadmaps/` | sidecar |
 | Research Library | `docs/research/sources/` | sidecar |
 | Audit Waves | `docs/audits/waves/` | sidecar |
+| Research Index | `docs/research/` | sidecar |
+| Wiki Documentation | `docs/wiki/` | sidecar |
 
-The manager loads only explicitly registered directories; it does not recursively crawl the repository. The GitHub Wiki mirror under `docs/wiki/` is intentionally not enabled yet because it contains generated/maintained documentation and needs a separate safe-write policy. Arbitrary repository Markdown is also out of scope until explicitly registered.
+The manager loads only explicitly registered directories; it does not recursively crawl the repository. The GitHub Wiki Markdown mirror under `docs/wiki/` is enabled as a sidecar-only collection: the manager lists its Markdown files and stores lifecycle metadata in the separate status records file. It never rewrites Wiki source files. Arbitrary repository Markdown outside registered paths remains out of scope.
