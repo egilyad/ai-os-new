@@ -100,4 +100,4 @@ All six records use Inbox moderation state `review`, document lifecycle `analyzi
 
 ## Attachment recovery register — 27 December 2026
 
-Temporary conversation copies that had expired were recovered from the original Gmail attachments. No SuperAgents OS-relevant attachment is currently confirmed inaccessible. See the [attachment access register](../../docs/research/sources/email-import-2026-12/EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md) for recovered files, deliberate exclusions and the empty pending queue.
+Temporary conversation copies that had expired were recovered from the original Gmail attachments. No SuperAgents OS-relevant attachment is currently confirmed inaccessible. See the [attachment access register](../../../docs/research/sources/email-import-2026-12/EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md) for recovered files, deliberate exclusions and the empty pending queue.
