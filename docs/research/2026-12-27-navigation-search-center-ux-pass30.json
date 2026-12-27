@@ -1,0 +1,108 @@
+{
+  "pass": 30,
+  "title": "Search Center Interaction Model",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only UX architecture proposal",
+  "no_runtime_changes": true,
+  "current_ui": {
+    "global_entry": "AppLayout header Search button calls openPalette",
+    "shortcut": "Ctrl/Cmd+K",
+    "quick_palette": "lazy-loaded CommandPalette",
+    "mobile_nav": "BottomNav five items; conflicts with six-workspace proposal",
+    "breakpoints": {
+      "mobile": "<768px",
+      "tablet": "768-1023px",
+      "desktop": ">=1024px"
+    },
+    "domain_searches": [
+      "MessageSearchPanel",
+      "Knowledge SearchAndFilter",
+      "Memory SearchBar",
+      "Wiki search",
+      "ChatSearchBar"
+    ]
+  },
+  "proposed_surfaces": [
+    "Quick Search / Command Palette",
+    "Full Search Center route /search; utility route, not seventh workspace"
+  ],
+  "modes": [
+    "All (composite)",
+    "Navigation",
+    "Objects",
+    "Content",
+    "Actions"
+  ],
+  "result_groups": [
+    "workspace",
+    "result kind"
+  ],
+  "result_fields": [
+    "title",
+    "kind",
+    "workspace/tab",
+    "source",
+    "safe snippet",
+    "primary status",
+    "freshness/availability",
+    "match reason",
+    "updatedAt",
+    "allowed actions"
+  ],
+  "responsive": {
+    "desktop": "results list plus optional right preview pane",
+    "tablet": "preview drawer/overlay",
+    "mobile": "single-column; full-screen preview; restore query, filters and scroll"
+  },
+  "keyboard": [
+    "Ctrl/Cmd+K opens quick search",
+    "? opens shortcuts outside editable controls",
+    "Escape closes topmost overlay/restores focus",
+    "ArrowUp/Down navigates focused result list",
+    "Enter activates focused result",
+    "Tab/Shift+Tab predictable focus"
+  ],
+  "accessibility": [
+    "dialog semantics",
+    "focus trap only within modal",
+    "focus restoration",
+    "screen-reader result count/active result announcements",
+    "visible filter labels and state",
+    "touch targets >=44px",
+    "no hover-only controls"
+  ],
+  "source_states": [
+    "pending",
+    "ready",
+    "empty",
+    "unavailable",
+    "permission_limited",
+    "failed",
+    "stale/rebuilding"
+  ],
+  "security_prerequisites": [
+    "source-side authorization",
+    "secret exclusion",
+    "safe snippets",
+    "no hidden-object leakage",
+    "reauthorize open/export/action",
+    "no raw query telemetry"
+  ],
+  "component_boundaries": [
+    "SearchEntryButton",
+    "QuickSearchDialog",
+    "SearchCenterPage",
+    "SearchModeTabs",
+    "SearchFilterBar",
+    "SearchFilterSheet",
+    "SearchResultsList",
+    "SearchResultGroup",
+    "SearchResultItem",
+    "SearchPreviewPane",
+    "SearchSourceStatus"
+  ],
+  "implementation_sequence": 10,
+  "acceptance_criteria": 13,
+  "next_pass_recommendation": "Pass 31 — Search Center state, URL/deep-link contract and Workbench integration"
+}
