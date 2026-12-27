@@ -1,0 +1,168 @@
+{
+  "pass": 43,
+  "date": "2026-12-28",
+  "workPackage": "WP-01",
+  "title": "Source Adapter Feasibility & Exact File Plan",
+  "branch": "main",
+  "mode": "read-only repository audit; documentation-only write",
+  "implementationAuthorized": false,
+  "conclusion": {
+    "feasible": true,
+    "condition": "Pure projector accepts plain typed snapshots; it must not import or traverse the current runtime route aggregator.",
+    "directRuntimeImportsAllowed": false
+  },
+  "inspectedSources": [
+    {
+      "path": "src/types/routing.ts",
+      "finding": "RouteMeta includes ReactNode icon and optional scalar metadata; whitelist serializable fields."
+    },
+    {
+      "path": "src/route-registry.tsx",
+      "finding": "Composes static sections and reads pluginHost for dynamic navigation; getNavigationSections silently filters duplicate ids/paths."
+    },
+    {
+      "path": "src/route-registry-core.ts",
+      "finding": "Static core sections; imports TECHNIQUE_NAV_ITEMS."
+    },
+    {
+      "path": "src/route-registry-system.ts",
+      "finding": "Static system sections."
+    },
+    {
+      "path": "src/route-registry-content.ts",
+      "finding": "Static content sections."
+    },
+    {
+      "path": "src/route-imports.ts",
+      "finding": "React.lazy declarations and PANEL_COMPONENTS; do not serialize component values."
+    },
+    {
+      "path": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "finding": "Separate TECHNIQUE_NAV_ITEMS metadata and TECHNIQUE_PANEL_COMPONENTS lazy component map."
+    },
+    {
+      "path": "src/component-registry/registry.ts",
+      "finding": "Readonly passport registry explicitly separate from route metadata."
+    },
+    {
+      "path": "src/component-registry/selectors.ts",
+      "finding": "listComponentPassports returns registry values."
+    },
+    {
+      "path": "src/kernel/services/plugins/plugin-registry.ts",
+      "finding": "list/listActive are read methods; register/activate/unregister mutate, persist, and emit."
+    },
+    {
+      "path": "src/kernel/services/plugins/plugin-host.ts",
+      "finding": "listPanels reads panel map; register/unregister methods mutate."
+    },
+    {
+      "path": "src/kernel/services/plugins/plugin-loader.ts",
+      "finding": "load validates, registers, adds tools/subscriptions/MCP/services and activates; inspected body does not call registerPanels."
+    },
+    {
+      "path": "src/kernel/services/plugins/plugin-manifest.ts",
+      "finding": "Validates manifest structure including contributes.panels."
+    },
+    {
+      "path": "src/plugin-panels.tsx",
+      "finding": "Dynamic plugin paths use /plugin/<panel-id>; iframe frame reads host panel."
+    }
+  ],
+  "sourceChains": {
+    "staticNavigation": [
+      "route-registry.tsx",
+      "route-registry-core.ts",
+      "route-registry-system.ts",
+      "route-registry-content.ts",
+      "component passport section"
+    ],
+    "techniques": [
+      "TECHNIQUE_NAV_ITEMS",
+      "TECHNIQUE_PANEL_COMPONENTS"
+    ],
+    "passports": [
+      "COMPONENT_REGISTRY",
+      "listComponentPassports"
+    ],
+    "plugins": [
+      "PluginManifest.contributes.panels",
+      "(caller wiring not yet proven)",
+      "PluginHost.registerPanels",
+      "PluginHost.listPanels",
+      "plugin navigation/routes"
+    ]
+  },
+  "exactImplementationFiles": [
+    "src/navigation-descriptors/types.ts",
+    "src/navigation-descriptors/projector.ts",
+    "src/navigation-descriptors/validators.ts",
+    "src/navigation-descriptors/normalize.ts",
+    "src/navigation-descriptors/adapters/static-navigation.ts",
+    "src/navigation-descriptors/adapters/techniques.ts",
+    "src/navigation-descriptors/adapters/passports.ts",
+    "src/navigation-descriptors/adapters/plugins.ts",
+    "src/navigation-descriptors/__tests__/projector.test.ts",
+    "src/navigation-descriptors/__tests__/validators.test.ts",
+    "src/navigation-descriptors/__tests__/serialization.test.ts"
+  ],
+  "boundary": {
+    "inputs": "Plain typed snapshots supplied by outer composition",
+    "allowed": [
+      "map DTOs",
+      "explicit normalization",
+      "deterministic diagnostics",
+      "stable serializable output"
+    ],
+    "forbidden": [
+      "import route-registry.tsx/routes.tsx/route-imports.ts",
+      "React.lazy invocation",
+      "plugin lifecycle calls",
+      "DI lookup",
+      "Dexie/localStorage/network",
+      "mutating source registries"
+    ]
+  },
+  "acceptance": {
+    "canonicalEntries": {
+      "static": 222,
+      "techniques": 58,
+      "componentRegistryNavigation": 1,
+      "total": 281
+    },
+    "panelMappings": {
+      "explicit": 232,
+      "technique": 58,
+      "unique": 290
+    },
+    "passports": 8,
+    "positiveFixtures": 7,
+    "negativeFixtures": 12,
+    "checks": [
+      "duplicates diagnosed, not silently filtered",
+      "dashboard root special route preserved",
+      "legacy/redirect routes snapshotted separately",
+      "plugin panels distinct and manifest-owned",
+      "input deep immutability",
+      "deterministic JSON",
+      "no React/functions/DOM/cycles/lazy values"
+    ]
+  },
+  "blockers": [
+    "Find exact caller wiring contributes.panels to PluginHost.registerPanels.",
+    "Re-read complete PANEL_COMPONENTS export and all keys before implementation.",
+    "Determine whether side-effect-free metadata extraction is needed for current TSX route sources.",
+    "Snapshot route compatibility separately from NAV_SECTIONS."
+  ],
+  "verification": {
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "sourceCodeChanged": false,
+    "registryChanged": false,
+    "routeChanged": false,
+    "uiChanged": false,
+    "pluginLifecycleChanged": false
+  },
+  "nextPass": "WP-01 targeted call-site trace and full panel-key inventory; still read-only unless implementation is explicitly approved."
+}
