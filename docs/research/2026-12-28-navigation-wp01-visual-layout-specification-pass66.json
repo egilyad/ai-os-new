@@ -1,0 +1,127 @@
+{
+  "pass": 66,
+  "title": "Navigation Visual Layout Specification",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "visual-geometry-proposal-documented-approval-pending-runtime-not-approved",
+  "inventory": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58
+  },
+  "provisionalBreakpointsPx": {
+    "mobile": {
+      "maxExclusive": 768
+    },
+    "tablet": {
+      "min": 768,
+      "maxExclusive": 1024
+    },
+    "desktop": {
+      "min": 1024
+    },
+    "wideDesktop": {
+      "min": 1440
+    }
+  },
+  "proposedGeometryPx": {
+    "desktop": {
+      "header": [
+        60,
+        64
+      ],
+      "workspaceRail": [
+        72,
+        80
+      ],
+      "contextPane": [
+        280,
+        320
+      ],
+      "contentPadding": [
+        24,
+        32
+      ]
+    },
+    "tablet": {
+      "header": [
+        56,
+        64
+      ],
+      "workspaceSelector": [
+        56,
+        64
+      ],
+      "contextOverlay": [
+        300,
+        340
+      ],
+      "contentPadding": [
+        20,
+        24
+      ]
+    },
+    "mobile": {
+      "header": 56,
+      "contentPadding": 16,
+      "touchRow": [
+        48,
+        56
+      ],
+      "navigation": "full-height-or-near-full-height-drill-in-sheet"
+    },
+    "surfaces": {
+      "largeRadius": [
+        16,
+        20
+      ],
+      "controlRadius": [
+        10,
+        14
+      ]
+    }
+  },
+  "proposedValidationViewports": [
+    "360x800",
+    "390x844",
+    "768x1024",
+    "900x800",
+    "1024x768",
+    "1280x800",
+    "1440x900",
+    "1920x1080"
+  ],
+  "visualCandidates": {
+    "canvas": "#FAF9F5",
+    "secondarySurface": "#F4F2EC",
+    "primaryInk": "#141413",
+    "terracotta": "#D97757",
+    "deepTerracotta": "#C96442"
+  },
+  "workspaceAccents": {
+    "Workspace": "#6486A8",
+    "Cognitive Lab": "#9476B8",
+    "Agents": "#568F83",
+    "Knowledge": "#78966B",
+    "Engineering": "#6F8298",
+    "Administration": "#B18A55"
+  },
+  "approval": {
+    "dimensions": "pending",
+    "breakpoints": "provisional-needs-source-confirmation",
+    "tabletSelector": "open",
+    "bottomShortcuts": "deferred",
+    "runtimeImplementation": "not-approved"
+  },
+  "verification": {
+    "sourceRuntimeChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  }
+}
