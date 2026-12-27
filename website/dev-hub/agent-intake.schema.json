@@ -82,6 +82,12 @@
           "type": "string",
           "format": "date"
         },
+        "lifecycleStatus": {
+          "enum": ["new","viewed","analyzing","in_development","in_review","current","needs_update","blocked","outdated","archived"],
+          "default": "new",
+          "description": "Universal document lifecycle status; independent of Inbox moderation state."
+        },
+        "lifecycleStatus": {"enum":["new","viewed","analyzing","in_development","in_review","current","needs_update","blocked","outdated","archived"],"default":"new","description":"Universal document lifecycle status; independent of Inbox moderation state."},
         "state": {
           "enum": [
             "new",
