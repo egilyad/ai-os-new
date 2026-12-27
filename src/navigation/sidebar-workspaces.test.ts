@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import type { NavSection, RouteMeta } from '../types/routing';
+import { buildSidebarWorkspaces } from './sidebar-workspaces';
+
+const item = (id: string): RouteMeta => ({
+    id, labelKey: 'nav.overview', icon: null, color: 'var(--accent)',
+});
+const section = (id: string, items: RouteMeta[]): NavSection => ({
+    id, labelKey: 'nav.overview', items,
+});
+describe('sidebar workspace projection', () => {
+    it('places known entries in workspace tabs and preserves metadata', () => {
+        const dashboard = item('dashboard');
+        const sections = [section('static', [dashboard])];
+        const result = buildSidebarWorkspaces(sections, sections);
+        expect(result[0].id).toBe('workspace');
+        expect(result[0].sections[0].items[0]).toBe(dashboard);
+    });
+    it('keeps new and plugin entries accessible', () => {
+        const unknown = item('new-panel');
+        const plugin = item('plugin:demo');
+        const result = buildSidebarWorkspaces([section('static', [unknown])],
+            [section('static', [unknown]), section('plugins', [plugin])]);
+        expect(result.flatMap(w => w.sections.flatMap(s => s.items))).toEqual([unknown, plugin]);
+    });
+    it('does not resurrect entries absent from the available registry', () => {
+        const result = buildSidebarWorkspaces([section('static', [item('dashboard')])], []);
+        expect(result.flatMap(w => w.sections.flatMap(s => s.items))).toEqual([]);
+    });
+});
