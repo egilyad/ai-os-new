@@ -5,7 +5,7 @@
   "title": "Self-sent email archive — project audits and architecture reviews",
   "author": "Email archive",
   "type": "research",
-  "source": "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/claude-audit/ai-os-audit.md",
+  "source": "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/claude-audit/ai-os-audit.md",
   "direction": "Project Audits & Architecture",
   "summary": "Добавлены Claude audit, архитектурная ревизия SuperAgents OS, исследование Abacus.AI и модульной AI OS. Отдельно каталогизирован 28-файловый Gemini audit archive.",
   "value": "Исторические контрольные точки и рекомендации. Их выводы нельзя считать текущим состоянием main без проверки соответствующих коммитов и тестов.",
@@ -16,11 +16,11 @@
     "kind": "research",
     "outcome": "proposed",
     "evidence": [
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/claude-audit/ai-os-audit.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/audits/SuperAgents_OS_Architecture_Review_2026-12-15.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/ecosystem/AbacusAI_Ecosystem_Technical_Research_2026-12-15.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/architecture/Modular_AI_Operating_System_Architecture_Research_2026-12-12.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/SuperAgents_OS_Full_Audit_Archive_2026-12-24.md"
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/claude-audit/ai-os-audit.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/audits/SuperAgents_OS_Architecture_Review_2026-12-15.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/ecosystem/AbacusAI_Ecosystem_Technical_Research_2026-12-15.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/architecture/Modular_AI_Operating_System_Architecture_Research_2026-12-12.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/SuperAgents_OS_Full_Audit_Archive_2026-12-24.md"
     ]
   }
 }
