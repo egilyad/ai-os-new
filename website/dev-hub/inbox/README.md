@@ -73,3 +73,26 @@ The two Gmail ZIP exports have now been organized into eight research documents 
 - [Muse Agent and Gemini Tasks workflows](../../../docs/research/sources/Meta_AI_WhatsApp_Muse_Gemini_Workflows_2026-12-27.md)
 
 The chronology distinguishes user-confirmed historical intent from Meta AI's generated interpretations and dated news claims. It is context, not a current implementation specification.
+
+
+## Self-sent Gmail archive import — 27 December 2026
+
+A curated set of materials from 70 self-sent Gmail threads dated within the previous 30 days has been added. The complete scope, duplicate handling, existing-library matches and exclusions are documented in [the email archive import index](../../../docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md).
+
+### Six new intake records
+
+- [Cognitive components and research systems](email-2026-12-27-cognitive-components.md)
+- [Android, desktop and agent platforms](email-2026-12-27-agent-platforms.md)
+- [Muse, agent presence and Big AGI](email-2026-12-27-muse-bigagi.md)
+- [Project audits and architecture reviews](email-2026-12-27-project-audits.md)
+- [Gemini code and implementation-spec archives](email-2026-12-27-reference-archives.md)
+- [Complete import and deduplication index](email-2026-12-27-import-index.md)
+
+All six records use Inbox moderation state `review`, document lifecycle `analyzing`, author attribution `Email archive`, and contribution outcome `proposed`. They are grouped intake records, not six claims of agent activity. No material was automatically accepted or transferred to Knowledge Vault.
+
+### Deduplication and privacy
+
+- Existing research-library materials (including the 11 December z.ai/GPT batch and the 15 December research map) were linked/referenced, not copied again.
+- Repeated Big AGI, Muse recommendations, Agent Presence and Meta AI WhatsApp attachments were reduced to canonical copies.
+- Personal messages, See Guru-only promotional material, referral codes, raw WhatsApp exports, operational terminal logs and the PR bundle link were excluded from the public OS Hub.
+- Archived ZIP packages are catalogued as historical sources. Generated code inside them was not copied into `src/` or treated as integrated implementation.
