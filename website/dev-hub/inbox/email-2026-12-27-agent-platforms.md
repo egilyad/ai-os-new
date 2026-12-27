@@ -19,10 +19,10 @@
       "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/agent-platforms/Windows_Computer_Use_Projects_2026-12-24.md",
       "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/android/OpenAlly_Android_Agent_Comparison_2026-12-26.md",
       "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/android/Android_Multiagent_Projects_2026-12-26.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/android/Android_Phone_Agent_Landscape_2026-12-23.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/agent-platforms/AgentPark_Research_2026-12-24.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/android-projects/Droidance_SuperAgents_OS_research.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/agent-platforms/Persistent_Agents_LangSmith_Research_2026-12-23.md"
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/android/Android_Phone_Agent_Landscape_2026-12-23.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/agent-platforms/AgentPark_Research_2026-12-24.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/android-projects/Droidance_SuperAgents_OS_research.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/agent-platforms/Persistent_Agents_LangSmith_Research_2026-12-23.md"
     ]
   }
 }
