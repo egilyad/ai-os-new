@@ -1,7 +1,7 @@
 # Self-sent email archive — curated import index
 
 **Import window:** 27 November–27 December 2026 (last 30 days at the time of import).  
-**Mailbox query result:** 70 self-sent Gmail threads matched the primary and secondary self-addresses.  
+**Mailbox query result:** 71 unique self-sent Gmail threads matched the primary address; the separate query to the secondary self-address returned 16 threads, all overlapping the primary result.  
 **Repository:** `egilyad/ai-os-new`, branch `main`.  
 **Import date:** 27 December 2026.
 
@@ -142,3 +142,15 @@ Four complete self-sent email bodies were preserved as standalone source documen
 - [Internal Browser Agent](browser/Internal_Browser_Agent_Engineering_Spec_2026-12-21.md) — 21 December, thread `1a296e07c4c438dd`.
 
 The source specifications explicitly contain audit-unverified assumptions. They are retained as source history, not implementation claims. Existing Concept Blending, DeepSeek/UPGS, Persistent Agents and Abacus AI source documents were verified in the library and not duplicated.
+
+
+## 11. Final completeness pass — dashboard, menu and Telegram workflow
+
+The 26 December Dashboard and project-menu emails were confirmed against existing canonical source files and were not duplicated:
+- [Development Intelligence Dashboard concept](development-notes/Development_Intelligence_Dashboard_Concept_2026-12-26.md) — Gmail thread `1a2b363dcc16fb9c`; describes a proposed Project Control Center, not a completed interface.
+- [Historical project menu inventory](development-notes/Historical_Project_Menu_Inventory_2026-12-26.md) — Gmail thread `1a2afd25763a978c`; a static comparison of main and PR #57, not a current navigation guarantee.
+
+A previously unindexed but relevant 21 December workflow email was added as a full source document:
+- [Telegram Publishing Workflow Reference](agent-tools/Telegram_Publishing_Workflow_Reference_2026-12-21.md) — Gmail thread `1a298b578de4960b`; preserves the Telegram Poster workflow and the proposal for a native Telegram Bot API publishing workflow. The source said 1Social tools were unavailable; no connection or implementation is claimed.
+
+Two grouped Inbox records were added for these topics. Both remain `review` / `analyzing`, with contribution outcome `proposed`.
