@@ -1096,6 +1096,21 @@
           "note": "Сохранён полный текст спецификации из self-sent email."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-presence/TZ_Assistant_Companion_and_Scheduler_Bug_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Полный текст ZIP-спецификации извлечён и сохранён как исторический материал. Указанные ветка, commit, кодовые пути и баг scheduler.list требуют сверки с текущим main.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Сохранён полный текст спецификации из self-sent email."
+        }
+      ]
     }
   }
 }
