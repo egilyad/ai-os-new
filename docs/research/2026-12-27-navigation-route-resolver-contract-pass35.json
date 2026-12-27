@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "pass": 35,
+  "date": "2026-12-27",
+  "branch": "main",
+  "status": "read-only-audit-and-contract-no-runtime-changes",
+  "sources": [
+    "src/routes.tsx",
+    "src/route-registry.tsx",
+    "src/plugin-panels.tsx",
+    "src/shared/utils/normalize-app-route.ts",
+    "src/types/routing.ts",
+    "src/components/AppLayout.tsx",
+    "src/components/Common/Breadcrumbs.tsx",
+    "src/kernel/services/plugins/plugin-host.ts",
+    "src/components/ComponentRegistry/ComponentInfoPage.tsx"
+  ],
+  "verified": {
+    "routeAssembly": [
+      "root dashboard",
+      "NAV_SECTIONS static routes",
+      "passport detail routes",
+      "PluginHost-derived plugin routes",
+      "seven redirects",
+      "17 nested compatibility routes",
+      "two legacy direct routes",
+      "catch-all NotFound"
+    ],
+    "redirects": {
+      "/dashboard": "/",
+      "/events": "/timeline",
+      "/message-search": "/chat",
+      "/chat-export": "/chat",
+      "/debate-runtime": "/debate?mode=runtime",
+      "/topic-suggester": "/topics",
+      "/debates/live": "/debates/arena"
+    },
+    "nested": {
+      "debates": [
+        "/debates/arena",
+        "/debates/replay",
+        "/debates/tournament",
+        "/debates/history",
+        "/debates/analysis",
+        "/debates/graph",
+        "/debates/topics"
+      ],
+      "diagnostics": [
+        "/diagnostics/logs",
+        "/diagnostics/health",
+        "/diagnostics/system",
+        "/diagnostics/traces",
+        "/diagnostics/memory",
+        "/diagnostics/aquarium"
+      ],
+      "services": [
+        "/services/keys",
+        "/services/groups",
+        "/services/connectors",
+        "/services/mcp"
+      ]
+    },
+    "legacy": [
+      "/chat-admin",
+      "/timeline"
+    ],
+    "plugin": {
+      "path": "/plugin/<panelId>",
+      "registeredPanelsOnly": true,
+      "unavailableManifestRoute": false
+    },
+    "search": {
+      "proposedGlobalUtility": true,
+      "registered": false
+    },
+    "normalizer": "trim + leading slash only",
+    "breadcrumbs": "heuristic parsing against NAV_SECTIONS",
+    "notFound": "static NAV_SECTIONS suggestions; navigates /<item.id> rather than declared path",
+    "specialCommentMismatch": "/events comment says /logs but actual redirect is /timeline"
+  },
+  "proposed": {
+    "contracts": [
+      "RouteDefinitionV1",
+      "RouteResolutionV1"
+    ],
+    "resolverStages": 10,
+    "aliasKinds": [
+      "alias",
+      "redirect",
+      "legacy"
+    ],
+    "pluginCanonicalPath": "/plugin/<encoded-plugin-id>/<encoded-contribution-id>",
+    "objectIdentity": "typed ObjectRefV1; feature/route/object/workbench identities remain distinct",
+    "breadcrumbs": "resolver metadata",
+    "notFound": "shared FeatureDescriptor projection",
+    "searchPath": "/search as global shell utility",
+    "genericObjectPath": "deferred; domain routes preferred"
+  },
+  "acceptanceCriteria": 24,
+  "decisionsRequiringApproval": [
+    "Adopt route definition and resolution contracts",
+    "Canonical namespaced plugin route with unambiguous legacy alias",
+    "Resolver-driven breadcrumbs and NotFound",
+    "/search as global shell utility",
+    "Whether generic /object route is needed"
+  ],
+  "nextPass": "Pass 36 — Navigation State & History Contract"
+}
