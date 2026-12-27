@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-project-audits",
   "id": "email-2026-12-27-project-audits",
   "title": "Self-sent email archive — project audits and architecture reviews",
   "author": "Email archive",
