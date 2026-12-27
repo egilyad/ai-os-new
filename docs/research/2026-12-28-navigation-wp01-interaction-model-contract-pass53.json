@@ -1,0 +1,1906 @@
+{
+  "schemaVersion": 1,
+  "pass": 53,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Menu Interaction Model and Navigation State Contract",
+  "status": "proposed-interaction-contract-not-implemented",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "workspaces": 6,
+    "tabs": 28,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic"
+  },
+  "routeAuthority": {
+    "primary": "router location + canonical route manifest",
+    "resolutionOrder": [
+      "match exact canonical route",
+      "apply existing redirect/alias behavior",
+      "resolve passport route",
+      "resolve dynamic plugin route",
+      "resolve nested/legacy route",
+      "not-found"
+    ],
+    "activeWorkspace": "derived from resolved feature descriptor, never inferred solely from first URL segment",
+    "activeTab": "derived from resolved feature descriptor",
+    "activeFeature": "resolved canonical feature ID",
+    "queryAndHash": "preserve unless destination explicitly defines a safe canonicalization"
+  },
+  "workspaceSwitch": {
+    "firstVisit": "workspace home route from Pass52",
+    "subsequentVisit": "restore last valid destination per workspace — recommended proposal, approval required",
+    "fallback": "workspace home route",
+    "doesNotRestore": "domain sessions, task execution, project runs, debate sessions"
+  },
+  "tabSwitch": {
+    "behavior": "select tab landing route or render tab feature list when tab is a grouping surface",
+    "mustNot": "invent a route from tabId or featureId",
+    "tabDefault": "explicit tab landing destination in future navigation descriptor"
+  },
+  "persistence": {
+    "status": "proposed-not-approved",
+    "scope": "navigation presentation preference only",
+    "suggestedKey": "superagents.navigation.v1",
+    "fields": [
+      "lastWorkspaceId",
+      "lastFeatureIdByWorkspace",
+      "lastTabIdByWorkspace",
+      "sidebarCollapsed"
+    ],
+    "authority": "URL wins over persisted preference whenever a route is present",
+    "storage": "existing local UI preference mechanism may be reused only after schema/version and migration review",
+    "forbiddenMixing": [
+      "chat sessions",
+      "debate sessions",
+      "project sessions",
+      "task state",
+      "agent executions",
+      "crystals",
+      "provenance objects"
+    ]
+  },
+  "interactions": [
+    {
+      "trigger": "Select workspace",
+      "behavior": "Navigate to that workspace's home route on first visit; optional restore-last-destination behavior is proposed and awaits approval.",
+      "result": "URL changes; active workspace is derived from resolved route."
+    },
+    {
+      "trigger": "Select tab",
+      "behavior": "Navigate to the tab's designated entry destination; if a tab is a group rather than a route, show its feature list without inventing a URL.",
+      "result": "Active tab is derived from route-to-feature mapping."
+    },
+    {
+      "trigger": "Select feature",
+      "behavior": "Navigate to the exact canonicalPath for the feature; preserve query/hash when the destination contract requires them.",
+      "result": "Canonical feature ID remains stable."
+    },
+    {
+      "trigger": "Open Quick Access item",
+      "behavior": "Resolve stored feature ID through canonical feature-to-route mapping; never treat an ID as a URL.",
+      "result": "Pinned/recent shortcut does not become an owner."
+    },
+    {
+      "trigger": "Open direct/deep link",
+      "behavior": "Resolve URL first, then derive workspace, tab, and feature context from the route manifest.",
+      "result": "Deep link takes precedence over saved navigation preference."
+    },
+    {
+      "trigger": "Browser Back/Forward",
+      "behavior": "Let router history restore the URL; recompute active workspace/tab from the resolved route; do not manually replay stale menu state.",
+      "result": "URL/history is authoritative."
+    },
+    {
+      "trigger": "Redirect / alias",
+      "behavior": "Follow existing router redirect/alias behavior, then derive active context from final destination.",
+      "result": "Do not rewrite legacy links in menu state."
+    },
+    {
+      "trigger": "Open passport route",
+      "behavior": "Show Component Registry/passport context without pretending the passport is one of 281 canonical features.",
+      "result": "Passport is documentation layer."
+    },
+    {
+      "trigger": "Open plugin route",
+      "behavior": "Resolve plugin route and use plugin-declared placement if present; otherwise show neutral extension context.",
+      "result": "Do not assign plugin panel to a static feature ID."
+    },
+    {
+      "trigger": "Resize viewport",
+      "behavior": "Change presentation only; keep route, active feature, and selected workspace unchanged.",
+      "result": "Responsive shell must not reset navigation."
+    },
+    {
+      "trigger": "Close mobile menu",
+      "behavior": "Close the presentation surface after navigation; do not change destination a second time.",
+      "result": "UI-only transition."
+    },
+    {
+      "trigger": "Use keyboard navigation",
+      "behavior": "Provide focus order, visible focus, Enter/Space activation, Escape close, and documented palette shortcut without duplicate global handlers.",
+      "result": "Keyboard state is ephemeral."
+    }
+  ],
+  "responsive": {
+    "desktop": "workspace switcher + active workspace tabs + feature destinations",
+    "mobile": "workspace selector + tab sheet/drawer + same feature destinations; BottomNav shortcuts remain secondary",
+    "resize": "presentation-only; preserve location and selected feature"
+  },
+  "keyboard": {
+    "paletteShortcut": "Ctrl/Cmd+K — one canonical handler only",
+    "activate": "Enter/Space",
+    "dismiss": "Escape closes topmost navigation overlay",
+    "focus": "roving focus or equivalent accessible menu pattern; visible focus; focus restored to trigger on close",
+    "status": "requirements; current duplicate palette listeners require resolution"
+  },
+  "breadcrumbs": {
+    "source": "resolved route descriptor and hierarchy metadata",
+    "notAllowed": "guess parent from URL path segment or assume section-{firstSegment}",
+    "passport": "Component Registry > passport",
+    "plugin": "Extensions > plugin panel, or neutral plugin context if no owner metadata"
+  },
+  "quickAccess": {
+    "storedIdentity": "canonical featureId, never raw path",
+    "navigation": "resolve featureId -> canonicalPath through descriptor index",
+    "unknownId": "display unavailable/remove from active rendering without redirecting to arbitrary route",
+    "limitsCurrent": "pinned up to 5; recent up to 4 in current UI"
+  },
+  "plugins": {
+    "routePattern": "/plugin/{panelId}",
+    "placement": "plugin metadata may declare workspace/tab; absent metadata yields neutral Extensions group",
+    "identity": "plugin:<panelId> remains plugin-owned",
+    "collision": "validate plugin panel ID and path against static routes before activation"
+  },
+  "acceptanceCriteria": [
+    "Each of the 281 canonical feature IDs resolves to exactly one canonical route and one workspace/tab owner.",
+    "Every workspace switch selects the expected workspace and never changes feature identity.",
+    "Each of the 28 tabs has a defined landing behavior; no tab points to a fabricated route.",
+    "Direct navigation to any canonical URL selects the correct workspace, tab, and active feature.",
+    "Browser Back and Forward restore both content and active navigation state.",
+    "Query strings and hash fragments survive navigation when required by the destination.",
+    "All 8 passport detail routes remain reachable and visibly separate from canonical feature ownership.",
+    "All 7 redirects preserve their existing targets and do not create duplicate history entries when replace is used.",
+    "All 17 nested routes and 2 legacy direct routes remain reachable.",
+    "Dynamic plugin routes work with and without optional workspace placement metadata.",
+    "Quick Access resolves IDs through the canonical resolver and does not navigate to a raw feature ID as if it were a path.",
+    "Mobile and desktop expose the same canonical destinations and ownership.",
+    "Responsive resizing does not reset route or active workspace/tab.",
+    "Keyboard navigation has one unambiguous Ctrl/Cmd+K handler and predictable Escape behavior.",
+    "Navigation preference persistence is namespaced and never writes chat, debate, project, task, or agent execution domain state.",
+    "Unknown routes show a deliberate not-found state and do not silently select an unrelated workspace.",
+    "Breadcrumbs are generated from resolved route metadata, not URL segment guessing.",
+    "Route transitions do not expose a transient mismatch between content and active menu state."
+  ],
+  "openDecisions": [
+    "Approve restore-last-destination-per-workspace vs always-open-home behavior.",
+    "Approve navigation preference storage schema and migration.",
+    "Approve final tab landing behavior for every tab (single route vs grouped feature list).",
+    "Approve plugin placement contract and neutral fallback location.",
+    "Approve one canonical Command Palette and keyboard shortcut ownership.",
+    "Approve breadcrumb hierarchy source and labels.",
+    "Approve BottomNav shortcut membership and mobile overlay interaction."
+  ],
+  "evidence": {
+    "pass47ManifestFeatures": 281,
+    "pass47ManifestPaths": [
+      {
+        "featureId": "dashboard",
+        "path": "/",
+        "workspaceId": "workspace",
+        "tabId": "home"
+      },
+      {
+        "featureId": "assistant",
+        "path": "/assistant",
+        "workspaceId": "workspace",
+        "tabId": "assistant"
+      },
+      {
+        "featureId": "keys",
+        "path": "/keys",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "knowledge",
+        "path": "/knowledge",
+        "workspaceId": "knowledge",
+        "tabId": "library"
+      },
+      {
+        "featureId": "ai-graph-builder",
+        "path": "/ai-graph-builder",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "topic-graph",
+        "path": "/topic-graph",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "project-os",
+        "path": "/project-os",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "lenses",
+        "path": "/lenses",
+        "workspaceId": "engineering",
+        "tabId": "reliability"
+      },
+      {
+        "featureId": "exceptions",
+        "path": "/exceptions",
+        "workspaceId": "engineering",
+        "tabId": "reliability"
+      },
+      {
+        "featureId": "memory-center",
+        "path": "/memory-center",
+        "workspaceId": "knowledge",
+        "tabId": "memory"
+      },
+      {
+        "featureId": "nav-graph",
+        "path": "/nav-graph",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "graph-workbench",
+        "path": "/graph-workbench",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "graph-studio",
+        "path": "/graph-studio",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "universal-graph",
+        "path": "/universal-graph",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "defect-map",
+        "path": "/defect-map",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "crystals",
+        "path": "/crystals",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "junctions",
+        "path": "/junctions",
+        "workspaceId": "knowledge",
+        "tabId": "graphs"
+      },
+      {
+        "featureId": "synthesis",
+        "path": "/synthesis",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "knowledge-generator",
+        "path": "/knowledge-generator",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "forum",
+        "path": "/forum",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "builder",
+        "path": "/builder",
+        "workspaceId": "cognitive-lab",
+        "tabId": "builder"
+      },
+      {
+        "featureId": "director",
+        "path": "/director",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "room",
+        "path": "/room",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "projects",
+        "path": "/projects",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "channels",
+        "path": "/channels",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "group-chat",
+        "path": "/group-chat",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "scheduler",
+        "path": "/scheduler",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "planner",
+        "path": "/planner",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "autonomy",
+        "path": "/autonomy",
+        "workspaceId": "agents",
+        "tabId": "runtime"
+      },
+      {
+        "featureId": "dyad",
+        "path": "/dyad",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "sop",
+        "path": "/sop",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "run-queue",
+        "path": "/run-queue",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "analytics",
+        "path": "/analytics",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "pricing",
+        "path": "/pricing",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "budget",
+        "path": "/budget",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "cost-analytics",
+        "path": "/cost-analytics",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "cost-optimization",
+        "path": "/cost-optimization",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "budget-alerts",
+        "path": "/budget-alerts",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "costs",
+        "path": "/costs",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "chat",
+        "path": "/chat",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "chat-sessions",
+        "path": "/chat-sessions",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "session-hub",
+        "path": "/session-hub",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "bookmarks",
+        "path": "/bookmarks",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "debate",
+        "path": "/debate",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-live",
+        "path": "/debate-live",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-workspace",
+        "path": "/debate-workspace",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-replay",
+        "path": "/debate-replay",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-tournament",
+        "path": "/debate-tournament",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "audience",
+        "path": "/audience",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "argument-graph",
+        "path": "/argument-graph",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "strategy-builder",
+        "path": "/strategy-builder",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-analysis",
+        "path": "/debate-analysis",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-history",
+        "path": "/debate-history",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debates-manager",
+        "path": "/debates-manager",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "topics",
+        "path": "/topics",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-templates",
+        "path": "/debate-templates",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "debate-quality",
+        "path": "/debate-quality",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "quality-impact",
+        "path": "/quality-impact",
+        "workspaceId": "cognitive-lab",
+        "tabId": "debate-studio"
+      },
+      {
+        "featureId": "experimental",
+        "path": "/experimental",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "scratchpad",
+        "path": "/scratchpad",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "outcome-forecaster",
+        "path": "/outcome-forecaster",
+        "workspaceId": "cognitive-lab",
+        "tabId": "strategy"
+      },
+      {
+        "featureId": "minimax-planner",
+        "path": "/minimax-planner",
+        "workspaceId": "cognitive-lab",
+        "tabId": "strategy"
+      },
+      {
+        "featureId": "similarity",
+        "path": "/similarity",
+        "workspaceId": "cognitive-lab",
+        "tabId": "strategy"
+      },
+      {
+        "featureId": "drift-detector",
+        "path": "/drift-detector",
+        "workspaceId": "cognitive-lab",
+        "tabId": "strategy"
+      },
+      {
+        "featureId": "steelman",
+        "path": "/steelman",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "bayesian-judge",
+        "path": "/bayesian-judge",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "blind-eval",
+        "path": "/blind-eval",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "credibility",
+        "path": "/credibility",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "calibration",
+        "path": "/calibration",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "consistency",
+        "path": "/consistency",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "frame-tracker",
+        "path": "/frame-tracker",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "stance-drift",
+        "path": "/stance-drift",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "insight-bus",
+        "path": "/insight-bus",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "entanglement",
+        "path": "/entanglement",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "anchoring",
+        "path": "/anchoring",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "belief-mining",
+        "path": "/belief-mining",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "expert-witness",
+        "path": "/expert-witness",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "rhetoric",
+        "path": "/rhetoric",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "bias-profiler",
+        "path": "/bias-profiler",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "incentive-detector",
+        "path": "/incentive-detector",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "stakeholder",
+        "path": "/stakeholder",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "persona-mixer",
+        "path": "/persona-mixer",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "bop-tracker",
+        "path": "/bop-tracker",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "got-deliberation",
+        "path": "/got-deliberation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "shadow-opponent",
+        "path": "/shadow-opponent",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "adversarial-source",
+        "path": "/adversarial-source",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "vuln-targeting",
+        "path": "/vuln-targeting",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "justification",
+        "path": "/justification",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "logical-form",
+        "path": "/logical-form",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "agents",
+        "path": "/agents",
+        "workspaceId": "agents",
+        "tabId": "directory"
+      },
+      {
+        "featureId": "presence",
+        "path": "/presence",
+        "workspaceId": "agents",
+        "tabId": "runtime"
+      },
+      {
+        "featureId": "roles",
+        "path": "/roles",
+        "workspaceId": "agents",
+        "tabId": "directory"
+      },
+      {
+        "featureId": "roles-consortia",
+        "path": "/roles-consortia",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "sre",
+        "path": "/sre",
+        "workspaceId": "engineering",
+        "tabId": "reliability"
+      },
+      {
+        "featureId": "agent-journal",
+        "path": "/agent-journal",
+        "workspaceId": "agents",
+        "tabId": "runtime"
+      },
+      {
+        "featureId": "assistant-admin",
+        "path": "/assistant-admin",
+        "workspaceId": "agents",
+        "tabId": "runtime"
+      },
+      {
+        "featureId": "mission",
+        "path": "/mission",
+        "workspaceId": "agents",
+        "tabId": "runtime"
+      },
+      {
+        "featureId": "live",
+        "path": "/live",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "agent-marketplace",
+        "path": "/agent-marketplace",
+        "workspaceId": "agents",
+        "tabId": "ecosystem"
+      },
+      {
+        "featureId": "agent-comparison",
+        "path": "/agent-comparison",
+        "workspaceId": "agents",
+        "tabId": "directory"
+      },
+      {
+        "featureId": "agent-protocol",
+        "path": "/agent-protocol",
+        "workspaceId": "agents",
+        "tabId": "directory"
+      },
+      {
+        "featureId": "persona-marketplace",
+        "path": "/persona-marketplace",
+        "workspaceId": "agents",
+        "tabId": "ecosystem"
+      },
+      {
+        "featureId": "persona-picker",
+        "path": "/persona-picker",
+        "workspaceId": "agents",
+        "tabId": "directory"
+      },
+      {
+        "featureId": "skills",
+        "path": "/skills",
+        "workspaceId": "agents",
+        "tabId": "directory"
+      },
+      {
+        "featureId": "leaderboard",
+        "path": "/leaderboard",
+        "workspaceId": "agents",
+        "tabId": "ecosystem"
+      },
+      {
+        "featureId": "meta-agent",
+        "path": "/meta-agent",
+        "workspaceId": "agents",
+        "tabId": "runtime"
+      },
+      {
+        "featureId": "logs",
+        "path": "/logs",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "debugger",
+        "path": "/debugger",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "router-trace",
+        "path": "/router-trace",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "memory",
+        "path": "/memory",
+        "workspaceId": "knowledge",
+        "tabId": "memory"
+      },
+      {
+        "featureId": "health",
+        "path": "/health",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "system-health",
+        "path": "/system-health",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "docs-health",
+        "path": "/docs-health",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "pressure",
+        "path": "/pressure",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "runtime-pressure",
+        "path": "/runtime-pressure",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "what-if",
+        "path": "/what-if",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "dependency-map",
+        "path": "/dependency-map",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "diagnostics",
+        "path": "/diagnostics",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "state-inspector",
+        "path": "/state-inspector",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "performance-profiler",
+        "path": "/performance-profiler",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "shadow",
+        "path": "/shadow",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "causal-debugger",
+        "path": "/causal-debugger",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "counterfactual",
+        "path": "/counterfactual",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "obs-gaps",
+        "path": "/obs-gaps",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "custom-metrics",
+        "path": "/custom-metrics",
+        "workspaceId": "engineering",
+        "tabId": "observability"
+      },
+      {
+        "featureId": "wiki",
+        "path": "/wiki",
+        "workspaceId": "knowledge",
+        "tabId": "library"
+      },
+      {
+        "featureId": "wiki-brain",
+        "path": "/wiki-brain",
+        "workspaceId": "knowledge",
+        "tabId": "library"
+      },
+      {
+        "featureId": "knowledge-gap-discovery",
+        "path": "/knowledge-gap-discovery",
+        "workspaceId": "knowledge",
+        "tabId": "library"
+      },
+      {
+        "featureId": "architecture-map",
+        "path": "/architecture-map",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "fleet",
+        "path": "/fleet",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "fleet-crews",
+        "path": "/fleet-crews",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "fleet-councils",
+        "path": "/fleet-councils",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "fleet-graphs",
+        "path": "/fleet-graphs",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "fleet-persona",
+        "path": "/fleet-persona",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "fleet-interop",
+        "path": "/fleet-interop",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "fleet-frontier",
+        "path": "/fleet-frontier",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "companies",
+        "path": "/companies",
+        "workspaceId": "agents",
+        "tabId": "teams"
+      },
+      {
+        "featureId": "issues",
+        "path": "/issues",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "runs",
+        "path": "/runs",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "agent-tasks",
+        "path": "/agent-tasks",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "provenance",
+        "path": "/provenance",
+        "workspaceId": "knowledge",
+        "tabId": "library"
+      },
+      {
+        "featureId": "google-studio",
+        "path": "/google-studio",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "google-cache",
+        "path": "/google-cache",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "gemini-live",
+        "path": "/gemini-live",
+        "workspaceId": "workspace",
+        "tabId": "voice-live"
+      },
+      {
+        "featureId": "research-gemini",
+        "path": "/research-gemini",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "stochastic-search",
+        "path": "/stochastic-search",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "stochastic-exclusion-search",
+        "path": "/stochastic-exclusion-search",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "role-stochastic-search",
+        "path": "/role-stochastic-search",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "research-engine",
+        "path": "/research-engine",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "component-enriched-knowledge",
+        "path": "/component-enriched-knowledge",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "topic-research",
+        "path": "/topic-research",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "concept-blender",
+        "path": "/concept-blender",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "research-cockpit",
+        "path": "/research-cockpit",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "debate-system-research",
+        "path": "/debate-system-research",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "research-reports",
+        "path": "/research-reports",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "research-advanced",
+        "path": "/research-advanced",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "hypothesis-gen",
+        "path": "/hypothesis-gen",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "rival-labs",
+        "path": "/rival-labs",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "rivals-catalog",
+        "path": "/rivals-catalog",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "workflows",
+        "path": "/workflows",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "tutorials",
+        "path": "/tutorials",
+        "workspaceId": "knowledge",
+        "tabId": "library"
+      },
+      {
+        "featureId": "template-sharing",
+        "path": "/template-sharing",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "pools",
+        "path": "/pools",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "groups",
+        "path": "/groups",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "key-notes",
+        "path": "/key-notes",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "rotations",
+        "path": "/rotations",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "session-bindings",
+        "path": "/session-bindings",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "smart-routing",
+        "path": "/smart-routing",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "routing",
+        "path": "/routing",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "provider-dashboard",
+        "path": "/provider-dashboard",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "model-explorer",
+        "path": "/model-explorer",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "provider-marketplace",
+        "path": "/provider-marketplace",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "key-usage-analytics",
+        "path": "/key-usage-analytics",
+        "workspaceId": "administration",
+        "tabId": "usage"
+      },
+      {
+        "featureId": "groq-speed",
+        "path": "/groq-speed",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "nvidia-enterprise",
+        "path": "/nvidia-enterprise",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "openrouter",
+        "path": "/openrouter",
+        "workspaceId": "administration",
+        "tabId": "providers"
+      },
+      {
+        "featureId": "tools",
+        "path": "/tools",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "connectors",
+        "path": "/connectors",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "mcp",
+        "path": "/mcp",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "service-registry",
+        "path": "/service-registry",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "topology-templates",
+        "path": "/topology-templates",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "cache",
+        "path": "/cache",
+        "workspaceId": "engineering",
+        "tabId": "platform"
+      },
+      {
+        "featureId": "webhooks",
+        "path": "/webhooks",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "plugin-sdk",
+        "path": "/plugin-sdk",
+        "workspaceId": "engineering",
+        "tabId": "platform"
+      },
+      {
+        "featureId": "plugins",
+        "path": "/plugins",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "plugin-marketplace",
+        "path": "/plugin-marketplace",
+        "workspaceId": "administration",
+        "tabId": "integrations"
+      },
+      {
+        "featureId": "guardians",
+        "path": "/guardians",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "adapters",
+        "path": "/adapters",
+        "workspaceId": "engineering",
+        "tabId": "platform"
+      },
+      {
+        "featureId": "portability",
+        "path": "/portability",
+        "workspaceId": "engineering",
+        "tabId": "platform"
+      },
+      {
+        "featureId": "settings",
+        "path": "/settings",
+        "workspaceId": "administration",
+        "tabId": "settings"
+      },
+      {
+        "featureId": "policies",
+        "path": "/policies",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "policy-editor",
+        "path": "/policy-editor",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "audit",
+        "path": "/audit",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "history",
+        "path": "/history",
+        "workspaceId": "administration",
+        "tabId": "settings"
+      },
+      {
+        "featureId": "export-import",
+        "path": "/export-import",
+        "workspaceId": "administration",
+        "tabId": "settings"
+      },
+      {
+        "featureId": "time-machine",
+        "path": "/time-machine",
+        "workspaceId": "administration",
+        "tabId": "settings"
+      },
+      {
+        "featureId": "governance",
+        "path": "/governance",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "guardrails",
+        "path": "/guardrails",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "security",
+        "path": "/security",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "approvals",
+        "path": "/approvals",
+        "workspaceId": "administration",
+        "tabId": "security"
+      },
+      {
+        "featureId": "memory-palace",
+        "path": "/memory-palace",
+        "workspaceId": "knowledge",
+        "tabId": "memory"
+      },
+      {
+        "featureId": "federated-memory",
+        "path": "/federated-memory",
+        "workspaceId": "knowledge",
+        "tabId": "memory"
+      },
+      {
+        "featureId": "memory-export-import",
+        "path": "/memory-export-import",
+        "workspaceId": "knowledge",
+        "tabId": "memory"
+      },
+      {
+        "featureId": "eval-datasets",
+        "path": "/eval-datasets",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "routing-experiments",
+        "path": "/routing-experiments",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "playground",
+        "path": "/playground",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "ab-testing",
+        "path": "/ab-testing",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "arch-review",
+        "path": "/arch-review",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "prompt-audit",
+        "path": "/prompt-audit",
+        "workspaceId": "cognitive-lab",
+        "tabId": "research"
+      },
+      {
+        "featureId": "simulation",
+        "path": "/simulation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "gov-stress-test",
+        "path": "/gov-stress-test",
+        "workspaceId": "cognitive-lab",
+        "tabId": "reasoning"
+      },
+      {
+        "featureId": "editors",
+        "path": "/editors",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "prompts",
+        "path": "/prompts",
+        "workspaceId": "administration",
+        "tabId": "settings"
+      },
+      {
+        "featureId": "prompt-versions",
+        "path": "/prompt-versions",
+        "workspaceId": "administration",
+        "tabId": "settings"
+      },
+      {
+        "featureId": "batch",
+        "path": "/batch",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "team-collaboration",
+        "path": "/team-collaboration",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "community-hub",
+        "path": "/community-hub",
+        "workspaceId": "workspace",
+        "tabId": "communication"
+      },
+      {
+        "featureId": "voice-input",
+        "path": "/voice-input",
+        "workspaceId": "workspace",
+        "tabId": "voice-live"
+      },
+      {
+        "featureId": "aquarium",
+        "path": "/aquarium",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "contribution-graph",
+        "path": "/contribution-graph",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      },
+      {
+        "featureId": "tasks",
+        "path": "/tasks",
+        "workspaceId": "workspace",
+        "tabId": "execution"
+      },
+      {
+        "featureId": "files",
+        "path": "/files",
+        "workspaceId": "workspace",
+        "tabId": "work"
+      },
+      {
+        "featureId": "cross-examination",
+        "path": "/cross-examination",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "delta-focusing",
+        "path": "/delta-focusing",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "vulnerability-targeting",
+        "path": "/vulnerability-targeting",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "agreement-anchoring",
+        "path": "/agreement-anchoring",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "graph-minimax",
+        "path": "/graph-minimax",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "burden-of-proof",
+        "path": "/burden-of-proof",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "consistency-check",
+        "path": "/consistency-check",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "credibility-scoring",
+        "path": "/credibility-scoring",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "causal-graph",
+        "path": "/causal-graph",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "pre-publish-critic",
+        "path": "/pre-publish-critic",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "fact-checking",
+        "path": "/fact-checking",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "epistemic-calibration",
+        "path": "/epistemic-calibration",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "socratic-pivot",
+        "path": "/socratic-pivot",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "concession-engine",
+        "path": "/concession-engine",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "bayesian-judges",
+        "path": "/bayesian-judges",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "dpo-sampler",
+        "path": "/dpo-sampler",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "critic",
+        "path": "/critic",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "pivot",
+        "path": "/pivot",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "concession",
+        "path": "/concession",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "triangulation",
+        "path": "/triangulation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "empathy",
+        "path": "/empathy",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "heat",
+        "path": "/heat",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "sentinel",
+        "path": "/sentinel",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "redundancy",
+        "path": "/redundancy",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "replay",
+        "path": "/replay",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "enthymeme",
+        "path": "/enthymeme",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "multi-hop",
+        "path": "/multi-hop",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "bias-exploit",
+        "path": "/bias-exploit",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "interrupt",
+        "path": "/interrupt",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "frame",
+        "path": "/frame",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "rhetorical-device",
+        "path": "/rhetorical-device",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "narrative-arc",
+        "path": "/narrative-arc",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "abstraction-ladder",
+        "path": "/abstraction-ladder",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "role-reversal",
+        "path": "/role-reversal",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "fog-of-war",
+        "path": "/fog-of-war",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "evidence-revelation",
+        "path": "/evidence-revelation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "humor",
+        "path": "/humor",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "status-dynamics",
+        "path": "/status-dynamics",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "style-matching",
+        "path": "/style-matching",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "dynamic-persona",
+        "path": "/dynamic-persona",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "strategist",
+        "path": "/strategist",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "whisper-channels",
+        "path": "/whisper-channels",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "alliance",
+        "path": "/alliance",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "prediction-market",
+        "path": "/prediction-market",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "rtom",
+        "path": "/rtom",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "strategy-fingerprint",
+        "path": "/strategy-fingerprint",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "objection-anticipation",
+        "path": "/objection-anticipation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "evidence-triangulation",
+        "path": "/evidence-triangulation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "hegelian-synthesis",
+        "path": "/hegelian-synthesis",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "uncertainty-propagation",
+        "path": "/uncertainty-propagation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "rhetoric-safety",
+        "path": "/rhetoric-safety",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "blind-evaluation",
+        "path": "/blind-evaluation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "bidding-time",
+        "path": "/bidding-time",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "adaptive-order",
+        "path": "/adaptive-order",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "executable-evidence",
+        "path": "/executable-evidence",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "hidden-incentives",
+        "path": "/hidden-incentives",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "semantic-blending",
+        "path": "/semantic-blending",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "judge-deliberation",
+        "path": "/judge-deliberation",
+        "workspaceId": "cognitive-lab",
+        "tabId": "techniques"
+      },
+      {
+        "featureId": "component-registry",
+        "path": "/component-registry",
+        "workspaceId": "engineering",
+        "tabId": "architecture"
+      }
+    ],
+    "pass50RouteInventory": {
+      "canonicalFeatures": 281,
+      "passportDetailRoutes": 8,
+      "redirects": 7,
+      "nestedRoutes": 17,
+      "legacyDirectRoutes": 2,
+      "staticDeclaredRouteRecords": 315,
+      "pluginRoutes": "dynamic"
+    },
+    "pass51SurfaceFindings": {
+      "currentActiveTab": "AppLayout derives activeTab from first pathname segment",
+      "quickAccess": "stored IDs and navigates via callback; route resolution contract needed",
+      "bottomNav": "five static shortcuts including /dashboard redirect",
+      "breadcrumbs": "pathname-segment heuristic over legacy NAV_SECTIONS",
+      "routeNormalizer": "trims whitespace and normalizes leading slash only",
+      "commandPalette": "two implementations and duplicate Ctrl/Cmd+K listener risk"
+    },
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  }
+}
