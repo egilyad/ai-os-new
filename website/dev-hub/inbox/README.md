@@ -47,3 +47,23 @@ The source-level comparison of Hindsight, MemPalace and Cognee is documented in 
 ## OS-native Memory Evidence Contract
 
 A design proposal grounded in existing Dexie/MemoryEntry/SessionMemory contracts is documented in [`docs/research/sources/Memory_Evidence_Contract_2026-12-27.md`](../../../docs/research/sources/Memory_Evidence_Contract_2026-12-27.md). It proposes immutable source episodes, evidence pointers, temporal facts, reviewable proposals and derived-index lifecycle. No code or Dexie migration has been implemented in this design phase.
+
+
+## Complete Meta AI WhatsApp archive import — 2026-12-27
+
+The two Gmail ZIP exports have now been organized into five research documents and five Inbox intake cards. The latest export contains 878 messages (518 Meta AI, 360 user messages) across 2026-07-03–2026-12-27. The combined source inventory contains **179 unique GitHub repository URLs**. This is a source inventory, not a verified ranking or technical audit.
+
+### New archive documents
+- [Complete GitHub source index — all 179 repositories](../../../docs/research/sources/Meta_AI_WhatsApp_Complete_Source_Index_2026-12-27.md)
+- [PC Cognitive OS and Windows agents](../../../docs/research/sources/Meta_AI_WhatsApp_PC_Cognitive_OS_2026-12-27.md)
+- [Android agents, phone-use and Compose UI](../../../docs/research/sources/Meta_AI_WhatsApp_Android_Research_2026-12-27.md)
+- [Android remote control and approval plane](../../../docs/research/sources/Meta_AI_WhatsApp_Remote_Control_Research_2026-12-27.md)
+- [Agent architecture, skills and capability composition](../../../docs/research/sources/Meta_AI_WhatsApp_Agent_Architecture_Skills_2026-12-27.md)
+
+### Import policy
+- Existing 26 project cards were retained; no duplicate cards were created for those projects.
+- Five new intake cards point to the complete archive index and thematic research documents.
+- All five new cards are `state: review` and `lifecycleStatus: analyzing`; nothing was automatically accepted or moved to Knowledge Vault.
+- Historical model/news digests are treated as dated snapshots, not current facts.
+- Personal/private conversation, raw WhatsApp ZIPs, credentials and unrelated details are not published.
+- Claims and repository descriptions from Meta AI remain unverified unless a separate primary-source audit is linked.
