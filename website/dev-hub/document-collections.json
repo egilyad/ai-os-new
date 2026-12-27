@@ -58,6 +58,22 @@
       "storage": "sidecar",
       "enabled": true,
       "description": "Audit maps and verification cards; source Markdown remains untouched."
+    },
+    {
+      "id": "research-index",
+      "label": "Research Index",
+      "path": "docs/research",
+      "storage": "sidecar",
+      "enabled": true,
+      "description": "Research index and thematic map."
+    },
+    {
+      "id": "wiki",
+      "label": "Wiki Documentation",
+      "path": "docs/wiki",
+      "storage": "sidecar",
+      "enabled": true,
+      "description": "Public Wiki Markdown mirror; statuses stored separately, source files are not modified."
     }
   ]
 }
