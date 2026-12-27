@@ -67,3 +67,7 @@ The two Gmail ZIP exports have now been organized into five research documents a
 - Historical model/news digests are treated as dated snapshots, not current facts.
 - Personal/private conversation, raw WhatsApp ZIPs, credentials and unrelated details are not published.
 - Claims and repository descriptions from Meta AI remain unverified unless a separate primary-source audit is linked.
+
+- [Technical chronology and project context](../../../docs/research/sources/Meta_AI_WhatsApp_Technical_Chronology_2026-12-27.md)
+
+The chronology distinguishes user-confirmed historical intent from Meta AI's generated interpretations and dated news claims. It is context, not a current implementation specification.
