@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-reference-archives",
   "id": "email-2026-12-27-reference-archives",
   "title": "Self-sent email archive — Gemini code and implementation-spec archives",
   "author": "Email archive",
