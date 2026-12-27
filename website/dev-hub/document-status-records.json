@@ -166,6 +166,21 @@
           "note": "Импортировано в Dev Hub; отделены пользовательские заявления от AI-интерпретаций."
         }
       ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Model_News_Snapshots_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Исторический список новостных тем и заявленных релизов 17–27 декабря; требует проверки официальными анонсами.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано как исторические наводки, не как подтверждённые новости."
+        }
+      ]
     }
   }
 }
