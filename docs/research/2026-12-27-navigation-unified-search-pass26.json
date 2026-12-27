@@ -1,0 +1,172 @@
+{
+  "pass": 26,
+  "title": "Unified Search and Object Discovery",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only audit and architecture proposal",
+  "no_runtime_changes": true,
+  "design_principles": [
+    "One user-facing search entry point; multiple source adapters",
+    "Navigation, object, content and action search remain distinct query scopes",
+    "Domain repositories remain authoritative",
+    "No giant duplicated universal content index",
+    "Lexical/local search works without embeddings",
+    "Semantic retrieval is optional and degrades safely",
+    "Permissions and approval gates are never bypassed",
+    "No secrets in indexes or snippets",
+    "Canonical result references integrate with six workspaces and Workbench tabs",
+    "Coverage must be truthful and measurable"
+  ],
+  "verified_sources": [
+    {
+      "path": "src/components/CommandPalette.tsx",
+      "findings": [
+        "NAV_SECTIONS and common actions",
+        "agents from agentService",
+        "up to 30 forum topics and run failures",
+        "fuzzy ranking",
+        "eight recent paths persisted"
+      ]
+    },
+    {
+      "path": "src/components/Common/CommandPalette.tsx",
+      "findings": [
+        "Second command palette implementation",
+        "NAV_SECTIONS plus up to eight agents, debate sessions and crystals",
+        "substring search and 14-result cap"
+      ]
+    },
+    {
+      "path": "src/hooks/useCommandPalette.ts",
+      "findings": [
+        "Ctrl/Cmd+K open/close state hook"
+      ]
+    },
+    {
+      "path": "src/kernel/services/message-index-service.ts",
+      "findings": [
+        "Event-fed user/assistant message index",
+        "KV/CAS persistence with debounce",
+        "1,000 message cap and 500 pending user-message buffer",
+        "role/provider/model/session/time/min-token filters",
+        "literal and guarded regex search"
+      ]
+    },
+    {
+      "path": "src/components/MessageSearchPanel.tsx",
+      "findings": [
+        "Message search filters, export and clear actions"
+      ]
+    },
+    {
+      "path": "src/kernel/services/wiki-brain/wiki-search-adapter.ts",
+      "findings": [
+        "Wiki BM25 and semantic retrieval",
+        "Dexie-persisted embeddings",
+        "lazy BM25 index",
+        "fallback to BM25 when embedding fails"
+      ]
+    },
+    {
+      "path": "src/kernel/services/rag/bm25-service.ts",
+      "findings": [
+        "Deterministic in-memory BM25 index"
+      ]
+    },
+    {
+      "path": "src/kernel/services/embedding-service.ts",
+      "findings": [
+        "Registered embedding providers with ordered fallback"
+      ]
+    },
+    {
+      "path": "src/components/KnowledgePanel/SearchAndFilter.tsx",
+      "findings": [
+        "Knowledge node text search and type filters"
+      ]
+    },
+    {
+      "path": "src/components/MemoryPanel/SearchBar.tsx",
+      "findings": [
+        "Separate exact/full-text and semantic modes"
+      ]
+    }
+  ],
+  "current_domains": {
+    "present": [
+      "navigation",
+      "actions_partial",
+      "agents_partial",
+      "forum_topics_partial",
+      "run_failures_partial",
+      "debate_sessions_partial",
+      "crystals_partial",
+      "chat_messages_bounded",
+      "wiki_bm25_semantic",
+      "knowledge_local",
+      "memory_exact_semantic"
+    ],
+    "not_verified_as_global_adapters": [
+      "tasks",
+      "projects",
+      "runs",
+      "documents",
+      "research_artifacts",
+      "providers",
+      "plugins"
+    ],
+    "note": "Not verified as global adapters does not mean no domain-local search exists."
+  },
+  "canonical_workspaces": [
+    "Workspace",
+    "Cognitive Lab",
+    "Agents",
+    "Knowledge",
+    "Engineering",
+    "Administration"
+  ],
+  "search_modes": [
+    "navigation",
+    "objects",
+    "content",
+    "actions"
+  ],
+  "search_result_fields": [
+    "ref",
+    "kind",
+    "title",
+    "snippet?",
+    "workspaceId",
+    "tabId",
+    "canonicalRoute",
+    "statusDimensions?",
+    "matchedFields",
+    "matchMode",
+    "score",
+    "updatedAt",
+    "sourceId",
+    "sourceFreshness",
+    "relatedRefs?",
+    "availability",
+    "safeActionCapabilities?"
+  ],
+  "ranking": [
+    "exact_ref",
+    "exact_title",
+    "title_prefix_or_tokens",
+    "exact_content_phrase",
+    "bm25",
+    "semantic",
+    "recency_and_context_tiebreak"
+  ],
+  "rollout_steps": 10,
+  "acceptance_criteria": 12,
+  "open_questions": [
+    "Default mixed scope or remember last scope",
+    "Full chat history search or bounded index with explicit coverage",
+    "Full-text vs metadata-only indexing by domain",
+    "Which domains need semantic retrieval",
+    "Search history persistence and retention controls"
+  ],
+  "next_pass_recommendation": "Pass 27 — search indexing lifecycle, freshness, invalidation, rebuild and cross-tab consistency audit"
+}
