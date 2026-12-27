@@ -5,7 +5,7 @@
   "title": "Self-sent email archive — Gemini code and implementation-spec archives",
   "author": "Email archive",
   "type": "research",
-  "source": "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Gemini_Reference_Archives_2026-12-20-21.md",
+  "source": "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Gemini_Reference_Archives_2026-12-20-21.md",
   "direction": "Implementation References & Design Specs",
   "summary": "Каталогизированы Gemini Components (8 папок/39 файлов), пять OS-релевантных заметок из Gemini research, а также ZIP-спецификации по light theme, Assistant companion/scheduler и Gemini integration.",
   "value": "Архивы сохранены как исторические reference materials; код не перенесён в src и модели/версии из спецификаций не применяются без проверки.",
@@ -16,11 +16,11 @@
     "kind": "research",
     "outcome": "proposed",
     "evidence": [
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Gemini_Reference_Archives_2026-12-20-21.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Implementation_Spec_Archives_2026-12-20.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Gemini_Reference_Archives_2026-12-20-21.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/AI_Graph_Builder_Spec_v1.1_2026-12-20.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Internal_Browser_Agent_Spec_v1.0_2026-12-21.md"
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Gemini_Reference_Archives_2026-12-20-21.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Implementation_Spec_Archives_2026-12-20.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Gemini_Reference_Archives_2026-12-20-21.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/AI_Graph_Builder_Spec_v1.1_2026-12-20.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Internal_Browser_Agent_Spec_v1.0_2026-12-21.md"
     ]
   }
 }
