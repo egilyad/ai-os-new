@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-cognitive-components",
   "id": "email-2026-12-27-cognitive-components",
   "title": "Self-sent email archive — cognitive components and research systems",
   "author": "Email archive",
