@@ -7,7 +7,7 @@ Date: 2026-12-27. Proposed screen and tab organization; audit/planning only. No 
 <badge color="success">281 / 281 feature IDs assigned exactly once</badge>
 
 - Six workspaces.
-- 26 workspace tabs.
+- 28 workspace tabs.
 - All 281 canonical feature IDs from pass 20 are assigned exactly once.
 - No missing IDs and no duplicate ownership.
 - The 58 generated techniques stay together in a searchable/filterable Technique Library; they are not promoted to 58 sidebar entries.
