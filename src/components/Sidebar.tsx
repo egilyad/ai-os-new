@@ -50,7 +50,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     useNavBadgeSubscriptions();
 
-    const navWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
+    const query = sidebarSearchQuery.trim().toLocaleLowerCase();
+    const navWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections())
+        .map(workspace => ({
+            ...workspace,
+            sections: workspace.sections.map(section => ({
+                ...section,
+                items: section.items.filter(item => !query ||
+                    (item.label ?? t(item.labelKey)).toLocaleLowerCase().includes(query)),
+            })).filter(section => section.items.length > 0),
+        })).filter(workspace => workspace.sections.length > 0);
 
     const toggleSection = (sectionId: string) => {
         setCollapsedSections((prev) => {
@@ -205,17 +214,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {!isCollapsed && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{workspace.label}</div>}
                     {workspace.sections.map((section) => {
                         const sectionCollapsed = collapsedSections.has(section.id);
-                        const q = sidebarSearchQuery.toLowerCase();
-                        const hasSearch = q.length > 0;
+                        const hasSearch = query.length > 0;
                         const showItems = isCollapsed || hasSearch || !sectionCollapsed;
-                        const visibleItems = section.items.filter((item) => {
-                            if (q) {
-                                const searchLabel = item.label ?? t(item.labelKey);
-                                if (!searchLabel.toLowerCase().includes(q)) return false;
-                            }
-                            return true;
-                        });
-                        if (visibleItems.length === 0 && !q) return null;
+                        const visibleItems = section.items;
                         return (
                             <React.Fragment key={section.id}>
                                 {!isCollapsed && (
@@ -242,7 +243,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                 ? t('sidebar.expand_section')
                                                 : t('sidebar.collapse_section')
                                         }
-                                        aria-expanded={!sectionCollapsed}
+                                        aria-expanded={hasSearch || !sectionCollapsed}
                                     >
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                                             {React.createElement(sectionVisual(section.id).icon, { size: 18, color: sectionVisual(section.id).color, strokeWidth: 1.8 })}
@@ -252,6 +253,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                             size={14}
                                             style={{
                                                 color: 'var(--slate-600)',
+                                                transform: sectionCollapsed && !hasSearch ? 'rotate(-90deg)' : 'none',
                                                 transition: 'transform 0.2s',
                                             }}
                                         />
