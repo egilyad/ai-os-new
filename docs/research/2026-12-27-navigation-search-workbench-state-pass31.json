@@ -1,0 +1,66 @@
+{
+  "pass": 31,
+  "title": "Search State, URL and Workbench Integration",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only architecture audit and proposal",
+  "no_runtime_changes": true,
+  "verified": {
+    "searchRouteRegistered": false,
+    "router": "React Router; primary routes generated from NAV_SECTIONS; passports/plugins/aliases/legacy routes separately declared",
+    "routeNormalizer": "normalizeAppRoute only trims and normalizes leading slash",
+    "uiPreferences": {
+      "storageKey": "super-agents-ui-prefs",
+      "version": 4,
+      "scope": "small UI preferences, localStorage persistence"
+    },
+    "domainSessions": [
+      "ChatSession",
+      "DebateSession",
+      "SessionManager"
+    ],
+    "chatDock": {
+      "maxDocks": 5,
+      "state": "component-local, not durable general workbench"
+    },
+    "genericWorkbenchModelFound": false,
+    "searchPanelState": "component-local; MessageSearchPanel query and filters not URL-serialized",
+    "dexie": "SuperAgentsDB with typed domain tables; schema versions defined in separate schema-versions module"
+  },
+  "proposed": {
+    "route": "/search",
+    "stateVersion": 1,
+    "modes": [
+      "all",
+      "navigation",
+      "objects",
+      "content",
+      "actions"
+    ],
+    "urlPolicy": "omit raw query by default; safe filters/mode optionally serialized; explicit shareable link action",
+    "history": {
+      "openSearch": "push",
+      "typing": "no history entry",
+      "filterChanges": "replace",
+      "openPreview": "push",
+      "backFromPreview": "restore search",
+      "forward": "re-resolve and reauthorize"
+    },
+    "workbench": {
+      "tabIdentity": "canonical featureId + domain-qualified objectRef",
+      "openExisting": "focus existing tab",
+      "duplicate": "explicit compare action",
+      "persistence": "dedicated Dexie repository/table; metadata and refs only",
+      "neverPersist": [
+        "result payloads",
+        "snippets",
+        "secrets",
+        "domain content"
+      ],
+      "domainSessionsRemainSeparate": true
+    },
+    "savedSearches": "explicit opt-in object; separate from browser history and WorkSession"
+  },
+  "acceptance_criteria": 14,
+  "next_pass_recommendation": "Pass 32 — Search and Workbench data model reconciliation: canonical refs, tab identity, workspace ownership, resolver registry, Dexie migration and cross-tab sync"
+}
