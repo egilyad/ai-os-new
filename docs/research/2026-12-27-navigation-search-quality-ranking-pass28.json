@@ -1,0 +1,115 @@
+{
+  "pass": 28,
+  "title": "Search Quality, Ranking and Deduplication",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only audit and architecture proposal",
+  "no_runtime_changes": true,
+  "verified_sources": [
+    {
+      "path": "src/kernel/services/rag/bm25-service.ts",
+      "findings": [
+        "Deterministic BM25 k1=1.2 b=0.75",
+        "Raw corpus-relative scores sorted locally",
+        "No cross-adapter score normalization"
+      ]
+    },
+    {
+      "path": "src/kernel/services/rag/reranker-service.ts",
+      "findings": [
+        "Heuristic token coverage and length prior",
+        "Blend 0.7 fused + 0.3 heuristic despite different scales",
+        "Provider cross-encoder marked BLOCKED-RUNTIME and falls back"
+      ]
+    },
+    {
+      "path": "src/components/CommandPalette.tsx",
+      "findings": [
+        "Fuzzy subsequence score over labels",
+        "No explicit exact stable-ID tier",
+        "Recent items when query empty"
+      ]
+    },
+    {
+      "path": "src/components/Common/CommandPalette.tsx",
+      "findings": [
+        "Substring matching label or ID",
+        "First 14 results retain source order",
+        "Different behavior from main palette"
+      ]
+    },
+    {
+      "path": "src/kernel/services/debate-runtime/debate-duplicate-detection.ts",
+      "findings": [
+        "Word Jaccard 0.5 + synonym Jaccard 0.3 + bigram Jaccard 0.2",
+        "Default threshold 0.6, strict greater-than comparison",
+        "Debate argument scope only"
+      ]
+    },
+    {
+      "path": "src/kernel/services/debate-runtime/similarity-monitor.ts",
+      "findings": [
+        "Per-agent sliding-window Jaccard",
+        "Exact hash match redundant",
+        "Default threshold 0.65; ignores content shorter than 30 chars"
+      ]
+    },
+    {
+      "path": "src/components/WikiPanel/wiki-search.ts",
+      "findings": [
+        "BM25 cache rebuilt only when article count changes",
+        "Same-count content edits do not invalidate cache",
+        "One-character title fallback score 0.5"
+      ]
+    },
+    {
+      "path": "src/kernel/services/debate-runtime/debate-embedding-pipeline.test.ts",
+      "findings": [
+        "Round-trip, chunk cap, persistence and memory-only tests"
+      ]
+    },
+    {
+      "path": "src/kernel/services/memory/memory-search-utils.test.ts",
+      "findings": [
+        "Metadata and filter tests, not ranking quality benchmark"
+      ]
+    }
+  ],
+  "ranking_tiers": [
+    "exact_domain_ref",
+    "exact_title",
+    "exact_alias",
+    "title_prefix",
+    "exact_content_phrase",
+    "title_token_proximity",
+    "adapter_local_bm25",
+    "metadata_match",
+    "semantic_similarity",
+    "evaluated_reranker"
+  ],
+  "tie_breakers": [
+    "freshness",
+    "current_context",
+    "recency"
+  ],
+  "fusion": "Global exact-match tiers + reciprocal-rank fusion or calibrated adapter normalization; never compare raw heterogeneous scores.",
+  "duplicate_classes": [
+    "same_object_same_ref",
+    "exact_duplicate_content_distinct_refs",
+    "similar_content_candidate"
+  ],
+  "evaluation_metrics": [
+    "Recall@k",
+    "Precision@k",
+    "MRR",
+    "nDCG@k",
+    "exact-ID/title top-1",
+    "duplicate false-positive/negative rates",
+    "stale/deleted result rate",
+    "adapter and end-to-end latency",
+    "coverage accuracy"
+  ],
+  "implementation_order": 10,
+  "acceptance_criteria": 11,
+  "next_pass_recommendation": "Pass 29 — search permissions, visibility, secret redaction and safe result actions"
+}
