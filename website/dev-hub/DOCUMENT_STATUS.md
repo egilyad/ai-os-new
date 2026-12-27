@@ -43,4 +43,23 @@ Agent Intake v1 accepts optional `lifecycleStatus`; older payloads remain valid 
 
 Current dashboard manages published Markdown files in Knowledge Inbox, Knowledge Vault, the initiative register (`website/dev-hub/initiatives/`), and research/decision records (`website/dev-hub/records/`). Files that already use the JSON frontmatter retain their metadata. Plain Markdown files are displayed with a derived title and author where available; when a lifecycle status is first saved, a JSON frontmatter block is added and the original Markdown body is preserved. Local drafts can select a lifecycle status in their editor and retain it locally. Status updates are explicit user-confirmed writes, not automatic agent actions.
 
-The current scanner covers these four Dev Hub collections only. It does not yet scan the wider `docs/` tree, GitHub Wiki, or arbitrary repository Markdown. Those sources should be added through an explicit collection registry in a later phase rather than silently scanning the entire repository.
+## Collection registry
+
+The scanner is driven by `website/dev-hub/document-collections.json`. Each enabled collection declares a stable ID, display label, repository-relative path, and storage strategy:
+
+- `frontmatter`: lifecycle metadata is stored in the document's JSON frontmatter (existing Dev Hub collections).
+- `sidecar`: lifecycle metadata is stored in `website/dev-hub/document-status-records.json`, keyed by the repository-relative document path. The source Markdown is never rewritten.
+
+Enabled collections:
+
+| Collection | Repository path | Storage |
+|---|---|---|
+| Knowledge Inbox | `website/dev-hub/inbox/` | frontmatter |
+| Knowledge Vault | `website/dev-hub/library/` | frontmatter |
+| Initiatives | `website/dev-hub/initiatives/` | frontmatter |
+| Research Records | `website/dev-hub/records/` | frontmatter |
+| Project Roadmaps | `docs/roadmaps/` | sidecar |
+| Research Library | `docs/research/sources/` | sidecar |
+| Audit Waves | `docs/audits/waves/` | sidecar |
+
+The manager loads only explicitly registered directories; it does not recursively crawl the repository. The GitHub Wiki mirror under `docs/wiki/` is intentionally not enabled yet because it contains generated/maintained documentation and needs a separate safe-write policy. Arbitrary repository Markdown is also out of scope until explicitly registered.
