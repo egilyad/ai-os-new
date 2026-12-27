@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "pass": 34,
+  "date": "2026-12-27",
+  "branch": "main",
+  "status": "read-only-audit-and-contract-no-runtime-changes",
+  "sources": [
+    "src/route-registry.tsx",
+    "src/route-registry-core.ts",
+    "src/route-registry-system.ts",
+    "src/route-registry-content.ts",
+    "src/route-imports.ts",
+    "src/plugin-panels.tsx",
+    "src/kernel/contracts/plugin.ts",
+    "src/kernel/services/plugins/plugin-host.ts",
+    "src/kernel/services/plugins/plugin-loader.ts",
+    "src/kernel/services/plugins/plugin-registry.ts",
+    "src/component-registry/registry.ts",
+    "src/component-registry/types.ts",
+    "src/component-registry/navigation.test.ts",
+    "src/types/routing.ts",
+    "src/shared/utils/normalize-app-route.ts"
+  ],
+  "verified": {
+    "specializedRegistries": [
+      "route registry",
+      "panel map",
+      "component passport registry",
+      "PluginRegistry",
+      "PluginHost",
+      "route builder"
+    ],
+    "routeRegistry": {
+      "staticSections": [
+        "CORE_SECTIONS",
+        "SYSTEM_SECTIONS",
+        "CONTENT_SECTIONS",
+        "COMPONENT_PASSPORT_SECTION"
+      ],
+      "pluginNavDerivedFrom": "PluginHost.listPanels()",
+      "pluginNavId": "plugin:<panelId>",
+      "pluginPath": "/plugin/<panelId>",
+      "dedup": "getNavigationSections filters duplicate IDs and normalized paths",
+      "devDuplicateGuard": "static NAV_SECTIONS IDs only"
+    },
+    "plugin": {
+      "manifestPanelFields": [
+        "id",
+        "titleKey?",
+        "entry"
+      ],
+      "workspaceMetadata": false,
+      "hostPanelKey": "panel.id",
+      "crossPluginPanelCollision": "rejected",
+      "routeNamespacedByPlugin": false,
+      "pluginLoaderRegistersPanels": false,
+      "pluginLoaderHostContractIncludesRegisterPanels": false,
+      "alternateCallSitesNeedAudit": true
+    },
+    "componentRegistry": {
+      "authoritativeFor": [
+        "passport identity",
+        "documentation/evidence",
+        "implementation/menu statuses"
+      ],
+      "routeRegistryReplaced": false,
+      "navLink": "RouteMeta.componentId",
+      "testsRequireOneVisibleNavEntryPerPassport": true
+    },
+    "routing": {
+      "normalizeAppRoute": "trim + leading slash only",
+      "aliasesAndSpecialRoutesHandledSeparately": true
+    },
+    "countsFromPreviousVerifiedManifest": {
+      "canonicalFeatureIds": 281,
+      "workspaces": 6,
+      "tabs": 28,
+      "generatedTechniques": 58,
+      "passports": 8
+    }
+  },
+  "proposed": {
+    "projection": "immutable read-only FeatureDescriptorV1 assembled from specialized registries",
+    "identityLayers": [
+      "featureId",
+      "route identity",
+      "panel implementation ID",
+      "component passport ID",
+      "plugin contribution identity",
+      "domain ObjectRef",
+      "Workbench tab ID"
+    ],
+    "pluginFeatureId": "plugin:<pluginId>:panel:<contributionId>",
+    "pluginRoute": "/plugin/<encoded-plugin-id>/<encoded-contribution-id>",
+    "pluginWorkspaceMetadata": [
+      "workspaceId",
+      "tabId"
+    ],
+    "fallbackOwner": "administration/integrations-and-plugins",
+    "routeAliases": "compatibility-only; never count as features",
+    "missingPanel": "preserve descriptor and emit missing-panel diagnostic"
+  },
+  "issues": [
+    {
+      "id": "N34-01",
+      "severity": "high",
+      "finding": "Plugin panel identity and route are globally keyed by local panel ID rather than plugin plus contribution."
+    },
+    {
+      "id": "N34-02",
+      "severity": "high",
+      "finding": "Plugin manifests do not declare workspace/tab ownership."
+    },
+    {
+      "id": "N34-03",
+      "severity": "high",
+      "finding": "PluginLoader load path and host interface do not register contributed panels, despite PluginHost.registerPanels existing; trace alternate call sites before code changes."
+    },
+    {
+      "id": "N34-04",
+      "severity": "medium",
+      "finding": "getNavigationSections silently filters duplicate dynamic IDs/paths; static dev guard does not cover plugin entries."
+    },
+    {
+      "id": "N34-05",
+      "severity": "medium",
+      "finding": "Component Registry, route registry, panel map and plugin registries have distinct responsibilities and should not be collapsed."
+    },
+    {
+      "id": "N34-06",
+      "severity": "medium",
+      "finding": "normalizeAppRoute does not canonicalize aliases or safely encode plugin path segments."
+    }
+  ],
+  "acceptanceCriteria": 22,
+  "decisionsRequiringApproval": [
+    "Namespaced plugin feature identity",
+    "Optional plugin workspace/tab metadata and Administration fallback",
+    "Read-only FeatureDescriptor projection",
+    "Legacy plugin route only when unambiguous"
+  ],
+  "nextPass": "Pass 35 — Route and navigation resolver contract"
+}
