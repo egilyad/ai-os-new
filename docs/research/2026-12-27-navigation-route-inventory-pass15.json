@@ -1,0 +1,2337 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "main",
+  "date": "2026-12-27",
+  "status": "proposed-complete-ownership-map-not-runtime-migration",
+  "counts": {
+    "literalStaticRoutes": 222,
+    "generatedTechniques": 58,
+    "componentPassport": 1,
+    "uniqueIds": 281,
+    "staticSections": 20,
+    "dynamicPluginRoutes": "runtime-dependent",
+    "workspaceOwnership": {
+      "workspace": 32,
+      "cognitive-lab": 130,
+      "agents": 24,
+      "knowledge": 18,
+      "engineering": 33,
+      "administration": 44
+    }
+  },
+  "routes": [
+    {
+      "id": "dashboard",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "overview",
+      "classification": "proposed"
+    },
+    {
+      "id": "assistant",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "assistant",
+      "classification": "proposed"
+    },
+    {
+      "id": "keys",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "providers",
+      "classification": "proposed"
+    },
+    {
+      "id": "knowledge",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "ai-graph-builder",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "topic-graph",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "project-os",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "lenses",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "exceptions",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "memory-center",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "nav-graph",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "graph-workbench",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "observability",
+      "classification": "proposed"
+    },
+    {
+      "id": "graph-studio",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "universal-graph",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "defect-map",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "crystals",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "junctions",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "synthesis",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "knowledge-generator",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "forum",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "collaboration",
+      "classification": "proposed"
+    },
+    {
+      "id": "builder",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "developer-tools",
+      "classification": "proposed"
+    },
+    {
+      "id": "director",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "room",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "collaboration",
+      "classification": "proposed"
+    },
+    {
+      "id": "projects",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "channels",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "collaboration",
+      "classification": "proposed"
+    },
+    {
+      "id": "group-chat",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "collaboration",
+      "classification": "proposed"
+    },
+    {
+      "id": "scheduler",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "planner",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "autonomy",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "dyad",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "sop",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "run-queue",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "analytics",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "pricing",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "budget",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "cost-analytics",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "cost-optimization",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "budget-alerts",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "costs",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "usage",
+      "classification": "proposed"
+    },
+    {
+      "id": "chat",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "conversations",
+      "classification": "proposed"
+    },
+    {
+      "id": "chat-sessions",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "conversations",
+      "classification": "proposed"
+    },
+    {
+      "id": "session-hub",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "conversations",
+      "classification": "proposed"
+    },
+    {
+      "id": "bookmarks",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-live",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-workspace",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-replay",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-tournament",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "audience",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "argument-graph",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "strategy-builder",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-analysis",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-history",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debates-manager",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "topics",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-templates",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-quality",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "quality-impact",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "debates",
+      "classification": "proposed"
+    },
+    {
+      "id": "experimental",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "scratchpad",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "outcome-forecaster",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "strategy",
+      "classification": "proposed"
+    },
+    {
+      "id": "minimax-planner",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "strategy",
+      "classification": "proposed"
+    },
+    {
+      "id": "similarity",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "strategy",
+      "classification": "proposed"
+    },
+    {
+      "id": "drift-detector",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "strategy",
+      "classification": "proposed"
+    },
+    {
+      "id": "steelman",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "bayesian-judge",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "blind-eval",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "credibility",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "calibration",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "consistency",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "frame-tracker",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "stance-drift",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "insight-bus",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "entanglement",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "anchoring",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "belief-mining",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "expert-witness",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "rhetoric",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "bias-profiler",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "incentive-detector",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "stakeholder",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "persona-mixer",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "bop-tracker",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "got-deliberation",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "shadow-opponent",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "adversarial-source",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "vuln-targeting",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "justification",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "logical-form",
+      "source": "src/route-registry-core.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "agents",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "presence",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "roles",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "roles-consortia",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "sre",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "agent-journal",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "assistant-admin",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "mission",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "live",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "agent-marketplace",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "agent-comparison",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "agent-protocol",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "persona-marketplace",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "persona-picker",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "skills",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "leaderboard",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "meta-agent",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "logs",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "debugger",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "router-trace",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "memory",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "health",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "system-health",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "docs-health",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "pressure",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "runtime-pressure",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "what-if",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "dependency-map",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "diagnostics",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "state-inspector",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "performance-profiler",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "shadow",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "causal-debugger",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "counterfactual",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "obs-gaps",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "custom-metrics",
+      "source": "src/route-registry-system.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "wiki",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "wiki-brain",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "knowledge-gap-discovery",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "architecture-map",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet-crews",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet-councils",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet-graphs",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet-persona",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet-interop",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "fleet-frontier",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "companies",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "agents",
+      "group": "agents",
+      "classification": "proposed"
+    },
+    {
+      "id": "issues",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "runs",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "agent-tasks",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "provenance",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "google-studio",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "google-cache",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "gemini-live",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "research-gemini",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "stochastic-search",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "stochastic-exclusion-search",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "role-stochastic-search",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "research-engine",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "component-enriched-knowledge",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "topic-research",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "concept-blender",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "research-cockpit",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "debate-system-research",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "research-reports",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "research-advanced",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "hypothesis-gen",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "rival-labs",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "rivals-catalog",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "workflows",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "tutorials",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "template-sharing",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "pools",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "groups",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "key-notes",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "rotations",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "session-bindings",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "smart-routing",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "routing",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "provider-dashboard",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "model-explorer",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "providers",
+      "classification": "proposed"
+    },
+    {
+      "id": "provider-marketplace",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "key-usage-analytics",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "groq-speed",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "nvidia-enterprise",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "openrouter",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "tools",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "connectors",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "mcp",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "service-registry",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "topology-templates",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "cache",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "webhooks",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "plugin-sdk",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "plugins",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "plugin-marketplace",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "guardians",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "adapters",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "portability",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "settings",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "policies",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "policy-editor",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "audit",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "history",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "export-import",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "time-machine",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "governance",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "guardrails",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "security",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "approvals",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "memory-palace",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "federated-memory",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "memory-export-import",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "knowledge",
+      "group": "knowledge",
+      "classification": "proposed"
+    },
+    {
+      "id": "eval-datasets",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "routing-experiments",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "playground",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "ab-testing",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "arch-review",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "prompt-audit",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "simulation",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "gov-stress-test",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "cognitive-lab",
+      "group": "cognitive-lab",
+      "classification": "proposed"
+    },
+    {
+      "id": "editors",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "prompts",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "prompt-versions",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "administration",
+      "group": "administration",
+      "classification": "proposed"
+    },
+    {
+      "id": "batch",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "team-collaboration",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "community-hub",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "voice-input",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "aquarium",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "contribution-graph",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "engineering",
+      "group": "engineering",
+      "classification": "proposed"
+    },
+    {
+      "id": "tasks",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "execution",
+      "classification": "proposed"
+    },
+    {
+      "id": "files",
+      "source": "src/route-registry-content.ts",
+      "kind": "static-route",
+      "workspace": "workspace",
+      "group": "workspace",
+      "classification": "proposed"
+    },
+    {
+      "id": "cross-examination",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "delta-focusing",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "vulnerability-targeting",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "agreement-anchoring",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "graph-minimax",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "burden-of-proof",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "consistency-check",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "credibility-scoring",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "causal-graph",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "pre-publish-critic",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "fact-checking",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "epistemic-calibration",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "socratic-pivot",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "concession-engine",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "bayesian-judges",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "dpo-sampler",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "critic",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "pivot",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "concession",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "triangulation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "empathy",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "heat",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "sentinel",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "redundancy",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "replay",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "enthymeme",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "multi-hop",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "bias-exploit",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "interrupt",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "frame",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "rhetorical-device",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "narrative-arc",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "abstraction-ladder",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "role-reversal",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "fog-of-war",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "evidence-revelation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "humor",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "status-dynamics",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "style-matching",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "dynamic-persona",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "strategist",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "whisper-channels",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "alliance",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "prediction-market",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "rtom",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "strategy-fingerprint",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "objection-anticipation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "evidence-triangulation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "hegelian-synthesis",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "uncertainty-propagation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "rhetoric-safety",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "blind-evaluation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "bidding-time",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "adaptive-order",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "executable-evidence",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P0",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "hidden-incentives",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "semantic-blending",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P1",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "judge-deliberation",
+      "source": "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "kind": "generated-technique",
+      "priority": "P2",
+      "workspace": "cognitive-lab",
+      "group": "techniques",
+      "classification": "proposed"
+    },
+    {
+      "id": "component-registry",
+      "source": "src/route-registry.tsx",
+      "kind": "component-passport",
+      "workspace": "engineering",
+      "group": "developer-tools",
+      "classification": "proposed"
+    }
+  ],
+  "notes": [
+    "All 281 inventory IDs have exactly one proposed canonical workspace owner.",
+    "58 generated technique IDs are grouped under Cognitive Lab / techniques; their P0/P1/P2 priority metadata is preserved.",
+    "Dynamic plugin panels are not included in the 281 static/generated inventory; runtime plugin ownership must be assigned by plugin metadata with an Administration fallback.",
+    "Dashboard is Workspace / overview. Graph Workbench is Engineering / observability. Graph Studio and Universal Graph remain Knowledge / graphs.",
+    "This is an ownership proposal, not an implemented navigation change. Preserve current IDs, paths, aliases, query parameters, lazy loading, and direct links."
+  ]
+}
