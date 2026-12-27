@@ -3,7 +3,7 @@
 <a href="./">← Dev Hub</a> · <a href="./inbox.html">Knowledge Inbox</a> · <a href="./library.html">Knowledge Vault</a> · <a href="./agent-activity.html">Agent Activity</a>
 <h1>Agent Registry</h1><p class="muted">Каталог участников исследовательской среды: идентичность, статус, компетенции, направления и допустимые источники.</p>
 <p class="hint">Запись в реестре сама по себе не подключает агента и не выдаёт ему права. Статус «Планируется» означает, что интеграция ещё не подтверждена. Приём материалов выполняется через Agent Intake v1.</p>
-<div class="actions"><button id="refresh">Обновить реестр</button><a href="./agent-intake.md">Контракт Agent Intake ↗</a><a href="./agent-activity.html">Статистика вклада ↗</a></div><p id="state" class="status" role="status">Загрузка…</p><div id="agents" class="grid"></div>
+<div class="actions"><button id="refresh">Обновить реестр</button><a href="./agent-intake.md">Контракт Agent Intake ↗</a><a href="./agent-activity.html">Статистика вклада ↗</a> · <a href="./work-queue.html">Work Queue ↗</a></div><p id="state" class="status" role="status">Загрузка…</p><div id="agents" class="grid"></div>
 <section><h2>Добавить / обновить агента</h2><p class="muted">Изменения сохраняются в публичный GitHub после отдельного подтверждения. GitHub token используется только в памяти этой страницы.</p>
 <form id="form">
 <div class="grid"><label>ID (латиница, уникальный)<input id="id" required pattern="[a-z0-9][a-z0-9-]{1,39}" placeholder="например, open-code"></label><label>Название<input id="name" required maxlength="80"></label>
