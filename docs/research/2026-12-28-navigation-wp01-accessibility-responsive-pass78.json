@@ -1,0 +1,62 @@
+{
+  "pass": 78,
+  "title": "Navigation Accessibility & Responsive Behavior",
+  "status": "proposal-only",
+  "approval": "NAV-027 pending",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "source": [
+    "src/components/Layout/ResponsiveShell.tsx",
+    "src/components/AppLayout.tsx"
+  ],
+  "checks": [
+    {
+      "area": "breakpoints",
+      "rule": "Reuse ResponsiveShell: mobile <768, tablet 768–1023, desktop >=1024 CSS px. AppLayout currently uses !isDesktop for menu opener, so tablet currently uses drawer too."
+    },
+    {
+      "area": "keyboard",
+      "rule": "Use native buttons for disclosure and links for navigation; Tab/Shift+Tab, Enter and Space as appropriate; visible focus."
+    },
+    {
+      "area": "drawer",
+      "rule": "Propose Escape and backdrop dismissal, focus containment while modal, restore opener focus on dismissal; after navigation move focus to content appropriately."
+    },
+    {
+      "area": "semantics",
+      "rule": "Label navigation landmark and icon controls; aria-expanded and aria-controls for disclosure; aria-current=page for current destination, not ancestors."
+    },
+    {
+      "area": "contrast",
+      "rule": "Verify text contrast 4.5:1 (large text 3:1), non-text UI indicators 3:1; active state not color alone."
+    },
+    {
+      "area": "reflow",
+      "rule": "Check 320 CSS px, 200% zoom and long translated labels; no clipped controls or horizontal page overflow caused by menu."
+    },
+    {
+      "area": "motion",
+      "rule": "Respect prefers-reduced-motion; no essential information conveyed only by animation."
+    },
+    {
+      "area": "touch",
+      "rule": "Provide comfortably sized targets; verify drawer scrolling and touch access to nested entries."
+    },
+    {
+      "area": "history",
+      "rule": "Back/forward and deep links update active ownership without moving focus unexpectedly; preserve actual router behavior."
+    },
+    {
+      "area": "compact",
+      "rule": "Accessible names and keyboard access to nested entries in compact mode; tooltips not sole access."
+    },
+    {
+      "area": "verification",
+      "rule": "Proposed manual and automated checks only; test with keyboard, screen reader, zoom, reduced motion, and breakpoint boundaries 767/768/1023/1024."
+    }
+  ],
+  "verification": "Source inspection only; no runtime changes or executed tests."
+}
