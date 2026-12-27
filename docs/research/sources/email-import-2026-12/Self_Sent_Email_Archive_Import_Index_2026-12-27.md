@@ -108,3 +108,8 @@ The two Meta AI WhatsApp ZIP exports from 27 December are already covered by the
 Newly imported research documents are tracked as `analyzing`; their Inbox cards use moderation state `review`. Nothing was automatically accepted into Knowledge Vault. No new runtime code, dependency or database migration was added. Historical branch/commit references in the imported specifications are not current-state assertions.
 
 This index is the canonical map from the self-sent email batch to the material now stored in the repository.
+
+
+## 6. Attachment access reconciliation — 27 December 2026
+
+The temporary copies of several attachments had expired, but the original Gmail attachments were successfully re-read. The [attachment access register](EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md) records the recovered Droidance and Claude audit notes, the 28-file full-audit ZIP, the 39-file Gemini component package, Gemini research and specification ZIPs, AgentPark exports, and duplicate handling. **No SuperAgents OS-relevant attachment is currently confirmed inaccessible.** Raw/private or See Guru-only material remains deliberately excluded; this is not an unavailable queue.

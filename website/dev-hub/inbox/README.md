@@ -96,3 +96,8 @@ All six records use Inbox moderation state `review`, document lifecycle `analyzi
 - Repeated Big AGI, Muse recommendations, Agent Presence and Meta AI WhatsApp attachments were reduced to canonical copies.
 - Personal messages, See Guru-only promotional material, referral codes, raw WhatsApp exports, operational terminal logs and the PR bundle link were excluded from the public OS Hub.
 - Archived ZIP packages are catalogued as historical sources. Generated code inside them was not copied into `src/` or treated as integrated implementation.
+
+
+## Attachment recovery register — 27 December 2026
+
+Temporary conversation copies that had expired were recovered from the original Gmail attachments. No SuperAgents OS-relevant attachment is currently confirmed inaccessible. See the [attachment access register](../../docs/research/sources/email-import-2026-12/EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md) for recovered files, deliberate exclusions and the empty pending queue.

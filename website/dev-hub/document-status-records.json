@@ -1111,6 +1111,21 @@
           "note": "Сохранён полный текст спецификации из self-sent email."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md": {
+      "lifecycleStatus": "current",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive reconciliation",
+      "lifecycleNote": "Повторная проверка оригинальных вложений Gmail завершена. Временные копии восстановлены; нет подтверждённых недоступных материалов SuperAgents OS. Исключения и правила восстановления перечислены в реестре.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "current",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive reconciliation",
+          "note": "Проверены вложения Gmail; доступные источники восстановлены, очередь недоступных OS-материалов пуста."
+        }
+      ]
     }
   }
 }
