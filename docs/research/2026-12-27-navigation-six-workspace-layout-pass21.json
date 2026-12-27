@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "superagents-six-workspace-layout-pass21",
+  "date": "2026-12-27",
+  "status": "proposed-information-architecture-no-runtime-changes",
+  "basedOn": "docs/research/2026-12-27-navigation-migration-manifest-pass20.json",
+  "principles": [
+    "Six workspaces are the only top-level navigation destinations.",
+    "Each canonical feature ID has exactly one owner and exactly one proposed tab.",
+    "Tabs are containers; do not create duplicate feature identities to support cross-links.",
+    "Keep all 281 features and preserve existing route IDs, aliases, query parameters and passport routes.",
+    "Feature readiness, visibility and route reachability remain separate status dimensions.",
+    "Do not surface all 58 techniques as individual sidebar entries; keep them in a searchable/filterable library."
+  ],
+  "workspaces": [
+    {
+      "workspace": "workspace",
+      "label": "Рабочее пространство",
+      "home": "dashboard",
+      "tabs": [
+        {
+          "id": "home",
+          "label": "Обзор",
+          "purpose": "Сводка активной работы и быстрые переходы.",
+          "features": [
+            "dashboard"
+          ]
+        },
+        {
+          "id": "assistant",
+          "label": "Ассистент",
+          "purpose": "Главный диалоговый и голосовой вход.",
+          "features": [
+            "assistant"
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Работа",
+          "purpose": "Проекты, рабочая сессия, файлы и личные материалы.",
+          "features": [
+            "director",
+            "projects",
+            "bookmarks",
+            "scratchpad",
+            "live",
+            "tools",
+            "editors",
+            "files",
+            "aquarium"
+          ]
+        },
+        {
+          "id": "execution",
+          "label": "Задачи и процессы",
+          "purpose": "Планирование, очереди, автоматизация и выполнение.",
+          "features": [
+            "scheduler",
+            "planner",
+            "sop",
+            "run-queue",
+            "issues",
+            "runs",
+            "agent-tasks",
+            "workflows",
+            "batch",
+            "tasks"
+          ]
+        },
+        {
+          "id": "communication",
+          "label": "Коммуникации",
+          "purpose": "Чаты, каналы, комнаты и сообщества.",
+          "features": [
+            "forum",
+            "room",
+            "channels",
+            "group-chat",
+            "chat",
+            "chat-sessions",
+            "session-hub",
+            "team-collaboration",
+            "community-hub"
+          ]
+        },
+        {
+          "id": "voice-live",
+          "label": "Live и голос",
+          "purpose": "Голосовые и live-инструменты как режимы рабочего пространства.",
+          "features": [
+            "gemini-live",
+            "voice-input"
+          ]
+        }
+      ]
+    },
+    {
+      "workspace": "cognitive-lab",
+      "label": "Когнитивная лаборатория",
+      "home": "synthesis",
+      "tabs": [
+        {
+          "id": "debate-studio",
+          "label": "Дебаты и синтез",
+          "purpose": "Полный цикл дебатов: постановка, проведение, replay, анализ и оценка.",
+          "features": [
+            "debate",
+            "debate-live",
+            "debate-workspace",
+            "debate-replay",
+            "debate-tournament",
+            "audience",
+            "argument-graph",
+            "strategy-builder",
+            "debate-analysis",
+            "debate-history",
+            "debates-manager",
+            "topics",
+            "debate-templates",
+            "debate-quality",
+            "quality-impact",
+            "synthesis",
+            "dyad"
+          ]
+        },
+        {
+          "id": "reasoning",
+          "label": "Рассуждение и эпистемика",
+          "purpose": "Методы проверки гипотез, аргументов, убеждений, неопределённости и когнитивных искажений.",
+          "features": [
+            "experimental",
+            "steelman",
+            "bayesian-judge",
+            "blind-eval",
+            "credibility",
+            "calibration",
+            "consistency",
+            "frame-tracker",
+            "stance-drift",
+            "insight-bus",
+            "entanglement",
+            "anchoring",
+            "belief-mining",
+            "expert-witness",
+            "rhetoric",
+            "bias-profiler",
+            "incentive-detector",
+            "stakeholder",
+            "persona-mixer",
+            "bop-tracker",
+            "got-deliberation",
+            "shadow-opponent",
+            "adversarial-source",
+            "vuln-targeting",
+            "justification",
+            "logical-form",
+            "what-if",
+            "counterfactual",
+            "simulation",
+            "gov-stress-test"
+          ]
+        },
+        {
+          "id": "research",
+          "label": "Исследования и открытия",
+          "purpose": "Исследовательские циклы, поиск, смешение концепций, экспериментирование и отчёты.",
+          "features": [
+            "knowledge-generator",
+            "research-gemini",
+            "stochastic-search",
+            "stochastic-exclusion-search",
+            "role-stochastic-search",
+            "research-engine",
+            "component-enriched-knowledge",
+            "topic-research",
+            "concept-blender",
+            "research-cockpit",
+            "debate-system-research",
+            "research-reports",
+            "research-advanced",
+            "hypothesis-gen",
+            "rival-labs",
+            "rivals-catalog",
+            "eval-datasets",
+            "routing-experiments",
+            "ab-testing",
+            "prompt-audit",
+            "playground"
+          ]
+        },
+        {
+          "id": "strategy",
+          "label": "Стратегия и прогнозирование",
+          "purpose": "Модели исходов, стратегические сценарии и анализ сходства/дрейфа.",
+          "features": [
+            "outcome-forecaster",
+            "minimax-planner",
+            "similarity",
+            "drift-detector"
+          ]
+        },
+        {
+          "id": "techniques",
+          "label": "Библиотека техник",
+          "purpose": "58 генерируемых техник с фильтрами по категориям и приоритетам.",
+          "features": [
+            "cross-examination",
+            "delta-focusing",
+            "vulnerability-targeting",
+            "agreement-anchoring",
+            "graph-minimax",
+            "burden-of-proof",
+            "consistency-check",
+            "credibility-scoring",
+            "causal-graph",
+            "pre-publish-critic",
+            "fact-checking",
+            "epistemic-calibration",
+            "socratic-pivot",
+            "concession-engine",
+            "bayesian-judges",
+            "dpo-sampler",
+            "critic",
+            "pivot",
+            "concession",
+            "triangulation",
+            "empathy",
+            "heat",
+            "sentinel",
+            "redundancy",
+            "replay",
+            "enthymeme",
+            "multi-hop",
+            "bias-exploit",
+            "interrupt",
+            "frame",
+            "rhetorical-device",
+            "narrative-arc",
+            "abstraction-ladder",
+            "role-reversal",
+            "fog-of-war",
+            "evidence-revelation",
+            "humor",
+            "status-dynamics",
+            "style-matching",
+            "dynamic-persona",
+            "strategist",
+            "whisper-channels",
+            "alliance",
+            "prediction-market",
+            "rtom",
+            "strategy-fingerprint",
+            "objection-anticipation",
+            "evidence-triangulation",
+            "hegelian-synthesis",
+            "uncertainty-propagation",
+            "rhetoric-safety",
+            "blind-evaluation",
+            "bidding-time",
+            "adaptive-order",
+            "executable-evidence",
+            "hidden-incentives",
+            "semantic-blending",
+            "judge-deliberation"
+          ]
+        },
+        {
+          "id": "builder",
+          "label": "Конструктор",
+          "purpose": "Создание когнитивных процессов и конфигураций.",
+          "features": [
+            "builder"
+          ]
+        }
+      ]
+    },
+    {
+      "workspace": "agents",
+      "label": "Агенты",
+      "home": "agents",
+      "tabs": [
+        {
+          "id": "directory",
+          "label": "Каталог и идентичность",
+          "purpose": "Агенты, роли, персоны, навыки и сравнение.",
+          "features": [
+            "agents",
+            "roles",
+            "persona-picker",
+            "agent-comparison",
+            "skills",
+            "agent-protocol"
+          ]
+        },
+        {
+          "id": "runtime",
+          "label": "Работа агентов",
+          "purpose": "Присутствие, автономность, миссии, журналы и управляющие поверхности.",
+          "features": [
+            "autonomy",
+            "presence",
+            "agent-journal",
+            "assistant-admin",
+            "mission",
+            "meta-agent"
+          ]
+        },
+        {
+          "id": "teams",
+          "label": "Команды и флот",
+          "purpose": "Коллективы, экипажи, советы, графы и совместная работа агентов.",
+          "features": [
+            "roles-consortia",
+            "fleet",
+            "fleet-crews",
+            "fleet-councils",
+            "fleet-graphs",
+            "fleet-persona",
+            "fleet-interop",
+            "fleet-frontier",
+            "companies"
+          ]
+        },
+        {
+          "id": "ecosystem",
+          "label": "Экосистема",
+          "purpose": "Рынки, обмен и обзор сообщества агентов.",
+          "features": [
+            "agent-marketplace",
+            "persona-marketplace",
+            "leaderboard"
+          ]
+        }
+      ]
+    },
+    {
+      "workspace": "knowledge",
+      "label": "Знания",
+      "home": "knowledge",
+      "tabs": [
+        {
+          "id": "library",
+          "label": "База знаний",
+          "purpose": "Основные знания, wiki, обучение, происхождение и обогащение материалов.",
+          "features": [
+            "knowledge",
+            "wiki",
+            "wiki-brain",
+            "tutorials",
+            "knowledge-gap-discovery",
+            "provenance"
+          ]
+        },
+        {
+          "id": "graphs",
+          "label": "Графы знаний",
+          "purpose": "Построение, исследование и визуализация графовых структур.",
+          "features": [
+            "ai-graph-builder",
+            "topic-graph",
+            "nav-graph",
+            "graph-studio",
+            "universal-graph",
+            "crystals",
+            "junctions"
+          ]
+        },
+        {
+          "id": "memory",
+          "label": "Память",
+          "purpose": "Локальная, федеративная и переносимая память.",
+          "features": [
+            "memory-center",
+            "memory",
+            "memory-palace",
+            "federated-memory",
+            "memory-export-import"
+          ]
+        }
+      ]
+    },
+    {
+      "workspace": "engineering",
+      "label": "Инженерия",
+      "home": "project-os",
+      "tabs": [
+        {
+          "id": "architecture",
+          "label": "Архитектура и проект",
+          "purpose": "Карта системы, структура проекта, зависимости, сервисы и ревью.",
+          "features": [
+            "project-os",
+            "architecture-map",
+            "dependency-map",
+            "arch-review",
+            "contribution-graph",
+            "service-registry",
+            "topology-templates",
+            "component-registry"
+          ]
+        },
+        {
+          "id": "observability",
+          "label": "Наблюдаемость",
+          "purpose": "Логи, трассировка, метрики, здоровье и диагностика runtime.",
+          "features": [
+            "graph-workbench",
+            "logs",
+            "debugger",
+            "router-trace",
+            "health",
+            "system-health",
+            "docs-health",
+            "pressure",
+            "runtime-pressure",
+            "diagnostics",
+            "state-inspector",
+            "performance-profiler",
+            "shadow",
+            "causal-debugger",
+            "obs-gaps",
+            "custom-metrics",
+            "defect-map"
+          ]
+        },
+        {
+          "id": "reliability",
+          "label": "Надёжность и SRE",
+          "purpose": "Инженерная эксплуатация и диагностика надёжности.",
+          "features": [
+            "sre",
+            "lenses",
+            "exceptions"
+          ]
+        },
+        {
+          "id": "platform",
+          "label": "Платформа и расширения",
+          "purpose": "Кэш, адаптеры, переносимость и SDK плагинов.",
+          "features": [
+            "cache",
+            "plugin-sdk",
+            "adapters",
+            "portability"
+          ]
+        }
+      ]
+    },
+    {
+      "workspace": "administration",
+      "label": "Администрирование",
+      "home": "keys",
+      "tabs": [
+        {
+          "id": "providers",
+          "label": "Провайдеры и модели",
+          "purpose": "Ключи, пулы, модели, подключённые AI-провайдеры и состояние.",
+          "features": [
+            "keys",
+            "model-explorer",
+            "google-studio",
+            "google-cache",
+            "pools",
+            "groups",
+            "key-notes",
+            "rotations",
+            "smart-routing",
+            "routing",
+            "provider-dashboard",
+            "provider-marketplace",
+            "groq-speed",
+            "nvidia-enterprise",
+            "openrouter"
+          ]
+        },
+        {
+          "id": "usage",
+          "label": "Использование и расходы",
+          "purpose": "Аналитика использования, бюджеты, стоимость и оптимизация.",
+          "features": [
+            "analytics",
+            "pricing",
+            "budget",
+            "cost-analytics",
+            "cost-optimization",
+            "budget-alerts",
+            "costs",
+            "key-usage-analytics"
+          ]
+        },
+        {
+          "id": "integrations",
+          "label": "Интеграции и плагины",
+          "purpose": "Коннекторы, MCP, вебхуки и управление расширениями.",
+          "features": [
+            "connectors",
+            "mcp",
+            "webhooks",
+            "plugins",
+            "plugin-marketplace",
+            "template-sharing",
+            "session-bindings"
+          ]
+        },
+        {
+          "id": "security",
+          "label": "Безопасность и управление",
+          "purpose": "Политики, аудит, approvals, governance и защитные механизмы.",
+          "features": [
+            "guardians",
+            "policies",
+            "policy-editor",
+            "audit",
+            "governance",
+            "guardrails",
+            "security",
+            "approvals"
+          ]
+        },
+        {
+          "id": "settings",
+          "label": "Настройки и данные",
+          "purpose": "Настройки, история, экспорт/импорт и управление версиями.",
+          "features": [
+            "settings",
+            "history",
+            "export-import",
+            "time-machine",
+            "prompts",
+            "prompt-versions"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "canonicalFeatures": 281,
+    "assignedFeatures": 281,
+    "missingFeatureIds": [],
+    "duplicateFeatureIds": [],
+    "workspaceCount": 6,
+    "tabCount": 28
+  },
+  "sharedObjects": [
+    {
+      "id": "agent",
+      "canonicalOwner": "agents",
+      "linkedFrom": [
+        "workspace",
+        "cognitive-lab",
+        "knowledge"
+      ],
+      "purpose": "Select and invoke agents without duplicating agent identity."
+    },
+    {
+      "id": "task-run",
+      "canonicalOwner": "workspace",
+      "linkedFrom": [
+        "agents",
+        "cognitive-lab",
+        "engineering"
+      ],
+      "purpose": "Execution records, agent runs and research runs share a common run/task model."
+    },
+    {
+      "id": "knowledge-document",
+      "canonicalOwner": "knowledge",
+      "linkedFrom": [
+        "workspace",
+        "cognitive-lab",
+        "agents",
+        "engineering"
+      ],
+      "purpose": "Documents and research artifacts can be opened in context while remaining canonically in Knowledge."
+    },
+    {
+      "id": "knowledge-graph",
+      "canonicalOwner": "knowledge",
+      "linkedFrom": [
+        "cognitive-lab",
+        "engineering"
+      ],
+      "purpose": "Cognitive experiments and observability can link to graphs without changing ownership."
+    },
+    {
+      "id": "provider-model",
+      "canonicalOwner": "administration",
+      "linkedFrom": [
+        "workspace",
+        "cognitive-lab",
+        "agents",
+        "engineering"
+      ],
+      "purpose": "Provider/model selection is contextual; provider configuration stays in Administration."
+    },
+    {
+      "id": "runtime-event",
+      "canonicalOwner": "engineering",
+      "linkedFrom": [
+        "workspace",
+        "agents",
+        "cognitive-lab",
+        "administration"
+      ],
+      "purpose": "Operational event detail can be opened from the originating workflow."
+    },
+    {
+      "id": "policy-approval",
+      "canonicalOwner": "administration",
+      "linkedFrom": [
+        "agents",
+        "workspace",
+        "engineering"
+      ],
+      "purpose": "Policies and approval records have one canonical governance surface."
+    }
+  ],
+  "crossWorkspaceFlows": [
+    {
+      "flow": "Research → knowledge artifact",
+      "from": "cognitive-lab",
+      "to": "knowledge",
+      "handoff": "Save report, evidence, hypothesis or graph as a Knowledge object; retain source experiment/run link."
+    },
+    {
+      "flow": "Knowledge → cognitive experiment",
+      "from": "knowledge",
+      "to": "cognitive-lab",
+      "handoff": "Launch a debate/research/analysis with a selected document or graph as context."
+    },
+    {
+      "flow": "Workspace → agent execution",
+      "from": "workspace",
+      "to": "agents",
+      "handoff": "Choose agent/role in Agents, execute through Workspace task/run context; preserve run ownership in Workspace."
+    },
+    {
+      "flow": "Agent → operational telemetry",
+      "from": "agents",
+      "to": "engineering",
+      "handoff": "Open logs, traces and health for a specific agent/run without moving agent identity into Engineering."
+    },
+    {
+      "flow": "Engineering → provider configuration",
+      "from": "engineering",
+      "to": "administration",
+      "handoff": "Open provider/model settings or credentials in Administration; do not duplicate configuration UI."
+    },
+    {
+      "flow": "Administration → runtime diagnostics",
+      "from": "administration",
+      "to": "engineering",
+      "handoff": "From provider health or integration status, deep-link to the corresponding traces and runtime diagnostics."
+    }
+  ],
+  "navigationShell": {
+    "desktop": "Six persistent workspace entries; selecting one opens its home screen and workspace-local tab rail.",
+    "mobile": "Same six destinations; compact workspace switcher and horizontally scrollable or overflow-managed tabs.",
+    "homeBehavior": "Each workspace has a stable landing destination. Workspace homes summarize state and expose a small set of next actions; they do not replace existing feature routes.",
+    "featureOpening": "Opening a feature preserves its existing canonical route and browser history behavior. Breadcrumbs show workspace > tab > feature.",
+    "search": "Global search spans all six workspaces and labels each result with its canonical owner and tab.",
+    "crossLinks": "Cross-workspace links open the canonical feature in its owning workspace, optionally carrying safe contextual IDs.",
+    "emptyAndUnavailable": "Unimplemented, experimental, MOCK, local-only and provider-pending tools remain discoverable with truthful status labels; no silent hiding."
+  },
+  "rolloutSequence": [
+    "Build a read-only workspace shell prototype driven by this layout manifest; no route mutation.",
+    "Add ownership and tab metadata to the canonical registry while retaining all existing IDs and route declarations.",
+    "Add tests for exact 281/281 coverage, one owner per ID, one tab per ID, no duplicate tab IDs, and all six home destinations.",
+    "Add route-resolution tests for dashboard special rendering, all primary IDs, passports, aliases, redirects, legacy routes and plugin routes.",
+    "Run the shell in parallel with the existing navigation behind a reversible feature flag.",
+    "Compare every old navigation entry against the new shell; resolve omissions and user-flow regressions before switching default.",
+    "Only after explicit approval, migrate default navigation and retain compatibility routes."
+  ],
+  "openQuestions": [
+    "Confirm whether Workspace should retain collaboration/community tools as one tab or split Communication and Community when usage evidence is available.",
+    "Confirm whether Cognitive Lab should have a dedicated Evaluation tab; current proposal keeps evaluation tools within Reasoning and Research to avoid an oversized tab strip.",
+    "Confirm whether Administration needs a separate Billing/Usage tab or keep it as one combined Usage surface.",
+    "Plugin-provided panels need explicit owner/tab metadata; missing metadata must fall back to Administration > Integrations / Unassigned, never disappear."
+  ]
+}
