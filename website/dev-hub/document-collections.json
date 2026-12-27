@@ -1,0 +1,63 @@
+{
+  "schema": "superagents-document-collections-v1",
+  "version": 1,
+  "description": "Explicit sources scanned by the Dev Hub Document Status manager. Paths are repository-relative; no recursive repository-wide scan is performed.",
+  "collections": [
+    {
+      "id": "inbox",
+      "label": "Knowledge Inbox",
+      "path": "website/dev-hub/inbox",
+      "storage": "frontmatter",
+      "enabled": true,
+      "description": "Agent and research intake records."
+    },
+    {
+      "id": "library",
+      "label": "Knowledge Vault",
+      "path": "website/dev-hub/library",
+      "storage": "frontmatter",
+      "enabled": true,
+      "description": "Curated knowledge records."
+    },
+    {
+      "id": "initiatives",
+      "label": "Initiatives",
+      "path": "website/dev-hub/initiatives",
+      "storage": "frontmatter",
+      "enabled": true,
+      "description": "Project initiatives and roadmaps."
+    },
+    {
+      "id": "records",
+      "label": "Research Records",
+      "path": "website/dev-hub/records",
+      "storage": "frontmatter",
+      "enabled": true,
+      "description": "Research, experiments and decision records."
+    },
+    {
+      "id": "roadmaps",
+      "label": "Project Roadmaps",
+      "path": "docs/roadmaps",
+      "storage": "sidecar",
+      "enabled": true,
+      "description": "Repository development roadmaps; source Markdown remains untouched."
+    },
+    {
+      "id": "research",
+      "label": "Research Library",
+      "path": "docs/research/sources",
+      "storage": "sidecar",
+      "enabled": true,
+      "description": "Imported research sources; lifecycle metadata is stored separately."
+    },
+    {
+      "id": "audits",
+      "label": "Audit Waves",
+      "path": "docs/audits/waves",
+      "storage": "sidecar",
+      "enabled": true,
+      "description": "Audit maps and verification cards; source Markdown remains untouched."
+    }
+  ]
+}
