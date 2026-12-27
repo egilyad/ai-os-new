@@ -16,8 +16,8 @@
 <label>Теги через запятую<input id="tags" placeholder="debate, architecture"></label>
 <label>Дата<input id="date" type="date"></label>
 </div><label>Содержание Markdown<textarea id="body" required placeholder="Вставьте исследование, ответ агента или текст роадмапа…"></textarea></label>
-<p class="notice">Черновик хранится в этом браузере. Для публикации в общем каталоге сохраните файл в GitHub. Никакой генерации индексов и обязательной синхронизации.</p>
-<div class="actions"><button class="primary" type="submit">Сохранить черновик</button><button type="button" id="export">Экспорт .md</button><button type="button" id="publish">Открыть GitHub</button><button type="button" id="cancel">Закрыть</button></div></form></section>
+<p class="notice">Публикация создаёт один Markdown-файл в GitHub. Wiki и индексы не обновляются. Для записи нужен токен GitHub с доступом к репозиторию; он используется только в памяти этой страницы.</p>
+<div class="actions"><button class="primary" type="submit">Сохранить черновик</button><button type="button" id="export">Экспорт .md</button><button type="button" id="publish">Опубликовать в GitHub</button><button type="button" id="cancel">Закрыть</button></div></form></section>
 <div class="toolbar"><input id="query" placeholder="Поиск по каталогу…" aria-label="Поиск"><select id="filter" aria-label="Категория"></select><select id="scope" aria-label="Источник"><option value="all">Все записи</option><option value="public">Публичные</option><option value="local">Черновики</option></select></div>
 <div id="status" class="muted" role="status">Загрузка каталога…</div><section id="list"></section>
 <p class="muted"><a href="./library/README.md">Формат библиотеки</a> · <a href="https://github.com/egilyad/ai-os-new/tree/main/website/dev-hub/library">Файлы на GitHub</a></p>
@@ -41,7 +41,23 @@ function download(r){const a=el('a');const url=URL.createObjectURL(new Blob([ser
 $('new').onclick=()=>openEditor();$('cancel').onclick=()=>{$('editor').hidden=true;editing=null};
 $('form').onsubmit=e=>{e.preventDefault();const r=read();r.localId=editing||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);const prev=local;local=[r,...local.filter(x=>x.localId!==r.localId)];if(!store()){local=prev;return}editing=r.localId;$('editor').hidden=true;render()};
 $('export').onclick=()=>{if(valid())download(read())};
-$('publish').onclick=()=>{if(!valid())return;const r=read();const name=slug(r.title)+'-'+Date.now().toString(36)+'.md';const url=base+'/new/main/website/dev-hub/library?filename='+encodeURIComponent(name);const tab=window.open(url,'_blank');if(tab)tab.opener=null;const fallback=()=>{download(r);alert('Файл .md сохранён. Загрузите его в папку library на GitHub. Если вкладка не открылась, разрешите всплывающие окна.')};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(serialize(r)).then(()=>alert('Markdown скопирован. Вставьте его в редактор GitHub и сохраните коммит.')).catch(fallback)}else fallback()};
+$('publish').onclick=async()=>{
+ if(!valid())return;
+ const r=read();
+ const token=prompt('GitHub token с правом Contents: write для ai-os-new. Токен не сохраняется.');
+ if(!token)return;
+ const btn=$('publish');btn.disabled=true;
+ try{
+  const bytes=new TextEncoder().encode(serialize(r));let binary='';
+  for(const b of bytes)binary+=String.fromCharCode(b);
+  const filename=slug(r.title)+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'.md';
+  const response=await fetch(api+'/'+encodeURIComponent(filename),{method:'PUT',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'Knowledge Vault: add '+r.title,content:btoa(binary),branch:'main'})});
+  if(!response.ok)throw Error('GitHub HTTP '+response.status);
+  remote.unshift({...r,filename});render();$('editor').hidden=true;
+  alert('Запись опубликована в GitHub. Wiki и индексы не изменены.');
+ }catch(e){alert('Публикация не подтверждена: '+e.message+'. Текст остался в редакторе.')}
+ finally{btn.disabled=false}
+};
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=parse(await f.text());if(!r.title||r.title==='Импортированный документ')r.title=f.name.replace(/\.md$/i,'');openEditor(r)}catch(e){alert('Не удалось прочитать файл')}e.target.value=''};
 function render(){const q=$('query').value.toLowerCase(),cat=$('filter').value,scope=$('scope').value;const items=[...local.map(r=>({...r,kind:'local'})),...remote.map(r=>({...r,kind:'public'}))].filter(r=>(scope==='all'||r.kind===scope)&&(!cat||r.category===cat)&&(!q||[r.title,r.purpose,r.author,r.body,...(Array.isArray(r.tags)?r.tags:[])].join(' ').toLowerCase().includes(q)));$('list').replaceChildren();$('status').textContent='Записей: '+items.length+' · публичных: '+remote.length+' · черновиков: '+local.length;
 if(!items.length)$('list').append(el('p','Нет записей по выбранным условиям.','empty'));
