@@ -1,0 +1,304 @@
+{
+  "pass": 45,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "WP-01 Route Compatibility Source Trace & Canonical Feature ↔ Route ↔ Panel Reconciliation",
+  "status": "read-only-source-trace-documentation-only",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "staticFeatures": 222,
+    "generatedTechniques": 58,
+    "componentRegistryNavEntry": 1,
+    "uniquePanelMappings": 290,
+    "componentPassports": 8,
+    "workspaces": 6,
+    "tabs": 28,
+    "source": "Pass39/42/44; inherited baseline, not recomputed by browser execution"
+  },
+  "sourceChain": [
+    "route-registry-core.ts exports CORE_SECTIONS and includes TECHNIQUE_NAV_ITEMS",
+    "route-registry-system.ts exports SYSTEM_SECTIONS",
+    "route-registry-content.ts exports CONTENT_SECTIONS",
+    "route-registry.tsx combines static sections and COMPONENT_PASSPORT_SECTION into NAV_SECTIONS",
+    "routes.tsx creates primary routes from NAV_SECTIONS directly",
+    "route-imports.ts exports PANEL_COMPONENTS and imports technique panel map",
+    "routes.tsx separately adds passport details, plugin routes, redirects, nested routes, legacy routes and catch-all"
+  ],
+  "primaryRouteBuilder": {
+    "source": "src/routes.tsx",
+    "excludes": [
+      "dashboard"
+    ],
+    "componentLookup": "PANEL_COMPONENTS[item.id]",
+    "skipCondition": "if (!Component && !item.componentId) return null",
+    "pathExpression": "normalizeAppRoute(item.path ?? item.id)",
+    "renderer": "panel component when present; otherwise ComponentInfoPage(componentId) when componentId is present",
+    "consequence": "navigation visibility does not guarantee route reachability; feature ID, panel key and passport ID remain separate identities"
+  },
+  "normalization": {
+    "source": "src/shared/utils/normalize-app-route.ts",
+    "behavior": [
+      "trim surrounding whitespace",
+      "remove leading slashes",
+      "add exactly one leading slash",
+      "empty result becomes /"
+    ],
+    "notHandled": [
+      "trailing slash",
+      "case normalization",
+      "query/hash normalization",
+      "URL encoding/decoding",
+      "alias resolution",
+      "path uniqueness validation"
+    ]
+  },
+  "specialRoutes": {
+    "root": {
+      "path": "/",
+      "renderer": "DashboardWrapper -> DashboardPanel",
+      "panelBindingRequired": false
+    },
+    "dashboardRedirect": {
+      "from": "/dashboard",
+      "to": "/",
+      "replace": true
+    },
+    "componentRegistry": {
+      "path": "/components",
+      "featureId": "component-registry"
+    },
+    "passportDetail": {
+      "pattern": "/components/{passport.id}",
+      "count": 8,
+      "filter": "passport.statuses.menu !== hidden",
+      "renderer": "ComponentInfoPage"
+    },
+    "search": {
+      "path": "/search",
+      "registered": false
+    }
+  },
+  "redirects": [
+    {
+      "from": "/dashboard",
+      "to": "/",
+      "replace": true
+    },
+    {
+      "from": "/events",
+      "to": "/timeline",
+      "replace": true
+    },
+    {
+      "from": "/message-search",
+      "to": "/chat",
+      "replace": true
+    },
+    {
+      "from": "/chat-export",
+      "to": "/chat",
+      "replace": true
+    },
+    {
+      "from": "/debate-runtime",
+      "to": "/debate?mode=runtime",
+      "replace": true
+    },
+    {
+      "from": "/topic-suggester",
+      "to": "/topics",
+      "replace": true
+    },
+    {
+      "from": "/debates/live",
+      "to": "/debates/arena",
+      "replace": true
+    }
+  ],
+  "nestedRoutes": [
+    {
+      "path": "/debates/arena",
+      "renderer": "panel:debate"
+    },
+    {
+      "path": "/debates/replay",
+      "renderer": "panel:debate-replay"
+    },
+    {
+      "path": "/debates/tournament",
+      "renderer": "panel:debate-tournament"
+    },
+    {
+      "path": "/debates/history",
+      "renderer": "panel:debate-history"
+    },
+    {
+      "path": "/debates/analysis",
+      "renderer": "panel:debate-analysis"
+    },
+    {
+      "path": "/debates/graph",
+      "renderer": "panel:argument-graph"
+    },
+    {
+      "path": "/debates/topics",
+      "renderer": "panel:topics"
+    },
+    {
+      "path": "/diagnostics/logs",
+      "renderer": "panel:logs"
+    },
+    {
+      "path": "/diagnostics/health",
+      "renderer": "panel:health"
+    },
+    {
+      "path": "/diagnostics/system",
+      "renderer": "panel:system-health"
+    },
+    {
+      "path": "/diagnostics/traces",
+      "renderer": "panel:debugger"
+    },
+    {
+      "path": "/diagnostics/memory",
+      "renderer": "panel:memory"
+    },
+    {
+      "path": "/diagnostics/aquarium",
+      "renderer": "panel:aquarium"
+    },
+    {
+      "path": "/services/keys",
+      "renderer": "direct:ProviderManager"
+    },
+    {
+      "path": "/services/groups",
+      "renderer": "direct:GroupsPanel"
+    },
+    {
+      "path": "/services/connectors",
+      "renderer": "direct:ConnectorsPanel"
+    },
+    {
+      "path": "/services/mcp",
+      "renderer": "direct:MCPPanel"
+    }
+  ],
+  "nestedRouteCount": 17,
+  "legacyDirectRoutes": [
+    {
+      "path": "/chat-admin",
+      "renderer": "direct:ChatAdminPanel"
+    },
+    {
+      "path": "/timeline",
+      "renderer": "direct:EventsTimeline"
+    }
+  ],
+  "legacyDirectRouteCount": 2,
+  "pluginRoutes": {
+    "navSource": "pluginHost.listPanels() via getPluginNavSections()",
+    "routeSource": "pluginHost.listPanels() via getPluginPanelRoutes()",
+    "navIdPattern": "plugin:{panelId}",
+    "pathPattern": "/plugin/{panelId}",
+    "renderer": "PluginPanelRouteElement -> PluginPanelFrame -> pluginHost.getPanel(panelId) -> sandboxed iframe",
+    "loaderGap": "Pass44: built-in PluginLoader.load does not call PluginHost.registerPanels and loader host contract does not expose it",
+    "manifestGuaranteesRoute": false,
+    "count": "dynamic; only count observed PluginHost panel snapshot"
+  },
+  "findings": [
+    {
+      "id": "R45-01",
+      "severity": "high",
+      "title": "Router and navigation use different registry projections",
+      "detail": "getNavigationSections deduplicates IDs/paths; AppRoutes uses NAV_SECTIONS directly and separately registers plugin routes. Navigation filtering is not a route collision guard."
+    },
+    {
+      "id": "R45-02",
+      "severity": "high",
+      "title": "Conditional route omission has no explicit diagnostic",
+      "detail": "Primary route is skipped when both PANEL_COMPONENTS[item.id] and item.componentId are absent."
+    },
+    {
+      "id": "R45-03",
+      "severity": "medium",
+      "title": "Route normalization is intentionally narrow",
+      "detail": "Trailing slash, case, query/hash and encoding are not canonicalized."
+    },
+    {
+      "id": "R45-04",
+      "severity": "medium",
+      "title": "Nested renderers are heterogeneous",
+      "detail": "Some nested routes use Panel(key); service routes use direct lazy components. Route-to-panel cannot be inferred only from PANEL_COMPONENTS."
+    },
+    {
+      "id": "R45-05",
+      "severity": "medium",
+      "title": "Stale /events comment",
+      "detail": "Top-level comment suggests /events replaced by /logs; actual JSX redirects /events to /timeline."
+    },
+    {
+      "id": "R45-06",
+      "severity": "medium",
+      "title": "Passport detail visibility is coupled to menu status",
+      "detail": "Passport detail routes are not registered when statuses.menu is hidden."
+    },
+    {
+      "id": "R45-07",
+      "severity": "high",
+      "title": "Plugin panel registration gap",
+      "detail": "Built-in loader does not wire manifest panel contributions into PluginHost; see Pass44."
+    },
+    {
+      "id": "R45-08",
+      "severity": "medium",
+      "title": "Search Center route absent",
+      "detail": "/search is not registered in AppRoutes."
+    }
+  ],
+  "identityRules": [
+    "canonical feature ID",
+    "route record/path",
+    "panel key or direct renderer reference",
+    "component passport ID",
+    "plugin ID and plugin panel ID"
+  ],
+  "routeKindsRecommended": [
+    "canonical",
+    "redirect",
+    "nested",
+    "legacy",
+    "passport-detail",
+    "plugin",
+    "special-renderer"
+  ],
+  "verification": {
+    "inspectedFiles": [
+      "src/routes.tsx",
+      "src/route-registry.tsx",
+      "src/route-registry-core.ts",
+      "src/route-registry-system.ts",
+      "src/route-registry-content.ts",
+      "src/route-imports.ts",
+      "src/plugin-panels.tsx",
+      "src/shared/utils/normalize-app-route.ts",
+      "src/types/routing.ts",
+      "src/components/TechniquePanels/technique-panels-bundle.tsx",
+      "Pass39",
+      "Pass42",
+      "Pass44"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  },
+  "nextPass": "Pass46 — WP-01 Route-to-Feature Coverage Matrix (read-only)"
+}
