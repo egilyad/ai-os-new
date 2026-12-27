@@ -181,6 +181,21 @@
           "note": "Импортировано как исторические наводки, не как подтверждённые новости."
         }
       ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Muse_Gemini_Workflows_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Исторические сценарии Muse Agent и Gemini Tasks, коннекторы, scheduled tasks и безопасный импорт в Dev Hub; текущие функции интеграций не подтверждены.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано как workflow notes; реальные подключения не заявляются."
+        }
+      ]
     }
   }
 }
