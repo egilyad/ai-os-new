@@ -6,7 +6,8 @@
 </style></head><body><main>
 <header><a class="brand" href="./"><img src="../../superagents-mark.svg" alt="">Dev Hub</a><nav><a href="https://egilyad.github.io/ai-os-new/wiki/">Wiki</a><a href="./records/">Журнал решений</a></nav></header>
 <h1>Библиотека знаний</h1><p class="muted">Единый каталог исследований, планов, идей и важных ответов агентов. Один Markdown-файл — одна запись.</p>
-<div class="actions"><button class="primary" id="new">＋ Добавить запись</button><button id="import">Импорт Markdown</button><input type="file" id="file" accept=".md,.txt,text/plain,text/markdown" hidden></div>
+<div class="actions"><button class="primary" id="new">＋ Добавить запись</button><button id="import">Импорт Markdown</button><button id="paste">Вставить письмо / ответ</button><input type="file" id="file" accept=".md,.txt,text/plain,text/markdown" hidden></div>
+<section class="panel" id="pastePanel" hidden><h2>Импорт письма или ответа</h2><p class="muted">Вставьте текст. Он станет черновиком: проверьте содержание перед публикацией в публичный GitHub.</p><label>Тип<select id="pasteType"><option value="agent-response">Ответ агента</option><option value="discussion">Письмо / обсуждение</option></select></label><label>Текст<textarea id="pasteText" placeholder="Вставьте письмо или ответ целиком"></textarea></label><div class="actions"><button class="primary" id="pasteNext">В редактор</button><button id="pasteCancel">Закрыть</button></div></section>
 <section class="panel" id="editor" hidden><h2 id="editTitle">Новая запись</h2>
 <form id="form"><div class="fields">
 <label>Название<input id="title" required placeholder="О чём запись"></label>
@@ -64,6 +65,18 @@ $('publish').onclick=async()=>{
   alert('Запись опубликована в GitHub. Wiki и индексы не изменены.');
  }catch(e){alert('Публикация не подтверждена: '+e.message+'. Текст остался в редакторе.')}
  finally{btn.disabled=false}
+};
+$('paste').onclick=()=>{$('pastePanel').hidden=false;$('pasteText').focus();$('pastePanel').scrollIntoView({block:'start'})};
+$('pasteCancel').onclick=()=>{$('pastePanel').hidden=true};
+$('pasteNext').onclick=()=>{
+ const body=$('pasteText').value.trim();if(!body){$('pasteText').focus();return}
+ const category=$('pasteType').value;
+ const first=body.split(/\r?\n/).find(x=>x.trim())||'';
+ const subject=body.match(/^(?:Subject|Тема):\s*(.+)$/im);
+ const title=(subject?subject[1]:first).trim().slice(0,100);
+ const from=body.match(/^(?:From|От):\s*(.+)$/im);
+ openEditor({title,category,author:from?from[1].trim():'',body});
+ $('pastePanel').hidden=true;$('pasteText').value='';
 };
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=parse(await f.text());if(!r.title||r.title==='Импортированный документ')r.title=f.name.replace(/\.md$/i,'');openEditor(r)}catch(e){alert('Не удалось прочитать файл')}e.target.value=''};
 function browse(){
