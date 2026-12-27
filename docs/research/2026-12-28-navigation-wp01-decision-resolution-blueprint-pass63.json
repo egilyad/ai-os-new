@@ -1,0 +1,120 @@
+{
+  "pass": 63,
+  "title": "Navigation Decision Resolution Blueprint",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "recommendations-documented-approval-pending-runtime-not-approved",
+  "sources": [
+    58,
+    60,
+    62
+  ],
+  "inventory": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "groupedTechniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2
+  },
+  "recommendations": [
+    {
+      "id": "NAV-010",
+      "recommendation": "Workspace activation opens its existing primary route reference; hover never navigates",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-011",
+      "recommendation": "Tabs select/expand feature groups; feature rows navigate to explicit registered paths",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-012",
+      "recommendation": "No last-workspace/tab/route persistence in v1",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-013",
+      "recommendation": "Desktop persistent workspace rail + contextual tab/feature pane + main content",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-014",
+      "recommendation": "Tablet compact persistent selector + contextual overlay/panel",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-015",
+      "recommendation": "Mobile full-height/near-full-height drill-in sheet",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-016",
+      "recommendation": "Bottom shortcuts remain secondary; exact members deferred",
+      "approval": "deferred"
+    },
+    {
+      "id": "NAV-017",
+      "recommendation": "One global palette host after audit of both existing implementations",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-018",
+      "recommendation": "Quick Access in global utility layer; canonical feature IDs resolve through route map",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-020",
+      "recommendation": "Optional plugin placement metadata; neutral Extensions fallback",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-026",
+      "recommendation": "Pass62 motion candidates; restrained metadata and semantic color",
+      "approval": "pending"
+    },
+    {
+      "id": "NAV-027",
+      "recommendation": "Runtime implementation approval remains closed",
+      "approval": "not-approved"
+    }
+  ],
+  "stableInvariants": [
+    "6 workspaces",
+    "28 tabs",
+    "281 canonical features",
+    "58 techniques grouped in Cognitive Lab > Technique Library",
+    "URL/router and explicit metadata authoritative",
+    "No feature URL derivation from IDs",
+    "Global utilities outside workspaces",
+    "Feature Descriptor read-only projection",
+    "No /search or seventh workspace",
+    "No synthetic landing routes",
+    "No new persistence without approval",
+    "Wiki generated sync not a PR code gate"
+  ],
+  "implementationSequence": [
+    "Decision lock",
+    "Baseline protection and characterization tests",
+    "Route context resolution",
+    "Read-only descriptor projection",
+    "Desktop shell",
+    "Tablet and mobile shell",
+    "Global utilities after audit",
+    "Acceptance verification",
+    "Controlled rollout and rollback"
+  ],
+  "verification": {
+    "sourceChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2ERun": false,
+    "inventoryReconciled": true
+  }
+}
