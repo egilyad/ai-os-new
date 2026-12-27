@@ -31,3 +31,7 @@ See [Document Status](../document-status.html), [Knowledge Inbox](../inbox.html)
 ## First verification report
 
 The first-pass primary-source check of the nine memory/context projects is documented in [`docs/research/sources/Memory_Projects_First_Pass_2026-12-27.md`](../../../docs/research/sources/Memory_Projects_First_Pass_2026-12-27.md). This is a README/repository-metadata pass, not a code audit; the nine Inbox records remain in review/analyzing status.
+
+## Second verification report — self-evolving agents
+
+The first-pass source check of ACE, Reflexion, Voyager and Darwin Gödel Machine is documented in [`docs/research/sources/Self_Evolving_Projects_First_Pass_2026-12-27.md`](../../../docs/research/sources/Self_Evolving_Projects_First_Pass_2026-12-27.md). ACE is the next deep-audit candidate; DGM remains research-only. All related Inbox cards remain in review/analyzing status.
