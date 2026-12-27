@@ -44,4 +44,4 @@ Scope:
 
 ## Import policy
 
-The three source ZIPs are catalogued as one related specification group. They are not copied into `src/`, are not marked accepted, and do not authorize implementation by themselves. Their Hub records remain in review/analyzing until checked against current code and primary sources.
+The Gemini integration specification has now also been extracted in full to [`gemini/TZ_Google_Gemini_Update_RU.md`](gemini/TZ_Google_Gemini_Update_RU.md). The light-theme and Assistant-companion/scheduler specifications remain catalogued by this index with their original ZIPs retained in Gmail. None of these documents is copied into `src/`, marked accepted, or treated as implementation authorization. Their Hub records remain in review/analyzing until checked against current code and primary sources.
