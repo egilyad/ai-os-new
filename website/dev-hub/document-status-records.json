@@ -46,6 +46,36 @@
           "note": "Начат и выполнен первый source-level проход."
         }
       ]
+    },
+    "docs/research/sources/Memory_Projects_Deep_Audit_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "ChatGPT research audit",
+      "lifecycleNote": "Выполнен source-level аудит Hindsight, MemPalace и Cognee; Hindsight не подходит по PostgreSQL/daemon, MemPalace — локальный episode reference, Cognee — локальные SQLite/Ladybug/LanceDB defaults с тяжёлым стеком.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "ChatGPT research audit",
+          "note": "Создан и поставлен на дальнейшую проверку."
+        }
+      ]
+    },
+    "docs/research/sources/Memory_Evidence_Contract_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "ChatGPT research audit",
+      "lifecycleNote": "Проект контракта памяти на базе существующих Dexie/MemoryEntry/SessionMemory без миграции; документ является предложением, не реализацией.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "ChatGPT research audit",
+          "note": "Создан и поставлен на дальнейшую проверку."
+        }
+      ]
     }
   }
 }
