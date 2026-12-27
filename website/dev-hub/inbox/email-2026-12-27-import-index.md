@@ -5,7 +5,7 @@
   "title": "Self-sent email archive — complete import and deduplication index",
   "author": "Email archive",
   "type": "research",
-  "source": "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Self_Sent_Email_Archive_Import_Index_2026-12-27.md",
+  "source": "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md",
   "direction": "Dev Hub Intake & Provenance",
   "summary": "Главный индекс обработки 70 self-sent Gmail threads за последние 30 дней: новые материалы, уже существующие документы, повторные вложения и исключённый личный/не относящийся к OS контент.",
   "value": "Использовать как карту происхождения и антидубль-реестр для последующих обновлений Hub.",
@@ -16,8 +16,8 @@
     "kind": "research",
     "outcome": "proposed",
     "evidence": [
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Self_Sent_Email_Archive_Import_Index_2026-12-27.md",
-      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12-27/Self_Sent_Email_Archive_Import_Index_2026-12-27.md"
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md",
+      "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md"
     ]
   }
 }
