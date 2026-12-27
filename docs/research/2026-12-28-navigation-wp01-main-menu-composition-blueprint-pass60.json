@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "pass": 60,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Main Menu Composition Blueprint",
+  "status": "composition-proposal-not-approved-documentation-only",
+  "purpose": "Define the target information composition and responsive presentation of the SuperAgents OS main navigation without changing routes, feature inventory, or runtime UI.",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic"
+  },
+  "workspaceSummaries": [
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "featureCount": 32,
+      "routeReference": "/",
+      "tabs": [
+        {
+          "id": "home",
+          "label": "Обзор",
+          "featureCount": 1
+        },
+        {
+          "id": "assistant",
+          "label": "Ассистент",
+          "featureCount": 1
+        },
+        {
+          "id": "work",
+          "label": "Работа",
+          "featureCount": 9
+        },
+        {
+          "id": "execution",
+          "label": "Задачи и процессы",
+          "featureCount": 10
+        },
+        {
+          "id": "communication",
+          "label": "Коммуникации",
+          "featureCount": 9
+        },
+        {
+          "id": "voice-live",
+          "label": "Live и голос",
+          "featureCount": 2
+        }
+      ]
+    },
+    {
+      "id": "cognitive-lab",
+      "label": "Cognitive Lab",
+      "featureCount": 131,
+      "routeReference": "/synthesis",
+      "tabs": [
+        {
+          "id": "debate-studio",
+          "label": "Дебаты и синтез",
+          "featureCount": 17
+        },
+        {
+          "id": "reasoning",
+          "label": "Рассуждение и эпистемика",
+          "featureCount": 30
+        },
+        {
+          "id": "research",
+          "label": "Исследования и открытия",
+          "featureCount": 21
+        },
+        {
+          "id": "strategy",
+          "label": "Стратегия и прогнозирование",
+          "featureCount": 4
+        },
+        {
+          "id": "techniques",
+          "label": "Библиотека техник",
+          "featureCount": 58
+        },
+        {
+          "id": "builder",
+          "label": "Конструктор",
+          "featureCount": 1
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agents",
+      "featureCount": 24,
+      "routeReference": "/agents",
+      "tabs": [
+        {
+          "id": "directory",
+          "label": "Каталог и идентичность",
+          "featureCount": 6
+        },
+        {
+          "id": "runtime",
+          "label": "Работа агентов",
+          "featureCount": 6
+        },
+        {
+          "id": "teams",
+          "label": "Команды и флот",
+          "featureCount": 9
+        },
+        {
+          "id": "ecosystem",
+          "label": "Экосистема",
+          "featureCount": 3
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge",
+      "featureCount": 18,
+      "routeReference": "/knowledge",
+      "tabs": [
+        {
+          "id": "library",
+          "label": "База знаний",
+          "featureCount": 6
+        },
+        {
+          "id": "graphs",
+          "label": "Графы знаний",
+          "featureCount": 7
+        },
+        {
+          "id": "memory",
+          "label": "Память",
+          "featureCount": 5
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "featureCount": 32,
+      "routeReference": "/project-os",
+      "tabs": [
+        {
+          "id": "architecture",
+          "label": "Архитектура и проект",
+          "featureCount": 8
+        },
+        {
+          "id": "observability",
+          "label": "Наблюдаемость",
+          "featureCount": 17
+        },
+        {
+          "id": "reliability",
+          "label": "Надёжность и SRE",
+          "featureCount": 3
+        },
+        {
+          "id": "platform",
+          "label": "Платформа и расширения",
+          "featureCount": 4
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "label": "Administration",
+      "featureCount": 44,
+      "routeReference": "/keys",
+      "tabs": [
+        {
+          "id": "providers",
+          "label": "Провайдеры и модели",
+          "featureCount": 15
+        },
+        {
+          "id": "usage",
+          "label": "Использование и расходы",
+          "featureCount": 8
+        },
+        {
+          "id": "integrations",
+          "label": "Интеграции и плагины",
+          "featureCount": 7
+        },
+        {
+          "id": "security",
+          "label": "Безопасность и управление",
+          "featureCount": 8
+        },
+        {
+          "id": "settings",
+          "label": "Настройки и данные",
+          "featureCount": 6
+        }
+      ]
+    }
+  ],
+  "composition": {
+    "principle": "One navigation hierarchy, one resolved route context, three responsive presentations.",
+    "levels": [
+      {
+        "id": "level-1",
+        "name": "Workspace layer",
+        "contains": "Six peer-level workspaces",
+        "purpose": "Choose the broad working environment; never display all 281 features at this level."
+      },
+      {
+        "id": "level-2",
+        "name": "Tab layer",
+        "contains": "Only tabs belonging to the active workspace",
+        "purpose": "Provide a meaningful category within the selected workspace."
+      },
+      {
+        "id": "level-3",
+        "name": "Feature layer",
+        "contains": "Only canonical features belonging to the selected tab",
+        "purpose": "Navigate to explicit registered feature destinations; no generated slugs."
+      },
+      {
+        "id": "global",
+        "name": "Global utility layer",
+        "contains": [
+          "Command Palette",
+          "Notifications and approvals",
+          "Assistant entry",
+          "Quick Access"
+        ],
+        "purpose": "Cross-workspace access; visually separate from workspace ownership."
+      }
+    ],
+    "desktop": {
+      "status": "recommended-composition-proposal-unapproved",
+      "anatomy": [
+        "Brand and product identity at the top of the primary navigation rail.",
+        "Six compact workspace selectors in a persistent first-level rail; active workspace has a clear selected treatment and accessible text label.",
+        "A contextual navigation pane displays the active workspace title, its tabs, and the selected tab's feature list.",
+        "A global header row contains breadcrumbs and cross-workspace utilities; it does not duplicate workspace selection.",
+        "The main FeatureOutlet remains the dominant content surface and is not squeezed into a dashboard of navigation cards."
+      ],
+      "layoutCandidate": "Three visual zones: narrow workspace rail, contextual tab/feature pane, main content area; global utility row above content.",
+      "selectionRule": "Visual selection reflects RouteContextResolver output. Click destination behavior remains gated by NAV-010 and NAV-011.",
+      "density": "Show tab labels and feature labels; use compact secondary metadata only when it materially distinguishes entries. No count badges unless counts are operationally meaningful.",
+      "collapse": "Rail/pane collapse behavior and dimensions remain open design decisions."
+    },
+    "tablet": {
+      "status": "responsive-proposal-unapproved",
+      "anatomy": [
+        "Keep active workspace identity visible in a compact header/rail.",
+        "Open tabs and features in a contextual overlay or compact navigation surface.",
+        "Keep the global utility entry points reachable without covering the primary content persistently.",
+        "Preserve the exact route context when the navigation surface opens, closes, or viewport changes."
+      ],
+      "openChoice": "Compact persistent rail versus overlay navigation remains unresolved (NAV-014)."
+    },
+    "mobile": {
+      "status": "responsive-proposal-unapproved",
+      "anatomy": [
+        "Use a full-height or near-full-height navigation sheet launched from a visible menu control.",
+        "Present workspaces first; selecting one reveals only its tabs; selecting a tab reveals its feature list.",
+        "Provide a clear back path within the sheet and a clear close action; after navigation, close the sheet without losing URL state.",
+        "Keep global utilities in a distinct area of the sheet or app header.",
+        "Retain the existing BottomNav only as a secondary shortcut layer; it is not the complete navigation catalogue."
+      ],
+      "openChoice": "Drill-in hierarchy versus accordion remains unresolved (NAV-015); BottomNav membership remains unresolved (NAV-016)."
+    }
+  },
+  "visualSystem": {
+    "status": "design-direction-confirmed-details-unapproved",
+    "theme": "Light default; warm-paper surfaces and terracotta accent, using semantic theme tokens.",
+    "referenceTokens": {
+      "canvas": "#FAF9F5",
+      "secondarySurface": "#F4F2EC",
+      "primaryInk": "#141413",
+      "accent": "#D97757",
+      "accentStrong": "#C96442"
+    },
+    "style": [
+      "Squircle-like workspace tiles and icon surfaces",
+      "Lucide icon family with consistent stroke and optical sizing",
+      "Distinct but restrained category accents",
+      "Clear typographic hierarchy and generous grouping",
+      "Subtle texture only if contrast and performance remain acceptable"
+    ],
+    "rules": [
+      "Color supplements labels and icons; it never carries meaning alone.",
+      "Do not encode implementation readiness, availability, feature flags, or passport status as one generic badge.",
+      "Keep active, hover, keyboard-focus, unavailable, disabled, pinned, recent, and plugin states visually distinct.",
+      "Default theme remains light."
+    ]
+  },
+  "globalUtilities": [
+    {
+      "id": "command-palette",
+      "label": "Command Palette",
+      "placement": "global utility",
+      "status": "single host is a target proposal; consolidation unapproved"
+    },
+    {
+      "id": "notifications-approvals",
+      "label": "Notifications and approvals",
+      "placement": "global utility",
+      "status": "global entry; exact grouping/layout open"
+    },
+    {
+      "id": "assistant",
+      "label": "Assistant",
+      "placement": "global utility",
+      "status": "entry point only; ChatDock remains separate"
+    },
+    {
+      "id": "quick-access",
+      "label": "Quick Access",
+      "placement": "personal shortcuts",
+      "status": "placement and presentation unapproved; IDs resolve through canonical route mapping"
+    },
+    {
+      "id": "search",
+      "label": "Search Center",
+      "placement": "future only",
+      "status": "/search explicitly not approved"
+    }
+  ],
+  "navigationBehavior": {
+    "routeAuthority": "Current URL/router location and explicit route metadata determine active workspace, tab, and feature.",
+    "workspaceDestination": "Existing primary route references only; actual switch behavior awaits NAV-010.",
+    "tabDestination": "No implicit tab URL. Each tab requires explicit approved destination or grouping-only behavior under NAV-011.",
+    "featureDestination": "Use existing registered path from canonical descriptor; never construct a URL from feature ID.",
+    "backForward": "Browser history changes update all active states from route resolution.",
+    "queryHash": "Preserve according to existing route compatibility.",
+    "persistence": "No last-workspace/tab/route persistence introduced; NAV-012 remains open.",
+    "viewport": "Responsive changes presentation only; route context remains unchanged."
+  },
+  "contentRules": [
+    "Show all six workspaces as peer-level choices.",
+    "Show only the active workspace's tabs in the contextual navigator.",
+    "Show only the selected tab's canonical features in the feature list.",
+    "Keep all 281 canonical feature IDs exactly once across the full navigation descriptor.",
+    "Keep all 58 techniques grouped under Cognitive Lab → Библиотека техник.",
+    "Keep Component Registry/passport routes in catalogue/documentation context, outside the 281 feature count.",
+    "Keep dynamic plugin entries separate from the static canonical inventory; placement metadata/fallback remains unapproved.",
+    "Do not introduce synthetic overview pages, new routes, a seventh workspace, or /search."
+  ],
+  "decisionsStillOpen": [
+    "NAV-010",
+    "NAV-011",
+    "NAV-012",
+    "NAV-013",
+    "NAV-014",
+    "NAV-015",
+    "NAV-016",
+    "NAV-017",
+    "NAV-018",
+    "NAV-020",
+    "NAV-026",
+    "NAV-027"
+  ],
+  "acceptanceCriteria": [
+    "Desktop, tablet, and mobile present the same six workspaces, 28 tabs, and 281 canonical features.",
+    "At any time, visible tab and feature lists are scoped to the active workspace and selected tab.",
+    "All active states are derived from route metadata, not local guessed path state.",
+    "All canonical features remain reachable and each appears exactly once in the canonical descriptor.",
+    "All 58 techniques remain grouped.",
+    "Global utilities are visually separate from the six workspace destinations.",
+    "Mobile bottom shortcuts do not replace the full navigation sheet.",
+    "Viewport resize and sheet open/close do not change route identity.",
+    "Keyboard, focus, accessible names, touch targets, contrast, and reduced motion meet Pass55 requirements."
+  ],
+  "outOfScope": [
+    "Runtime UI changes",
+    "New routes or synthetic landing pages",
+    "Navigation persistence",
+    "Search Center /search",
+    "Changing BottomNav destinations",
+    "Plugin ownership/fallback policy",
+    "Removing current Sidebar or Command Palette implementations"
+  ],
+  "verification": {
+    "sourcePassesRead": [
+      54,
+      55,
+      56,
+      57,
+      58,
+      59
+    ],
+    "workspaceCount": 6,
+    "tabCount": 28,
+    "featureCount": 281,
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "documentationOnly": true
+  }
+}
