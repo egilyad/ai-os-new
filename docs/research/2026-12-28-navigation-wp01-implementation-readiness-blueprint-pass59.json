@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "pass": 59,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Navigation Implementation Readiness Blueprint",
+  "status": "planning-only-not-approved-for-runtime-implementation",
+  "purpose": "Translate Pass52–58 navigation architecture and decisions into a phased, testable, reversible implementation sequence.",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic"
+  },
+  "sourceEvidence": [
+    {
+      "path": "src/App.tsx",
+      "sha": "45ed590889f489fcf4c2ec8cfc55eb331b419e4e",
+      "fact": "Mounts ResponsiveShell, AppLayout, Common/CommandPalette, and NotificationToasts."
+    },
+    {
+      "path": "src/components/AppLayout.tsx",
+      "sha": "02600c9bb385379dbeedaa0e384dd0240e7d80ef",
+      "fact": "Owns current shell composition; imports Sidebar, BottomNav, AppRoutes, Breadcrumbs, useCommandPalette, and a lazy CommandPalette; activeTab currently derives from location.pathname.split('/')[1]."
+    },
+    {
+      "path": "src/components/Sidebar.tsx",
+      "sha": "43067ab78faf7508214450ffa4cdc9733f153f8d",
+      "fact": "Uses getNavigationSections(), local collapsed/pinned state, mobile drawer state supplied by AppLayout, and QuickAccess."
+    },
+    {
+      "path": "src/components/Sidebar/QuickAccess.tsx",
+      "sha": "b70bec253b3cb51b141d5ebbb38bcd89ad0d41fb",
+      "fact": "Quick Access receives IDs and delegates navigation through onNavigate; current persisted data and path resolution need characterization before migration."
+    },
+    {
+      "path": "src/routes.tsx",
+      "sha": "e9ebeb242f6faed2dbd51ffbd69b9d25f046216d",
+      "fact": "Builds React Router routes from NAV_SECTIONS/PANEL_COMPONENTS and includes passport and dynamic plugin route handling; not-found suggestions currently use static NAV_SECTIONS."
+    },
+    {
+      "path": "src/components/CommandPalette.tsx",
+      "sha": "51c6d99ecffd2eef438cc291154fa1311b736db7",
+      "fact": "One palette implementation with navigation items, recent storage, and service-backed dynamic entries."
+    },
+    {
+      "path": "src/components/Common/CommandPalette.tsx",
+      "sha": "55e5f1791719c48d4b4db3fa1bc7e8457bf4adf0",
+      "fact": "A second palette implementation with its own Ctrl/Cmd+K listener and dynamic agent/session entries; actual simultaneous behavior must be tested, not assumed."
+    },
+    {
+      "path": "src/plugin-panels.tsx",
+      "sha": "8c190f0a6cecd3b2ba175260497e7d5c759946bd",
+      "fact": "Dynamic plugin panel routes are sourced from PluginHost and use /plugin/{panelId}."
+    },
+    {
+      "path": "package.json",
+      "sha": "8bdf53bc0d5c7294cd816f0e3a9d35f87aa9feca",
+      "fact": "Scripts include test=vitest run, typecheck, lint, build, test:e2e, and dependency/circular checks; Node engine is >=22.3.0."
+    }
+  ],
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Decision and scope lock",
+      "goal": "Close the Pass58 implementation blockers before any runtime work.",
+      "dependsOn": [],
+      "workItems": [
+        "Explicitly approve workspace entry behavior and every tab's navigation/grouping behavior (NAV-010, NAV-011).",
+        "Resolve persistence policy (NAV-012); default remains no new persistence until decided.",
+        "Approve desktop, tablet, and mobile presentation (NAV-013–016).",
+        "Approve palette ownership, Quick Access placement, and plugin placement contract (NAV-017, NAV-018, NAV-020).",
+        "Approve visual-detail tokens/motion and separately authorize implementation (NAV-026, NAV-027)."
+      ],
+      "checks": [
+        "Every required decision has an explicit status and recorded rationale.",
+        "No candidate destination is treated as approved by default."
+      ],
+      "rollback": "No runtime change exists to roll back; stop the work package if any blocker remains open.",
+      "gate": "Hard gate: no source-code implementation before P0 is complete."
+    },
+    {
+      "id": "P1",
+      "name": "Baseline characterization and route inventory tests",
+      "goal": "Pin current behavior and route compatibility before introducing new navigation abstractions.",
+      "dependsOn": [
+        "P0"
+      ],
+      "workItems": [
+        "Add/extend tests around NAV_SECTIONS/getNavigationSections, canonical IDs, paths, duplicate filtering, route aliases and special route classes.",
+        "Capture all 281 canonical feature IDs and owners, 58 technique entries, 8 passport routes, redirects, nested routes, legacy direct routes, and dynamic plugin route behavior as test fixtures derived from source registries.",
+        "Characterize AppLayout active navigation state, Sidebar selection, Quick Access navigation, Breadcrumbs, and current Command Palette mount/shortcut ownership.",
+        "Test root `/`, workspace entry candidates, direct deep links, Back/Forward, query/hash, unknown routes, and route normalization."
+      ],
+      "checks": [
+        "Tests assert 6 workspaces, 28 tabs, 281 canonical features and 58 grouped techniques without copying an invented inventory.",
+        "Route test fixture reconciles exactly with current source registries; no missing/duplicate canonical IDs.",
+        "Characterization tests document existing quirks without silently changing them."
+      ],
+      "rollback": "Tests-only phase; revert only the new test commit if the characterization is incorrect.",
+      "gate": "P1 must be green before changing navigation source behavior."
+    },
+    {
+      "id": "P2",
+      "name": "Read-only Navigation Descriptor projection",
+      "goal": "Create a typed presentation projection over existing specialized registries.",
+      "dependsOn": [
+        "P1"
+      ],
+      "workItems": [
+        "Implement the approved descriptor contracts and pure projector in the Pass42–43 direction.",
+        "Add narrowly scoped adapters for static navigation, techniques, passports, and dynamic plugin contributions.",
+        "Keep the projector free of React components, route element imports, router history mutation, and domain runtime services.",
+        "Validate stable feature identity, explicit path, workspace/tab ownership, route class, and provenance/source references; keep plugin descriptors separate from the 281 static baseline."
+      ],
+      "checks": [
+        "Pure unit tests cover deterministic projection, serialization, validation, missing owners, collisions and plugin absence/presence.",
+        "Projector imports do not pull route components, React.lazy values, route element maps, or domain services.",
+        "Snapshot counts and identity/path parity match the P1 baseline."
+      ],
+      "rollback": "Remove only the new descriptor/projection module and its tests; existing route registry remains untouched.",
+      "gate": "P2 is accepted only when descriptor output is a read-only view and source registries remain authoritative."
+    },
+    {
+      "id": "P3",
+      "name": "Route Context Resolver and compatibility layer",
+      "goal": "Resolve current router location to a stable active workspace/tab/feature context.",
+      "dependsOn": [
+        "P2"
+      ],
+      "workItems": [
+        "Implement the resolver against explicit registered route metadata, not pathname splitting or feature-ID-to-slug generation.",
+        "Represent canonical feature, passport detail, redirect/alias, nested/legacy, plugin, root and not-found route classes explicitly.",
+        "Resolve active workspace/tab/feature for direct loads and every router location change; preserve query/hash and existing history semantics.",
+        "Add a canonical ID-to-route lookup for Quick Access and other ID-based shortcuts."
+      ],
+      "checks": [
+        "All P1 route fixtures resolve to expected route class and active context.",
+        "Back/Forward, aliases, redirects, query/hash and dynamic plugin paths pass resolver and router integration tests.",
+        "Unknown or ambiguous paths never select an unrelated workspace or fabricated destination."
+      ],
+      "rollback": "Keep the resolver isolated and unused by the shell until tests pass; revert its integration separately from its pure unit tests.",
+      "gate": "P3 must pass full route-compatibility tests before UI consumes it."
+    },
+    {
+      "id": "P4",
+      "name": "Shared Navigation Shell and Desktop composition",
+      "goal": "Introduce the shared shell and first approved desktop hierarchy without changing feature destinations.",
+      "dependsOn": [
+        "P3"
+      ],
+      "workItems": [
+        "Build NavigationShell composition and shared workspace/tab/feature navigation primitives from Pass54, adjusted only by P0 decisions.",
+        "Integrate with AppLayout while preserving global error boundary, AlertLayer, ToolApprovalLayer, assistant ChatDock, onboarding, keyboard help, notification toasts, and FeatureOutlet.",
+        "Use resolved route context as the sole source of active navigation state; do not duplicate the 281-feature manifest in UI components.",
+        "Keep the current Sidebar available until parity and cutover approval; do not delete it in the same change that introduces the new shell."
+      ],
+      "checks": [
+        "Desktop visual and interaction tests cover all six workspaces and all approved tabs/features.",
+        "Current route content remains unchanged when selecting the same canonical destination.",
+        "Global utility surfaces remain mounted and operational; no domain-session state is moved into navigation."
+      ],
+      "rollback": "Revert the shell composition integration commit to restore the existing Sidebar composition; leave route registry and feature panels unchanged.",
+      "gate": "Desktop parity review before responsive expansion."
+    },
+    {
+      "id": "P5",
+      "name": "Tablet and Mobile responsive surfaces",
+      "goal": "Expose the same navigation identity and destinations across viewport classes.",
+      "dependsOn": [
+        "P4"
+      ],
+      "workItems": [
+        "Implement the approved tablet compact/overlay presentation and mobile Navigation Sheet interaction.",
+        "Render the same descriptor and RouteContext model as desktop; viewport changes only presentation.",
+        "Retain BottomNav as an approved secondary shortcut layer; do not change its destinations in this phase unless P0 explicitly approved that change.",
+        "Verify focus handling, Escape, touch targets, scroll behavior, reduced motion, and close-after-navigation behavior."
+      ],
+      "checks": [
+        "Responsive tests verify same active route/context before and after viewport changes.",
+        "Mobile can reach all 281 canonical features through the full navigation sheet, not only BottomNav.",
+        "Keyboard, focus, accessible names, touch target and reduced-motion checks pass."
+      ],
+      "rollback": "Revert responsive shell adapters while preserving shared descriptors and resolver; restore existing mobile Sidebar/BottomNav behavior.",
+      "gate": "Tablet and mobile parity required before global cutover."
+    },
+    {
+      "id": "P6",
+      "name": "Global utilities and shortcut integration",
+      "goal": "Integrate palette, Quick Access, breadcrumbs and dynamic plugin contributions under approved ownership rules.",
+      "dependsOn": [
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "workItems": [
+        "Consolidate or explicitly separate Command Palette implementations according to P0; first map actual mounts, listeners and responsibilities.",
+        "Resolve Quick Access stored feature IDs through canonical ID-to-route lookup; preserve existing stored data during migration.",
+        "Generate breadcrumbs from RouteContext metadata, including passport/plugin/legacy route handling.",
+        "Render plugin contributions only from dynamic PluginHost data and approved placement metadata/fallback; never count them as canonical static features.",
+        "Keep Search Center `/search` absent unless separately approved."
+      ],
+      "checks": [
+        "Exactly one intended keyboard shortcut owner is active if consolidation was approved; no duplicate global listener remains unintentionally.",
+        "Existing Quick Access IDs resolve or produce a safe unavailable state; no raw ID is treated as a URL.",
+        "Breadcrumbs and plugin contributions pass route-class and permission/availability tests."
+      ],
+      "rollback": "Disable only the affected utility integration and retain the prior utility component; preserve Quick Access storage keys/data.",
+      "gate": "No palette consolidation, plugin placement, persistence or Search Center behavior without corresponding P0 approval."
+    },
+    {
+      "id": "P7",
+      "name": "Parity cutover, cleanup and release verification",
+      "goal": "Switch the application shell only after evidence demonstrates full compatibility.",
+      "dependsOn": [
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "workItems": [
+        "Run the complete navigation acceptance matrix and browser E2E at desktop, tablet and mobile sizes.",
+        "Compare canonical route reachability and active context across old and new navigation before cutover.",
+        "Perform the cutover in a separately reviewable commit; remove old Sidebar/palette code only after the new path is stable and no callers remain.",
+        "Document release evidence, known limitations, and a tested revert procedure; do not make generated Wiki sync a PR gate."
+      ],
+      "checks": [
+        "281/281 canonical routes remain reachable; 6/6 workspaces and 28/28 tabs behave as approved.",
+        "58 techniques remain grouped; 8 passports, redirects, nested/legacy routes and dynamic plugin routes remain reachable.",
+        "Back/Forward, deep links, query/hash, keyboard, focus, responsive parity, global utilities and not-found behavior pass.",
+        "`npm run typecheck`, `npm run lint`, `npm run build`, targeted `npm run test -- ...`, and `npm run test:e2e` pass as applicable."
+      ],
+      "rollback": "Revert the isolated shell cutover commit; retain old navigation until the revert is verified. Do not combine cleanup with initial cutover.",
+      "gate": "Rollout only after P7 evidence and explicit release approval."
+    }
+  ],
+  "dependencyOrder": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7"
+  ],
+  "criticalRules": [
+    "Do not begin P1 or any runtime work until the explicit P0 implementation blockers are closed.",
+    "Use main as the target branch only after separate approval; this document does not create a branch or authorize commits.",
+    "Keep the current Sidebar and route registry intact until new navigation reaches parity and cutover is separately approved.",
+    "Do not introduce an unapproved feature flag, navigation persistence schema, /search route, plugin placement rule, or BottomNav destination change.",
+    "Never derive route paths from feature IDs; use explicit registered route metadata.",
+    "Keep the descriptor layer read-only and free of React route component imports and domain runtime dependencies.",
+    "Keep static canonical features, passports, and dynamic plugin contributions as distinct route/identity classes.",
+    "Do not unify specialized domain statuses or store navigation UI state inside domain sessions.",
+    "Keep Wiki generated-document synchronization out of the PR/CI code gate."
+  ],
+  "testMatrix": [
+    {
+      "area": "Manifest integrity",
+      "coverage": "6 workspaces, 28 tabs, 281 canonical feature IDs, 58 techniques; no missing/duplicate IDs; ownership/path parity."
+    },
+    {
+      "area": "Route classes",
+      "coverage": "Root, canonical, aliases, redirects, nested, legacy, passport, dynamic plugin, not-found."
+    },
+    {
+      "area": "History and URL",
+      "coverage": "Direct deep links, Back/Forward, query/hash preservation, replace redirects, refresh."
+    },
+    {
+      "area": "Context",
+      "coverage": "Workspace/tab/feature selection derived from route metadata; no mismatch after route change or viewport resize."
+    },
+    {
+      "area": "Utilities",
+      "coverage": "Palette shortcut ownership, Quick Access ID resolution, breadcrumbs, notifications/approvals, assistant dock."
+    },
+    {
+      "area": "Responsive/accessibility",
+      "coverage": "Desktop/tablet/mobile parity, keyboard, focus restore, Escape, touch targets, reduced motion."
+    },
+    {
+      "area": "Safety/compatibility",
+      "coverage": "No domain session mutation; no secret indexing; plugin availability/permissions remain source-owned."
+    }
+  ],
+  "commands": {
+    "targetedTests": "npm run test -- <specific-test-file-or-test-pattern>",
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "build": "npm run build",
+    "browserE2E": "npm run test:e2e",
+    "dependencyCheck": "npm run check:deps",
+    "circularKernelCheck": "npm run check:circular-kernel"
+  },
+  "rollbackStrategy": {
+    "beforeCutover": "Keep old Sidebar and current route registry active; new descriptors/resolver can be independently reverted.",
+    "cutover": "Use a dedicated, isolated cutover commit after parity. Revert that commit to restore the old shell.",
+    "cleanup": "Remove old navigation code only in a later cleanup step after production stability and zero remaining references.",
+    "constraint": "Do not combine descriptor introduction, resolver integration, responsive rollout, and old-component deletion into one commit."
+  },
+  "approvalGates": {
+    "runtimeImplementationApproved": false,
+    "requiredPass58Decisions": [
+      "NAV-010",
+      "NAV-011",
+      "NAV-012",
+      "NAV-013",
+      "NAV-014",
+      "NAV-015",
+      "NAV-016",
+      "NAV-017",
+      "NAV-018",
+      "NAV-020",
+      "NAV-026",
+      "NAV-027"
+    ],
+    "releaseVerification": [
+      "NAV-028"
+    ],
+    "note": "Pass59 is a readiness plan only. No source code, runtime behavior, feature flag, branch, or PR was changed or created."
+  },
+  "verification": {
+    "sourceFilesInspected": 9,
+    "phases": 8,
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "documentationOnly": true
+  }
+}
