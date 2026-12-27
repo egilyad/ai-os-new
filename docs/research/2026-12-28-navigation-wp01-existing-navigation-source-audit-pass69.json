@@ -1,0 +1,167 @@
+{
+  "pass": 69,
+  "title": "Existing Navigation Source Audit",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "mode": "read-only source audit; documentation-only output",
+  "implementationApproved": false,
+  "sourceFiles": [
+    {
+      "path": "src/App.tsx",
+      "blobSha": "45ed590889f489fcf4c2ec8cfc55eb331b419e4e",
+      "bytes": 501
+    },
+    {
+      "path": "src/components/AppLayout.tsx",
+      "blobSha": "02600c9bb385379dbeedaa0e384dd0240e7d80ef",
+      "bytes": 18869
+    },
+    {
+      "path": "src/components/Sidebar.tsx",
+      "blobSha": "43067ab78faf7508214450ffa4cdc9733f153f8d",
+      "bytes": 21551
+    },
+    {
+      "path": "src/routes.tsx",
+      "blobSha": "e9ebeb242f6faed2dbd51ffbd69b9d25f046216d",
+      "bytes": 19028
+    },
+    {
+      "path": "src/route-registry.tsx",
+      "blobSha": "d1aff5fb6c2a7ac749920502ee5b9e404c4d6cf9",
+      "bytes": 3578
+    },
+    {
+      "path": "src/plugin-panels.tsx",
+      "blobSha": "8c190f0a6cecd3b2ba175260497e7d5c759946bd",
+      "bytes": 1959
+    },
+    {
+      "path": "src/components/Layout/ResponsiveShell.tsx",
+      "blobSha": "00808f07cb3f2ae6582d8907cdaa065815fa629f",
+      "bytes": 2299
+    },
+    {
+      "path": "src/hooks/useBreakpoint.ts",
+      "blobSha": "e1d68887afc863d05866a37e4f5e08f3d8556d27",
+      "bytes": 1078
+    },
+    {
+      "path": "src/components/Layout/BottomNav.tsx",
+      "blobSha": "0df7e0f34462611fb63fc346f9252041ec0ed358",
+      "bytes": 3100
+    },
+    {
+      "path": "src/components/Common/Breadcrumbs.tsx",
+      "blobSha": "07eede5adcd6a37432d698299540891f2aaf8afb",
+      "bytes": 3307
+    },
+    {
+      "path": "src/components/Common/CommandPalette.tsx",
+      "blobSha": "55e5f1791719c48d4b4db3fa1bc7e8457bf4adf0",
+      "bytes": 8044
+    },
+    {
+      "path": "src/components/CommandPalette.tsx",
+      "blobSha": "51c6d99ecffd2eef438cc291154fa1311b736db7",
+      "bytes": 22344
+    },
+    {
+      "path": "src/hooks/useCommandPalette.ts",
+      "blobSha": "3a5c243b818bd079a0b264a431337a25efac6ff8",
+      "bytes": null
+    },
+    {
+      "path": "src/components/Sidebar/sidebar-utils.ts",
+      "blobSha": "8b250c7836be1727d3fbdc49c905c5e9a937117b",
+      "bytes": 1254
+    }
+  ],
+  "findings": [
+    {
+      "id": "SRC-01",
+      "severity": "high",
+      "summary": "Two Command Palette components are mounted and each owns a Ctrl/Cmd+K listener."
+    },
+    {
+      "id": "SRC-02",
+      "severity": "high",
+      "summary": "activeTab is derived from the first pathname segment in AppLayout and BottomNav."
+    },
+    {
+      "id": "SRC-03",
+      "severity": "high",
+      "summary": "Sidebar, route generation and breadcrumbs interpret navigation independently."
+    },
+    {
+      "id": "SRC-04",
+      "severity": "medium",
+      "summary": "BottomNav is a hard-coded five-destination shortcut list."
+    },
+    {
+      "id": "SRC-05",
+      "severity": "medium",
+      "summary": "Tablet uses non-desktop Sidebar behavior but no BottomNav."
+    },
+    {
+      "id": "SRC-06",
+      "severity": "medium",
+      "summary": "Mobile Sidebar is a fixed overlay version of the section list, not a drill-in sheet."
+    },
+    {
+      "id": "SRC-07",
+      "severity": "medium",
+      "summary": "Breadcrumbs reconstruct labels heuristically from URL segments."
+    },
+    {
+      "id": "SRC-08",
+      "severity": "medium",
+      "summary": "Plugin navigation is dynamically appended under a generic plugin section."
+    },
+    {
+      "id": "SRC-09",
+      "severity": "low",
+      "summary": "Pinned and collapsed Sidebar state is persisted separately from active route state."
+    },
+    {
+      "id": "SRC-10",
+      "severity": "high",
+      "summary": "Special route families exist outside primary NAV_SECTIONS-generated routes."
+    }
+  ],
+  "breakpointContract": {
+    "mobile": "width < 768",
+    "tablet": "768 <= width < 1024",
+    "desktop": "width >= 1024"
+  },
+  "routeFamiliesObserved": [
+    "primary NAV_SECTIONS routes",
+    "component passport detail routes",
+    "dynamic plugin panel routes",
+    "redirects",
+    "nested debate routes",
+    "nested diagnostics routes",
+    "nested services routes",
+    "legacy chat-admin route",
+    "legacy timeline route",
+    "catch-all NotFound"
+  ],
+  "guardrails": [
+    "Router location remains authoritative.",
+    "Do not derive routes from feature IDs.",
+    "Do not merge menu visibility, passport visibility, feature flags, route reachability or implementation readiness.",
+    "Plugin contributions remain dynamic and separate from the canonical static feature count.",
+    "Do not persist active workspace/tab/route without separate approval.",
+    "Preserve aliases, redirects, nested routes, legacy routes, passport routes and plugin routes.",
+    "No runtime/source changes were made or approved."
+  ],
+  "limitations": [
+    "No runtime launch or browser route verification.",
+    "No tests, typecheck, lint, build or CI run.",
+    "No feature or route counts independently recalculated.",
+    "Underlying CORE_SECTIONS, SYSTEM_SECTIONS and CONTENT_SECTIONS modules were not fetched at the attempted flat paths.",
+    "No plugin runtime state queried."
+  ],
+  "nextPass": "Pass70 — Route & Feature Registry Reconciliation"
+}
