@@ -24,11 +24,11 @@ const states={new:'Новое',review:'На проверке',accepted:'Прин
 let drafts=[],remote=[],vaultEntries=[],editing=null;try{drafts=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}if(!Array.isArray(drafts))drafts=[];
 const node=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
 function save(){localStorage.setItem(key,JSON.stringify(drafts))}
-function read(){const r=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));const kind=$('contributionKind').value,outcome=$('contributionOutcome').value,evidence=$('contributionEvidence').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);if(kind||outcome||evidence.length)r.contribution={kind,outcome,evidence};return r}
+function read(){const r=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));const kind=$('contributionKind').value,outcome=$('contributionOutcome').value,evidence=$('contributionEvidence').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(kind||outcome||evidence.length)r.contribution={kind,outcome,evidence};return r}
 function norm(s){try{const u=new URL(s);u.hash='';u.searchParams.sort();return u.href.replace(/\/$/,'')}catch(e){return s}}
 function dup(r){return [...drafts,...remote].some(x=>x.id!==editing&&norm(x.source)===norm(r.source))}
 function reset(){editing=null;$('form').reset();$('date').value=new Date().toISOString().slice(0,10)}
-function fill(r){editing=r.id;for(const k of fields)$(k).value=r[k]||'';const c=r.contribution||{};$('contributionKind').value=c.kind||'';$('contributionOutcome').value=c.outcome||'';$('contributionEvidence').value=(c.evidence||[]).join('\\n');$('title').focus()}
+function fill(r){editing=r.id;for(const k of fields)$(k).value=r[k]||'';const c=r.contribution||{};$('contributionKind').value=c.kind||'';$('contributionOutcome').value=c.outcome||'';$('contributionEvidence').value=(c.evidence||[]).join('\n');$('title').focus()}
 function markdown(r){return '---\n'+JSON.stringify({schema:'superagents-inbox-v1',...r},null,2)+'\n---\n# '+r.title+'\n\n## Содержание\n'+r.summary+'\n\n## Польза для OS\n'+r.value+'\n'}
 function parse(s){const m=s.match(/^---\r?\n([\s\S]*?)\r?\n---/);return m?JSON.parse(m[1]):null}
 function valid(){return $('form').reportValidity()&&/^https?:\/\//i.test($('source').value)}
