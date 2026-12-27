@@ -33,6 +33,10 @@ The 15 December cognitive-component and z.ai/GPT attachment batches were also vi
 - Terminal transcripts, one-off Git operations and PR bundle files: operational artifacts, not reusable research sources.
 - Duplicate Muse recommendations, duplicate Agent Presence research and repeated Big AGI report attachments: one canonical copy per unique source.
 
+## Additional recovery — 20 December 2026
+
+- `https___play.google.com_store_apps_details_id=com_3235322331947371081.md` (VisualMind AI MindMap research, Gmail thread `1a293abf91900b64`) — successfully re-read and preserved at `docs/research/sources/email-import-2026-12/visualmind/VisualMind_AI_MindMap_Research_2026-12-20.md`.
+
 ## Pending / unavailable queue
 
 **No confirmed pending SuperAgents OS source attachment as of 27 December 2026.**

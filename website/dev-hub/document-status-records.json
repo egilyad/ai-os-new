@@ -1201,6 +1201,36 @@
           "note": "Выполнен дополнительный проход полноты импорта; источник добавлен в Inbox/Research."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/visualmind/VisualMind_AI_MindMap_Research_2026-12-20.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полное вложение восстановлено из Gmail. Сохранено как исторический конкурентный/архитектурный источник; продуктовые утверждения и ссылки требуют проверки.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Вложение импортировано в Research и Inbox; автоматического принятия нет."
+        }
+      ]
+    },
+    "website/dev-hub/inbox/email-2026-12-27-visualmind.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полное вложение восстановлено из Gmail. Сохранено как исторический конкурентный/архитектурный источник; продуктовые утверждения и ссылки требуют проверки.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Вложение импортировано в Research и Inbox; автоматического принятия нет."
+        }
+      ]
     }
   }
 }

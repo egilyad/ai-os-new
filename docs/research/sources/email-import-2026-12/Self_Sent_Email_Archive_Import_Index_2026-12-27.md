@@ -125,3 +125,8 @@ The second completeness pass found four canonical source documents that were not
 - [Stochastic Search architecture and implementation specification v2.0](stochastic-search/STOCHASTIC_SEARCH_ARCHITECTURE_AND_IMPLEMENTATION_SPEC_RU.md) — full final specification section recovered from the same email body.
 
 The two Stochastic Search deliverables were absent as standalone files in the existing email-import folder despite related SES/Role Stochastic documents being present. They are now retained separately to avoid conflating distinct artifacts. One grouped Inbox record was added; all four sources remain review/analyzing.
+
+
+## 8. VisualMind and AI Graph Builder competitor source — 27 December 2026
+
+The 20 December attachment from Gmail thread `1a293abf91900b64` was recovered and preserved in [VisualMind AI MindMap research](visualmind/VisualMind_AI_MindMap_Research_2026-12-20.md). It contains the original product review, competitor comparison, multi-agent map architecture, incremental node expansion, and scale/cost notes. It is distinct from the AI Graph Builder specification already imported; the two should be cross-referenced, not merged. A separate Inbox record was added. Product metrics and external claims remain unverified.
